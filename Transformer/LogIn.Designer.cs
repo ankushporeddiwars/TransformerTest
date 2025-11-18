@@ -28,13 +28,26 @@
         /// </summary>
         private void InitializeComponent()
         {
+            btnLogin = new Button();
             SuspendLayout();
+            // 
+            // btnLogin
+            // 
+            btnLogin.Location = new Point(248, 199);
+            btnLogin.Name = "btnLogin";
+            btnLogin.Size = new Size(150, 46);
+            btnLogin.TabIndex = 0;
+            btnLogin.Text = "button1";
+            btnLogin.UseVisualStyleBackColor = true;
+            btnLogin.Click += btnLogin_Click;
             // 
             // LogIn
             // 
             AutoScaleDimensions = new SizeF(13F, 32F);
             AutoScaleMode = AutoScaleMode.Font;
             ClientSize = new Size(800, 450);
+            Controls.Add(btnLogin);
+            FormBorderStyle = FormBorderStyle.None;
             Name = "LogIn";
             StartPosition = FormStartPosition.CenterScreen;
             Text = "LogIn";
@@ -43,5 +56,7 @@
         }
 
         #endregion
+
+        private Button btnLogin;
     }
 }

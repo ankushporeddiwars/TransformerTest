@@ -18,11 +18,11 @@ namespace Transformer
             //services.AddDbContext<AppDbContext>(options =>
             //    options.UseSqlServer("YOUR CONNECTION STRING"));
 
-            //services.AddScoped<IUserRepository, UserRepository>();
-            //services.AddScoped<AuthService>();
+            services.AddScoped<IUserRepository, UserRepository>();
+            services.AddScoped<AuthService>();
 
             var provider = services.BuildServiceProvider();
-            Application.Run(new LogIn());  // Application.Run(new LogIn(provider.GetRequiredService<AuthService>()));
+            Application.Run(new LogIn(provider.GetRequiredService<AuthService>()));
 
             //// To customize application configuration such as set high DPI settings or default font,
             //// see https://aka.ms/applicationconfiguration.
