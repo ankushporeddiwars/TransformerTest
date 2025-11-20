@@ -1,6 +1,8 @@
+using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.DependencyInjection;
 using Transformer.Applications.Interfaces;
 using Transformer.Applications.Services;
+using Transformer.Infrastructure.Data;
 using Transformer.Infrastructure.Repositories;
 
 namespace Transformer
@@ -15,14 +17,15 @@ namespace Transformer
         {
             var services = new ServiceCollection();
 
-            //services.AddDbContext<AppDbContext>(options =>
-            //    options.UseSqlServer("YOUR CONNECTION STRING"));
+            // Register AppDbContext with a valid connection string
+            services.AddDbContext<AppDbContext>(options =>
+                options.UseSqlServer("YOUR_CONNECTION_STRING_HERE"));
 
             services.AddScoped<IUserRepository, UserRepository>();
             services.AddScoped<AuthService>();
 
             var provider = services.BuildServiceProvider();
-            Application.Run(new LogIn(provider.GetRequiredService<AuthService>()));
+            Application.Run(new Login(provider.GetRequiredService<AuthService>()));
 
             //// To customize application configuration such as set high DPI settings or default font,
             //// see https://aka.ms/applicationconfiguration.

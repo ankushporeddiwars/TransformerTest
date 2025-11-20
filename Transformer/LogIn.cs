@@ -1,29 +1,160 @@
-using Transformer.Applications.DTOs;
+using System.Drawing.Drawing2D;
 using Transformer.Applications.Services;
 
 namespace Transformer
 {
-    public partial class LogIn : Form
+    public partial class Login : Form
     {
+        private bool isHovering = false;
         private readonly AuthService _auth;
-        public LogIn(AuthService authService)
+        public Login(AuthService authService)
         {
             InitializeComponent();
+
+            SetStyle(ControlStyles.AllPaintingInWmPaint | ControlStyles.UserPaint | ControlStyles.DoubleBuffer, true);
             _auth = authService;
         }
 
-        private void btnLogin_Click(object sender, EventArgs e)
+        private void pnlLeft_Paint(object sender, PaintEventArgs e)
         {
-            //var result = await _auth.LoginAsync(new LoginRequestDto
-            //{
-            //    Username = txtUsername.Text,
-            //    Password = txtPassword.Text
-            //});
+            // Create gradient background
+            using (LinearGradientBrush brush = new LinearGradientBrush(
+                pnlLeft.ClientRectangle,
+                Color.FromArgb(102, 126, 234),  // Purple
+                Color.FromArgb(118, 75, 162),   // Pink-Purple
+                LinearGradientMode.Horizontal))
+            {
+                // Add color blend for orange tones
+                ColorBlend colorBlend = new ColorBlend();
+                colorBlend.Colors = new Color[] {
+                    Color.FromArgb(102, 126, 234),  // Purple
+                    Color.FromArgb(118, 75, 162),   // Pink-Purple  
+                    Color.FromArgb(240, 147, 251),  // Pink
+                    Color.FromArgb(255, 154, 158)   // Orange-Pink
+                };
+                colorBlend.Positions = new float[] { 0.0f, 0.3f, 0.7f, 1.0f };
+                brush.InterpolationColors = colorBlend;
 
-            //if (result)
-            //    MessageBox.Show("Login Successful!");
-            //else
-            //    MessageBox.Show("Invalid Username or Password");
+                e.Graphics.FillRectangle(brush, pnlLeft.ClientRectangle);
+            }
+
+            // Draw geometric shapes
+            DrawGeometricShapes(e.Graphics);
+        }
+
+        private void DrawGeometricShapes(Graphics g)
+        {
+            g.SmoothingMode = SmoothingMode.AntiAlias;
+
+            // Shape 1 - Large circle
+            using (SolidBrush shapeBrush = new SolidBrush(Color.FromArgb(30, 255, 255, 255)))
+            {
+                g.FillEllipse(shapeBrush, 350, 80, 200, 200);
+            }
+
+            // Shape 2 - Medium circle
+            using (SolidBrush shapeBrush = new SolidBrush(Color.FromArgb(20, 255, 255, 255)))
+            {
+                g.FillEllipse(shapeBrush, 50, 450, 150, 150);
+            }
+
+            // Shape 3 - Small circle
+            using (SolidBrush shapeBrush = new SolidBrush(Color.FromArgb(25, 255, 255, 255)))
+            {
+                g.FillEllipse(shapeBrush, 300, 500, 100, 100);
+            }
+
+            // Glowing effects
+            using (PathGradientBrush glowBrush = new PathGradientBrush(
+                new Point[] { new Point(400, 150), new Point(450, 100), new Point(500, 150), new Point(450, 200) }))
+            {
+                glowBrush.CenterColor = Color.FromArgb(40, 255, 255, 255);
+                glowBrush.SurroundColors = new Color[] { Color.Transparent };
+                g.FillEllipse(glowBrush, 350, 80, 200, 200);
+            }
+        }
+
+        private void pnlLoginCard_Paint(object sender, PaintEventArgs e)
+        {
+            // Draw rounded corners and shadow
+            Rectangle rect = new Rectangle(0, 0, pnlLoginCard.Width, pnlLoginCard.Height);
+            using (GraphicsPath path = GetRoundedRectangle(rect, 20))
+            {
+                // Shadow
+                Rectangle shadowRect = new Rectangle(5, 5, rect.Width, rect.Height);
+                using (GraphicsPath shadowPath = GetRoundedRectangle(shadowRect, 20))
+                using (SolidBrush shadowBrush = new SolidBrush(Color.FromArgb(20, 0, 0, 0)))
+                {
+                    e.Graphics.FillPath(shadowBrush, shadowPath);
+                }
+
+                // Card background
+                using (SolidBrush cardBrush = new SolidBrush(Color.White))
+                {
+                    e.Graphics.FillPath(cardBrush, path);
+                }
+            }
+        }
+
+        private void InputPanel_Paint(object sender, PaintEventArgs e)
+        {
+            Panel panel = sender as Panel;
+            Rectangle rect = new Rectangle(0, 0, panel.Width - 1, panel.Height - 1);
+
+            using (GraphicsPath path = GetRoundedRectangle(rect, 12))
+            {
+                using (SolidBrush brush = new SolidBrush(Color.FromArgb(247, 250, 252)))
+                {
+                    e.Graphics.FillPath(brush, path);
+                }
+
+                using (Pen borderPen = new Pen(Color.FromArgb(226, 232, 240), 2))
+                {
+                    e.Graphics.DrawPath(borderPen, path);
+                }
+            }
+        }
+
+        private void btnLogin_Paint(object sender, PaintEventArgs e)
+        {
+            Rectangle rect = new Rectangle(0, 0, btnLogin.Width, btnLogin.Height);
+
+            using (GraphicsPath path = GetRoundedRectangle(rect, 12))
+            {
+                Color startColor = isHovering ? Color.FromArgb(118, 75, 162) : Color.FromArgb(102, 126, 234);
+                Color endColor = isHovering ? Color.FromArgb(240, 147, 251) : Color.FromArgb(118, 75, 162);
+
+                using (LinearGradientBrush brush = new LinearGradientBrush(rect, startColor, endColor, LinearGradientMode.Horizontal))
+                {
+                    e.Graphics.FillPath(brush, path);
+                }
+            }
+        }
+
+        private void btnLogin_MouseEnter(object sender, EventArgs e)
+        {
+            isHovering = true;
+            btnLogin.Invalidate();
+        }
+
+        private void btnLogin_MouseLeave(object sender, EventArgs e)
+        {
+            isHovering = false;
+            btnLogin.Invalidate();
+        }
+
+        private GraphicsPath GetRoundedRectangle(Rectangle rect, int radius)
+        {
+            GraphicsPath path = new GraphicsPath();
+            int diameter = radius * 2;
+
+            path.AddArc(rect.X, rect.Y, diameter, diameter, 180, 90);
+            path.AddArc(rect.Right - diameter, rect.Y, diameter, diameter, 270, 90);
+            path.AddArc(rect.Right - diameter, rect.Bottom - diameter, diameter, diameter, 0, 90);
+            path.AddArc(rect.X, rect.Bottom - diameter, diameter, diameter, 90, 90);
+            path.CloseFigure();
+
+            return path;
         }
     }
 }
