@@ -22,10 +22,12 @@
             pnlLoginCard = new Panel();
             lblSignIn = new Label();
             pnlUsername = new Panel();
-            lblUserIcon = new Label();
+            picUserIcon = new PictureBox();
+            ((System.ComponentModel.ISupportInitialize)picUserIcon).BeginInit();
             txtUsername = new TextBox();
             pnlPassword = new Panel();
-            lblPasswordIcon = new Label();
+            picPasswordIcon = new PictureBox();
+            ((System.ComponentModel.ISupportInitialize)picPasswordIcon).BeginInit();
             txtPassword = new TextBox();
             chkRemember = new CheckBox();
             lnkForgot = new LinkLabel();
@@ -115,23 +117,22 @@
             // 
             pnlUsername.BackColor = Color.FromArgb(247, 250, 252);
             pnlUsername.Controls.Add(txtUsername);
-            pnlUsername.Controls.Add(lblUserIcon);
+            pnlUsername.Controls.Add(picUserIcon);
             pnlUsername.Location = new Point(40, 140);
             pnlUsername.Name = "pnlUsername";
             pnlUsername.Size = new Size(300, 50);
             pnlUsername.TabIndex = 1;
             pnlUsername.Paint += InputPanel_Paint;
             // 
-            // lblUserIcon
+            // picUserIcon
             // 
-            lblUserIcon.Font = new Font("Segoe UI", 16F, FontStyle.Regular, GraphicsUnit.Point);
-            lblUserIcon.ForeColor = Color.FromArgb(160, 174, 192);
-            lblUserIcon.Location = new Point(15, 12);
-            lblUserIcon.Name = "lblUserIcon";
-            lblUserIcon.Size = new Size(25, 25);
-            lblUserIcon.TabIndex = 0;
-            lblUserIcon.Text = "👤";
-            lblUserIcon.TextAlign = ContentAlignment.MiddleCenter;
+            picUserIcon.BackColor = Color.Transparent;
+            picUserIcon.Location = new Point(15, 15);
+            picUserIcon.Name = "picUserIcon";
+            picUserIcon.Size = new Size(20, 20);
+            picUserIcon.SizeMode = PictureBoxSizeMode.Zoom;
+            picUserIcon.TabIndex = 0;
+            picUserIcon.TabStop = false;
             // 
             // txtUsername
             // 
@@ -148,23 +149,22 @@
             // 
             pnlPassword.BackColor = Color.FromArgb(247, 250, 252);
             pnlPassword.Controls.Add(txtPassword);
-            pnlPassword.Controls.Add(lblPasswordIcon);
+            pnlPassword.Controls.Add(picPasswordIcon);
             pnlPassword.Location = new Point(40, 210);
             pnlPassword.Name = "pnlPassword";
             pnlPassword.Size = new Size(300, 50);
             pnlPassword.TabIndex = 2;
             pnlPassword.Paint += InputPanel_Paint;
             // 
-            // lblPasswordIcon
+            // picPasswordIcon
             // 
-            lblPasswordIcon.Font = new Font("Segoe UI", 16F, FontStyle.Regular, GraphicsUnit.Point);
-            lblPasswordIcon.ForeColor = Color.FromArgb(160, 174, 192);
-            lblPasswordIcon.Location = new Point(15, 12);
-            lblPasswordIcon.Name = "lblPasswordIcon";
-            lblPasswordIcon.Size = new Size(25, 25);
-            lblPasswordIcon.TabIndex = 0;
-            lblPasswordIcon.Text = "🔒";
-            lblPasswordIcon.TextAlign = ContentAlignment.MiddleCenter;
+            picPasswordIcon.BackColor = Color.Transparent;
+            picPasswordIcon.Location = new Point(15, 15);
+            picPasswordIcon.Name = "picPasswordIcon";
+            picPasswordIcon.Size = new Size(20, 20);
+            picPasswordIcon.SizeMode = PictureBoxSizeMode.Zoom;
+            picPasswordIcon.TabIndex = 0;
+            picPasswordIcon.TabStop = false;
             // 
             // txtPassword
             // 
@@ -242,6 +242,8 @@
             pnlPassword.ResumeLayout(false);
             pnlPassword.PerformLayout();
             ResumeLayout(false);
+            ((System.ComponentModel.ISupportInitialize)picUserIcon).EndInit();
+            ((System.ComponentModel.ISupportInitialize)picPasswordIcon).EndInit();
         }
 
         private Panel pnlLeft;
@@ -251,10 +253,10 @@
         private Panel pnlLoginCard;
         private Label lblSignIn;
         private Panel pnlUsername;
-        private Label lblUserIcon;
+        private PictureBox picUserIcon;
         private TextBox txtUsername;
         private Panel pnlPassword;
-        private Label lblPasswordIcon;
+        private PictureBox picPasswordIcon;
         private TextBox txtPassword;
         private CheckBox chkRemember;
         private LinkLabel lnkForgot;

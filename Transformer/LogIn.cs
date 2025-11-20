@@ -13,6 +13,54 @@ namespace Transformer
 
             SetStyle(ControlStyles.AllPaintingInWmPaint | ControlStyles.UserPaint | ControlStyles.DoubleBuffer, true);
             _auth = authService;
+            FixIconDisplay();
+            CreateIconImages();
+        }
+
+        private void FixIconDisplay()
+        {
+            txtUsername.Enter += (s, e) => { pnlUsername.BackColor = Color.White; txtUsername.Refresh(); };
+            txtUsername.Leave += (s, e) => { pnlUsername.BackColor = Color.FromArgb(247, 250, 252); txtUsername.Refresh(); };
+            txtPassword.Enter += (s, e) => { pnlPassword.BackColor = Color.White; txtPassword.Refresh(); };
+            txtPassword.Leave += (s, e) => { pnlPassword.BackColor = Color.FromArgb(247, 250, 252); txtPassword.Refresh(); };
+        }
+
+        private void CreateIconImages()
+        {
+            picUserIcon.Image = CreateUserIcon();
+            picPasswordIcon.Image = CreatePasswordIcon();
+        }
+
+        private Bitmap CreateUserIcon()
+        {
+            Bitmap icon = new Bitmap(20, 20);
+            using (Graphics g = Graphics.FromImage(icon))
+            {
+                g.SmoothingMode = SmoothingMode.AntiAlias;
+                using (SolidBrush brush = new SolidBrush(Color.FromArgb(102, 126, 234)))
+                {
+                    g.FillEllipse(brush, 6, 2, 8, 8);
+                    g.FillEllipse(brush, 2, 12, 16, 8);
+                }
+            }
+            return icon;
+        }
+
+        private Bitmap CreatePasswordIcon()
+        {
+            Bitmap icon = new Bitmap(20, 20);
+            using (Graphics g = Graphics.FromImage(icon))
+            {
+                g.SmoothingMode = SmoothingMode.AntiAlias;
+                using (SolidBrush brush = new SolidBrush(Color.FromArgb(102, 126, 234)))
+                using (Pen pen = new Pen(Color.FromArgb(102, 126, 234), 2))
+                {
+                    g.DrawRectangle(pen, 4, 8, 12, 10);
+                    g.DrawArc(pen, 6, 4, 8, 8, 180, 180);
+                    g.FillEllipse(brush, 9, 12, 2, 2);
+                }
+            }
+            return icon;
         }
 
         private void pnlLeft_Paint(object sender, PaintEventArgs e)
