@@ -1,0 +1,126 @@
+using System.Drawing.Drawing2D;
+
+namespace Transformer
+{
+    public partial class ModernMainForm : Form
+    {
+        public ModernMainForm()
+        {
+            InitializeComponent();
+            SetupModernStyling();
+        }
+
+        private void SetupModernStyling()
+        {
+            // Add rounded corners and shadows to panels
+            pnlDesignData.Paint += Panel_Paint;
+            pnlActions.Paint += Panel_Paint;
+
+            // Add hover effects to buttons
+            AddButtonHoverEffects();
+        }
+
+        private void Panel_Paint(object sender, PaintEventArgs e)
+        {
+            Panel panel = sender as Panel;
+            Rectangle rect = new Rectangle(0, 0, panel.Width, panel.Height);
+
+            using (GraphicsPath path = GetRoundedRectangle(rect, 12))
+            {
+                // Draw shadow
+                Rectangle shadowRect = new Rectangle(3, 3, rect.Width, rect.Height);
+                using (GraphicsPath shadowPath = GetRoundedRectangle(shadowRect, 12))
+                using (SolidBrush shadowBrush = new SolidBrush(Color.FromArgb(20, 0, 0, 0)))
+                {
+                    e.Graphics.FillPath(shadowBrush, shadowPath);
+                }
+
+                // Draw panel background
+                using (SolidBrush panelBrush = new SolidBrush(panel.BackColor))
+                {
+                    e.Graphics.FillPath(panelBrush, path);
+                }
+            }
+        }
+
+        private void AddButtonHoverEffects()
+        {
+            foreach (Control control in this.Controls)
+            {
+                AddHoverEffectsToContainer(control);
+            }
+        }
+
+        private void AddHoverEffectsToContainer(Control container)
+        {
+            foreach (Control control in container.Controls)
+            {
+                if (control is Button btn)
+                {
+                    Color originalColor = btn.BackColor;
+                    btn.MouseEnter += (s, e) => btn.BackColor = LightenColor(originalColor, 20);
+                    btn.MouseLeave += (s, e) => btn.BackColor = originalColor;
+                }
+
+                if (control.HasChildren)
+                {
+                    AddHoverEffectsToContainer(control);
+                }
+            }
+        }
+
+        private Color LightenColor(Color color, int amount)
+        {
+            return Color.FromArgb(
+                Math.Min(255, color.R + amount),
+                Math.Min(255, color.G + amount),
+                Math.Min(255, color.B + amount)
+            );
+        }
+
+        private void btnMain_Click(object sender, EventArgs e)
+        {
+            ContextMenuStrip menu = new ContextMenuStrip();
+            menu.Items.Add("➕ New Transformer");
+            menu.Items.Add("✏️ Edit Transformer");
+            menu.Show(btnMain, new Point(0, btnMain.Height));
+        }
+
+        private void btnInstruments_Click(object sender, EventArgs e)
+        {
+            ContextMenuStrip menu = new ContextMenuStrip();
+            menu.Items.Add("🔌 Multimeter");
+            menu.Items.Add("⚡ Power Analyzer");
+            menu.Items.Add("🔋 Oscilloscope");
+            menu.Show(btnInstruments, new Point(0, btnInstruments.Height));
+        }
+
+        private void btnUtility_Click(object sender, EventArgs e)
+        {
+            ContextMenuStrip menu = new ContextMenuStrip();
+            menu.Items.Add("⚙️ Settings");
+            menu.Items.Add("📄 Reports");
+            menu.Items.Add("📊 Calibration");
+            menu.Show(btnUtility, new Point(0, btnUtility.Height));
+        }
+
+        private GraphicsPath GetRoundedRectangle(Rectangle rect, int radius)
+        {
+            GraphicsPath path = new GraphicsPath();
+            int diameter = radius * 2;
+
+            path.AddArc(rect.X, rect.Y, diameter, diameter, 180, 90);
+            path.AddArc(rect.Right - diameter, rect.Y, diameter, diameter, 270, 90);
+            path.AddArc(rect.Right - diameter, rect.Bottom - diameter, diameter, diameter, 0, 90);
+            path.AddArc(rect.X, rect.Bottom - diameter, diameter, diameter, 90, 90);
+            path.CloseFigure();
+
+            return path;
+        }
+
+        private void btnLogout_Click(object sender, EventArgs e)
+        {
+           Close();
+        }
+    }
+}

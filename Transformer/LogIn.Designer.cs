@@ -1,4 +1,4 @@
-﻿namespace Transformer
+namespace Transformer
 {
     partial class Login
     {
@@ -219,6 +219,7 @@
             btnLogin.Paint += btnLogin_Paint;
             btnLogin.MouseEnter += btnLogin_MouseEnter;
             btnLogin.MouseLeave += btnLogin_MouseLeave;
+            btnLogin.Click += btnLogin_Click;
             // 
             // Login
             // 

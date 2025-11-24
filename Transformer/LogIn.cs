@@ -191,6 +191,21 @@ namespace Transformer
             btnLogin.Invalidate();
         }
 
+        private void btnLogin_Click(object sender, EventArgs e)
+        {
+            if (!string.IsNullOrEmpty(txtUsername.Text) && !string.IsNullOrEmpty(txtPassword.Text))
+            {
+                this.Hide();
+                ModernMainForm mainForm = new ModernMainForm();
+                mainForm.ShowDialog();
+                this.Close();
+            }
+            else
+            {
+                MessageBox.Show("Please enter username and password", "Login Required", MessageBoxButtons.OK, MessageBoxIcon.Warning);
+            }
+        }
+
         private GraphicsPath GetRoundedRectangle(Rectangle rect, int radius)
         {
             GraphicsPath path = new GraphicsPath();
