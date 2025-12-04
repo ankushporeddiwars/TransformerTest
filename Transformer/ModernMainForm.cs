@@ -81,9 +81,38 @@ namespace Transformer
         private void btnMain_Click(object sender, EventArgs e)
         {
             ContextMenuStrip menu = new ContextMenuStrip();
-            menu.Items.Add("➕ New Transformer");
-            menu.Items.Add("✏️ Edit Transformer");
+            var newItem = menu.Items.Add("➕ New Transformer");
+            var editItem = menu.Items.Add("✏️ Edit Transformer");
+            
+            newItem.Click += (s, args) => OpenChildForm(new NewTransformerForm());
+            
             menu.Show(btnMain, new Point(0, btnMain.Height));
+        }
+
+        private void OpenChildForm(Form childForm)
+        {
+            // Hide existing content
+            pnlDesignData.Visible = false;
+            tabControl.Visible = false;
+            pnlActions.Visible = false;
+            
+            // Set up child form
+            childForm.TopLevel = false;
+            childForm.FormBorderStyle = FormBorderStyle.None;
+            childForm.Dock = DockStyle.Fill;
+            childForm.Margin = new Padding(0, 100, 0, 0);
+            
+            // Add to main form below header
+            this.Controls.Add(childForm);
+            childForm.BringToFront();
+            childForm.Show();
+            
+            // Handle child form closing
+            childForm.FormClosed += (s, e) => {
+                pnlDesignData.Visible = true;
+                tabControl.Visible = true;
+                pnlActions.Visible = true;
+            };
         }
 
         private void btnInstruments_Click(object sender, EventArgs e)

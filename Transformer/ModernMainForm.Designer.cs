@@ -50,6 +50,7 @@ namespace Transformer
             // pnlHeader
             // 
             pnlHeader.BackColor = Color.FromArgb(30, 41, 59);
+            pnlHeader.BorderStyle = BorderStyle.FixedSingle;
             pnlHeader.Controls.Add(btnLogout);
             pnlHeader.Controls.Add(btnUtility);
             pnlHeader.Controls.Add(btnInstruments);
@@ -70,7 +71,7 @@ namespace Transformer
             btnLogout.FlatStyle = FlatStyle.Flat;
             btnLogout.Font = new Font("Segoe UI", 11F, FontStyle.Bold);
             btnLogout.ForeColor = Color.White;
-            btnLogout.Location = new Point(2050, 13);
+            btnLogout.Location = new Point(2048, 13);
             btnLogout.Margin = new Padding(6);
             btnLogout.Name = "btnLogout";
             btnLogout.Size = new Size(150, 50);
@@ -133,7 +134,7 @@ namespace Transformer
             lblTitle.AutoSize = true;
             lblTitle.Font = new Font("Segoe UI", 20F, FontStyle.Bold);
             lblTitle.ForeColor = Color.FromArgb(248, 250, 252);
-            lblTitle.Location = new Point(800, 7);
+            lblTitle.Location = new Point(799, 7);
             lblTitle.Margin = new Padding(6, 0, 6, 0);
             lblTitle.Name = "lblTitle";
             lblTitle.Size = new Size(740, 72);
@@ -151,7 +152,7 @@ namespace Transformer
             pnlDesignData.Controls.Add(txtRating);
             pnlDesignData.Controls.Add(cmbTransformerType);
             pnlDesignData.Controls.Add(lblDesignData);
-            pnlDesignData.Location = new Point(56, 235);
+            pnlDesignData.Location = new Point(56, 135);
             pnlDesignData.Margin = new Padding(6);
             pnlDesignData.Name = "pnlDesignData";
             pnlDesignData.Size = new Size(1764, 277);
@@ -248,7 +249,7 @@ namespace Transformer
             tabControl.Controls.Add(tabLoadLoss);
             tabControl.Controls.Add(tabIOVT);
             tabControl.Font = new Font("Segoe UI", 10F);
-            tabControl.Location = new Point(37, 512);
+            tabControl.Location = new Point(37, 430);
             tabControl.Margin = new Padding(6);
             tabControl.Name = "tabControl";
             tabControl.SelectedIndex = 0;
@@ -328,7 +329,7 @@ namespace Transformer
             pnlActions.Controls.Add(btnSave);
             pnlActions.Controls.Add(btnEdit);
             pnlActions.Controls.Add(btnNew);
-            pnlActions.Location = new Point(1857, 235);
+            pnlActions.Location = new Point(1857, 135);
             pnlActions.Margin = new Padding(6);
             pnlActions.Name = "pnlActions";
             pnlActions.Size = new Size(316, 1131);
