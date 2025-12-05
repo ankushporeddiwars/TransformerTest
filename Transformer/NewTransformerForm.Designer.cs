@@ -33,6 +33,41 @@ namespace Transformer
             tabNote = new TabPage();
             pnlLeft = new Panel();
             panel2 = new Panel();
+            groupBox1 = new GroupBox();
+            comboBox3 = new ComboBox();
+            label12 = new Label();
+            comboBox2 = new ComboBox();
+            label11 = new Label();
+            label15 = new Label();
+            label20 = new Label();
+            label19 = new Label();
+            label17 = new Label();
+            label18 = new Label();
+            label16 = new Label();
+            label14 = new Label();
+            label13 = new Label();
+            textBox4 = new TextBox();
+            textBox3 = new TextBox();
+            textBox2 = new TextBox();
+            textBox1 = new TextBox();
+            label9 = new Label();
+            label7 = new Label();
+            txtWinding = new TextBox();
+            txtTempRise = new TextBox();
+            txtSecondaryFour = new TextBox();
+            label8 = new Label();
+            label5 = new Label();
+            txtSecondaryThree = new TextBox();
+            txtOilQty = new TextBox();
+            txtPrimaryFour = new TextBox();
+            label2 = new Label();
+            txtSecondaryTwo = new TextBox();
+            txtPrimaryThree = new TextBox();
+            txtSecondaryOne = new TextBox();
+            txtPrimaryTwo = new TextBox();
+            txtPrimaryOne = new TextBox();
+            lblStar = new Label();
+            label1 = new Label();
             grpSecondary = new GroupBox();
             txtSecondaryKVA = new TextBox();
             lblSecondaryKVA = new Label();
@@ -59,12 +94,21 @@ namespace Transformer
             cmbStarRating = new ComboBox();
             lblFrequency = new Label();
             cmbFrequency = new ComboBox();
+            label4 = new Label();
+            label3 = new Label();
             lblPhase = new Label();
+            lblconnectionsec = new Label();
             lblPrimaryConn = new Label();
             cmbPhase = new ComboBox();
             lblWinding = new Label();
+            comboBox1 = new ComboBox();
+            cmbTapChanger = new ComboBox();
             cmbVectorGroup = new ComboBox();
+            cmbwindingSecondary = new ComboBox();
+            cmbwindingPrimary = new ComboBox();
+            label10 = new Label();
             cmbWinding = new ComboBox();
+            label6 = new Label();
             lblVectorGroup = new Label();
             panel1 = new Panel();
             chkTotalLoss = new CheckBox();
@@ -89,63 +133,47 @@ namespace Transformer
             lblDesignData = new Label();
             chkAutoSerial = new CheckBox();
             lblTitle = new Label();
-            label1 = new Label();
-            lblconnectionsec = new Label();
-            lblStar = new Label();
-            label3 = new Label();
-            label4 = new Label();
-            cmbwindingPrimary = new ComboBox();
-            cmbwindingSecondary = new ComboBox();
-            txtPrimaryOne = new TextBox();
-            txtPrimaryTwo = new TextBox();
-            txtPrimaryThree = new TextBox();
-            txtPrimaryFour = new TextBox();
-            txtSecondaryOne = new TextBox();
-            txtSecondaryTwo = new TextBox();
-            txtSecondaryThree = new TextBox();
-            txtSecondaryFour = new TextBox();
-            label2 = new Label();
-            txtOilQty = new TextBox();
-            label5 = new Label();
-            txtTempRise = new TextBox();
-            label6 = new Label();
-            cmbTapChanger = new ComboBox();
-            label7 = new Label();
-            label8 = new Label();
-            txtWinding = new TextBox();
-            label9 = new Label();
-            label10 = new Label();
-            comboBox1 = new ComboBox();
-            groupBox1 = new GroupBox();
-            label11 = new Label();
-            comboBox2 = new ComboBox();
-            label12 = new Label();
-            comboBox3 = new ComboBox();
-            textBox1 = new TextBox();
-            label13 = new Label();
-            textBox2 = new TextBox();
-            label14 = new Label();
-            label15 = new Label();
-            label16 = new Label();
-            label17 = new Label();
-            textBox3 = new TextBox();
-            label18 = new Label();
-            label19 = new Label();
-            textBox4 = new TextBox();
-            label20 = new Label();
+            grpDesignValue = new GroupBox();
+            textBox5 = new TextBox();
+            label21 = new Label();
+            textBox6 = new TextBox();
+            label22 = new Label();
+            label23 = new Label();
+            textBox7 = new TextBox();
+            textBox8 = new TextBox();
+            textBox9 = new TextBox();
+            textBox10 = new TextBox();
+            comboBox4 = new ComboBox();
+            comboBox5 = new ComboBox();
+            label24 = new Label();
+            label25 = new Label();
+            label26 = new Label();
+            label27 = new Label();
+            textBox11 = new TextBox();
+            label28 = new Label();
+            groupBox2 = new GroupBox();
+            radioButton1 = new RadioButton();
+            radioButton2 = new RadioButton();
+            label29 = new Label();
+            label30 = new Label();
+            cmbhvCurrent = new ComboBox();
+            cmblvCurrent = new ComboBox();
             pnlMain.SuspendLayout();
             pnlContent.SuspendLayout();
             pnlButtons.SuspendLayout();
             pnlRight.SuspendLayout();
             tabControl.SuspendLayout();
             tabWindingResistance.SuspendLayout();
+            grpWindingResistance.SuspendLayout();
             pnlLeft.SuspendLayout();
             panel2.SuspendLayout();
+            groupBox1.SuspendLayout();
             grpSecondary.SuspendLayout();
             grpPrimary.SuspendLayout();
             panel1.SuspendLayout();
             ((System.ComponentModel.ISupportInitialize)numTransformers).BeginInit();
-            groupBox1.SuspendLayout();
+            grpDesignValue.SuspendLayout();
+            groupBox2.SuspendLayout();
             SuspendLayout();
             // 
             // pnlMain
@@ -271,6 +299,16 @@ namespace Transformer
             // 
             // grpWindingResistance
             // 
+            grpWindingResistance.BackColor = Color.White;
+            grpWindingResistance.Controls.Add(cmblvCurrent);
+            grpWindingResistance.Controls.Add(cmbhvCurrent);
+            grpWindingResistance.Controls.Add(groupBox2);
+            grpWindingResistance.Controls.Add(grpDesignValue);
+            grpWindingResistance.Controls.Add(label27);
+            grpWindingResistance.Controls.Add(textBox11);
+            grpWindingResistance.Controls.Add(label28);
+            grpWindingResistance.Controls.Add(label30);
+            grpWindingResistance.Controls.Add(label29);
             grpWindingResistance.Dock = DockStyle.Fill;
             grpWindingResistance.Font = new Font("Segoe UI", 10F, FontStyle.Bold);
             grpWindingResistance.Location = new Point(6, 6);
@@ -280,7 +318,6 @@ namespace Transformer
             grpWindingResistance.Size = new Size(2103, 385);
             grpWindingResistance.TabIndex = 0;
             grpWindingResistance.TabStop = false;
-            grpWindingResistance.Text = "Winding Resistance Test";
             // 
             // tabVoltageRatio
             // 
@@ -408,6 +445,371 @@ namespace Transformer
             panel2.Name = "panel2";
             panel2.Size = new Size(2083, 462);
             panel2.TabIndex = 3;
+            // 
+            // groupBox1
+            // 
+            groupBox1.Controls.Add(comboBox3);
+            groupBox1.Controls.Add(label12);
+            groupBox1.Controls.Add(comboBox2);
+            groupBox1.Controls.Add(label11);
+            groupBox1.Controls.Add(label15);
+            groupBox1.Controls.Add(label20);
+            groupBox1.Controls.Add(label19);
+            groupBox1.Controls.Add(label17);
+            groupBox1.Controls.Add(label18);
+            groupBox1.Controls.Add(label16);
+            groupBox1.Controls.Add(label14);
+            groupBox1.Controls.Add(label13);
+            groupBox1.Controls.Add(textBox4);
+            groupBox1.Controls.Add(textBox3);
+            groupBox1.Controls.Add(textBox2);
+            groupBox1.Controls.Add(textBox1);
+            groupBox1.Location = new Point(507, 354);
+            groupBox1.Name = "groupBox1";
+            groupBox1.Size = new Size(1559, 90);
+            groupBox1.TabIndex = 26;
+            groupBox1.TabStop = false;
+            groupBox1.Text = "Voltage Variation";
+            // 
+            // comboBox3
+            // 
+            comboBox3.DropDownStyle = ComboBoxStyle.DropDownList;
+            comboBox3.Font = new Font("Segoe UI", 9F);
+            comboBox3.FormattingEnabled = true;
+            comboBox3.Items.AddRange(new object[] { "Dyn11", "Dyn1", "Yyn0", "Dd0" });
+            comboBox3.Location = new Point(585, 41);
+            comboBox3.Margin = new Padding(6);
+            comboBox3.Name = "comboBox3";
+            comboBox3.Size = new Size(133, 40);
+            comboBox3.TabIndex = 15;
+            // 
+            // label12
+            // 
+            label12.AutoSize = true;
+            label12.Font = new Font("Segoe UI", 9F);
+            label12.Location = new Point(340, 44);
+            label12.Margin = new Padding(6, 0, 6, 0);
+            label12.Name = "label12";
+            label12.Size = new Size(243, 32);
+            label12.TabIndex = 14;
+            label12.Text = "Winding Variation On";
+            // 
+            // comboBox2
+            // 
+            comboBox2.DropDownStyle = ComboBoxStyle.DropDownList;
+            comboBox2.Font = new Font("Segoe UI", 9F);
+            comboBox2.FormattingEnabled = true;
+            comboBox2.Items.AddRange(new object[] { "Dyn11", "Dyn1", "Yyn0", "Dd0" });
+            comboBox2.Location = new Point(192, 41);
+            comboBox2.Margin = new Padding(6);
+            comboBox2.Name = "comboBox2";
+            comboBox2.Size = new Size(145, 40);
+            comboBox2.TabIndex = 15;
+            // 
+            // label11
+            // 
+            label11.AutoSize = true;
+            label11.Font = new Font("Segoe UI", 9F);
+            label11.Location = new Point(3, 44);
+            label11.Margin = new Padding(6, 0, 6, 0);
+            label11.Name = "label11";
+            label11.Size = new Size(190, 32);
+            label11.TabIndex = 14;
+            label11.Text = "Tap Provided On";
+            // 
+            // label15
+            // 
+            label15.AutoSize = true;
+            label15.Font = new Font("Segoe UI", 9F);
+            label15.Location = new Point(967, 45);
+            label15.Margin = new Padding(6, 0, 6, 0);
+            label15.Name = "label15";
+            label15.Size = new Size(39, 32);
+            label15.TabIndex = 5;
+            label15.Text = "To";
+            // 
+            // label20
+            // 
+            label20.AutoSize = true;
+            label20.Font = new Font("Segoe UI", 9F);
+            label20.Location = new Point(1478, 41);
+            label20.Margin = new Padding(6, 0, 6, 0);
+            label20.Name = "label20";
+            label20.Size = new Size(71, 32);
+            label20.TabIndex = 5;
+            label20.Text = "Steps";
+            // 
+            // label19
+            // 
+            label19.AutoSize = true;
+            label19.Font = new Font("Segoe UI", 9F);
+            label19.Location = new Point(1338, 42);
+            label19.Margin = new Padding(6, 0, 6, 0);
+            label19.Name = "label19";
+            label19.Size = new Size(71, 32);
+            label19.TabIndex = 5;
+            label19.Text = "Steps";
+            // 
+            // label17
+            // 
+            label17.AutoSize = true;
+            label17.Font = new Font("Segoe UI", 9F);
+            label17.Location = new Point(1171, 46);
+            label17.Margin = new Padding(6, 0, 6, 0);
+            label17.Name = "label17";
+            label17.Size = new Size(34, 32);
+            label17.TabIndex = 5;
+            label17.Text = "In";
+            // 
+            // label18
+            // 
+            label18.AutoSize = true;
+            label18.Font = new Font("Segoe UI", 9F);
+            label18.Location = new Point(1302, 44);
+            label18.Margin = new Padding(6, 0, 6, 0);
+            label18.Name = "label18";
+            label18.Size = new Size(34, 32);
+            label18.TabIndex = 5;
+            label18.Text = "%";
+            // 
+            // label16
+            // 
+            label16.AutoSize = true;
+            label16.Font = new Font("Segoe UI", 9F);
+            label16.Location = new Point(1134, 45);
+            label16.Margin = new Padding(6, 0, 6, 0);
+            label16.Name = "label16";
+            label16.Size = new Size(34, 32);
+            label16.TabIndex = 5;
+            label16.Text = "%";
+            // 
+            // label14
+            // 
+            label14.AutoSize = true;
+            label14.Font = new Font("Segoe UI", 9F);
+            label14.Location = new Point(926, 43);
+            label14.Margin = new Padding(6, 0, 6, 0);
+            label14.Name = "label14";
+            label14.Size = new Size(34, 32);
+            label14.TabIndex = 5;
+            label14.Text = "%";
+            // 
+            // label13
+            // 
+            label13.AutoSize = true;
+            label13.Font = new Font("Segoe UI", 9F);
+            label13.Location = new Point(734, 48);
+            label13.Margin = new Padding(6, 0, 6, 0);
+            label13.Name = "label13";
+            label13.Size = new Size(94, 32);
+            label13.TabIndex = 5;
+            label13.Text = "Voltage";
+            // 
+            // textBox4
+            // 
+            textBox4.Font = new Font("Segoe UI", 9F);
+            textBox4.Location = new Point(1410, 40);
+            textBox4.Margin = new Padding(6);
+            textBox4.Name = "textBox4";
+            textBox4.Size = new Size(60, 39);
+            textBox4.TabIndex = 6;
+            textBox4.TextChanged += textBox3_TextChanged;
+            // 
+            // textBox3
+            // 
+            textBox3.Font = new Font("Segoe UI", 9F);
+            textBox3.Location = new Point(1208, 41);
+            textBox3.Margin = new Padding(6);
+            textBox3.Name = "textBox3";
+            textBox3.Size = new Size(76, 39);
+            textBox3.TabIndex = 6;
+            textBox3.TextChanged += textBox3_TextChanged;
+            // 
+            // textBox2
+            // 
+            textBox2.Font = new Font("Segoe UI", 9F);
+            textBox2.Location = new Point(1016, 42);
+            textBox2.Margin = new Padding(6);
+            textBox2.Name = "textBox2";
+            textBox2.Size = new Size(104, 39);
+            textBox2.TabIndex = 6;
+            // 
+            // textBox1
+            // 
+            textBox1.Font = new Font("Segoe UI", 9F);
+            textBox1.Location = new Point(832, 42);
+            textBox1.Margin = new Padding(6);
+            textBox1.Name = "textBox1";
+            textBox1.Size = new Size(78, 39);
+            textBox1.TabIndex = 6;
+            // 
+            // label9
+            // 
+            label9.AutoSize = true;
+            label9.Location = new Point(768, 255);
+            label9.Name = "label9";
+            label9.Size = new Size(29, 32);
+            label9.TabIndex = 25;
+            label9.Text = "C";
+            // 
+            // label7
+            // 
+            label7.AutoSize = true;
+            label7.Location = new Point(416, 253);
+            label7.Name = "label7";
+            label7.Size = new Size(29, 32);
+            label7.TabIndex = 25;
+            label7.Text = "C";
+            // 
+            // txtWinding
+            // 
+            txtWinding.Font = new Font("Segoe UI", 9F);
+            txtWinding.Location = new Point(606, 256);
+            txtWinding.Margin = new Padding(6);
+            txtWinding.Name = "txtWinding";
+            txtWinding.Size = new Size(145, 39);
+            txtWinding.TabIndex = 2;
+            // 
+            // txtTempRise
+            // 
+            txtTempRise.Font = new Font("Segoe UI", 9F);
+            txtTempRise.Location = new Point(255, 249);
+            txtTempRise.Margin = new Padding(6);
+            txtTempRise.Name = "txtTempRise";
+            txtTempRise.Size = new Size(145, 39);
+            txtTempRise.TabIndex = 2;
+            // 
+            // txtSecondaryFour
+            // 
+            txtSecondaryFour.Font = new Font("Segoe UI", 9F);
+            txtSecondaryFour.Location = new Point(686, 196);
+            txtSecondaryFour.Margin = new Padding(6);
+            txtSecondaryFour.Name = "txtSecondaryFour";
+            txtSecondaryFour.Size = new Size(61, 39);
+            txtSecondaryFour.TabIndex = 2;
+            // 
+            // label8
+            // 
+            label8.AutoSize = true;
+            label8.Font = new Font("Segoe UI", 9F);
+            label8.Location = new Point(484, 255);
+            label8.Margin = new Padding(6, 0, 6, 0);
+            label8.Name = "label8";
+            label8.Size = new Size(118, 32);
+            label8.TabIndex = 1;
+            label8.Text = "(Winding)";
+            // 
+            // label5
+            // 
+            label5.AutoSize = true;
+            label5.Font = new Font("Segoe UI", 9F);
+            label5.Location = new Point(17, 255);
+            label5.Margin = new Padding(6, 0, 6, 0);
+            label5.Name = "label5";
+            label5.Size = new Size(179, 32);
+            label5.TabIndex = 1;
+            label5.Text = "Temp. Rise (Oil)";
+            // 
+            // txtSecondaryThree
+            // 
+            txtSecondaryThree.Font = new Font("Segoe UI", 9F);
+            txtSecondaryThree.Location = new Point(606, 196);
+            txtSecondaryThree.Margin = new Padding(6);
+            txtSecondaryThree.Name = "txtSecondaryThree";
+            txtSecondaryThree.Size = new Size(61, 39);
+            txtSecondaryThree.TabIndex = 2;
+            // 
+            // txtOilQty
+            // 
+            txtOilQty.Font = new Font("Segoe UI", 9F);
+            txtOilQty.Location = new Point(255, 305);
+            txtOilQty.Margin = new Padding(6);
+            txtOilQty.Name = "txtOilQty";
+            txtOilQty.Size = new Size(145, 39);
+            txtOilQty.TabIndex = 4;
+            // 
+            // txtPrimaryFour
+            // 
+            txtPrimaryFour.Font = new Font("Segoe UI", 9F);
+            txtPrimaryFour.Location = new Point(686, 145);
+            txtPrimaryFour.Margin = new Padding(6);
+            txtPrimaryFour.Name = "txtPrimaryFour";
+            txtPrimaryFour.Size = new Size(61, 39);
+            txtPrimaryFour.TabIndex = 2;
+            // 
+            // label2
+            // 
+            label2.AutoSize = true;
+            label2.Font = new Font("Segoe UI", 9F);
+            label2.Location = new Point(18, 308);
+            label2.Margin = new Padding(6, 0, 6, 0);
+            label2.Name = "label2";
+            label2.Size = new Size(184, 32);
+            label2.TabIndex = 3;
+            label2.Text = "Oil Quantity(Ltr)";
+            // 
+            // txtSecondaryTwo
+            // 
+            txtSecondaryTwo.Font = new Font("Segoe UI", 9F);
+            txtSecondaryTwo.Location = new Point(515, 196);
+            txtSecondaryTwo.Margin = new Padding(6);
+            txtSecondaryTwo.Name = "txtSecondaryTwo";
+            txtSecondaryTwo.Size = new Size(61, 39);
+            txtSecondaryTwo.TabIndex = 2;
+            // 
+            // txtPrimaryThree
+            // 
+            txtPrimaryThree.Font = new Font("Segoe UI", 9F);
+            txtPrimaryThree.Location = new Point(606, 145);
+            txtPrimaryThree.Margin = new Padding(6);
+            txtPrimaryThree.Name = "txtPrimaryThree";
+            txtPrimaryThree.Size = new Size(61, 39);
+            txtPrimaryThree.TabIndex = 2;
+            // 
+            // txtSecondaryOne
+            // 
+            txtSecondaryOne.Font = new Font("Segoe UI", 9F);
+            txtSecondaryOne.Location = new Point(431, 196);
+            txtSecondaryOne.Margin = new Padding(6);
+            txtSecondaryOne.Name = "txtSecondaryOne";
+            txtSecondaryOne.Size = new Size(61, 39);
+            txtSecondaryOne.TabIndex = 2;
+            // 
+            // txtPrimaryTwo
+            // 
+            txtPrimaryTwo.Font = new Font("Segoe UI", 9F);
+            txtPrimaryTwo.Location = new Point(515, 145);
+            txtPrimaryTwo.Margin = new Padding(6);
+            txtPrimaryTwo.Name = "txtPrimaryTwo";
+            txtPrimaryTwo.Size = new Size(61, 39);
+            txtPrimaryTwo.TabIndex = 2;
+            // 
+            // txtPrimaryOne
+            // 
+            txtPrimaryOne.Font = new Font("Segoe UI", 9F);
+            txtPrimaryOne.Location = new Point(431, 145);
+            txtPrimaryOne.Margin = new Padding(6);
+            txtPrimaryOne.Name = "txtPrimaryOne";
+            txtPrimaryOne.Size = new Size(61, 39);
+            txtPrimaryOne.TabIndex = 2;
+            // 
+            // lblStar
+            // 
+            lblStar.AutoSize = true;
+            lblStar.Location = new Point(1541, 80);
+            lblStar.Name = "lblStar";
+            lblStar.Size = new Size(54, 32);
+            lblStar.TabIndex = 24;
+            lblStar.Text = "Star";
+            // 
+            // label1
+            // 
+            label1.AutoSize = true;
+            label1.Location = new Point(1169, 79);
+            label1.Name = "label1";
+            label1.Size = new Size(70, 32);
+            label1.TabIndex = 24;
+            label1.Text = "Delta";
             // 
             // grpSecondary
             // 
@@ -694,6 +1096,28 @@ namespace Transformer
             cmbFrequency.Size = new Size(145, 40);
             cmbFrequency.TabIndex = 9;
             // 
+            // label4
+            // 
+            label4.AutoSize = true;
+            label4.Font = new Font("Segoe UI", 9F);
+            label4.Location = new Point(18, 207);
+            label4.Margin = new Padding(6, 0, 6, 0);
+            label4.Name = "label4";
+            label4.Size = new Size(195, 32);
+            label4.TabIndex = 10;
+            label4.Text = "Winding (Secon.)";
+            // 
+            // label3
+            // 
+            label3.AutoSize = true;
+            label3.Font = new Font("Segoe UI", 9F);
+            label3.Location = new Point(18, 152);
+            label3.Margin = new Padding(6, 0, 6, 0);
+            label3.Name = "label3";
+            label3.Size = new Size(205, 32);
+            label3.TabIndex = 10;
+            label3.Text = "Winding (Primary)";
+            // 
             // lblPhase
             // 
             lblPhase.AutoSize = true;
@@ -704,6 +1128,17 @@ namespace Transformer
             lblPhase.Size = new Size(81, 32);
             lblPhase.TabIndex = 10;
             lblPhase.Text = "Phase:";
+            // 
+            // lblconnectionsec
+            // 
+            lblconnectionsec.AutoSize = true;
+            lblconnectionsec.Font = new Font("Segoe UI", 9F);
+            lblconnectionsec.Location = new Point(1262, 74);
+            lblconnectionsec.Margin = new Padding(6, 0, 6, 0);
+            lblconnectionsec.Name = "lblconnectionsec";
+            lblconnectionsec.Size = new Size(243, 32);
+            lblconnectionsec.TabIndex = 16;
+            lblconnectionsec.Text = "Connection (Primary):";
             // 
             // lblPrimaryConn
             // 
@@ -739,6 +1174,30 @@ namespace Transformer
             lblWinding.TabIndex = 12;
             lblWinding.Text = "Winding:";
             // 
+            // comboBox1
+            // 
+            comboBox1.DropDownStyle = ComboBoxStyle.DropDownList;
+            comboBox1.Font = new Font("Segoe UI", 9F);
+            comboBox1.FormattingEnabled = true;
+            comboBox1.Items.AddRange(new object[] { "Dyn11", "Dyn1", "Yyn0", "Dd0" });
+            comboBox1.Location = new Point(1000, 245);
+            comboBox1.Margin = new Padding(6);
+            comboBox1.Name = "comboBox1";
+            comboBox1.Size = new Size(145, 40);
+            comboBox1.TabIndex = 15;
+            // 
+            // cmbTapChanger
+            // 
+            cmbTapChanger.DropDownStyle = ComboBoxStyle.DropDownList;
+            cmbTapChanger.Font = new Font("Segoe UI", 9F);
+            cmbTapChanger.FormattingEnabled = true;
+            cmbTapChanger.Items.AddRange(new object[] { "Dyn11", "Dyn1", "Yyn0", "Dd0" });
+            cmbTapChanger.Location = new Point(251, 358);
+            cmbTapChanger.Margin = new Padding(6);
+            cmbTapChanger.Name = "cmbTapChanger";
+            cmbTapChanger.Size = new Size(145, 40);
+            cmbTapChanger.TabIndex = 15;
+            // 
             // cmbVectorGroup
             // 
             cmbVectorGroup.DropDownStyle = ComboBoxStyle.DropDownList;
@@ -751,6 +1210,41 @@ namespace Transformer
             cmbVectorGroup.Size = new Size(145, 40);
             cmbVectorGroup.TabIndex = 15;
             // 
+            // cmbwindingSecondary
+            // 
+            cmbwindingSecondary.DropDownStyle = ComboBoxStyle.DropDownList;
+            cmbwindingSecondary.Font = new Font("Segoe UI", 9F);
+            cmbwindingSecondary.FormattingEnabled = true;
+            cmbwindingSecondary.Items.AddRange(new object[] { "Two", "Three" });
+            cmbwindingSecondary.Location = new Point(251, 203);
+            cmbwindingSecondary.Margin = new Padding(6);
+            cmbwindingSecondary.Name = "cmbwindingSecondary";
+            cmbwindingSecondary.Size = new Size(145, 40);
+            cmbwindingSecondary.TabIndex = 13;
+            // 
+            // cmbwindingPrimary
+            // 
+            cmbwindingPrimary.DropDownStyle = ComboBoxStyle.DropDownList;
+            cmbwindingPrimary.Font = new Font("Segoe UI", 9F);
+            cmbwindingPrimary.FormattingEnabled = true;
+            cmbwindingPrimary.Items.AddRange(new object[] { "Two", "Three" });
+            cmbwindingPrimary.Location = new Point(251, 152);
+            cmbwindingPrimary.Margin = new Padding(6);
+            cmbwindingPrimary.Name = "cmbwindingPrimary";
+            cmbwindingPrimary.Size = new Size(145, 40);
+            cmbwindingPrimary.TabIndex = 13;
+            // 
+            // label10
+            // 
+            label10.AutoSize = true;
+            label10.Font = new Font("Segoe UI", 9F);
+            label10.Location = new Point(832, 251);
+            label10.Margin = new Padding(6, 0, 6, 0);
+            label10.Name = "label10";
+            label10.Size = new Size(148, 32);
+            label10.TabIndex = 14;
+            label10.Text = "Ref Temp.(C)";
+            // 
             // cmbWinding
             // 
             cmbWinding.DropDownStyle = ComboBoxStyle.DropDownList;
@@ -762,6 +1256,17 @@ namespace Transformer
             cmbWinding.Name = "cmbWinding";
             cmbWinding.Size = new Size(145, 40);
             cmbWinding.TabIndex = 13;
+            // 
+            // label6
+            // 
+            label6.AutoSize = true;
+            label6.Font = new Font("Segoe UI", 9F);
+            label6.Location = new Point(18, 361);
+            label6.Margin = new Padding(6, 0, 6, 0);
+            label6.Name = "label6";
+            label6.Size = new Size(147, 32);
+            label6.TabIndex = 14;
+            label6.Text = "Tap Changer";
             // 
             // lblVectorGroup
             // 
@@ -1042,473 +1547,284 @@ namespace Transformer
             lblTitle.TabIndex = 0;
             lblTitle.Text = "New Transformer - Entry";
             // 
-            // label1
-            // 
-            label1.AutoSize = true;
-            label1.Location = new Point(1169, 79);
-            label1.Name = "label1";
-            label1.Size = new Size(70, 32);
-            label1.TabIndex = 24;
-            label1.Text = "Delta";
-            // 
-            // lblconnectionsec
-            // 
-            lblconnectionsec.AutoSize = true;
-            lblconnectionsec.Font = new Font("Segoe UI", 9F);
-            lblconnectionsec.Location = new Point(1262, 74);
-            lblconnectionsec.Margin = new Padding(6, 0, 6, 0);
-            lblconnectionsec.Name = "lblconnectionsec";
-            lblconnectionsec.Size = new Size(243, 32);
-            lblconnectionsec.TabIndex = 16;
-            lblconnectionsec.Text = "Connection (Primary):";
-            // 
-            // lblStar
-            // 
-            lblStar.AutoSize = true;
-            lblStar.Location = new Point(1541, 80);
-            lblStar.Name = "lblStar";
-            lblStar.Size = new Size(54, 32);
-            lblStar.TabIndex = 24;
-            lblStar.Text = "Star";
-            // 
-            // label3
-            // 
-            label3.AutoSize = true;
-            label3.Font = new Font("Segoe UI", 9F);
-            label3.Location = new Point(18, 152);
-            label3.Margin = new Padding(6, 0, 6, 0);
-            label3.Name = "label3";
-            label3.Size = new Size(205, 32);
-            label3.TabIndex = 10;
-            label3.Text = "Winding (Primary)";
-            // 
-            // label4
-            // 
-            label4.AutoSize = true;
-            label4.Font = new Font("Segoe UI", 9F);
-            label4.Location = new Point(18, 207);
-            label4.Margin = new Padding(6, 0, 6, 0);
-            label4.Name = "label4";
-            label4.Size = new Size(195, 32);
-            label4.TabIndex = 10;
-            label4.Text = "Winding (Secon.)";
-            // 
-            // cmbwindingPrimary
-            // 
-            cmbwindingPrimary.DropDownStyle = ComboBoxStyle.DropDownList;
-            cmbwindingPrimary.Font = new Font("Segoe UI", 9F);
-            cmbwindingPrimary.FormattingEnabled = true;
-            cmbwindingPrimary.Items.AddRange(new object[] { "Two", "Three" });
-            cmbwindingPrimary.Location = new Point(251, 152);
-            cmbwindingPrimary.Margin = new Padding(6);
-            cmbwindingPrimary.Name = "cmbwindingPrimary";
-            cmbwindingPrimary.Size = new Size(145, 40);
-            cmbwindingPrimary.TabIndex = 13;
-            // 
-            // cmbwindingSecondary
-            // 
-            cmbwindingSecondary.DropDownStyle = ComboBoxStyle.DropDownList;
-            cmbwindingSecondary.Font = new Font("Segoe UI", 9F);
-            cmbwindingSecondary.FormattingEnabled = true;
-            cmbwindingSecondary.Items.AddRange(new object[] { "Two", "Three" });
-            cmbwindingSecondary.Location = new Point(251, 203);
-            cmbwindingSecondary.Margin = new Padding(6);
-            cmbwindingSecondary.Name = "cmbwindingSecondary";
-            cmbwindingSecondary.Size = new Size(145, 40);
-            cmbwindingSecondary.TabIndex = 13;
-            // 
-            // txtPrimaryOne
-            // 
-            txtPrimaryOne.Font = new Font("Segoe UI", 9F);
-            txtPrimaryOne.Location = new Point(431, 145);
-            txtPrimaryOne.Margin = new Padding(6);
-            txtPrimaryOne.Name = "txtPrimaryOne";
-            txtPrimaryOne.Size = new Size(61, 39);
-            txtPrimaryOne.TabIndex = 2;
-            // 
-            // txtPrimaryTwo
-            // 
-            txtPrimaryTwo.Font = new Font("Segoe UI", 9F);
-            txtPrimaryTwo.Location = new Point(515, 145);
-            txtPrimaryTwo.Margin = new Padding(6);
-            txtPrimaryTwo.Name = "txtPrimaryTwo";
-            txtPrimaryTwo.Size = new Size(61, 39);
-            txtPrimaryTwo.TabIndex = 2;
-            // 
-            // txtPrimaryThree
-            // 
-            txtPrimaryThree.Font = new Font("Segoe UI", 9F);
-            txtPrimaryThree.Location = new Point(606, 145);
-            txtPrimaryThree.Margin = new Padding(6);
-            txtPrimaryThree.Name = "txtPrimaryThree";
-            txtPrimaryThree.Size = new Size(61, 39);
-            txtPrimaryThree.TabIndex = 2;
-            // 
-            // txtPrimaryFour
-            // 
-            txtPrimaryFour.Font = new Font("Segoe UI", 9F);
-            txtPrimaryFour.Location = new Point(686, 145);
-            txtPrimaryFour.Margin = new Padding(6);
-            txtPrimaryFour.Name = "txtPrimaryFour";
-            txtPrimaryFour.Size = new Size(61, 39);
-            txtPrimaryFour.TabIndex = 2;
-            // 
-            // txtSecondaryOne
-            // 
-            txtSecondaryOne.Font = new Font("Segoe UI", 9F);
-            txtSecondaryOne.Location = new Point(431, 196);
-            txtSecondaryOne.Margin = new Padding(6);
-            txtSecondaryOne.Name = "txtSecondaryOne";
-            txtSecondaryOne.Size = new Size(61, 39);
-            txtSecondaryOne.TabIndex = 2;
-            // 
-            // txtSecondaryTwo
-            // 
-            txtSecondaryTwo.Font = new Font("Segoe UI", 9F);
-            txtSecondaryTwo.Location = new Point(515, 196);
-            txtSecondaryTwo.Margin = new Padding(6);
-            txtSecondaryTwo.Name = "txtSecondaryTwo";
-            txtSecondaryTwo.Size = new Size(61, 39);
-            txtSecondaryTwo.TabIndex = 2;
-            // 
-            // txtSecondaryThree
-            // 
-            txtSecondaryThree.Font = new Font("Segoe UI", 9F);
-            txtSecondaryThree.Location = new Point(606, 196);
-            txtSecondaryThree.Margin = new Padding(6);
-            txtSecondaryThree.Name = "txtSecondaryThree";
-            txtSecondaryThree.Size = new Size(61, 39);
-            txtSecondaryThree.TabIndex = 2;
-            // 
-            // txtSecondaryFour
-            // 
-            txtSecondaryFour.Font = new Font("Segoe UI", 9F);
-            txtSecondaryFour.Location = new Point(686, 196);
-            txtSecondaryFour.Margin = new Padding(6);
-            txtSecondaryFour.Name = "txtSecondaryFour";
-            txtSecondaryFour.Size = new Size(61, 39);
-            txtSecondaryFour.TabIndex = 2;
-            // 
-            // label2
-            // 
-            label2.AutoSize = true;
-            label2.Font = new Font("Segoe UI", 9F);
-            label2.Location = new Point(18, 308);
-            label2.Margin = new Padding(6, 0, 6, 0);
-            label2.Name = "label2";
-            label2.Size = new Size(184, 32);
-            label2.TabIndex = 3;
-            label2.Text = "Oil Quantity(Ltr)";
-            // 
-            // txtOilQty
-            // 
-            txtOilQty.Font = new Font("Segoe UI", 9F);
-            txtOilQty.Location = new Point(255, 305);
-            txtOilQty.Margin = new Padding(6);
-            txtOilQty.Name = "txtOilQty";
-            txtOilQty.Size = new Size(145, 39);
-            txtOilQty.TabIndex = 4;
-            // 
-            // label5
-            // 
-            label5.AutoSize = true;
-            label5.Font = new Font("Segoe UI", 9F);
-            label5.Location = new Point(17, 255);
-            label5.Margin = new Padding(6, 0, 6, 0);
-            label5.Name = "label5";
-            label5.Size = new Size(179, 32);
-            label5.TabIndex = 1;
-            label5.Text = "Temp. Rise (Oil)";
-            // 
-            // txtTempRise
-            // 
-            txtTempRise.Font = new Font("Segoe UI", 9F);
-            txtTempRise.Location = new Point(255, 249);
-            txtTempRise.Margin = new Padding(6);
-            txtTempRise.Name = "txtTempRise";
-            txtTempRise.Size = new Size(145, 39);
-            txtTempRise.TabIndex = 2;
-            // 
-            // label6
-            // 
-            label6.AutoSize = true;
-            label6.Font = new Font("Segoe UI", 9F);
-            label6.Location = new Point(18, 361);
-            label6.Margin = new Padding(6, 0, 6, 0);
-            label6.Name = "label6";
-            label6.Size = new Size(147, 32);
-            label6.TabIndex = 14;
-            label6.Text = "Tap Changer";
-            // 
-            // cmbTapChanger
-            // 
-            cmbTapChanger.DropDownStyle = ComboBoxStyle.DropDownList;
-            cmbTapChanger.Font = new Font("Segoe UI", 9F);
-            cmbTapChanger.FormattingEnabled = true;
-            cmbTapChanger.Items.AddRange(new object[] { "Dyn11", "Dyn1", "Yyn0", "Dd0" });
-            cmbTapChanger.Location = new Point(251, 358);
-            cmbTapChanger.Margin = new Padding(6);
-            cmbTapChanger.Name = "cmbTapChanger";
-            cmbTapChanger.Size = new Size(145, 40);
-            cmbTapChanger.TabIndex = 15;
-            // 
-            // label7
-            // 
-            label7.AutoSize = true;
-            label7.Location = new Point(416, 253);
-            label7.Name = "label7";
-            label7.Size = new Size(29, 32);
-            label7.TabIndex = 25;
-            label7.Text = "C";
-            // 
-            // label8
-            // 
-            label8.AutoSize = true;
-            label8.Font = new Font("Segoe UI", 9F);
-            label8.Location = new Point(484, 255);
-            label8.Margin = new Padding(6, 0, 6, 0);
-            label8.Name = "label8";
-            label8.Size = new Size(118, 32);
-            label8.TabIndex = 1;
-            label8.Text = "(Winding)";
-            // 
-            // txtWinding
-            // 
-            txtWinding.Font = new Font("Segoe UI", 9F);
-            txtWinding.Location = new Point(606, 256);
-            txtWinding.Margin = new Padding(6);
-            txtWinding.Name = "txtWinding";
-            txtWinding.Size = new Size(145, 39);
-            txtWinding.TabIndex = 2;
-            // 
-            // label9
-            // 
-            label9.AutoSize = true;
-            label9.Location = new Point(768, 255);
-            label9.Name = "label9";
-            label9.Size = new Size(29, 32);
-            label9.TabIndex = 25;
-            label9.Text = "C";
-            // 
-            // label10
-            // 
-            label10.AutoSize = true;
-            label10.Font = new Font("Segoe UI", 9F);
-            label10.Location = new Point(832, 251);
-            label10.Margin = new Padding(6, 0, 6, 0);
-            label10.Name = "label10";
-            label10.Size = new Size(148, 32);
-            label10.TabIndex = 14;
-            label10.Text = "Ref Temp.(C)";
-            // 
-            // comboBox1
-            // 
-            comboBox1.DropDownStyle = ComboBoxStyle.DropDownList;
-            comboBox1.Font = new Font("Segoe UI", 9F);
-            comboBox1.FormattingEnabled = true;
-            comboBox1.Items.AddRange(new object[] { "Dyn11", "Dyn1", "Yyn0", "Dd0" });
-            comboBox1.Location = new Point(1000, 245);
-            comboBox1.Margin = new Padding(6);
-            comboBox1.Name = "comboBox1";
-            comboBox1.Size = new Size(145, 40);
-            comboBox1.TabIndex = 15;
-            // 
-            // groupBox1
-            // 
-            groupBox1.Controls.Add(comboBox3);
-            groupBox1.Controls.Add(label12);
-            groupBox1.Controls.Add(comboBox2);
-            groupBox1.Controls.Add(label11);
-            groupBox1.Controls.Add(label15);
-            groupBox1.Controls.Add(label20);
-            groupBox1.Controls.Add(label19);
-            groupBox1.Controls.Add(label17);
-            groupBox1.Controls.Add(label18);
-            groupBox1.Controls.Add(label16);
-            groupBox1.Controls.Add(label14);
-            groupBox1.Controls.Add(label13);
-            groupBox1.Controls.Add(textBox4);
-            groupBox1.Controls.Add(textBox3);
-            groupBox1.Controls.Add(textBox2);
-            groupBox1.Controls.Add(textBox1);
-            groupBox1.Location = new Point(507, 354);
-            groupBox1.Name = "groupBox1";
-            groupBox1.Size = new Size(1559, 90);
-            groupBox1.TabIndex = 26;
-            groupBox1.TabStop = false;
-            groupBox1.Text = "Voltage Variation";
-            // 
-            // label11
-            // 
-            label11.AutoSize = true;
-            label11.Font = new Font("Segoe UI", 9F);
-            label11.Location = new Point(3, 44);
-            label11.Margin = new Padding(6, 0, 6, 0);
-            label11.Name = "label11";
-            label11.Size = new Size(190, 32);
-            label11.TabIndex = 14;
-            label11.Text = "Tap Provided On";
-            // 
-            // comboBox2
-            // 
-            comboBox2.DropDownStyle = ComboBoxStyle.DropDownList;
-            comboBox2.Font = new Font("Segoe UI", 9F);
-            comboBox2.FormattingEnabled = true;
-            comboBox2.Items.AddRange(new object[] { "Dyn11", "Dyn1", "Yyn0", "Dd0" });
-            comboBox2.Location = new Point(192, 41);
-            comboBox2.Margin = new Padding(6);
-            comboBox2.Name = "comboBox2";
-            comboBox2.Size = new Size(145, 40);
-            comboBox2.TabIndex = 15;
-            // 
-            // label12
-            // 
-            label12.AutoSize = true;
-            label12.Font = new Font("Segoe UI", 9F);
-            label12.Location = new Point(340, 44);
-            label12.Margin = new Padding(6, 0, 6, 0);
-            label12.Name = "label12";
-            label12.Size = new Size(243, 32);
-            label12.TabIndex = 14;
-            label12.Text = "Winding Variation On";
-            // 
-            // comboBox3
-            // 
-            comboBox3.DropDownStyle = ComboBoxStyle.DropDownList;
-            comboBox3.Font = new Font("Segoe UI", 9F);
-            comboBox3.FormattingEnabled = true;
-            comboBox3.Items.AddRange(new object[] { "Dyn11", "Dyn1", "Yyn0", "Dd0" });
-            comboBox3.Location = new Point(585, 41);
-            comboBox3.Margin = new Padding(6);
-            comboBox3.Name = "comboBox3";
-            comboBox3.Size = new Size(133, 40);
-            comboBox3.TabIndex = 15;
-            // 
-            // textBox1
-            // 
-            textBox1.Font = new Font("Segoe UI", 9F);
-            textBox1.Location = new Point(832, 42);
-            textBox1.Margin = new Padding(6);
-            textBox1.Name = "textBox1";
-            textBox1.Size = new Size(78, 39);
-            textBox1.TabIndex = 6;
-            // 
-            // label13
-            // 
-            label13.AutoSize = true;
-            label13.Font = new Font("Segoe UI", 9F);
-            label13.Location = new Point(734, 48);
-            label13.Margin = new Padding(6, 0, 6, 0);
-            label13.Name = "label13";
-            label13.Size = new Size(94, 32);
-            label13.TabIndex = 5;
-            label13.Text = "Voltage";
-            // 
-            // textBox2
-            // 
-            textBox2.Font = new Font("Segoe UI", 9F);
-            textBox2.Location = new Point(1016, 42);
-            textBox2.Margin = new Padding(6);
-            textBox2.Name = "textBox2";
-            textBox2.Size = new Size(104, 39);
-            textBox2.TabIndex = 6;
-            // 
-            // label14
-            // 
-            label14.AutoSize = true;
-            label14.Font = new Font("Segoe UI", 9F);
-            label14.Location = new Point(926, 43);
-            label14.Margin = new Padding(6, 0, 6, 0);
-            label14.Name = "label14";
-            label14.Size = new Size(34, 32);
-            label14.TabIndex = 5;
-            label14.Text = "%";
-            // 
-            // label15
-            // 
-            label15.AutoSize = true;
-            label15.Font = new Font("Segoe UI", 9F);
-            label15.Location = new Point(967, 45);
-            label15.Margin = new Padding(6, 0, 6, 0);
-            label15.Name = "label15";
-            label15.Size = new Size(39, 32);
-            label15.TabIndex = 5;
-            label15.Text = "To";
-            // 
-            // label16
-            // 
-            label16.AutoSize = true;
-            label16.Font = new Font("Segoe UI", 9F);
-            label16.Location = new Point(1134, 45);
-            label16.Margin = new Padding(6, 0, 6, 0);
-            label16.Name = "label16";
-            label16.Size = new Size(34, 32);
-            label16.TabIndex = 5;
-            label16.Text = "%";
-            // 
-            // label17
-            // 
-            label17.AutoSize = true;
-            label17.Font = new Font("Segoe UI", 9F);
-            label17.Location = new Point(1171, 46);
-            label17.Margin = new Padding(6, 0, 6, 0);
-            label17.Name = "label17";
-            label17.Size = new Size(34, 32);
-            label17.TabIndex = 5;
-            label17.Text = "In";
-            // 
-            // textBox3
-            // 
-            textBox3.Font = new Font("Segoe UI", 9F);
-            textBox3.Location = new Point(1208, 41);
-            textBox3.Margin = new Padding(6);
-            textBox3.Name = "textBox3";
-            textBox3.Size = new Size(76, 39);
-            textBox3.TabIndex = 6;
-            textBox3.TextChanged += textBox3_TextChanged;
-            // 
-            // label18
-            // 
-            label18.AutoSize = true;
-            label18.Font = new Font("Segoe UI", 9F);
-            label18.Location = new Point(1302, 44);
-            label18.Margin = new Padding(6, 0, 6, 0);
-            label18.Name = "label18";
-            label18.Size = new Size(34, 32);
-            label18.TabIndex = 5;
-            label18.Text = "%";
-            // 
-            // label19
-            // 
-            label19.AutoSize = true;
-            label19.Font = new Font("Segoe UI", 9F);
-            label19.Location = new Point(1338, 42);
-            label19.Margin = new Padding(6, 0, 6, 0);
-            label19.Name = "label19";
-            label19.Size = new Size(71, 32);
-            label19.TabIndex = 5;
-            label19.Text = "Steps";
-            // 
-            // textBox4
-            // 
-            textBox4.Font = new Font("Segoe UI", 9F);
-            textBox4.Location = new Point(1410, 40);
-            textBox4.Margin = new Padding(6);
-            textBox4.Name = "textBox4";
-            textBox4.Size = new Size(60, 39);
-            textBox4.TabIndex = 6;
-            textBox4.TextChanged += textBox3_TextChanged;
-            // 
-            // label20
-            // 
-            label20.AutoSize = true;
-            label20.Font = new Font("Segoe UI", 9F);
-            label20.Location = new Point(1478, 41);
-            label20.Margin = new Padding(6, 0, 6, 0);
-            label20.Name = "label20";
-            label20.Size = new Size(71, 32);
-            label20.TabIndex = 5;
-            label20.Text = "Steps";
+            // grpDesignValue
+            // 
+            grpDesignValue.BackColor = Color.White;
+            grpDesignValue.Controls.Add(comboBox5);
+            grpDesignValue.Controls.Add(comboBox4);
+            grpDesignValue.Controls.Add(textBox10);
+            grpDesignValue.Controls.Add(textBox5);
+            grpDesignValue.Controls.Add(textBox9);
+            grpDesignValue.Controls.Add(label21);
+            grpDesignValue.Controls.Add(textBox6);
+            grpDesignValue.Controls.Add(label22);
+            grpDesignValue.Controls.Add(textBox8);
+            grpDesignValue.Controls.Add(label26);
+            grpDesignValue.Controls.Add(label25);
+            grpDesignValue.Controls.Add(label24);
+            grpDesignValue.Controls.Add(label23);
+            grpDesignValue.Controls.Add(textBox7);
+            grpDesignValue.Location = new Point(76, 77);
+            grpDesignValue.Name = "grpDesignValue";
+            grpDesignValue.Size = new Size(628, 215);
+            grpDesignValue.TabIndex = 22;
+            grpDesignValue.TabStop = false;
+            grpDesignValue.Text = "Design Values";
+            // 
+            // textBox5
+            // 
+            textBox5.Font = new Font("Segoe UI", 9F);
+            textBox5.Location = new Point(101, 91);
+            textBox5.Margin = new Padding(6);
+            textBox5.Name = "textBox5";
+            textBox5.Size = new Size(56, 39);
+            textBox5.TabIndex = 2;
+            // 
+            // label21
+            // 
+            label21.AutoSize = true;
+            label21.Font = new Font("Segoe UI", 9F);
+            label21.Location = new Point(28, 91);
+            label21.Margin = new Padding(6, 0, 6, 0);
+            label21.Name = "label21";
+            label21.Size = new Size(46, 32);
+            label21.TabIndex = 1;
+            label21.Text = "HV";
+            // 
+            // textBox6
+            // 
+            textBox6.Font = new Font("Segoe UI", 9F);
+            textBox6.Location = new Point(190, 91);
+            textBox6.Margin = new Padding(6);
+            textBox6.Name = "textBox6";
+            textBox6.Size = new Size(55, 39);
+            textBox6.TabIndex = 4;
+            // 
+            // label22
+            // 
+            label22.AutoSize = true;
+            label22.Font = new Font("Segoe UI", 9F);
+            label22.Location = new Point(28, 156);
+            label22.Margin = new Padding(6, 0, 6, 0);
+            label22.Name = "label22";
+            label22.Size = new Size(39, 32);
+            label22.TabIndex = 3;
+            label22.Text = "LV";
+            // 
+            // label23
+            // 
+            label23.AutoSize = true;
+            label23.Font = new Font("Segoe UI", 9F);
+            label23.Location = new Point(103, 53);
+            label23.Margin = new Padding(6, 0, 6, 0);
+            label23.Name = "label23";
+            label23.Size = new Size(43, 32);
+            label23.TabIndex = 5;
+            label23.Text = "1U";
+            // 
+            // textBox7
+            // 
+            textBox7.Font = new Font("Segoe UI", 9F);
+            textBox7.Location = new Point(276, 91);
+            textBox7.Margin = new Padding(6);
+            textBox7.Name = "textBox7";
+            textBox7.Size = new Size(55, 39);
+            textBox7.TabIndex = 6;
+            // 
+            // textBox8
+            // 
+            textBox8.Font = new Font("Segoe UI", 9F);
+            textBox8.Location = new Point(276, 154);
+            textBox8.Margin = new Padding(6);
+            textBox8.Name = "textBox8";
+            textBox8.Size = new Size(55, 39);
+            textBox8.TabIndex = 6;
+            // 
+            // textBox9
+            // 
+            textBox9.Font = new Font("Segoe UI", 9F);
+            textBox9.Location = new Point(190, 154);
+            textBox9.Margin = new Padding(6);
+            textBox9.Name = "textBox9";
+            textBox9.Size = new Size(55, 39);
+            textBox9.TabIndex = 4;
+            // 
+            // textBox10
+            // 
+            textBox10.Font = new Font("Segoe UI", 9F);
+            textBox10.Location = new Point(101, 154);
+            textBox10.Margin = new Padding(6);
+            textBox10.Name = "textBox10";
+            textBox10.Size = new Size(56, 39);
+            textBox10.TabIndex = 2;
+            // 
+            // comboBox4
+            // 
+            comboBox4.DropDownStyle = ComboBoxStyle.DropDownList;
+            comboBox4.Font = new Font("Segoe UI", 9F);
+            comboBox4.FormattingEnabled = true;
+            comboBox4.Items.AddRange(new object[] { "Dyn11", "Dyn1", "Yyn0", "Dd0" });
+            comboBox4.Location = new Point(362, 93);
+            comboBox4.Margin = new Padding(6);
+            comboBox4.Name = "comboBox4";
+            comboBox4.Size = new Size(71, 40);
+            comboBox4.TabIndex = 15;
+            // 
+            // comboBox5
+            // 
+            comboBox5.DropDownStyle = ComboBoxStyle.DropDownList;
+            comboBox5.Font = new Font("Segoe UI", 9F);
+            comboBox5.FormattingEnabled = true;
+            comboBox5.Items.AddRange(new object[] { "Dyn11", "Dyn1", "Yyn0", "Dd0" });
+            comboBox5.Location = new Point(362, 156);
+            comboBox5.Margin = new Padding(6);
+            comboBox5.Name = "comboBox5";
+            comboBox5.Size = new Size(71, 40);
+            comboBox5.TabIndex = 15;
+            // 
+            // label24
+            // 
+            label24.AutoSize = true;
+            label24.Font = new Font("Segoe UI", 9F);
+            label24.Location = new Point(191, 53);
+            label24.Margin = new Padding(6, 0, 6, 0);
+            label24.Name = "label24";
+            label24.Size = new Size(42, 32);
+            label24.TabIndex = 5;
+            label24.Text = "1V";
+            // 
+            // label25
+            // 
+            label25.AutoSize = true;
+            label25.Font = new Font("Segoe UI", 9F);
+            label25.Location = new Point(276, 53);
+            label25.Margin = new Padding(6, 0, 6, 0);
+            label25.Name = "label25";
+            label25.Size = new Size(49, 32);
+            label25.TabIndex = 5;
+            label25.Text = "1W";
+            // 
+            // label26
+            // 
+            label26.AutoSize = true;
+            label26.Font = new Font("Segoe UI", 9F);
+            label26.Location = new Point(368, 53);
+            label26.Margin = new Padding(6, 0, 6, 0);
+            label26.Name = "label26";
+            label26.Size = new Size(58, 32);
+            label26.TabIndex = 5;
+            label26.Text = "Unit";
+            // 
+            // label27
+            // 
+            label27.AutoSize = true;
+            label27.Font = new Font("Segoe UI", 9F);
+            label27.Location = new Point(796, 109);
+            label27.Margin = new Padding(6, 0, 6, 0);
+            label27.Name = "label27";
+            label27.Size = new Size(317, 32);
+            label27.TabIndex = 5;
+            label27.Text = "Acceptance Limit : Tolerence";
+            // 
+            // textBox11
+            // 
+            textBox11.Font = new Font("Segoe UI", 9F);
+            textBox11.Location = new Point(1125, 109);
+            textBox11.Margin = new Padding(6);
+            textBox11.Name = "textBox11";
+            textBox11.Size = new Size(143, 39);
+            textBox11.TabIndex = 2;
+            // 
+            // label28
+            // 
+            label28.AutoSize = true;
+            label28.Font = new Font("Segoe UI", 9F);
+            label28.Location = new Point(1298, 109);
+            label28.Margin = new Padding(6, 0, 6, 0);
+            label28.Name = "label28";
+            label28.Size = new Size(34, 32);
+            label28.TabIndex = 5;
+            label28.Text = "%";
+            // 
+            // groupBox2
+            // 
+            groupBox2.BackColor = Color.White;
+            groupBox2.Controls.Add(radioButton2);
+            groupBox2.Controls.Add(radioButton1);
+            groupBox2.Location = new Point(806, 157);
+            groupBox2.Name = "groupBox2";
+            groupBox2.Size = new Size(479, 108);
+            groupBox2.TabIndex = 22;
+            groupBox2.TabStop = false;
+            groupBox2.Text = "Resistance (Only for Star Winding)";
+            // 
+            // radioButton1
+            // 
+            radioButton1.AutoSize = true;
+            radioButton1.Location = new Point(38, 48);
+            radioButton1.Name = "radioButton1";
+            radioButton1.Size = new Size(125, 41);
+            radioButton1.TabIndex = 0;
+            radioButton1.TabStop = true;
+            radioButton1.Text = "Ph-Ph";
+            radioButton1.UseVisualStyleBackColor = true;
+            // 
+            // radioButton2
+            // 
+            radioButton2.AutoSize = true;
+            radioButton2.Location = new Point(241, 51);
+            radioButton2.Name = "radioButton2";
+            radioButton2.Size = new Size(113, 41);
+            radioButton2.TabIndex = 0;
+            radioButton2.TabStop = true;
+            radioButton2.Text = "Ph-N";
+            radioButton2.UseVisualStyleBackColor = true;
+            // 
+            // label29
+            // 
+            label29.AutoSize = true;
+            label29.Font = new Font("Segoe UI", 9F);
+            label29.Location = new Point(1514, 186);
+            label29.Margin = new Padding(6, 0, 6, 0);
+            label29.Name = "label29";
+            label29.Size = new Size(126, 32);
+            label29.TabIndex = 5;
+            label29.Text = "LV Current";
+            // 
+            // label30
+            // 
+            label30.AutoSize = true;
+            label30.Font = new Font("Segoe UI", 9F);
+            label30.Location = new Point(1501, 122);
+            label30.Margin = new Padding(6, 0, 6, 0);
+            label30.Name = "label30";
+            label30.Size = new Size(133, 32);
+            label30.TabIndex = 5;
+            label30.Text = "HV Current";
+            // 
+            // cmbhvCurrent
+            // 
+            cmbhvCurrent.DropDownStyle = ComboBoxStyle.DropDownList;
+            cmbhvCurrent.Font = new Font("Segoe UI", 9F);
+            cmbhvCurrent.FormattingEnabled = true;
+            cmbhvCurrent.Items.AddRange(new object[] { "Dyn11", "Dyn1", "Yyn0", "Dd0" });
+            cmbhvCurrent.Location = new Point(1669, 119);
+            cmbhvCurrent.Margin = new Padding(6);
+            cmbhvCurrent.Name = "cmbhvCurrent";
+            cmbhvCurrent.Size = new Size(133, 40);
+            cmbhvCurrent.TabIndex = 15;
+            // 
+            // cmblvCurrent
+            // 
+            cmblvCurrent.DropDownStyle = ComboBoxStyle.DropDownList;
+            cmblvCurrent.Font = new Font("Segoe UI", 9F);
+            cmblvCurrent.FormattingEnabled = true;
+            cmblvCurrent.Items.AddRange(new object[] { "Dyn11", "Dyn1", "Yyn0", "Dd0" });
+            cmblvCurrent.Location = new Point(1669, 186);
+            cmblvCurrent.Margin = new Padding(6);
+            cmblvCurrent.Name = "cmblvCurrent";
+            cmblvCurrent.Size = new Size(133, 40);
+            cmblvCurrent.TabIndex = 15;
             // 
             // NewTransformerForm
             // 
@@ -1527,9 +1843,13 @@ namespace Transformer
             pnlRight.ResumeLayout(false);
             tabControl.ResumeLayout(false);
             tabWindingResistance.ResumeLayout(false);
+            grpWindingResistance.ResumeLayout(false);
+            grpWindingResistance.PerformLayout();
             pnlLeft.ResumeLayout(false);
             panel2.ResumeLayout(false);
             panel2.PerformLayout();
+            groupBox1.ResumeLayout(false);
+            groupBox1.PerformLayout();
             grpSecondary.ResumeLayout(false);
             grpSecondary.PerformLayout();
             grpPrimary.ResumeLayout(false);
@@ -1537,8 +1857,10 @@ namespace Transformer
             panel1.ResumeLayout(false);
             panel1.PerformLayout();
             ((System.ComponentModel.ISupportInitialize)numTransformers).EndInit();
-            groupBox1.ResumeLayout(false);
-            groupBox1.PerformLayout();
+            grpDesignValue.ResumeLayout(false);
+            grpDesignValue.PerformLayout();
+            groupBox2.ResumeLayout(false);
+            groupBox2.PerformLayout();
             ResumeLayout(false);
         }
 
@@ -1664,5 +1986,30 @@ namespace Transformer
         private TextBox textBox3;
         private Label label20;
         private TextBox textBox4;
+        private GroupBox grpDesignValue;
+        private ComboBox comboBox5;
+        private ComboBox comboBox4;
+        private TextBox textBox10;
+        private TextBox textBox5;
+        private TextBox textBox9;
+        private Label label21;
+        private TextBox textBox6;
+        private Label label22;
+        private TextBox textBox8;
+        private Label label23;
+        private TextBox textBox7;
+        private GroupBox groupBox2;
+        private Label label26;
+        private Label label25;
+        private Label label24;
+        private Label label27;
+        private TextBox textBox11;
+        private Label label28;
+        private ComboBox cmblvCurrent;
+        private ComboBox cmbhvCurrent;
+        private RadioButton radioButton2;
+        private RadioButton radioButton1;
+        private Label label30;
+        private Label label29;
     }
 }
