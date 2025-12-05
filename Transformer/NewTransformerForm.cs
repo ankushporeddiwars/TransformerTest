@@ -9,29 +9,7 @@ namespace Transformer
         public NewTransformerForm()
         {
             InitializeComponent();
-            InitializeDataGrid();
             SetDefaultValues();
-        }
-
-        private void InitializeDataGrid()
-        {
-            // Setup Winding Resistance DataGridView
-            dgvWindingResistance.Columns.Clear();
-            dgvWindingResistance.Columns.Add("Winding", "Winding");
-            dgvWindingResistance.Columns.Add("Connection", "Connection");
-            dgvWindingResistance.Columns.Add("Value", "Value");
-            dgvWindingResistance.Columns.Add("Unit", "Unit");
-            dgvWindingResistance.Columns.Add("Tolerance", "Tolerance (%)");
-
-            // Add sample rows
-            dgvWindingResistance.Rows.Add("HV", "1U-1V", "", "Ω", "");
-            dgvWindingResistance.Rows.Add("HV", "1V-1W", "", "Ω", "");
-            dgvWindingResistance.Rows.Add("HV", "1W-1U", "", "Ω", "");
-            dgvWindingResistance.Rows.Add("LV", "2U-2V", "", "mΩ", "");
-            dgvWindingResistance.Rows.Add("LV", "2V-2W", "", "mΩ", "");
-            dgvWindingResistance.Rows.Add("LV", "2W-2U", "", "mΩ", "");
-
-            dgvWindingResistance.AutoSizeColumnsMode = DataGridViewAutoSizeColumnsMode.Fill;
         }
 
         private void SetDefaultValues()
@@ -93,6 +71,11 @@ namespace Transformer
         }
 
         private void textBox3_TextChanged(object sender, EventArgs e)
+        {
+
+        }
+
+        private void grpDesignValue_Enter(object sender, EventArgs e)
         {
 
         }
