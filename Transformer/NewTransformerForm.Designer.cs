@@ -179,14 +179,14 @@ namespace Transformer
             // pnlMain
             // 
             pnlMain.BackColor = Color.FromArgb(248, 250, 252);
+            pnlMain.BorderStyle = BorderStyle.FixedSingle;
             pnlMain.Controls.Add(pnlContent);
             pnlMain.Controls.Add(lblTitle);
-            pnlMain.Dock = DockStyle.Fill;
             pnlMain.Location = new Point(0, 0);
             pnlMain.Margin = new Padding(6);
             pnlMain.Name = "pnlMain";
             pnlMain.Padding = new Padding(37, 43, 37, 43);
-            pnlMain.Size = new Size(2590, 1630);
+            pnlMain.Size = new Size(2575, 1394);
             pnlMain.TabIndex = 0;
             // 
             // pnlContent
@@ -206,7 +206,7 @@ namespace Transformer
             pnlButtons.Controls.Add(btnNext);
             pnlButtons.Controls.Add(btnClose);
             pnlButtons.Controls.Add(btnSave);
-            pnlButtons.Location = new Point(2182, 21);
+            pnlButtons.Location = new Point(2122, 21);
             pnlButtons.Margin = new Padding(6);
             pnlButtons.Name = "pnlButtons";
             pnlButtons.Size = new Size(179, 326);
@@ -261,10 +261,10 @@ namespace Transformer
             // pnlRight
             // 
             pnlRight.Controls.Add(tabControl);
-            pnlRight.Location = new Point(5, 794);
+            pnlRight.Location = new Point(0, 794);
             pnlRight.Margin = new Padding(6);
             pnlRight.Name = "pnlRight";
-            pnlRight.Size = new Size(2131, 451);
+            pnlRight.Size = new Size(2110, 451);
             pnlRight.TabIndex = 1;
             // 
             // tabControl
@@ -282,7 +282,7 @@ namespace Transformer
             tabControl.Margin = new Padding(6);
             tabControl.Name = "tabControl";
             tabControl.SelectedIndex = 0;
-            tabControl.Size = new Size(2131, 451);
+            tabControl.Size = new Size(2110, 451);
             tabControl.TabIndex = 0;
             // 
             // tabWindingResistance
@@ -292,7 +292,7 @@ namespace Transformer
             tabWindingResistance.Margin = new Padding(6);
             tabWindingResistance.Name = "tabWindingResistance";
             tabWindingResistance.Padding = new Padding(6);
-            tabWindingResistance.Size = new Size(2115, 397);
+            tabWindingResistance.Size = new Size(2094, 397);
             tabWindingResistance.TabIndex = 0;
             tabWindingResistance.Text = "Winding Resistance";
             tabWindingResistance.UseVisualStyleBackColor = true;
@@ -315,7 +315,7 @@ namespace Transformer
             grpWindingResistance.Margin = new Padding(6);
             grpWindingResistance.Name = "grpWindingResistance";
             grpWindingResistance.Padding = new Padding(19, 21, 19, 21);
-            grpWindingResistance.Size = new Size(2103, 385);
+            grpWindingResistance.Size = new Size(2082, 385);
             grpWindingResistance.TabIndex = 0;
             grpWindingResistance.TabStop = false;
             // 
@@ -661,12 +661,13 @@ namespace Transformer
             pnlLeft.Location = new Point(0, -1);
             pnlLeft.Margin = new Padding(6);
             pnlLeft.Name = "pnlLeft";
-            pnlLeft.Size = new Size(2137, 789);
+            pnlLeft.Size = new Size(2110, 789);
             pnlLeft.TabIndex = 0;
             // 
             // panel2
             // 
             panel2.BackColor = Color.White;
+            panel2.BorderStyle = BorderStyle.FixedSingle;
             panel2.Controls.Add(groupBox1);
             panel2.Controls.Add(label9);
             panel2.Controls.Add(label7);
@@ -1557,6 +1558,7 @@ namespace Transformer
             // panel1
             // 
             panel1.BackColor = Color.White;
+            panel1.BorderStyle = BorderStyle.FixedSingle;
             panel1.Controls.Add(chkTotalLoss);
             panel1.Controls.Add(dtpPODate);
             panel1.Controls.Add(chkEfficiencyReg);
@@ -1826,10 +1828,11 @@ namespace Transformer
             // 
             AutoScaleDimensions = new SizeF(13F, 32F);
             AutoScaleMode = AutoScaleMode.Font;
-            ClientSize = new Size(2590, 1630);
+            ClientSize = new Size(2590, 1372);
             Controls.Add(pnlMain);
             FormBorderStyle = FormBorderStyle.None;
             Margin = new Padding(6);
+            MaximizeBox = false;
             Name = "NewTransformerForm";
             Text = "New Transformer - Entry";
             pnlMain.ResumeLayout(false);
