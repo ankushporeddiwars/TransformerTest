@@ -7,12 +7,15 @@ namespace Transformer
     {
         private bool isHovering = false;
         private readonly AuthService _auth;
-        public Login(AuthService authService)
+        private readonly TransformerService _transformerService;
+
+        public Login(AuthService authService, TransformerService transformerService)
         {
             InitializeComponent();
 
             SetStyle(ControlStyles.AllPaintingInWmPaint | ControlStyles.UserPaint | ControlStyles.DoubleBuffer, true);
             _auth = authService;
+            _transformerService = transformerService;
             FixIconDisplay();
             CreateIconImages();
         }
@@ -196,7 +199,7 @@ namespace Transformer
             if (!string.IsNullOrEmpty(txtUsername.Text) && !string.IsNullOrEmpty(txtPassword.Text))
             {
                 this.Hide();
-                ModernMainForm mainForm = new ModernMainForm();
+                ModernMainForm mainForm = new ModernMainForm(_transformerService);
                 mainForm.ShowDialog();
                 this.Close();
             }

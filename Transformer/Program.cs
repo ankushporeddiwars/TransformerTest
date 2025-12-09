@@ -19,13 +19,17 @@ namespace Transformer
 
             // Register AppDbContext with a valid connection string
             services.AddDbContext<AppDbContext>(options =>
-                options.UseSqlServer("YOUR_CONNECTION_STRING_HERE"));
+                options.UseSqlServer("Server=HP;Database=Transformer;User Id=sa;Password=Ankush1993;"));
 
             services.AddScoped<IUserRepository, UserRepository>();
+            services.AddScoped<ITransformerRepository, TransformerRepository>();
             services.AddScoped<AuthService>();
+            services.AddScoped<TransformerService>();
 
             var provider = services.BuildServiceProvider();
-            Application.Run(new Login(provider.GetRequiredService<AuthService>()));
+            Application.Run(new Login(
+                provider.GetRequiredService<AuthService>(),
+                provider.GetRequiredService<TransformerService>()));
 
             //// To customize application configuration such as set high DPI settings or default font,
             //// see https://aka.ms/applicationconfiguration.

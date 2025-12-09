@@ -1,12 +1,16 @@
 using System.Drawing.Drawing2D;
+using Transformer.Applications.Services;
 
 namespace Transformer
 {
     public partial class ModernMainForm : Form
     {
-        public ModernMainForm()
+        private readonly TransformerService _transformerService;
+
+        public ModernMainForm(TransformerService transformerService)
         {
             InitializeComponent();
+            _transformerService = transformerService;
             SetupModernStyling();
         }
 
@@ -84,7 +88,7 @@ namespace Transformer
             var newItem = menu.Items.Add("➕ New Transformer");
             var editItem = menu.Items.Add("✏️ Edit Transformer");
             
-            newItem.Click += (s, args) => OpenChildForm(new NewTransformerForm());
+            newItem.Click += (s, args) => OpenChildForm(new NewTransformerForm(_transformerService));
             
             menu.Show(btnMain, new Point(0, btnMain.Height));
         }
