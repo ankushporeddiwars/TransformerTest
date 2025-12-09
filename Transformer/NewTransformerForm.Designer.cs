@@ -33,18 +33,18 @@ namespace Transformer
             grpDesignValue = new GroupBox();
             comboBox5 = new ComboBox();
             comboBox4 = new ComboBox();
-            textBox10 = new TextBox();
-            textBox5 = new TextBox();
-            textBox9 = new TextBox();
+            txtlv1u = new TextBox();
+            txthv1u = new TextBox();
+            txtlv1v = new TextBox();
             label21 = new Label();
-            textBox6 = new TextBox();
+            txthv1v = new TextBox();
             label22 = new Label();
-            textBox8 = new TextBox();
+            txtlv1w = new TextBox();
             label26 = new Label();
             label25 = new Label();
             label24 = new Label();
             label23 = new Label();
-            textBox7 = new TextBox();
+            txthv1w = new TextBox();
             label27 = new Label();
             textBox11 = new TextBox();
             label28 = new Label();
@@ -382,18 +382,18 @@ namespace Transformer
             grpDesignValue.BackColor = Color.White;
             grpDesignValue.Controls.Add(comboBox5);
             grpDesignValue.Controls.Add(comboBox4);
-            grpDesignValue.Controls.Add(textBox10);
-            grpDesignValue.Controls.Add(textBox5);
-            grpDesignValue.Controls.Add(textBox9);
+            grpDesignValue.Controls.Add(txtlv1u);
+            grpDesignValue.Controls.Add(txthv1u);
+            grpDesignValue.Controls.Add(txtlv1v);
             grpDesignValue.Controls.Add(label21);
-            grpDesignValue.Controls.Add(textBox6);
+            grpDesignValue.Controls.Add(txthv1v);
             grpDesignValue.Controls.Add(label22);
-            grpDesignValue.Controls.Add(textBox8);
+            grpDesignValue.Controls.Add(txtlv1w);
             grpDesignValue.Controls.Add(label26);
             grpDesignValue.Controls.Add(label25);
             grpDesignValue.Controls.Add(label24);
             grpDesignValue.Controls.Add(label23);
-            grpDesignValue.Controls.Add(textBox7);
+            grpDesignValue.Controls.Add(txthv1w);
             grpDesignValue.Location = new Point(122, 64);
             grpDesignValue.Name = "grpDesignValue";
             grpDesignValue.Size = new Size(441, 179);
@@ -424,35 +424,35 @@ namespace Transformer
             comboBox4.Size = new Size(70, 40);
             comboBox4.TabIndex = 15;
             // 
-            // textBox10
+            // txtlv1u
             // 
-            textBox10.Font = new Font("Segoe UI", 9F);
-            textBox10.Location = new Point(70, 122);
-            textBox10.Name = "textBox10";
-            textBox10.Size = new Size(60, 39);
-            textBox10.TabIndex = 2;
-            textBox10.Text = "1";
-            textBox10.TextAlign = HorizontalAlignment.Center;
+            txtlv1u.Font = new Font("Segoe UI", 9F);
+            txtlv1u.Location = new Point(70, 122);
+            txtlv1u.Name = "txtlv1u";
+            txtlv1u.Size = new Size(60, 39);
+            txtlv1u.TabIndex = 2;
+            txtlv1u.Text = "1";
+            txtlv1u.TextAlign = HorizontalAlignment.Center;
             // 
-            // textBox5
+            // txthv1u
             // 
-            textBox5.Font = new Font("Segoe UI", 9F);
-            textBox5.Location = new Point(70, 74);
-            textBox5.Name = "textBox5";
-            textBox5.Size = new Size(60, 39);
-            textBox5.TabIndex = 2;
-            textBox5.Text = "1";
-            textBox5.TextAlign = HorizontalAlignment.Center;
+            txthv1u.Font = new Font("Segoe UI", 9F);
+            txthv1u.Location = new Point(70, 74);
+            txthv1u.Name = "txthv1u";
+            txthv1u.Size = new Size(60, 39);
+            txthv1u.TabIndex = 2;
+            txthv1u.Text = "1";
+            txthv1u.TextAlign = HorizontalAlignment.Center;
             // 
-            // textBox9
+            // txtlv1v
             // 
-            textBox9.Font = new Font("Segoe UI", 9F);
-            textBox9.Location = new Point(140, 122);
-            textBox9.Name = "textBox9";
-            textBox9.Size = new Size(60, 39);
-            textBox9.TabIndex = 4;
-            textBox9.Text = "1";
-            textBox9.TextAlign = HorizontalAlignment.Center;
+            txtlv1v.Font = new Font("Segoe UI", 9F);
+            txtlv1v.Location = new Point(140, 122);
+            txtlv1v.Name = "txtlv1v";
+            txtlv1v.Size = new Size(60, 39);
+            txtlv1v.TabIndex = 4;
+            txtlv1v.Text = "1";
+            txtlv1v.TextAlign = HorizontalAlignment.Center;
             // 
             // label21
             // 
@@ -464,15 +464,15 @@ namespace Transformer
             label21.TabIndex = 1;
             label21.Text = "HV";
             // 
-            // textBox6
+            // txthv1v
             // 
-            textBox6.Font = new Font("Segoe UI", 9F);
-            textBox6.Location = new Point(140, 74);
-            textBox6.Name = "textBox6";
-            textBox6.Size = new Size(60, 39);
-            textBox6.TabIndex = 4;
-            textBox6.Text = "1";
-            textBox6.TextAlign = HorizontalAlignment.Center;
+            txthv1v.Font = new Font("Segoe UI", 9F);
+            txthv1v.Location = new Point(140, 74);
+            txthv1v.Name = "txthv1v";
+            txthv1v.Size = new Size(60, 39);
+            txthv1v.TabIndex = 4;
+            txthv1v.Text = "1";
+            txthv1v.TextAlign = HorizontalAlignment.Center;
             // 
             // label22
             // 
@@ -484,15 +484,15 @@ namespace Transformer
             label22.TabIndex = 3;
             label22.Text = "LV";
             // 
-            // textBox8
+            // txtlv1w
             // 
-            textBox8.Font = new Font("Segoe UI", 9F);
-            textBox8.Location = new Point(210, 122);
-            textBox8.Name = "textBox8";
-            textBox8.Size = new Size(60, 39);
-            textBox8.TabIndex = 6;
-            textBox8.Text = "1";
-            textBox8.TextAlign = HorizontalAlignment.Center;
+            txtlv1w.Font = new Font("Segoe UI", 9F);
+            txtlv1w.Location = new Point(210, 122);
+            txtlv1w.Name = "txtlv1w";
+            txtlv1w.Size = new Size(60, 39);
+            txtlv1w.TabIndex = 6;
+            txtlv1w.Text = "1";
+            txtlv1w.TextAlign = HorizontalAlignment.Center;
             // 
             // label26
             // 
@@ -534,15 +534,15 @@ namespace Transformer
             label23.TabIndex = 5;
             label23.Text = "1U";
             // 
-            // textBox7
+            // txthv1w
             // 
-            textBox7.Font = new Font("Segoe UI", 9F);
-            textBox7.Location = new Point(210, 74);
-            textBox7.Name = "textBox7";
-            textBox7.Size = new Size(60, 39);
-            textBox7.TabIndex = 6;
-            textBox7.Text = "1";
-            textBox7.TextAlign = HorizontalAlignment.Center;
+            txthv1w.Font = new Font("Segoe UI", 9F);
+            txthv1w.Location = new Point(210, 74);
+            txthv1w.Name = "txthv1w";
+            txthv1w.Size = new Size(60, 39);
+            txthv1w.TabIndex = 6;
+            txthv1w.Text = "1";
+            txthv1w.TextAlign = HorizontalAlignment.Center;
             // 
             // label27
             // 
@@ -599,7 +599,7 @@ namespace Transformer
             tabVoltageRatio.Location = new Point(8, 46);
             tabVoltageRatio.Margin = new Padding(6);
             tabVoltageRatio.Name = "tabVoltageRatio";
-            tabVoltageRatio.Size = new Size(2115, 397);
+            tabVoltageRatio.Size = new Size(2094, 397);
             tabVoltageRatio.TabIndex = 1;
             tabVoltageRatio.Text = "Voltage Ratio";
             tabVoltageRatio.UseVisualStyleBackColor = true;
@@ -609,7 +609,7 @@ namespace Transformer
             tabInsulationResistance.Location = new Point(8, 46);
             tabInsulationResistance.Margin = new Padding(6);
             tabInsulationResistance.Name = "tabInsulationResistance";
-            tabInsulationResistance.Size = new Size(2115, 397);
+            tabInsulationResistance.Size = new Size(2094, 397);
             tabInsulationResistance.TabIndex = 2;
             tabInsulationResistance.Text = "Insulation Resistance";
             tabInsulationResistance.UseVisualStyleBackColor = true;
@@ -619,7 +619,7 @@ namespace Transformer
             tabNoLoadLoss.Location = new Point(8, 46);
             tabNoLoadLoss.Margin = new Padding(6);
             tabNoLoadLoss.Name = "tabNoLoadLoss";
-            tabNoLoadLoss.Size = new Size(2115, 397);
+            tabNoLoadLoss.Size = new Size(2094, 397);
             tabNoLoadLoss.TabIndex = 3;
             tabNoLoadLoss.Text = "No Load Loss";
             tabNoLoadLoss.UseVisualStyleBackColor = true;
@@ -629,7 +629,7 @@ namespace Transformer
             tabLoadLoss.Location = new Point(8, 46);
             tabLoadLoss.Margin = new Padding(6);
             tabLoadLoss.Name = "tabLoadLoss";
-            tabLoadLoss.Size = new Size(2115, 397);
+            tabLoadLoss.Size = new Size(2094, 397);
             tabLoadLoss.TabIndex = 4;
             tabLoadLoss.Text = "Load Loss";
             tabLoadLoss.UseVisualStyleBackColor = true;
@@ -639,7 +639,7 @@ namespace Transformer
             tabIOVT.Location = new Point(8, 46);
             tabIOVT.Margin = new Padding(6);
             tabIOVT.Name = "tabIOVT";
-            tabIOVT.Size = new Size(2115, 397);
+            tabIOVT.Size = new Size(2094, 397);
             tabIOVT.TabIndex = 5;
             tabIOVT.Text = "IOVT & Separate Source";
             tabIOVT.UseVisualStyleBackColor = true;
@@ -649,7 +649,7 @@ namespace Transformer
             tabNote.Location = new Point(8, 46);
             tabNote.Margin = new Padding(6);
             tabNote.Name = "tabNote";
-            tabNote.Size = new Size(2115, 397);
+            tabNote.Size = new Size(2094, 397);
             tabNote.TabIndex = 6;
             tabNote.Text = "Note";
             tabNote.UseVisualStyleBackColor = true;
@@ -1988,15 +1988,15 @@ namespace Transformer
         private GroupBox grpDesignValue;
         private ComboBox comboBox5;
         private ComboBox comboBox4;
-        private TextBox textBox10;
-        private TextBox textBox5;
-        private TextBox textBox9;
+        private TextBox txtlv1u;
+        private TextBox txthv1u;
+        private TextBox txtlv1v;
         private Label label21;
-        private TextBox textBox6;
+        private TextBox txthv1v;
         private Label label22;
-        private TextBox textBox8;
+        private TextBox txtlv1w;
         private Label label23;
-        private TextBox textBox7;
+        private TextBox txthv1w;
         private GroupBox groupBox2;
         private Label label26;
         private Label label25;
