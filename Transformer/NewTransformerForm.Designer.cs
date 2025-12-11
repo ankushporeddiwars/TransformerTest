@@ -241,7 +241,7 @@ namespace Transformer
             btnClose.TabIndex = 1;
             btnClose.Text = "Close";
             btnClose.UseVisualStyleBackColor = false;
-            btnClose.Click += btnCancel_Click;
+            btnClose.Click += btnSave_Click;
             // 
             // btnSave
             // 
@@ -257,6 +257,7 @@ namespace Transformer
             btnSave.TabIndex = 0;
             btnSave.Text = "Save";
             btnSave.UseVisualStyleBackColor = false;
+            btnSave.Click += btnSave_Click;
             // 
             // pnlRight
             // 

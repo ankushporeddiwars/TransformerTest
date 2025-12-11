@@ -114,7 +114,7 @@ namespace Transformer
                     txthv1w.Text = transformer.HV_1W?.ToString();
                     txtlv1w.Text = transformer.LV_1W?.ToString();
                     txtlv1v.Text = transformer.LV_1V?.ToString();
-                    txtlv1u.Text = transformer.LV_1U?.ToString();                    
+                    txtlv1u.Text = transformer.LV_1U?.ToString();
                     textBox4.Text = transformer.HV_AcceptanceLimit?.ToString();
                     textBox11.Text = transformer.LV_AcceptanceLimit?.ToString();
                     cmbhvCurrent.SelectedItem = transformer.HV_TestCurrent;
