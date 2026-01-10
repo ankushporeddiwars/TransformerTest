@@ -134,7 +134,6 @@ namespace Transformer
             dtpPODate = new DateTimePicker();
             chkEfficiencyReg = new CheckBox();
             lblManufacturer = new Label();
-            txtManufacturer = new TextBox();
             cmbReviewedBy = new ComboBox();
             lblPONo = new Label();
             lblReviewedBy = new Label();
@@ -151,9 +150,10 @@ namespace Transformer
             numTransformers = new NumericUpDown();
             lblDesignData = new Label();
             chkAutoSerial = new CheckBox();
+            label31 = new Label();
             lblTitle = new Label();
             txtTemplateName = new TextBox();
-            label31 = new Label();
+            txtManufacturer = new MaterialSkin.Controls.MaterialTextBox();
             pnlMain.SuspendLayout();
             pnlSecond.SuspendLayout();
             groupBox1.SuspendLayout();
@@ -1475,11 +1475,11 @@ namespace Transformer
             // 
             pnlFirst.BackColor = Color.White;
             pnlFirst.BorderStyle = BorderStyle.FixedSingle;
+            pnlFirst.Controls.Add(txtManufacturer);
             pnlFirst.Controls.Add(chkTotalLoss);
             pnlFirst.Controls.Add(dtpPODate);
             pnlFirst.Controls.Add(chkEfficiencyReg);
             pnlFirst.Controls.Add(lblManufacturer);
-            pnlFirst.Controls.Add(txtManufacturer);
             pnlFirst.Controls.Add(cmbReviewedBy);
             pnlFirst.Controls.Add(lblPONo);
             pnlFirst.Controls.Add(lblReviewedBy);
@@ -1544,15 +1544,6 @@ namespace Transformer
             lblManufacturer.Size = new Size(163, 32);
             lblManufacturer.TabIndex = 0;
             lblManufacturer.Text = "Manufacturer:";
-            // 
-            // txtManufacturer
-            // 
-            txtManufacturer.Font = new Font("Segoe UI", 9F);
-            txtManufacturer.Location = new Point(192, 20);
-            txtManufacturer.Margin = new Padding(6);
-            txtManufacturer.Name = "txtManufacturer";
-            txtManufacturer.Size = new Size(401, 39);
-            txtManufacturer.TabIndex = 1;
             // 
             // cmbReviewedBy
             // 
@@ -1728,6 +1719,17 @@ namespace Transformer
             chkAutoSerial.Text = "Auto Generate Serial No.";
             chkAutoSerial.UseVisualStyleBackColor = true;
             // 
+            // label31
+            // 
+            label31.AutoSize = true;
+            label31.Font = new Font("Segoe UI", 9F);
+            label31.Location = new Point(45, 102);
+            label31.Margin = new Padding(6, 0, 6, 0);
+            label31.Name = "label31";
+            label31.Size = new Size(188, 32);
+            label31.TabIndex = 0;
+            label31.Text = "Template Name:";
+            // 
             // lblTitle
             // 
             lblTitle.AutoSize = true;
@@ -1749,16 +1751,23 @@ namespace Transformer
             txtTemplateName.Size = new Size(401, 39);
             txtTemplateName.TabIndex = 1;
             // 
-            // label31
+            // txtManufacturer
             // 
-            label31.AutoSize = true;
-            label31.Font = new Font("Segoe UI", 9F);
-            label31.Location = new Point(45, 102);
-            label31.Margin = new Padding(6, 0, 6, 0);
-            label31.Name = "label31";
-            label31.Size = new Size(188, 32);
-            label31.TabIndex = 0;
-            label31.Text = "Template Name:";
+            txtManufacturer.AnimateReadOnly = false;
+            txtManufacturer.BorderStyle = BorderStyle.None;
+            txtManufacturer.Depth = 0;
+            txtManufacturer.Font = new Font("Microsoft Sans Serif", 16F, FontStyle.Regular, GraphicsUnit.Pixel);
+            txtManufacturer.Hint = "Manufacturer Name";
+            txtManufacturer.LeadingIcon = null;
+            txtManufacturer.Location = new Point(206, 12);
+            txtManufacturer.MaxLength = 50;
+            txtManufacturer.MouseState = MaterialSkin.MouseState.OUT;
+            txtManufacturer.Multiline = false;
+            txtManufacturer.Name = "txtManufacturer";
+            txtManufacturer.Size = new Size(339, 50);
+            txtManufacturer.TabIndex = 23;
+            txtManufacturer.Text = "";
+            txtManufacturer.TrailingIcon = null;
             // 
             // NewTransformerForm
             // 
@@ -1798,7 +1807,6 @@ namespace Transformer
 
         private Panel pnlMain;
         private Label lblTitle;
-        private TextBox txtManufacturer;
         private Label lblManufacturer;
         private TextBox txtPONo;
         private Label lblPONo;
@@ -1939,5 +1947,6 @@ namespace Transformer
         private TabPage tabNote;
         private Label label31;
         private TextBox txtTemplateName;
+        private MaterialSkin.Controls.MaterialTextBox txtManufacturer;
     }
 }
