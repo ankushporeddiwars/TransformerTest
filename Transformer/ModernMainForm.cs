@@ -88,7 +88,7 @@ namespace Transformer
             var newItem = menu.Items.Add("➕ New Transformer");
             var editItem = menu.Items.Add("✏️ Edit Transformer");
             
-            newItem.Click += (s, args) => OpenChildForm(new NewTransformerForm(_transformerService));
+            newItem.Click += (s, args) => OpenChildForm(new NewTransformerForm(_transformerService, "New Transformer - Entry"));
             
             menu.Show(btnMain, new Point(0, btnMain.Height));
         }
@@ -131,9 +131,11 @@ namespace Transformer
         private void btnUtility_Click(object sender, EventArgs e)
         {
             ContextMenuStrip menu = new ContextMenuStrip();
-            menu.Items.Add("⚙️ Settings");
-            menu.Items.Add("📄 Reports");
-            menu.Items.Add("📊 Calibration");
+            menu.Items.Add("Tripping Settings");
+            menu.Items.Add("Report Header");
+           var designData =  menu.Items.Add("Design Data");
+
+            designData.Click += (s, args) => OpenChildForm(new NewTransformerForm(_transformerService, "Design Data"));
             menu.Show(btnUtility, new Point(0, btnUtility.Height));
         }
 

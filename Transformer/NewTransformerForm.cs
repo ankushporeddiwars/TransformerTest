@@ -10,11 +10,19 @@ namespace Transformer
     {
         private readonly TransformerService _transformerService;
         private int? _currentTransformerId;
+        private string _titleName;
+        private bool isDesignPage = false;
 
-        public NewTransformerForm(TransformerService transformerService)
+        public NewTransformerForm(TransformerService transformerService,string titleName )
         {
             InitializeComponent();
             _transformerService = transformerService;
+            _titleName = titleName;
+            lblTitle.Text = _titleName;
+            if(_titleName == "Design Data")
+            {
+                isDesignPage = true;
+            }
             SetDefaultValues();
         }
 
@@ -30,6 +38,27 @@ namespace Transformer
             // Set default date - TODO: Add date pickers to designer
             // dtpPODate.Value = DateTime.Now;
             // dtpTestDate.Value = DateTime.Now;
+
+            //Manage Design Data & New Transformer Entry visibility
+            if (isDesignPage)
+            {
+                // Hide pnlFirst
+                pnlFirst.Visible = false;
+                
+                // Center pnlSecond and pnlThird vertically
+                int totalHeight = pnlSecond.Height + pnlThird.Height;
+                int startY = (pnlMain.Height - totalHeight) / 2;
+                
+                pnlSecond.Location = new Point(pnlSecond.Location.X, startY);
+                pnlThird.Location = new Point(pnlThird.Location.X, startY + pnlSecond.Height);
+            }
+            else
+            {
+                // Show all panels
+                pnlFirst.Visible = true;
+                pnlSecond.Visible = true;
+                pnlThird.Visible = true;
+            }
         }
 
         private void btnCancel_Click(object sender, EventArgs e)
@@ -178,16 +207,6 @@ namespace Transformer
                     cmbRefStandard.SelectedIndex = 2;
                     break;
             }
-        }
-
-        private void textBox3_TextChanged(object sender, EventArgs e)
-        {
-
-        }
-
-        private void grpDesignValue_Enter(object sender, EventArgs e)
-        {
-
         }
     }
 }
