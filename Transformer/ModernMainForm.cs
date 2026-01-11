@@ -122,9 +122,11 @@ namespace Transformer
         private void btnInstruments_Click(object sender, EventArgs e)
         {
             ContextMenuStrip menu = new ContextMenuStrip();
-            menu.Items.Add("🔌 Multimeter");
+            var multimeter = menu.Items.Add("🔌 Multimeter");
             menu.Items.Add("⚡ Power Analyzer");
             menu.Items.Add("🔋 Oscilloscope");
+
+            multimeter.Click += (s, args) => OpenChildForm(new MaterialDesignForm());
             menu.Show(btnInstruments, new Point(0, btnInstruments.Height));
         }
 
