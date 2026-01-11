@@ -113,5 +113,13 @@ namespace Transformer.Domain.Entities
         //Notes
 
         public string Notes { get; set; }
+
+        public DateTime? ModifiedDate { get; set; }
+       
+  
+
+        public TransformerTest()
+        {
+        }
     }
 }
