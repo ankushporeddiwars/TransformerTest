@@ -56,7 +56,7 @@ namespace Transformer.Domain.Entities
         public string? TapProvided { get; set; }
         public string? WindingVariation { get; set; }
         public string Voltage { get; set; }
-        public object VoltageTo { get; set; }
+        public string? VoltageTo { get; set; }
         public string VoltageIn { get; set; }
         public string VoltageSteps { get; set; }
 
@@ -65,8 +65,8 @@ namespace Transformer.Domain.Entities
         //Section 3
 
         // Winding Resistance - Design Values
-        public object HV_Unit { get; set; }
-        public object LV_Unit { get; set; }
+        public string? HV_Unit { get; set; }
+        public string? LV_Unit { get; set; }
         public decimal? HV_1U { get; set; }
         public decimal? HV_1V { get; set; }
         public decimal? HV_1W { get; set; }
@@ -92,23 +92,23 @@ namespace Transformer.Domain.Entities
         public string? CTRatio { get; set; }
 
         //Load Loss
-        public object GuaranteedLoadLoss50 { get; set; }
-        public object GuaranteedLoadLoss100 { get; set; }
-        public object GuaranteedImpedence { get; set; }
-        public object TolerenceImpedence { get; set; }
+        public decimal? GuaranteedLoadLoss50 { get; set; }
+        public decimal? GuaranteedLoadLoss100 { get; set; }
+        public decimal? GuaranteedImpedence { get; set; }
+        public decimal? TolerenceImpedence { get; set; }
         public string? PTRatioLoadLoss { get; set; }
         public string? CTRatioLoadLoss { get; set; }
         public bool TotalLossCheckBox100 { get; set; }
         public bool TotalLossCheckBox75 { get; set; }
 
         //IOVT
-        public object FrqIOVT { get; set; }
-        public object Time { get; set; }
+        public decimal? FrqIOVT { get; set; }
+        public decimal? Time { get; set; }
         public string? CTRatioIOVT { get; set; }
         public string? PTRatioIOVT { get; set; }
         public string? TimeVoltageTest { get; set; }
-        public object HV_IOVT { get; set; }
-        public object LV_IOVT { get; set; }
+        public decimal? HV_IOVT { get; set; }
+        public decimal? LV_IOVT { get; set; }
 
         //Notes
 

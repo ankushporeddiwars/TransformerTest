@@ -24,14 +24,17 @@ namespace Transformer
 
             services.AddScoped<IUserRepository, UserRepository>();
             services.AddScoped<ITransformerRepository, TransformerRepository>();
+            services.AddScoped<IMasterDataRepository, MasterDataRepository>();
             services.AddScoped<ILogger, FileLogger>();
             services.AddScoped<AuthService>();
             services.AddScoped<TransformerService>();
+            services.AddScoped<MasterDataService>();
 
             var provider = services.BuildServiceProvider();
             Application.Run(new Login(
                 provider.GetRequiredService<AuthService>(),
-                provider.GetRequiredService<TransformerService>()));
+                provider.GetRequiredService<TransformerService>(),
+                provider));
 
             //// To customize application configuration such as set high DPI settings or default font,
             //// see https://aka.ms/applicationconfiguration.

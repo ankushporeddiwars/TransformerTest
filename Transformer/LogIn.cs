@@ -9,15 +9,17 @@ namespace Transformer
         private bool isHovering = false;
         private readonly AuthService _auth;
         private readonly TransformerService _transformerService;
+        private readonly IServiceProvider _serviceProvider;
         private readonly ILogger _logger;
 
-        public Login(AuthService authService, TransformerService transformerService)
+        public Login(AuthService authService, TransformerService transformerService, IServiceProvider serviceProvider)
         {
             InitializeComponent();
 
             SetStyle(ControlStyles.AllPaintingInWmPaint | ControlStyles.UserPaint | ControlStyles.DoubleBuffer, true);
             _auth = authService;
             _transformerService = transformerService;
+            _serviceProvider = serviceProvider;
             _logger = new Transformer.Infrastructure.Services.FileLogger();
             _logger.LogInfo("Login form initialized");
             FixIconDisplay();
@@ -205,7 +207,7 @@ namespace Transformer
             {
                 _logger.LogInfo("Login successful, opening main form");
                 this.Hide();
-                ModernMainForm mainForm = new ModernMainForm(_transformerService);
+                ModernMainForm mainForm = new ModernMainForm(_transformerService, _serviceProvider);
                 mainForm.ShowDialog();
                 this.Close();
             }

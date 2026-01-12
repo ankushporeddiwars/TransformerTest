@@ -22,6 +22,42 @@ namespace Transformer.Infrastructure.Migrations
 
             SqlServerModelBuilderExtensions.UseIdentityColumns(modelBuilder);
 
+            modelBuilder.Entity("Transformer.Domain.Entities.MasterData", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("int");
+
+                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("Id"));
+
+                    b.Property<string>("Category")
+                        .IsRequired()
+                        .HasMaxLength(50)
+                        .HasColumnType("nvarchar(50)");
+
+                    b.Property<DateTime>("CreatedDate")
+                        .HasColumnType("datetime2");
+
+                    b.Property<bool>("IsActive")
+                        .HasColumnType("bit");
+
+                    b.Property<string>("Keyword")
+                        .HasMaxLength(50)
+                        .HasColumnType("nvarchar(50)");
+
+                    b.Property<int>("SortOrder")
+                        .HasColumnType("int");
+
+                    b.Property<string>("Value")
+                        .IsRequired()
+                        .HasMaxLength(100)
+                        .HasColumnType("nvarchar(100)");
+
+                    b.HasKey("Id");
+
+                    b.ToTable("MasterData");
+                });
+
             modelBuilder.Entity("Transformer.Domain.Entities.TransformerTest", b =>
                 {
                     b.Property<int>("Id")
@@ -30,18 +66,53 @@ namespace Transformer.Infrastructure.Migrations
 
                     SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("Id"));
 
+                    b.Property<decimal?>("AcceptanceCriteriavoltageRatio")
+                        .HasColumnType("decimal(18,2)");
+
+                    b.Property<decimal?>("AcceptanceTolerence")
+                        .HasColumnType("decimal(18,2)");
+
+                    b.Property<string>("CTRatio")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<string>("CTRatioIOVT")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<string>("CTRatioLoadLoss")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<string>("Conditions")
+                        .IsRequired()
+                        .HasColumnType("nvarchar(max)");
+
                     b.Property<string>("Cooling")
                         .IsRequired()
                         .HasColumnType("nvarchar(max)");
 
-                    b.Property<DateTime>("CreatedDate")
-                        .HasColumnType("datetime2");
+                    b.Property<DateOnly>("CreatedDate")
+                        .HasColumnType("date");
+
+                    b.Property<string>("DesignData")
+                        .IsRequired()
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<bool>("Efficiency")
+                        .HasColumnType("bit");
 
                     b.Property<decimal>("Frequency")
                         .HasColumnType("decimal(18,2)");
 
-                    b.Property<int>("HVVoltage")
-                        .HasColumnType("int");
+                    b.Property<decimal?>("FrqIOVT")
+                        .HasColumnType("decimal(18,2)");
+
+                    b.Property<decimal?>("GuaranteedImpedence")
+                        .HasColumnType("decimal(18,2)");
+
+                    b.Property<decimal?>("GuaranteedLoadLoss100")
+                        .HasColumnType("decimal(18,2)");
+
+                    b.Property<decimal?>("GuaranteedLoadLoss50")
+                        .HasColumnType("decimal(18,2)");
 
                     b.Property<decimal?>("HV_1U")
                         .HasColumnType("decimal(18,2)");
@@ -55,12 +126,21 @@ namespace Transformer.Infrastructure.Migrations
                     b.Property<decimal?>("HV_AcceptanceLimit")
                         .HasColumnType("decimal(18,2)");
 
+                    b.Property<decimal?>("HV_IOVT")
+                        .HasColumnType("decimal(18,2)");
+
                     b.Property<string>("HV_TestCurrent")
                         .IsRequired()
                         .HasColumnType("nvarchar(max)");
 
-                    b.Property<int>("LVVoltage")
-                        .HasColumnType("int");
+                    b.Property<string>("HV_Unit")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<decimal?>("InsulationTime")
+                        .HasColumnType("decimal(18,2)");
+
+                    b.Property<decimal>("KVA")
+                        .HasColumnType("decimal(18,2)");
 
                     b.Property<decimal?>("LV_1U")
                         .HasColumnType("decimal(18,2)");
@@ -71,27 +151,81 @@ namespace Transformer.Infrastructure.Migrations
                     b.Property<decimal?>("LV_1W")
                         .HasColumnType("decimal(18,2)");
 
-                    b.Property<decimal?>("LV_AcceptanceLimit")
+                    b.Property<decimal?>("LV_IOVT")
                         .HasColumnType("decimal(18,2)");
 
                     b.Property<string>("LV_TestCurrent")
                         .IsRequired()
                         .HasColumnType("nvarchar(max)");
 
+                    b.Property<string>("LV_Unit")
+                        .HasColumnType("nvarchar(max)");
+
                     b.Property<string>("Make")
                         .IsRequired()
                         .HasColumnType("nvarchar(max)");
 
-                    b.Property<int>("ManufacturingYear")
-                        .HasColumnType("int");
-
                     b.Property<DateTime?>("ModifiedDate")
                         .HasColumnType("datetime2");
 
-                    b.Property<decimal>("Rating")
+                    b.Property<decimal?>("NoLoadCurrent")
                         .HasColumnType("decimal(18,2)");
 
-                    b.Property<string>("RatingUnit")
+                    b.Property<decimal?>("NoLoadLoass")
+                        .HasColumnType("decimal(18,2)");
+
+                    b.Property<string>("Notes")
+                        .IsRequired()
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<string>("OilQuantity")
+                        .IsRequired()
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<DateOnly>("PODate")
+                        .HasColumnType("date");
+
+                    b.Property<string>("PTRatio")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<string>("PTRatioIOVT")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<string>("PTRatioLoadLoss")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<int>("Phase")
+                        .HasColumnType("int");
+
+                    b.Property<string>("PoNumber")
+                        .IsRequired()
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<decimal>("PrimaryCurrent")
+                        .HasColumnType("decimal(18,2)");
+
+                    b.Property<decimal?>("PrimaryFour")
+                        .HasColumnType("decimal(18,2)");
+
+                    b.Property<decimal?>("PrimaryOne")
+                        .HasColumnType("decimal(18,2)");
+
+                    b.Property<decimal?>("PrimaryThree")
+                        .HasColumnType("decimal(18,2)");
+
+                    b.Property<decimal?>("PrimaryTwo")
+                        .HasColumnType("decimal(18,2)");
+
+                    b.Property<decimal>("PrimaryVoltage")
+                        .HasColumnType("decimal(18,2)");
+
+                    b.Property<int>("Rating")
+                        .HasColumnType("int");
+
+                    b.Property<string>("RefTemprature")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<string>("ReferenceStandard")
                         .IsRequired()
                         .HasColumnType("nvarchar(max)");
 
@@ -99,12 +233,82 @@ namespace Transformer.Infrastructure.Migrations
                         .IsRequired()
                         .HasColumnType("nvarchar(max)");
 
-                    b.Property<string>("SerialNumber")
+                    b.Property<string>("ReviewedBy")
                         .IsRequired()
                         .HasColumnType("nvarchar(max)");
 
-                    b.Property<int>("Taps")
-                        .HasColumnType("int");
+                    b.Property<string>("Root")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<decimal>("SecondaryCurrent")
+                        .HasColumnType("decimal(18,2)");
+
+                    b.Property<decimal?>("SecondaryFour")
+                        .HasColumnType("decimal(18,2)");
+
+                    b.Property<decimal>("SecondaryKVA")
+                        .HasColumnType("decimal(18,2)");
+
+                    b.Property<decimal?>("SecondaryOne")
+                        .HasColumnType("decimal(18,2)");
+
+                    b.Property<decimal?>("SecondaryThree")
+                        .HasColumnType("decimal(18,2)");
+
+                    b.Property<decimal?>("SecondaryTwo")
+                        .HasColumnType("decimal(18,2)");
+
+                    b.Property<decimal>("SecondaryVoltage")
+                        .HasColumnType("decimal(18,2)");
+
+                    b.Property<bool>("SerialNumber")
+                        .HasColumnType("bit");
+
+                    b.Property<string>("StarRating")
+                        .IsRequired()
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<string>("TapChanger")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<string>("TapProvided")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<string>("TempRise")
+                        .IsRequired()
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<string>("TemperatureWinding")
+                        .IsRequired()
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<string>("TemplateName")
+                        .IsRequired()
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<DateOnly>("TestDate")
+                        .HasColumnType("date");
+
+                    b.Property<decimal?>("Time")
+                        .HasColumnType("decimal(18,2)");
+
+                    b.Property<string>("TimeVoltageTest")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<decimal?>("TolerenceImpedence")
+                        .HasColumnType("decimal(18,2)");
+
+                    b.Property<bool>("TotalLoss")
+                        .HasColumnType("bit");
+
+                    b.Property<bool>("TotalLossCheckBox100")
+                        .HasColumnType("bit");
+
+                    b.Property<bool>("TotalLossCheckBox75")
+                        .HasColumnType("bit");
+
+                    b.Property<decimal>("TransfomerQty")
+                        .HasColumnType("decimal(18,2)");
 
                     b.Property<string>("TransformerName")
                         .IsRequired()
@@ -116,6 +320,38 @@ namespace Transformer.Infrastructure.Migrations
 
                     b.Property<string>("Vector")
                         .IsRequired()
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<string>("Voltage")
+                        .IsRequired()
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<string>("VoltageIn")
+                        .IsRequired()
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<string>("VoltageSteps")
+                        .IsRequired()
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<string>("VoltageTo")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<string>("Winding")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<string>("WindingMaterial")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<string>("WindingPrimary")
+                        .IsRequired()
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<string>("WindingSecondary")
+                        .IsRequired()
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<string>("WindingVariation")
                         .HasColumnType("nvarchar(max)");
 
                     b.HasKey("Id");

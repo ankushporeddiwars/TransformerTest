@@ -1,3 +1,4 @@
+using Microsoft.Extensions.DependencyInjection;
 using System.Drawing.Drawing2D;
 using Transformer.Applications.Interfaces;
 using Transformer.Applications.Services;
@@ -7,12 +8,14 @@ namespace Transformer
     public partial class ModernMainForm : Form
     {
         private readonly TransformerService _transformerService;
+        private readonly IServiceProvider _serviceProvider;
         private readonly ILogger _logger;
 
-        public ModernMainForm(TransformerService transformerService)
+        public ModernMainForm(TransformerService transformerService, IServiceProvider serviceProvider)
         {
             InitializeComponent();
             _transformerService = transformerService;
+            _serviceProvider = serviceProvider;
             _logger = new Transformer.Infrastructure.Services.FileLogger();
             _logger.LogInfo("ModernMainForm initialized");
             SetupModernStyling();
@@ -95,7 +98,8 @@ namespace Transformer
             
             newItem.Click += (s, args) => {
                 _logger.LogInfo("New Transformer menu item selected");
-                OpenChildForm(new NewTransformerForm(_transformerService, "New Transformer - Entry"));
+                var masterDataService = _serviceProvider.GetRequiredService<MasterDataService>();
+                OpenChildForm(new NewTransformerForm(_transformerService, masterDataService, "New Transformer - Entry"));
             };
             
             menu.Show(btnMain, new Point(0, btnMain.Height));
@@ -107,7 +111,6 @@ namespace Transformer
             pnlDesignData.Visible = false;
             tabControl.Visible = false;
             pnlActions.Visible = false;
-            
             // Set up child form
             childForm.TopLevel = false;
             childForm.FormBorderStyle = FormBorderStyle.None;
@@ -148,7 +151,8 @@ namespace Transformer
 
             designData.Click += (s, args) => {
                 _logger.LogInfo("Design Data menu item selected");
-                OpenChildForm(new NewTransformerForm(_transformerService, "Design Data"));
+                var masterDataService = _serviceProvider.GetRequiredService<MasterDataService>();
+                OpenChildForm(new NewTransformerForm(_transformerService, masterDataService, "Design Data"));
             };
             menu.Show(btnUtility, new Point(0, btnUtility.Height));
         }

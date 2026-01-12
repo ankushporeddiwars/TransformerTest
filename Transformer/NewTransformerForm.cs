@@ -9,14 +9,16 @@ namespace Transformer
     public partial class NewTransformerForm : Form
     {
         private readonly TransformerService _transformerService;
+        private readonly MasterDataService _masterDataService;
         private int? _currentTransformerId;
         private string _titleName;
         private bool isDesignPage = false;
 
-        public NewTransformerForm(TransformerService transformerService, string titleName)
+        public NewTransformerForm(TransformerService transformerService, MasterDataService masterDataService, string titleName)
         {
             InitializeComponent();
             _transformerService = transformerService;
+            _masterDataService = masterDataService;
             _titleName = titleName;
             lblTitle.Text = _titleName;
             if (_titleName == "Design Data")
@@ -46,24 +48,55 @@ namespace Transformer
             this.Close();
         }
 
-        private void LoadDefaultValues()
+        private async void LoadDefaultValues()
         {
-            // Load dropdown items
-            cmbTransformerType.Items.AddRange(new[] { "Distribution", "Power", "Auto" });
-            cmbFrequency.Items.AddRange(new[] { "50", "60" });
-            cmbPhase.Items.AddRange(new[] { "Single", "Three" });
-            cmbWinding.Items.AddRange(new[] { "Two", "Three" });
-            cmbCondition.Items.AddRange(new[] { "New", "Old", "Repaired" });
-            cmbRefStandard.Items.AddRange(new[] { "IS:1180", "IEC 60076", "IEEE C57.12" });
-            cmbStarRating.Items.AddRange(new[] { "1 Star", "2 Star", "3 Star", "4 Star", "5 Star" });
-            cmbCoolingType.Items.AddRange(new[] { "ONAN", "ONAF", "OFAF", "ODAF" });
-            cmbVectorGroup.Items.AddRange(new[] { "Dyn11", "Dyn1", "Yyn0", "Dd0" });
-            cmbwindingPrimary.Items.AddRange(new[] { "Two", "Three" });
-            cmbwindingSecondary.Items.AddRange(new[] { "Two", "Three" });
-            cmbHvUnit.Items.AddRange(new[] { "Ω", "mΩ" });
-            cmbLvUnit.Items.AddRange(new[] { "mΩ", "Ω" });
-            cmbhvCurrent.Items.AddRange(new[] { "100mA–20 Ohm" });
-            cmblvCurrent.Items.AddRange(new[] { "100mA–20 Ohm" });
+            try
+            {
+                // Load dropdown items from master data
+                var transformerTypes = await _masterDataService.GetDropdownValuesAsync("TransformerType");
+                cmbTransformerType.Items.AddRange(transformerTypes.ToArray());
+                
+                var frequencies = await _masterDataService.GetDropdownValuesAsync("Frequency");
+                cmbFrequency.Items.AddRange(frequencies.ToArray());
+                
+                var phases = await _masterDataService.GetDropdownValuesAsync("Phase");
+                cmbPhase.Items.AddRange(phases.ToArray());
+                
+                var windings = await _masterDataService.GetDropdownValuesAsync("Winding");
+                cmbWinding.Items.AddRange(windings.ToArray());
+                
+                var conditions = await _masterDataService.GetDropdownValuesAsync("Condition");
+                cmbCondition.Items.AddRange(conditions.ToArray());
+                
+                var standards = await _masterDataService.GetDropdownValuesAsync("RefStandard");
+                cmbRefStandard.Items.AddRange(standards.ToArray());
+                
+                var starRatings = await _masterDataService.GetDropdownValuesAsync("StarRating");
+                cmbStarRating.Items.AddRange(starRatings.ToArray());
+                
+                var coolingTypes = await _masterDataService.GetDropdownValuesAsync("CoolingType");
+                cmbCoolingType.Items.AddRange(coolingTypes.ToArray());
+                
+                var vectorGroups = await _masterDataService.GetDropdownValuesAsync("VectorGroup");
+                cmbVectorGroup.Items.AddRange(vectorGroups.ToArray());
+                
+                var units = await _masterDataService.GetDropdownValuesAsync("Unit");
+                cmbHvUnit.Items.AddRange(units.ToArray());
+                cmbLvUnit.Items.AddRange(units.ToArray());
+                
+                var testCurrents = await _masterDataService.GetDropdownValuesAsync("TestCurrent");
+                cmbhvCurrent.Items.AddRange(testCurrents.ToArray());
+                cmblvCurrent.Items.AddRange(testCurrents.ToArray());
+            }
+            catch (Exception ex)
+            {
+                // Fallback to hardcoded values if master data fails
+                cmbTransformerType.Items.AddRange(new[] { "Distribution", "Power", "Auto" });
+                cmbFrequency.Items.AddRange(new[] { "50", "60" });
+                cmbPhase.Items.AddRange(new[] { "Single", "Three" });
+                cmbWinding.Items.AddRange(new[] { "Two", "Three" });
+                cmbCondition.Items.AddRange(new[] { "New", "Old", "Repaired" });
+            }
         }
         private void SetDefaultValues()
         {
