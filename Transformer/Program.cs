@@ -4,6 +4,7 @@ using Transformer.Applications.Interfaces;
 using Transformer.Applications.Services;
 using Transformer.Infrastructure.Data;
 using Transformer.Infrastructure.Repositories;
+using Transformer.Infrastructure.Services;
 
 namespace Transformer
 {
@@ -23,6 +24,7 @@ namespace Transformer
 
             services.AddScoped<IUserRepository, UserRepository>();
             services.AddScoped<ITransformerRepository, TransformerRepository>();
+            services.AddScoped<ILogger, FileLogger>();
             services.AddScoped<AuthService>();
             services.AddScoped<TransformerService>();
 

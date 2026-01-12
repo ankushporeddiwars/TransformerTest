@@ -1,4 +1,5 @@
 using System.Drawing.Drawing2D;
+using Transformer.Applications.Interfaces;
 using Transformer.Applications.Services;
 
 namespace Transformer
@@ -8,6 +9,7 @@ namespace Transformer
         private bool isHovering = false;
         private readonly AuthService _auth;
         private readonly TransformerService _transformerService;
+        private readonly ILogger _logger;
 
         public Login(AuthService authService, TransformerService transformerService)
         {
@@ -16,6 +18,8 @@ namespace Transformer
             SetStyle(ControlStyles.AllPaintingInWmPaint | ControlStyles.UserPaint | ControlStyles.DoubleBuffer, true);
             _auth = authService;
             _transformerService = transformerService;
+            _logger = new Transformer.Infrastructure.Services.FileLogger();
+            _logger.LogInfo("Login form initialized");
             FixIconDisplay();
             CreateIconImages();
         }
@@ -196,8 +200,10 @@ namespace Transformer
 
         private void btnLogin_Click(object sender, EventArgs e)
         {
+            _logger.LogInfo($"Login attempt for user: {txtUsername.Text}");
             if (!string.IsNullOrEmpty(txtUsername.Text) && !string.IsNullOrEmpty(txtPassword.Text))
             {
+                _logger.LogInfo("Login successful, opening main form");
                 this.Hide();
                 ModernMainForm mainForm = new ModernMainForm(_transformerService);
                 mainForm.ShowDialog();
@@ -205,6 +211,7 @@ namespace Transformer
             }
             else
             {
+                _logger.LogWarning("Login failed - missing credentials");
                 MessageBox.Show("Please enter username and password", "Login Required", MessageBoxButtons.OK, MessageBoxIcon.Warning);
             }
         }

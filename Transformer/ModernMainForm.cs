@@ -1,4 +1,5 @@
 using System.Drawing.Drawing2D;
+using Transformer.Applications.Interfaces;
 using Transformer.Applications.Services;
 
 namespace Transformer
@@ -6,11 +7,14 @@ namespace Transformer
     public partial class ModernMainForm : Form
     {
         private readonly TransformerService _transformerService;
+        private readonly ILogger _logger;
 
         public ModernMainForm(TransformerService transformerService)
         {
             InitializeComponent();
             _transformerService = transformerService;
+            _logger = new Transformer.Infrastructure.Services.FileLogger();
+            _logger.LogInfo("ModernMainForm initialized");
             SetupModernStyling();
         }
 
@@ -84,11 +88,15 @@ namespace Transformer
 
         private void btnMain_Click(object sender, EventArgs e)
         {
+            _logger.LogInfo("Main button clicked - showing context menu");
             ContextMenuStrip menu = new ContextMenuStrip();
             var newItem = menu.Items.Add("➕ New Transformer");
             var editItem = menu.Items.Add("✏️ Edit Transformer");
             
-            newItem.Click += (s, args) => OpenChildForm(new NewTransformerForm(_transformerService, "New Transformer - Entry"));
+            newItem.Click += (s, args) => {
+                _logger.LogInfo("New Transformer menu item selected");
+                OpenChildForm(new NewTransformerForm(_transformerService, "New Transformer - Entry"));
+            };
             
             menu.Show(btnMain, new Point(0, btnMain.Height));
         }
@@ -132,12 +140,16 @@ namespace Transformer
 
         private void btnUtility_Click(object sender, EventArgs e)
         {
+            _logger.LogInfo("Utility button clicked - showing context menu");
             ContextMenuStrip menu = new ContextMenuStrip();
             menu.Items.Add("Tripping Settings");
             menu.Items.Add("Report Header");
            var designData =  menu.Items.Add("Design Data");
 
-            designData.Click += (s, args) => OpenChildForm(new NewTransformerForm(_transformerService, "Design Data"));
+            designData.Click += (s, args) => {
+                _logger.LogInfo("Design Data menu item selected");
+                OpenChildForm(new NewTransformerForm(_transformerService, "Design Data"));
+            };
             menu.Show(btnUtility, new Point(0, btnUtility.Height));
         }
 
