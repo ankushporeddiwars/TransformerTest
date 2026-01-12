@@ -16,6 +16,9 @@ namespace Transformer
         private void InitializeComponent()
         {
             pnlMain = new Panel();
+            btnClose = new MaterialSkin.Controls.MaterialButton();
+            btnNext = new MaterialSkin.Controls.MaterialButton();
+            materialButton1 = new MaterialSkin.Controls.MaterialButton();
             pnlSecond = new Panel();
             groupBox1 = new GroupBox();
             cmbWindingVariation = new ComboBox();
@@ -179,7 +182,6 @@ namespace Transformer
             tabNote = new TabPage();
             txtNotes = new RichTextBox();
             pnlFirst = new Panel();
-            materialButton1 = new MaterialSkin.Controls.MaterialButton();
             txtManufacturer = new MaterialSkin.Controls.MaterialTextBox();
             chkTotalLoss = new CheckBox();
             dtpPODate = new DateTimePicker();
@@ -234,6 +236,9 @@ namespace Transformer
             // 
             pnlMain.BackColor = Color.FromArgb(248, 250, 252);
             pnlMain.BorderStyle = BorderStyle.FixedSingle;
+            pnlMain.Controls.Add(btnClose);
+            pnlMain.Controls.Add(btnNext);
+            pnlMain.Controls.Add(materialButton1);
             pnlMain.Controls.Add(pnlSecond);
             pnlMain.Controls.Add(pnlThird);
             pnlMain.Controls.Add(pnlFirst);
@@ -246,6 +251,65 @@ namespace Transformer
             pnlMain.Padding = new Padding(37, 43, 37, 43);
             pnlMain.Size = new Size(2575, 1394);
             pnlMain.TabIndex = 0;
+            // 
+            // btnClose
+            // 
+            btnClose.AutoSizeMode = AutoSizeMode.GrowAndShrink;
+            btnClose.Density = MaterialSkin.Controls.MaterialButton.MaterialButtonDensity.Default;
+            btnClose.Depth = 0;
+            btnClose.HighEmphasis = true;
+            btnClose.Icon = null;
+            btnClose.Location = new Point(2178, 273);
+            btnClose.Margin = new Padding(4, 6, 4, 6);
+            btnClose.MouseState = MaterialSkin.MouseState.HOVER;
+            btnClose.Name = "btnClose";
+            btnClose.NoAccentTextColor = Color.Green;
+            btnClose.Size = new Size(66, 36);
+            btnClose.TabIndex = 24;
+            btnClose.Text = "Close";
+            btnClose.Type = MaterialSkin.Controls.MaterialButton.MaterialButtonType.Contained;
+            btnClose.UseAccentColor = false;
+            btnClose.UseVisualStyleBackColor = true;
+            btnClose.Click += btnClose_Click;
+            // 
+            // btnNext
+            // 
+            btnNext.AutoSizeMode = AutoSizeMode.GrowAndShrink;
+            btnNext.Density = MaterialSkin.Controls.MaterialButton.MaterialButtonDensity.Default;
+            btnNext.Depth = 0;
+            btnNext.HighEmphasis = true;
+            btnNext.Icon = null;
+            btnNext.Location = new Point(2178, 212);
+            btnNext.Margin = new Padding(4, 6, 4, 6);
+            btnNext.MouseState = MaterialSkin.MouseState.HOVER;
+            btnNext.Name = "btnNext";
+            btnNext.NoAccentTextColor = Color.Green;
+            btnNext.Size = new Size(64, 36);
+            btnNext.TabIndex = 24;
+            btnNext.Text = "Next";
+            btnNext.Type = MaterialSkin.Controls.MaterialButton.MaterialButtonType.Contained;
+            btnNext.UseAccentColor = false;
+            btnNext.UseVisualStyleBackColor = true;
+            btnNext.Click += btnNext_Click;
+            // 
+            // materialButton1
+            // 
+            materialButton1.AutoSizeMode = AutoSizeMode.GrowAndShrink;
+            materialButton1.Density = MaterialSkin.Controls.MaterialButton.MaterialButtonDensity.Default;
+            materialButton1.Depth = 0;
+            materialButton1.HighEmphasis = true;
+            materialButton1.Icon = null;
+            materialButton1.Location = new Point(2178, 157);
+            materialButton1.Margin = new Padding(4, 6, 4, 6);
+            materialButton1.MouseState = MaterialSkin.MouseState.HOVER;
+            materialButton1.Name = "materialButton1";
+            materialButton1.NoAccentTextColor = Color.Green;
+            materialButton1.Size = new Size(64, 36);
+            materialButton1.TabIndex = 24;
+            materialButton1.Text = "Save";
+            materialButton1.Type = MaterialSkin.Controls.MaterialButton.MaterialButtonType.Contained;
+            materialButton1.UseAccentColor = false;
+            materialButton1.UseVisualStyleBackColor = true;
             // 
             // pnlSecond
             // 
@@ -838,7 +902,6 @@ namespace Transformer
             cmbCoolingType.DropDownStyle = ComboBoxStyle.DropDownList;
             cmbCoolingType.Font = new Font("Segoe UI", 9F);
             cmbCoolingType.FormattingEnabled = true;
-            cmbCoolingType.Items.AddRange(new object[] { "ONAN", "ONAF", "OFAF", "ODAF" });
             cmbCoolingType.Location = new Point(1893, 59);
             cmbCoolingType.Margin = new Padding(6);
             cmbCoolingType.Name = "cmbCoolingType";
@@ -850,7 +913,6 @@ namespace Transformer
             cmbTransformerType.DropDownStyle = ComboBoxStyle.DropDownList;
             cmbTransformerType.Font = new Font("Segoe UI", 9F);
             cmbTransformerType.FormattingEnabled = true;
-            cmbTransformerType.Items.AddRange(new object[] { "Distribution", "Power", "Auto" });
             cmbTransformerType.Location = new Point(234, 21);
             cmbTransformerType.Margin = new Padding(6);
             cmbTransformerType.Name = "cmbTransformerType";
@@ -884,7 +946,6 @@ namespace Transformer
             cmbRefStandard.DropDownStyle = ComboBoxStyle.DropDownList;
             cmbRefStandard.Font = new Font("Segoe UI", 9F);
             cmbRefStandard.FormattingEnabled = true;
-            cmbRefStandard.Items.AddRange(new object[] { "IS:1180 Part 1 - 2014", "IEC 60076", "IEEE C57.12" });
             cmbRefStandard.Location = new Point(726, 24);
             cmbRefStandard.Margin = new Padding(6);
             cmbRefStandard.Name = "cmbRefStandard";
@@ -927,7 +988,6 @@ namespace Transformer
             cmbStarRating.DropDownStyle = ComboBoxStyle.DropDownList;
             cmbStarRating.Font = new Font("Segoe UI", 9F);
             cmbStarRating.FormattingEnabled = true;
-            cmbStarRating.Items.AddRange(new object[] { "1 Star", "2 Star", "3 Star", "4 Star", "5 Star" });
             cmbStarRating.Location = new Point(1557, 21);
             cmbStarRating.Margin = new Padding(6);
             cmbStarRating.Name = "cmbStarRating";
@@ -950,7 +1010,6 @@ namespace Transformer
             cmbFrequency.DropDownStyle = ComboBoxStyle.DropDownList;
             cmbFrequency.Font = new Font("Segoe UI", 9F);
             cmbFrequency.FormattingEnabled = true;
-            cmbFrequency.Items.AddRange(new object[] { "50 Hz", "60 Hz" });
             cmbFrequency.Location = new Point(1893, 13);
             cmbFrequency.Margin = new Padding(6);
             cmbFrequency.Name = "cmbFrequency";
@@ -1017,7 +1076,6 @@ namespace Transformer
             cmbPhase.DropDownStyle = ComboBoxStyle.DropDownList;
             cmbPhase.Font = new Font("Segoe UI", 9F);
             cmbPhase.FormattingEnabled = true;
-            cmbPhase.Items.AddRange(new object[] { "Single", "Three" });
             cmbPhase.Location = new Point(129, 74);
             cmbPhase.Margin = new Padding(6);
             cmbPhase.Name = "cmbPhase";
@@ -1088,7 +1146,6 @@ namespace Transformer
             cmbVectorGroup.DropDownStyle = ComboBoxStyle.DropDownList;
             cmbVectorGroup.Font = new Font("Segoe UI", 9F);
             cmbVectorGroup.FormattingEnabled = true;
-            cmbVectorGroup.Items.AddRange(new object[] { "Dyn11", "Dyn1", "Yyn0", "Dd0" });
             cmbVectorGroup.Location = new Point(737, 76);
             cmbVectorGroup.Margin = new Padding(6);
             cmbVectorGroup.Name = "cmbVectorGroup";
@@ -1111,7 +1168,6 @@ namespace Transformer
             cmbwindingSecondary.DropDownStyle = ComboBoxStyle.DropDownList;
             cmbwindingSecondary.Font = new Font("Segoe UI", 9F);
             cmbwindingSecondary.FormattingEnabled = true;
-            cmbwindingSecondary.Items.AddRange(new object[] { "Two", "Three" });
             cmbwindingSecondary.Location = new Point(251, 203);
             cmbwindingSecondary.Margin = new Padding(6);
             cmbwindingSecondary.Name = "cmbwindingSecondary";
@@ -1134,7 +1190,6 @@ namespace Transformer
             cmbwindingPrimary.DropDownStyle = ComboBoxStyle.DropDownList;
             cmbwindingPrimary.Font = new Font("Segoe UI", 9F);
             cmbwindingPrimary.FormattingEnabled = true;
-            cmbwindingPrimary.Items.AddRange(new object[] { "Two", "Three" });
             cmbwindingPrimary.Location = new Point(251, 152);
             cmbwindingPrimary.Margin = new Padding(6);
             cmbwindingPrimary.Name = "cmbwindingPrimary";
@@ -1157,7 +1212,6 @@ namespace Transformer
             cmbWinding.DropDownStyle = ComboBoxStyle.DropDownList;
             cmbWinding.Font = new Font("Segoe UI", 9F);
             cmbWinding.FormattingEnabled = true;
-            cmbWinding.Items.AddRange(new object[] { "Two", "Three" });
             cmbWinding.Location = new Point(409, 77);
             cmbWinding.Margin = new Padding(6);
             cmbWinding.Name = "cmbWinding";
@@ -1253,7 +1307,6 @@ namespace Transformer
             cmblvCurrent.DropDownStyle = ComboBoxStyle.DropDownList;
             cmblvCurrent.Font = new Font("Segoe UI", 9F);
             cmblvCurrent.FormattingEnabled = true;
-            cmblvCurrent.Items.AddRange(new object[] { "100mA–20 Ohm" });
             cmblvCurrent.Location = new Point(1573, 179);
             cmblvCurrent.Name = "cmblvCurrent";
             cmblvCurrent.Size = new Size(140, 40);
@@ -1264,7 +1317,6 @@ namespace Transformer
             cmbhvCurrent.DropDownStyle = ComboBoxStyle.DropDownList;
             cmbhvCurrent.Font = new Font("Segoe UI", 9F);
             cmbhvCurrent.FormattingEnabled = true;
-            cmbhvCurrent.Items.AddRange(new object[] { "100mA–20 Ohm" });
             cmbhvCurrent.Location = new Point(1573, 119);
             cmbhvCurrent.Name = "cmbhvCurrent";
             cmbhvCurrent.Size = new Size(140, 40);
@@ -1335,7 +1387,6 @@ namespace Transformer
             cmbLvUnit.DropDownStyle = ComboBoxStyle.DropDownList;
             cmbLvUnit.Font = new Font("Segoe UI", 9F);
             cmbLvUnit.FormattingEnabled = true;
-            cmbLvUnit.Items.AddRange(new object[] { "mΩ", "Ω" });
             cmbLvUnit.Location = new Point(280, 122);
             cmbLvUnit.Name = "cmbLvUnit";
             cmbLvUnit.Size = new Size(70, 40);
@@ -1346,7 +1397,6 @@ namespace Transformer
             cmbHvUnit.DropDownStyle = ComboBoxStyle.DropDownList;
             cmbHvUnit.Font = new Font("Segoe UI", 9F);
             cmbHvUnit.FormattingEnabled = true;
-            cmbHvUnit.Items.AddRange(new object[] { "Ω", "mΩ" });
             cmbHvUnit.Location = new Point(280, 74);
             cmbHvUnit.Name = "cmbHvUnit";
             cmbHvUnit.Size = new Size(70, 40);
@@ -2103,7 +2153,6 @@ namespace Transformer
             // 
             pnlFirst.BackColor = Color.White;
             pnlFirst.BorderStyle = BorderStyle.FixedSingle;
-            pnlFirst.Controls.Add(materialButton1);
             pnlFirst.Controls.Add(txtManufacturer);
             pnlFirst.Controls.Add(chkTotalLoss);
             pnlFirst.Controls.Add(dtpPODate);
@@ -2131,25 +2180,6 @@ namespace Transformer
             pnlFirst.Name = "pnlFirst";
             pnlFirst.Size = new Size(2090, 305);
             pnlFirst.TabIndex = 2;
-            // 
-            // materialButton1
-            // 
-            materialButton1.AutoSizeMode = AutoSizeMode.GrowAndShrink;
-            materialButton1.Density = MaterialSkin.Controls.MaterialButton.MaterialButtonDensity.Default;
-            materialButton1.Depth = 0;
-            materialButton1.HighEmphasis = true;
-            materialButton1.Icon = null;
-            materialButton1.Location = new Point(396, 85);
-            materialButton1.Margin = new Padding(4, 6, 4, 6);
-            materialButton1.MouseState = MaterialSkin.MouseState.HOVER;
-            materialButton1.Name = "materialButton1";
-            materialButton1.NoAccentTextColor = Color.Green;
-            materialButton1.Size = new Size(66, 36);
-            materialButton1.TabIndex = 24;
-            materialButton1.Text = "Clear";
-            materialButton1.Type = MaterialSkin.Controls.MaterialButton.MaterialButtonType.Contained;
-            materialButton1.UseAccentColor = false;
-            materialButton1.UseVisualStyleBackColor = true;
             // 
             // txtManufacturer
             // 
@@ -2324,7 +2354,6 @@ namespace Transformer
             cmbCondition.DropDownStyle = ComboBoxStyle.DropDownList;
             cmbCondition.Font = new Font("Segoe UI", 9F);
             cmbCondition.FormattingEnabled = true;
-            cmbCondition.Items.AddRange(new object[] { "New", "Old", "Repaired" });
             cmbCondition.Location = new Point(887, 131);
             cmbCondition.Margin = new Padding(6);
             cmbCondition.Name = "cmbCondition";
@@ -2688,5 +2717,7 @@ namespace Transformer
         private TextBox txtHviovt;
         private Label label50;
         private RichTextBox txtNotes;
+        private MaterialSkin.Controls.MaterialButton btnNext;
+        private MaterialSkin.Controls.MaterialButton btnClose;
     }
 }
