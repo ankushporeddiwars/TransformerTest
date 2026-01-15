@@ -78,7 +78,6 @@ namespace Transformer
             lblJobRating = new Label();
             txtJobRating = new TextBox();
             lblStarRating = new Label();
-            cmbStarRating = new ComboBox();
             lblFrequency = new Label();
             cmbFrequency = new ComboBox();
             label4 = new Label();
@@ -182,7 +181,6 @@ namespace Transformer
             tabNote = new TabPage();
             txtNotes = new RichTextBox();
             pnlFirst = new Panel();
-            txtManufacturer = new MaterialSkin.Controls.MaterialTextBox();
             chkTotalLoss = new CheckBox();
             dtpPODate = new DateTimePicker();
             chkEfficiencyReg = new CheckBox();
@@ -190,6 +188,7 @@ namespace Transformer
             cmbReviewedBy = new ComboBox();
             label31 = new Label();
             lblPONo = new Label();
+            txtManufacturer = new TextBox();
             lblReviewedBy = new Label();
             textBox5 = new TextBox();
             txtPONo = new TextBox();
@@ -208,6 +207,7 @@ namespace Transformer
             lblTemplateName = new Label();
             lblTitle = new Label();
             txtTemplateName = new TextBox();
+            txtStarRating = new TextBox();
             pnlMain.SuspendLayout();
             pnlSecond.SuspendLayout();
             groupBox1.SuspendLayout();
@@ -343,9 +343,9 @@ namespace Transformer
             pnlSecond.Controls.Add(lblCoolingType);
             pnlSecond.Controls.Add(cmbRefStandard);
             pnlSecond.Controls.Add(lblJobRating);
+            pnlSecond.Controls.Add(txtStarRating);
             pnlSecond.Controls.Add(txtJobRating);
             pnlSecond.Controls.Add(lblStarRating);
-            pnlSecond.Controls.Add(cmbStarRating);
             pnlSecond.Controls.Add(lblFrequency);
             pnlSecond.Controls.Add(cmbFrequency);
             pnlSecond.Controls.Add(label4);
@@ -980,17 +980,6 @@ namespace Transformer
             lblStarRating.Size = new Size(134, 32);
             lblStarRating.TabIndex = 6;
             lblStarRating.Text = "Star Rating:";
-            // 
-            // cmbStarRating
-            // 
-            cmbStarRating.DropDownStyle = ComboBoxStyle.DropDownList;
-            cmbStarRating.Font = new Font("Segoe UI", 9F);
-            cmbStarRating.FormattingEnabled = true;
-            cmbStarRating.Location = new Point(1557, 21);
-            cmbStarRating.Margin = new Padding(6);
-            cmbStarRating.Name = "cmbStarRating";
-            cmbStarRating.Size = new Size(182, 40);
-            cmbStarRating.TabIndex = 7;
             // 
             // lblFrequency
             // 
@@ -2139,7 +2128,6 @@ namespace Transformer
             // 
             pnlFirst.BackColor = Color.White;
             pnlFirst.BorderStyle = BorderStyle.FixedSingle;
-            pnlFirst.Controls.Add(txtManufacturer);
             pnlFirst.Controls.Add(chkTotalLoss);
             pnlFirst.Controls.Add(dtpPODate);
             pnlFirst.Controls.Add(chkEfficiencyReg);
@@ -2147,6 +2135,7 @@ namespace Transformer
             pnlFirst.Controls.Add(cmbReviewedBy);
             pnlFirst.Controls.Add(label31);
             pnlFirst.Controls.Add(lblPONo);
+            pnlFirst.Controls.Add(txtManufacturer);
             pnlFirst.Controls.Add(lblReviewedBy);
             pnlFirst.Controls.Add(textBox5);
             pnlFirst.Controls.Add(txtPONo);
@@ -2166,24 +2155,6 @@ namespace Transformer
             pnlFirst.Name = "pnlFirst";
             pnlFirst.Size = new Size(2090, 305);
             pnlFirst.TabIndex = 2;
-            // 
-            // txtManufacturer
-            // 
-            txtManufacturer.AnimateReadOnly = false;
-            txtManufacturer.BorderStyle = BorderStyle.None;
-            txtManufacturer.Depth = 0;
-            txtManufacturer.Font = new Font("Roboto", 16F, FontStyle.Regular, GraphicsUnit.Pixel);
-            txtManufacturer.Hint = "Manufacturer Name";
-            txtManufacturer.LeadingIcon = null;
-            txtManufacturer.Location = new Point(196, 16);
-            txtManufacturer.MaxLength = 50;
-            txtManufacturer.MouseState = MaterialSkin.MouseState.OUT;
-            txtManufacturer.Multiline = false;
-            txtManufacturer.Name = "txtManufacturer";
-            txtManufacturer.Size = new Size(319, 50);
-            txtManufacturer.TabIndex = 23;
-            txtManufacturer.Text = "";
-            txtManufacturer.TrailingIcon = null;
             // 
             // chkTotalLoss
             // 
@@ -2234,6 +2205,7 @@ namespace Transformer
             cmbReviewedBy.DropDownStyle = ComboBoxStyle.DropDownList;
             cmbReviewedBy.Font = new Font("Segoe UI", 9F);
             cmbReviewedBy.FormattingEnabled = true;
+            cmbReviewedBy.Items.AddRange(new object[] { "XXX" });
             cmbReviewedBy.Location = new Point(938, 208);
             cmbReviewedBy.Margin = new Padding(6);
             cmbReviewedBy.Name = "cmbReviewedBy";
@@ -2262,6 +2234,15 @@ namespace Transformer
             lblPONo.TabIndex = 2;
             lblPONo.Text = "PO No:";
             // 
+            // txtManufacturer
+            // 
+            txtManufacturer.Font = new Font("Segoe UI", 9F);
+            txtManufacturer.Location = new Point(234, 23);
+            txtManufacturer.Margin = new Padding(6);
+            txtManufacturer.Name = "txtManufacturer";
+            txtManufacturer.Size = new Size(291, 39);
+            txtManufacturer.TabIndex = 1;
+            // 
             // lblReviewedBy
             // 
             lblReviewedBy.AutoSize = true;
@@ -2279,7 +2260,7 @@ namespace Transformer
             textBox5.Location = new Point(234, 258);
             textBox5.Margin = new Padding(6);
             textBox5.Name = "textBox5";
-            textBox5.Size = new Size(219, 39);
+            textBox5.Size = new Size(243, 39);
             textBox5.TabIndex = 3;
             // 
             // txtPONo
@@ -2296,10 +2277,11 @@ namespace Transformer
             cmbTestedBy.DropDownStyle = ComboBoxStyle.DropDownList;
             cmbTestedBy.Font = new Font("Segoe UI", 9F);
             cmbTestedBy.FormattingEnabled = true;
-            cmbTestedBy.Location = new Point(249, 202);
+            cmbTestedBy.Items.AddRange(new object[] { "ABC", "XYZ\t" });
+            cmbTestedBy.Location = new Point(234, 202);
             cmbTestedBy.Margin = new Padding(6);
             cmbTestedBy.Name = "cmbTestedBy";
-            cmbTestedBy.Size = new Size(182, 40);
+            cmbTestedBy.Size = new Size(243, 40);
             cmbTestedBy.TabIndex = 16;
             // 
             // lblPODate
@@ -2382,10 +2364,11 @@ namespace Transformer
             cmbDesignData.DropDownStyle = ComboBoxStyle.DropDownList;
             cmbDesignData.Font = new Font("Segoe UI", 9F);
             cmbDesignData.FormattingEnabled = true;
-            cmbDesignData.Location = new Point(258, 147);
+            cmbDesignData.Items.AddRange(new object[] { "ZZZ" });
+            cmbDesignData.Location = new Point(234, 147);
             cmbDesignData.Margin = new Padding(6);
             cmbDesignData.Name = "cmbDesignData";
-            cmbDesignData.Size = new Size(219, 40);
+            cmbDesignData.Size = new Size(243, 40);
             cmbDesignData.TabIndex = 12;
             // 
             // numTransformers
@@ -2454,6 +2437,15 @@ namespace Transformer
             txtTemplateName.Size = new Size(401, 39);
             txtTemplateName.TabIndex = 1;
             txtTemplateName.Visible = false;
+            // 
+            // txtStarRating
+            // 
+            txtStarRating.Font = new Font("Segoe UI", 9F);
+            txtStarRating.Location = new Point(1557, 21);
+            txtStarRating.Margin = new Padding(6);
+            txtStarRating.Name = "txtStarRating";
+            txtStarRating.Size = new Size(182, 39);
+            txtStarRating.TabIndex = 5;
             // 
             // NewTransformerForm
             // 
@@ -2594,7 +2586,6 @@ namespace Transformer
         private Label lblJobRating;
         private TextBox txtJobRating;
         private Label lblStarRating;
-        private ComboBox cmbStarRating;
         private Label lblFrequency;
         private ComboBox cmbFrequency;
         private Label label4;
@@ -2650,7 +2641,6 @@ namespace Transformer
         private TabPage tabNote;
         private Label lblTemplateName;
         private TextBox txtTemplateName;
-        private MaterialSkin.Controls.MaterialTextBox txtManufacturer;
         private MaterialSkin.Controls.MaterialButton materialButton1;
         private Label label31;
         private TextBox textBox5;
@@ -2705,5 +2695,7 @@ namespace Transformer
         private RichTextBox txtNotes;
         private MaterialSkin.Controls.MaterialButton btnNext;
         private MaterialSkin.Controls.MaterialButton btnClose;
+        private TextBox txtManufacturer;
+        private TextBox txtStarRating;
     }
 }

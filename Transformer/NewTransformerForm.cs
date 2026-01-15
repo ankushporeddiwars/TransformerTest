@@ -71,8 +71,8 @@ namespace Transformer
                 var standards = await _masterDataService.GetDropdownValuesAsync("RefStandard");
                 cmbRefStandard.Items.AddRange(standards.ToArray());
 
-                var starRatings = await _masterDataService.GetDropdownValuesAsync("StarRating");
-                cmbStarRating.Items.AddRange(starRatings.ToArray());
+                //var starRatings = await _masterDataService.GetDropdownValuesAsync("StarRating");
+                //txtStarRating.Items.AddRange(starRatings.ToArray());
 
                 var coolingTypes = await _masterDataService.GetDropdownValuesAsync("CoolingType");
                 cmbCoolingType.Items.AddRange(coolingTypes.ToArray());
@@ -161,7 +161,6 @@ namespace Transformer
             if (cmbwindingSecondary.Items.Count > 0) cmbwindingSecondary.SelectedIndex = 0;
             if (cmbCondition.Items.Count > 0) cmbCondition.SelectedIndex = 0;
             if (cmbRefStandard.Items.Count > 0) cmbRefStandard.SelectedIndex = 0;
-            if (cmbStarRating.Items.Count > 0) cmbStarRating.SelectedIndex = 0;
             if (cmbCoolingType.Items.Count > 0) cmbCoolingType.SelectedIndex = 1;
             if (cmbVectorGroup.Items.Count > 0) cmbVectorGroup.SelectedIndex = 0;
             if (cmbTapProvided.Items.Count > 0) cmbTapProvided.SelectedIndex = 0;
@@ -217,8 +216,33 @@ namespace Transformer
             this.Close();
         }
 
+        private bool ValidateForm()
+        {
+            var errors = new List<string>();
+
+            if (string.IsNullOrWhiteSpace(txtManufacturer.Text)) errors.Add("Manufacturer");
+            if (string.IsNullOrWhiteSpace(txtPONo.Text)) errors.Add("PO Number");
+            if (cmbTransformerType.SelectedIndex == -1) errors.Add("Transformer Type");
+            if (cmbRefStandard.SelectedIndex == -1) errors.Add("Reference Standard");
+            if (string.IsNullOrWhiteSpace(txtJobRating.Text)) errors.Add("Job Rating");
+            if (cmbFrequency.SelectedIndex == -1) errors.Add("Frequency");
+            if (cmbPhase.SelectedIndex == -1) errors.Add("Phase");
+            if (cmbWinding.SelectedIndex == -1) errors.Add("Winding");
+            if (cmbCondition.SelectedIndex == -1) errors.Add("Condition");
+
+            if (errors.Count > 0)
+            {
+                MessageBox.Show($"Please fill the following required fields:\n\n• {string.Join("\n• ", errors)}", 
+                    "Validation Error", MessageBoxButtons.OK, MessageBoxIcon.Warning);
+                return false;
+            }
+            return true;
+        }
+
         private async void btnSave_Click(object sender, EventArgs e)
         {
+            if (!ValidateForm()) return;
+
             try
             {
                 var transformer = new TransformerTest
@@ -238,7 +262,7 @@ namespace Transformer
                     Efficiency = chkEfficiencyReg.Checked,
                     TotalLoss = chkTotalLoss.Checked,
                     // }
-                    // TransformerName = txtTransformerName.Text, // TODO: Add control
+                    // ManufactureName = txtTransformerName.Text, // TODO: Add control
                     // SerialNumber = txtSerialNo.Text, // TODO: Add control
                     // ManufacturingYear = int.TryParse(txtYear.Text, out var year) ? year : DateTime.Now.Year, // TODO: Add control
 
@@ -247,7 +271,7 @@ namespace Transformer
                     Type = cmbTransformerType.SelectedItem?.ToString(),
                     ReferenceStandard = cmbRefStandard.SelectedItem?.ToString(),
                     Rating = int.TryParse(txtJobRating.Text, out var rating) ? rating : 0,
-                    StarRating = cmbStarRating.SelectedItem?.ToString(),
+                    StarRating = txtStarRating.Text,
                     Frequency = decimal.TryParse(cmbFrequency.SelectedItem?.ToString()?.Replace(" Hz", ""), out var freq) ? freq : 50,
                     Phase = cmbPhase.SelectedItem?.ToString() == "Three" ? 3 : 1,
                     Winding = cmbWinding.SelectedItem?.ToString(),
@@ -341,7 +365,9 @@ namespace Transformer
 
                     //Notes
                     Notes = txtNotes.Text
-                };
+                }; 
+                if (isDesignPage)
+                    transformer.TemplateName = txtTemplateName.Text;
 
                 if (_currentTransformerId.HasValue)
                 {
@@ -391,7 +417,7 @@ namespace Transformer
                     cmbTransformerType.Text = transformer.Type ?? "";
                     cmbRefStandard.Text = transformer.ReferenceStandard ?? "";
                     txtJobRating.Text = transformer.Rating.ToString();
-                    cmbStarRating.Text = transformer.StarRating ?? "";
+                    txtStarRating.Text = transformer.StarRating ?? "";
                     cmbFrequency.Text = transformer.Frequency.ToString();
                     cmbPhase.Text = transformer.Phase.ToString();
                     cmbWinding.Text = transformer.Winding ?? "";

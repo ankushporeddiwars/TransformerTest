@@ -5,7 +5,7 @@ namespace Transformer.Domain.Entities
     public class TransformerTest
     {
         public int Id { get; set; }
-        public string TemplateName { get; set; }
+        public string? TemplateName { get; set; }
         public decimal TransfomerQty { get; set; }
         public string Make { get; set; }
         public string PoNumber { get; set; }
@@ -17,7 +17,6 @@ namespace Transformer.Domain.Entities
         public string ReviewedBy { get; set; }
         public bool Efficiency { get; set; }
         public bool TotalLoss { get; set; }
-        public string TransformerName { get; set; }
         public bool SerialNumber { get; set; }
 
         //============================================
@@ -115,11 +114,10 @@ namespace Transformer.Domain.Entities
         public string Notes { get; set; }
 
         public DateTime? ModifiedDate { get; set; }
-       
-  
 
         public TransformerTest()
         {
+            CreatedDate = DateOnly.FromDateTime(DateTime.Now);
         }
     }
 }
