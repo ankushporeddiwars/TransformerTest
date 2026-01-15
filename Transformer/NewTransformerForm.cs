@@ -1,6 +1,3 @@
-using System;
-using System.Data;
-using System.Windows.Forms;
 using Transformer.Applications.Services;
 using Transformer.Domain.Entities;
 
@@ -33,16 +30,13 @@ namespace Transformer
                 txtTemplateName.Visible = false;
                 lblTemplateName.Visible = false;
             }
-            SetDefaultValues();
         }
 
-        protected override void OnLoad(EventArgs e)
+        private void NewTransformerForm_Load(object sender, EventArgs e)
         {
-            base.OnLoad(e);
             LoadDefaultValues();
             materialButton1.Click += btnSave_Click;
         }
-
         private void btnClose_Click(object sender, EventArgs e)
         {
             this.Close();
@@ -55,38 +49,95 @@ namespace Transformer
                 // Load dropdown items from master data
                 var transformerTypes = await _masterDataService.GetDropdownValuesAsync("TransformerType");
                 cmbTransformerType.Items.AddRange(transformerTypes.ToArray());
-                
-                var frequencies = await _masterDataService.GetDropdownValuesAsync("Frequency");
+
+                var frequencies = await _masterDataService.GetDropdownValuesAsync("Freq");
                 cmbFrequency.Items.AddRange(frequencies.ToArray());
-                
+
                 var phases = await _masterDataService.GetDropdownValuesAsync("Phase");
                 cmbPhase.Items.AddRange(phases.ToArray());
-                
+
                 var windings = await _masterDataService.GetDropdownValuesAsync("Winding");
                 cmbWinding.Items.AddRange(windings.ToArray());
-                
-                var conditions = await _masterDataService.GetDropdownValuesAsync("Condition");
+
+                var windingPri = await _masterDataService.GetDropdownValuesAsync("WindingPri");
+                cmbwindingPrimary.Items.AddRange(windingPri.ToArray());
+
+                var windingSec = await _masterDataService.GetDropdownValuesAsync("WindingSec");
+                cmbwindingSecondary.Items.AddRange(windingSec.ToArray());
+
+                var conditions = await _masterDataService.GetDropdownValuesAsync("TransformerCondition");
                 cmbCondition.Items.AddRange(conditions.ToArray());
-                
+
                 var standards = await _masterDataService.GetDropdownValuesAsync("RefStandard");
                 cmbRefStandard.Items.AddRange(standards.ToArray());
-                
+
                 var starRatings = await _masterDataService.GetDropdownValuesAsync("StarRating");
                 cmbStarRating.Items.AddRange(starRatings.ToArray());
-                
+
                 var coolingTypes = await _masterDataService.GetDropdownValuesAsync("CoolingType");
                 cmbCoolingType.Items.AddRange(coolingTypes.ToArray());
-                
+
                 var vectorGroups = await _masterDataService.GetDropdownValuesAsync("VectorGroup");
                 cmbVectorGroup.Items.AddRange(vectorGroups.ToArray());
-                
+
+                var TapProvided = await _masterDataService.GetDropdownValuesAsync("Tap");
+                cmbTapProvided.Items.AddRange(TapProvided.ToArray());
+                cmbWindingVariation.Items.AddRange(TapProvided.ToArray());
+
+                var tapCHanger = await _masterDataService.GetDropdownValuesAsync("TapChanger");
+                cmbTapChanger.Items.AddRange(tapCHanger.ToArray());
+
+                var root = await _masterDataService.GetDropdownValuesAsync("Root3");
+                cmbRoot.Items.AddRange(root.ToArray());
+
+                var WindingMaterial = await _masterDataService.GetDropdownValuesAsync("WindingMaterial");
+                cmbWindingMaterial.Items.AddRange(WindingMaterial.ToArray());
+
+                var RefTemp = await _masterDataService.GetDropdownValuesAsync("RefTemp");
+                cmbRefTemp.Items.AddRange(RefTemp.ToArray());
+
                 var units = await _masterDataService.GetDropdownValuesAsync("Unit");
                 cmbHvUnit.Items.AddRange(units.ToArray());
                 cmbLvUnit.Items.AddRange(units.ToArray());
-                
-                var testCurrents = await _masterDataService.GetDropdownValuesAsync("TestCurrent");
+
+                var testCurrents = await _masterDataService.GetDropdownValuesAsync("HVCurrent");
                 cmbhvCurrent.Items.AddRange(testCurrents.ToArray());
                 cmblvCurrent.Items.AddRange(testCurrents.ToArray());
+
+                var time = await _masterDataService.GetDropdownValuesAsync("Time");
+                cmbTime.Items.AddRange(time.ToArray());
+
+                var cTRatioLoadLoss = await _masterDataService.GetDropdownValuesAsync("CTLoadLoss");
+                cmbCTRatio.Items.AddRange(cTRatioLoadLoss.ToArray());
+
+                var pTRatio = await _masterDataService.GetDropdownValuesAsync("PT");
+                cmbPTRatio.Items.AddRange(pTRatio.ToArray());
+
+                var cTRatio = await _masterDataService.GetDropdownValuesAsync("CT");
+                cmbCTRatioLoadLoss.Items.AddRange(cTRatio.ToArray());
+
+                var pTRatioLoadLoss = await _masterDataService.GetDropdownValuesAsync("PT");
+                cmbPTRatioLoadLoss.Items.AddRange(pTRatioLoadLoss.ToArray());
+
+                var timeiovt = await _masterDataService.GetDropdownValuesAsync("Time");
+                cmbTimeiovt.Items.AddRange(timeiovt.ToArray());
+
+                var ptRatioiovt = await _masterDataService.GetDropdownValuesAsync("PT");
+                cmbPtRatioiovt.Items.AddRange(ptRatioiovt.ToArray());
+
+                var CtRatioiovt = await _masterDataService.GetDropdownValuesAsync("CT");
+                cmbCtRatioiovt.Items.AddRange(CtRatioiovt.ToArray());
+
+                var designData = await _masterDataService.GetDropdownValuesAsync("DesignData");
+                cmbDesignData.Items.AddRange(designData.ToArray());
+
+                var reviewedBy = await _masterDataService.GetDropdownValuesAsync("ReviewedBy");
+                cmbReviewedBy.Items.AddRange(reviewedBy.ToArray());
+
+                var testedBy = await _masterDataService.GetDropdownValuesAsync("TestedBy");
+                cmbTestedBy.Items.AddRange(testedBy.ToArray());
+
+                SetDefaultValues();
             }
             catch (Exception ex)
             {
@@ -96,16 +147,44 @@ namespace Transformer
                 cmbPhase.Items.AddRange(new[] { "Single", "Three" });
                 cmbWinding.Items.AddRange(new[] { "Two", "Three" });
                 cmbCondition.Items.AddRange(new[] { "New", "Old", "Repaired" });
+                SetDefaultValues();
             }
         }
         private void SetDefaultValues()
         {
-            // Set default values for dropdowns
+            // Set default values for all dropdowns
             if (cmbTransformerType.Items.Count > 0) cmbTransformerType.SelectedIndex = 0;
             if (cmbFrequency.Items.Count > 0) cmbFrequency.SelectedIndex = 0;
-            if (cmbPhase.Items.Count > 1) cmbPhase.SelectedIndex = 1;
+            if (cmbPhase.Items.Count > 0) cmbPhase.SelectedIndex = 0;
             if (cmbWinding.Items.Count > 0) cmbWinding.SelectedIndex = 0;
+            if (cmbwindingPrimary.Items.Count > 0) cmbwindingPrimary.SelectedIndex = 0;
+            if (cmbwindingSecondary.Items.Count > 0) cmbwindingSecondary.SelectedIndex = 0;
             if (cmbCondition.Items.Count > 0) cmbCondition.SelectedIndex = 0;
+            if (cmbRefStandard.Items.Count > 0) cmbRefStandard.SelectedIndex = 0;
+            if (cmbStarRating.Items.Count > 0) cmbStarRating.SelectedIndex = 0;
+            if (cmbCoolingType.Items.Count > 0) cmbCoolingType.SelectedIndex = 1;
+            if (cmbVectorGroup.Items.Count > 0) cmbVectorGroup.SelectedIndex = 0;
+            if (cmbTapProvided.Items.Count > 0) cmbTapProvided.SelectedIndex = 0;
+            if (cmbWindingVariation.Items.Count > 0) cmbWindingVariation.SelectedIndex = 0;
+            if (cmbTapChanger.Items.Count > 0) cmbTapChanger.SelectedIndex = 0;
+            if (cmbRoot.Items.Count > 0) cmbRoot.SelectedIndex = 0;
+            if (cmbWindingMaterial.Items.Count > 0) cmbWindingMaterial.SelectedIndex = 0;
+            if (cmbRefTemp.Items.Count > 0) cmbRefTemp.SelectedIndex = 0;
+            if (cmbHvUnit.Items.Count > 0) cmbHvUnit.SelectedIndex = 0;
+            if (cmbLvUnit.Items.Count > 0) cmbLvUnit.SelectedIndex = 0;
+            if (cmbhvCurrent.Items.Count > 0) cmbhvCurrent.SelectedIndex = 0;
+            if (cmblvCurrent.Items.Count > 0) cmblvCurrent.SelectedIndex = 0;
+            if (cmbTime.Items.Count > 0) cmbTime.SelectedIndex = 0;
+            if (cmbCTRatio.Items.Count > 0) cmbCTRatio.SelectedIndex = 0;
+            if (cmbPTRatio.Items.Count > 0) cmbPTRatio.SelectedIndex = 0;
+            if (cmbCTRatioLoadLoss.Items.Count > 0) cmbCTRatioLoadLoss.SelectedIndex = 0;
+            if (cmbPTRatioLoadLoss.Items.Count > 0) cmbPTRatioLoadLoss.SelectedIndex = 0;
+            if (cmbTimeiovt.Items.Count > 0) cmbTimeiovt.SelectedIndex = 0;
+            if (cmbPtRatioiovt.Items.Count > 0) cmbPtRatioiovt.SelectedIndex = 0;
+            if (cmbCtRatioiovt.Items.Count > 0) cmbCtRatioiovt.SelectedIndex = 0;
+            if (cmbDesignData.Items.Count > 0) cmbDesignData.SelectedIndex = 0;
+            if (cmbReviewedBy.Items.Count > 0) cmbReviewedBy.SelectedIndex = 0;
+            if (cmbTestedBy.Items.Count > 0) cmbTestedBy.SelectedIndex = 0;
 
             // Set default dates
             dtpPODate.Value = DateTime.Now;

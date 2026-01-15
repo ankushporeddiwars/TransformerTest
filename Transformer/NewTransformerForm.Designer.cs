@@ -403,7 +403,6 @@ namespace Transformer
             cmbWindingVariation.DropDownStyle = ComboBoxStyle.DropDownList;
             cmbWindingVariation.Font = new Font("Segoe UI", 9F);
             cmbWindingVariation.FormattingEnabled = true;
-            cmbWindingVariation.Items.AddRange(new object[] { "Dyn11", "Dyn1", "Yyn0", "Dd0" });
             cmbWindingVariation.Location = new Point(585, 41);
             cmbWindingVariation.Margin = new Padding(6);
             cmbWindingVariation.Name = "cmbWindingVariation";
@@ -426,7 +425,6 @@ namespace Transformer
             cmbTapProvided.DropDownStyle = ComboBoxStyle.DropDownList;
             cmbTapProvided.Font = new Font("Segoe UI", 9F);
             cmbTapProvided.FormattingEnabled = true;
-            cmbTapProvided.Items.AddRange(new object[] { "Dyn11", "Dyn1", "Yyn0", "Dd0" });
             cmbTapProvided.Location = new Point(192, 41);
             cmbTapProvided.Margin = new Padding(6);
             cmbTapProvided.Name = "cmbTapProvided";
@@ -1098,7 +1096,6 @@ namespace Transformer
             cmbWindingMaterial.DropDownStyle = ComboBoxStyle.DropDownList;
             cmbWindingMaterial.Font = new Font("Segoe UI", 9F);
             cmbWindingMaterial.FormattingEnabled = true;
-            cmbWindingMaterial.Items.AddRange(new object[] { "Dyn11", "Dyn1", "Yyn0", "Dd0" });
             cmbWindingMaterial.Location = new Point(972, 193);
             cmbWindingMaterial.Margin = new Padding(6);
             cmbWindingMaterial.Name = "cmbWindingMaterial";
@@ -1110,7 +1107,6 @@ namespace Transformer
             cmbRoot.DropDownStyle = ComboBoxStyle.DropDownList;
             cmbRoot.Font = new Font("Segoe UI", 9F);
             cmbRoot.FormattingEnabled = true;
-            cmbRoot.Items.AddRange(new object[] { "Dyn11", "Dyn1", "Yyn0", "Dd0" });
             cmbRoot.Location = new Point(972, 144);
             cmbRoot.Margin = new Padding(6);
             cmbRoot.Name = "cmbRoot";
@@ -1122,7 +1118,6 @@ namespace Transformer
             cmbRefTemp.DropDownStyle = ComboBoxStyle.DropDownList;
             cmbRefTemp.Font = new Font("Segoe UI", 9F);
             cmbRefTemp.FormattingEnabled = true;
-            cmbRefTemp.Items.AddRange(new object[] { "Dyn11", "Dyn1", "Yyn0", "Dd0" });
             cmbRefTemp.Location = new Point(1000, 245);
             cmbRefTemp.Margin = new Padding(6);
             cmbRefTemp.Name = "cmbRefTemp";
@@ -1134,7 +1129,6 @@ namespace Transformer
             cmbTapChanger.DropDownStyle = ComboBoxStyle.DropDownList;
             cmbTapChanger.Font = new Font("Segoe UI", 9F);
             cmbTapChanger.FormattingEnabled = true;
-            cmbTapChanger.Items.AddRange(new object[] { "Dyn11", "Dyn1", "Yyn0", "Dd0" });
             cmbTapChanger.Location = new Point(251, 358);
             cmbTapChanger.Margin = new Padding(6);
             cmbTapChanger.Name = "cmbTapChanger";
@@ -1632,7 +1626,6 @@ namespace Transformer
             cmbTime.DropDownStyle = ComboBoxStyle.DropDownList;
             cmbTime.Font = new Font("Segoe UI", 9F);
             cmbTime.FormattingEnabled = true;
-            cmbTime.Items.AddRange(new object[] { "Dyn11", "Dyn1", "Yyn0", "Dd0" });
             cmbTime.Location = new Point(188, 75);
             cmbTime.Margin = new Padding(6);
             cmbTime.Name = "cmbTime";
@@ -1684,7 +1677,6 @@ namespace Transformer
             cmbPTRatio.DropDownStyle = ComboBoxStyle.DropDownList;
             cmbPTRatio.Font = new Font("Segoe UI", 9F);
             cmbPTRatio.FormattingEnabled = true;
-            cmbPTRatio.Items.AddRange(new object[] { "Dyn11", "Dyn1", "Yyn0", "Dd0" });
             cmbPTRatio.Location = new Point(608, 241);
             cmbPTRatio.Margin = new Padding(6);
             cmbPTRatio.Name = "cmbPTRatio";
@@ -1696,7 +1688,6 @@ namespace Transformer
             cmbCTRatio.DropDownStyle = ComboBoxStyle.DropDownList;
             cmbCTRatio.Font = new Font("Segoe UI", 9F);
             cmbCTRatio.FormattingEnabled = true;
-            cmbCTRatio.Items.AddRange(new object[] { "Dyn11", "Dyn1", "Yyn0", "Dd0" });
             cmbCTRatio.Location = new Point(608, 189);
             cmbCTRatio.Margin = new Padding(6);
             cmbCTRatio.Name = "cmbCTRatio";
@@ -1878,7 +1869,6 @@ namespace Transformer
             cmbPTRatioLoadLoss.DropDownStyle = ComboBoxStyle.DropDownList;
             cmbPTRatioLoadLoss.Font = new Font("Segoe UI", 9F);
             cmbPTRatioLoadLoss.FormattingEnabled = true;
-            cmbPTRatioLoadLoss.Items.AddRange(new object[] { "Dyn11", "Dyn1", "Yyn0", "Dd0" });
             cmbPTRatioLoadLoss.Location = new Point(982, 107);
             cmbPTRatioLoadLoss.Margin = new Padding(6);
             cmbPTRatioLoadLoss.Name = "cmbPTRatioLoadLoss";
@@ -1890,7 +1880,6 @@ namespace Transformer
             cmbCTRatioLoadLoss.DropDownStyle = ComboBoxStyle.DropDownList;
             cmbCTRatioLoadLoss.Font = new Font("Segoe UI", 9F);
             cmbCTRatioLoadLoss.FormattingEnabled = true;
-            cmbCTRatioLoadLoss.Items.AddRange(new object[] { "Dyn11", "Dyn1", "Yyn0", "Dd0" });
             cmbCTRatioLoadLoss.Location = new Point(982, 47);
             cmbCTRatioLoadLoss.Margin = new Padding(6);
             cmbCTRatioLoadLoss.Name = "cmbCTRatioLoadLoss";
@@ -1997,7 +1986,6 @@ namespace Transformer
             cmbTimeiovt.DropDownStyle = ComboBoxStyle.DropDownList;
             cmbTimeiovt.Font = new Font("Segoe UI", 9F);
             cmbTimeiovt.FormattingEnabled = true;
-            cmbTimeiovt.Items.AddRange(new object[] { "Dyn11", "Dyn1", "Yyn0", "Dd0" });
             cmbTimeiovt.Location = new Point(209, 62);
             cmbTimeiovt.Margin = new Padding(6);
             cmbTimeiovt.Name = "cmbTimeiovt";
@@ -2111,7 +2099,6 @@ namespace Transformer
             cmbPtRatioiovt.DropDownStyle = ComboBoxStyle.DropDownList;
             cmbPtRatioiovt.Font = new Font("Segoe UI", 9F);
             cmbPtRatioiovt.FormattingEnabled = true;
-            cmbPtRatioiovt.Items.AddRange(new object[] { "Dyn11", "Dyn1", "Yyn0", "Dd0" });
             cmbPtRatioiovt.Location = new Point(197, 223);
             cmbPtRatioiovt.Margin = new Padding(6);
             cmbPtRatioiovt.Name = "cmbPtRatioiovt";
@@ -2123,7 +2110,6 @@ namespace Transformer
             cmbCtRatioiovt.DropDownStyle = ComboBoxStyle.DropDownList;
             cmbCtRatioiovt.Font = new Font("Segoe UI", 9F);
             cmbCtRatioiovt.FormattingEnabled = true;
-            cmbCtRatioiovt.Items.AddRange(new object[] { "Dyn11", "Dyn1", "Yyn0", "Dd0" });
             cmbCtRatioiovt.Location = new Point(197, 172);
             cmbCtRatioiovt.Margin = new Padding(6);
             cmbCtRatioiovt.Name = "cmbCtRatioiovt";
@@ -2396,7 +2382,6 @@ namespace Transformer
             cmbDesignData.DropDownStyle = ComboBoxStyle.DropDownList;
             cmbDesignData.Font = new Font("Segoe UI", 9F);
             cmbDesignData.FormattingEnabled = true;
-            cmbDesignData.Items.AddRange(new object[] { "Standard Design", "Custom Design", "Modified Design" });
             cmbDesignData.Location = new Point(258, 147);
             cmbDesignData.Margin = new Padding(6);
             cmbDesignData.Name = "cmbDesignData";
@@ -2481,6 +2466,7 @@ namespace Transformer
             MaximizeBox = false;
             Name = "NewTransformerForm";
             Text = "New Transformer - Entry";
+            Load += NewTransformerForm_Load;
             pnlMain.ResumeLayout(false);
             pnlMain.PerformLayout();
             pnlSecond.ResumeLayout(false);

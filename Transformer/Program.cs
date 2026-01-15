@@ -20,7 +20,7 @@ namespace Transformer
 
             // Register AppDbContext with a valid connection string
             services.AddDbContext<AppDbContext>(options =>
-                options.UseSqlServer("Server=HP;Database=Transformer;User Id=sa;Password=Ankush1993;"));
+                options.UseSqlServer("Server=HP;Database=TransformerDB;User Id=sa;Password=Ankush1993;TrustServerCertificate=True"));
 
             services.AddScoped<IUserRepository, UserRepository>();
             services.AddScoped<ITransformerRepository, TransformerRepository>();
