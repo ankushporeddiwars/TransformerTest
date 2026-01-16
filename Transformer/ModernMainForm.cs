@@ -95,13 +95,20 @@ namespace Transformer
             ContextMenuStrip menu = new ContextMenuStrip();
             var newItem = menu.Items.Add("➕ New Transformer");
             var editItem = menu.Items.Add("✏️ Edit Transformer");
-            
-            newItem.Click += (s, args) => {
+            var test = menu.Items.Add("✏️ Test Transformer");
+
+            newItem.Click += (s, args) =>
+            {
                 _logger.LogInfo("New Transformer menu item selected");
                 var masterDataService = _serviceProvider.GetRequiredService<MasterDataService>();
                 OpenChildForm(new NewTransformerForm(_transformerService, masterDataService, "New Transformer - Entry"));
             };
-            
+            test.Click += (s, args) =>
+            {
+                _logger.LogInfo("Test Transformer menu item selected");
+                var masterDataService = _serviceProvider.GetRequiredService<MasterDataService>();
+                OpenChildForm(new TransformerTestingForm(_transformerService, masterDataService));
+            };
             menu.Show(btnMain, new Point(0, btnMain.Height));
         }
 
