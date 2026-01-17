@@ -24,6 +24,7 @@ namespace Transformer
             _logger.LogInfo("Login form initialized");
             FixIconDisplay();
             CreateIconImages();
+            CreateTransformerIcon();
         }
 
         private void FixIconDisplay()
@@ -70,6 +71,33 @@ namespace Transformer
                 }
             }
             return icon;
+        }
+
+        private void CreateTransformerIcon()
+        {
+            Bitmap icon = new Bitmap(150, 120);
+            using (Graphics g = Graphics.FromImage(icon))
+            {
+                g.SmoothingMode = SmoothingMode.AntiAlias;
+                using (Pen pen = new Pen(Color.White, 3))
+                using (SolidBrush brush = new SolidBrush(Color.White))
+                {
+                    // Transformer coils
+                    g.DrawEllipse(pen, 30, 30, 40, 60);
+                    g.DrawEllipse(pen, 80, 30, 40, 60);
+
+                    // Core lines
+                    g.DrawLine(pen, 50, 20, 50, 100);
+                    g.DrawLine(pen, 100, 20, 100, 100);
+
+                    // Connection lines
+                    g.DrawLine(pen, 50, 35, 30, 35);
+                    g.DrawLine(pen, 50, 85, 30, 85);
+                    g.DrawLine(pen, 100, 35, 120, 35);
+                    g.DrawLine(pen, 100, 85, 120, 85);
+                }
+            }
+            picTransformer.Image = icon;
         }
 
         private void pnlLeft_Paint(object sender, PaintEventArgs e)
@@ -222,7 +250,7 @@ namespace Transformer
         {
             GraphicsPath path = new GraphicsPath();
             int diameter = radius * 2;
-
+            btnLogin.ForeColor = Color.White;
             path.AddArc(rect.X, rect.Y, diameter, diameter, 180, 90);
             path.AddArc(rect.Right - diameter, rect.Y, diameter, diameter, 270, 90);
             path.AddArc(rect.Right - diameter, rect.Bottom - diameter, diameter, diameter, 0, 90);

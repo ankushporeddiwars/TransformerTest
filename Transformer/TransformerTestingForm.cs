@@ -123,7 +123,7 @@ namespace Transformer
             };
             pnlLeft.Controls.Add(lblTestTitle);
 
-           
+
 
             // Right panel - Results
             var lblResults = new Label
@@ -283,9 +283,12 @@ namespace Transformer
                 Size = new Size(560, 480),
                 AutoScroll = true,
                 FlowDirection = FlowDirection.TopDown,
-                WrapContents = true
+                WrapContents = true,
+                BackgroundImage = (Image)Properties.Resources.ResourceManager.GetObject("Transfor"),   // 👈 resource image
+                BackgroundImageLayout = ImageLayout.Stretch        // or Zoom
             };
-            int lot=Convert.ToInt32(cmbLotNo.Text);
+            pnlImages.BackgroundImage = (Image)Properties.Resources.ResourceManager.GetObject("Transfor");
+            int lot = Convert.ToInt32(cmbLotNo.Text);
 
             // Add sample images
             for (int i = 1; i <= lot; i++)

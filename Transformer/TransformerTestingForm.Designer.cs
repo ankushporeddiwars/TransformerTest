@@ -361,7 +361,7 @@ namespace Transformer
             btnRightSlider.Name = "btnRightSlider";
             btnRightSlider.Size = new Size(50, 100);
             btnRightSlider.TabIndex = 0;
-            btnRightSlider.Text = "▶";
+            btnRightSlider.Text = "◀";
             btnRightSlider.UseVisualStyleBackColor = false;
             // 
             // pnlRight
