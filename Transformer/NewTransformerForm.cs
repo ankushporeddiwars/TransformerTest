@@ -232,7 +232,7 @@ namespace Transformer
 
             if (errors.Count > 0)
             {
-                MessageBox.Show($"Please fill the following required fields:\n\n• {string.Join("\n• ", errors)}", 
+                MessageBox.Show($"Please fill the following required fields:\n\n• {string.Join("\n• ", errors)}",
                     "Validation Error", MessageBoxButtons.OK, MessageBoxIcon.Warning);
                 return false;
             }
@@ -245,141 +245,158 @@ namespace Transformer
 
             try
             {
-                var transformer = new TransformerTest
+                var transformer = new TransformerTest();
+                #region Section 1
+                if (isDesignPage)
                 {
-                    //Section 1
-                    //if (isDesignPage)
-                    //          {
-                    Make = txtManufacturer.Text,
-                    PoNumber = txtPONo.Text,
-                    PODate = DateOnly.FromDateTime(dtpPODate.Value),
-                    TestDate = DateOnly.FromDateTime(dtpTestDate.Value),
-                    TransfomerQty = (int)numTransformers.Value,
-                    SerialNumber = chkAutoSerial.Checked,
-                    DesignData = cmbDesignData.Text,
-                    Conditions = cmbCondition.Text,
-                    ReviewedBy = cmbReviewedBy.Text,
-                    Efficiency = chkEfficiencyReg.Checked,
-                    TotalLoss = chkTotalLoss.Checked,
-                    // }
-                    // ManufactureName = txtTransformerName.Text, // TODO: Add control
-                    // SerialNumber = txtSerialNo.Text, // TODO: Add control
-                    // ManufacturingYear = int.TryParse(txtYear.Text, out var year) ? year : DateTime.Now.Year, // TODO: Add control
+                    transformer.Make = txtManufacturer.Text;
+                    transformer.PoNumber = txtPONo.Text;
+                    transformer.PODate = DateOnly.FromDateTime(dtpPODate.Value);
+                    transformer.TestDate = DateOnly.FromDateTime(dtpTestDate.Value);
+                    transformer.TransfomerQty = (int)numTransformers.Value;
+                    transformer.SerialNumber = chkAutoSerial.Checked;
+                    transformer.DesignData = cmbDesignData.Text;
+                    transformer.Conditions = cmbCondition.Text;
+                    transformer.ReviewedBy = cmbReviewedBy.Text;
+                    transformer.Efficiency = chkEfficiencyReg.Checked;
+                    transformer.TotalLoss = chkTotalLoss.Checked;
+                }
+                #endregion
 
-                    //Section 2
+                #region Section 2
 
-                    Type = cmbTransformerType.SelectedItem?.ToString(),
-                    ReferenceStandard = cmbRefStandard.SelectedItem?.ToString(),
-                    Rating = int.TryParse(txtJobRating.Text, out var rating) ? rating : 0,
-                    StarRating = txtStarRating.Text,
-                    Frequency = decimal.TryParse(cmbFrequency.SelectedItem?.ToString()?.Replace(" Hz", ""), out var freq) ? freq : 50,
-                    Phase = cmbPhase.SelectedItem?.ToString() == "Three" ? 3 : 1,
-                    Winding = cmbWinding.SelectedItem?.ToString(),
-                    Vector = cmbVectorGroup.SelectedItem?.ToString(),
-                    // RatingUnit = cmbRatingUnit.SelectedItem?.ToString(), // TODO: Add control
-                    Cooling = cmbCoolingType.SelectedItem?.ToString(),
+                transformer.Type = cmbTransformerType.SelectedItem?.ToString();
+                transformer.ReferenceStandard = cmbRefStandard.SelectedItem?.ToString();
+                transformer.Rating = int.TryParse(txtJobRating.Text, out var rating) ? rating : 0;
+                transformer.StarRating = txtStarRating.Text;
+                transformer.Frequency = decimal.TryParse(cmbFrequency.SelectedItem?.ToString()?.Replace(" Hz", ""), out var freq) ? freq : 50;
+                transformer.Phase = cmbPhase.SelectedItem?.ToString() == "Three" ? 3 : 1;
+                transformer.Winding = cmbWinding.SelectedItem?.ToString();
+                transformer.Vector = cmbVectorGroup.SelectedItem?.ToString();
+                // RatingUnit = cmbRatingUnit.SelectedItem?.ToString(), // TODO: Add control
+                transformer.Cooling = cmbCoolingType.SelectedItem?.ToString();
 
-                    WindingPrimary = cmbwindingPrimary.SelectedItem?.ToString(),
-                    PrimaryOne = decimal.TryParse(txtPrimaryOne.Text, out var primary1) ? primary1 : (decimal?)null,
-                    PrimaryTwo = decimal.TryParse(txtPrimaryTwo.Text, out var primary2) ? primary2 : (decimal?)null,
-                    PrimaryThree = decimal.TryParse(txtPrimaryThree.Text, out var primary3) ? primary3 : (decimal?)null,
-                    PrimaryFour = decimal.TryParse(txtPrimaryFour.Text, out var primary4) ? primary4 : (decimal?)null,
+                transformer.WindingPrimary = cmbwindingPrimary.SelectedItem?.ToString();
+                transformer.PrimaryOne = decimal.TryParse(txtPrimaryOne.Text, out var primary1) ? primary1 : (decimal?)null;
+                transformer.PrimaryTwo = decimal.TryParse(txtPrimaryTwo.Text, out var primary2) ? primary2 : (decimal?)null;
+                transformer.PrimaryThree = decimal.TryParse(txtPrimaryThree.Text, out var primary3) ? primary3 : (decimal?)null;
+                transformer.PrimaryFour = decimal.TryParse(txtPrimaryFour.Text, out var primary4) ? primary4 : (decimal?)null;
 
-                    WindingSecondary = cmbwindingSecondary.SelectedItem?.ToString(),
-                    SecondaryOne = decimal.TryParse(txtSecondaryOne.Text, out var secondary1) ? secondary1 : (decimal?)null,
-                    SecondaryTwo = decimal.TryParse(txtSecondaryTwo.Text, out var secondary2) ? secondary2 : (decimal?)null,
-                    SecondaryThree = decimal.TryParse(txtSecondaryThree.Text, out var secondary3) ? secondary3 : (decimal?)null,
-                    SecondaryFour = decimal.TryParse(txtSecondaryFour.Text, out var secondary4) ? secondary4 : (decimal?)null,
+                transformer.WindingSecondary = cmbwindingSecondary.SelectedItem?.ToString();
+                transformer.SecondaryOne = decimal.TryParse(txtSecondaryOne.Text, out var secondary1) ? secondary1 : (decimal?)null;
+                transformer.SecondaryTwo = decimal.TryParse(txtSecondaryTwo.Text, out var secondary2) ? secondary2 : (decimal?)null;
+                transformer.SecondaryThree = decimal.TryParse(txtSecondaryThree.Text, out var secondary3) ? secondary3 : (decimal?)null;
+                transformer.SecondaryFour = decimal.TryParse(txtSecondaryFour.Text, out var secondary4) ? secondary4 : (decimal?)null;
 
-                    Root = cmbRoot.SelectedItem?.ToString(),
-                    WindingMaterial = cmbWindingMaterial.SelectedItem?.ToString(),
-                    TempRise = txtTempRise.Text,
-                    TemperatureWinding = txtWinding.Text,
-                    RefTemprature = cmbRefTemp.SelectedItem?.ToString(),
+                transformer.Root = cmbRoot.SelectedItem?.ToString();
+                transformer.WindingMaterial = cmbWindingMaterial.SelectedItem?.ToString();
+                transformer.TempRise = txtTempRise.Text;
+                transformer.TemperatureWinding = txtWinding.Text;
+                transformer.RefTemprature = cmbRefTemp.SelectedItem?.ToString();
 
-                    //Primary
-                    KVA = decimal.TryParse(txtPrimaryKVA.Text, out var kva) ? kva : 0,
-                    PrimaryVoltage = decimal.TryParse(txtPrimaryVoltage.Text, out var primaryVoltage) ? primaryVoltage : 0,
-                    PrimaryCurrent = decimal.TryParse(txtPrimaryCurrent.Text, out var primaryCurrent) ? primaryCurrent : 0,
+                //Primary
+                transformer.KVA = decimal.TryParse(txtPrimaryKVA.Text, out var kva) ? kva : 0;
+                transformer.PrimaryVoltage = decimal.TryParse(txtPrimaryVoltage.Text, out var primaryVoltage) ? primaryVoltage : 0;
+                transformer.PrimaryCurrent = decimal.TryParse(txtPrimaryCurrent.Text, out var primaryCurrent) ? primaryCurrent : 0;
 
-                    //Secondary
-                    SecondaryKVA = decimal.TryParse(txtSecondaryKVA.Text, out var skva) ? skva : 0,
-                    SecondaryVoltage = decimal.TryParse(txtSecondaryVoltage.Text, out var secondaryVoltage) ? secondaryVoltage : 0,
-                    SecondaryCurrent = decimal.TryParse(txtSecondaryCurrent.Text, out var secondaryCurrent) ? secondaryCurrent : 0,
+                //Secondary
+                transformer.SecondaryKVA = decimal.TryParse(txtSecondaryKVA.Text, out var skva) ? skva : 0;
+                transformer.SecondaryVoltage = decimal.TryParse(txtSecondaryVoltage.Text, out var secondaryVoltage) ? secondaryVoltage : 0;
+                transformer.SecondaryCurrent = decimal.TryParse(txtSecondaryCurrent.Text, out var secondaryCurrent) ? secondaryCurrent : 0;
 
-                    OilQuantity = txtOilQty.Text,
-                    TapChanger = cmbTapChanger.SelectedItem?.ToString(),
-                    TapProvided = cmbTapProvided.SelectedItem?.ToString(),
-                    WindingVariation = cmbWindingVariation.SelectedItem?.ToString(),
-                    Voltage = txtVoltage.Text,
-                    VoltageTo = txtVoltageto.Text,
-                    VoltageIn = txtVoltageIn.Text,
-                    VoltageSteps = txtVoltageSteps.Text,
+                transformer.OilQuantity = txtOilQty.Text;
+                transformer.TapChanger = cmbTapChanger.SelectedItem?.ToString();
+                transformer.TapProvided = cmbTapProvided.SelectedItem?.ToString();
+                transformer.WindingVariation = cmbWindingVariation.SelectedItem?.ToString();
+                transformer.Voltage = txtVoltage.Text;
+                transformer.VoltageTo = txtVoltageto.Text;
+                transformer.VoltageIn = txtVoltageIn.Text;
+                transformer.VoltageSteps = txtVoltageSteps.Text;
+                #endregion
 
-                    //Section 3
+                #region Section 3
 
-                    //Winding Resistance
-                    HV_1U = decimal.TryParse(txthv1u.Text, out var hv1u) ? hv1u : (decimal?)null,
-                    HV_1V = decimal.TryParse(txthv1v.Text, out var hv1v) ? hv1v : (decimal?)null,
-                    HV_1W = decimal.TryParse(txthv1w.Text, out var hv1w) ? hv1w : (decimal?)null,
-                    HV_Unit = cmbHvUnit.SelectedItem?.ToString(),
-                    LV_1U = decimal.TryParse(txtlv1u.Text, out var lv1u) ? lv1u : (decimal?)null,
-                    LV_1V = decimal.TryParse(txtlv1v.Text, out var lv1v) ? lv1v : (decimal?)null,
-                    LV_1W = decimal.TryParse(txtlv1w.Text, out var lv1w) ? lv1w : (decimal?)null,
-                    LV_Unit = cmbLvUnit.SelectedItem?.ToString(),
-                    AcceptanceTolerence = decimal.TryParse(txtAcceptanceLimitTolerence.Text, out var lvLimit) ? lvLimit : (decimal?)null,
-                    HV_TestCurrent = cmbhvCurrent.SelectedItem?.ToString(),
-                    LV_TestCurrent = cmblvCurrent.SelectedItem?.ToString(),
-                    ResistanceType = rdbPh.Checked ? "Ph-Ph" : "Ph-N",
+                //Winding Resistance
+                transformer.HV_1U = decimal.TryParse(txthv1u.Text, out var hv1u) ? hv1u : (decimal?)null;
+                transformer.HV_1V = decimal.TryParse(txthv1v.Text, out var hv1v) ? hv1v : (decimal?)null;
+                transformer.HV_1W = decimal.TryParse(txthv1w.Text, out var hv1w) ? hv1w : (decimal?)null;
+                transformer.HV_Unit = cmbHvUnit.SelectedItem?.ToString();
+                transformer.LV_1U = decimal.TryParse(txtlv1u.Text, out var lv1u) ? lv1u : (decimal?)null;
+                transformer.LV_1V = decimal.TryParse(txtlv1v.Text, out var lv1v) ? lv1v : (decimal?)null;
+                transformer.LV_1W = decimal.TryParse(txtlv1w.Text, out var lv1w) ? lv1w : (decimal?)null;
+                transformer.LV_Unit = cmbLvUnit.SelectedItem?.ToString();
+                transformer.AcceptanceTolerence = decimal.TryParse(txtAcceptanceLimitTolerence.Text, out var lvLimit) ? lvLimit : (decimal?)null;
+                    transformer.HV_TestCurrent = cmbhvCurrent.SelectedItem?.ToString();
+                transformer.LV_TestCurrent = cmblvCurrent.SelectedItem?.ToString();
+                transformer.ResistanceType = rdbPh.Checked ? "Ph-Ph" : "Ph-N";
 
-                    //Insulation Resistance
-                    InsulationTime = decimal.TryParse(cmbTime.Text, out var time) ? time : (decimal?)null,
+                //Insulation Resistance
+                transformer.InsulationTime = decimal.TryParse(cmbTime.Text, out var time) ? time : (decimal?)null;
 
-                    //Voltage Ratio
-                    AcceptanceCriteriavoltageRatio = decimal.TryParse(txtAcceptanceCriteria.Text, out var voltageRatio) ? voltageRatio : (decimal?)null,
+                //Voltage Ratio
+                transformer.AcceptanceCriteriavoltageRatio = decimal.TryParse(txtAcceptanceCriteria.Text, out var voltageRatio) ? voltageRatio : (decimal?)null;
 
-                    //No Load Loss
-                    NoLoadLoass = decimal.TryParse(txtNoLoadLoss.Text, out var noLoadLoss) ? noLoadLoss : (decimal?)null,
-                    NoLoadCurrent = decimal.TryParse(txtNoLoadCurrent.Text, out var noLoadCurrent) ? noLoadCurrent : (decimal?)null,
-                    CTRatio = cmbCTRatio.SelectedItem?.ToString(),
-                    PTRatio = cmbPTRatio.SelectedItem?.ToString(),
+                //No Load Loss
+                transformer.NoLoadLoass = decimal.TryParse(txtNoLoadLoss.Text, out var noLoadLoss) ? noLoadLoss : (decimal?)null;
+                transformer.NoLoadCurrent = decimal.TryParse(txtNoLoadCurrent.Text, out var noLoadCurrent) ? noLoadCurrent : (decimal?)null;
+                transformer.CTRatio = cmbCTRatio.SelectedItem?.ToString();
+                transformer.PTRatio = cmbPTRatio.SelectedItem?.ToString();
 
-                    //Load Loss
-                    GuaranteedLoadLoss50 = decimal.TryParse(txtGuaranteedLoadLoss50.Text, out var LoadLoss50) ? LoadLoss50 : null,
-                    GuaranteedLoadLoss100 = decimal.TryParse(txtGuaranteedLoadLoss100.Text, out var LoadLoss100) ? LoadLoss100 : null,
-                    GuaranteedImpedence = decimal.TryParse(txtGuaranteedImpedence.Text, out var Impedence) ? Impedence : null,
-                    TolerenceImpedence = decimal.TryParse(txtTolerenceImpedence.Text, out var TolerenceImpedence) ? TolerenceImpedence : null,
-                    CTRatioLoadLoss = cmbCTRatioLoadLoss.SelectedItem?.ToString(),
-                    PTRatioLoadLoss = cmbCTRatioLoadLoss.SelectedItem?.ToString(),
-                    TotalLossCheckBox100 = chkTotalLoss100.Checked,
-                    TotalLossCheckBox75 = chkTotalLoss75.Checked,
+                //Load Loss
+                transformer.GuaranteedLoadLoss50 = decimal.TryParse(txtGuaranteedLoadLoss50.Text, out var LoadLoss50) ? LoadLoss50 : null;
+                transformer.GuaranteedLoadLoss100 = decimal.TryParse(txtGuaranteedLoadLoss100.Text, out var LoadLoss100) ? LoadLoss100 : null;
+                transformer.GuaranteedImpedence = decimal.TryParse(txtGuaranteedImpedence.Text, out var Impedence) ? Impedence : null;
+                transformer.TolerenceImpedence = decimal.TryParse(txtTolerenceImpedence.Text, out var TolerenceImpedence) ? TolerenceImpedence : null;
+                transformer.CTRatioLoadLoss = cmbCTRatioLoadLoss.SelectedItem?.ToString();
+                transformer.PTRatioLoadLoss = cmbCTRatioLoadLoss.SelectedItem?.ToString();
+                transformer.TotalLossCheckBox100 = chkTotalLoss100.Checked;
+                transformer.TotalLossCheckBox75 = chkTotalLoss75.Checked;
 
-                    //IOVT
-                    FrqIOVT = decimal.TryParse(txtFreqiovt.Text, out var Freq) ? Freq : null,
-                    Time = decimal.TryParse(txtTimeiovt.Text, out var TimeIovt) ? TimeIovt : null,
-                    CTRatioIOVT = cmbCtRatioiovt.SelectedItem?.ToString(),
-                    PTRatioIOVT = cmbPtRatioiovt.SelectedItem?.ToString(),
-                    TimeVoltageTest = cmbTimeiovt.SelectedItem?.ToString(),
-                    HV_IOVT = decimal.TryParse(txtHviovt.Text, out var HViovt) ? HViovt : null,
-                    LV_IOVT = decimal.TryParse(txtLviovt.Text, out var LViovt) ? LViovt : null,
+                //IOVT
+                transformer.FrqIOVT = decimal.TryParse(txtFreqiovt.Text, out var Freq) ? Freq : null;
+                transformer.Time = decimal.TryParse(txtTimeiovt.Text, out var TimeIovt) ? TimeIovt : null;
+                transformer.CTRatioIOVT = cmbCtRatioiovt.SelectedItem?.ToString();
+                transformer.PTRatioIOVT = cmbPtRatioiovt.SelectedItem?.ToString();
+                transformer.TimeVoltageTest = cmbTimeiovt.SelectedItem?.ToString();
+                transformer.HV_IOVT = decimal.TryParse(txtHviovt.Text, out var HViovt) ? HViovt : null;
+                transformer.LV_IOVT = decimal.TryParse(txtLviovt.Text, out var LViovt) ? LViovt : null;
 
-                    //Notes
-                    Notes = txtNotes.Text
-                }; 
+                //Notes
+                transformer.Notes = txtNotes.Text;
+
+                #endregion
+
                 if (isDesignPage)
                     transformer.TemplateName = txtTemplateName.Text;
-
-                if (_currentTransformerId.HasValue)
+                if (isDesignPage)
                 {
-                    transformer.Id = _currentTransformerId.Value;
-                    await _transformerService.UpdateAsync(transformer);
-                    MessageBox.Show("Transformer updated successfully!", "Success", MessageBoxButtons.OK, MessageBoxIcon.Information);
+                    if (_currentTransformerId.HasValue)
+                    {
+                        transformer.Id = _currentTransformerId.Value;
+                        await _transformerService.UpdateAsync(transformer);
+                        MessageBox.Show("Transformer updated successfully!", "Success", MessageBoxButtons.OK, MessageBoxIcon.Information);
+                    }
+                    else
+                    {
+                        var result = await _transformerService.CreateAsync(transformer);
+                        _currentTransformerId = result.Id;
+                        MessageBox.Show("Transformer saved successfully!", "Success", MessageBoxButtons.OK, MessageBoxIcon.Information);
+                    }
                 }
                 else
                 {
-                    var result = await _transformerService.CreateAsync(transformer);
-                    _currentTransformerId = result.Id;
-                    MessageBox.Show("Transformer saved successfully!", "Success", MessageBoxButtons.OK, MessageBoxIcon.Information);
+                    if (_currentTransformerId.HasValue)
+                    {
+                        transformer.Id = _currentTransformerId.Value;
+                        await _transformerService.UpdateAsync(transformer);
+                        MessageBox.Show("Transformer updated successfully!", "Success", MessageBoxButtons.OK, MessageBoxIcon.Information);
+                    }
+                    else
+                    {
+                        var result = await _transformerService.CreateAsync(transformer);
+                        _currentTransformerId = result.Id;
+                        MessageBox.Show("Transformer saved successfully!", "Success", MessageBoxButtons.OK, MessageBoxIcon.Information);
+                    }
                 }
             }
             catch (Exception ex)
