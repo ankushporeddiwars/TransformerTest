@@ -116,7 +116,7 @@ namespace Transformer
         {
             // Hide existing content
             pnlDesignData.Visible = false;
-            tabControl.Visible = false;
+            //tabControl.Visible = false;
             pnlActions.Visible = false;
             // Set up child form
             childForm.TopLevel = false;
@@ -132,7 +132,7 @@ namespace Transformer
             // Handle child form closing
             childForm.FormClosed += (s, e) => {
                 pnlDesignData.Visible = true;
-                tabControl.Visible = true;
+                //tabControl.Visible = true;
                 pnlActions.Visible = true;
             };
         }

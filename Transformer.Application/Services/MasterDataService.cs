@@ -1,5 +1,5 @@
 using Transformer.Applications.Interfaces;
-using Transformer.Domain.Entities;
+using Transformer.Applications.DTOs;
 
 namespace Transformer.Applications.Services
 {
@@ -14,12 +14,17 @@ namespace Transformer.Applications.Services
             _logger = logger;
         }
 
-        public async Task<IEnumerable<string>> GetDropdownValuesAsync(string category)
+        public async Task<IEnumerable<Dropdown>> GetDropdownValuesAsync(string category)
         {
             _logger.LogInfo($"Service: Getting dropdown values for category: {category}");
             var data = await _repository.GetByCategoryAsync(category);
-            return data.Select(x => x.Value);
+            return data.Select(x => new Dropdown
+            {
+                Id = x.Id,
+                Value = x.Value
+            }).ToList();
         }
+
 
         public async Task<IEnumerable<string>> GetDropdownValuesByKeywordAsync(string keyword)
         {

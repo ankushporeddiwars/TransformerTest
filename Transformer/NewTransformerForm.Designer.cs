@@ -53,8 +53,8 @@ namespace Transformer
             txtSecondaryOne = new TextBox();
             txtPrimaryTwo = new TextBox();
             txtPrimaryOne = new TextBox();
-            lblStar = new Label();
-            label1 = new Label();
+            lblSecondary = new Label();
+            lblPrim = new Label();
             grpSecondary = new GroupBox();
             txtSecondaryKVA = new TextBox();
             lblSecondaryKVA = new Label();
@@ -76,6 +76,7 @@ namespace Transformer
             lblCoolingType = new Label();
             cmbRefStandard = new ComboBox();
             lblJobRating = new Label();
+            txtStarRating = new TextBox();
             txtJobRating = new TextBox();
             lblStarRating = new Label();
             lblFrequency = new Label();
@@ -181,6 +182,8 @@ namespace Transformer
             tabNote = new TabPage();
             txtNotes = new RichTextBox();
             pnlFirst = new Panel();
+            button1 = new Button();
+            btngenerate = new Button();
             chkTotalLoss = new CheckBox();
             dtpPODate = new DateTimePicker();
             chkEfficiencyReg = new CheckBox();
@@ -188,6 +191,7 @@ namespace Transformer
             cmbReviewedBy = new ComboBox();
             label31 = new Label();
             lblPONo = new Label();
+            txtSerialNumber = new TextBox();
             txtManufacturer = new TextBox();
             lblReviewedBy = new Label();
             textBox5 = new TextBox();
@@ -207,7 +211,6 @@ namespace Transformer
             lblTemplateName = new Label();
             lblTitle = new Label();
             txtTemplateName = new TextBox();
-            txtStarRating = new TextBox();
             pnlMain.SuspendLayout();
             pnlSecond.SuspendLayout();
             groupBox1.SuspendLayout();
@@ -259,7 +262,7 @@ namespace Transformer
             btnClose.Depth = 0;
             btnClose.HighEmphasis = true;
             btnClose.Icon = null;
-            btnClose.Location = new Point(2178, 273);
+            btnClose.Location = new Point(2156, 336);
             btnClose.Margin = new Padding(4, 6, 4, 6);
             btnClose.MouseState = MaterialSkin.MouseState.HOVER;
             btnClose.Name = "btnClose";
@@ -279,7 +282,7 @@ namespace Transformer
             btnNext.Depth = 0;
             btnNext.HighEmphasis = true;
             btnNext.Icon = null;
-            btnNext.Location = new Point(2178, 212);
+            btnNext.Location = new Point(2156, 259);
             btnNext.Margin = new Padding(4, 6, 4, 6);
             btnNext.MouseState = MaterialSkin.MouseState.HOVER;
             btnNext.Name = "btnNext";
@@ -299,7 +302,7 @@ namespace Transformer
             materialButton1.Depth = 0;
             materialButton1.HighEmphasis = true;
             materialButton1.Icon = null;
-            materialButton1.Location = new Point(2178, 157);
+            materialButton1.Location = new Point(2156, 182);
             materialButton1.Margin = new Padding(4, 6, 4, 6);
             materialButton1.MouseState = MaterialSkin.MouseState.HOVER;
             materialButton1.Name = "materialButton1";
@@ -332,8 +335,8 @@ namespace Transformer
             pnlSecond.Controls.Add(txtSecondaryOne);
             pnlSecond.Controls.Add(txtPrimaryTwo);
             pnlSecond.Controls.Add(txtPrimaryOne);
-            pnlSecond.Controls.Add(lblStar);
-            pnlSecond.Controls.Add(label1);
+            pnlSecond.Controls.Add(lblSecondary);
+            pnlSecond.Controls.Add(lblPrim);
             pnlSecond.Controls.Add(grpSecondary);
             pnlSecond.Controls.Add(grpPrimary);
             pnlSecond.Controls.Add(lblTransformerType);
@@ -571,18 +574,18 @@ namespace Transformer
             label9.AutoSize = true;
             label9.Location = new Point(768, 255);
             label9.Name = "label9";
-            label9.Size = new Size(29, 32);
+            label9.Size = new Size(38, 32);
             label9.TabIndex = 25;
-            label9.Text = "C";
+            label9.Text = "°C";
             // 
             // label7
             // 
             label7.AutoSize = true;
             label7.Location = new Point(416, 253);
             label7.Name = "label7";
-            label7.Size = new Size(29, 32);
+            label7.Size = new Size(38, 32);
             label7.TabIndex = 25;
-            label7.Text = "C";
+            label7.Text = "°C";
             // 
             // txtWinding
             // 
@@ -716,23 +719,23 @@ namespace Transformer
             txtPrimaryOne.Size = new Size(61, 39);
             txtPrimaryOne.TabIndex = 2;
             // 
-            // lblStar
+            // lblSecondary
             // 
-            lblStar.AutoSize = true;
-            lblStar.Location = new Point(1541, 80);
-            lblStar.Name = "lblStar";
-            lblStar.Size = new Size(54, 32);
-            lblStar.TabIndex = 24;
-            lblStar.Text = "Star";
+            lblSecondary.AutoSize = true;
+            lblSecondary.Location = new Point(1541, 75);
+            lblSecondary.Name = "lblSecondary";
+            lblSecondary.Size = new Size(24, 32);
+            lblSecondary.TabIndex = 24;
+            lblSecondary.Text = "-";
             // 
-            // label1
+            // lblPrim
             // 
-            label1.AutoSize = true;
-            label1.Location = new Point(1169, 79);
-            label1.Name = "label1";
-            label1.Size = new Size(70, 32);
-            label1.TabIndex = 24;
-            label1.Text = "Delta";
+            lblPrim.AutoSize = true;
+            lblPrim.Location = new Point(1169, 75);
+            lblPrim.Name = "lblPrim";
+            lblPrim.Size = new Size(24, 32);
+            lblPrim.TabIndex = 24;
+            lblPrim.Text = "-";
             // 
             // grpSecondary
             // 
@@ -961,6 +964,16 @@ namespace Transformer
             lblJobRating.TabIndex = 4;
             lblJobRating.Text = "Job Rating:";
             // 
+            // txtStarRating
+            // 
+            txtStarRating.Enabled = false;
+            txtStarRating.Font = new Font("Segoe UI", 9F);
+            txtStarRating.Location = new Point(1557, 21);
+            txtStarRating.Margin = new Padding(6);
+            txtStarRating.Name = "txtStarRating";
+            txtStarRating.Size = new Size(182, 39);
+            txtStarRating.TabIndex = 5;
+            // 
             // txtJobRating
             // 
             txtJobRating.Font = new Font("Segoe UI", 9F);
@@ -1043,9 +1056,9 @@ namespace Transformer
             lblconnectionsec.Location = new Point(1262, 74);
             lblconnectionsec.Margin = new Padding(6, 0, 6, 0);
             lblconnectionsec.Name = "lblconnectionsec";
-            lblconnectionsec.Size = new Size(243, 32);
+            lblconnectionsec.Size = new Size(200, 32);
             lblconnectionsec.TabIndex = 16;
-            lblconnectionsec.Text = "Connection (Primary):";
+            lblconnectionsec.Text = "Connection (Sec):";
             // 
             // lblPrimaryConn
             // 
@@ -1054,9 +1067,9 @@ namespace Transformer
             lblPrimaryConn.Location = new Point(908, 75);
             lblPrimaryConn.Margin = new Padding(6, 0, 6, 0);
             lblPrimaryConn.Name = "lblPrimaryConn";
-            lblPrimaryConn.Size = new Size(243, 32);
+            lblPrimaryConn.Size = new Size(211, 32);
             lblPrimaryConn.TabIndex = 16;
-            lblPrimaryConn.Text = "Connection (Primary):";
+            lblPrimaryConn.Text = "Connection (Prim):";
             // 
             // cmbPhase
             // 
@@ -1068,6 +1081,7 @@ namespace Transformer
             cmbPhase.Name = "cmbPhase";
             cmbPhase.Size = new Size(145, 40);
             cmbPhase.TabIndex = 11;
+            cmbPhase.SelectedValueChanged += cmbPhase_SelectedValueChanged;
             // 
             // lblWinding
             // 
@@ -1134,6 +1148,7 @@ namespace Transformer
             cmbVectorGroup.Name = "cmbVectorGroup";
             cmbVectorGroup.Size = new Size(145, 40);
             cmbVectorGroup.TabIndex = 15;
+            cmbVectorGroup.SelectedValueChanged += cmbVectorGroup_SelectedValueChanged;
             // 
             // lblWindingMaterial
             // 
@@ -1186,9 +1201,9 @@ namespace Transformer
             label10.Location = new Point(832, 251);
             label10.Margin = new Padding(6, 0, 6, 0);
             label10.Name = "label10";
-            label10.Size = new Size(148, 32);
+            label10.Size = new Size(157, 32);
             label10.TabIndex = 14;
-            label10.Text = "Ref Temp.(C)";
+            label10.Text = "Ref Temp.(°C)";
             // 
             // cmbWinding
             // 
@@ -1575,6 +1590,7 @@ namespace Transformer
             txtAcceptanceCriteria.Name = "txtAcceptanceCriteria";
             txtAcceptanceCriteria.Size = new Size(145, 39);
             txtAcceptanceCriteria.TabIndex = 4;
+            txtAcceptanceCriteria.Text = "0.5";
             // 
             // label32
             // 
@@ -1691,6 +1707,7 @@ namespace Transformer
             txtNoLoadCurrent.Name = "txtNoLoadCurrent";
             txtNoLoadCurrent.Size = new Size(155, 39);
             txtNoLoadCurrent.TabIndex = 20;
+            txtNoLoadCurrent.Text = "3";
             // 
             // label34
             // 
@@ -1722,6 +1739,7 @@ namespace Transformer
             txtNoLoadLoss.Name = "txtNoLoadLoss";
             txtNoLoadLoss.Size = new Size(155, 39);
             txtNoLoadLoss.TabIndex = 18;
+            txtNoLoadLoss.Text = "100";
             // 
             // tabLoadLoss
             // 
@@ -1762,13 +1780,14 @@ namespace Transformer
             // radioButton2
             // 
             radioButton2.AutoSize = true;
+            radioButton2.Checked = true;
             radioButton2.Font = new Font("Segoe UI", 9F);
             radioButton2.Location = new Point(38, 49);
             radioButton2.Name = "radioButton2";
-            radioButton2.Size = new Size(734, 36);
+            radioButton2.Size = new Size(736, 36);
             radioButton2.TabIndex = 0;
             radioButton2.TabStop = true;
-            radioButton2.Text = "Load Loss Based on PR Method and %Z Based on Direct Method";
+            radioButton2.Text = "Load Loss Based on I²R Method and %Z Based on Direct Method";
             radioButton2.UseVisualStyleBackColor = true;
             // 
             // label42
@@ -1821,6 +1840,7 @@ namespace Transformer
             txtTolerenceImpedence.Name = "txtTolerenceImpedence";
             txtTolerenceImpedence.Size = new Size(155, 39);
             txtTolerenceImpedence.TabIndex = 33;
+            txtTolerenceImpedence.Text = "100";
             // 
             // txtGuaranteedImpedence
             // 
@@ -1830,6 +1850,7 @@ namespace Transformer
             txtGuaranteedImpedence.Name = "txtGuaranteedImpedence";
             txtGuaranteedImpedence.Size = new Size(155, 39);
             txtGuaranteedImpedence.TabIndex = 32;
+            txtGuaranteedImpedence.Text = "100";
             // 
             // label38
             // 
@@ -1883,6 +1904,7 @@ namespace Transformer
             txtGuaranteedLoadLoss100.Name = "txtGuaranteedLoadLoss100";
             txtGuaranteedLoadLoss100.Size = new Size(155, 39);
             txtGuaranteedLoadLoss100.TabIndex = 27;
+            txtGuaranteedLoadLoss100.Text = "100";
             // 
             // label40
             // 
@@ -1914,6 +1936,7 @@ namespace Transformer
             txtGuaranteedLoadLoss50.Name = "txtGuaranteedLoadLoss50";
             txtGuaranteedLoadLoss50.Size = new Size(155, 39);
             txtGuaranteedLoadLoss50.TabIndex = 25;
+            txtGuaranteedLoadLoss50.Text = "100";
             // 
             // tabIOVT
             // 
@@ -1989,6 +2012,7 @@ namespace Transformer
             txtLviovt.Name = "txtLviovt";
             txtLviovt.Size = new Size(155, 39);
             txtLviovt.TabIndex = 42;
+            txtLviovt.Text = "3";
             // 
             // label49
             // 
@@ -2009,6 +2033,7 @@ namespace Transformer
             txtHviovt.Name = "txtHviovt";
             txtHviovt.Size = new Size(155, 39);
             txtHviovt.TabIndex = 41;
+            txtHviovt.Text = "28";
             // 
             // label50
             // 
@@ -2051,6 +2076,7 @@ namespace Transformer
             txtTimeiovt.Name = "txtTimeiovt";
             txtTimeiovt.Size = new Size(155, 39);
             txtTimeiovt.TabIndex = 42;
+            txtTimeiovt.Text = "40";
             // 
             // txtFreqiovt
             // 
@@ -2060,6 +2086,7 @@ namespace Transformer
             txtFreqiovt.Name = "txtFreqiovt";
             txtFreqiovt.Size = new Size(155, 39);
             txtFreqiovt.TabIndex = 41;
+            txtFreqiovt.Text = "150";
             // 
             // label46
             // 
@@ -2128,6 +2155,8 @@ namespace Transformer
             // 
             pnlFirst.BackColor = Color.White;
             pnlFirst.BorderStyle = BorderStyle.FixedSingle;
+            pnlFirst.Controls.Add(button1);
+            pnlFirst.Controls.Add(btngenerate);
             pnlFirst.Controls.Add(chkTotalLoss);
             pnlFirst.Controls.Add(dtpPODate);
             pnlFirst.Controls.Add(chkEfficiencyReg);
@@ -2135,6 +2164,7 @@ namespace Transformer
             pnlFirst.Controls.Add(cmbReviewedBy);
             pnlFirst.Controls.Add(label31);
             pnlFirst.Controls.Add(lblPONo);
+            pnlFirst.Controls.Add(txtSerialNumber);
             pnlFirst.Controls.Add(txtManufacturer);
             pnlFirst.Controls.Add(lblReviewedBy);
             pnlFirst.Controls.Add(textBox5);
@@ -2156,6 +2186,25 @@ namespace Transformer
             pnlFirst.Size = new Size(2090, 305);
             pnlFirst.TabIndex = 2;
             // 
+            // button1
+            // 
+            button1.Location = new Point(484, 143);
+            button1.Name = "button1";
+            button1.Size = new Size(104, 46);
+            button1.TabIndex = 23;
+            button1.Text = "Clear";
+            button1.UseVisualStyleBackColor = true;
+            // 
+            // btngenerate
+            // 
+            btngenerate.Location = new Point(1339, 66);
+            btngenerate.Name = "btngenerate";
+            btngenerate.Size = new Size(150, 46);
+            btngenerate.TabIndex = 23;
+            btngenerate.Text = "Generate";
+            btngenerate.UseVisualStyleBackColor = true;
+            btngenerate.Visible = false;
+            // 
             // chkTotalLoss
             // 
             chkTotalLoss.AutoSize = true;
@@ -2171,6 +2220,7 @@ namespace Transformer
             // dtpPODate
             // 
             dtpPODate.Font = new Font("Segoe UI", 9F);
+            dtpPODate.Format = DateTimePickerFormat.Short;
             dtpPODate.Location = new Point(1100, 18);
             dtpPODate.Margin = new Padding(6);
             dtpPODate.Name = "dtpPODate";
@@ -2206,22 +2256,22 @@ namespace Transformer
             cmbReviewedBy.Font = new Font("Segoe UI", 9F);
             cmbReviewedBy.FormattingEnabled = true;
             cmbReviewedBy.Items.AddRange(new object[] { "XXX" });
-            cmbReviewedBy.Location = new Point(938, 208);
+            cmbReviewedBy.Location = new Point(887, 213);
             cmbReviewedBy.Margin = new Padding(6);
             cmbReviewedBy.Name = "cmbReviewedBy";
-            cmbReviewedBy.Size = new Size(182, 40);
+            cmbReviewedBy.Size = new Size(284, 40);
             cmbReviewedBy.TabIndex = 18;
             // 
             // label31
             // 
             label31.AutoSize = true;
             label31.Font = new Font("Segoe UI", 9F);
-            label31.Location = new Point(121, 257);
+            label31.Location = new Point(63, 259);
             label31.Margin = new Padding(6, 0, 6, 0);
             label31.Name = "label31";
-            label31.Size = new Size(84, 32);
+            label31.Size = new Size(160, 32);
             label31.TabIndex = 2;
-            label31.Text = "_______";
+            label31.Text = "Reviewed By :";
             // 
             // lblPONo
             // 
@@ -2233,6 +2283,16 @@ namespace Transformer
             lblPONo.Size = new Size(89, 32);
             lblPONo.TabIndex = 2;
             lblPONo.Text = "PO No:";
+            // 
+            // txtSerialNumber
+            // 
+            txtSerialNumber.Font = new Font("Segoe UI", 9F);
+            txtSerialNumber.Location = new Point(958, 67);
+            txtSerialNumber.Margin = new Padding(6);
+            txtSerialNumber.Name = "txtSerialNumber";
+            txtSerialNumber.Size = new Size(326, 39);
+            txtSerialNumber.TabIndex = 1;
+            txtSerialNumber.Visible = false;
             // 
             // txtManufacturer
             // 
@@ -2247,12 +2307,12 @@ namespace Transformer
             // 
             lblReviewedBy.AutoSize = true;
             lblReviewedBy.Font = new Font("Segoe UI", 9F);
-            lblReviewedBy.Location = new Point(602, 216);
+            lblReviewedBy.Location = new Point(600, 213);
             lblReviewedBy.Margin = new Padding(6, 0, 6, 0);
             lblReviewedBy.Name = "lblReviewedBy";
-            lblReviewedBy.Size = new Size(324, 32);
+            lblReviewedBy.Size = new Size(169, 32);
             lblReviewedBy.TabIndex = 17;
-            lblReviewedBy.Text = "Reviewed and Authorized By:";
+            lblReviewedBy.Text = "Authorized By:";
             // 
             // textBox5
             // 
@@ -2299,12 +2359,12 @@ namespace Transformer
             // 
             lblTestedBy.AutoSize = true;
             lblTestedBy.Font = new Font("Segoe UI", 9F);
-            lblTestedBy.Location = new Point(100, 202);
+            lblTestedBy.Location = new Point(96, 202);
             lblTestedBy.Margin = new Padding(6, 0, 6, 0);
             lblTestedBy.Name = "lblTestedBy";
-            lblTestedBy.Size = new Size(121, 32);
+            lblTestedBy.Size = new Size(128, 32);
             lblTestedBy.TabIndex = 15;
-            lblTestedBy.Text = "Tested By:";
+            lblTestedBy.Text = "Tested By :";
             // 
             // lblTestDate
             // 
@@ -2331,6 +2391,7 @@ namespace Transformer
             // dtpTestDate
             // 
             dtpTestDate.Font = new Font("Segoe UI", 9F);
+            dtpTestDate.Format = DateTimePickerFormat.Short;
             dtpTestDate.Location = new Point(1622, 23);
             dtpTestDate.Margin = new Padding(6);
             dtpTestDate.Name = "dtpTestDate";
@@ -2388,9 +2449,9 @@ namespace Transformer
             lblDesignData.Location = new Point(17, 147);
             lblDesignData.Margin = new Padding(6, 0, 6, 0);
             lblDesignData.Name = "lblDesignData";
-            lblDesignData.Size = new Size(209, 32);
+            lblDesignData.Size = new Size(216, 32);
             lblDesignData.TabIndex = 11;
-            lblDesignData.Text = "Design Data Used:";
+            lblDesignData.Text = "Design Data Used :";
             // 
             // chkAutoSerial
             // 
@@ -2403,6 +2464,7 @@ namespace Transformer
             chkAutoSerial.TabIndex = 10;
             chkAutoSerial.Text = "Auto Generate Serial No.";
             chkAutoSerial.UseVisualStyleBackColor = true;
+            chkAutoSerial.CheckedChanged += chkAutoSerial_CheckedChanged;
             // 
             // lblTemplateName
             // 
@@ -2421,7 +2483,7 @@ namespace Transformer
             lblTitle.AutoSize = true;
             lblTitle.Font = new Font("Segoe UI", 16F, FontStyle.Bold);
             lblTitle.ForeColor = Color.FromArgb(30, 41, 59);
-            lblTitle.Location = new Point(10, 8);
+            lblTitle.Location = new Point(939, 8);
             lblTitle.Margin = new Padding(6, 0, 6, 0);
             lblTitle.Name = "lblTitle";
             lblTitle.Size = new Size(522, 59);
@@ -2437,15 +2499,6 @@ namespace Transformer
             txtTemplateName.Size = new Size(401, 39);
             txtTemplateName.TabIndex = 1;
             txtTemplateName.Visible = false;
-            // 
-            // txtStarRating
-            // 
-            txtStarRating.Font = new Font("Segoe UI", 9F);
-            txtStarRating.Location = new Point(1557, 21);
-            txtStarRating.Margin = new Padding(6);
-            txtStarRating.Name = "txtStarRating";
-            txtStarRating.Size = new Size(182, 39);
-            txtStarRating.TabIndex = 5;
             // 
             // NewTransformerForm
             // 
@@ -2561,8 +2614,8 @@ namespace Transformer
         private TextBox txtSecondaryOne;
         private TextBox txtPrimaryTwo;
         private TextBox txtPrimaryOne;
-        private Label lblStar;
-        private Label label1;
+        private Label lblSecondaryCon;
+        private Label lblPrim;
         private GroupBox grpSecondary;
         private TextBox txtSecondaryKVA;
         private Label lblSecondaryKVA;
@@ -2697,5 +2750,8 @@ namespace Transformer
         private MaterialSkin.Controls.MaterialButton btnClose;
         private TextBox txtManufacturer;
         private TextBox txtStarRating;
+        private Button button1;
+        private Button btngenerate;
+        private TextBox txtSerialNumber;
     }
 }

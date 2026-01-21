@@ -22,29 +22,20 @@ namespace Transformer
             btnMain = new Button();
             lblTitle = new Label();
             pnlDesignData = new Panel();
-            lblVoltage = new Label();
-            lblRating = new Label();
+            dgvVoltageRatio = new DataGridView();
             lblTransformerType = new Label();
-            txtVoltage = new TextBox();
-            txtRating = new TextBox();
             cmbTransformerType = new ComboBox();
             lblDesignData = new Label();
-            tabControl = new TabControl();
-            tabWindingResistance = new TabPage();
-            tabVoltageRatio = new TabPage();
-            tabInsulationResistance = new TabPage();
-            tabNoLoadLoss = new TabPage();
-            tabLoadLoss = new TabPage();
-            tabIOVT = new TabPage();
             pnlActions = new Panel();
             btnClose = new Button();
             btnSave = new Button();
             btnEdit = new Button();
             btnNew = new Button();
+            dgvWindingResistance = new DataGridView();
             pnlHeader.SuspendLayout();
             pnlDesignData.SuspendLayout();
-            tabControl.SuspendLayout();
-            pnlActions.SuspendLayout();
+            ((System.ComponentModel.ISupportInitialize)dgvVoltageRatio).BeginInit();
+            ((System.ComponentModel.ISupportInitialize)dgvWindingResistance).BeginInit();
             SuspendLayout();
             // 
             // pnlHeader
@@ -145,42 +136,41 @@ namespace Transformer
             // pnlDesignData
             // 
             pnlDesignData.BackColor = Color.FromArgb(255, 255, 255);
-            pnlDesignData.Controls.Add(lblVoltage);
-            pnlDesignData.Controls.Add(lblRating);
+            pnlDesignData.Controls.Add(btnClose);
+            pnlDesignData.Controls.Add(dgvWindingResistance);
+            pnlDesignData.Controls.Add(btnSave);
+            pnlDesignData.Controls.Add(dgvVoltageRatio);
+            pnlDesignData.Controls.Add(btnEdit);
             pnlDesignData.Controls.Add(lblTransformerType);
-            pnlDesignData.Controls.Add(txtVoltage);
-            pnlDesignData.Controls.Add(txtRating);
+            pnlDesignData.Controls.Add(btnNew);
             pnlDesignData.Controls.Add(cmbTransformerType);
             pnlDesignData.Controls.Add(lblDesignData);
-            pnlDesignData.Location = new Point(56, 135);
+            pnlDesignData.Location = new Point(56, 97);
             pnlDesignData.Margin = new Padding(6);
             pnlDesignData.Name = "pnlDesignData";
-            pnlDesignData.Size = new Size(1764, 277);
+            pnlDesignData.Size = new Size(1764, 1381);
             pnlDesignData.TabIndex = 1;
             // 
-            // lblVoltage
+            // dgvVoltageRatio
             // 
-            lblVoltage.AutoSize = true;
-            lblVoltage.Font = new Font("Segoe UI", 10F);
-            lblVoltage.ForeColor = Color.FromArgb(75, 85, 99);
-            lblVoltage.Location = new Point(799, 107);
-            lblVoltage.Margin = new Padding(6, 0, 6, 0);
-            lblVoltage.Name = "lblVoltage";
-            lblVoltage.Size = new Size(148, 37);
-            lblVoltage.TabIndex = 5;
-            lblVoltage.Text = "Voltage (V)";
-            // 
-            // lblRating
-            // 
-            lblRating.AutoSize = true;
-            lblRating.Font = new Font("Segoe UI", 10F);
-            lblRating.ForeColor = Color.FromArgb(75, 85, 99);
-            lblRating.Location = new Point(464, 107);
-            lblRating.Margin = new Padding(6, 0, 6, 0);
-            lblRating.Name = "lblRating";
-            lblRating.Size = new Size(166, 37);
-            lblRating.TabIndex = 3;
-            lblRating.Text = "Rating (KVA)";
+            dgvVoltageRatio.AllowUserToAddRows = false;
+            dgvVoltageRatio.AllowUserToDeleteRows = false;
+            dgvVoltageRatio.AllowUserToResizeRows = false;
+            dgvVoltageRatio.AutoSizeColumnsMode = DataGridViewAutoSizeColumnsMode.Fill;
+            dgvVoltageRatio.BackgroundColor = Color.White;
+            dgvVoltageRatio.ColumnHeadersHeightSizeMode = DataGridViewColumnHeadersHeightSizeMode.AutoSize;
+            dgvVoltageRatio.EnableHeadersVisualStyles = false;
+            dgvVoltageRatio.Font = new Font("Segoe UI", 10F);
+            dgvVoltageRatio.GridColor = Color.LightGray;
+            dgvVoltageRatio.Location = new Point(17, 193);
+            dgvVoltageRatio.MultiSelect = false;
+            dgvVoltageRatio.Name = "dgvVoltageRatio";
+            dgvVoltageRatio.ReadOnly = true;
+            dgvVoltageRatio.RowHeadersVisible = false;
+            dgvVoltageRatio.RowHeadersWidth = 82;
+            dgvVoltageRatio.SelectionMode = DataGridViewSelectionMode.FullRowSelect;
+            dgvVoltageRatio.Size = new Size(598, 179);
+            dgvVoltageRatio.TabIndex = 3;
             // 
             // lblTransformerType
             // 
@@ -190,31 +180,9 @@ namespace Transformer
             lblTransformerType.Location = new Point(37, 107);
             lblTransformerType.Margin = new Padding(6, 0, 6, 0);
             lblTransformerType.Name = "lblTransformerType";
-            lblTransformerType.Size = new Size(220, 37);
+            lblTransformerType.Size = new Size(144, 37);
             lblTransformerType.TabIndex = 1;
-            lblTransformerType.Text = "Transformer Type";
-            // 
-            // txtVoltage
-            // 
-            txtVoltage.BackColor = Color.FromArgb(248, 250, 252);
-            txtVoltage.BorderStyle = BorderStyle.FixedSingle;
-            txtVoltage.Font = new Font("Segoe UI", 11F);
-            txtVoltage.Location = new Point(873, 181);
-            txtVoltage.Margin = new Padding(6);
-            txtVoltage.Name = "txtVoltage";
-            txtVoltage.Size = new Size(314, 47);
-            txtVoltage.TabIndex = 6;
-            // 
-            // txtRating
-            // 
-            txtRating.BackColor = Color.FromArgb(248, 250, 252);
-            txtRating.BorderStyle = BorderStyle.FixedSingle;
-            txtRating.Font = new Font("Segoe UI", 11F);
-            txtRating.Location = new Point(501, 181);
-            txtRating.Margin = new Padding(6);
-            txtRating.Name = "txtRating";
-            txtRating.Size = new Size(314, 47);
-            txtRating.TabIndex = 4;
+            lblTransformerType.Text = "Serial No. :";
             // 
             // cmbTransformerType
             // 
@@ -222,7 +190,7 @@ namespace Transformer
             cmbTransformerType.Font = new Font("Segoe UI", 11F);
             cmbTransformerType.FormattingEnabled = true;
             cmbTransformerType.Items.AddRange(new object[] { "Power Transformer", "Distribution Transformer", "Instrument Transformer" });
-            cmbTransformerType.Location = new Point(46, 181);
+            cmbTransformerType.Location = new Point(193, 102);
             cmbTransformerType.Margin = new Padding(6);
             cmbTransformerType.Name = "cmbTransformerType";
             cmbTransformerType.Size = new Size(405, 48);
@@ -233,102 +201,16 @@ namespace Transformer
             lblDesignData.AutoSize = true;
             lblDesignData.Font = new Font("Segoe UI", 16F, FontStyle.Bold);
             lblDesignData.ForeColor = Color.FromArgb(30, 41, 59);
-            lblDesignData.Location = new Point(46, 43);
+            lblDesignData.Location = new Point(726, 16);
             lblDesignData.Margin = new Padding(6, 0, 6, 0);
             lblDesignData.Name = "lblDesignData";
-            lblDesignData.Size = new Size(343, 59);
+            lblDesignData.Size = new Size(487, 59);
             lblDesignData.TabIndex = 0;
-            lblDesignData.Text = "📋 Design Data";
-            // 
-            // tabControl
-            // 
-            tabControl.Controls.Add(tabWindingResistance);
-            tabControl.Controls.Add(tabVoltageRatio);
-            tabControl.Controls.Add(tabInsulationResistance);
-            tabControl.Controls.Add(tabNoLoadLoss);
-            tabControl.Controls.Add(tabLoadLoss);
-            tabControl.Controls.Add(tabIOVT);
-            tabControl.Font = new Font("Segoe UI", 10F);
-            tabControl.Location = new Point(37, 430);
-            tabControl.Margin = new Padding(6);
-            tabControl.Name = "tabControl";
-            tabControl.SelectedIndex = 0;
-            tabControl.Size = new Size(1764, 853);
-            tabControl.TabIndex = 2;
-            // 
-            // tabWindingResistance
-            // 
-            tabWindingResistance.BackColor = Color.White;
-            tabWindingResistance.Location = new Point(8, 51);
-            tabWindingResistance.Margin = new Padding(6);
-            tabWindingResistance.Name = "tabWindingResistance";
-            tabWindingResistance.Padding = new Padding(6);
-            tabWindingResistance.Size = new Size(1748, 794);
-            tabWindingResistance.TabIndex = 0;
-            tabWindingResistance.Text = "Winding Resistance";
-            // 
-            // tabVoltageRatio
-            // 
-            tabVoltageRatio.BackColor = Color.White;
-            tabVoltageRatio.Location = new Point(8, 51);
-            tabVoltageRatio.Margin = new Padding(6);
-            tabVoltageRatio.Name = "tabVoltageRatio";
-            tabVoltageRatio.Padding = new Padding(6);
-            tabVoltageRatio.Size = new Size(1748, 794);
-            tabVoltageRatio.TabIndex = 1;
-            tabVoltageRatio.Text = "Voltage Ratio";
-            // 
-            // tabInsulationResistance
-            // 
-            tabInsulationResistance.BackColor = Color.White;
-            tabInsulationResistance.Location = new Point(8, 51);
-            tabInsulationResistance.Margin = new Padding(6);
-            tabInsulationResistance.Name = "tabInsulationResistance";
-            tabInsulationResistance.Padding = new Padding(6);
-            tabInsulationResistance.Size = new Size(1748, 794);
-            tabInsulationResistance.TabIndex = 2;
-            tabInsulationResistance.Text = "Insulation Resistance";
-            // 
-            // tabNoLoadLoss
-            // 
-            tabNoLoadLoss.BackColor = Color.White;
-            tabNoLoadLoss.Location = new Point(8, 51);
-            tabNoLoadLoss.Margin = new Padding(6);
-            tabNoLoadLoss.Name = "tabNoLoadLoss";
-            tabNoLoadLoss.Padding = new Padding(6);
-            tabNoLoadLoss.Size = new Size(1748, 794);
-            tabNoLoadLoss.TabIndex = 3;
-            tabNoLoadLoss.Text = "No Load Loss";
-            // 
-            // tabLoadLoss
-            // 
-            tabLoadLoss.BackColor = Color.White;
-            tabLoadLoss.Location = new Point(8, 51);
-            tabLoadLoss.Margin = new Padding(6);
-            tabLoadLoss.Name = "tabLoadLoss";
-            tabLoadLoss.Padding = new Padding(6);
-            tabLoadLoss.Size = new Size(1748, 794);
-            tabLoadLoss.TabIndex = 4;
-            tabLoadLoss.Text = "Load Loss";
-            // 
-            // tabIOVT
-            // 
-            tabIOVT.BackColor = Color.White;
-            tabIOVT.Location = new Point(8, 51);
-            tabIOVT.Margin = new Padding(6);
-            tabIOVT.Name = "tabIOVT";
-            tabIOVT.Padding = new Padding(6);
-            tabIOVT.Size = new Size(1748, 794);
-            tabIOVT.TabIndex = 5;
-            tabIOVT.Text = "IOVT & Separate Source Test";
+            lblDesignData.Text = "View Transformer Data";
             // 
             // pnlActions
             // 
             pnlActions.BackColor = Color.FromArgb(255, 255, 255);
-            pnlActions.Controls.Add(btnClose);
-            pnlActions.Controls.Add(btnSave);
-            pnlActions.Controls.Add(btnEdit);
-            pnlActions.Controls.Add(btnNew);
             pnlActions.Location = new Point(1857, 135);
             pnlActions.Margin = new Padding(6);
             pnlActions.Name = "pnlActions";
@@ -342,7 +224,7 @@ namespace Transformer
             btnClose.FlatStyle = FlatStyle.Flat;
             btnClose.Font = new Font("Segoe UI", 12F, FontStyle.Bold);
             btnClose.ForeColor = Color.White;
-            btnClose.Location = new Point(28, 480);
+            btnClose.Location = new Point(1304, 1178);
             btnClose.Margin = new Padding(6);
             btnClose.Name = "btnClose";
             btnClose.Size = new Size(260, 107);
@@ -357,7 +239,7 @@ namespace Transformer
             btnSave.FlatStyle = FlatStyle.Flat;
             btnSave.Font = new Font("Segoe UI", 12F, FontStyle.Bold);
             btnSave.ForeColor = Color.White;
-            btnSave.Location = new Point(28, 341);
+            btnSave.Location = new Point(1008, 1178);
             btnSave.Margin = new Padding(6);
             btnSave.Name = "btnSave";
             btnSave.Size = new Size(260, 107);
@@ -372,7 +254,7 @@ namespace Transformer
             btnEdit.FlatStyle = FlatStyle.Flat;
             btnEdit.Font = new Font("Segoe UI", 12F, FontStyle.Bold);
             btnEdit.ForeColor = Color.White;
-            btnEdit.Location = new Point(28, 203);
+            btnEdit.Location = new Point(706, 1178);
             btnEdit.Margin = new Padding(6);
             btnEdit.Name = "btnEdit";
             btnEdit.Size = new Size(260, 107);
@@ -387,13 +269,34 @@ namespace Transformer
             btnNew.FlatStyle = FlatStyle.Flat;
             btnNew.Font = new Font("Segoe UI", 12F, FontStyle.Bold);
             btnNew.ForeColor = Color.White;
-            btnNew.Location = new Point(28, 64);
+            btnNew.Location = new Point(400, 1178);
             btnNew.Margin = new Padding(6);
             btnNew.Name = "btnNew";
             btnNew.Size = new Size(260, 107);
             btnNew.TabIndex = 0;
             btnNew.Text = "➕ New";
             btnNew.UseVisualStyleBackColor = false;
+            // 
+            // dgvWindingResistance
+            // 
+            dgvWindingResistance.AllowUserToAddRows = false;
+            dgvWindingResistance.AllowUserToDeleteRows = false;
+            dgvWindingResistance.AllowUserToResizeRows = false;
+            dgvWindingResistance.AutoSizeColumnsMode = DataGridViewAutoSizeColumnsMode.Fill;
+            dgvWindingResistance.BackgroundColor = Color.White;
+            dgvWindingResistance.ColumnHeadersHeightSizeMode = DataGridViewColumnHeadersHeightSizeMode.AutoSize;
+            dgvWindingResistance.EnableHeadersVisualStyles = false;
+            dgvWindingResistance.Font = new Font("Segoe UI", 10F);
+            dgvWindingResistance.GridColor = Color.LightGray;
+            dgvWindingResistance.Location = new Point(17, 446);
+            dgvWindingResistance.MultiSelect = false;
+            dgvWindingResistance.Name = "dgvWindingResistance";
+            dgvWindingResistance.ReadOnly = true;
+            dgvWindingResistance.RowHeadersVisible = false;
+            dgvWindingResistance.RowHeadersWidth = 82;
+            dgvWindingResistance.SelectionMode = DataGridViewSelectionMode.FullRowSelect;
+            dgvWindingResistance.Size = new Size(598, 179);
+            dgvWindingResistance.TabIndex = 3;
             // 
             // ModernMainForm
             // 
@@ -402,7 +305,6 @@ namespace Transformer
             BackColor = Color.FromArgb(248, 250, 252);
             ClientSize = new Size(2229, 1493);
             Controls.Add(pnlActions);
-            Controls.Add(tabControl);
             Controls.Add(pnlDesignData);
             Controls.Add(pnlHeader);
             FormBorderStyle = FormBorderStyle.FixedSingle;
@@ -416,8 +318,8 @@ namespace Transformer
             pnlHeader.PerformLayout();
             pnlDesignData.ResumeLayout(false);
             pnlDesignData.PerformLayout();
-            tabControl.ResumeLayout(false);
-            pnlActions.ResumeLayout(false);
+            ((System.ComponentModel.ISupportInitialize)dgvVoltageRatio).EndInit();
+            ((System.ComponentModel.ISupportInitialize)dgvWindingResistance).EndInit();
             ResumeLayout(false);
         }
 
@@ -431,21 +333,12 @@ namespace Transformer
         private Label lblDesignData;
         private Label lblTransformerType;
         private ComboBox cmbTransformerType;
-        private Label lblRating;
-        private TextBox txtRating;
-        private Label lblVoltage;
-        private TextBox txtVoltage;
-        private TabControl tabControl;
-        private TabPage tabWindingResistance;
-        private TabPage tabVoltageRatio;
-        private TabPage tabInsulationResistance;
-        private TabPage tabNoLoadLoss;
-        private TabPage tabLoadLoss;
-        private TabPage tabIOVT;
         private Panel pnlActions;
         private Button btnNew;
         private Button btnEdit;
         private Button btnSave;
         private Button btnClose;
+        private DataGridView dgvVoltageRatio;
+        private DataGridView dgvWindingResistance;
     }
 }
