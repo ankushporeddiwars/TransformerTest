@@ -3,6 +3,8 @@ using System.Drawing;
 using System.Windows.Forms;
 using System.Threading.Tasks;
 using Transformer.Applications.Services;
+using Transformer.Domain.Entities;
+using System.Linq;
 
 namespace Transformer
 {
@@ -10,17 +12,20 @@ namespace Transformer
     {
         private readonly TransformerService _transformerService;
         private readonly MasterDataService _masterDataService;
+        private readonly TestManager _testManager;
         private Button _selectedTestButton;
         private System.Windows.Forms.Timer _slideTimer;
         private System.Windows.Forms.Timer _slideTimerRight;
         private int _targetWidth;
         private bool _isExpanding;
+        private int _currentTransformerTestId = 1; // Default for demo
 
-        public TransformerTestingForm(TransformerService transformerService, MasterDataService masterDataService)
+        public TransformerTestingForm(TransformerService transformerService, MasterDataService masterDataService, TestManager testManager)
         {
             InitializeComponent();
             _transformerService = transformerService;
             _masterDataService = masterDataService;
+            _testManager = testManager;
             InitializeSlideAnimation();
             InitializeEvents();
             LoadDefaultData();
@@ -62,6 +67,14 @@ namespace Transformer
 
             // Default selection
             SelectTest(btnWindingResistance, "Winding Resistance");
+            
+            // Save button events
+            btnSave.Click += async (s, e) => await SaveWindingResistanceTestAsync();
+            button2.Click += async (s, e) => await SaveVoltageRatioTestAsync();
+            btnSaveIR.Click += async (s, e) => await SaveInsulationTestAsync();
+            
+            // Load data on form load
+            this.Load += async (s, e) => await LoadAllTestDataAsync();
         }
 
         private async void LoadDefaultData()
@@ -235,6 +248,175 @@ namespace Transformer
                 }
             }
         }
+
+        // Save Methods
+        private async Task SaveWindingResistanceTestAsync()
+        {
+            try
+            {
+                var test = new WindingResistanceTest
+                {
+                    TransformerTestId = _currentTransformerTestId,
+                    HV_1U = dgvWindingResistance.Rows[0].Cells["HVU"].Value?.ToString(),
+                    HV_1V = dgvWindingResistance.Rows[0].Cells["HVVW"].Value?.ToString(),
+                    HV_1W = dgvWindingResistance.Rows[0].Cells["HVWU"].Value?.ToString(),
+                    LV_1U = dgvWindingResistance.Rows[0].Cells["LVUN"].Value?.ToString(),
+                    LV_1V = dgvWindingResistance.Rows[0].Cells["LVVN"].Value?.ToString(),
+                    LV_1W = dgvWindingResistance.Rows[0].Cells["LVWN"].Value?.ToString(),
+                    ResistanceType = "DC"
+                };
+
+                await _testManager.SaveAllTestsAsync(_currentTransformerTestId, new TestData { WindingResistanceTest = test });
+                MessageBox.Show("Winding Resistance Test saved successfully!", "Success", MessageBoxButtons.OK, MessageBoxIcon.Information);
+            }
+            catch (Exception ex)
+            {
+                MessageBox.Show($"Error saving Winding Resistance Test: {ex.Message}", "Error", MessageBoxButtons.OK, MessageBoxIcon.Error);
+            }
+        }
+
+        private async Task SaveVoltageRatioTestAsync()
+        {
+            try
+            {
+                var test = new VoltageRatioTest
+                {
+                    TransformerTestId = _currentTransformerTestId,
+                    AcceptanceCriteria = "±0.5%",
+                    HVVoltage = decimal.TryParse(dgvVoltageRatio.Rows[0].Cells["dataGridViewTextBoxColumn5"].Value?.ToString(), out var hv) ? hv : 0,
+                    LVVoltage = decimal.TryParse(dgvVoltageRatio.Rows[0].Cells["dataGridViewTextBoxColumn6"].Value?.ToString(), out var lv) ? lv : 0,
+                    Ratio = decimal.TryParse(dgvVoltageRatio.Rows[0].Cells["dataGridViewTextBoxColumn7"].Value?.ToString(), out var ratio) ? ratio : 0
+                };
+
+                await _testManager.SaveAllTestsAsync(_currentTransformerTestId, new TestData { VoltageRatioTest = test });
+                MessageBox.Show("Voltage Ratio Test saved successfully!", "Success", MessageBoxButtons.OK, MessageBoxIcon.Information);
+            }
+            catch (Exception ex)
+            {
+                MessageBox.Show($"Error saving Voltage Ratio Test: {ex.Message}", "Error", MessageBoxButtons.OK, MessageBoxIcon.Error);
+            }
+        }
+
+        private async Task SaveInsulationTestAsync()
+        {
+            try
+            {
+                var test = new InsulationTest
+                {
+                    TransformerTestId = _currentTransformerTestId,
+                    InsulationTime = int.TryParse(cmbTime.Text, out var time) ? time : 60,
+                    HV_AcceptanceLimit = "1000 MΩ",
+                    AcceptanceTolerance = "±10%",
+                    ResistanceValue = decimal.TryParse(dgvInsulationResistance.Rows[0].Cells["dataGridViewTextBoxColumn17"].Value?.ToString(), out var resistance) ? resistance : 0
+                };
+
+                await _testManager.SaveAllTestsAsync(_currentTransformerTestId, new TestData { InsulationTest = test });
+                MessageBox.Show("Insulation Test saved successfully!", "Success", MessageBoxButtons.OK, MessageBoxIcon.Information);
+            }
+            catch (Exception ex)
+            {
+                MessageBox.Show($"Error saving Insulation Test: {ex.Message}", "Error", MessageBoxButtons.OK, MessageBoxIcon.Error);
+            }
+        }
+
+        // Load Methods
+        private async Task LoadAllTestDataAsync()
+        {
+            try
+            {
+                var testData = await _testManager.LoadAllTestsAsync(_currentTransformerTestId);
+                PopulateFormWithTestData(testData);
+            }
+            catch (Exception ex)
+            {
+                MessageBox.Show($"Error loading test data: {ex.Message}", "Error", MessageBoxButtons.OK, MessageBoxIcon.Error);
+            }
+        }
+
+        private void PopulateFormWithTestData(TestData testData)
+        {
+            // Populate Winding Resistance Test
+            if (testData.WindingResistanceTests?.Any() == true)
+            {
+                var windingTest = testData.WindingResistanceTests.First();
+                if (dgvWindingResistance.Rows.Count > 0)
+                {
+                    dgvWindingResistance.Rows[0].Cells["HVU"].Value = windingTest.HV_1U;
+                    dgvWindingResistance.Rows[0].Cells["HVVW"].Value = windingTest.HV_1V;
+                    dgvWindingResistance.Rows[0].Cells["HVWU"].Value = windingTest.HV_1W;
+                    dgvWindingResistance.Rows[0].Cells["LVUN"].Value = windingTest.LV_1U;
+                    dgvWindingResistance.Rows[0].Cells["LVVN"].Value = windingTest.LV_1V;
+                    dgvWindingResistance.Rows[0].Cells["LVWN"].Value = windingTest.LV_1W;
+                }
+            }
+
+            // Populate Voltage Ratio Test
+            if (testData.VoltageRatioTests?.Any() == true)
+            {
+                var voltageTest = testData.VoltageRatioTests.First();
+                if (dgvVoltageRatio.Rows.Count > 0)
+                {
+                    dgvVoltageRatio.Rows[0].Cells["dataGridViewTextBoxColumn5"].Value = voltageTest.HVVoltage;
+                    dgvVoltageRatio.Rows[0].Cells["dataGridViewTextBoxColumn6"].Value = voltageTest.LVVoltage;
+                    dgvVoltageRatio.Rows[0].Cells["dataGridViewTextBoxColumn7"].Value = voltageTest.Ratio;
+                }
+            }
+
+            // Populate Insulation Test
+            if (testData.InsulationTests?.Any() == true)
+            {
+                var insulationTest = testData.InsulationTests.First();
+                cmbTime.Text = insulationTest.InsulationTime?.ToString();
+                if (dgvInsulationResistance.Rows.Count > 0)
+                {
+                    dgvInsulationResistance.Rows[0].Cells["dataGridViewTextBoxColumn17"].Value = insulationTest.ResistanceValue;
+                }
+            }
+
+            // Populate No Load Loss Test
+            if (testData.NoLoadLossTests?.Any() == true)
+            {
+                var noLoadTest = testData.NoLoadLossTests.First();
+                txtptr.Text = noLoadTest.PTRatio?.ToString();
+                txtctr.Text = noLoadTest.CTRatio?.ToString();
+                if (dgvNoloadLoss.Rows.Count > 0)
+                {
+                    dgvNoloadLoss.Rows[0].Cells["dataGridViewTextBoxColumn10"].Value = noLoadTest.Voltage;
+                    dgvNoloadLoss.Rows[0].Cells["dataGridViewTextBoxColumn11"].Value = noLoadTest.Current;
+                    dgvNoloadLoss.Rows[0].Cells["dataGridViewTextBoxColumn12"].Value = noLoadTest.Power;
+                }
+            }
+
+            // Populate Load Loss Test
+            if (testData.LoadLossTests?.Any() == true)
+            {
+                var loadTest = testData.LoadLossTests.First();
+                txtLoadLossptr.Text = loadTest.PTRatio?.ToString();
+                txtLoadLossctr.Text = loadTest.CTRatio?.ToString();
+                if (dgvLoadLoss.Rows.Count > 0)
+                {
+                    dgvLoadLoss.Rows[0].Cells["dataGridViewTextBoxColumn23"].Value = loadTest.MeasuredLoss;
+                    dgvLoadLoss.Rows[0].Cells["dataGridViewTextBoxColumn24"].Value = loadTest.MeasuredImpedance;
+                }
+            }
+
+            // Populate Induced Over Voltage Test
+            if (testData.InducedOverVoltageTests?.Any() == true)
+            {
+                var inducedTest = testData.InducedOverVoltageTests.First();
+                txtInducedFreq.Text = inducedTest.Frequency?.ToString();
+                txtInducedTime.Text = inducedTest.Time?.ToString();
+                cmbctRatioInduced.Text = inducedTest.CTRatio?.ToString();
+                cmbptRatioInduced.Text = inducedTest.PTRatio?.ToString();
+            }
+
+            // Populate High Voltage Test
+            if (testData.HighVoltageTests?.Any() == true)
+            {
+                var hvTest = testData.HighVoltageTests.First();
+                richTextBox1.Text = hvTest.Remarks;
+            }
+        }
         private void SlideTimer_Tick(object sender, EventArgs e)
         {
             int step = 3;
@@ -381,9 +563,117 @@ namespace Transformer
             pnlTestParameter.Visible = false;
         }
 
-        private void button5_Click(object sender, EventArgs e)
+        // Additional save methods for remaining tests
+        private async Task SaveNoLoadLossTestAsync()
         {
+            try
+            {
+                var test = new NoLoadLossTest
+                {
+                    TransformerTestId = _currentTransformerTestId,
+                    PTRatio = int.TryParse(txtptr.Text, out var ptr) ? ptr : null,
+                    CTRatio = int.TryParse(txtctr.Text, out var ctr) ? ctr : null,
+                    Voltage = decimal.TryParse(dgvNoloadLoss.Rows[0].Cells["dataGridViewTextBoxColumn10"].Value?.ToString(), out var voltage) ? voltage : null,
+                    Current = decimal.TryParse(dgvNoloadLoss.Rows[0].Cells["dataGridViewTextBoxColumn11"].Value?.ToString(), out var current) ? current : null,
+                    Power = decimal.TryParse(dgvNoloadLoss.Rows[0].Cells["dataGridViewTextBoxColumn12"].Value?.ToString(), out var power) ? power : null
+                };
 
+                await _testManager.SaveAllTestsAsync(_currentTransformerTestId, new TestData { NoLoadLossTest = test });
+                MessageBox.Show("No Load Loss Test saved successfully!", "Success", MessageBoxButtons.OK, MessageBoxIcon.Information);
+            }
+            catch (Exception ex)
+            {
+                MessageBox.Show($"Error saving No Load Loss Test: {ex.Message}", "Error", MessageBoxButtons.OK, MessageBoxIcon.Error);
+            }
+        }
+
+        private async Task SaveLoadLossTestAsync()
+        {
+            try
+            {
+                var test = new LoadLossTest
+                {
+                    TransformerTestId = _currentTransformerTestId,
+                    PTRatio = int.TryParse(txtLoadLossptr.Text, out var ptr) ? ptr : null,
+                    CTRatio = int.TryParse(txtLoadLossctr.Text, out var ctr) ? ctr : null,
+                    MeasuredLoss = decimal.TryParse(dgvLoadLoss.Rows[0].Cells["dataGridViewTextBoxColumn23"].Value?.ToString(), out var loss) ? loss : null,
+                    MeasuredImpedance = decimal.TryParse(dgvLoadLoss.Rows[0].Cells["dataGridViewTextBoxColumn24"].Value?.ToString(), out var impedance) ? impedance : null,
+                    TotalLossCheckBox100 = true,
+                    TotalLossCheckBox75 = false
+                };
+
+                await _testManager.SaveAllTestsAsync(_currentTransformerTestId, new TestData { LoadLossTest = test });
+                MessageBox.Show("Load Loss Test saved successfully!", "Success", MessageBoxButtons.OK, MessageBoxIcon.Information);
+            }
+            catch (Exception ex)
+            {
+                MessageBox.Show($"Error saving Load Loss Test: {ex.Message}", "Error", MessageBoxButtons.OK, MessageBoxIcon.Error);
+            }
+        }
+
+        private async Task SaveInducedOverVoltageTestAsync()
+        {
+            try
+            {
+                var test = new InducedOverVoltageTest
+                {
+                    TransformerTestId = _currentTransformerTestId,
+                    Frequency = decimal.TryParse(txtInducedFreq.Text, out var freq) ? freq : null,
+                    Time = decimal.TryParse(txtInducedTime.Text, out var time) ? time : null,
+                    CTRatio = int.TryParse(cmbctRatioInduced.Text, out var ctr) ? ctr : null,
+                    PTRatio = int.TryParse(cmbptRatioInduced.Text, out var ptr) ? ptr : null
+                };
+
+                await _testManager.SaveAllTestsAsync(_currentTransformerTestId, new TestData { InducedOverVoltageTest = test });
+                MessageBox.Show("Induced Over Voltage Test saved successfully!", "Success", MessageBoxButtons.OK, MessageBoxIcon.Information);
+            }
+            catch (Exception ex)
+            {
+                MessageBox.Show($"Error saving Induced Over Voltage Test: {ex.Message}", "Error", MessageBoxButtons.OK, MessageBoxIcon.Error);
+            }
+        }
+
+        private async Task SaveHighVoltageTestAsync()
+        {
+            try
+            {
+                var test = new HighVoltageTest
+                {
+                    TransformerTestId = _currentTransformerTestId,
+                    TestType = "AC",
+                    TestDuration = 60,
+                    Passed = true,
+                    Remarks = richTextBox1.Text
+                };
+
+                await _testManager.SaveAllTestsAsync(_currentTransformerTestId, new TestData { HighVoltageTest = test });
+                MessageBox.Show("High Voltage Test saved successfully!", "Success", MessageBoxButtons.OK, MessageBoxIcon.Information);
+            }
+            catch (Exception ex)
+            {
+                MessageBox.Show($"Error saving High Voltage Test: {ex.Message}", "Error", MessageBoxButtons.OK, MessageBoxIcon.Error);
+            }
+        }
+
+        // Method to save all tests at once
+        private async Task SaveAllTestsAsync()
+        {
+            try
+            {
+                await SaveWindingResistanceTestAsync();
+                await SaveVoltageRatioTestAsync();
+                await SaveInsulationTestAsync();
+                await SaveNoLoadLossTestAsync();
+                await SaveLoadLossTestAsync();
+                await SaveInducedOverVoltageTestAsync();
+                await SaveHighVoltageTestAsync();
+                
+                MessageBox.Show("All tests saved successfully!", "Success", MessageBoxButtons.OK, MessageBoxIcon.Information);
+            }
+            catch (Exception ex)
+            {
+                MessageBox.Show($"Error saving tests: {ex.Message}", "Error", MessageBoxButtons.OK, MessageBoxIcon.Error);
+            }
         }
     }
 }

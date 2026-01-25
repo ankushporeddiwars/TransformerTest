@@ -16,5 +16,53 @@ namespace Transformer.Infrastructure.Data
         public DbSet<TransformerTest> TransformerTests { get; set; }
         public DbSet<DesignDataEntity> DesignDataEntities { get; set; }
         public DbSet<MasterData> MasterData { get; set; }
+        
+        // Test Entities
+        public DbSet<WindingResistanceTest> WindingResistanceTests { get; set; }
+        public DbSet<VoltageRatioTest> VoltageRatioTests { get; set; }
+        public DbSet<InsulationTest> InsulationTests { get; set; }
+        public DbSet<NoLoadLossTest> NoLoadLossTests { get; set; }
+        public DbSet<LoadLossTest> LoadLossTests { get; set; }
+        public DbSet<InducedOverVoltageTest> InducedOverVoltageTests { get; set; }
+        public DbSet<HighVoltageTest> HighVoltageTests { get; set; }
+
+        protected override void OnModelCreating(ModelBuilder modelBuilder)
+        {
+            // Configure relationships
+            modelBuilder.Entity<WindingResistanceTest>()
+                .HasOne(w => w.TransformerTest)
+                .WithMany()
+                .HasForeignKey(w => w.TransformerTestId);
+
+            modelBuilder.Entity<VoltageRatioTest>()
+                .HasOne(v => v.TransformerTest)
+                .WithMany()
+                .HasForeignKey(v => v.TransformerTestId);
+
+            modelBuilder.Entity<InsulationTest>()
+                .HasOne(i => i.TransformerTest)
+                .WithMany()
+                .HasForeignKey(i => i.TransformerTestId);
+
+            modelBuilder.Entity<NoLoadLossTest>()
+                .HasOne(n => n.TransformerTest)
+                .WithMany()
+                .HasForeignKey(n => n.TransformerTestId);
+
+            modelBuilder.Entity<LoadLossTest>()
+                .HasOne(l => l.TransformerTest)
+                .WithMany()
+                .HasForeignKey(l => l.TransformerTestId);
+
+            modelBuilder.Entity<InducedOverVoltageTest>()
+                .HasOne(i => i.TransformerTest)
+                .WithMany()
+                .HasForeignKey(i => i.TransformerTestId);
+
+            modelBuilder.Entity<HighVoltageTest>()
+                .HasOne(h => h.TransformerTest)
+                .WithMany()
+                .HasForeignKey(h => h.TransformerTestId);
+        }
     }
 }

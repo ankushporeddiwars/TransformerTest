@@ -1,0 +1,23 @@
+using System.Collections.Generic;
+using System.Threading.Tasks;
+using Transformer.Domain.Entities;
+
+namespace Transformer.Applications.Interfaces
+{
+    public interface ITestRepository<T> where T : class
+    {
+        Task<T> GetByIdAsync(int id);
+        Task<IEnumerable<T>> GetByTransformerTestIdAsync(int transformerTestId);
+        Task<T> AddAsync(T entity);
+        Task UpdateAsync(T entity);
+        Task DeleteAsync(int id);
+    }
+
+    public interface IWindingResistanceTestRepository : ITestRepository<WindingResistanceTest> { }
+    public interface IVoltageRatioTestRepository : ITestRepository<VoltageRatioTest> { }
+    public interface IInsulationTestRepository : ITestRepository<InsulationTest> { }
+    public interface INoLoadLossTestRepository : ITestRepository<NoLoadLossTest> { }
+    public interface ILoadLossTestRepository : ITestRepository<LoadLossTest> { }
+    public interface IInducedOverVoltageTestRepository : ITestRepository<InducedOverVoltageTest> { }
+    public interface IHighVoltageTestRepository : ITestRepository<HighVoltageTest> { }
+}

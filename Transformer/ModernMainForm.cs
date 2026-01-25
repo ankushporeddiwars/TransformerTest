@@ -107,7 +107,8 @@ namespace Transformer
             {
                 _logger.LogInfo("Test Transformer menu item selected");
                 var masterDataService = _serviceProvider.GetRequiredService<MasterDataService>();
-                OpenChildForm(new TransformerTestingForm(_transformerService, masterDataService));
+                var testManager = _serviceProvider.GetRequiredService<TestManager>();
+                OpenChildForm(new TransformerTestingForm(_transformerService, masterDataService, testManager));
             };
             menu.Show(btnMain, new Point(0, btnMain.Height));
         }

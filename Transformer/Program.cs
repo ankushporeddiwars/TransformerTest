@@ -22,15 +22,47 @@ namespace Transformer
             services.AddDbContext<AppDbContext>(options =>
                 options.UseSqlServer("Server=HP;Database=TransformerDB;User Id=sa;Password=Ankush1993;TrustServerCertificate=True"));
 
+            // Existing services
             services.AddScoped<IUserRepository, UserRepository>();
             services.AddScoped<ITransformerRepository, TransformerRepository>();
             services.AddScoped<IMasterDataRepository, MasterDataRepository>();
             services.AddScoped<IDesignRepository, TemplateRepository>();
             services.AddScoped<ILogger, FileLogger>();
+      
+
+            // Test repositories
+            services.AddScoped<IWindingResistanceTestRepository, WindingResistanceTestRepository>();
+            services.AddScoped<IVoltageRatioTestRepository, VoltageRatioTestRepository>();
+            services.AddScoped<IInsulationTestRepository, InsulationTestRepository>();
+            services.AddScoped<INoLoadLossTestRepository, NoLoadLossTestRepository>();
+            services.AddScoped<ILoadLossTestRepository, LoadLossTestRepository>();
+            services.AddScoped<IInducedOverVoltageTestRepository, InducedOverVoltageTestRepository>();
+            services.AddScoped<IHighVoltageTestRepository, HighVoltageTestRepository>();
+            services.AddScoped<ITransformerRepository, TransformerRepository>();
+            services.AddScoped<IWindingResistanceTestRepository, WindingResistanceTestRepository>();
+            services.AddScoped<IVoltageRatioTestRepository, VoltageRatioTestRepository>();
+            services.AddScoped<IInsulationTestRepository, InsulationTestRepository>();
+            services.AddScoped<INoLoadLossTestRepository, NoLoadLossTestRepository>();
+            services.AddScoped<ILoadLossTestRepository, LoadLossTestRepository>();
+            services.AddScoped<IInducedOverVoltageTestRepository, InducedOverVoltageTestRepository>();
+            services.AddScoped<IHighVoltageTestRepository, HighVoltageTestRepository>();
+
+            // Test services
+            services.AddScoped<TransformerTestService>();
+            services.AddScoped<TestManager>();
             services.AddScoped<AuthService>();
             services.AddScoped<TransformerService>();
             services.AddScoped<MasterDataService>();
             services.AddScoped<DesignTemplate>();
+            services.AddScoped<ILogger, FileLogger>();
+            services.AddScoped<TransformerService>();
+            services.AddScoped<MasterDataService>();
+            services.AddScoped<TransformerTestService>();
+            services.AddScoped<TestManager>();
+
+            // Forms
+            //services.AddTransient<TransformerTestingForm>();
+
 
             var provider = services.BuildServiceProvider();
             Application.Run(new Login(

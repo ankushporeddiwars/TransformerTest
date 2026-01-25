@@ -19,21 +19,21 @@ namespace Transformer
 
         private void InitializeComponent()
         {
-            DataGridViewCellStyle dataGridViewCellStyle241 = new DataGridViewCellStyle();
-            DataGridViewCellStyle dataGridViewCellStyle242 = new DataGridViewCellStyle();
-            DataGridViewCellStyle dataGridViewCellStyle243 = new DataGridViewCellStyle();
-            DataGridViewCellStyle dataGridViewCellStyle244 = new DataGridViewCellStyle();
-            DataGridViewCellStyle dataGridViewCellStyle245 = new DataGridViewCellStyle();
-            DataGridViewCellStyle dataGridViewCellStyle246 = new DataGridViewCellStyle();
-            DataGridViewCellStyle dataGridViewCellStyle247 = new DataGridViewCellStyle();
-            DataGridViewCellStyle dataGridViewCellStyle248 = new DataGridViewCellStyle();
-            DataGridViewCellStyle dataGridViewCellStyle249 = new DataGridViewCellStyle();
-            DataGridViewCellStyle dataGridViewCellStyle250 = new DataGridViewCellStyle();
-            DataGridViewCellStyle dataGridViewCellStyle251 = new DataGridViewCellStyle();
-            DataGridViewCellStyle dataGridViewCellStyle252 = new DataGridViewCellStyle();
-            DataGridViewCellStyle dataGridViewCellStyle253 = new DataGridViewCellStyle();
-            DataGridViewCellStyle dataGridViewCellStyle254 = new DataGridViewCellStyle();
-            DataGridViewCellStyle dataGridViewCellStyle255 = new DataGridViewCellStyle();
+            DataGridViewCellStyle dataGridViewCellStyle1 = new DataGridViewCellStyle();
+            DataGridViewCellStyle dataGridViewCellStyle2 = new DataGridViewCellStyle();
+            DataGridViewCellStyle dataGridViewCellStyle3 = new DataGridViewCellStyle();
+            DataGridViewCellStyle dataGridViewCellStyle4 = new DataGridViewCellStyle();
+            DataGridViewCellStyle dataGridViewCellStyle5 = new DataGridViewCellStyle();
+            DataGridViewCellStyle dataGridViewCellStyle6 = new DataGridViewCellStyle();
+            DataGridViewCellStyle dataGridViewCellStyle7 = new DataGridViewCellStyle();
+            DataGridViewCellStyle dataGridViewCellStyle8 = new DataGridViewCellStyle();
+            DataGridViewCellStyle dataGridViewCellStyle9 = new DataGridViewCellStyle();
+            DataGridViewCellStyle dataGridViewCellStyle10 = new DataGridViewCellStyle();
+            DataGridViewCellStyle dataGridViewCellStyle11 = new DataGridViewCellStyle();
+            DataGridViewCellStyle dataGridViewCellStyle12 = new DataGridViewCellStyle();
+            DataGridViewCellStyle dataGridViewCellStyle13 = new DataGridViewCellStyle();
+            DataGridViewCellStyle dataGridViewCellStyle14 = new DataGridViewCellStyle();
+            DataGridViewCellStyle dataGridViewCellStyle15 = new DataGridViewCellStyle();
             pnlHeader = new Panel();
             lblManufacturer = new Label();
             cmbManufacturer = new ComboBox();
@@ -54,34 +54,6 @@ namespace Transformer
             splitContainer = new SplitContainer();
             btnToggleSplitter = new Button();
             pnlLeft = new Panel();
-            pnlTestParameter = new Panel();
-            btnTestParameterOk = new Button();
-            grpIR = new GroupBox();
-            cmbHvLv = new ComboBox();
-            label30 = new Label();
-            cmbLvE = new ComboBox();
-            label29 = new Label();
-            cmbHvE = new ComboBox();
-            label28 = new Label();
-            cmbTime = new ComboBox();
-            label27 = new Label();
-            grpVoltageRatio = new GroupBox();
-            cmbVoltage = new ComboBox();
-            label26 = new Label();
-            grpWindingResistance = new GroupBox();
-            cmbIteration = new ComboBox();
-            cmbLvCurrent = new ComboBox();
-            cmbHvCurrent = new ComboBox();
-            txtTolerence = new TextBox();
-            txtLVResis = new TextBox();
-            label25 = new Label();
-            label20 = new Label();
-            txtHVResis = new TextBox();
-            label24 = new Label();
-            label46 = new Label();
-            label23 = new Label();
-            label17 = new Label();
-            label11 = new Label();
             pnlSelectTest = new Panel();
             checkBox4 = new CheckBox();
             checkBox5 = new CheckBox();
@@ -165,11 +137,89 @@ namespace Transformer
             label44 = new Label();
             btnSelectTest = new Button();
             btnTestingParameter = new Button();
+            pnlTestParameter = new Panel();
+            btnTestParameterOk = new Button();
+            grpIR = new GroupBox();
+            cmbHvLv = new ComboBox();
+            label30 = new Label();
+            cmbLvE = new ComboBox();
+            label29 = new Label();
+            cmbHvE = new ComboBox();
+            label28 = new Label();
+            cmbTime = new ComboBox();
+            label27 = new Label();
+            grpVoltageRatio = new GroupBox();
+            cmbVoltage = new ComboBox();
+            label26 = new Label();
+            grpWindingResistance = new GroupBox();
+            cmbIteration = new ComboBox();
+            cmbLvCurrent = new ComboBox();
+            cmbHvCurrent = new ComboBox();
+            txtTolerence = new TextBox();
+            txtLVResis = new TextBox();
+            label25 = new Label();
+            label20 = new Label();
+            txtHVResis = new TextBox();
+            label24 = new Label();
+            label46 = new Label();
+            label23 = new Label();
+            label17 = new Label();
+            label11 = new Label();
             pnlLeftSlider = new Panel();
             btnRightSlider = new Button();
             pnlRight = new Panel();
             panel3 = new Panel();
+            panel10 = new Panel();
+            checkBox6 = new CheckBox();
+            checkBox7 = new CheckBox();
+            checkBox8 = new CheckBox();
+            button7 = new Button();
+            checkBox9 = new CheckBox();
+            chkNoLoadLoss = new CheckBox();
+            pnlHvTestParameters = new Panel();
+            groupBox4 = new GroupBox();
+            label113 = new Label();
+            label112 = new Label();
+            label111 = new Label();
+            cmbTimeSourceTest = new ComboBox();
+            txtSourcelv = new TextBox();
+            txtSourcehv = new TextBox();
+            btnShifttoLv = new Button();
+            button5 = new Button();
+            button3 = new Button();
+            groupBox1 = new GroupBox();
+            chkctptInduced = new CheckBox();
+            label83 = new Label();
+            label102 = new Label();
+            cmbptRatioInduced = new ComboBox();
+            label81 = new Label();
+            txtInducedFreq = new TextBox();
+            txtInducedTime = new TextBox();
+            cmbctRatioInduced = new ComboBox();
+            label82 = new Label();
+            groupBox2 = new GroupBox();
+            chkctptLoadLoss = new CheckBox();
+            label103 = new Label();
+            cmbptRatioLoadLoss = new ComboBox();
+            cmbctRatioLoadLoss = new ComboBox();
+            txtLoadLossGuar = new TextBox();
+            label105 = new Label();
+            label104 = new Label();
+            groupBox3 = new GroupBox();
+            chkctpt = new CheckBox();
+            cmbptRatio = new ComboBox();
+            cmbctRatio = new ComboBox();
+            label106 = new Label();
+            txtGuarNoLoadLossCurr = new TextBox();
+            txtGuarNoLoadLoss = new TextBox();
+            label107 = new Label();
+            label108 = new Label();
+            label109 = new Label();
+            label110 = new Label();
+            button4 = new Button();
+            button6 = new Button();
             panel5 = new Panel();
+            label101 = new Label();
             label90 = new Label();
             label89 = new Label();
             label88 = new Label();
@@ -238,28 +288,27 @@ namespace Transformer
             label95 = new Label();
             label96 = new Label();
             label62 = new Label();
+            panel8 = new Panel();
+            label100 = new Label();
+            label78 = new Label();
+            label99 = new Label();
+            label80 = new Label();
+            label77 = new Label();
+            label79 = new Label();
+            label72 = new Label();
+            label71 = new Label();
+            label75 = new Label();
+            label74 = new Label();
+            richTextBox1 = new RichTextBox();
+            label73 = new Label();
             panel7 = new Panel();
-            label76 = new Label();
-            pnlRightSlider = new Panel();
+            txtInducedVoltage = new RichTextBox();
             label69 = new Label();
             label70 = new Label();
             textBox1 = new TextBox();
             textBox2 = new TextBox();
-            txtInducedVoltage = new RichTextBox();
-            panel8 = new Panel();
-            richTextBox1 = new RichTextBox();
-            label73 = new Label();
-            label74 = new Label();
-            label75 = new Label();
-            label71 = new Label();
-            label72 = new Label();
-            label77 = new Label();
-            label78 = new Label();
-            label79 = new Label();
-            label80 = new Label();
-            label99 = new Label();
-            label100 = new Label();
-            label101 = new Label();
+            label76 = new Label();
+            pnlRightSlider = new Panel();
             pnlHeader.SuspendLayout();
             pnlNavigation.SuspendLayout();
             ((System.ComponentModel.ISupportInitialize)splitContainer).BeginInit();
@@ -267,10 +316,6 @@ namespace Transformer
             splitContainer.Panel2.SuspendLayout();
             splitContainer.SuspendLayout();
             pnlLeft.SuspendLayout();
-            pnlTestParameter.SuspendLayout();
-            grpIR.SuspendLayout();
-            grpVoltageRatio.SuspendLayout();
-            grpWindingResistance.SuspendLayout();
             pnlSelectTest.SuspendLayout();
             pnlLvTests.SuspendLayout();
             panel1.SuspendLayout();
@@ -279,16 +324,26 @@ namespace Transformer
             ((System.ComponentModel.ISupportInitialize)dgvVoltageRatio).BeginInit();
             panel4.SuspendLayout();
             ((System.ComponentModel.ISupportInitialize)dgvInsulationResistance).BeginInit();
+            pnlTestParameter.SuspendLayout();
+            grpIR.SuspendLayout();
+            grpVoltageRatio.SuspendLayout();
+            grpWindingResistance.SuspendLayout();
             pnlRight.SuspendLayout();
             panel3.SuspendLayout();
+            panel10.SuspendLayout();
+            pnlHvTestParameters.SuspendLayout();
+            groupBox4.SuspendLayout();
+            groupBox1.SuspendLayout();
+            groupBox2.SuspendLayout();
+            groupBox3.SuspendLayout();
             panel5.SuspendLayout();
             label50.SuspendLayout();
             ((System.ComponentModel.ISupportInitialize)dgvNoloadLoss).BeginInit();
             panel6.SuspendLayout();
             label64.SuspendLayout();
             ((System.ComponentModel.ISupportInitialize)dgvLoadLoss).BeginInit();
-            panel7.SuspendLayout();
             panel8.SuspendLayout();
+            panel7.SuspendLayout();
             SuspendLayout();
             // 
             // pnlHeader
@@ -570,11 +625,11 @@ namespace Transformer
             // 
             pnlLeft.BackColor = Color.FromArgb(250, 248, 240);
             pnlLeft.BorderStyle = BorderStyle.FixedSingle;
-            pnlLeft.Controls.Add(pnlTestParameter);
-            pnlLeft.Controls.Add(pnlSelectTest);
             pnlLeft.Controls.Add(pnlLvTests);
             pnlLeft.Controls.Add(btnSelectTest);
             pnlLeft.Controls.Add(btnTestingParameter);
+            pnlLeft.Controls.Add(pnlTestParameter);
+            pnlLeft.Controls.Add(pnlSelectTest);
             pnlLeft.Dock = DockStyle.Fill;
             pnlLeft.Location = new Point(200, 0);
             pnlLeft.Margin = new Padding(5);
@@ -582,281 +637,6 @@ namespace Transformer
             pnlLeft.Padding = new Padding(16);
             pnlLeft.Size = new Size(1082, 1168);
             pnlLeft.TabIndex = 0;
-            // 
-            // pnlTestParameter
-            // 
-            pnlTestParameter.BorderStyle = BorderStyle.FixedSingle;
-            pnlTestParameter.Controls.Add(btnTestParameterOk);
-            pnlTestParameter.Controls.Add(grpIR);
-            pnlTestParameter.Controls.Add(grpVoltageRatio);
-            pnlTestParameter.Controls.Add(grpWindingResistance);
-            pnlTestParameter.Controls.Add(label11);
-            pnlTestParameter.Location = new Point(44, 155);
-            pnlTestParameter.Name = "pnlTestParameter";
-            pnlTestParameter.Size = new Size(880, 723);
-            pnlTestParameter.TabIndex = 41;
-            pnlTestParameter.Visible = false;
-            // 
-            // btnTestParameterOk
-            // 
-            btnTestParameterOk.BackColor = Color.FromArgb(33, 150, 243);
-            btnTestParameterOk.FlatStyle = FlatStyle.Flat;
-            btnTestParameterOk.Font = new Font("Segoe UI", 9F, FontStyle.Bold);
-            btnTestParameterOk.ForeColor = Color.White;
-            btnTestParameterOk.Location = new Point(291, 641);
-            btnTestParameterOk.Margin = new Padding(5);
-            btnTestParameterOk.Name = "btnTestParameterOk";
-            btnTestParameterOk.Size = new Size(121, 64);
-            btnTestParameterOk.TabIndex = 3;
-            btnTestParameterOk.Text = "Ok";
-            btnTestParameterOk.UseVisualStyleBackColor = false;
-            btnTestParameterOk.Click += button3_Click;
-            // 
-            // grpIR
-            // 
-            grpIR.Controls.Add(cmbHvLv);
-            grpIR.Controls.Add(label30);
-            grpIR.Controls.Add(cmbLvE);
-            grpIR.Controls.Add(label29);
-            grpIR.Controls.Add(cmbHvE);
-            grpIR.Controls.Add(label28);
-            grpIR.Controls.Add(cmbTime);
-            grpIR.Controls.Add(label27);
-            grpIR.Font = new Font("Segoe UI", 9F, FontStyle.Bold);
-            grpIR.Location = new Point(7, 417);
-            grpIR.Name = "grpIR";
-            grpIR.Size = new Size(804, 201);
-            grpIR.TabIndex = 1;
-            grpIR.TabStop = false;
-            grpIR.Text = "Insulation Resistance Test";
-            // 
-            // cmbHvLv
-            // 
-            cmbHvLv.FormattingEnabled = true;
-            cmbHvLv.Location = new Point(512, 149);
-            cmbHvLv.Name = "cmbHvLv";
-            cmbHvLv.Size = new Size(130, 40);
-            cmbHvLv.TabIndex = 2;
-            // 
-            // label30
-            // 
-            label30.AutoSize = true;
-            label30.Location = new Point(357, 155);
-            label30.Name = "label30";
-            label30.Size = new Size(100, 32);
-            label30.TabIndex = 0;
-            label30.Text = "HV / LV";
-            // 
-            // cmbLvE
-            // 
-            cmbLvE.FormattingEnabled = true;
-            cmbLvE.Location = new Point(512, 92);
-            cmbLvE.Name = "cmbLvE";
-            cmbLvE.Size = new Size(130, 40);
-            cmbLvE.TabIndex = 2;
-            // 
-            // label29
-            // 
-            label29.AutoSize = true;
-            label29.Location = new Point(357, 98);
-            label29.Name = "label29";
-            label29.Size = new Size(79, 32);
-            label29.TabIndex = 0;
-            label29.Text = "LV / E";
-            // 
-            // cmbHvE
-            // 
-            cmbHvE.FormattingEnabled = true;
-            cmbHvE.Location = new Point(512, 38);
-            cmbHvE.Name = "cmbHvE";
-            cmbHvE.Size = new Size(130, 40);
-            cmbHvE.TabIndex = 2;
-            // 
-            // label28
-            // 
-            label28.AutoSize = true;
-            label28.Location = new Point(357, 44);
-            label28.Name = "label28";
-            label28.Size = new Size(86, 32);
-            label28.TabIndex = 0;
-            label28.Text = "HV / E";
-            // 
-            // cmbTime
-            // 
-            cmbTime.FormattingEnabled = true;
-            cmbTime.Location = new Point(171, 40);
-            cmbTime.Name = "cmbTime";
-            cmbTime.Size = new Size(130, 40);
-            cmbTime.TabIndex = 2;
-            // 
-            // label27
-            // 
-            label27.AutoSize = true;
-            label27.Location = new Point(16, 46);
-            label27.Name = "label27";
-            label27.Size = new Size(140, 32);
-            label27.TabIndex = 0;
-            label27.Text = "Time (Sec.)";
-            // 
-            // grpVoltageRatio
-            // 
-            grpVoltageRatio.Controls.Add(cmbVoltage);
-            grpVoltageRatio.Controls.Add(label26);
-            grpVoltageRatio.Font = new Font("Segoe UI", 9F, FontStyle.Bold);
-            grpVoltageRatio.Location = new Point(13, 276);
-            grpVoltageRatio.Name = "grpVoltageRatio";
-            grpVoltageRatio.Size = new Size(798, 135);
-            grpVoltageRatio.TabIndex = 1;
-            grpVoltageRatio.TabStop = false;
-            grpVoltageRatio.Text = "Voltage Ratio Test";
-            // 
-            // cmbVoltage
-            // 
-            cmbVoltage.FormattingEnabled = true;
-            cmbVoltage.Location = new Point(380, 58);
-            cmbVoltage.Name = "cmbVoltage";
-            cmbVoltage.Size = new Size(172, 40);
-            cmbVoltage.TabIndex = 2;
-            // 
-            // label26
-            // 
-            label26.AutoSize = true;
-            label26.Location = new Point(106, 62);
-            label26.Name = "label26";
-            label26.Size = new Size(258, 32);
-            label26.TabIndex = 0;
-            label26.Text = "Voltage to be applied";
-            // 
-            // grpWindingResistance
-            // 
-            grpWindingResistance.Controls.Add(cmbIteration);
-            grpWindingResistance.Controls.Add(cmbLvCurrent);
-            grpWindingResistance.Controls.Add(cmbHvCurrent);
-            grpWindingResistance.Controls.Add(txtTolerence);
-            grpWindingResistance.Controls.Add(txtLVResis);
-            grpWindingResistance.Controls.Add(label25);
-            grpWindingResistance.Controls.Add(label20);
-            grpWindingResistance.Controls.Add(txtHVResis);
-            grpWindingResistance.Controls.Add(label24);
-            grpWindingResistance.Controls.Add(label46);
-            grpWindingResistance.Controls.Add(label23);
-            grpWindingResistance.Controls.Add(label17);
-            grpWindingResistance.Font = new Font("Segoe UI", 9F, FontStyle.Bold);
-            grpWindingResistance.Location = new Point(13, 65);
-            grpWindingResistance.Name = "grpWindingResistance";
-            grpWindingResistance.Size = new Size(798, 190);
-            grpWindingResistance.TabIndex = 1;
-            grpWindingResistance.TabStop = false;
-            grpWindingResistance.Text = "Winding Resistance Test";
-            // 
-            // cmbIteration
-            // 
-            cmbIteration.FormattingEnabled = true;
-            cmbIteration.Location = new Point(591, 143);
-            cmbIteration.Name = "cmbIteration";
-            cmbIteration.Size = new Size(172, 40);
-            cmbIteration.TabIndex = 2;
-            // 
-            // cmbLvCurrent
-            // 
-            cmbLvCurrent.FormattingEnabled = true;
-            cmbLvCurrent.Location = new Point(591, 92);
-            cmbLvCurrent.Name = "cmbLvCurrent";
-            cmbLvCurrent.Size = new Size(172, 40);
-            cmbLvCurrent.TabIndex = 2;
-            // 
-            // cmbHvCurrent
-            // 
-            cmbHvCurrent.FormattingEnabled = true;
-            cmbHvCurrent.Location = new Point(591, 44);
-            cmbHvCurrent.Name = "cmbHvCurrent";
-            cmbHvCurrent.Size = new Size(172, 40);
-            cmbHvCurrent.TabIndex = 2;
-            // 
-            // txtTolerence
-            // 
-            txtTolerence.Location = new Point(184, 139);
-            txtTolerence.Name = "txtTolerence";
-            txtTolerence.Size = new Size(137, 39);
-            txtTolerence.TabIndex = 1;
-            // 
-            // txtLVResis
-            // 
-            txtLVResis.Location = new Point(186, 86);
-            txtLVResis.Name = "txtLVResis";
-            txtLVResis.Size = new Size(137, 39);
-            txtLVResis.TabIndex = 1;
-            // 
-            // label25
-            // 
-            label25.AutoSize = true;
-            label25.Location = new Point(350, 143);
-            label25.Name = "label25";
-            label25.Size = new Size(113, 32);
-            label25.TabIndex = 0;
-            label25.Text = "Iteration";
-            // 
-            // label20
-            // 
-            label20.AutoSize = true;
-            label20.Location = new Point(8, 138);
-            label20.Name = "label20";
-            label20.Size = new Size(170, 32);
-            label20.TabIndex = 0;
-            label20.Text = "Tolerence (%)";
-            // 
-            // txtHVResis
-            // 
-            txtHVResis.Location = new Point(186, 39);
-            txtHVResis.Name = "txtHVResis";
-            txtHVResis.Size = new Size(140, 39);
-            txtHVResis.TabIndex = 1;
-            // 
-            // label24
-            // 
-            label24.AutoSize = true;
-            label24.Location = new Point(352, 90);
-            label24.Name = "label24";
-            label24.Size = new Size(219, 32);
-            label24.TabIndex = 0;
-            label24.Text = "Set LV Current (A)";
-            // 
-            // label46
-            // 
-            label46.AutoSize = true;
-            label46.Location = new Point(10, 85);
-            label46.Name = "label46";
-            label46.Size = new Size(155, 32);
-            label46.TabIndex = 0;
-            label46.Text = "Resis. LV (O)";
-            // 
-            // label23
-            // 
-            label23.AutoSize = true;
-            label23.Location = new Point(352, 44);
-            label23.Name = "label23";
-            label23.Size = new Size(226, 32);
-            label23.TabIndex = 0;
-            label23.Text = "Set HV Current (A)";
-            // 
-            // label17
-            // 
-            label17.AutoSize = true;
-            label17.Location = new Point(10, 39);
-            label17.Name = "label17";
-            label17.Size = new Size(162, 32);
-            label17.TabIndex = 0;
-            label17.Text = "Resis. HV (O)";
-            // 
-            // label11
-            // 
-            label11.AutoSize = true;
-            label11.Font = new Font("Segoe UI", 9F, FontStyle.Bold);
-            label11.Location = new Point(20, 17);
-            label11.Name = "label11";
-            label11.Size = new Size(231, 32);
-            label11.TabIndex = 0;
-            label11.Text = "Testing Parameters";
             // 
             // pnlSelectTest
             // 
@@ -1055,36 +835,36 @@ namespace Transformer
             dgvWindingResistance.AllowUserToDeleteRows = false;
             dgvWindingResistance.AllowUserToResizeColumns = false;
             dgvWindingResistance.BackgroundColor = Color.White;
-            dataGridViewCellStyle241.Alignment = DataGridViewContentAlignment.MiddleLeft;
-            dataGridViewCellStyle241.BackColor = SystemColors.Control;
-            dataGridViewCellStyle241.Font = new Font("Segoe UI", 9F);
-            dataGridViewCellStyle241.ForeColor = SystemColors.WindowText;
-            dataGridViewCellStyle241.SelectionBackColor = SystemColors.Highlight;
-            dataGridViewCellStyle241.SelectionForeColor = SystemColors.HighlightText;
-            dataGridViewCellStyle241.WrapMode = DataGridViewTriState.True;
-            dgvWindingResistance.ColumnHeadersDefaultCellStyle = dataGridViewCellStyle241;
+            dataGridViewCellStyle1.Alignment = DataGridViewContentAlignment.MiddleLeft;
+            dataGridViewCellStyle1.BackColor = SystemColors.Control;
+            dataGridViewCellStyle1.Font = new Font("Segoe UI", 9F);
+            dataGridViewCellStyle1.ForeColor = SystemColors.WindowText;
+            dataGridViewCellStyle1.SelectionBackColor = SystemColors.Highlight;
+            dataGridViewCellStyle1.SelectionForeColor = SystemColors.HighlightText;
+            dataGridViewCellStyle1.WrapMode = DataGridViewTriState.True;
+            dgvWindingResistance.ColumnHeadersDefaultCellStyle = dataGridViewCellStyle1;
             dgvWindingResistance.ColumnHeadersHeightSizeMode = DataGridViewColumnHeadersHeightSizeMode.AutoSize;
             dgvWindingResistance.ColumnHeadersVisible = false;
             dgvWindingResistance.Columns.AddRange(new DataGridViewColumn[] { Tap, Temp, HVU, HVVW, HVWU, LVUN, LVVN, LVWN });
-            dataGridViewCellStyle242.Alignment = DataGridViewContentAlignment.MiddleCenter;
-            dataGridViewCellStyle242.BackColor = SystemColors.Window;
-            dataGridViewCellStyle242.Font = new Font("Segoe UI", 10F, FontStyle.Bold);
-            dataGridViewCellStyle242.ForeColor = SystemColors.ControlText;
-            dataGridViewCellStyle242.SelectionBackColor = SystemColors.Highlight;
-            dataGridViewCellStyle242.SelectionForeColor = SystemColors.HighlightText;
-            dataGridViewCellStyle242.WrapMode = DataGridViewTriState.False;
-            dgvWindingResistance.DefaultCellStyle = dataGridViewCellStyle242;
+            dataGridViewCellStyle2.Alignment = DataGridViewContentAlignment.MiddleCenter;
+            dataGridViewCellStyle2.BackColor = SystemColors.Window;
+            dataGridViewCellStyle2.Font = new Font("Segoe UI", 10F, FontStyle.Bold);
+            dataGridViewCellStyle2.ForeColor = SystemColors.ControlText;
+            dataGridViewCellStyle2.SelectionBackColor = SystemColors.Highlight;
+            dataGridViewCellStyle2.SelectionForeColor = SystemColors.HighlightText;
+            dataGridViewCellStyle2.WrapMode = DataGridViewTriState.False;
+            dgvWindingResistance.DefaultCellStyle = dataGridViewCellStyle2;
             dgvWindingResistance.Location = new Point(7, 150);
             dgvWindingResistance.Name = "dgvWindingResistance";
             dgvWindingResistance.ReadOnly = true;
-            dataGridViewCellStyle243.Alignment = DataGridViewContentAlignment.MiddleCenter;
-            dataGridViewCellStyle243.BackColor = SystemColors.Control;
-            dataGridViewCellStyle243.Font = new Font("Segoe UI", 10F, FontStyle.Bold);
-            dataGridViewCellStyle243.ForeColor = SystemColors.WindowText;
-            dataGridViewCellStyle243.SelectionBackColor = SystemColors.Highlight;
-            dataGridViewCellStyle243.SelectionForeColor = SystemColors.HighlightText;
-            dataGridViewCellStyle243.WrapMode = DataGridViewTriState.True;
-            dgvWindingResistance.RowHeadersDefaultCellStyle = dataGridViewCellStyle243;
+            dataGridViewCellStyle3.Alignment = DataGridViewContentAlignment.MiddleCenter;
+            dataGridViewCellStyle3.BackColor = SystemColors.Control;
+            dataGridViewCellStyle3.Font = new Font("Segoe UI", 10F, FontStyle.Bold);
+            dataGridViewCellStyle3.ForeColor = SystemColors.WindowText;
+            dataGridViewCellStyle3.SelectionBackColor = SystemColors.Highlight;
+            dataGridViewCellStyle3.SelectionForeColor = SystemColors.HighlightText;
+            dataGridViewCellStyle3.WrapMode = DataGridViewTriState.True;
+            dgvWindingResistance.RowHeadersDefaultCellStyle = dataGridViewCellStyle3;
             dgvWindingResistance.RowHeadersVisible = false;
             dgvWindingResistance.RowHeadersWidth = 82;
             dgvWindingResistance.RowTemplate.Height = 50;
@@ -1262,36 +1042,36 @@ namespace Transformer
             dgvVoltageRatio.AllowUserToDeleteRows = false;
             dgvVoltageRatio.AllowUserToResizeColumns = false;
             dgvVoltageRatio.BackgroundColor = Color.White;
-            dataGridViewCellStyle244.Alignment = DataGridViewContentAlignment.MiddleLeft;
-            dataGridViewCellStyle244.BackColor = SystemColors.Control;
-            dataGridViewCellStyle244.Font = new Font("Segoe UI", 9F);
-            dataGridViewCellStyle244.ForeColor = SystemColors.WindowText;
-            dataGridViewCellStyle244.SelectionBackColor = SystemColors.Highlight;
-            dataGridViewCellStyle244.SelectionForeColor = SystemColors.HighlightText;
-            dataGridViewCellStyle244.WrapMode = DataGridViewTriState.True;
-            dgvVoltageRatio.ColumnHeadersDefaultCellStyle = dataGridViewCellStyle244;
+            dataGridViewCellStyle4.Alignment = DataGridViewContentAlignment.MiddleLeft;
+            dataGridViewCellStyle4.BackColor = SystemColors.Control;
+            dataGridViewCellStyle4.Font = new Font("Segoe UI", 9F);
+            dataGridViewCellStyle4.ForeColor = SystemColors.WindowText;
+            dataGridViewCellStyle4.SelectionBackColor = SystemColors.Highlight;
+            dataGridViewCellStyle4.SelectionForeColor = SystemColors.HighlightText;
+            dataGridViewCellStyle4.WrapMode = DataGridViewTriState.True;
+            dgvVoltageRatio.ColumnHeadersDefaultCellStyle = dataGridViewCellStyle4;
             dgvVoltageRatio.ColumnHeadersHeightSizeMode = DataGridViewColumnHeadersHeightSizeMode.AutoSize;
             dgvVoltageRatio.ColumnHeadersVisible = false;
             dgvVoltageRatio.Columns.AddRange(new DataGridViewColumn[] { dataGridViewTextBoxColumn1, dataGridViewTextBoxColumn2, dataGridViewTextBoxColumn3, dataGridViewTextBoxColumn4, dataGridViewTextBoxColumn5, dataGridViewTextBoxColumn6, dataGridViewTextBoxColumn7 });
-            dataGridViewCellStyle245.Alignment = DataGridViewContentAlignment.MiddleCenter;
-            dataGridViewCellStyle245.BackColor = SystemColors.Window;
-            dataGridViewCellStyle245.Font = new Font("Segoe UI", 10F, FontStyle.Bold);
-            dataGridViewCellStyle245.ForeColor = SystemColors.ControlText;
-            dataGridViewCellStyle245.SelectionBackColor = SystemColors.Highlight;
-            dataGridViewCellStyle245.SelectionForeColor = SystemColors.HighlightText;
-            dataGridViewCellStyle245.WrapMode = DataGridViewTriState.False;
-            dgvVoltageRatio.DefaultCellStyle = dataGridViewCellStyle245;
+            dataGridViewCellStyle5.Alignment = DataGridViewContentAlignment.MiddleCenter;
+            dataGridViewCellStyle5.BackColor = SystemColors.Window;
+            dataGridViewCellStyle5.Font = new Font("Segoe UI", 10F, FontStyle.Bold);
+            dataGridViewCellStyle5.ForeColor = SystemColors.ControlText;
+            dataGridViewCellStyle5.SelectionBackColor = SystemColors.Highlight;
+            dataGridViewCellStyle5.SelectionForeColor = SystemColors.HighlightText;
+            dataGridViewCellStyle5.WrapMode = DataGridViewTriState.False;
+            dgvVoltageRatio.DefaultCellStyle = dataGridViewCellStyle5;
             dgvVoltageRatio.Location = new Point(7, 137);
             dgvVoltageRatio.Name = "dgvVoltageRatio";
             dgvVoltageRatio.ReadOnly = true;
-            dataGridViewCellStyle246.Alignment = DataGridViewContentAlignment.MiddleCenter;
-            dataGridViewCellStyle246.BackColor = SystemColors.Control;
-            dataGridViewCellStyle246.Font = new Font("Segoe UI", 10F, FontStyle.Bold);
-            dataGridViewCellStyle246.ForeColor = SystemColors.WindowText;
-            dataGridViewCellStyle246.SelectionBackColor = SystemColors.Highlight;
-            dataGridViewCellStyle246.SelectionForeColor = SystemColors.HighlightText;
-            dataGridViewCellStyle246.WrapMode = DataGridViewTriState.True;
-            dgvVoltageRatio.RowHeadersDefaultCellStyle = dataGridViewCellStyle246;
+            dataGridViewCellStyle6.Alignment = DataGridViewContentAlignment.MiddleCenter;
+            dataGridViewCellStyle6.BackColor = SystemColors.Control;
+            dataGridViewCellStyle6.Font = new Font("Segoe UI", 10F, FontStyle.Bold);
+            dataGridViewCellStyle6.ForeColor = SystemColors.WindowText;
+            dataGridViewCellStyle6.SelectionBackColor = SystemColors.Highlight;
+            dataGridViewCellStyle6.SelectionForeColor = SystemColors.HighlightText;
+            dataGridViewCellStyle6.WrapMode = DataGridViewTriState.True;
+            dgvVoltageRatio.RowHeadersDefaultCellStyle = dataGridViewCellStyle6;
             dgvVoltageRatio.RowHeadersVisible = false;
             dgvVoltageRatio.RowHeadersWidth = 82;
             dgvVoltageRatio.RowTemplate.Height = 50;
@@ -1676,36 +1456,36 @@ namespace Transformer
             dgvInsulationResistance.AllowUserToDeleteRows = false;
             dgvInsulationResistance.AllowUserToResizeColumns = false;
             dgvInsulationResistance.BackgroundColor = Color.White;
-            dataGridViewCellStyle247.Alignment = DataGridViewContentAlignment.MiddleLeft;
-            dataGridViewCellStyle247.BackColor = SystemColors.Control;
-            dataGridViewCellStyle247.Font = new Font("Segoe UI", 9F);
-            dataGridViewCellStyle247.ForeColor = SystemColors.WindowText;
-            dataGridViewCellStyle247.SelectionBackColor = SystemColors.Highlight;
-            dataGridViewCellStyle247.SelectionForeColor = SystemColors.HighlightText;
-            dataGridViewCellStyle247.WrapMode = DataGridViewTriState.True;
-            dgvInsulationResistance.ColumnHeadersDefaultCellStyle = dataGridViewCellStyle247;
+            dataGridViewCellStyle7.Alignment = DataGridViewContentAlignment.MiddleLeft;
+            dataGridViewCellStyle7.BackColor = SystemColors.Control;
+            dataGridViewCellStyle7.Font = new Font("Segoe UI", 9F);
+            dataGridViewCellStyle7.ForeColor = SystemColors.WindowText;
+            dataGridViewCellStyle7.SelectionBackColor = SystemColors.Highlight;
+            dataGridViewCellStyle7.SelectionForeColor = SystemColors.HighlightText;
+            dataGridViewCellStyle7.WrapMode = DataGridViewTriState.True;
+            dgvInsulationResistance.ColumnHeadersDefaultCellStyle = dataGridViewCellStyle7;
             dgvInsulationResistance.ColumnHeadersHeightSizeMode = DataGridViewColumnHeadersHeightSizeMode.AutoSize;
             dgvInsulationResistance.ColumnHeadersVisible = false;
             dgvInsulationResistance.Columns.AddRange(new DataGridViewColumn[] { dataGridViewTextBoxColumn15, dataGridViewTextBoxColumn16, dataGridViewTextBoxColumn17, dataGridViewTextBoxColumn18, dataGridViewTextBoxColumn19 });
-            dataGridViewCellStyle248.Alignment = DataGridViewContentAlignment.MiddleCenter;
-            dataGridViewCellStyle248.BackColor = SystemColors.Window;
-            dataGridViewCellStyle248.Font = new Font("Segoe UI", 10F, FontStyle.Bold);
-            dataGridViewCellStyle248.ForeColor = SystemColors.ControlText;
-            dataGridViewCellStyle248.SelectionBackColor = SystemColors.Highlight;
-            dataGridViewCellStyle248.SelectionForeColor = SystemColors.HighlightText;
-            dataGridViewCellStyle248.WrapMode = DataGridViewTriState.False;
-            dgvInsulationResistance.DefaultCellStyle = dataGridViewCellStyle248;
+            dataGridViewCellStyle8.Alignment = DataGridViewContentAlignment.MiddleCenter;
+            dataGridViewCellStyle8.BackColor = SystemColors.Window;
+            dataGridViewCellStyle8.Font = new Font("Segoe UI", 10F, FontStyle.Bold);
+            dataGridViewCellStyle8.ForeColor = SystemColors.ControlText;
+            dataGridViewCellStyle8.SelectionBackColor = SystemColors.Highlight;
+            dataGridViewCellStyle8.SelectionForeColor = SystemColors.HighlightText;
+            dataGridViewCellStyle8.WrapMode = DataGridViewTriState.False;
+            dgvInsulationResistance.DefaultCellStyle = dataGridViewCellStyle8;
             dgvInsulationResistance.Location = new Point(7, 170);
             dgvInsulationResistance.Name = "dgvInsulationResistance";
             dgvInsulationResistance.ReadOnly = true;
-            dataGridViewCellStyle249.Alignment = DataGridViewContentAlignment.MiddleCenter;
-            dataGridViewCellStyle249.BackColor = SystemColors.Control;
-            dataGridViewCellStyle249.Font = new Font("Segoe UI", 10F, FontStyle.Bold);
-            dataGridViewCellStyle249.ForeColor = SystemColors.WindowText;
-            dataGridViewCellStyle249.SelectionBackColor = SystemColors.Highlight;
-            dataGridViewCellStyle249.SelectionForeColor = SystemColors.HighlightText;
-            dataGridViewCellStyle249.WrapMode = DataGridViewTriState.True;
-            dgvInsulationResistance.RowHeadersDefaultCellStyle = dataGridViewCellStyle249;
+            dataGridViewCellStyle9.Alignment = DataGridViewContentAlignment.MiddleCenter;
+            dataGridViewCellStyle9.BackColor = SystemColors.Control;
+            dataGridViewCellStyle9.Font = new Font("Segoe UI", 10F, FontStyle.Bold);
+            dataGridViewCellStyle9.ForeColor = SystemColors.WindowText;
+            dataGridViewCellStyle9.SelectionBackColor = SystemColors.Highlight;
+            dataGridViewCellStyle9.SelectionForeColor = SystemColors.HighlightText;
+            dataGridViewCellStyle9.WrapMode = DataGridViewTriState.True;
+            dgvInsulationResistance.RowHeadersDefaultCellStyle = dataGridViewCellStyle9;
             dgvInsulationResistance.RowHeadersVisible = false;
             dgvInsulationResistance.RowHeadersWidth = 82;
             dgvInsulationResistance.RowTemplate.Height = 50;
@@ -1884,6 +1664,281 @@ namespace Transformer
             btnTestingParameter.UseVisualStyleBackColor = false;
             btnTestingParameter.Click += btnTestingParameter_Click;
             // 
+            // pnlTestParameter
+            // 
+            pnlTestParameter.BorderStyle = BorderStyle.FixedSingle;
+            pnlTestParameter.Controls.Add(btnTestParameterOk);
+            pnlTestParameter.Controls.Add(grpIR);
+            pnlTestParameter.Controls.Add(grpVoltageRatio);
+            pnlTestParameter.Controls.Add(grpWindingResistance);
+            pnlTestParameter.Controls.Add(label11);
+            pnlTestParameter.Location = new Point(44, 155);
+            pnlTestParameter.Name = "pnlTestParameter";
+            pnlTestParameter.Size = new Size(880, 723);
+            pnlTestParameter.TabIndex = 41;
+            pnlTestParameter.Visible = false;
+            // 
+            // btnTestParameterOk
+            // 
+            btnTestParameterOk.BackColor = Color.FromArgb(33, 150, 243);
+            btnTestParameterOk.FlatStyle = FlatStyle.Flat;
+            btnTestParameterOk.Font = new Font("Segoe UI", 9F, FontStyle.Bold);
+            btnTestParameterOk.ForeColor = Color.White;
+            btnTestParameterOk.Location = new Point(291, 641);
+            btnTestParameterOk.Margin = new Padding(5);
+            btnTestParameterOk.Name = "btnTestParameterOk";
+            btnTestParameterOk.Size = new Size(121, 64);
+            btnTestParameterOk.TabIndex = 3;
+            btnTestParameterOk.Text = "Ok";
+            btnTestParameterOk.UseVisualStyleBackColor = false;
+            btnTestParameterOk.Click += button3_Click;
+            // 
+            // grpIR
+            // 
+            grpIR.Controls.Add(cmbHvLv);
+            grpIR.Controls.Add(label30);
+            grpIR.Controls.Add(cmbLvE);
+            grpIR.Controls.Add(label29);
+            grpIR.Controls.Add(cmbHvE);
+            grpIR.Controls.Add(label28);
+            grpIR.Controls.Add(cmbTime);
+            grpIR.Controls.Add(label27);
+            grpIR.Font = new Font("Segoe UI", 9F, FontStyle.Bold);
+            grpIR.Location = new Point(7, 417);
+            grpIR.Name = "grpIR";
+            grpIR.Size = new Size(804, 201);
+            grpIR.TabIndex = 1;
+            grpIR.TabStop = false;
+            grpIR.Text = "Insulation Resistance Test";
+            // 
+            // cmbHvLv
+            // 
+            cmbHvLv.FormattingEnabled = true;
+            cmbHvLv.Location = new Point(512, 149);
+            cmbHvLv.Name = "cmbHvLv";
+            cmbHvLv.Size = new Size(130, 40);
+            cmbHvLv.TabIndex = 2;
+            // 
+            // label30
+            // 
+            label30.AutoSize = true;
+            label30.Location = new Point(357, 155);
+            label30.Name = "label30";
+            label30.Size = new Size(100, 32);
+            label30.TabIndex = 0;
+            label30.Text = "HV / LV";
+            // 
+            // cmbLvE
+            // 
+            cmbLvE.FormattingEnabled = true;
+            cmbLvE.Location = new Point(512, 92);
+            cmbLvE.Name = "cmbLvE";
+            cmbLvE.Size = new Size(130, 40);
+            cmbLvE.TabIndex = 2;
+            // 
+            // label29
+            // 
+            label29.AutoSize = true;
+            label29.Location = new Point(357, 98);
+            label29.Name = "label29";
+            label29.Size = new Size(79, 32);
+            label29.TabIndex = 0;
+            label29.Text = "LV / E";
+            // 
+            // cmbHvE
+            // 
+            cmbHvE.FormattingEnabled = true;
+            cmbHvE.Location = new Point(512, 38);
+            cmbHvE.Name = "cmbHvE";
+            cmbHvE.Size = new Size(130, 40);
+            cmbHvE.TabIndex = 2;
+            // 
+            // label28
+            // 
+            label28.AutoSize = true;
+            label28.Location = new Point(357, 44);
+            label28.Name = "label28";
+            label28.Size = new Size(86, 32);
+            label28.TabIndex = 0;
+            label28.Text = "HV / E";
+            // 
+            // cmbTime
+            // 
+            cmbTime.FormattingEnabled = true;
+            cmbTime.Location = new Point(171, 40);
+            cmbTime.Name = "cmbTime";
+            cmbTime.Size = new Size(130, 40);
+            cmbTime.TabIndex = 2;
+            // 
+            // label27
+            // 
+            label27.AutoSize = true;
+            label27.Location = new Point(16, 46);
+            label27.Name = "label27";
+            label27.Size = new Size(140, 32);
+            label27.TabIndex = 0;
+            label27.Text = "Time (Sec.)";
+            // 
+            // grpVoltageRatio
+            // 
+            grpVoltageRatio.Controls.Add(cmbVoltage);
+            grpVoltageRatio.Controls.Add(label26);
+            grpVoltageRatio.Font = new Font("Segoe UI", 9F, FontStyle.Bold);
+            grpVoltageRatio.Location = new Point(13, 276);
+            grpVoltageRatio.Name = "grpVoltageRatio";
+            grpVoltageRatio.Size = new Size(798, 135);
+            grpVoltageRatio.TabIndex = 1;
+            grpVoltageRatio.TabStop = false;
+            grpVoltageRatio.Text = "Voltage Ratio Test";
+            // 
+            // cmbVoltage
+            // 
+            cmbVoltage.FormattingEnabled = true;
+            cmbVoltage.Location = new Point(380, 58);
+            cmbVoltage.Name = "cmbVoltage";
+            cmbVoltage.Size = new Size(172, 40);
+            cmbVoltage.TabIndex = 2;
+            // 
+            // label26
+            // 
+            label26.AutoSize = true;
+            label26.Location = new Point(106, 62);
+            label26.Name = "label26";
+            label26.Size = new Size(258, 32);
+            label26.TabIndex = 0;
+            label26.Text = "Voltage to be applied";
+            // 
+            // grpWindingResistance
+            // 
+            grpWindingResistance.Controls.Add(cmbIteration);
+            grpWindingResistance.Controls.Add(cmbLvCurrent);
+            grpWindingResistance.Controls.Add(cmbHvCurrent);
+            grpWindingResistance.Controls.Add(txtTolerence);
+            grpWindingResistance.Controls.Add(txtLVResis);
+            grpWindingResistance.Controls.Add(label25);
+            grpWindingResistance.Controls.Add(label20);
+            grpWindingResistance.Controls.Add(txtHVResis);
+            grpWindingResistance.Controls.Add(label24);
+            grpWindingResistance.Controls.Add(label46);
+            grpWindingResistance.Controls.Add(label23);
+            grpWindingResistance.Controls.Add(label17);
+            grpWindingResistance.Font = new Font("Segoe UI", 9F, FontStyle.Bold);
+            grpWindingResistance.Location = new Point(13, 65);
+            grpWindingResistance.Name = "grpWindingResistance";
+            grpWindingResistance.Size = new Size(798, 190);
+            grpWindingResistance.TabIndex = 1;
+            grpWindingResistance.TabStop = false;
+            grpWindingResistance.Text = "Winding Resistance Test";
+            // 
+            // cmbIteration
+            // 
+            cmbIteration.FormattingEnabled = true;
+            cmbIteration.Location = new Point(591, 143);
+            cmbIteration.Name = "cmbIteration";
+            cmbIteration.Size = new Size(172, 40);
+            cmbIteration.TabIndex = 2;
+            // 
+            // cmbLvCurrent
+            // 
+            cmbLvCurrent.FormattingEnabled = true;
+            cmbLvCurrent.Location = new Point(591, 92);
+            cmbLvCurrent.Name = "cmbLvCurrent";
+            cmbLvCurrent.Size = new Size(172, 40);
+            cmbLvCurrent.TabIndex = 2;
+            // 
+            // cmbHvCurrent
+            // 
+            cmbHvCurrent.FormattingEnabled = true;
+            cmbHvCurrent.Location = new Point(591, 44);
+            cmbHvCurrent.Name = "cmbHvCurrent";
+            cmbHvCurrent.Size = new Size(172, 40);
+            cmbHvCurrent.TabIndex = 2;
+            // 
+            // txtTolerence
+            // 
+            txtTolerence.Location = new Point(184, 139);
+            txtTolerence.Name = "txtTolerence";
+            txtTolerence.Size = new Size(137, 39);
+            txtTolerence.TabIndex = 1;
+            // 
+            // txtLVResis
+            // 
+            txtLVResis.Location = new Point(186, 86);
+            txtLVResis.Name = "txtLVResis";
+            txtLVResis.Size = new Size(137, 39);
+            txtLVResis.TabIndex = 1;
+            // 
+            // label25
+            // 
+            label25.AutoSize = true;
+            label25.Location = new Point(350, 143);
+            label25.Name = "label25";
+            label25.Size = new Size(113, 32);
+            label25.TabIndex = 0;
+            label25.Text = "Iteration";
+            // 
+            // label20
+            // 
+            label20.AutoSize = true;
+            label20.Location = new Point(8, 138);
+            label20.Name = "label20";
+            label20.Size = new Size(170, 32);
+            label20.TabIndex = 0;
+            label20.Text = "Tolerence (%)";
+            // 
+            // txtHVResis
+            // 
+            txtHVResis.Location = new Point(186, 39);
+            txtHVResis.Name = "txtHVResis";
+            txtHVResis.Size = new Size(140, 39);
+            txtHVResis.TabIndex = 1;
+            // 
+            // label24
+            // 
+            label24.AutoSize = true;
+            label24.Location = new Point(352, 90);
+            label24.Name = "label24";
+            label24.Size = new Size(219, 32);
+            label24.TabIndex = 0;
+            label24.Text = "Set LV Current (A)";
+            // 
+            // label46
+            // 
+            label46.AutoSize = true;
+            label46.Location = new Point(10, 85);
+            label46.Name = "label46";
+            label46.Size = new Size(155, 32);
+            label46.TabIndex = 0;
+            label46.Text = "Resis. LV (O)";
+            // 
+            // label23
+            // 
+            label23.AutoSize = true;
+            label23.Location = new Point(352, 44);
+            label23.Name = "label23";
+            label23.Size = new Size(226, 32);
+            label23.TabIndex = 0;
+            label23.Text = "Set HV Current (A)";
+            // 
+            // label17
+            // 
+            label17.AutoSize = true;
+            label17.Location = new Point(10, 39);
+            label17.Name = "label17";
+            label17.Size = new Size(162, 32);
+            label17.TabIndex = 0;
+            label17.Text = "Resis. HV (O)";
+            // 
+            // label11
+            // 
+            label11.AutoSize = true;
+            label11.Font = new Font("Segoe UI", 9F, FontStyle.Bold);
+            label11.Location = new Point(20, 17);
+            label11.Name = "label11";
+            label11.Size = new Size(231, 32);
+            label11.TabIndex = 0;
+            label11.Text = "Testing Parameters";
+            // 
             // pnlLeftSlider
             // 
             pnlLeftSlider.BackColor = Color.FromArgb(240, 240, 240);
@@ -1926,6 +1981,10 @@ namespace Transformer
             // panel3
             // 
             panel3.BorderStyle = BorderStyle.FixedSingle;
+            panel3.Controls.Add(panel10);
+            panel3.Controls.Add(pnlHvTestParameters);
+            panel3.Controls.Add(button4);
+            panel3.Controls.Add(button6);
             panel3.Controls.Add(panel5);
             panel3.Controls.Add(panel6);
             panel3.Controls.Add(panel8);
@@ -1934,6 +1993,516 @@ namespace Transformer
             panel3.Name = "panel3";
             panel3.Size = new Size(1161, 1148);
             panel3.TabIndex = 41;
+            // 
+            // panel10
+            // 
+            panel10.BorderStyle = BorderStyle.FixedSingle;
+            panel10.Controls.Add(checkBox6);
+            panel10.Controls.Add(checkBox7);
+            panel10.Controls.Add(checkBox8);
+            panel10.Controls.Add(button7);
+            panel10.Controls.Add(checkBox9);
+            panel10.Controls.Add(chkNoLoadLoss);
+            panel10.Location = new Point(202, 158);
+            panel10.Name = "panel10";
+            panel10.Size = new Size(712, 475);
+            panel10.TabIndex = 45;
+            panel10.Visible = false;
+            // 
+            // checkBox6
+            // 
+            checkBox6.AutoSize = true;
+            checkBox6.Font = new Font("Segoe UI", 9F, FontStyle.Bold);
+            checkBox6.Location = new Point(136, 190);
+            checkBox6.Name = "checkBox6";
+            checkBox6.Size = new Size(209, 36);
+            checkBox6.TabIndex = 0;
+            checkBox6.Text = "Load Loss Test";
+            checkBox6.UseVisualStyleBackColor = true;
+            // 
+            // checkBox7
+            // 
+            checkBox7.AutoSize = true;
+            checkBox7.Font = new Font("Segoe UI", 9F, FontStyle.Bold);
+            checkBox7.Location = new Point(142, 304);
+            checkBox7.Name = "checkBox7";
+            checkBox7.Size = new Size(482, 36);
+            checkBox7.TabIndex = 0;
+            checkBox7.Text = "Measurement of Insulation Resistance";
+            checkBox7.UseVisualStyleBackColor = true;
+            // 
+            // checkBox8
+            // 
+            checkBox8.AutoSize = true;
+            checkBox8.Font = new Font("Segoe UI", 9F, FontStyle.Bold);
+            checkBox8.Location = new Point(139, 247);
+            checkBox8.Name = "checkBox8";
+            checkBox8.Size = new Size(345, 36);
+            checkBox8.TabIndex = 0;
+            checkBox8.Text = "Induced Over Voltage Test";
+            checkBox8.UseVisualStyleBackColor = true;
+            // 
+            // button7
+            // 
+            button7.BackColor = Color.FromArgb(33, 150, 243);
+            button7.FlatStyle = FlatStyle.Flat;
+            button7.Font = new Font("Segoe UI", 9F, FontStyle.Bold);
+            button7.ForeColor = Color.White;
+            button7.Location = new Point(283, 397);
+            button7.Margin = new Padding(5);
+            button7.Name = "button7";
+            button7.Size = new Size(110, 64);
+            button7.TabIndex = 31;
+            button7.Text = "OK";
+            button7.UseVisualStyleBackColor = false;
+            // 
+            // checkBox9
+            // 
+            checkBox9.AutoSize = true;
+            checkBox9.Font = new Font("Segoe UI", 9F, FontStyle.Bold);
+            checkBox9.Location = new Point(82, 82);
+            checkBox9.Name = "checkBox9";
+            checkBox9.Size = new Size(87, 36);
+            checkBox9.TabIndex = 0;
+            checkBox9.Text = "ALL";
+            checkBox9.UseVisualStyleBackColor = true;
+            // 
+            // chkNoLoadLoss
+            // 
+            chkNoLoadLoss.AutoSize = true;
+            chkNoLoadLoss.Font = new Font("Segoe UI", 9F, FontStyle.Bold);
+            chkNoLoadLoss.Location = new Point(136, 132);
+            chkNoLoadLoss.Name = "chkNoLoadLoss";
+            chkNoLoadLoss.Size = new Size(250, 36);
+            chkNoLoadLoss.TabIndex = 0;
+            chkNoLoadLoss.Text = "No Load Loss Test";
+            chkNoLoadLoss.UseVisualStyleBackColor = true;
+            // 
+            // pnlHvTestParameters
+            // 
+            pnlHvTestParameters.BorderStyle = BorderStyle.FixedSingle;
+            pnlHvTestParameters.Controls.Add(groupBox4);
+            pnlHvTestParameters.Controls.Add(btnShifttoLv);
+            pnlHvTestParameters.Controls.Add(button5);
+            pnlHvTestParameters.Controls.Add(button3);
+            pnlHvTestParameters.Controls.Add(groupBox1);
+            pnlHvTestParameters.Controls.Add(groupBox2);
+            pnlHvTestParameters.Controls.Add(groupBox3);
+            pnlHvTestParameters.Controls.Add(label110);
+            pnlHvTestParameters.Location = new Point(139, 212);
+            pnlHvTestParameters.Name = "pnlHvTestParameters";
+            pnlHvTestParameters.Size = new Size(880, 739);
+            pnlHvTestParameters.TabIndex = 42;
+            pnlHvTestParameters.Visible = false;
+            // 
+            // groupBox4
+            // 
+            groupBox4.Controls.Add(label113);
+            groupBox4.Controls.Add(label112);
+            groupBox4.Controls.Add(label111);
+            groupBox4.Controls.Add(cmbTimeSourceTest);
+            groupBox4.Controls.Add(txtSourcelv);
+            groupBox4.Controls.Add(txtSourcehv);
+            groupBox4.Font = new Font("Segoe UI", 9F, FontStyle.Bold);
+            groupBox4.Location = new Point(13, 539);
+            groupBox4.Name = "groupBox4";
+            groupBox4.Size = new Size(798, 98);
+            groupBox4.TabIndex = 4;
+            groupBox4.TabStop = false;
+            groupBox4.Text = "Seperate Source Test";
+            // 
+            // label113
+            // 
+            label113.AutoSize = true;
+            label113.Location = new Point(555, 52);
+            label113.Name = "label113";
+            label113.Size = new Size(91, 32);
+            label113.TabIndex = 0;
+            label113.Text = "Lv (Kv)";
+            // 
+            // label112
+            // 
+            label112.AutoSize = true;
+            label112.Location = new Point(332, 52);
+            label112.Name = "label112";
+            label112.Size = new Size(98, 32);
+            label112.TabIndex = 0;
+            label112.Text = "Hv (Kv)";
+            // 
+            // label111
+            // 
+            label111.AutoSize = true;
+            label111.Location = new Point(10, 52);
+            label111.Name = "label111";
+            label111.Size = new Size(140, 32);
+            label111.TabIndex = 0;
+            label111.Text = "Time (Sec.)";
+            // 
+            // cmbTimeSourceTest
+            // 
+            cmbTimeSourceTest.FormattingEnabled = true;
+            cmbTimeSourceTest.Location = new Point(162, 48);
+            cmbTimeSourceTest.Name = "cmbTimeSourceTest";
+            cmbTimeSourceTest.Size = new Size(139, 40);
+            cmbTimeSourceTest.TabIndex = 2;
+            // 
+            // txtSourcelv
+            // 
+            txtSourcelv.Location = new Point(655, 48);
+            txtSourcelv.Name = "txtSourcelv";
+            txtSourcelv.Size = new Size(106, 39);
+            txtSourcelv.TabIndex = 1;
+            // 
+            // txtSourcehv
+            // 
+            txtSourcehv.Location = new Point(432, 48);
+            txtSourcehv.Name = "txtSourcehv";
+            txtSourcehv.Size = new Size(106, 39);
+            txtSourcehv.TabIndex = 1;
+            // 
+            // btnShifttoLv
+            // 
+            btnShifttoLv.BackColor = Color.FromArgb(33, 150, 243);
+            btnShifttoLv.FlatStyle = FlatStyle.Flat;
+            btnShifttoLv.Font = new Font("Segoe UI", 9F, FontStyle.Bold);
+            btnShifttoLv.ForeColor = Color.White;
+            btnShifttoLv.Location = new Point(20, 646);
+            btnShifttoLv.Margin = new Padding(5);
+            btnShifttoLv.Name = "btnShifttoLv";
+            btnShifttoLv.Size = new Size(176, 64);
+            btnShifttoLv.TabIndex = 3;
+            btnShifttoLv.Text = "Shift To LV";
+            btnShifttoLv.UseVisualStyleBackColor = false;
+            // 
+            // button5
+            // 
+            button5.BackColor = Color.FromArgb(33, 150, 243);
+            button5.FlatStyle = FlatStyle.Flat;
+            button5.Font = new Font("Segoe UI", 9F, FontStyle.Bold);
+            button5.ForeColor = Color.White;
+            button5.Location = new Point(509, 645);
+            button5.Margin = new Padding(5);
+            button5.Name = "button5";
+            button5.Size = new Size(108, 77);
+            button5.TabIndex = 3;
+            button5.Text = "Other Details";
+            button5.UseVisualStyleBackColor = false;
+            // 
+            // button3
+            // 
+            button3.BackColor = Color.FromArgb(33, 150, 243);
+            button3.FlatStyle = FlatStyle.Flat;
+            button3.Font = new Font("Segoe UI", 9F, FontStyle.Bold);
+            button3.ForeColor = Color.White;
+            button3.Location = new Point(380, 646);
+            button3.Margin = new Padding(5);
+            button3.Name = "button3";
+            button3.Size = new Size(121, 75);
+            button3.TabIndex = 3;
+            button3.Text = "OK";
+            button3.UseVisualStyleBackColor = false;
+            // 
+            // groupBox1
+            // 
+            groupBox1.Controls.Add(chkctptInduced);
+            groupBox1.Controls.Add(label83);
+            groupBox1.Controls.Add(label102);
+            groupBox1.Controls.Add(cmbptRatioInduced);
+            groupBox1.Controls.Add(label81);
+            groupBox1.Controls.Add(txtInducedFreq);
+            groupBox1.Controls.Add(txtInducedTime);
+            groupBox1.Controls.Add(cmbctRatioInduced);
+            groupBox1.Controls.Add(label82);
+            groupBox1.Font = new Font("Segoe UI", 9F, FontStyle.Bold);
+            groupBox1.Location = new Point(13, 370);
+            groupBox1.Name = "groupBox1";
+            groupBox1.Size = new Size(798, 157);
+            groupBox1.TabIndex = 1;
+            groupBox1.TabStop = false;
+            groupBox1.Text = "Induced Over Voltage Test";
+            // 
+            // chkctptInduced
+            // 
+            chkctptInduced.AutoSize = true;
+            chkctptInduced.Location = new Point(461, 48);
+            chkctptInduced.Name = "chkctptInduced";
+            chkctptInduced.Size = new Size(28, 27);
+            chkctptInduced.TabIndex = 3;
+            chkctptInduced.UseVisualStyleBackColor = true;
+            // 
+            // label83
+            // 
+            label83.AutoSize = true;
+            label83.Location = new Point(21, 46);
+            label83.Name = "label83";
+            label83.Size = new Size(126, 32);
+            label83.TabIndex = 0;
+            label83.Text = "Freq. (Hz)";
+            // 
+            // label102
+            // 
+            label102.AutoSize = true;
+            label102.Location = new Point(21, 98);
+            label102.Name = "label102";
+            label102.Size = new Size(140, 32);
+            label102.TabIndex = 0;
+            label102.Text = "Time (Sec.)";
+            // 
+            // cmbptRatioInduced
+            // 
+            cmbptRatioInduced.FormattingEnabled = true;
+            cmbptRatioInduced.Location = new Point(630, 93);
+            cmbptRatioInduced.Name = "cmbptRatioInduced";
+            cmbptRatioInduced.Size = new Size(139, 40);
+            cmbptRatioInduced.TabIndex = 2;
+            // 
+            // label81
+            // 
+            label81.AutoSize = true;
+            label81.Location = new Point(502, 44);
+            label81.Name = "label81";
+            label81.Size = new Size(110, 32);
+            label81.TabIndex = 0;
+            label81.Text = "CT Ratio";
+            // 
+            // txtInducedFreq
+            // 
+            txtInducedFreq.Location = new Point(180, 46);
+            txtInducedFreq.Name = "txtInducedFreq";
+            txtInducedFreq.Size = new Size(140, 39);
+            txtInducedFreq.TabIndex = 1;
+            // 
+            // txtInducedTime
+            // 
+            txtInducedTime.Location = new Point(180, 98);
+            txtInducedTime.Name = "txtInducedTime";
+            txtInducedTime.Size = new Size(140, 39);
+            txtInducedTime.TabIndex = 1;
+            // 
+            // cmbctRatioInduced
+            // 
+            cmbctRatioInduced.FormattingEnabled = true;
+            cmbctRatioInduced.Location = new Point(630, 45);
+            cmbctRatioInduced.Name = "cmbctRatioInduced";
+            cmbctRatioInduced.Size = new Size(139, 40);
+            cmbctRatioInduced.TabIndex = 2;
+            // 
+            // label82
+            // 
+            label82.AutoSize = true;
+            label82.Location = new Point(502, 90);
+            label82.Name = "label82";
+            label82.Size = new Size(110, 32);
+            label82.TabIndex = 0;
+            label82.Text = "PT Ratio";
+            // 
+            // groupBox2
+            // 
+            groupBox2.Controls.Add(chkctptLoadLoss);
+            groupBox2.Controls.Add(label103);
+            groupBox2.Controls.Add(cmbptRatioLoadLoss);
+            groupBox2.Controls.Add(cmbctRatioLoadLoss);
+            groupBox2.Controls.Add(txtLoadLossGuar);
+            groupBox2.Controls.Add(label105);
+            groupBox2.Controls.Add(label104);
+            groupBox2.Font = new Font("Segoe UI", 9F, FontStyle.Bold);
+            groupBox2.Location = new Point(13, 220);
+            groupBox2.Name = "groupBox2";
+            groupBox2.Size = new Size(798, 135);
+            groupBox2.TabIndex = 1;
+            groupBox2.TabStop = false;
+            groupBox2.Text = "Load Loss Test";
+            // 
+            // chkctptLoadLoss
+            // 
+            chkctptLoadLoss.AutoSize = true;
+            chkctptLoadLoss.Location = new Point(455, 33);
+            chkctptLoadLoss.Name = "chkctptLoadLoss";
+            chkctptLoadLoss.Size = new Size(28, 27);
+            chkctptLoadLoss.TabIndex = 3;
+            chkctptLoadLoss.UseVisualStyleBackColor = true;
+            // 
+            // label103
+            // 
+            label103.AutoSize = true;
+            label103.Location = new Point(10, 69);
+            label103.Name = "label103";
+            label103.Size = new Size(241, 32);
+            label103.TabIndex = 3;
+            label103.Text = "Guar. Load Loss (W)";
+            // 
+            // cmbptRatioLoadLoss
+            // 
+            cmbptRatioLoadLoss.FormattingEnabled = true;
+            cmbptRatioLoadLoss.Location = new Point(624, 78);
+            cmbptRatioLoadLoss.Name = "cmbptRatioLoadLoss";
+            cmbptRatioLoadLoss.Size = new Size(139, 40);
+            cmbptRatioLoadLoss.TabIndex = 2;
+            // 
+            // cmbctRatioLoadLoss
+            // 
+            cmbctRatioLoadLoss.FormattingEnabled = true;
+            cmbctRatioLoadLoss.Location = new Point(624, 30);
+            cmbctRatioLoadLoss.Name = "cmbctRatioLoadLoss";
+            cmbctRatioLoadLoss.Size = new Size(139, 40);
+            cmbctRatioLoadLoss.TabIndex = 2;
+            // 
+            // txtLoadLossGuar
+            // 
+            txtLoadLossGuar.Location = new Point(294, 68);
+            txtLoadLossGuar.Name = "txtLoadLossGuar";
+            txtLoadLossGuar.Size = new Size(140, 39);
+            txtLoadLossGuar.TabIndex = 1;
+            // 
+            // label105
+            // 
+            label105.AutoSize = true;
+            label105.Location = new Point(496, 75);
+            label105.Name = "label105";
+            label105.Size = new Size(110, 32);
+            label105.TabIndex = 0;
+            label105.Text = "PT Ratio";
+            // 
+            // label104
+            // 
+            label104.AutoSize = true;
+            label104.Location = new Point(496, 29);
+            label104.Name = "label104";
+            label104.Size = new Size(110, 32);
+            label104.TabIndex = 0;
+            label104.Text = "CT Ratio";
+            // 
+            // groupBox3
+            // 
+            groupBox3.Controls.Add(chkctpt);
+            groupBox3.Controls.Add(cmbptRatio);
+            groupBox3.Controls.Add(cmbctRatio);
+            groupBox3.Controls.Add(label106);
+            groupBox3.Controls.Add(txtGuarNoLoadLossCurr);
+            groupBox3.Controls.Add(txtGuarNoLoadLoss);
+            groupBox3.Controls.Add(label107);
+            groupBox3.Controls.Add(label108);
+            groupBox3.Controls.Add(label109);
+            groupBox3.Font = new Font("Segoe UI", 9F, FontStyle.Bold);
+            groupBox3.Location = new Point(13, 65);
+            groupBox3.Name = "groupBox3";
+            groupBox3.Size = new Size(798, 146);
+            groupBox3.TabIndex = 1;
+            groupBox3.TabStop = false;
+            groupBox3.Text = "No Load Loss Test";
+            // 
+            // chkctpt
+            // 
+            chkctpt.AutoSize = true;
+            chkctpt.Location = new Point(455, 50);
+            chkctpt.Name = "chkctpt";
+            chkctpt.Size = new Size(28, 27);
+            chkctpt.TabIndex = 3;
+            chkctpt.UseVisualStyleBackColor = true;
+            // 
+            // cmbptRatio
+            // 
+            cmbptRatio.FormattingEnabled = true;
+            cmbptRatio.Location = new Point(624, 86);
+            cmbptRatio.Name = "cmbptRatio";
+            cmbptRatio.Size = new Size(139, 40);
+            cmbptRatio.TabIndex = 2;
+            // 
+            // cmbctRatio
+            // 
+            cmbctRatio.FormattingEnabled = true;
+            cmbctRatio.Location = new Point(624, 39);
+            cmbctRatio.Name = "cmbctRatio";
+            cmbctRatio.Size = new Size(139, 40);
+            cmbctRatio.TabIndex = 2;
+            // 
+            // label106
+            // 
+            label106.AutoSize = true;
+            label106.Location = new Point(496, 92);
+            label106.Name = "label106";
+            label106.Size = new Size(110, 32);
+            label106.TabIndex = 0;
+            label106.Text = "PT Ratio";
+            // 
+            // txtGuarNoLoadLossCurr
+            // 
+            txtGuarNoLoadLossCurr.Location = new Point(298, 89);
+            txtGuarNoLoadLossCurr.Name = "txtGuarNoLoadLossCurr";
+            txtGuarNoLoadLossCurr.Size = new Size(140, 39);
+            txtGuarNoLoadLossCurr.TabIndex = 1;
+            // 
+            // txtGuarNoLoadLoss
+            // 
+            txtGuarNoLoadLoss.Location = new Point(298, 46);
+            txtGuarNoLoadLoss.Name = "txtGuarNoLoadLoss";
+            txtGuarNoLoadLoss.Size = new Size(140, 39);
+            txtGuarNoLoadLoss.TabIndex = 1;
+            // 
+            // label107
+            // 
+            label107.AutoSize = true;
+            label107.Location = new Point(10, 92);
+            label107.Name = "label107";
+            label107.Size = new Size(280, 32);
+            label107.TabIndex = 0;
+            label107.Text = "Guar. No Load Curr (%)";
+            // 
+            // label108
+            // 
+            label108.AutoSize = true;
+            label108.Location = new Point(496, 46);
+            label108.Name = "label108";
+            label108.Size = new Size(110, 32);
+            label108.TabIndex = 0;
+            label108.Text = "CT Ratio";
+            // 
+            // label109
+            // 
+            label109.AutoSize = true;
+            label109.Location = new Point(10, 46);
+            label109.Name = "label109";
+            label109.Size = new Size(282, 32);
+            label109.TabIndex = 0;
+            label109.Text = "Guar. No Load Loss (W)";
+            // 
+            // label110
+            // 
+            label110.AutoSize = true;
+            label110.Font = new Font("Segoe UI", 9F, FontStyle.Bold);
+            label110.Location = new Point(20, 17);
+            label110.Name = "label110";
+            label110.Size = new Size(231, 32);
+            label110.TabIndex = 0;
+            label110.Text = "Testing Parameters";
+            // 
+            // button4
+            // 
+            button4.BackColor = Color.FromArgb(33, 150, 243);
+            button4.FlatStyle = FlatStyle.Flat;
+            button4.Font = new Font("Segoe UI", 9F, FontStyle.Bold);
+            button4.ForeColor = Color.White;
+            button4.Location = new Point(849, 14);
+            button4.Margin = new Padding(5);
+            button4.Name = "button4";
+            button4.Size = new Size(233, 55);
+            button4.TabIndex = 43;
+            button4.Text = "Select Test";
+            button4.UseVisualStyleBackColor = false;
+            // 
+            // button6
+            // 
+            button6.BackColor = Color.FromArgb(33, 150, 243);
+            button6.FlatStyle = FlatStyle.Flat;
+            button6.Font = new Font("Segoe UI", 9F, FontStyle.Bold);
+            button6.ForeColor = Color.White;
+            button6.Location = new Point(593, 14);
+            button6.Margin = new Padding(5);
+            button6.Name = "button6";
+            button6.Size = new Size(233, 55);
+            button6.TabIndex = 44;
+            button6.Text = "Testing Parameter";
+            button6.UseVisualStyleBackColor = false;
             // 
             // panel5
             // 
@@ -1961,6 +2530,16 @@ namespace Transformer
             panel5.Name = "panel5";
             panel5.Size = new Size(1105, 217);
             panel5.TabIndex = 30;
+            // 
+            // label101
+            // 
+            label101.AutoSize = true;
+            label101.Font = new Font("Segoe UI", 9F, FontStyle.Bold);
+            label101.Location = new Point(563, 35);
+            label101.Name = "label101";
+            label101.Size = new Size(41, 32);
+            label101.TabIndex = 56;
+            label101.Text = "LV";
             // 
             // label90
             // 
@@ -2103,36 +2682,36 @@ namespace Transformer
             dgvNoloadLoss.AllowUserToDeleteRows = false;
             dgvNoloadLoss.AllowUserToResizeColumns = false;
             dgvNoloadLoss.BackgroundColor = Color.White;
-            dataGridViewCellStyle250.Alignment = DataGridViewContentAlignment.MiddleLeft;
-            dataGridViewCellStyle250.BackColor = SystemColors.Control;
-            dataGridViewCellStyle250.Font = new Font("Segoe UI", 9F);
-            dataGridViewCellStyle250.ForeColor = SystemColors.WindowText;
-            dataGridViewCellStyle250.SelectionBackColor = SystemColors.Highlight;
-            dataGridViewCellStyle250.SelectionForeColor = SystemColors.HighlightText;
-            dataGridViewCellStyle250.WrapMode = DataGridViewTriState.True;
-            dgvNoloadLoss.ColumnHeadersDefaultCellStyle = dataGridViewCellStyle250;
+            dataGridViewCellStyle10.Alignment = DataGridViewContentAlignment.MiddleLeft;
+            dataGridViewCellStyle10.BackColor = SystemColors.Control;
+            dataGridViewCellStyle10.Font = new Font("Segoe UI", 9F);
+            dataGridViewCellStyle10.ForeColor = SystemColors.WindowText;
+            dataGridViewCellStyle10.SelectionBackColor = SystemColors.Highlight;
+            dataGridViewCellStyle10.SelectionForeColor = SystemColors.HighlightText;
+            dataGridViewCellStyle10.WrapMode = DataGridViewTriState.True;
+            dgvNoloadLoss.ColumnHeadersDefaultCellStyle = dataGridViewCellStyle10;
             dgvNoloadLoss.ColumnHeadersHeightSizeMode = DataGridViewColumnHeadersHeightSizeMode.AutoSize;
             dgvNoloadLoss.ColumnHeadersVisible = false;
             dgvNoloadLoss.Columns.AddRange(new DataGridViewColumn[] { dataGridViewTextBoxColumn8, dataGridViewTextBoxColumn9, dataGridViewTextBoxColumn10, dataGridViewTextBoxColumn11, dataGridViewTextBoxColumn12, dataGridViewTextBoxColumn13, dataGridViewTextBoxColumn14, dataGridViewTextBoxColumn20, Column1, Column2 });
-            dataGridViewCellStyle251.Alignment = DataGridViewContentAlignment.MiddleCenter;
-            dataGridViewCellStyle251.BackColor = SystemColors.Window;
-            dataGridViewCellStyle251.Font = new Font("Segoe UI", 10F, FontStyle.Bold);
-            dataGridViewCellStyle251.ForeColor = SystemColors.ControlText;
-            dataGridViewCellStyle251.SelectionBackColor = SystemColors.Highlight;
-            dataGridViewCellStyle251.SelectionForeColor = SystemColors.HighlightText;
-            dataGridViewCellStyle251.WrapMode = DataGridViewTriState.False;
-            dgvNoloadLoss.DefaultCellStyle = dataGridViewCellStyle251;
+            dataGridViewCellStyle11.Alignment = DataGridViewContentAlignment.MiddleCenter;
+            dataGridViewCellStyle11.BackColor = SystemColors.Window;
+            dataGridViewCellStyle11.Font = new Font("Segoe UI", 10F, FontStyle.Bold);
+            dataGridViewCellStyle11.ForeColor = SystemColors.ControlText;
+            dataGridViewCellStyle11.SelectionBackColor = SystemColors.Highlight;
+            dataGridViewCellStyle11.SelectionForeColor = SystemColors.HighlightText;
+            dataGridViewCellStyle11.WrapMode = DataGridViewTriState.False;
+            dgvNoloadLoss.DefaultCellStyle = dataGridViewCellStyle11;
             dgvNoloadLoss.Location = new Point(1, 164);
             dgvNoloadLoss.Name = "dgvNoloadLoss";
             dgvNoloadLoss.ReadOnly = true;
-            dataGridViewCellStyle252.Alignment = DataGridViewContentAlignment.MiddleCenter;
-            dataGridViewCellStyle252.BackColor = SystemColors.Control;
-            dataGridViewCellStyle252.Font = new Font("Segoe UI", 10F, FontStyle.Bold);
-            dataGridViewCellStyle252.ForeColor = SystemColors.WindowText;
-            dataGridViewCellStyle252.SelectionBackColor = SystemColors.Highlight;
-            dataGridViewCellStyle252.SelectionForeColor = SystemColors.HighlightText;
-            dataGridViewCellStyle252.WrapMode = DataGridViewTriState.True;
-            dgvNoloadLoss.RowHeadersDefaultCellStyle = dataGridViewCellStyle252;
+            dataGridViewCellStyle12.Alignment = DataGridViewContentAlignment.MiddleCenter;
+            dataGridViewCellStyle12.BackColor = SystemColors.Control;
+            dataGridViewCellStyle12.Font = new Font("Segoe UI", 10F, FontStyle.Bold);
+            dataGridViewCellStyle12.ForeColor = SystemColors.WindowText;
+            dataGridViewCellStyle12.SelectionBackColor = SystemColors.Highlight;
+            dataGridViewCellStyle12.SelectionForeColor = SystemColors.HighlightText;
+            dataGridViewCellStyle12.WrapMode = DataGridViewTriState.True;
+            dgvNoloadLoss.RowHeadersDefaultCellStyle = dataGridViewCellStyle12;
             dgvNoloadLoss.RowHeadersVisible = false;
             dgvNoloadLoss.RowHeadersWidth = 82;
             dgvNoloadLoss.RowTemplate.Height = 50;
@@ -2513,36 +3092,36 @@ namespace Transformer
             dgvLoadLoss.AllowUserToDeleteRows = false;
             dgvLoadLoss.AllowUserToResizeColumns = false;
             dgvLoadLoss.BackgroundColor = Color.White;
-            dataGridViewCellStyle253.Alignment = DataGridViewContentAlignment.MiddleLeft;
-            dataGridViewCellStyle253.BackColor = SystemColors.Control;
-            dataGridViewCellStyle253.Font = new Font("Segoe UI", 9F);
-            dataGridViewCellStyle253.ForeColor = SystemColors.WindowText;
-            dataGridViewCellStyle253.SelectionBackColor = SystemColors.Highlight;
-            dataGridViewCellStyle253.SelectionForeColor = SystemColors.HighlightText;
-            dataGridViewCellStyle253.WrapMode = DataGridViewTriState.True;
-            dgvLoadLoss.ColumnHeadersDefaultCellStyle = dataGridViewCellStyle253;
+            dataGridViewCellStyle13.Alignment = DataGridViewContentAlignment.MiddleLeft;
+            dataGridViewCellStyle13.BackColor = SystemColors.Control;
+            dataGridViewCellStyle13.Font = new Font("Segoe UI", 9F);
+            dataGridViewCellStyle13.ForeColor = SystemColors.WindowText;
+            dataGridViewCellStyle13.SelectionBackColor = SystemColors.Highlight;
+            dataGridViewCellStyle13.SelectionForeColor = SystemColors.HighlightText;
+            dataGridViewCellStyle13.WrapMode = DataGridViewTriState.True;
+            dgvLoadLoss.ColumnHeadersDefaultCellStyle = dataGridViewCellStyle13;
             dgvLoadLoss.ColumnHeadersHeightSizeMode = DataGridViewColumnHeadersHeightSizeMode.AutoSize;
             dgvLoadLoss.ColumnHeadersVisible = false;
             dgvLoadLoss.Columns.AddRange(new DataGridViewColumn[] { dataGridViewTextBoxColumn21, dataGridViewTextBoxColumn22, dataGridViewTextBoxColumn23, dataGridViewTextBoxColumn24, dataGridViewTextBoxColumn25, dataGridViewTextBoxColumn26, dataGridViewTextBoxColumn27, dataGridViewTextBoxColumn33, dataGridViewTextBoxColumn34, dataGridViewTextBoxColumn35 });
-            dataGridViewCellStyle254.Alignment = DataGridViewContentAlignment.MiddleCenter;
-            dataGridViewCellStyle254.BackColor = SystemColors.Window;
-            dataGridViewCellStyle254.Font = new Font("Segoe UI", 10F, FontStyle.Bold);
-            dataGridViewCellStyle254.ForeColor = SystemColors.ControlText;
-            dataGridViewCellStyle254.SelectionBackColor = SystemColors.Highlight;
-            dataGridViewCellStyle254.SelectionForeColor = SystemColors.HighlightText;
-            dataGridViewCellStyle254.WrapMode = DataGridViewTriState.False;
-            dgvLoadLoss.DefaultCellStyle = dataGridViewCellStyle254;
+            dataGridViewCellStyle14.Alignment = DataGridViewContentAlignment.MiddleCenter;
+            dataGridViewCellStyle14.BackColor = SystemColors.Window;
+            dataGridViewCellStyle14.Font = new Font("Segoe UI", 10F, FontStyle.Bold);
+            dataGridViewCellStyle14.ForeColor = SystemColors.ControlText;
+            dataGridViewCellStyle14.SelectionBackColor = SystemColors.Highlight;
+            dataGridViewCellStyle14.SelectionForeColor = SystemColors.HighlightText;
+            dataGridViewCellStyle14.WrapMode = DataGridViewTriState.False;
+            dgvLoadLoss.DefaultCellStyle = dataGridViewCellStyle14;
             dgvLoadLoss.Location = new Point(84, 159);
             dgvLoadLoss.Name = "dgvLoadLoss";
             dgvLoadLoss.ReadOnly = true;
-            dataGridViewCellStyle255.Alignment = DataGridViewContentAlignment.MiddleCenter;
-            dataGridViewCellStyle255.BackColor = SystemColors.Control;
-            dataGridViewCellStyle255.Font = new Font("Segoe UI", 10F, FontStyle.Bold);
-            dataGridViewCellStyle255.ForeColor = SystemColors.WindowText;
-            dataGridViewCellStyle255.SelectionBackColor = SystemColors.Highlight;
-            dataGridViewCellStyle255.SelectionForeColor = SystemColors.HighlightText;
-            dataGridViewCellStyle255.WrapMode = DataGridViewTriState.True;
-            dgvLoadLoss.RowHeadersDefaultCellStyle = dataGridViewCellStyle255;
+            dataGridViewCellStyle15.Alignment = DataGridViewContentAlignment.MiddleCenter;
+            dataGridViewCellStyle15.BackColor = SystemColors.Control;
+            dataGridViewCellStyle15.Font = new Font("Segoe UI", 10F, FontStyle.Bold);
+            dataGridViewCellStyle15.ForeColor = SystemColors.WindowText;
+            dataGridViewCellStyle15.SelectionBackColor = SystemColors.Highlight;
+            dataGridViewCellStyle15.SelectionForeColor = SystemColors.HighlightText;
+            dataGridViewCellStyle15.WrapMode = DataGridViewTriState.True;
+            dgvLoadLoss.RowHeadersDefaultCellStyle = dataGridViewCellStyle15;
             dgvLoadLoss.RowHeadersVisible = false;
             dgvLoadLoss.RowHeadersWidth = 82;
             dgvLoadLoss.RowTemplate.Height = 50;
@@ -2724,6 +3303,145 @@ namespace Transformer
             label62.TabIndex = 31;
             label62.Text = "Load Loss Test";
             // 
+            // panel8
+            // 
+            panel8.BorderStyle = BorderStyle.FixedSingle;
+            panel8.Controls.Add(label100);
+            panel8.Controls.Add(label78);
+            panel8.Controls.Add(label99);
+            panel8.Controls.Add(label80);
+            panel8.Controls.Add(label77);
+            panel8.Controls.Add(label79);
+            panel8.Controls.Add(label72);
+            panel8.Controls.Add(label71);
+            panel8.Controls.Add(label75);
+            panel8.Controls.Add(label74);
+            panel8.Controls.Add(richTextBox1);
+            panel8.Controls.Add(label73);
+            panel8.Location = new Point(8, 901);
+            panel8.Name = "panel8";
+            panel8.Size = new Size(1074, 228);
+            panel8.TabIndex = 36;
+            // 
+            // label100
+            // 
+            label100.AutoSize = true;
+            label100.Font = new Font("Segoe UI", 9F, FontStyle.Bold);
+            label100.Location = new Point(962, 182);
+            label100.Name = "label100";
+            label100.Size = new Size(53, 32);
+            label100.TabIndex = 55;
+            label100.Text = "mA";
+            // 
+            // label78
+            // 
+            label78.AutoSize = true;
+            label78.Font = new Font("Segoe UI", 9F, FontStyle.Bold);
+            label78.Location = new Point(966, 49);
+            label78.Name = "label78";
+            label78.Size = new Size(53, 32);
+            label78.TabIndex = 55;
+            label78.Text = "mA";
+            // 
+            // label99
+            // 
+            label99.AutoSize = true;
+            label99.Font = new Font("Segoe UI", 9F, FontStyle.Bold);
+            label99.Location = new Point(722, 181);
+            label99.Name = "label99";
+            label99.Size = new Size(214, 32);
+            label99.TabIndex = 55;
+            label99.Text = "Leakage Current :";
+            // 
+            // label80
+            // 
+            label80.AutoSize = true;
+            label80.Font = new Font("Segoe UI", 9F, FontStyle.Bold);
+            label80.Location = new Point(962, 146);
+            label80.Name = "label80";
+            label80.Size = new Size(43, 32);
+            label80.TabIndex = 55;
+            label80.Text = "kV";
+            // 
+            // label77
+            // 
+            label77.AutoSize = true;
+            label77.Font = new Font("Segoe UI", 9F, FontStyle.Bold);
+            label77.Location = new Point(726, 48);
+            label77.Name = "label77";
+            label77.Size = new Size(214, 32);
+            label77.TabIndex = 55;
+            label77.Text = "Leakage Current :";
+            // 
+            // label79
+            // 
+            label79.AutoSize = true;
+            label79.Font = new Font("Segoe UI", 9F, FontStyle.Bold);
+            label79.Location = new Point(722, 143);
+            label79.Name = "label79";
+            label79.Size = new Size(210, 32);
+            label79.TabIndex = 55;
+            label79.Text = "Voltage Applied :";
+            // 
+            // label72
+            // 
+            label72.AutoSize = true;
+            label72.Font = new Font("Segoe UI", 9F, FontStyle.Bold);
+            label72.Location = new Point(966, 13);
+            label72.Name = "label72";
+            label72.Size = new Size(43, 32);
+            label72.TabIndex = 55;
+            label72.Text = "kV";
+            // 
+            // label71
+            // 
+            label71.AutoSize = true;
+            label71.Font = new Font("Segoe UI", 9F, FontStyle.Bold);
+            label71.Location = new Point(726, 10);
+            label71.Name = "label71";
+            label71.Size = new Size(210, 32);
+            label71.TabIndex = 55;
+            label71.Text = "Voltage Applied :";
+            // 
+            // label75
+            // 
+            label75.AutoSize = true;
+            label75.Font = new Font("Segoe UI", 9F, FontStyle.Bold);
+            label75.Location = new Point(251, 48);
+            label75.Name = "label75";
+            label75.Size = new Size(48, 32);
+            label75.TabIndex = 55;
+            label75.Text = "HV";
+            // 
+            // label74
+            // 
+            label74.AutoSize = true;
+            label74.Font = new Font("Segoe UI", 9F, FontStyle.Bold);
+            label74.Location = new Point(37, 48);
+            label74.Name = "label74";
+            label74.Size = new Size(210, 32);
+            label74.TabIndex = 55;
+            label74.Text = "Voltage Applied :";
+            // 
+            // richTextBox1
+            // 
+            richTextBox1.BorderStyle = BorderStyle.FixedSingle;
+            richTextBox1.Location = new Point(23, 86);
+            richTextBox1.Name = "richTextBox1";
+            richTextBox1.Size = new Size(1001, 63);
+            richTextBox1.TabIndex = 54;
+            richTextBox1.Text = "";
+            // 
+            // label73
+            // 
+            label73.AutoSize = true;
+            label73.Font = new Font("Arial Black", 12F, FontStyle.Bold);
+            label73.Location = new Point(11, 4);
+            label73.Name = "label73";
+            label73.Size = new Size(331, 45);
+            label73.TabIndex = 31;
+            label73.Text = "High Voltage Test";
+            // 
             // panel7
             // 
             panel7.BorderStyle = BorderStyle.FixedSingle;
@@ -2738,25 +3456,14 @@ namespace Transformer
             panel7.Size = new Size(1074, 162);
             panel7.TabIndex = 36;
             // 
-            // label76
+            // txtInducedVoltage
             // 
-            label76.AutoSize = true;
-            label76.Font = new Font("Arial Black", 12F, FontStyle.Bold);
-            label76.Location = new Point(11, 4);
-            label76.Name = "label76";
-            label76.Size = new Size(481, 45);
-            label76.TabIndex = 31;
-            label76.Text = "Induced Over Voltage Test";
-            // 
-            // pnlRightSlider
-            // 
-            pnlRightSlider.BackColor = Color.FromArgb(240, 240, 240);
-            pnlRightSlider.BorderStyle = BorderStyle.FixedSingle;
-            pnlRightSlider.Dock = DockStyle.Left;
-            pnlRightSlider.Location = new Point(0, 0);
-            pnlRightSlider.Name = "pnlRightSlider";
-            pnlRightSlider.Size = new Size(200, 1168);
-            pnlRightSlider.TabIndex = 1;
+            txtInducedVoltage.BorderStyle = BorderStyle.FixedSingle;
+            txtInducedVoltage.Location = new Point(23, 86);
+            txtInducedVoltage.Name = "txtInducedVoltage";
+            txtInducedVoltage.Size = new Size(1001, 63);
+            txtInducedVoltage.TabIndex = 54;
+            txtInducedVoltage.Text = "";
             // 
             // label69
             // 
@@ -2792,163 +3499,25 @@ namespace Transformer
             textBox2.Size = new Size(115, 39);
             textBox2.TabIndex = 51;
             // 
-            // txtInducedVoltage
+            // label76
             // 
-            txtInducedVoltage.BorderStyle = BorderStyle.FixedSingle;
-            txtInducedVoltage.Location = new Point(23, 86);
-            txtInducedVoltage.Name = "txtInducedVoltage";
-            txtInducedVoltage.Size = new Size(1001, 63);
-            txtInducedVoltage.TabIndex = 54;
-            txtInducedVoltage.Text = "";
+            label76.AutoSize = true;
+            label76.Font = new Font("Arial Black", 12F, FontStyle.Bold);
+            label76.Location = new Point(11, 4);
+            label76.Name = "label76";
+            label76.Size = new Size(481, 45);
+            label76.TabIndex = 31;
+            label76.Text = "Induced Over Voltage Test";
             // 
-            // panel8
+            // pnlRightSlider
             // 
-            panel8.BorderStyle = BorderStyle.FixedSingle;
-            panel8.Controls.Add(label100);
-            panel8.Controls.Add(label78);
-            panel8.Controls.Add(label99);
-            panel8.Controls.Add(label80);
-            panel8.Controls.Add(label77);
-            panel8.Controls.Add(label79);
-            panel8.Controls.Add(label72);
-            panel8.Controls.Add(label71);
-            panel8.Controls.Add(label75);
-            panel8.Controls.Add(label74);
-            panel8.Controls.Add(richTextBox1);
-            panel8.Controls.Add(label73);
-            panel8.Location = new Point(8, 901);
-            panel8.Name = "panel8";
-            panel8.Size = new Size(1074, 228);
-            panel8.TabIndex = 36;
-            // 
-            // richTextBox1
-            // 
-            richTextBox1.BorderStyle = BorderStyle.FixedSingle;
-            richTextBox1.Location = new Point(23, 86);
-            richTextBox1.Name = "richTextBox1";
-            richTextBox1.Size = new Size(1001, 63);
-            richTextBox1.TabIndex = 54;
-            richTextBox1.Text = "";
-            // 
-            // label73
-            // 
-            label73.AutoSize = true;
-            label73.Font = new Font("Arial Black", 12F, FontStyle.Bold);
-            label73.Location = new Point(11, 4);
-            label73.Name = "label73";
-            label73.Size = new Size(331, 45);
-            label73.TabIndex = 31;
-            label73.Text = "High Voltage Test";
-            // 
-            // label74
-            // 
-            label74.AutoSize = true;
-            label74.Font = new Font("Segoe UI", 9F, FontStyle.Bold);
-            label74.Location = new Point(37, 48);
-            label74.Name = "label74";
-            label74.Size = new Size(210, 32);
-            label74.TabIndex = 55;
-            label74.Text = "Voltage Applied :";
-            // 
-            // label75
-            // 
-            label75.AutoSize = true;
-            label75.Font = new Font("Segoe UI", 9F, FontStyle.Bold);
-            label75.Location = new Point(251, 48);
-            label75.Name = "label75";
-            label75.Size = new Size(48, 32);
-            label75.TabIndex = 55;
-            label75.Text = "HV";
-            // 
-            // label71
-            // 
-            label71.AutoSize = true;
-            label71.Font = new Font("Segoe UI", 9F, FontStyle.Bold);
-            label71.Location = new Point(726, 10);
-            label71.Name = "label71";
-            label71.Size = new Size(210, 32);
-            label71.TabIndex = 55;
-            label71.Text = "Voltage Applied :";
-            // 
-            // label72
-            // 
-            label72.AutoSize = true;
-            label72.Font = new Font("Segoe UI", 9F, FontStyle.Bold);
-            label72.Location = new Point(966, 13);
-            label72.Name = "label72";
-            label72.Size = new Size(43, 32);
-            label72.TabIndex = 55;
-            label72.Text = "kV";
-            // 
-            // label77
-            // 
-            label77.AutoSize = true;
-            label77.Font = new Font("Segoe UI", 9F, FontStyle.Bold);
-            label77.Location = new Point(726, 48);
-            label77.Name = "label77";
-            label77.Size = new Size(214, 32);
-            label77.TabIndex = 55;
-            label77.Text = "Leakage Current :";
-            // 
-            // label78
-            // 
-            label78.AutoSize = true;
-            label78.Font = new Font("Segoe UI", 9F, FontStyle.Bold);
-            label78.Location = new Point(966, 49);
-            label78.Name = "label78";
-            label78.Size = new Size(53, 32);
-            label78.TabIndex = 55;
-            label78.Text = "mA";
-            // 
-            // label79
-            // 
-            label79.AutoSize = true;
-            label79.Font = new Font("Segoe UI", 9F, FontStyle.Bold);
-            label79.Location = new Point(722, 143);
-            label79.Name = "label79";
-            label79.Size = new Size(210, 32);
-            label79.TabIndex = 55;
-            label79.Text = "Voltage Applied :";
-            // 
-            // label80
-            // 
-            label80.AutoSize = true;
-            label80.Font = new Font("Segoe UI", 9F, FontStyle.Bold);
-            label80.Location = new Point(962, 146);
-            label80.Name = "label80";
-            label80.Size = new Size(43, 32);
-            label80.TabIndex = 55;
-            label80.Text = "kV";
-            // 
-            // label99
-            // 
-            label99.AutoSize = true;
-            label99.Font = new Font("Segoe UI", 9F, FontStyle.Bold);
-            label99.Location = new Point(722, 181);
-            label99.Name = "label99";
-            label99.Size = new Size(214, 32);
-            label99.TabIndex = 55;
-            label99.Text = "Leakage Current :";
-            // 
-            // label100
-            // 
-            label100.AutoSize = true;
-            label100.Font = new Font("Segoe UI", 9F, FontStyle.Bold);
-            label100.Location = new Point(962, 182);
-            label100.Name = "label100";
-            label100.Size = new Size(53, 32);
-            label100.TabIndex = 55;
-            label100.Text = "mA";
-            // 
-            // label101
-            // 
-            label101.AutoSize = true;
-            label101.Font = new Font("Segoe UI", 9F, FontStyle.Bold);
-            label101.Location = new Point(563, 35);
-            label101.Name = "label101";
-            label101.Size = new Size(41, 32);
-            label101.TabIndex = 56;
-            label101.Text = "LV";
+            pnlRightSlider.BackColor = Color.FromArgb(240, 240, 240);
+            pnlRightSlider.BorderStyle = BorderStyle.FixedSingle;
+            pnlRightSlider.Dock = DockStyle.Left;
+            pnlRightSlider.Location = new Point(0, 0);
+            pnlRightSlider.Name = "pnlRightSlider";
+            pnlRightSlider.Size = new Size(200, 1168);
+            pnlRightSlider.TabIndex = 1;
             // 
             // TransformerTestingForm
             // 
@@ -2973,14 +3542,6 @@ namespace Transformer
             ((System.ComponentModel.ISupportInitialize)splitContainer).EndInit();
             splitContainer.ResumeLayout(false);
             pnlLeft.ResumeLayout(false);
-            pnlTestParameter.ResumeLayout(false);
-            pnlTestParameter.PerformLayout();
-            grpIR.ResumeLayout(false);
-            grpIR.PerformLayout();
-            grpVoltageRatio.ResumeLayout(false);
-            grpVoltageRatio.PerformLayout();
-            grpWindingResistance.ResumeLayout(false);
-            grpWindingResistance.PerformLayout();
             pnlSelectTest.ResumeLayout(false);
             pnlSelectTest.PerformLayout();
             pnlLvTests.ResumeLayout(false);
@@ -2994,8 +3555,28 @@ namespace Transformer
             panel4.ResumeLayout(false);
             panel4.PerformLayout();
             ((System.ComponentModel.ISupportInitialize)dgvInsulationResistance).EndInit();
+            pnlTestParameter.ResumeLayout(false);
+            pnlTestParameter.PerformLayout();
+            grpIR.ResumeLayout(false);
+            grpIR.PerformLayout();
+            grpVoltageRatio.ResumeLayout(false);
+            grpVoltageRatio.PerformLayout();
+            grpWindingResistance.ResumeLayout(false);
+            grpWindingResistance.PerformLayout();
             pnlRight.ResumeLayout(false);
             panel3.ResumeLayout(false);
+            panel10.ResumeLayout(false);
+            panel10.PerformLayout();
+            pnlHvTestParameters.ResumeLayout(false);
+            pnlHvTestParameters.PerformLayout();
+            groupBox4.ResumeLayout(false);
+            groupBox4.PerformLayout();
+            groupBox1.ResumeLayout(false);
+            groupBox1.PerformLayout();
+            groupBox2.ResumeLayout(false);
+            groupBox2.PerformLayout();
+            groupBox3.ResumeLayout(false);
+            groupBox3.PerformLayout();
             panel5.ResumeLayout(false);
             panel5.PerformLayout();
             label50.ResumeLayout(false);
@@ -3006,10 +3587,10 @@ namespace Transformer
             label64.ResumeLayout(false);
             label64.PerformLayout();
             ((System.ComponentModel.ISupportInitialize)dgvLoadLoss).EndInit();
-            panel7.ResumeLayout(false);
-            panel7.PerformLayout();
             panel8.ResumeLayout(false);
             panel8.PerformLayout();
+            panel7.ResumeLayout(false);
+            panel7.PerformLayout();
             ResumeLayout(false);
         }
 
@@ -3241,5 +3822,56 @@ namespace Transformer
         private Label label80;
         private Label label79;
         private Label label101;
+        private Panel pnlHvTestParameters;
+        private Button button3;
+        private GroupBox groupBox1;
+        private Label label102;
+        private GroupBox groupBox2;
+        private ComboBox cmbctRatioLoadLoss;
+        private GroupBox groupBox3;
+        private ComboBox cmbptRatio;
+        private ComboBox cmbctRatio;
+        private TextBox txtGuarNoLoadLossTestParam;
+        private Label label106;
+        private Label label107;
+        private Label label108;
+        private Label label109;
+        private Label label110;
+        private CheckBox chkctpt;
+        private CheckBox chkctptLoadLoss;
+        private Label label103;
+        private ComboBox cmbptRatioLoadLoss;
+        private TextBox txtLoadLossGuar;
+        private Label label105;
+        private Label label104;
+        private CheckBox chkctptInduced;
+        private Label label83;
+        private ComboBox cmbptRatioInduced;
+        private Label label81;
+        private TextBox txtInducedFreq;
+        private TextBox txtInducedTime;
+        private ComboBox cmbctRatioInduced;
+        private Label label82;
+        private GroupBox groupBox4;
+        private Label label113;
+        private Label label112;
+        private Label label111;
+        private ComboBox cmbTimeSourceTest;
+        private TextBox txtSourcelv;
+        private TextBox txtSourcehv;
+        private Button btnShifttoLv;
+        private Button button5;
+        private Button button4;
+        private Button button6;
+        private Panel panel10;
+        private CheckBox checkBox6;
+        private CheckBox checkBox7;
+        private CheckBox checkBox8;
+        private Button button7;
+        private CheckBox checkBox9;
+        private CheckBox chkNoLoadLoss;
+        private TextBox txtGuarNoLoadLossCurr;
+        private TextBox txtGuarNoLoadLoss
+            ;
     }
 }
