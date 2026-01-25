@@ -109,32 +109,83 @@ namespace Transformer
         private void LoadTestContent(string testName)
         {
             // Clear existing content
-            pnlLeft.Controls.Clear();
-            pnlRight.Controls.Clear();
+            //pnlLeft.Controls.Clear();
+            //pnlRight.Controls.Clear();
 
             // Left panel - Test Parameters with Image Selection
-            var lblTestTitle = new Label
-            {
-                Text = $"{testName} - Input Configuration",
-                Font = new Font("Segoe UI", 14F, FontStyle.Bold),
-                ForeColor = Color.FromArgb(76, 175, 80),
-                Location = new Point(10, 10),
-                AutoSize = true
-            };
-            pnlLeft.Controls.Add(lblTestTitle);
+            //var lblTestTitle = new Label
+            //{
+            //    Text = $"{testName} - Input Configuration",
+            //    Font = new Font("Segoe UI", 14F, FontStyle.Bold),
+            //    ForeColor = Color.FromArgb(76, 175, 80),
+            //    Location = new Point(10, 10),
+            //    AutoSize = true
+            //};
+            //pnlLeft.Controls.Add(lblTestTitle);
 
 
 
-            // Right panel - Results
-            var lblResults = new Label
-            {
-                Text = $"{testName} - Results & Parameters",
-                Font = new Font("Segoe UI", 14F, FontStyle.Bold),
-                ForeColor = Color.FromArgb(76, 175, 80),
-                Location = new Point(10, 10),
-                AutoSize = true
-            };
-            pnlRight.Controls.Add(lblResults);
+            //// Right panel - Results
+            //var lblResults = new Label
+            //{
+            //    Text = $"{testName} - Results & Parameters",
+            //    Font = new Font("Segoe UI", 14F, FontStyle.Bold),
+            //    ForeColor = Color.FromArgb(76, 175, 80),
+            //    Location = new Point(10, 10),
+            //    AutoSize = true
+            //};
+            //pnlRight.Controls.Add(lblResults);
+            int padding = 4;
+            dgvWindingResistance.Columns[0].Width = label1.Width - padding;
+            dgvWindingResistance.Columns[1].Width = label2.Width;
+            dgvWindingResistance.Columns[2].Width = label4.Width;
+            dgvWindingResistance.Columns[3].Width = label5.Width;
+            dgvWindingResistance.Columns[4].Width = label6.Width;
+            dgvWindingResistance.Columns[5].Width = label8.Width;
+            dgvWindingResistance.Columns[6].Width = label9.Width;
+            dgvWindingResistance.Columns[7].Width = label10.Width;
+            dgvWindingResistance.ScrollBars = ScrollBars.None;
+
+            dgvVoltageRatio.Columns[0].Width = label12.Width - padding;
+            dgvVoltageRatio.Columns[1].Width = label13.Width;
+            dgvVoltageRatio.Columns[2].Width = label15.Width;
+            dgvVoltageRatio.Columns[3].Width = label16.Width;
+            dgvVoltageRatio.Columns[4].Width = lblhvVoltage.Width;
+            dgvVoltageRatio.Columns[5].Width = lbllvVoltage.Width;
+            dgvVoltageRatio.Columns[6].Width = lblRatio.Width;
+            dgvVoltageRatio.ScrollBars = ScrollBars.None;
+
+            dgvInsulationResistance.Columns[0].Width = label34.Width - padding;
+            dgvInsulationResistance.Columns[1].Width = label36.Width;
+            dgvInsulationResistance.Columns[2].Width = label36.Width;
+            dgvInsulationResistance.Columns[3].Width = label42.Width;
+            dgvInsulationResistance.ScrollBars = ScrollBars.None;
+
+            int width = label52.Width;
+            int NoloadLossPadding = 3;
+            //dgvNoloadLoss.Width = dgvNoloadLoss.Width + 3;
+            dgvNoloadLoss.Columns[0].Width = label52.Width; //- 2;
+            dgvNoloadLoss.Columns[1].Width = label48.Width;
+            dgvNoloadLoss.Columns[2].Width = label51.Width;
+            dgvNoloadLoss.Columns[3].Width = label54.Width;
+            dgvNoloadLoss.Columns[4].Width = label55.Width;
+            dgvNoloadLoss.Columns[5].Width = label57.Width;
+            dgvNoloadLoss.Columns[6].Width = label86.Width;
+            dgvNoloadLoss.Columns[7].Width = label87.Width;
+            dgvNoloadLoss.Columns[8].Width = label88.Width;
+            dgvNoloadLoss.Columns[9].Width = label89.Width;
+            dgvNoloadLoss.ScrollBars = ScrollBars.None;
+
+            dgvLoadLoss.Columns[0].Width = label65.Width;
+            dgvLoadLoss.Columns[1].Width = label96.Width;
+            dgvLoadLoss.Columns[2].Width = label95.Width;
+            dgvLoadLoss.Columns[3].Width = label94.Width;
+            dgvLoadLoss.Columns[4].Width = label93.Width;
+            dgvLoadLoss.Columns[5].Width = label91.Width;
+            dgvLoadLoss.Columns[6].Width = label68.Width;
+            dgvLoadLoss.Columns[7].Width = label60.Width;
+            dgvLoadLoss.Columns[8].Width = label59.Width;
+            dgvLoadLoss.ScrollBars = ScrollBars.None;
         }
 
         private ImageTile _selectedImageTile;
@@ -306,6 +357,33 @@ namespace Transformer
             }
 
             pnlLeftSlider.Controls.Add(pnlImages);
+        }
+
+        private void btnTestingParameter_Click(object sender, EventArgs e)
+        {
+            pnlTestParameter.Visible = true;
+            pnlTestParameter.BringToFront();
+        }
+
+        private void btnSelectTest_Click(object sender, EventArgs e)
+        {
+            pnlSelectTest.Visible = true;
+            pnlSelectTest.BringToFront();
+        }
+
+        private void btnOk_Click(object sender, EventArgs e)
+        {
+            pnlSelectTest.Visible = false;
+        }
+
+        private void button3_Click(object sender, EventArgs e)
+        {
+            pnlTestParameter.Visible = false;
+        }
+
+        private void button5_Click(object sender, EventArgs e)
+        {
+
         }
     }
 }

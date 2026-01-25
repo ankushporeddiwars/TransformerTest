@@ -150,7 +150,7 @@ namespace Transformer
 
         private void btnUtility_Click(object sender, EventArgs e)
         {
-            _logger.LogInfo("Utility button clicked - showing context menu");
+            _logger.LogInfo("Utilities button clicked - showing context menu");
             ContextMenuStrip menu = new ContextMenuStrip();
             menu.Items.Add("Tripping Settings");
             menu.Items.Add("Report Header");
@@ -159,7 +159,8 @@ namespace Transformer
             designData.Click += (s, args) => {
                 _logger.LogInfo("Design Data menu item selected");
                 var masterDataService = _serviceProvider.GetRequiredService<MasterDataService>();
-                OpenChildForm(new NewTransformerForm(_transformerService, masterDataService, "Design Data"));
+                var designTemplateService = _serviceProvider.GetRequiredService<DesignTemplate>();
+                OpenChildForm(new TransformerDesign(designTemplateService, masterDataService));
             };
             menu.Show(btnUtility, new Point(0, btnUtility.Height));
         }

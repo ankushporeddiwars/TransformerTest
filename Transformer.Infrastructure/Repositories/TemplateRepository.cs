@@ -1,13 +1,11 @@
 ﻿using Microsoft.EntityFrameworkCore;
-using System.Collections.Generic;
-using System.Threading.Tasks;
 using Transformer.Applications.Interfaces;
 using Transformer.Domain.Entities;
 using Transformer.Infrastructure.Data;
 
 namespace Transformer.Infrastructure.Repositories
 {
-    public class TemplateRepository
+    public class TemplateRepository : IDesignRepository
     {
         private readonly AppDbContext _context;
         private readonly ILogger _logger;
@@ -18,41 +16,41 @@ namespace Transformer.Infrastructure.Repositories
             _logger = logger;
         }
 
-        public async Task<TransformerTest> GetByIdAsync(int id)
+        public async Task<DesignDataEntity> GetByIdAsync(int id)
         {
-            _logger.LogInfo($"Getting transformer by ID: {id}");
-            return await _context.TransformerTests.FindAsync(id);
+            _logger.LogInfo($"Getting Design Template by ID: {id}");
+            return await _context.DesignDataEntities.FindAsync(id);
         }
 
-        public async Task<IEnumerable<TransformerTest>> GetAllAsync()
+        public async Task<IEnumerable<DesignDataEntity>> GetAllAsync()
         {
-            _logger.LogInfo("Getting all transformers");
-            return await _context.TransformerTests.ToListAsync();
+            _logger.LogInfo("Getting all Template");
+            return await _context.DesignDataEntities.ToListAsync();
         }
 
-        public async Task<TransformerTest> AddAsync(TransformerTest transformer)
+        public async Task<DesignDataEntity> AddAsync(DesignDataEntity designData)
         {
-            _logger.LogInfo($"Adding new transformer: {transformer.SerialNumber}");
-            await _context.TransformerTests.AddAsync(transformer);
+            _logger.LogInfo($"Adding new Design Template: {designData.DesignId}");
+            await _context.DesignDataEntities.AddAsync(designData);
             await _context.SaveChangesAsync();
-            return transformer;
+            return designData;
         }
 
-        public async Task UpdateAsync(TransformerTest transformer)
+        public async Task UpdateAsync(DesignDataEntity designData)
         {
-            _logger.LogInfo($"Updating transformer: {transformer.SerialNumber}");
-            transformer.ModifiedDate = System.DateTime.Now;
-            _context.TransformerTests.Update(transformer);
+            _logger.LogInfo($"Updating Design Template: {designData.DesignId}");
+            designData.ModifiedDate = System.DateTime.Now;
+            _context.DesignDataEntities.Update(designData);
             await _context.SaveChangesAsync();
         }
 
         public async Task DeleteAsync(int id)
         {
-            _logger.LogInfo($"Deleting transformer with ID: {id}");
-            var transformer = await GetByIdAsync(id);
-            if (transformer != null)
+            _logger.LogInfo($"Deleting Design Template with ID: {id}");
+            var designData = await GetByIdAsync(id);
+            if (designData != null)
             {
-                _context.TransformerTests.Remove(transformer);
+                _context.DesignDataEntities.Remove(designData);
                 await _context.SaveChangesAsync();
             }
         }

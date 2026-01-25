@@ -25,10 +25,12 @@ namespace Transformer
             services.AddScoped<IUserRepository, UserRepository>();
             services.AddScoped<ITransformerRepository, TransformerRepository>();
             services.AddScoped<IMasterDataRepository, MasterDataRepository>();
+            services.AddScoped<IDesignRepository, TemplateRepository>();
             services.AddScoped<ILogger, FileLogger>();
             services.AddScoped<AuthService>();
             services.AddScoped<TransformerService>();
             services.AddScoped<MasterDataService>();
+            services.AddScoped<DesignTemplate>();
 
             var provider = services.BuildServiceProvider();
             Application.Run(new Login(

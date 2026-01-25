@@ -1,0 +1,514 @@
+﻿using MaterialSkin.Controls;
+using System;
+using System.Collections.Generic;
+using System.ComponentModel;
+using System.Data;
+using System.Drawing;
+using System.Linq;
+using System.Text;
+using System.Threading.Tasks;
+using System.Windows.Forms;
+using Transformer.Applications.DTOs;
+using Transformer.Applications.Services;
+using Transformer.Domain.Entities;
+
+namespace Transformer
+{
+    public partial class TransformerDesign : Form
+    {
+        private readonly DesignTemplate _designDataService;
+        private readonly MasterDataService _masterDataService;
+        private int? _currentDesignId;
+        public TransformerDesign(DesignTemplate designDataService, MasterDataService masterDataService)
+        {
+            InitializeComponent();
+            _designDataService = designDataService;
+            _masterDataService = masterDataService;
+        }
+        private void cmbFrequency_SelectedIndexChanged(object sender, EventArgs e)
+        {
+
+        }
+
+        private void TransformerDesign_Load(object sender, EventArgs e)
+        {
+            LoadDefaultValues();
+            btnSave.Click += btnSave_Click;
+        }
+        private async void LoadDefaultValues()
+        {
+            try
+            {
+                // Load dropdown items from master data
+                BindComboBox<Dropdown>(cmbTemplateList,
+                   (IList<Dropdown>)await _designDataService.GetAllAsync(),
+                   "Value", "Id");
+
+                BindComboBox<Dropdown>(cmbTransformerType,
+                    (IList<Dropdown>)await _masterDataService.GetDropdownValuesAsync("TransformerType"),
+                    "Value", "Id");
+
+                BindComboBox<Dropdown>(cmbFrequency,
+                   (IList<Dropdown>)await _masterDataService.GetDropdownValuesAsync("Freq"),
+                   "Value", "Id");
+
+                BindComboBox<Dropdown>(cmbPhase,
+                 (IList<Dropdown>)await _masterDataService.GetDropdownValuesAsync("Phase"),
+                 "Value", "Id");
+
+                BindComboBox<Dropdown>(cmbWinding,
+                 (IList<Dropdown>)await _masterDataService.GetDropdownValuesAsync("Winding"),
+                 "Value", "Id");
+
+                BindComboBox<Dropdown>(cmbwindingPrimary,
+                (IList<Dropdown>)await _masterDataService.GetDropdownValuesAsync("WindingPri"),
+                "Value", "Id");
+
+                BindComboBox<Dropdown>(cmbwindingSecondary,
+                     (IList<Dropdown>)await _masterDataService.GetDropdownValuesAsync("WindingSec"),
+                    "Value",
+                     "Id"
+                );
+
+                BindComboBox<Dropdown>(
+                    cmbRefStandard,
+                    (IList<Dropdown>)await _masterDataService.GetDropdownValuesAsync("RefStandard"),
+                    "Value",
+                    "Id"
+                );
+
+                BindComboBox<Dropdown>(
+                    cmbCoolingType,
+                    (IList<Dropdown>)await _masterDataService.GetDropdownValuesAsync("CoolingType"),
+                    "Value",
+                    "Id"
+                );
+
+                BindComboBox<Dropdown>(
+                    cmbVectorGroup,
+                    (IList<Dropdown>)await _masterDataService.GetDropdownValuesAsync("VectorGroup"),
+                    "Value",
+                    "Id"
+                );
+
+                BindComboBox<Dropdown>(
+                    cmbTapProvided,
+                    (IList<Dropdown>)await _masterDataService.GetDropdownValuesAsync("Tap"),
+                    "Value",
+                    "Id"
+                );
+
+                BindComboBox<Dropdown>(
+                   cmbWindingVariation,
+                   (IList<Dropdown>)await _masterDataService.GetDropdownValuesAsync("Tap"),
+                   "Value",
+                   "Id"
+               );
+
+                BindComboBox<Dropdown>(
+                    cmbTapChanger,
+                    (IList<Dropdown>)await _masterDataService.GetDropdownValuesAsync("TapChanger"),
+                    "Value",
+                    "Id"
+                );
+
+                BindComboBox<Dropdown>(
+                    cmbRoot,
+                    (IList<Dropdown>)await _masterDataService.GetDropdownValuesAsync("Root3"),
+                    "Value",
+                    "Id"
+                );
+
+                BindComboBox<Dropdown>(
+                    cmbWindingMaterial,
+                    (IList<Dropdown>)await _masterDataService.GetDropdownValuesAsync("WindingMaterial"),
+                    "Value",
+                    "Id"
+                );
+
+                BindComboBox<Dropdown>(
+                    cmbRefTemp,
+                    (IList<Dropdown>)await _masterDataService.GetDropdownValuesAsync("RefTemp"),
+                    "Value",
+                    "Id"
+                );
+
+                BindComboBox<Dropdown>(
+                    cmbHvUnit,
+                    (IList<Dropdown>)await _masterDataService.GetDropdownValuesAsync("Unit"),
+                    "Value",
+                    "Id"
+                );
+
+                BindComboBox<Dropdown>(
+                    cmbLvUnit,
+                    (IList<Dropdown>)await _masterDataService.GetDropdownValuesAsync("Unit"),
+                    "Value",
+                    "Id"
+                );
+
+                BindComboBox<Dropdown>(
+                    cmbhvCurrent,
+                    (IList<Dropdown>)await _masterDataService.GetDropdownValuesAsync("HVCurrent"),
+                    "Value",
+                    "Id"
+                );
+
+                BindComboBox<Dropdown>(
+                    cmblvCurrent,
+                    (IList<Dropdown>)await _masterDataService.GetDropdownValuesAsync("HVCurrent"),
+                    "Value",
+                    "Id"
+                );
+
+                BindComboBox<Dropdown>(
+                    cmbTime,
+                    (IList<Dropdown>)await _masterDataService.GetDropdownValuesAsync("Time"),
+                    "Value",
+                    "Id"
+                );
+
+                BindComboBox<Dropdown>(
+                    cmbCTRatio,
+                   (IList<Dropdown>)await _masterDataService.GetDropdownValuesAsync("CTLoadLoss"),
+                    "Value",
+                    "Id"
+                );
+
+                BindComboBox<Dropdown>(
+                    cmbPTRatio,
+                    (IList<Dropdown>)await _masterDataService.GetDropdownValuesAsync("PT"),
+                    "Value",
+                    "Id"
+                );
+
+
+                BindComboBox<Dropdown>(
+                    cmbCTRatioLoadLoss,
+                    (IList<Dropdown>)await _masterDataService.GetDropdownValuesAsync("CT"),
+                    "Value",
+                    "Id"
+                );
+
+                BindComboBox<Dropdown>(
+                   cmbPTRatioLoadLoss,
+                   (IList<Dropdown>)await _masterDataService.GetDropdownValuesAsync("PT"),
+                   "Value",
+                   "Id"
+               );
+
+                BindComboBox<Dropdown>(
+                   cmbTimeiovt,
+                   (IList<Dropdown>)await _masterDataService.GetDropdownValuesAsync("Time"),
+                   "Value",
+                   "Id"
+               );
+
+                BindComboBox<Dropdown>(
+                  cmbPtRatioiovt,
+                  (IList<Dropdown>)await _masterDataService.GetDropdownValuesAsync("PT"),
+                  "Value",
+                  "Id"
+              );
+
+                BindComboBox<Dropdown>(
+                  cmbCtRatioiovt,
+                  (IList<Dropdown>)await _masterDataService.GetDropdownValuesAsync("CT"),
+                  "Value",
+                  "Id"
+              );
+
+                SetDefaultValues();
+            }
+            catch (Exception ex)
+            {
+                // Fallback to hardcoded values if master data fails
+                cmbTransformerType.Items.AddRange(new[] { "Distribution", "Power", "Auto" });
+                cmbFrequency.Items.AddRange(new[] { "50", "60" });
+                cmbPhase.Items.AddRange(new[] { "Single", "Three" });
+                cmbWinding.Items.AddRange(new[] { "Two", "Three" });
+                SetDefaultValues();
+            }
+        }
+        private void SetDefaultValues()
+        {
+            txtPrimaryOne.Text = "1U";
+            txtPrimaryTwo.Text = "1V";
+            txtPrimaryThree.Text = "1W";
+            txtPrimaryFour.Text = "-";
+
+            txtSecondaryOne.Text = "2U";
+            txtSecondaryTwo.Text = "2V";
+            txtSecondaryThree.Text = "2W";
+            txtSecondaryFour.Text = "2N";
+        }
+        private bool ValidateForm()
+        {
+            var errors = new List<string>();
+
+            if (cmbTransformerType.SelectedIndex == -1) errors.Add("Transformer Type");
+            if (cmbRefStandard.SelectedIndex == -1) errors.Add("Reference Standard");
+            if (string.IsNullOrWhiteSpace(txtJobRating.Text)) errors.Add("Job Rating");
+            if (cmbFrequency.SelectedIndex == -1) errors.Add("Frequency");
+            if (cmbPhase.SelectedIndex == -1) errors.Add("Phase");
+            if (cmbWinding.SelectedIndex == -1) errors.Add("Winding");
+
+            if (errors.Count > 0)
+            {
+                MessageBox.Show($"Please fill the following required fields:\n\n• {string.Join("\n• ", errors)}",
+                    "Validation Error", MessageBoxButtons.OK, MessageBoxIcon.Warning);
+                return false;
+            }
+            return true;
+        }
+        public async Task LoadTransformerAsync(int id)
+        {
+            try
+            {
+                var designData = await _designDataService.GetByIdAsync(id);
+                if (designData != null)
+                {
+                    _currentDesignId = designData.DesignId;
+
+                    // Section 2
+                    cmbTransformerType.SelectedValue = designData.Type;
+                    cmbRefStandard.SelectedValue = designData.ReferenceStandard;
+                    txtJobRating.Text = designData.Rating.ToString();
+                    txtStarRating.Text = designData.StarRating ?? "";
+                    cmbFrequency.Text = designData.Frequency.ToString();
+                    cmbPhase.Text = designData.Phase.ToString();
+                    cmbWinding.SelectedValue = designData.Winding;
+                    cmbVectorGroup.SelectedValue = designData.Vector;
+                    cmbCoolingType.SelectedValue = designData.Cooling;
+
+                    cmbwindingPrimary.SelectedValue = designData.WindingPrimary;
+                    txtPrimaryOne.Text = designData.PrimaryOne?.ToString() ?? "1U";
+                    txtPrimaryTwo.Text = designData.PrimaryTwo?.ToString() ?? "1V";
+                    txtPrimaryThree.Text = designData.PrimaryThree?.ToString() ?? "1W";
+                    txtPrimaryFour.Text = designData.PrimaryFour?.ToString() ?? "-";
+
+                    cmbwindingSecondary.SelectedValue = designData.WindingSecondary;
+                    txtSecondaryOne.Text = designData.SecondaryOne?.ToString() ?? "2U";
+                    txtSecondaryTwo.Text = designData.SecondaryTwo?.ToString() ?? "2V";
+                    txtSecondaryThree.Text = designData.SecondaryThree?.ToString() ?? "2W";
+                    txtSecondaryFour.Text = designData.SecondaryFour?.ToString() ?? "2N";
+
+                    txtPrimaryKVA.Text = designData.KVA.ToString();
+                    txtPrimaryVoltage.Text = designData.PrimaryVoltage.ToString();
+                    txtPrimaryCurrent.Text = designData.PrimaryCurrent.ToString();
+
+                    txtSecondaryKVA.Text = designData.SecondaryKVA.ToString();
+                    txtSecondaryVoltage.Text = designData.SecondaryVoltage.ToString();
+                    txtSecondaryCurrent.Text = designData.SecondaryCurrent.ToString();
+
+                    // Section 3 - Winding Resistance
+                    txthv1u.Text = designData.HV_1U?.ToString() ?? "";
+                    txthv1v.Text = designData.HV_1V?.ToString() ?? "";
+                    txthv1w.Text = designData.HV_1W?.ToString() ?? "";
+                    cmbHvUnit.SelectedValue = designData.HV_Unit;
+                    txtlv1u.Text = designData.LV_1U?.ToString() ?? "";
+                    txtlv1v.Text = designData.LV_1V?.ToString() ?? "";
+                    txtlv1w.Text = designData.LV_1W?.ToString() ?? "";
+                    cmbLvUnit.SelectedValue = designData.LV_Unit;
+                    txtAcceptanceLimitTolerence.Text = designData.AcceptanceTolerence?.ToString() ?? "";
+                    cmbhvCurrent.SelectedValue = designData.HV_TestCurrent;
+                    cmblvCurrent.SelectedValue = designData.LV_TestCurrent;
+                    rdbPh.Checked = designData.ResistanceType == "Ph-Ph";
+                    rdbPhn.Checked = designData.ResistanceType == "Ph-N";
+
+                    // Other tabs
+                    txtAcceptanceCriteria.Text = designData.AcceptanceCriteriavoltageRatio?.ToString() ?? "";
+                    txtNoLoadLoss.Text = designData.NoLoadLoass?.ToString() ?? "";
+                    txtNoLoadCurrent.Text = designData.NoLoadCurrent?.ToString() ?? "";
+                    txtNotes.Text = designData.Notes ?? "";
+                }
+            }
+            catch (Exception ex)
+            {
+                MessageBox.Show($"Error loading designData: {ex.Message}", "Error", MessageBoxButtons.OK, MessageBoxIcon.Error);
+            }
+        }
+        private async void btnSave_Click(object sender, EventArgs e)
+        {
+            if (!ValidateForm()) return;
+
+            try
+            {
+                var designData = new DesignDataEntity();
+
+                #region Section 2
+
+                designData.Type = Convert.ToInt32(cmbTransformerType.SelectedValue);
+                designData.ReferenceStandard = Convert.ToInt32(cmbRefStandard.SelectedValue);
+                designData.Rating = int.TryParse(txtJobRating.Text, out var rating) ? rating : 0;
+                designData.StarRating = txtStarRating.Text;
+                designData.Frequency = Convert.ToInt32(cmbFrequency.SelectedValue);
+                designData.Phase = Convert.ToInt32(cmbPhase.SelectedValue);
+                designData.Winding = Convert.ToInt32(cmbWinding.SelectedValue);
+                designData.Vector = Convert.ToInt32(cmbVectorGroup.SelectedValue);
+                // RatingUnit = cmbRatingUnit.SelectedItem?.ToString(), // TODO: Add control
+                designData.Cooling = Convert.ToInt32(cmbCoolingType.SelectedValue);
+
+                designData.WindingPrimary = Convert.ToInt32(cmbwindingPrimary.SelectedValue);
+                designData.PrimaryOne = txtPrimaryOne.Text;
+                designData.PrimaryTwo = txtPrimaryTwo.Text;
+                designData.PrimaryThree = txtPrimaryThree.Text;
+                designData.PrimaryFour = txtPrimaryFour.Text;
+
+                designData.WindingSecondary = Convert.ToInt32(cmbwindingSecondary.SelectedValue);
+                designData.SecondaryOne = txtSecondaryOne.Text;
+                designData.SecondaryTwo = txtSecondaryTwo.Text;
+                designData.SecondaryThree = txtSecondaryThree.Text;
+                designData.SecondaryFour = txtSecondaryFour.Text;
+
+                designData.Root = Convert.ToInt32(cmbRoot.SelectedValue);
+                designData.WindingMaterial = Convert.ToInt32(cmbWindingMaterial.SelectedValue);
+                designData.TempRise = txtTempRise.Text;
+                designData.TemperatureWinding = txtWinding.Text;
+                designData.RefTemprature = Convert.ToInt32(cmbRefTemp.SelectedValue);
+
+                //Primary
+                designData.KVA = Convert.ToDecimal(txtPrimaryKVA.Text);
+                designData.PrimaryVoltage = Convert.ToDecimal(txtPrimaryVoltage.Text);
+                designData.PrimaryCurrent = Convert.ToDecimal(txtPrimaryCurrent.Text);
+
+                //Secondary
+                designData.SecondaryKVA = Convert.ToDecimal(txtSecondaryKVA.Text);
+                designData.SecondaryVoltage = Convert.ToDecimal(txtSecondaryVoltage.Text);
+                designData.SecondaryCurrent = Convert.ToDecimal(txtSecondaryCurrent.Text);
+
+                designData.OilQuantity = txtOilQty.Text;
+                designData.TapChanger = Convert.ToInt32(cmbTapChanger.SelectedValue);
+                designData.TapProvided = Convert.ToInt32(cmbTapProvided.SelectedValue);
+                designData.WindingVariation = Convert.ToInt32(cmbWindingVariation.SelectedValue);
+                designData.Voltage = txtVoltage.Text;
+                designData.VoltageTo = txtVoltageto.Text;
+                designData.VoltageIn = txtVoltageIn.Text;
+                designData.VoltageSteps = txtVoltageSteps.Text;
+                #endregion
+
+                #region Section 3
+
+                //Winding Resistance
+                designData.HV_1U = txthv1u.Text;
+                designData.HV_1V = txthv1v.Text;
+                designData.HV_1W = txthv1w.Text;
+                designData.HV_Unit = Convert.ToInt32(cmbHvUnit.SelectedValue);
+                designData.LV_1U = txtlv1u.Text;
+                designData.LV_1V = txtlv1v.Text;
+                designData.LV_1W = txtlv1w.Text;
+                designData.LV_Unit = Convert.ToInt32(cmbLvUnit.SelectedValue);
+                designData.AcceptanceTolerence = txtAcceptanceLimitTolerence.Text;
+                designData.HV_TestCurrent = Convert.ToInt32(cmbhvCurrent.SelectedValue);
+                designData.LV_TestCurrent = Convert.ToInt32(cmblvCurrent.SelectedValue);
+                designData.ResistanceType = rdbPh.Checked ? "Ph-Ph" : "Ph-N";
+
+                //Insulation Resistance
+                designData.InsulationTime = Convert.ToInt32(cmbTime.SelectedValue);
+
+                //Voltage Ratio
+                designData.AcceptanceCriteriavoltageRatio = txtAcceptanceCriteria.Text;
+
+                //No Load Loss
+                designData.NoLoadLoass = txtNoLoadLoss.Text;
+                designData.NoLoadCurrent = txtNoLoadCurrent.Text;
+                designData.CTRatio = Convert.ToInt32(cmbCTRatio.SelectedValue);
+                designData.PTRatio = Convert.ToInt32(cmbPTRatio.SelectedValue);
+
+                //Load Loss
+                designData.GuaranteedLoadLoss50 = Convert.ToDecimal(txtGuaranteedLoadLoss50.Text);
+                designData.GuaranteedLoadLoss100 = Convert.ToDecimal(txtGuaranteedLoadLoss100.Text);
+                designData.GuaranteedImpedence = Convert.ToDecimal(txtGuaranteedImpedence.Text);
+                designData.TolerenceImpedence = Convert.ToDecimal(txtTolerenceImpedence.Text);
+                designData.CTRatioLoadLoss = Convert.ToInt32(cmbCTRatioLoadLoss.SelectedValue);
+                designData.PTRatioLoadLoss = Convert.ToInt32(cmbCTRatioLoadLoss.SelectedValue);
+                designData.TotalLossCheckBox100 = chkTotalLoss100.Checked;
+                designData.TotalLossCheckBox75 = chkTotalLoss75.Checked;
+
+                //IOVT
+                designData.FrqIOVT = Convert.ToDecimal(txtFreqiovt.Text);
+                designData.Time = Convert.ToDecimal(txtTimeiovt.Text);
+                designData.CTRatioIOVT = Convert.ToInt32(cmbCtRatioiovt.SelectedValue);
+                designData.PTRatioIOVT = Convert.ToInt32(cmbPtRatioiovt.SelectedValue);
+                designData.TimeVoltageTest = Convert.ToInt32(cmbTimeiovt.SelectedValue);
+                designData.HV_IOVT = Convert.ToDecimal(txtHviovt.Text);
+                designData.LV_IOVT = Convert.ToDecimal(txtLviovt.Text);
+
+                //Notes
+                designData.Notes = txtNotes.Text;
+
+                #endregion
+                if (_currentDesignId.HasValue)
+                {
+                    designData.DesignId = _currentDesignId.Value;
+                    await _designDataService.UpdateAsync(designData);
+                    MessageBox.Show("Design updated successfully!", "Success", MessageBoxButtons.OK, MessageBoxIcon.Information);
+                }
+                else
+                {
+                    var result = await _designDataService.CreateAsync(designData);
+                    _currentDesignId = result.DesignId;
+                    MessageBox.Show("Design saved successfully!", "Success", MessageBoxButtons.OK, MessageBoxIcon.Information);
+                }
+            }
+            catch (Exception ex)
+            {
+                MessageBox.Show($"Error saving designData: {ex.Message}", "Error", MessageBoxButtons.OK, MessageBoxIcon.Error);
+            }
+
+        }
+
+        private void btnEdit_Click(object sender, EventArgs e)
+        {
+            txtTemplateName.Visible = false;
+            cmbTemplateList.Visible = true;
+        }
+
+        private void btnClose_Click(object sender, EventArgs e)
+        {
+            this.Close();
+        }
+
+        private void cmbTemplateList_SelectedIndexChanged(object sender, EventArgs e)
+        {
+            if (cmbTemplateList.Visible)
+            {
+                int id = (int)cmbTemplateList.SelectedValue;
+                LoadTransformerAsync(id);
+            }
+
+        }
+
+        public static void BindComboBox<T>(ComboBox comboBox, IList<T> data, string displayMember, string valueMember)
+        {
+            //if (addDefaultItem)
+            //{
+            if (data != null && data.Any())
+            {
+                var list = data.ToList();
+                //var defaultItem = Activator.CreateInstance<T>();
+
+                ////typeof(T).GetProperty(displayMember)?.SetValue(defaultItem, defaultText);
+                //typeof(T).GetProperty(valueMember)?.SetValue(defaultItem, 0);
+
+                //list.Insert(0, defaultItem);
+                comboBox.DataSource = list;
+                //}
+                //else
+                //{
+                //    comboBox.DataSource = data;
+                //}
+
+                comboBox.DisplayMember = displayMember;
+                comboBox.ValueMember = valueMember;
+
+                if (comboBox.Items.Cast<Dropdown>().Any(x => x.Value == "Select One"))
+                    comboBox.SelectedText = "Select One";
+                else if (comboBox.Items.Count > 1)
+                    comboBox.SelectedIndex = 1;
+                else if (comboBox.Items.Count <= 1)
+                    comboBox.SelectedIndex = 0;
+            }
+        }
+    }
+}

@@ -208,9 +208,7 @@ namespace Transformer
             numTransformers = new NumericUpDown();
             lblDesignData = new Label();
             chkAutoSerial = new CheckBox();
-            lblTemplateName = new Label();
             lblTitle = new Label();
-            txtTemplateName = new TextBox();
             pnlMain.SuspendLayout();
             pnlSecond.SuspendLayout();
             groupBox1.SuspendLayout();
@@ -245,9 +243,7 @@ namespace Transformer
             pnlMain.Controls.Add(pnlSecond);
             pnlMain.Controls.Add(pnlThird);
             pnlMain.Controls.Add(pnlFirst);
-            pnlMain.Controls.Add(lblTemplateName);
             pnlMain.Controls.Add(lblTitle);
-            pnlMain.Controls.Add(txtTemplateName);
             pnlMain.Location = new Point(0, 0);
             pnlMain.Margin = new Padding(6);
             pnlMain.Name = "pnlMain";
@@ -2466,18 +2462,6 @@ namespace Transformer
             chkAutoSerial.UseVisualStyleBackColor = true;
             chkAutoSerial.CheckedChanged += chkAutoSerial_CheckedChanged;
             // 
-            // lblTemplateName
-            // 
-            lblTemplateName.AutoSize = true;
-            lblTemplateName.Font = new Font("Segoe UI", 9F);
-            lblTemplateName.Location = new Point(37, 95);
-            lblTemplateName.Margin = new Padding(6, 0, 6, 0);
-            lblTemplateName.Name = "lblTemplateName";
-            lblTemplateName.Size = new Size(188, 32);
-            lblTemplateName.TabIndex = 0;
-            lblTemplateName.Text = "Template Name:";
-            lblTemplateName.Visible = false;
-            // 
             // lblTitle
             // 
             lblTitle.AutoSize = true;
@@ -2489,16 +2473,6 @@ namespace Transformer
             lblTitle.Size = new Size(522, 59);
             lblTitle.TabIndex = 0;
             lblTitle.Text = "New Transformer - Entry";
-            // 
-            // txtTemplateName
-            // 
-            txtTemplateName.Font = new Font("Segoe UI", 9F);
-            txtTemplateName.Location = new Point(231, 94);
-            txtTemplateName.Margin = new Padding(6);
-            txtTemplateName.Name = "txtTemplateName";
-            txtTemplateName.Size = new Size(401, 39);
-            txtTemplateName.TabIndex = 1;
-            txtTemplateName.Visible = false;
             // 
             // NewTransformerForm
             // 
@@ -2692,8 +2666,6 @@ namespace Transformer
         private TabPage tabLoadLoss;
         private TabPage tabIOVT;
         private TabPage tabNote;
-        private Label lblTemplateName;
-        private TextBox txtTemplateName;
         private MaterialSkin.Controls.MaterialButton materialButton1;
         private Label label31;
         private TextBox textBox5;

@@ -83,7 +83,7 @@ namespace Transformer
             btnUtility.Name = "btnUtility";
             btnUtility.Size = new Size(170, 50);
             btnUtility.TabIndex = 3;
-            btnUtility.Text = "⚙️ Utility ▼";
+            btnUtility.Text = "⚙️ Utilities ▼";
             btnUtility.UseVisualStyleBackColor = false;
             btnUtility.Click += btnUtility_Click;
             // 

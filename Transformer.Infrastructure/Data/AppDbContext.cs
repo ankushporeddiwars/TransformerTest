@@ -14,6 +14,7 @@ namespace Transformer.Infrastructure.Data
 
         public DbSet<User> Users { get; set; }
         public DbSet<TransformerTest> TransformerTests { get; set; }
+        public DbSet<DesignDataEntity> DesignDataEntities { get; set; }
         public DbSet<MasterData> MasterData { get; set; }
     }
 }

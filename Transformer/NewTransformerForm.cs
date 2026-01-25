@@ -22,18 +22,6 @@ namespace Transformer
             _masterDataService = masterDataService;
             _titleName = titleName;
             lblTitle.Text = _titleName;
-            if (_titleName == "Design Data")
-            {
-                isDesignPage = true;
-                txtTemplateName.Visible = true;
-                lblTemplateName.Visible = true;
-            }
-            else
-            {
-                isDesignPage = false;
-                txtTemplateName.Visible = false;
-                lblTemplateName.Visible = false;
-            }
         }
 
         private void NewTransformerForm_Load(object sender, EventArgs e)
@@ -492,8 +480,6 @@ namespace Transformer
 
                 #endregion
 
-                if (isDesignPage)
-                    transformer.TemplateName = txtTemplateName.Text;
                 if (isDesignPage)
                 {
                     if (_currentTransformerId.HasValue)
