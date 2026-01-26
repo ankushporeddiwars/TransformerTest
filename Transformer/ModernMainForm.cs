@@ -141,9 +141,15 @@ namespace Transformer
         private void btnInstruments_Click(object sender, EventArgs e)
         {
             ContextMenuStrip menu = new ContextMenuStrip();
+            var instrumentSettings = menu.Items.Add("🔧 Instrument Settings");
             var multimeter = menu.Items.Add("🔌 Multimeter");
             menu.Items.Add("⚡ Power Analyzer");
             menu.Items.Add("🔋 Oscilloscope");
+
+            instrumentSettings.Click += (s, args) => {
+                var instrumentService = _serviceProvider.GetRequiredService<InstrumentSettingsService>();
+                OpenChildForm(new InstrumentSettingsForm(instrumentService));
+            };
 
             multimeter.Click += (s, args) => OpenChildForm(new MaterialDesignForm());
             menu.Show(btnInstruments, new Point(0, btnInstruments.Height));
@@ -153,9 +159,29 @@ namespace Transformer
         {
             _logger.LogInfo("Utilities button clicked - showing context menu");
             ContextMenuStrip menu = new ContextMenuStrip();
-            menu.Items.Add("Tripping Settings");
-            menu.Items.Add("Report Header");
-           var designData =  menu.Items.Add("Design Data");
+            var reportDetails = menu.Items.Add("📄 Report Header");
+            var userManagement = menu.Items.Add("👥 User Management");
+            var trippingSettings = menu.Items.Add("⚠️ Tripping Settings");
+            var designData = menu.Items.Add("📊 Design Data");
+
+            reportDetails.Click += (s, args) =>
+            {
+                _logger.LogInfo("Report Header menu item selected");
+                var reportHeaderService = _serviceProvider.GetRequiredService<ReportHeaderService>();
+                OpenChildForm(new ReportDetails(reportHeaderService));
+            };
+
+            userManagement.Click += (s, args) => {
+                _logger.LogInfo("User Management menu item selected");
+                var userService = _serviceProvider.GetRequiredService<UserManagementService>();
+                OpenChildForm(new UserManagementForm(userService));
+            };
+
+            trippingSettings.Click += (s, args) => {
+                _logger.LogInfo("Tripping Settings menu item selected");
+                var trippingService = _serviceProvider.GetRequiredService<TrippingSettingsService>();
+                OpenChildForm(new TrippingSettingsForm(trippingService));
+            };
 
             designData.Click += (s, args) => {
                 _logger.LogInfo("Design Data menu item selected");

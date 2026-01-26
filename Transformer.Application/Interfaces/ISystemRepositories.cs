@@ -1,0 +1,33 @@
+using System.Collections.Generic;
+using System.Threading.Tasks;
+using Transformer.Domain.Entities;
+
+namespace Transformer.Applications.Interfaces
+{
+    public interface IReportHeaderRepository
+    {
+        Task<ReportHeader> GetByIdAsync(int id);
+        Task<IEnumerable<ReportHeader>> GetAllAsync();
+        Task<ReportHeader> AddAsync(ReportHeader reportHeader);
+        Task UpdateAsync(ReportHeader reportHeader);
+        Task DeleteAsync(int id);
+    }
+
+    public interface ITrippingSettingsRepository
+    {
+        Task<TrippingSettings> GetByIdAsync(int id);
+        Task<IEnumerable<TrippingSettings>> GetAllAsync();
+        Task<TrippingSettings> AddAsync(TrippingSettings trippingSettings);
+        Task UpdateAsync(TrippingSettings trippingSettings);
+        Task DeleteAsync(int id);
+    }
+
+    public interface IInstrumentSettingsRepository
+    {
+        Task<InstrumentSettings> GetByIdAsync(int id);
+        Task<IEnumerable<InstrumentSettings>> GetAllAsync();
+        Task<InstrumentSettings> AddAsync(InstrumentSettings instrumentSettings);
+        Task UpdateAsync(InstrumentSettings instrumentSettings);
+        Task DeleteAsync(int id);
+    }
+}

@@ -26,6 +26,11 @@ namespace Transformer.Infrastructure.Data
         public DbSet<InducedOverVoltageTest> InducedOverVoltageTests { get; set; }
         public DbSet<HighVoltageTest> HighVoltageTests { get; set; }
 
+        // System Configuration Entities
+        public DbSet<ReportHeader> ReportHeaders { get; set; }
+        public DbSet<TrippingSettings> TrippingSettings { get; set; }
+        public DbSet<InstrumentSettings> InstrumentSettings { get; set; }
+
         protected override void OnModelCreating(ModelBuilder modelBuilder)
         {
             // Configure relationships

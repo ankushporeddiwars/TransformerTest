@@ -50,6 +50,17 @@ namespace Transformer
             // Test services
             services.AddScoped<TransformerTestService>();
             services.AddScoped<TestManager>();
+
+            // System management repositories
+            services.AddScoped<IReportHeaderRepository, ReportHeaderRepository>();
+            services.AddScoped<ITrippingSettingsRepository, TrippingSettingsRepository>();
+            services.AddScoped<IInstrumentSettingsRepository, InstrumentSettingsRepository>();
+
+            // System management services
+            services.AddScoped<UserManagementService>();
+            services.AddScoped<ReportHeaderService>();
+            services.AddScoped<TrippingSettingsService>();
+            services.AddScoped<InstrumentSettingsService>();
             services.AddScoped<AuthService>();
             services.AddScoped<TransformerService>();
             services.AddScoped<MasterDataService>();
