@@ -1,10 +1,7 @@
-using System;
-using System.Drawing;
-using System.Linq;
-using System.Threading.Tasks;
-using System.Windows.Forms;
+using Transformer.Applications.DTOs;
 using Transformer.Applications.Services;
-using Transformer.Domain.Entities;
+using static System.Runtime.InteropServices.JavaScript.JSType;
+using User = Transformer.Domain.Entities.User;
 
 namespace Transformer
 {
@@ -13,12 +10,13 @@ namespace Transformer
         private readonly UserManagementService _userService;
         private User _currentUser;
         private bool _isEditMode = false;
-
-        public UserManagementForm(UserManagementService userService)
+        private readonly MasterDataService _masterDataService;
+        public UserManagementForm(UserManagementService userService, MasterDataService masterDataService)
         {
             InitializeComponent();
             _userService = userService;
             SetupForm();
+            _masterDataService = masterDataService;
         }
 
         private void SetupForm()
@@ -30,7 +28,7 @@ namespace Transformer
             btnDelete.Click += BtnDelete_Click;
             btnCancel.Click += BtnCancel_Click;
             dgvUsers.SelectionChanged += DgvUsers_SelectionChanged;
-            
+
             SetButtonStates(false);
         }
 
@@ -45,18 +43,43 @@ namespace Transformer
             {
                 var users = await _userService.GetAllUsersAsync();
                 dgvUsers.DataSource = users.ToList();
-                
+
+                var userNames = users.Select(x => new Dropdown
+                {
+                    Id = x.Id,
+                    Value = x.Username
+                }).ToList();
+
+                if (userNames != null && userNames.Any())
+                {
+                    cmbexistingUser.DataSource = userNames;
+                    cmbexistingUser.DisplayMember = "Value";
+                    cmbexistingUser.ValueMember = "Id";
+                }
+                BindComboBox<Dropdown>(cmbRole,
+                   (IList<Dropdown>)await _masterDataService.GetDropdownValuesAsync("Role"),
+                   "Value", "Id");
+                BindComboBox<Dropdown>(cmbSecurityQuestions,
+                  (IList<Dropdown>)await _masterDataService.GetDropdownValuesAsync("Security"),
+                  "Value", "Id");
+
+
                 // Configure DataGridView columns
                 if (dgvUsers.Columns.Count > 0)
                 {
                     dgvUsers.Columns["Id"].Visible = false;
                     dgvUsers.Columns["PasswordHash"].Visible = false;
+                    dgvUsers.Columns["ConfirmPassword"].Visible = false;
+                    dgvUsers.Columns["SecurityAnswer"].Visible = false;
                     dgvUsers.Columns["CreatedDate"].HeaderText = "Created";
                     dgvUsers.Columns["ModifiedDate"].HeaderText = "Modified";
                     dgvUsers.Columns["Username"].HeaderText = "Username";
                     dgvUsers.Columns["FullName"].HeaderText = "Full Name";
                     dgvUsers.Columns["Email"].HeaderText = "Email";
                     dgvUsers.Columns["Role"].HeaderText = "Role";
+                    dgvUsers.Columns["Designation"].HeaderText = "Designation";
+                    dgvUsers.Columns["PhoneNumber"].HeaderText = "Phone";
+                    dgvUsers.Columns["Gender"].HeaderText = "Gender";
                     dgvUsers.Columns["IsActive"].HeaderText = "Active";
                 }
             }
@@ -95,10 +118,18 @@ namespace Transformer
             try
             {
                 _currentUser.Username = txtUsername.Text.Trim();
+                _currentUser.PasswordHash = txtPassword.Text.Trim();
+                _currentUser.ConfirmPassword = _currentUser.PasswordHash;
                 _currentUser.FullName = txtFullName.Text.Trim();
                 _currentUser.Email = txtEmail.Text.Trim();
                 _currentUser.Role = cmbRole.Text;
+                _currentUser.Designation = txtDesignation.Text.Trim();
+                _currentUser.PhoneNumber = txtPhoneNumber.Text.Trim();
+                _currentUser.Gender = rdbMale.Checked ? "Male" : "Female";
+                _currentUser.SecurityQuestion = cmbSecurityQuestions.Text;
+                _currentUser.SecurityAnswer = txtSecurityAnswer.Text.Trim();
                 _currentUser.IsActive = chkIsActive.Checked;
+                _currentUser.ModifiedDate = DateTime.Now;
 
                 if (!_isEditMode || !string.IsNullOrEmpty(txtPassword.Text))
                 {
@@ -112,6 +143,7 @@ namespace Transformer
                 }
                 else
                 {
+                    _currentUser.CreatedDate = DateTime.Now;
                     await _userService.CreateUserAsync(_currentUser);
                     MessageBox.Show("User created successfully!", "Success", MessageBoxButtons.OK, MessageBoxIcon.Information);
                 }
@@ -131,10 +163,10 @@ namespace Transformer
             if (dgvUsers.SelectedRows.Count > 0)
             {
                 var selectedUser = (User)dgvUsers.SelectedRows[0].DataBoundItem;
-                
-                var result = MessageBox.Show($"Are you sure you want to delete user '{selectedUser.Username}'?", 
+
+                var result = MessageBox.Show($"Are you sure you want to delete user '{selectedUser.Username}'?",
                     "Confirm Delete", MessageBoxButtons.YesNo, MessageBoxIcon.Question);
-                
+
                 if (result == DialogResult.Yes)
                 {
                     try
@@ -187,6 +219,13 @@ namespace Transformer
                 return false;
             }
 
+            if (!_isEditMode && txtPassword.Text != txtConfirmPassword.Text)
+            {
+                MessageBox.Show("Password and Confirm Password do not match.", "Validation Error", MessageBoxButtons.OK, MessageBoxIcon.Warning);
+                txtConfirmPassword.Focus();
+                return false;
+            }
+
             if (string.IsNullOrWhiteSpace(cmbRole.Text))
             {
                 MessageBox.Show("Role is required.", "Validation Error", MessageBoxButtons.OK, MessageBoxIcon.Warning);
@@ -194,7 +233,27 @@ namespace Transformer
                 return false;
             }
 
+            if (!string.IsNullOrWhiteSpace(txtEmail.Text) && !IsValidEmail(txtEmail.Text))
+            {
+                MessageBox.Show("Please enter a valid email address.", "Validation Error", MessageBoxButtons.OK, MessageBoxIcon.Warning);
+                txtEmail.Focus();
+                return false;
+            }
+
             return true;
+        }
+
+        private bool IsValidEmail(string email)
+        {
+            try
+            {
+                var addr = new System.Net.Mail.MailAddress(email);
+                return addr.Address == email;
+            }
+            catch
+            {
+                return false;
+            }
         }
 
         private void ClearForm()
@@ -203,18 +262,59 @@ namespace Transformer
             txtFullName.Clear();
             txtEmail.Clear();
             txtPassword.Clear();
+            txtConfirmPassword.Clear();
+            txtDesignation.Clear();
+            txtPhoneNumber.Clear();
+            txtSecurityAnswer.Clear();
             cmbRole.SelectedIndex = -1;
+            rdbMale.Checked = false;
+            rdbFemale.Checked = false;
+            cmbSecurityQuestions.SelectedIndex = -1;
             chkIsActive.Checked = true;
+
+            if (!_isEditMode)
+            {
+                _currentUser = new User
+                {
+                    CreatedDate = DateTime.Now,
+                    IsActive = true
+                };
+            }
         }
 
         private void PopulateForm(User user)
         {
-            txtUsername.Text = user.Username;
-            txtFullName.Text = user.FullName;
-            txtEmail.Text = user.Email;
-            cmbRole.Text = user.Role;
+            txtUsername.Text = user.Username ?? "";
+            txtFullName.Text = user.FullName ?? "";
+            txtEmail.Text = user.Email ?? "";
+            txtDesignation.Text = user.Designation ?? "";
+            txtPhoneNumber.Text = user.PhoneNumber ?? "";
+            txtSecurityAnswer.Text = user.SecurityAnswer ?? "";
+            cmbRole.Text = user.Role ?? "";
+            rdbMale.Checked = user.Gender == "Male";
+            rdbFemale.Checked = user.Gender == "Female";
+            cmbSecurityQuestions.Text = user.SecurityQuestion ?? "";
             chkIsActive.Checked = user.IsActive;
-            txtPassword.Clear(); // Don't show password
+            txtPassword.Clear();
+            txtConfirmPassword.Clear();
+
+            _currentUser = new User
+            {
+                Id = user.Id,
+                Username = user.Username,
+                PasswordHash = user.PasswordHash,
+                FullName = user.FullName,
+                Email = user.Email,
+                Role = user.Role,
+                Designation = user.Designation,
+                PhoneNumber = user.PhoneNumber,
+                Gender = user.Gender,
+                SecurityQuestion = user.SecurityQuestion,
+                SecurityAnswer = user.SecurityAnswer,
+                IsActive = user.IsActive,
+                CreatedDate = user.CreatedDate,
+                ModifiedDate = user.ModifiedDate
+            };
         }
 
         private void SetButtonStates(bool isEditing)
@@ -224,7 +324,7 @@ namespace Transformer
             btnSave.Enabled = isEditing;
             btnCancel.Enabled = isEditing;
             btnDelete.Enabled = !isEditing && dgvUsers.SelectedRows.Count > 0;
-            
+
             // Enable/disable form controls
             txtUsername.Enabled = isEditing;
             txtFullName.Enabled = isEditing;
@@ -232,6 +332,44 @@ namespace Transformer
             txtPassword.Enabled = isEditing;
             cmbRole.Enabled = isEditing;
             chkIsActive.Enabled = isEditing;
+            txtDesignation.Enabled = isEditing;
+            txtPhoneNumber.Enabled = isEditing;
+            txtSecurityAnswer.Enabled = isEditing;
+            cmbRole.Enabled = isEditing;
+            rdbMale.Enabled = isEditing;
+            rdbFemale.Enabled = isEditing;
+            cmbSecurityQuestions.Enabled = isEditing;
+            txtConfirmPassword.Clear();
+
+        }
+        public static void BindComboBox<T>(ComboBox comboBox, IList<T> data, string displayMember, string valueMember)
+        {
+            //if (addDefaultItem)
+            //{
+            if (data != null && data.Any())
+            {
+                var list = data.ToList();
+
+                //var defaultItem = Activator.CreateInstance<T>();
+
+                ////typeof(T).GetProperty(displayMember)?.SetValue(defaultItem, defaultText);
+                //typeof(T).GetProperty(valueMember)?.SetValue(defaultItem, 0);
+
+                //list.Insert(0, defaultItem);
+                comboBox.DataSource = list;
+                //}
+                //else
+                //{
+                //    comboBox.DataSource = data;
+                //}
+
+                comboBox.DisplayMember = displayMember;
+                comboBox.ValueMember = valueMember;
+                if (comboBox.Items.Count > 1)
+                    comboBox.SelectedIndex = 1;
+                else
+                    comboBox.SelectedIndex = 0;
+            }
         }
     }
 }

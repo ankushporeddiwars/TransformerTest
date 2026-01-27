@@ -173,8 +173,9 @@ namespace Transformer
 
             userManagement.Click += (s, args) => {
                 _logger.LogInfo("User Management menu item selected");
+                var masterDataService = _serviceProvider.GetRequiredService<MasterDataService>();
                 var userService = _serviceProvider.GetRequiredService<UserManagementService>();
-                OpenChildForm(new UserManagementForm(userService));
+                OpenChildForm(new UserManagementForm(userService, masterDataService));
             };
 
             trippingSettings.Click += (s, args) => {
