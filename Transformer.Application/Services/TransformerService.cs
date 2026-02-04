@@ -30,13 +30,13 @@ namespace Transformer.Applications.Services
 
         public async Task<TransformerTest> CreateAsync(TransformerTest transformer)
         {
-            _logger.LogInfo($"Service: Creating transformer: {transformer.SerialNumber}");
+            _logger.LogInfo($"Service: Creating transformer: {transformer.TemplateName}");
             return await _transformerRepo.AddAsync(transformer);
         }
 
         public async Task UpdateAsync(TransformerTest transformer)
         {
-            _logger.LogInfo($"Service: Updating transformer: {transformer.SerialNumber}");
+            _logger.LogInfo($"Service: Updating transformer: {transformer.TemplateName}");
             await _transformerRepo.UpdateAsync(transformer);
         }
 

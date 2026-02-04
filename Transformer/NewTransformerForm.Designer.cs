@@ -232,6 +232,20 @@ namespace Transformer
             pnlFirst.SuspendLayout();
             ((System.ComponentModel.ISupportInitialize)numTransformers).BeginInit();
             SuspendLayout();
+            groupBox2.SuspendLayout();
+            grpDesignValue.SuspendLayout();
+            tabVoltageRatio.SuspendLayout();
+            tabInsulationResistance.SuspendLayout();
+            tabNoLoadLoss.SuspendLayout();
+            tabLoadLoss.SuspendLayout();
+            grbCalculation.SuspendLayout();
+            tabIOVT.SuspendLayout();
+            groupBox3.SuspendLayout();
+            groupBox4.SuspendLayout();
+            tabNote.SuspendLayout();
+            pnlFirst.SuspendLayout();
+            ((System.ComponentModel.ISupportInitialize)numTransformers).BeginInit();
+            SuspendLayout();
             // 
             // pnlMain
             // 
@@ -572,7 +586,7 @@ namespace Transformer
             label9.Name = "label9";
             label9.Size = new Size(38, 32);
             label9.TabIndex = 25;
-            label9.Text = "°C";
+            label9.Text = "ï¿½C";
             // 
             // label7
             // 
@@ -581,7 +595,7 @@ namespace Transformer
             label7.Name = "label7";
             label7.Size = new Size(38, 32);
             label7.TabIndex = 25;
-            label7.Text = "°C";
+            label7.Text = "Â°C";
             // 
             // txtWinding
             // 
@@ -1199,7 +1213,7 @@ namespace Transformer
             label10.Name = "label10";
             label10.Size = new Size(157, 32);
             label10.TabIndex = 14;
-            label10.Text = "Ref Temp.(°C)";
+            label10.Text = "Ref Temp.(Â°C)";
             // 
             // cmbWinding
             // 
@@ -1783,7 +1797,7 @@ namespace Transformer
             radioButton2.Size = new Size(736, 36);
             radioButton2.TabIndex = 0;
             radioButton2.TabStop = true;
-            radioButton2.Text = "Load Loss Based on I²R Method and %Z Based on Direct Method";
+            radioButton2.Text = "Load Loss Based on IÂ²R Method and %Z Based on Direct Method";
             radioButton2.UseVisualStyleBackColor = true;
             // 
             // label42

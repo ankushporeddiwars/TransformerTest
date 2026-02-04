@@ -32,7 +32,7 @@ namespace Transformer.Infrastructure.Repositories
 
         public async Task<TransformerTest> AddAsync(TransformerTest transformer)
         {
-            _logger.LogInfo($"Adding new transformer: {transformer.SerialNumber}");
+            _logger.LogInfo($"Adding new transformer: {transformer.TemplateName}");
             await _context.TransformerTests.AddAsync(transformer);
             await _context.SaveChangesAsync();
             return transformer;
@@ -40,7 +40,7 @@ namespace Transformer.Infrastructure.Repositories
 
         public async Task UpdateAsync(TransformerTest transformer)
         {
-            _logger.LogInfo($"Updating transformer: {transformer.SerialNumber}");
+            _logger.LogInfo($"Updating transformer: {transformer.TemplateName}");
             transformer.ModifiedDate = System.DateTime.Now;
             _context.TransformerTests.Update(transformer);
             await _context.SaveChangesAsync();
