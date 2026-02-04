@@ -1,5 +1,6 @@
 using Microsoft.Extensions.DependencyInjection;
 using System.Drawing.Drawing2D;
+using System.Windows.Forms;
 using Transformer.Applications.Interfaces;
 using Transformer.Applications.Services;
 
@@ -25,7 +26,7 @@ namespace Transformer
         {
             // Add rounded corners and shadows to panels
             pnlDesignData.Paint += Panel_Paint;
-            pnlActions.Paint += Panel_Paint;
+            //pnlActions.Paint += Panel_Paint;
 
             // Add hover effects to buttons
             AddButtonHoverEffects();
@@ -118,23 +119,24 @@ namespace Transformer
             // Hide existing content
             pnlDesignData.Visible = false;
             //tabControl.Visible = false;
-            pnlActions.Visible = false;
+            //pnlActions.Visible = false;
             // Set up child form
             childForm.TopLevel = false;
             childForm.FormBorderStyle = FormBorderStyle.None;
             childForm.Dock = DockStyle.Fill;
             childForm.Margin = new Padding(0, 100, 0, 0);
-            
+
             // Add to main form below header
             this.Controls.Add(childForm);
             childForm.BringToFront();
             childForm.Show();
-            
+
             // Handle child form closing
-            childForm.FormClosed += (s, e) => {
+            childForm.FormClosed += (s, e) =>
+            {
                 pnlDesignData.Visible = true;
                 //tabControl.Visible = true;
-                pnlActions.Visible = true;
+               // pnlActions.Visible = true;
             };
         }
 
@@ -146,7 +148,8 @@ namespace Transformer
             menu.Items.Add("⚡ Power Analyzer");
             menu.Items.Add("🔋 Oscilloscope");
 
-            instrumentSettings.Click += (s, args) => {
+            instrumentSettings.Click += (s, args) =>
+            {
                 var instrumentService = _serviceProvider.GetRequiredService<InstrumentSettingsService>();
                 OpenChildForm(new InstrumentSettingsForm(instrumentService));
             };
@@ -171,20 +174,23 @@ namespace Transformer
                 OpenChildForm(new ReportDetails(reportHeaderService));
             };
 
-            userManagement.Click += (s, args) => {
+            userManagement.Click += (s, args) =>
+            {
                 _logger.LogInfo("User Management menu item selected");
                 var masterDataService = _serviceProvider.GetRequiredService<MasterDataService>();
                 var userService = _serviceProvider.GetRequiredService<UserManagementService>();
                 OpenChildForm(new UserManagementForm(userService, masterDataService));
             };
 
-            trippingSettings.Click += (s, args) => {
+            trippingSettings.Click += (s, args) =>
+            {
                 _logger.LogInfo("Tripping Settings menu item selected");
                 var trippingService = _serviceProvider.GetRequiredService<TrippingSettingsService>();
                 OpenChildForm(new TrippingSettingsForm(trippingService));
             };
 
-            designData.Click += (s, args) => {
+            designData.Click += (s, args) =>
+            {
                 _logger.LogInfo("Design Data menu item selected");
                 var masterDataService = _serviceProvider.GetRequiredService<MasterDataService>();
                 var designTemplateService = _serviceProvider.GetRequiredService<DesignTemplate>();
@@ -209,7 +215,35 @@ namespace Transformer
 
         private void btnLogout_Click(object sender, EventArgs e)
         {
-           Close();
+            Close();
+        }
+
+        private void ModernMainForm_Load(object sender, EventArgs e)
+        {
+            //dgvVoltageRatio.Rows.Add();
+            dgvVoltageRatio.AllowUserToAddRows = false;
+            dgvVoltageRatio.Columns[0].Width = label12.Width;
+            dgvVoltageRatio.Columns[1].Width = label14.Width;
+            dgvVoltageRatio.Columns[2].Width = label14.Width;
+            dgvVoltageRatio.Columns[3].Width = label14.Width;
+            dgvVoltageRatio.ScrollBars = ScrollBars.None;
+
+            var temp=txtTemprature.Text;
+            //
+            lblResistance.Text = $"Avg Resi. @{temp} °C";
+            dgvWindingResistance.AllowUserToAddRows = false;
+            dgvWindingResistance.Columns[0].Width = label1.Width;
+            dgvWindingResistance.Columns[1].Width = label2.Width;
+            dgvWindingResistance.Columns[2].Width = label6.Width;
+            dgvWindingResistance.Columns[3].Width = label11.Width;
+            dgvWindingResistance.Columns[4].Width = lblResistance.Width;
+            dgvWindingResistance.Columns[5].Width = label10.Width;
+            dgvWindingResistance.ScrollBars = ScrollBars.None;
+
+
+            //
+
+            lblLVmilliohms.Text = $"Avg Resi. @{temp} °C";
         }
     }
 }

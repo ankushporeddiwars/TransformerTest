@@ -67,12 +67,12 @@ namespace Transformer
 
             // Default selection
             SelectTest(btnWindingResistance, "Winding Resistance");
-            
+
             // Save button events
             btnSave.Click += async (s, e) => await SaveWindingResistanceTestAsync();
             button2.Click += async (s, e) => await SaveVoltageRatioTestAsync();
             btnSaveIR.Click += async (s, e) => await SaveInsulationTestAsync();
-            
+
             // Load data on form load
             this.Load += async (s, e) => await LoadAllTestDataAsync();
         }
@@ -148,6 +148,8 @@ namespace Transformer
             //    AutoSize = true
             //};
             //pnlRight.Controls.Add(lblResults);
+            dgvWindingResistance.Rows.Add();
+            dgvWindingResistance.AllowUserToAddRows = false;
             int padding = 4;
             dgvWindingResistance.Columns[0].Width = label1.Width - padding;
             dgvWindingResistance.Columns[1].Width = label2.Width;
@@ -159,6 +161,8 @@ namespace Transformer
             dgvWindingResistance.Columns[7].Width = label10.Width;
             dgvWindingResistance.ScrollBars = ScrollBars.None;
 
+            dgvVoltageRatio.Rows.Add();
+            dgvVoltageRatio.AllowUserToAddRows = false;
             dgvVoltageRatio.Columns[0].Width = label12.Width - padding;
             dgvVoltageRatio.Columns[1].Width = label13.Width;
             dgvVoltageRatio.Columns[2].Width = label15.Width;
@@ -168,12 +172,16 @@ namespace Transformer
             dgvVoltageRatio.Columns[6].Width = lblRatio.Width;
             dgvVoltageRatio.ScrollBars = ScrollBars.None;
 
+            dgvInsulationResistance.Rows.Add();
+            dgvInsulationResistance.AllowUserToAddRows = false;
             dgvInsulationResistance.Columns[0].Width = label34.Width - padding;
             dgvInsulationResistance.Columns[1].Width = label36.Width;
             dgvInsulationResistance.Columns[2].Width = label36.Width;
             dgvInsulationResistance.Columns[3].Width = label42.Width;
             dgvInsulationResistance.ScrollBars = ScrollBars.None;
 
+            dgvNoloadLoss.Rows.Add();
+            dgvNoloadLoss.AllowUserToAddRows = false;
             int width = label52.Width;
             int NoloadLossPadding = 3;
             //dgvNoloadLoss.Width = dgvNoloadLoss.Width + 3;
@@ -667,13 +675,19 @@ namespace Transformer
                 await SaveLoadLossTestAsync();
                 await SaveInducedOverVoltageTestAsync();
                 await SaveHighVoltageTestAsync();
-                
+
                 MessageBox.Show("All tests saved successfully!", "Success", MessageBoxButtons.OK, MessageBoxIcon.Information);
             }
             catch (Exception ex)
             {
                 MessageBox.Show($"Error saving tests: {ex.Message}", "Error", MessageBoxButtons.OK, MessageBoxIcon.Error);
             }
+        }
+
+        private void btnLvStart_Click(object sender, EventArgs e)
+        {
+            pnlLvTests.Visible = true;
+            pnlLvTests.BringToFront();
         }
     }
 }

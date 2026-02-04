@@ -66,8 +66,9 @@ namespace Transformer
             pnlHeader.Controls.Add(lblTitle);
             pnlHeader.Dock = DockStyle.Top;
             pnlHeader.Location = new Point(0, 0);
+            pnlHeader.Margin = new Padding(6);
             pnlHeader.Name = "pnlHeader";
-            pnlHeader.Size = new Size(1400, 60);
+            pnlHeader.Size = new Size(2564, 128);
             pnlHeader.TabIndex = 0;
             // 
             // lblTitle
@@ -75,9 +76,10 @@ namespace Transformer
             lblTitle.AutoSize = true;
             lblTitle.Font = new Font("Segoe UI", 16F, FontStyle.Bold);
             lblTitle.ForeColor = Color.White;
-            lblTitle.Location = new Point(20, 15);
+            lblTitle.Location = new Point(37, 32);
+            lblTitle.Margin = new Padding(6, 0, 6, 0);
             lblTitle.Name = "lblTitle";
-            lblTitle.Size = new Size(250, 30);
+            lblTitle.Size = new Size(498, 59);
             lblTitle.TabIndex = 0;
             lblTitle.Text = "🔧 Instrument Settings";
             // 
@@ -88,10 +90,11 @@ namespace Transformer
             pnlMain.Controls.Add(pnlInstrumentList);
             pnlMain.Controls.Add(pnlButtons);
             pnlMain.Dock = DockStyle.Fill;
-            pnlMain.Location = new Point(0, 60);
+            pnlMain.Location = new Point(0, 128);
+            pnlMain.Margin = new Padding(6);
             pnlMain.Name = "pnlMain";
-            pnlMain.Padding = new Padding(20);
-            pnlMain.Size = new Size(1400, 740);
+            pnlMain.Padding = new Padding(37, 43, 37, 43);
+            pnlMain.Size = new Size(2564, 1431);
             pnlMain.TabIndex = 1;
             // 
             // pnlInstrumentDetails
@@ -122,27 +125,30 @@ namespace Transformer
             pnlInstrumentDetails.Controls.Add(lblInstrumentType);
             pnlInstrumentDetails.Controls.Add(lblInstrumentName);
             pnlInstrumentDetails.Controls.Add(lblInstrumentDetails);
-            pnlInstrumentDetails.Location = new Point(720, 20);
+            pnlInstrumentDetails.Location = new Point(1337, 43);
+            pnlInstrumentDetails.Margin = new Padding(6);
             pnlInstrumentDetails.Name = "pnlInstrumentDetails";
-            pnlInstrumentDetails.Size = new Size(660, 620);
+            pnlInstrumentDetails.Size = new Size(1190, 1205);
             pnlInstrumentDetails.TabIndex = 2;
             // 
             // dtpCalibrationDue
             // 
             dtpCalibrationDue.Font = new Font("Segoe UI", 10F);
             dtpCalibrationDue.Format = DateTimePickerFormat.Short;
-            dtpCalibrationDue.Location = new Point(180, 540);
+            dtpCalibrationDue.Location = new Point(334, 1041);
+            dtpCalibrationDue.Margin = new Padding(6);
             dtpCalibrationDue.Name = "dtpCalibrationDue";
-            dtpCalibrationDue.Size = new Size(200, 25);
+            dtpCalibrationDue.Size = new Size(368, 43);
             dtpCalibrationDue.TabIndex = 23;
             // 
             // dtpCalibrationDate
             // 
             dtpCalibrationDate.Font = new Font("Segoe UI", 10F);
             dtpCalibrationDate.Format = DateTimePickerFormat.Short;
-            dtpCalibrationDate.Location = new Point(180, 500);
+            dtpCalibrationDate.Location = new Point(334, 956);
+            dtpCalibrationDate.Margin = new Padding(6);
             dtpCalibrationDate.Name = "dtpCalibrationDate";
-            dtpCalibrationDate.Size = new Size(200, 25);
+            dtpCalibrationDate.Size = new Size(368, 43);
             dtpCalibrationDate.TabIndex = 22;
             // 
             // chkIsEnabled
@@ -151,19 +157,22 @@ namespace Transformer
             chkIsEnabled.Checked = true;
             chkIsEnabled.CheckState = CheckState.Checked;
             chkIsEnabled.Font = new Font("Segoe UI", 10F);
-            chkIsEnabled.Location = new Point(180, 460);
+            chkIsEnabled.Location = new Point(334, 870);
+            chkIsEnabled.Margin = new Padding(6);
             chkIsEnabled.Name = "chkIsEnabled";
-            chkIsEnabled.Size = new Size(76, 23);
+            chkIsEnabled.Size = new Size(145, 41);
             chkIsEnabled.TabIndex = 21;
             chkIsEnabled.Text = "Enabled";
             chkIsEnabled.UseVisualStyleBackColor = true;
             // 
             // txtTimeout
             // 
+            txtTimeout.BorderStyle = BorderStyle.FixedSingle;
             txtTimeout.Font = new Font("Segoe UI", 10F);
-            txtTimeout.Location = new Point(180, 420);
+            txtTimeout.Location = new Point(334, 785);
+            txtTimeout.Margin = new Padding(6);
             txtTimeout.Name = "txtTimeout";
-            txtTimeout.Size = new Size(200, 25);
+            txtTimeout.Size = new Size(368, 43);
             txtTimeout.TabIndex = 20;
             txtTimeout.Text = "5000";
             // 
@@ -172,9 +181,10 @@ namespace Transformer
             cmbStopBits.DropDownStyle = ComboBoxStyle.DropDownList;
             cmbStopBits.Font = new Font("Segoe UI", 10F);
             cmbStopBits.FormattingEnabled = true;
-            cmbStopBits.Location = new Point(180, 380);
+            cmbStopBits.Location = new Point(334, 700);
+            cmbStopBits.Margin = new Padding(6);
             cmbStopBits.Name = "cmbStopBits";
-            cmbStopBits.Size = new Size(200, 25);
+            cmbStopBits.Size = new Size(368, 45);
             cmbStopBits.TabIndex = 19;
             // 
             // cmbParity
@@ -182,17 +192,20 @@ namespace Transformer
             cmbParity.DropDownStyle = ComboBoxStyle.DropDownList;
             cmbParity.Font = new Font("Segoe UI", 10F);
             cmbParity.FormattingEnabled = true;
-            cmbParity.Location = new Point(180, 340);
+            cmbParity.Location = new Point(334, 614);
+            cmbParity.Margin = new Padding(6);
             cmbParity.Name = "cmbParity";
-            cmbParity.Size = new Size(200, 25);
+            cmbParity.Size = new Size(368, 45);
             cmbParity.TabIndex = 18;
             // 
             // txtDataBits
             // 
+            txtDataBits.BorderStyle = BorderStyle.FixedSingle;
             txtDataBits.Font = new Font("Segoe UI", 10F);
-            txtDataBits.Location = new Point(180, 300);
+            txtDataBits.Location = new Point(334, 529);
+            txtDataBits.Margin = new Padding(6);
             txtDataBits.Name = "txtDataBits";
-            txtDataBits.Size = new Size(200, 25);
+            txtDataBits.Size = new Size(368, 43);
             txtDataBits.TabIndex = 17;
             txtDataBits.Text = "8";
             // 
@@ -201,9 +214,10 @@ namespace Transformer
             cmbBaudRate.DropDownStyle = ComboBoxStyle.DropDownList;
             cmbBaudRate.Font = new Font("Segoe UI", 10F);
             cmbBaudRate.FormattingEnabled = true;
-            cmbBaudRate.Location = new Point(180, 260);
+            cmbBaudRate.Location = new Point(334, 444);
+            cmbBaudRate.Margin = new Padding(6);
             cmbBaudRate.Name = "cmbBaudRate";
-            cmbBaudRate.Size = new Size(200, 25);
+            cmbBaudRate.Size = new Size(368, 45);
             cmbBaudRate.TabIndex = 16;
             // 
             // cmbComPort
@@ -211,17 +225,20 @@ namespace Transformer
             cmbComPort.DropDownStyle = ComboBoxStyle.DropDownList;
             cmbComPort.Font = new Font("Segoe UI", 10F);
             cmbComPort.FormattingEnabled = true;
-            cmbComPort.Location = new Point(180, 220);
+            cmbComPort.Location = new Point(334, 358);
+            cmbComPort.Margin = new Padding(6);
             cmbComPort.Name = "cmbComPort";
-            cmbComPort.Size = new Size(200, 25);
+            cmbComPort.Size = new Size(368, 45);
             cmbComPort.TabIndex = 15;
             // 
             // txtConnectionString
             // 
+            txtConnectionString.BorderStyle = BorderStyle.FixedSingle;
             txtConnectionString.Font = new Font("Segoe UI", 10F);
-            txtConnectionString.Location = new Point(180, 180);
+            txtConnectionString.Location = new Point(334, 273);
+            txtConnectionString.Margin = new Padding(6);
             txtConnectionString.Name = "txtConnectionString";
-            txtConnectionString.Size = new Size(450, 25);
+            txtConnectionString.Size = new Size(832, 43);
             txtConnectionString.TabIndex = 14;
             // 
             // cmbInstrumentType
@@ -229,26 +246,30 @@ namespace Transformer
             cmbInstrumentType.DropDownStyle = ComboBoxStyle.DropDownList;
             cmbInstrumentType.Font = new Font("Segoe UI", 10F);
             cmbInstrumentType.FormattingEnabled = true;
-            cmbInstrumentType.Location = new Point(180, 140);
+            cmbInstrumentType.Location = new Point(334, 188);
+            cmbInstrumentType.Margin = new Padding(6);
             cmbInstrumentType.Name = "cmbInstrumentType";
-            cmbInstrumentType.Size = new Size(350, 25);
+            cmbInstrumentType.Size = new Size(647, 45);
             cmbInstrumentType.TabIndex = 13;
             // 
             // txtInstrumentName
             // 
+            txtInstrumentName.BorderStyle = BorderStyle.FixedSingle;
             txtInstrumentName.Font = new Font("Segoe UI", 10F);
-            txtInstrumentName.Location = new Point(180, 100);
+            txtInstrumentName.Location = new Point(334, 102);
+            txtInstrumentName.Margin = new Padding(6);
             txtInstrumentName.Name = "txtInstrumentName";
-            txtInstrumentName.Size = new Size(350, 25);
+            txtInstrumentName.Size = new Size(647, 43);
             txtInstrumentName.TabIndex = 12;
             // 
             // lblCalibrationDue
             // 
             lblCalibrationDue.AutoSize = true;
             lblCalibrationDue.Font = new Font("Segoe UI", 10F);
-            lblCalibrationDue.Location = new Point(20, 543);
+            lblCalibrationDue.Location = new Point(37, 1047);
+            lblCalibrationDue.Margin = new Padding(6, 0, 6, 0);
             lblCalibrationDue.Name = "lblCalibrationDue";
-            lblCalibrationDue.Size = new Size(105, 19);
+            lblCalibrationDue.Size = new Size(209, 37);
             lblCalibrationDue.TabIndex = 11;
             lblCalibrationDue.Text = "Calibration Due:";
             // 
@@ -256,99 +277,118 @@ namespace Transformer
             // 
             lblCalibrationDate.AutoSize = true;
             lblCalibrationDate.Font = new Font("Segoe UI", 10F);
-            lblCalibrationDate.Location = new Point(20, 503);
+            lblCalibrationDate.Location = new Point(37, 962);
+            lblCalibrationDate.Margin = new Padding(6, 0, 6, 0);
             lblCalibrationDate.Name = "lblCalibrationDate";
-            lblCalibrationDate.Size = new Size(110, 19);
+            lblCalibrationDate.Size = new Size(217, 37);
             lblCalibrationDate.TabIndex = 10;
             lblCalibrationDate.Text = "Calibration Date:";
             // 
             // lblTimeout
             // 
-            lblTimeout.AutoSize = true;
-            lblTimeout.Font = new Font("Segoe UI", 10F);
-            lblTimeout.Location = new Point(20, 423);
+            lblTimeout.BackColor = Color.FromArgb(16, 185, 129);
+            lblTimeout.Font = new Font("Segoe UI", 10F, FontStyle.Bold);
+            lblTimeout.ForeColor = Color.White;
+            lblTimeout.Location = new Point(37, 785);
+            lblTimeout.Margin = new Padding(6, 0, 6, 0);
             lblTimeout.Name = "lblTimeout";
-            lblTimeout.Size = new Size(88, 19);
+            lblTimeout.Size = new Size(331, 43);
             lblTimeout.TabIndex = 9;
             lblTimeout.Text = "Timeout (ms):";
             // 
             // lblStopBits
             // 
-            lblStopBits.AutoSize = true;
-            lblStopBits.Font = new Font("Segoe UI", 10F);
-            lblStopBits.Location = new Point(20, 383);
+            lblStopBits.BackColor = Color.FromArgb(16, 185, 129);
+            lblStopBits.Font = new Font("Segoe UI", 10F, FontStyle.Bold);
+            lblStopBits.ForeColor = Color.White;
+            lblStopBits.Location = new Point(37, 700);
+            lblStopBits.Margin = new Padding(6, 0, 6, 0);
             lblStopBits.Name = "lblStopBits";
-            lblStopBits.Size = new Size(67, 19);
+            lblStopBits.Size = new Size(331, 45);
             lblStopBits.TabIndex = 8;
             lblStopBits.Text = "Stop Bits:";
             // 
             // lblParity
             // 
-            lblParity.AutoSize = true;
-            lblParity.Font = new Font("Segoe UI", 10F);
-            lblParity.Location = new Point(20, 343);
+            lblParity.BackColor = Color.FromArgb(16, 185, 129);
+            lblParity.Font = new Font("Segoe UI", 10F, FontStyle.Bold);
+            lblParity.ForeColor = Color.White;
+            lblParity.Location = new Point(37, 614);
+            lblParity.Margin = new Padding(6, 0, 6, 0);
             lblParity.Name = "lblParity";
-            lblParity.Size = new Size(46, 19);
+            lblParity.Size = new Size(308, 45);
             lblParity.TabIndex = 7;
             lblParity.Text = "Parity:";
             // 
             // lblDataBits
             // 
-            lblDataBits.AutoSize = true;
-            lblDataBits.Font = new Font("Segoe UI", 10F);
-            lblDataBits.Location = new Point(20, 303);
+            lblDataBits.BackColor = Color.FromArgb(16, 185, 129);
+            lblDataBits.Font = new Font("Segoe UI", 10F, FontStyle.Bold);
+            lblDataBits.ForeColor = Color.White;
+            lblDataBits.Location = new Point(37, 529);
+            lblDataBits.Margin = new Padding(6, 0, 6, 0);
             lblDataBits.Name = "lblDataBits";
-            lblDataBits.Size = new Size(68, 19);
+            lblDataBits.Size = new Size(331, 43);
             lblDataBits.TabIndex = 6;
             lblDataBits.Text = "Data Bits:";
             // 
             // lblBaudRate
             // 
-            lblBaudRate.AutoSize = true;
-            lblBaudRate.Font = new Font("Segoe UI", 10F);
-            lblBaudRate.Location = new Point(20, 263);
+            lblBaudRate.BackColor = Color.FromArgb(16, 185, 129);
+            lblBaudRate.Font = new Font("Segoe UI", 10F, FontStyle.Bold);
+            lblBaudRate.ForeColor = Color.White;
+            lblBaudRate.Location = new Point(37, 444);
+            lblBaudRate.Margin = new Padding(6, 0, 6, 0);
             lblBaudRate.Name = "lblBaudRate";
-            lblBaudRate.Size = new Size(74, 19);
+            lblBaudRate.Size = new Size(346, 45);
             lblBaudRate.TabIndex = 5;
             lblBaudRate.Text = "Baud Rate:";
             // 
             // lblComPort
             // 
-            lblComPort.AutoSize = true;
-            lblComPort.Font = new Font("Segoe UI", 10F);
-            lblComPort.Location = new Point(20, 223);
+            lblComPort.BackColor = Color.FromArgb(16, 185, 129);
+            lblComPort.Font = new Font("Segoe UI", 10F, FontStyle.Bold);
+            lblComPort.ForeColor = Color.White;
+            lblComPort.Location = new Point(37, 358);
+            lblComPort.Margin = new Padding(6, 0, 6, 0);
             lblComPort.Name = "lblComPort";
-            lblComPort.Size = new Size(70, 19);
+            lblComPort.Size = new Size(308, 45);
             lblComPort.TabIndex = 4;
             lblComPort.Text = "COM Port:";
             // 
             // lblConnectionString
             // 
-            lblConnectionString.AutoSize = true;
-            lblConnectionString.Font = new Font("Segoe UI", 10F);
-            lblConnectionString.Location = new Point(20, 183);
+            lblConnectionString.BackColor = Color.FromArgb(16, 185, 129);
+            lblConnectionString.Font = new Font("Segoe UI", 10F, FontStyle.Bold);
+            lblConnectionString.ForeColor = Color.White;
+            lblConnectionString.Location = new Point(37, 273);
+            lblConnectionString.Margin = new Padding(6, 0, 6, 0);
             lblConnectionString.Name = "lblConnectionString";
-            lblConnectionString.Size = new Size(120, 19);
+            lblConnectionString.Size = new Size(436, 43);
             lblConnectionString.TabIndex = 3;
             lblConnectionString.Text = "Connection String:";
             // 
             // lblInstrumentType
             // 
-            lblInstrumentType.AutoSize = true;
-            lblInstrumentType.Font = new Font("Segoe UI", 10F);
-            lblInstrumentType.Location = new Point(20, 143);
+            lblInstrumentType.BackColor = Color.FromArgb(16, 185, 129);
+            lblInstrumentType.Font = new Font("Segoe UI", 10F, FontStyle.Bold);
+            lblInstrumentType.ForeColor = Color.White;
+            lblInstrumentType.Location = new Point(37, 188);
+            lblInstrumentType.Margin = new Padding(6, 0, 6, 0);
             lblInstrumentType.Name = "lblInstrumentType";
-            lblInstrumentType.Size = new Size(109, 19);
+            lblInstrumentType.Size = new Size(396, 45);
             lblInstrumentType.TabIndex = 2;
             lblInstrumentType.Text = "Instrument Type:";
             // 
             // lblInstrumentName
             // 
-            lblInstrumentName.AutoSize = true;
-            lblInstrumentName.Font = new Font("Segoe UI", 10F);
-            lblInstrumentName.Location = new Point(20, 103);
+            lblInstrumentName.BackColor = Color.FromArgb(16, 185, 129);
+            lblInstrumentName.Font = new Font("Segoe UI", 10F, FontStyle.Bold);
+            lblInstrumentName.ForeColor = Color.White;
+            lblInstrumentName.Location = new Point(37, 102);
+            lblInstrumentName.Margin = new Padding(6, 0, 6, 0);
             lblInstrumentName.Name = "lblInstrumentName";
-            lblInstrumentName.Size = new Size(115, 19);
+            lblInstrumentName.Size = new Size(297, 43);
             lblInstrumentName.TabIndex = 1;
             lblInstrumentName.Text = "Instrument Name:";
             // 
@@ -357,9 +397,10 @@ namespace Transformer
             lblInstrumentDetails.AutoSize = true;
             lblInstrumentDetails.Font = new Font("Segoe UI", 12F, FontStyle.Bold);
             lblInstrumentDetails.ForeColor = Color.FromArgb(30, 41, 59);
-            lblInstrumentDetails.Location = new Point(20, 20);
+            lblInstrumentDetails.Location = new Point(37, 15);
+            lblInstrumentDetails.Margin = new Padding(6, 0, 6, 0);
             lblInstrumentDetails.Name = "lblInstrumentDetails";
-            lblInstrumentDetails.Size = new Size(144, 21);
+            lblInstrumentDetails.Size = new Size(295, 45);
             lblInstrumentDetails.TabIndex = 0;
             lblInstrumentDetails.Text = "Instrument Details";
             // 
@@ -369,9 +410,10 @@ namespace Transformer
             pnlInstrumentList.BorderStyle = BorderStyle.FixedSingle;
             pnlInstrumentList.Controls.Add(dgvInstrumentSettings);
             pnlInstrumentList.Controls.Add(lblInstrumentList);
-            pnlInstrumentList.Location = new Point(20, 20);
+            pnlInstrumentList.Location = new Point(37, 43);
+            pnlInstrumentList.Margin = new Padding(6);
             pnlInstrumentList.Name = "pnlInstrumentList";
-            pnlInstrumentList.Size = new Size(680, 620);
+            pnlInstrumentList.Size = new Size(1261, 1205);
             pnlInstrumentList.TabIndex = 1;
             // 
             // dgvInstrumentSettings
@@ -382,13 +424,15 @@ namespace Transformer
             dgvInstrumentSettings.BackgroundColor = Color.White;
             dgvInstrumentSettings.BorderStyle = BorderStyle.None;
             dgvInstrumentSettings.ColumnHeadersHeightSizeMode = DataGridViewColumnHeadersHeightSizeMode.AutoSize;
-            dgvInstrumentSettings.Location = new Point(20, 60);
+            dgvInstrumentSettings.Location = new Point(37, 128);
+            dgvInstrumentSettings.Margin = new Padding(6);
             dgvInstrumentSettings.MultiSelect = false;
             dgvInstrumentSettings.Name = "dgvInstrumentSettings";
             dgvInstrumentSettings.ReadOnly = true;
             dgvInstrumentSettings.RowHeadersVisible = false;
+            dgvInstrumentSettings.RowHeadersWidth = 82;
             dgvInstrumentSettings.SelectionMode = DataGridViewSelectionMode.FullRowSelect;
-            dgvInstrumentSettings.Size = new Size(640, 540);
+            dgvInstrumentSettings.Size = new Size(1189, 1076);
             dgvInstrumentSettings.TabIndex = 1;
             // 
             // lblInstrumentList
@@ -396,9 +440,10 @@ namespace Transformer
             lblInstrumentList.AutoSize = true;
             lblInstrumentList.Font = new Font("Segoe UI", 12F, FontStyle.Bold);
             lblInstrumentList.ForeColor = Color.FromArgb(30, 41, 59);
-            lblInstrumentList.Location = new Point(20, 20);
+            lblInstrumentList.Location = new Point(37, 43);
+            lblInstrumentList.Margin = new Padding(6, 0, 6, 0);
             lblInstrumentList.Name = "lblInstrumentList";
-            lblInstrumentList.Size = new Size(119, 21);
+            lblInstrumentList.Size = new Size(244, 45);
             lblInstrumentList.TabIndex = 0;
             lblInstrumentList.Text = "Instrument List";
             // 
@@ -410,9 +455,10 @@ namespace Transformer
             pnlButtons.Controls.Add(btnEdit);
             pnlButtons.Controls.Add(btnNew);
             pnlButtons.Dock = DockStyle.Bottom;
-            pnlButtons.Location = new Point(20, 660);
+            pnlButtons.Location = new Point(37, 1260);
+            pnlButtons.Margin = new Padding(6);
             pnlButtons.Name = "pnlButtons";
-            pnlButtons.Size = new Size(1360, 60);
+            pnlButtons.Size = new Size(2490, 128);
             pnlButtons.TabIndex = 0;
             // 
             // btnCancel
@@ -422,9 +468,10 @@ namespace Transformer
             btnCancel.FlatStyle = FlatStyle.Flat;
             btnCancel.Font = new Font("Segoe UI", 10F, FontStyle.Bold);
             btnCancel.ForeColor = Color.White;
-            btnCancel.Location = new Point(640, 10);
+            btnCancel.Location = new Point(1189, 21);
+            btnCancel.Margin = new Padding(6);
             btnCancel.Name = "btnCancel";
-            btnCancel.Size = new Size(120, 40);
+            btnCancel.Size = new Size(223, 85);
             btnCancel.TabIndex = 4;
             btnCancel.Text = "❌ Cancel";
             btnCancel.UseVisualStyleBackColor = false;
@@ -436,9 +483,10 @@ namespace Transformer
             btnDelete.FlatStyle = FlatStyle.Flat;
             btnDelete.Font = new Font("Segoe UI", 10F, FontStyle.Bold);
             btnDelete.ForeColor = Color.White;
-            btnDelete.Location = new Point(500, 10);
+            btnDelete.Location = new Point(929, 21);
+            btnDelete.Margin = new Padding(6);
             btnDelete.Name = "btnDelete";
-            btnDelete.Size = new Size(120, 40);
+            btnDelete.Size = new Size(223, 85);
             btnDelete.TabIndex = 3;
             btnDelete.Text = "🗑️ Delete";
             btnDelete.UseVisualStyleBackColor = false;
@@ -450,9 +498,10 @@ namespace Transformer
             btnSave.FlatStyle = FlatStyle.Flat;
             btnSave.Font = new Font("Segoe UI", 10F, FontStyle.Bold);
             btnSave.ForeColor = Color.White;
-            btnSave.Location = new Point(360, 10);
+            btnSave.Location = new Point(669, 21);
+            btnSave.Margin = new Padding(6);
             btnSave.Name = "btnSave";
-            btnSave.Size = new Size(120, 40);
+            btnSave.Size = new Size(223, 85);
             btnSave.TabIndex = 2;
             btnSave.Text = "💾 Save";
             btnSave.UseVisualStyleBackColor = false;
@@ -464,9 +513,10 @@ namespace Transformer
             btnEdit.FlatStyle = FlatStyle.Flat;
             btnEdit.Font = new Font("Segoe UI", 10F, FontStyle.Bold);
             btnEdit.ForeColor = Color.White;
-            btnEdit.Location = new Point(220, 10);
+            btnEdit.Location = new Point(409, 21);
+            btnEdit.Margin = new Padding(6);
             btnEdit.Name = "btnEdit";
-            btnEdit.Size = new Size(120, 40);
+            btnEdit.Size = new Size(223, 85);
             btnEdit.TabIndex = 1;
             btnEdit.Text = "✏️ Edit";
             btnEdit.UseVisualStyleBackColor = false;
@@ -478,21 +528,23 @@ namespace Transformer
             btnNew.FlatStyle = FlatStyle.Flat;
             btnNew.Font = new Font("Segoe UI", 10F, FontStyle.Bold);
             btnNew.ForeColor = Color.White;
-            btnNew.Location = new Point(80, 10);
+            btnNew.Location = new Point(149, 21);
+            btnNew.Margin = new Padding(6);
             btnNew.Name = "btnNew";
-            btnNew.Size = new Size(120, 40);
+            btnNew.Size = new Size(223, 85);
             btnNew.TabIndex = 0;
             btnNew.Text = "➕ New";
             btnNew.UseVisualStyleBackColor = false;
             // 
             // InstrumentSettingsForm
             // 
-            AutoScaleDimensions = new SizeF(7F, 15F);
+            AutoScaleDimensions = new SizeF(13F, 32F);
             AutoScaleMode = AutoScaleMode.Font;
-            ClientSize = new Size(1400, 800);
+            ClientSize = new Size(2564, 1559);
             Controls.Add(pnlMain);
             Controls.Add(pnlHeader);
             FormBorderStyle = FormBorderStyle.FixedSingle;
+            Margin = new Padding(6);
             MaximizeBox = false;
             Name = "InstrumentSettingsForm";
             StartPosition = FormStartPosition.CenterScreen;
