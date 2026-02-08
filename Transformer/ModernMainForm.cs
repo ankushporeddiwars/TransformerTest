@@ -121,6 +121,7 @@ namespace Transformer
             var newItem = menu.Items.Add("➕ New Transformer");
             var editItem = menu.Items.Add("✏️ Edit Transformer");
             var test = menu.Items.Add("✏️ Test Transformer");
+            var Tempraturetest = menu.Items.Add("🌡️ Temperature Rise Test");
 
             newItem.Click += (s, args) =>
             {
@@ -128,9 +129,15 @@ namespace Transformer
                 var masterDataService = _serviceProvider.GetRequiredService<MasterDataService>();
                 OpenChildForm(new NewTransformerForm(_transformerService, masterDataService, "New Transformer - Entry"));
             };
-            test.Click += (s, args) =>
+            Tempraturetest.Click += (s, args) =>
             {
-                _logger.LogInfo("Test Transformer menu item selected");
+                _logger.LogInfo("Temperature Rise Test menu item selected");
+                var masterDataService = _serviceProvider.GetRequiredService<MasterDataService>();
+                var testService = _serviceProvider.GetRequiredService<TransformerTestService>();
+                OpenChildForm(new TemperatureRiseTestForm(testService, _transformerService, masterDataService));
+            };
+            test.Click += (gs, gargs) =>
+            {
                 var masterDataService = _serviceProvider.GetRequiredService<MasterDataService>();
                 var testManager = _serviceProvider.GetRequiredService<TestManager>();
                 OpenChildForm(new TransformerTestingForm(_transformerService, masterDataService, testManager));

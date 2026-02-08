@@ -25,6 +25,8 @@ namespace Transformer.Infrastructure.Data
         public DbSet<LoadLossTest> LoadLossTests { get; set; }
         public DbSet<InducedOverVoltageTest> InducedOverVoltageTests { get; set; }
         public DbSet<HighVoltageTest> HighVoltageTests { get; set; }
+        public DbSet<TemperatureRiseTest> TemperatureRiseTests { get; set; }
+        public DbSet<TemperatureRiseTestReading> TemperatureRiseTestReadings { get; set; }
 
         // System Configuration Entities
         public DbSet<ReportHeader> ReportHeaders { get; set; }
@@ -68,6 +70,16 @@ namespace Transformer.Infrastructure.Data
                 .HasOne(h => h.TransformerTest)
                 .WithMany()
                 .HasForeignKey(h => h.TransformerTestId);
+
+            modelBuilder.Entity<TemperatureRiseTest>()
+                .HasOne(t => t.TransformerTest)
+                .WithMany()
+                .HasForeignKey(t => t.TransformerTestId);
+
+            modelBuilder.Entity<TemperatureRiseTestReading>()
+                .HasOne(r => r.TemperatureRiseTest)
+                .WithMany(t => t.TestReadings)
+                .HasForeignKey(r => r.TemperatureRiseTestId);
         }
     }
 }

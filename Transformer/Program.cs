@@ -46,11 +46,11 @@ namespace Transformer
             services.AddScoped<ILoadLossTestRepository, LoadLossTestRepository>();
             services.AddScoped<IInducedOverVoltageTestRepository, InducedOverVoltageTestRepository>();
             services.AddScoped<IHighVoltageTestRepository, HighVoltageTestRepository>();
-
+            services.AddScoped<ITemperatureRiseTestRepository, TemperatureRiseTestRepository>();
             // Test services
             services.AddScoped<TransformerTestService>();
             services.AddScoped<TestManager>();
-
+            services.AddScoped<TransformerTestService>();
             // System management repositories
             services.AddScoped<IReportHeaderRepository, ReportHeaderRepository>();
             services.AddScoped<ITrippingSettingsRepository, TrippingSettingsRepository>();

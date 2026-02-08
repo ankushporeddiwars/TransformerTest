@@ -14,6 +14,7 @@ namespace Transformer.Applications.Services
         private readonly ILoadLossTestRepository _loadLossRepo;
         private readonly IInducedOverVoltageTestRepository _inducedOverVoltageRepo;
         private readonly IHighVoltageTestRepository _highVoltageRepo;
+        private readonly ITemperatureRiseTestRepository _temperatureRiseRepo;
 
         public TransformerTestService(
             IWindingResistanceTestRepository windingResistanceRepo,
@@ -22,7 +23,8 @@ namespace Transformer.Applications.Services
             INoLoadLossTestRepository noLoadLossRepo,
             ILoadLossTestRepository loadLossRepo,
             IInducedOverVoltageTestRepository inducedOverVoltageRepo,
-            IHighVoltageTestRepository highVoltageRepo)
+            IHighVoltageTestRepository highVoltageRepo,
+            ITemperatureRiseTestRepository temperatureRiseRepo)
         {
             _windingResistanceRepo = windingResistanceRepo;
             _voltageRatioRepo = voltageRatioRepo;
@@ -31,6 +33,7 @@ namespace Transformer.Applications.Services
             _loadLossRepo = loadLossRepo;
             _inducedOverVoltageRepo = inducedOverVoltageRepo;
             _highVoltageRepo = highVoltageRepo;
+            _temperatureRiseRepo = temperatureRiseRepo;
         }
 
         // Winding Resistance Test Methods
@@ -150,6 +153,55 @@ namespace Transformer.Applications.Services
         public async Task<IEnumerable<HighVoltageTest>> GetHighVoltageTestsAsync(int transformerTestId)
         {
             return await _highVoltageRepo.GetByTransformerTestIdAsync(transformerTestId);
+        }
+
+        // Temperature Rise Test Methods
+        public async Task<TemperatureRiseTest> SaveTemperatureRiseTestAsync(TemperatureRiseTest test)
+        {
+            if (test.Id == 0)
+                return await _temperatureRiseRepo.AddAsync(test);
+            else
+            {
+                await _temperatureRiseRepo.UpdateAsync(test);
+                return test;
+            }
+        }
+
+        public async Task<IEnumerable<TemperatureRiseTest>> GetTemperatureRiseTestsAsync(int transformerTestId)
+        {
+            return await _temperatureRiseRepo.GetByTransformerTestIdAsync(transformerTestId);
+        }
+
+        public async Task<TemperatureRiseTest?> GetTemperatureRiseTestByIdAsync(int id)
+        {
+            return await _temperatureRiseRepo.GetByIdAsync(id);
+        }
+
+        public async Task DeleteTemperatureRiseTestAsync(int id)
+        {
+            await _temperatureRiseRepo.DeleteAsync(id);
+        }
+
+        // Temperature Rise Test Reading Methods
+        public async Task<TemperatureRiseTestReading> SaveTemperatureRiseTestReadingAsync(TemperatureRiseTestReading reading)
+        {
+            if (reading.Id == 0)
+                return await _temperatureRiseRepo.AddReadingAsync(reading);
+            else
+            {
+                await _temperatureRiseRepo.UpdateReadingAsync(reading);
+                return reading;
+            }
+        }
+
+        public async Task<IEnumerable<TemperatureRiseTestReading>> GetTemperatureRiseTestReadingsAsync(int temperatureRiseTestId)
+        {
+            return await _temperatureRiseRepo.GetReadingsByTestIdAsync(temperatureRiseTestId);
+        }
+
+        public async Task DeleteTemperatureRiseTestReadingAsync(int readingId)
+        {
+            await _temperatureRiseRepo.DeleteReadingAsync(readingId);
         }
     }
 }
