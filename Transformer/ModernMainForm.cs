@@ -4,6 +4,7 @@ using System.Windows.Forms;
 using Transformer.Applications.Interfaces;
 using Transformer.Applications.Services;
 using Transformer.Domain.Entities;
+using Transformer.Infrastructure.Repositories;
 
 namespace Transformer
 {
@@ -133,8 +134,9 @@ namespace Transformer
             {
                 _logger.LogInfo("Temperature Rise Test menu item selected");
                 var masterDataService = _serviceProvider.GetRequiredService<MasterDataService>();
-                var testService = _serviceProvider.GetRequiredService<TransformerTestService>();
-                OpenChildForm(new TemperatureRiseTestForm(testService, _transformerService, masterDataService));
+                var transformerRepository = _serviceProvider.GetRequiredService<TransformerRepository>();
+                var tempratureRiseTestRepository = _serviceProvider.GetRequiredService<TemperatureRiseTestRepository>();
+                OpenChildForm(new TemperatureRiseTestForm(tempratureRiseTestRepository, transformerRepository, masterDataService));
             };
             test.Click += (gs, gargs) =>
             {

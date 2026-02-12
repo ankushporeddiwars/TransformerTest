@@ -56,5 +56,10 @@ namespace Transformer.Infrastructure.Repositories
                 await _context.SaveChangesAsync();
             }
         }
+        public async Task GetVoltageRatioBySerialNoAsync(int serialNo)
+        {
+            _logger.LogInfo($"Getting voltage ratio by SerialNo: {serialNo}");
+            // Implementation here
+        }
     }
 }

@@ -1,532 +1,456 @@
 using System;
+using System.Collections;
 using System.Collections.Generic;
-using System.ComponentModel;
 using System.Data;
 using System.Drawing;
 using System.Linq;
-using System.Text;
+using System.Reflection;
+using System.Reflection.Metadata;
+using System.Security.Cryptography;
+using System.Threading;
 using System.Threading.Tasks;
 using System.Windows.Forms;
 using System.Windows.Forms.DataVisualization.Charting;
+//using Microsoft.Office.Interop.Excel;
+using Transformer.Applications.DTOs;
+using Transformer.Applications.Interfaces;
 using Transformer.Applications.Services;
 using Transformer.Domain.Entities;
-using Timer = System.Windows.Forms.Timer;
+using Transformer.Utility;
+using static System.Runtime.InteropServices.JavaScript.JSType;
+using static System.Windows.Forms.VisualStyles.VisualStyleElement;
 
 namespace Transformer
 {
     public partial class TemperatureRiseTestForm : Form
     {
-        private readonly TransformerTestService _testService;
-        private readonly TransformerService _transformerService;
+        #region Fields
+        private readonly ITemperatureRiseTestRepository _temperatureRiseTestRepository;
+        private readonly ITransformerRepository _transformerRepository;
         private readonly MasterDataService _masterDataService;
 
-        private Timer timer1;
-        private Timer timer2;
-        private Timer timer3;
-        private Timer timer4;
+        private int _tempId, _paId;
+        private string _strFirstShutdown, _strSecondShutdown, _selectedShortCircuit;
+        private double _windt, _windr;
+        private int _ph;
+        private double _nLossFed, _avgTopOil;
+        private int _x = 0, _j;
+        private bool _resistVI, _noLoadTemp;
+       // private Excel.Application _excelApp;
+        //private Workbook _wb;
+        //private Worksheet _sheet;
+        private string _r2Trendline = "", _varPolyWinding = "";
+        private string[] _arrCopy;
+        private int _keyDown1, _keyUp1;
+        private ArrayList _arrList = new ArrayList();
+        private int _browseflag, _comboboxFlag;
+        //private Excel.Application _xlApp = new Excel.Application();
+        //private Workbook _xlWorkBook;
+        //private Worksheet _xlWorkSheet;
+        //private Worksheets _xlWorksheetPhase1;
+        private Range _range, _range1;
+        private DateTime _tm = DateTime.Now;
+        private object _str1, _obj1;
+        private string _str2;
+        private int _temp1, _temp2;
+        private bool _goForPrintMsg = true;
+        private bool _fromTabIndex1 = false;
+        private System.Data.DataTable _dtTemp;
+        private int _varTapTemp;
+        private DataSet _dsFetchPTCT;
+        private bool _trtnl;
+        private string _selectedMVA;
+        private bool _flg;
+        private string _exelRwIndex;
+        private int _exelClmIndex;
+        private Hashtable _hshCells = new Hashtable();
+        private bool _tettex2293VGroupMessageShowStatus;
+        private int _startTime;
+        private string _selectedLlKey;
+        private ArrayList _list = new ArrayList();
+        private string _ch1, _ch2;
+        private bool _isEdit = false;
+        private bool _formLoaded = false;
 
-        private bool formLoaded = false;
-        private bool boolFormLoad = false;
-        private int position = 1;
-        private bool cmbShortFilled = false;
-        private bool cmbTapFilled = false;
-        private string selectedShortCircuit = string.Empty;
+        private bool _intervalFlag = false;
+        private System.Data.DataTable _dtLoadLossHeader, _dtLoadLossDetail, _dtmNllNlcHeader, _dtHeader, _dtDetail, _dtVolRatio, _dtRptHeader, _dtRCoolPoly;
+        private DataRow[] _drLoadLossHeader, _drLoadLossDetail, _drVolRatio, _drHeader, _drDetail, _drTrtCoolCurve;
+        private string _rowIdentifier, _gt, _strPhase, _tnot;
+        private string[] _strCool, _strA = new string[9];
+        private string _strSql, _strSql1;
+        private bool _boolFlag, _boolFormLoad;
+        private double _mll, _tp, _mnll;
+        private string _ccType;
+        private int _cflag, _sdown, _t, _bcount, _spos, _k;
+        private int[] _intTemp;
+        private int _i = 0;
+        private int _intNewRows;
+        private System.Data.DataTable _dtTrtCoolCurve, _dtProcResistance;
+        private bool _cmbShortFilled = false, _cmbTapFilled = false;
+        private string _llKey, _dry, _strSelect, _amb;
+        private string[] _strWindComb;
+        private string _rating;
+        private double _pCurrent, _sCurrent, _lCurr;
+        private System.Data.DataTable _dtChannel, _dtScanner;
+        private int _chanelFlag;
+        private System.Data.DataTable _dtAuto;
+        private bool _tabLoaded = false;
+        private string _decimalPlaces = "";
+        private bool _gradientCorrAtLesserGreaterIavg = false;
 
+        //Meter Communication CLass
+        //private Communication.PowerAnalyser pa;
+
+
+        private bool isEdit = false;
+        private bool isError = false;
+        private ArrayList list;
+        private string rowidentifier;
+        private bool FlagNew = false;
+        private bool flagNew = false;
+        private bool Drytype = false;
+        private bool FlagShutdown = false;
+        private string TrafoType = "";
+
+        private IEnumerable<Dropdown> CTData;
+        private IEnumerable<Dropdown> PTData;
+        #endregion
+
+        #region Constructor
         public TemperatureRiseTestForm(
-            TransformerTestService testService,
-            TransformerService transformerService,
-            MasterDataService masterDataService)
+            ITemperatureRiseTestRepository temperatureRiseTestRepository,
+            ITransformerRepository transformerRepository,
+           MasterDataService masterDataService)
         {
-            _testService = testService;
-            _transformerService = transformerService;
-            _masterDataService = masterDataService;
-
             InitializeComponent();
-            InitializeTimers();
+            _temperatureRiseTestRepository = temperatureRiseTestRepository;
+            _transformerRepository = transformerRepository;
+            _masterDataService = masterDataService;
         }
+        #endregion
 
-        public TabPage SSTab1_TabPage1 => _SSTab1_TabPage1;
-        public TabPage SSTab1_TabPage2 => _SSTab1_TabPage2;
+        #region Form Load
 
-        private void InitializeTimers()
+        private async Task LoadTapData()
         {
-            timer1 = new Timer { Interval = 1000 };
-            timer2 = new Timer { Interval = 1000 };
-            timer3 = new Timer { Interval = 1000 };
-            timer4 = new Timer { Interval = 1000, Enabled = true };
+            //var tapData = await _transformerRepository.GetVoltageRatioBySerialNoAsync(10);
+            //CTData = await _masterDataService.GetDropdownValuesAsync("TransformerType");
+            //PTData = await _masterDataService.GetDropdownValuesAsync("TransformerType");
 
-            timer4.Tick += Timer4_Tick;
+            //if (tapData.Count(t => t.VolVariation == "0") == 2)
+            //{
+            //    _dtTemp = tapData.Where(t => t.TapNo != "0" && t.VolVariation == "0")
+            //        .Select(t => new { t.TapNo }).ToDataTable();
+            //}
+            //else
+            //{
+            //    _dtTemp = tapData.Where(t => t.VolVariation == "0")
+            //        .Select(t => new { t.TapNo }).ToDataTable();
+            //}
         }
+        #endregion
 
-        private void Timer4_Tick(object sender, EventArgs e)
+        #region Helper Methods
+        private void DefineRecord()
         {
-            txtTime.Text = DateTime.Now.ToString("HH:mm:ss");
+            // Implementation for defining records
         }
 
-        private async void TemperatureRiseTestForm_Load(object sender, EventArgs e)
+        private void Alignment_Sequence(Form form, Label title, GroupBox main, Panel btnPanel)
         {
-            try
-            {
-                this.Visible = false;
-
-                await InitializeFormAsync();
-
-                this.Visible = true;
-                formLoaded = true;
-            }
-            catch (Exception ex)
-            {
-                MessageBox.Show($"Error loading form: {ex.Message}", "Error", MessageBoxButtons.OK, MessageBoxIcon.Error);
-            }
+            // Implementation for control alignment
         }
+        #endregion
 
-        private async Task InitializeFormAsync()
-        {
-            lblTitle.Text = "Temperature Rise Test";
-
-            dtpDate.CustomFormat = "dd/MM/yyyy";
-            dtpDate.Format = DateTimePickerFormat.Custom;
-
-            await LoadMasterDataAsync();
-
-            txtTime.Text = DateTime.Now.ToString("HH:mm:ss");
-
-            InitializeDataGrid();
-
-            SetTooltips();
-
-            boolFormLoad = true;
-        }
-
-        private async Task LoadMasterDataAsync()
+        #region Button Click
+        private void BtnBack1_Click(object sender, EventArgs e)
         {
             try
             {
-                await LoadReferenceStandardsAsync();
-            }
-            catch (Exception ex)
-            {
-                MessageBox.Show($"Error loading master data: {ex.Message}", "Error", MessageBoxButtons.OK, MessageBoxIcon.Error);
-            }
-        }
-
-        private async Task LoadReferenceStandardsAsync()
-        {
-            cmbmem.Items.AddRange(new string[]
-            {
-                "IEC:60076",
-                "IS:11171-1985",
-                "IS : 5553 &  IEC : 60076-6",
-                "IS:11171-1985/ IS : 2026-2011"
-            });
-        }
-
-        private void InitializeDataGrid()
-        {
-            dgTrt.AllowUserToAddRows = false;
-            dgTrt.AllowUserToDeleteRows = false;
-            dgTrt.SelectionMode = DataGridViewSelectionMode.CellSelect;
-            dgTrt.MultiSelect = false;
-
-            SetupDataGridColumns();
-        }
-
-        private void SetupDataGridColumns()
-        {
-            dgTrt.Columns.Clear();
-
-            dgTrt.Columns.Add("Hour", "Hour");
-            dgTrt.Columns.Add("KW", "KW");
-            dgTrt.Columns.Add("AvgKV", "Avg KV");
-            dgTrt.Columns.Add("AvgA", "Avg A");
-            dgTrt.Columns.Add("T1", "T1");
-            dgTrt.Columns.Add("T2", "T2");
-            dgTrt.Columns.Add("T3", "T3");
-            dgTrt.Columns.Add("T4", "T4");
-            dgTrt.Columns.Add("TAvg", "T Avg");
-            dgTrt.Columns.Add("TopOil", "Top Oil");
-            dgTrt.Columns.Add("TopOil2", "Top Oil 2");
-            dgTrt.Columns.Add("TopOil3", "Top Oil 3");
-            dgTrt.Columns.Add("AvgTopOil", "Avg Top Oil");
-            dgTrt.Columns.Add("TopOilRise", "Top Oil Rise");
-
-            foreach (DataGridViewColumn column in dgTrt.Columns)
-            {
-                column.SortMode = DataGridViewColumnSortMode.NotSortable;
-            }
-
-            dgTrt.Columns["TAvg"].ReadOnly = true;
-            dgTrt.Columns["TopOilRise"].ReadOnly = true;
-        }
-
-        private void SetTooltips()
-        {
-            toolTip1.SetToolTip(ChkExtTopOilRise, "Check here to Print Test Passed Satisfactory in Report.");
-            toolTip1.SetToolTip(ChkThirdTopOil, "Check here to Print Acceptance Criteria in Report.");
-            toolTip1.SetToolTip(chkTestPassed, "Check here to Print Test Passed Satisfactory in Report.");
-            toolTip1.SetToolTip(chkAccCriteria, "Check here to Print Acceptance Criteria in Report.");
-        }
-
-        private void BtnOk_Click(object sender, EventArgs e)
-        {
-            try
-            {
-                if (ValidateForm())
+                if (isEdit)
                 {
-                    SaveTestData();
-                    this.DialogResult = DialogResult.OK;
-                    this.Close();
-                }
-            }
-            catch (Exception ex)
-            {
-                MessageBox.Show($"Error saving data: {ex.Message}", "Error", MessageBoxButtons.OK, MessageBoxIcon.Error);
-            }
-        }
-
-        private void BtnCancel_Click(object sender, EventArgs e)
-        {
-            this.DialogResult = DialogResult.Cancel;
-            this.Close();
-        }
-
-        private bool ValidateForm()
-        {
-            if (string.IsNullOrEmpty(cmbSupply.Text))
-            {
-                MessageBox.Show("Please select Supply winding.", "Validation Error", MessageBoxButtons.OK, MessageBoxIcon.Warning);
-                cmbSupply.Focus();
-                return false;
-            }
-
-            if (string.IsNullOrEmpty(cmbShortCircuit.Text))
-            {
-                MessageBox.Show("Please select Short Circuit winding.", "Validation Error", MessageBoxButtons.OK, MessageBoxIcon.Warning);
-                cmbShortCircuit.Focus();
-                return false;
-            }
-
-            if (string.IsNullOrEmpty(cmbCooling.Text))
-            {
-                MessageBox.Show("Please select Cooling type.", "Validation Error", MessageBoxButtons.OK, MessageBoxIcon.Warning);
-                cmbCooling.Focus();
-                return false;
-            }
-
-            return true;
-        }
-
-        private async void SaveTestData()
-        {
-            try
-            {
-                var temperatureRiseTest = new TemperatureRiseTest
-                {
-                    TestDate = dtpDate.Value,
-                    SupplyWinding = cmbSupply.Text,
-                    ShortCircuitWinding = cmbShortCircuit.Text,
-                    CoolingType = cmbCooling.Text,
-                    RatedCurrent = decimal.TryParse(cmbRatedCurrent.Text, out var current) ? current : 0,
-                    TestPassed = ChkExtTopOilRise.Checked,
-                    AcceptanceCriteria = "",
-                    AcceptanceCheck = ChkThirdTopOil.Checked
-                };
-
-                MessageBox.Show("Test data saved successfully.", "Success", MessageBoxButtons.OK, MessageBoxIcon.Information);
-            }
-            catch (Exception ex)
-            {
-                throw new Exception($"Failed to save test data: {ex.Message}");
-            }
-        }
-
-        private void CmbSupply_SelectedIndexChanged(object sender, EventArgs e)
-        {
-            if (!formLoaded) return;
-
-            try
-            {
-                cmbShortCircuit.Items.Clear();
-                cmbCooling.Items.Clear();
-                cmbShortCircuit.Text = string.Empty;
-                cmbCooling.Text = string.Empty;
-                cmbRatedCurrent.Text = string.Empty;
-                cmbTapFilled = false;
-
-                PopulateShortCircuitOptions();
-            }
-            catch (Exception ex)
-            {
-                MessageBox.Show($"Error in supply selection: {ex.Message}", "Error", MessageBoxButtons.OK, MessageBoxIcon.Error);
-            }
-        }
-
-        private void PopulateShortCircuitOptions()
-        {
-            // Add short circuit winding options based on supply selection
-        }
-
-        private void CmbShortCircuit_SelectedIndexChanged(object sender, EventArgs e)
-        {
-            if (!formLoaded) return;
-
-            try
-            {
-                cmbTapFilled = false;
-                selectedShortCircuit = cmbShortCircuit.Text;
-
-                PopulateCoolingOptions();
-            }
-            catch (Exception ex)
-            {
-                MessageBox.Show($"Error in short circuit selection: {ex.Message}", "Error", MessageBoxButtons.OK, MessageBoxIcon.Error);
-            }
-        }
-
-        private void PopulateCoolingOptions()
-        {
-            // Add cooling type options
-        }
-
-        private void CmbCooling_SelectedIndexChanged(object sender, EventArgs e)
-        {
-            if (!formLoaded) return;
-
-            try
-            {
-                if (string.IsNullOrEmpty(cmbSupply.Text))
-                {
-                    MessageBox.Show("Select Supply first", "Validation", MessageBoxButtons.OK, MessageBoxIcon.Warning);
-                    return;
-                }
-
-                if (string.IsNullOrEmpty(cmbShortCircuit.Text))
-                {
-                    MessageBox.Show("Select Short first", "Validation", MessageBoxButtons.OK, MessageBoxIcon.Warning);
-                    return;
-                }
-
-                if (cmbShortCircuit.Items.Count > 0)
-                {
-                    cmbShortCircuit.Text = selectedShortCircuit;
-                }
-
-                ConfigureGridForCoolingType();
-            }
-            catch (Exception ex)
-            {
-                MessageBox.Show($"Error in cooling selection: {ex.Message}", "Error", MessageBoxButtons.OK, MessageBoxIcon.Error);
-            }
-        }
-
-        private void ConfigureGridForCoolingType()
-        {
-            // Show/hide columns based on cooling type
-        }
-
-        private void ChkT4_CheckedChanged(object sender, EventArgs e)
-        {
-            if (dgTrt.Columns.Contains("T4"))
-            {
-                dgTrt.Columns["T4"].Visible = ChkFactor.Checked;
-            }
-        }
-
-        private void ChkExtTopOilRise_CheckedChanged(object sender, EventArgs e)
-        {
-            if (dgTrt.Columns.Contains("TopOil2"))
-            {
-                dgTrt.Columns["TopOil2"].Visible = ChkExtTopOilRise.Checked;
-            }
-        }
-
-        private void ChkThirdTopOil_CheckedChanged(object sender, EventArgs e)
-        {
-            if (dgTrt.Columns.Contains("TopOil3"))
-            {
-                dgTrt.Columns["TopOil3"].Visible = ChkThirdTopOil.Checked;
-            }
-
-            if (ChkExtTopOilRise.Checked == false && ChkThirdTopOil.Checked == false)
-            {
-                ChkThirdTopOil.Enabled = false;
-            }
-        }
-
-        private void ChkNoCooler_CheckedChanged(object sender, EventArgs e)
-        {
-            txtCooler.Enabled = !ChkNoCooler.Checked;
-
-            if (ChkNoCooler.Checked)
-            {
-                txtCooler.Text = "0";
-            }
-        }
-
-        private void ChkWater_CheckedChanged(object sender, EventArgs e)
-        {
-            if (dgTrt.Columns.Contains("WI1"))
-            {
-                dgTrt.Columns["WI1"].Visible = chkWater.Checked;
-            }
-            if (dgTrt.Columns.Contains("WO1"))
-            {
-                dgTrt.Columns["WO1"].Visible = chkWater.Checked;
-            }
-        }
-
-        private void BtnAddRow_Click(object sender, EventArgs e)
-        {
-            try
-            {
-                dgTrt.Rows.Add();
-                int newRowIndex = dgTrt.Rows.Count - 1;
-                dgTrt.Rows[newRowIndex].Cells["Hour"].Value = DateTime.Now.ToString("HH:mm:ss");
-            }
-            catch (Exception ex)
-            {
-                MessageBox.Show($"Error adding row: {ex.Message}", "Error", MessageBoxButtons.OK, MessageBoxIcon.Error);
-            }
-        }
-
-        private void BtnDeleteRow_Click(object sender, EventArgs e)
-        {
-            try
-            {
-                if (dgTrt.CurrentRow != null && dgTrt.Rows.Count > 0)
-                {
-                    dgTrt.Rows.RemoveAt(dgTrt.CurrentRow.Index);
-                }
-            }
-            catch (Exception ex)
-            {
-                MessageBox.Show($"Error deleting row: {ex.Message}", "Error", MessageBoxButtons.OK, MessageBoxIcon.Error);
-            }
-        }
-
-        private void DgTrt_CellEndEdit(object sender, DataGridViewCellEventArgs e)
-        {
-            try
-            {
-                if (e.RowIndex < 0 || !boolFormLoad) return;
-
-                CalculateAverages(e.RowIndex);
-
-                if (e.ColumnIndex >= 0)
-                {
-                    var row = dgTrt.Rows[e.RowIndex];
-                    string colName = dgTrt.Columns[e.ColumnIndex].Name;
-
-                    if (colName == "AvgA" && e.RowIndex >= 3)
+                    // In C#, we use MessageBox.Show with MessageBoxButtons and MessageBoxIcon
+                    if (MessageBox.Show("Please save the test again before leaving.", "TTP", MessageBoxButtons.YesNo, MessageBoxIcon.Question) == DialogResult.No)
                     {
-                        if (TryGetCellValue(row, "AvgA", out double avgA) &&
-                            decimal.TryParse(cmbRatedCurrent.Text, out decimal ratedCurrent))
+                        this.Visible = false;
+                        this.Hide();
+                        this.Close();
+
+                        // Note: In C#, you must instantiate the form. 
+                        // If FrmTVTest1 is a fresh form:
+                        this.Close();
+                    }
+                    return; // Equivalent to Exit Sub
+                }
+
+                // Safety check: Ensure list has items before accessing index -1
+                string lastEvent = (list.Count > 0) ? list[list.Count - 1].ToString() : "";
+
+                if (lastEvent != "Save" && lastEvent != "FrmLoad")
+                {
+                    if (BtnSave1.Enabled)
+                    {
+                        if (MessageBox.Show("Do you want to save Data?", "TTP", MessageBoxButtons.YesNo, MessageBoxIcon.Question) == DialogResult.Yes)
                         {
-                            if (avgA / (double)ratedCurrent > 1)
+                            BtnSave1_Click(sender, e);
+
+                            // Check boolean flag
+                            if (isError)
                             {
-                                // Trigger down-rated logic if needed
+                                return; // Exit Sub
                             }
                         }
                     }
                 }
+
+                this.Visible = false;
+                this.Hide();
+                this.Close();
+
+                // Null check for 'pa' object
+                //if (pa != null)
+                //{
+                //    // Assuming MSComm1 is a public property of 'pa'
+                //    if (pa.MSComm1 != null)
+                //    {
+                //        pa.MSComm1.Dispose();
+                //    }
+                //    pa = null;
+                //}
+
+                // Show the Main Test Form
+                this.Close();
             }
-            catch
+            catch (Exception ex)
             {
-                // Silently handle calculation errors
+                MessageBox.Show(ex.Message);
             }
+            this.Visible = true;
         }
 
-        private void CalculateAverages(int rowIndex)
+        private void BtnNew1_Click(object sender, EventArgs e)
         {
-            if (!boolFormLoad) return;
-
-            var row = dgTrt.Rows[rowIndex];
-
-            if (TryGetCellValue(row, "T1", out double t1) &&
-                TryGetCellValue(row, "T2", out double t2) &&
-                TryGetCellValue(row, "T3", out double t3))
+            try
             {
-                double average;
-                if (ChkFactor.Checked && TryGetCellValue(row, "T4", out double t4))
+                list.Add("BtnNew1_Click");
+                // Clear Text and Visibility
+                cmbKey.Text = "";
+                cmbKey.Visible = false;
+                label1.Visible = false;
+                CmbShort.Text = "";
+                cmbSupply.Text = "";
+                cmbShortCircuit.Text = "";
+                cmbTap.Text = "";
+                cmbCooling.Text = "";
+
+                // Clear Grid
+                dgTrt.RowCount = 0;
+
+                Txtnll.Text = "";
+                Txtll.Text = "";
+                cmbRatedCurrent.Text = "";
+                CmbPTR.Text = "";
+                CmbCTR.Text = "";
+
+                // Clear Collections
+                CmbShort.Items.Clear();
+                cmbShortCircuit.Items.Clear();
+                CmbHSfact.Text = "";
+
+                // Logic for Dry Type
+                if (Drytype)
                 {
-                    average = (t1 + t2 + t3 + t4) / 4;
+                    BtnShutDown.Enabled = true;
                 }
                 else
                 {
-                    average = (t1 + t2 + t3) / 3;
+                    BtnShutDown.Visible = false;
                 }
 
-                row.Cells["TAvg"].Value = Math.Round(average, 2).ToString("#0.#0");
-            }
+                BtnShutDown.Enabled = true;
+                rowidentifier = "B";
+                FlagNew = true;
 
-            if (ChkExtTopOilRise.Checked && ChkThirdTopOil.Checked)
-            {
-                if (TryGetCellValue(row, "TopOil", out double topOil) &&
-                    TryGetCellValue(row, "TopOil2", out double topOil2) &&
-                    TryGetCellValue(row, "TopOil3", out double topOil3))
+                // PT Master Data Binding
+                if (CTData != null)
                 {
-                    row.Cells["AvgTopOil"].Value = Math.Round((topOil + topOil2 + topOil3) / 3, 1).ToString("###0.#0");
+                    UtilityClass.BindComboBox<Dropdown>(CmbCTR,
+                    (IList<Dropdown>)_masterDataService.GetDropdownValuesAsync("TransformerType"),
+                    "Value", "Id");
                 }
-            }
-            else if (ChkExtTopOilRise.Checked)
-            {
-                if (TryGetCellValue(row, "TopOil", out double topOil) &&
-                    TryGetCellValue(row, "TopOil2", out double topOil2))
-                {
-                    row.Cells["AvgTopOil"].Value = Math.Round((topOil + topOil2) / 2, 1).ToString("###0.#0");
-                }
-            }
-            else
-            {
-                if (TryGetCellValue(row, "TopOil", out double topOil))
-                {
-                    row.Cells["AvgTopOil"].Value = Math.Round(topOil, 1).ToString("###0.#0");
-                }
-            }
 
-            if (TryGetCellValue(row, "AvgTopOil", out double avgTopOil) &&
-                TryGetCellValue(row, "TAvg", out double tAvg))
+                // CT Master Data Binding
+                if (PTData != null)
+                {
+                    UtilityClass.BindComboBox<Dropdown>(CmbPTR,
+                   (IList<Dropdown>)_masterDataService.GetDropdownValuesAsync("TransformerType"),
+                   "Value", "Id");
+                }
+
+                // Refreshing checkboxes (Added for bug No 4724)
+                Chkwti.Checked = false;
+                ChkMB.Checked = false;
+                ChkFactor.Checked = false;
+                ChkCB.Checked = false;
+                ChkCooler.Checked = false;
+                chkauto.Checked = false;
+                ChkPa.Checked = false;
+                chkt4.Checked = false;
+                ChkNoCooler.Checked = false;
+                ChkFiber.Checked = false;
+                chkWater.Checked = false;
+                ChkExtTopOilRise.Checked = false;
+                ChkThirdTopOil.Checked = false;
+
+                // Map values from Module1 DataTables
+                //if (Module1.DTTParm.Rows.Count > 0)
+                // {
+                Txtfreq.Text = "Need to Setup DB Call"; //Convert.ToString(Module1.DTTParm.Rows[0]["freq"]);
+                                                        // }
+
+                txtival.Text = "30";
+                TxtRadiators.Text = "";
+                TxtFans.Text = "";
+                txtCooler.Text = "";
+                txtCooler.Visible = false;
+            }
+            catch (Exception ex)
             {
-                row.Cells["TopOilRise"].Value = Math.Round(avgTopOil - tAvg, 2).ToString("##0.#0");
+                MessageBox.Show(ex.Message);
             }
         }
-
-        private bool TryGetCellValue(DataGridViewRow row, string columnName, out double value)
+        private void BtnSave1_Click(object sender, EventArgs e)
         {
-            value = 0;
-            if (row.Cells[columnName].Value != null &&
-                double.TryParse(row.Cells[columnName].Value.ToString(), out value))
-            {
-                return true;
-            }
-            return false;
-        }
 
-        protected override void Dispose(bool disposing)
+        }
+        public void BtnAddRow1_Click()
         {
-            if (disposing)
+            try
             {
-                timer1?.Dispose();
-                timer2?.Dispose();
-                timer3?.Dispose();
-                timer4?.Dispose();
-                components?.Dispose();
-            }
-            base.Dispose(disposing);
-        }
-    }
+                list.Add("BtnAddRow1_Click");
 
-    public class TemperatureRiseTest
-    {
-        public int Id { get; set; }
-        public DateTime TestDate { get; set; }
-        public string SupplyWinding { get; set; } = string.Empty;
-        public string ShortCircuitWinding { get; set; } = string.Empty;
-        public string CoolingType { get; set; } = string.Empty;
-        public decimal RatedCurrent { get; set; }
-        public bool TestPassed { get; set; }
-        public string AcceptanceCriteria { get; set; } = string.Empty;
-        public bool AcceptanceCheck { get; set; }
+                dgTrt.RowCount += 1;
+                TimeSpan hours = new TimeSpan();
+                TimeSpan interval = new TimeSpan();
+                int number;
+
+                if (dgTrt.Rows.Count > 1)
+                {
+                    if (!string.IsNullOrEmpty(txtival.Text))
+                    {
+                        var previousRowCell = dgTrt.Rows[dgTrt.Rows.Count - 2].Cells[(int)ColumnIndex.Hour_0].Value;
+
+                        if (previousRowCell != null)
+                        {
+                            // Validate HH:mm format
+                            if (previousRowCell.ToString().Split(':').Length <= 1)
+                            {
+                                MessageBox.Show("Please enter valid value for hours in (hh:mm) format");
+                                dgTrt.RowCount -= 1;
+                                return;
+                            }
+
+                            // Validate Interval is numeric
+                            bool result = int.TryParse(txtival.Text, out number);
+                            if (!result)
+                            {
+                                MessageBox.Show("Please enter valid value for Interval");
+                                txtival.Focus();
+                                dgTrt.RowCount -= 1;
+                                return;
+                            }
+
+                            // Calculate next time increment
+                            if (previousRowCell.ToString() != "")
+                            {
+                                string[] timeParts = previousRowCell.ToString().Split(':');
+                                int hh = int.Parse(timeParts[0]);
+                                int mm = int.Parse(timeParts[1]);
+
+                                hours = TimeSpan.Parse($"{hh}:{mm}:00.00");
+                                interval = TimeSpan.FromMinutes(double.Parse(txtival.Text));
+                                hours = hours.Add(interval);
+
+                                // Assign formatted time to the new row
+                                dgTrt.Rows[dgTrt.Rows.Count - 1].Cells[(int)ColumnIndex.Hour_0].Value =
+                                    $"{(int)hours.TotalHours}:{hours.Minutes:D2}";
+                            }
+                        }
+                    }
+                }
+
+                dgTrt.Rows[dgTrt.RowCount - 1].Cells[(int)ColumnIndex.x_28].Value = rowidentifier;
+                FlagShutdown = false;
+                btnvisiblity();
+            }
+            catch (Exception ex)
+            {
+                MessageBox.Show(ex.Message);
+            }
+        }
+
+        #endregion
+
+        private void btnvisiblity()
+        {
+            try
+            {
+                if (dgTrt.RowCount > 0)
+                {
+                    // Accessing the last row and specific cell
+                    var lastRowValue = dgTrt.Rows[dgTrt.RowCount - 1].Cells[(int)ColumnIndex.x_28].Value?.ToString();
+
+                    if (lastRowValue == "B")
+                    {
+                        if (dgTrt.RowCount > 3)
+                        {
+                            if (TrafoType == "13")
+                            {
+                                // ---Added by neha on 28.03.2018
+                                BtnDownRated.Visible = false;
+                                BtnShutDown.Visible = true;
+                            }
+                            else
+                            {
+                                // Extracting rated values for cleaner comparison
+                                string ratedCap1 = ""; //DTTParm.Rows[0]["ratedcap1"]?.ToString();
+                                string ratedCap2 = "";//DTTParm.Rows[0]["ratedcap2"]?.ToString();
+
+                                // Check if either ratedcap matches AN, ANAN, or ANAF
+                                bool isAnType = (ratedCap1 == "AN" || ratedCap1 == "ANAN" || ratedCap1 == "ANAF" ||
+                                                 ratedCap2 == "AN" || ratedCap2 == "ANAN" || ratedCap2 == "ANAF");
+
+                                if (isAnType)
+                                {
+                                    // ---Added by neha on 28.03.2018
+                                    BtnDownRated.Visible = false;
+                                    BtnShutDown.Visible = true;
+
+                                    if (Drytype)
+                                    {
+                                        BtnShutDown.Enabled = true;
+                                    }
+                                }
+                                else
+                                {
+                                    BtnDownRated.Visible = true;
+                                    BtnShutDown.Visible = false;
+                                }
+                            }
+                        }
+                    }
+                    else
+                    {
+                        BtnDownRated.Visible = false;
+                        BtnShutDown.Visible = true;
+                    }
+                }
+            }
+            catch (Exception ex)
+            {
+                MessageBox.Show(ex.Message);
+            }
+        }
     }
 }
 

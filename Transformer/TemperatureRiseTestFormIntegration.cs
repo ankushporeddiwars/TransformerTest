@@ -35,12 +35,11 @@ namespace Transformer
             try
             {
                 // Resolve services from DI container
-                var testService = serviceProvider.GetRequiredService<TransformerTestService>();
-                var transformerService = serviceProvider.GetRequiredService<TransformerService>();
+                var transformerRepository = serviceProvider.GetRequiredService<TransformerRepository>();
+                var tempratureRiseTestRepository = serviceProvider.GetRequiredService<TemperatureRiseTestRepository>();
                 var masterDataService = serviceProvider.GetRequiredService<MasterDataService>();
-
                 // Create and show the form
-                using var form = new TemperatureRiseTestForm(testService, transformerService, masterDataService);
+                using var form = new TemperatureRiseTestForm(tempratureRiseTestRepository, transformerRepository, masterDataService);
                 
                 // Set any initial data if needed
                 // form.TransformerTestId = transformerTestId;

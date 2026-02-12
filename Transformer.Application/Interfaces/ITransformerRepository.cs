@@ -11,5 +11,6 @@ namespace Transformer.Applications.Interfaces
         Task<TransformerTest> AddAsync(TransformerTest transformer);
         Task UpdateAsync(TransformerTest transformer);
         Task DeleteAsync(int id);
+        Task GetVoltageRatioBySerialNoAsync(int SerialNo);
     }
 }
