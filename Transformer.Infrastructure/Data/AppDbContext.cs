@@ -16,6 +16,8 @@ namespace Transformer.Infrastructure.Data
         public DbSet<TransformerTest> TransformerTests { get; set; }
         public DbSet<DesignDataEntity> DesignDataEntities { get; set; }
         public DbSet<MasterData> MasterData { get; set; }
+        public DbSet<Lot> Lots { get; set; }
+        public DbSet<LotTransformer> LotTransformers { get; set; }
         
         // Test Entities
         public DbSet<WindingResistanceTest> WindingResistanceTests { get; set; }
@@ -80,6 +82,16 @@ namespace Transformer.Infrastructure.Data
                 .HasOne(r => r.TemperatureRiseTest)
                 .WithMany(t => t.TestReadings)
                 .HasForeignKey(r => r.TemperatureRiseTestId);
+
+            modelBuilder.Entity<LotTransformer>()
+                .HasOne(lt => lt.Lot)
+                .WithMany(l => l.LotTransformers)
+                .HasForeignKey(lt => lt.LotId);
+
+            modelBuilder.Entity<LotTransformer>()
+                .HasOne(lt => lt.TransformerTest)
+                .WithMany()
+                .HasForeignKey(lt => lt.TransformerTestId);
         }
     }
 }

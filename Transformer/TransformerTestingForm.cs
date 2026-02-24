@@ -5,6 +5,10 @@ using System.Threading.Tasks;
 using Transformer.Applications.Services;
 using Transformer.Domain.Entities;
 using System.Linq;
+using static System.Net.Mime.MediaTypeNames;
+using static System.Windows.Forms.VisualStyles.VisualStyleElement;
+using System.Data;
+using Microsoft.Extensions.DependencyInjection;
 
 namespace Transformer
 {
@@ -12,20 +16,23 @@ namespace Transformer
     {
         private readonly TransformerService _transformerService;
         private readonly MasterDataService _masterDataService;
+        private readonly LotService _lotService;
         private readonly TestManager _testManager;
-        private Button _selectedTestButton;
+        //private Button _selectedTestButton;
         private System.Windows.Forms.Timer _slideTimer;
         private System.Windows.Forms.Timer _slideTimerRight;
         private int _targetWidth;
         private bool _isExpanding;
         private int _currentTransformerTestId = 1; // Default for demo
 
-        public TransformerTestingForm(TransformerService transformerService, MasterDataService masterDataService, TestManager testManager)
+        public TransformerTestingForm(TransformerService transformerService, 
+            MasterDataService masterDataService, TestManager testManager,LotService lotService)
         {
             InitializeComponent();
             _transformerService = transformerService;
             _masterDataService = masterDataService;
             _testManager = testManager;
+            _lotService = lotService;
             InitializeSlideAnimation();
             InitializeEvents();
             LoadDefaultData();
@@ -53,20 +60,20 @@ namespace Transformer
             btnPrint.Click += BtnPrint_Click;
 
             // Navigation button events
-            btnWindingResistance.Click += (s, e) => SelectTest(btnWindingResistance, "Winding Resistance");
-            btnVoltageRatio.Click += (s, e) => SelectTest(btnVoltageRatio, "Voltage Ratio");
-            btnInsulationResistance.Click += (s, e) => SelectTest(btnInsulationResistance, "Insulation Resistance");
-            btnNoLoadLoss.Click += (s, e) => SelectTest(btnNoLoadLoss, "No Load Loss");
-            btnLoadLoss.Click += (s, e) => SelectTest(btnLoadLoss, "Load Loss");
-            btnIOVTest.Click += (s, e) => SelectTest(btnIOVTest, "IOV Test");
-            btnHVTest.Click += (s, e) => SelectTest(btnHVTest, "HV Test");
+            //btnWindingResistance.Click += (s, e) => SelectTest(btnWindingResistance, "Winding Resistance");
+            //btnVoltageRatio.Click += (s, e) => SelectTest(btnVoltageRatio, "Voltage Ratio");
+            //btnInsulationResistance.Click += (s, e) => SelectTest(btnInsulationResistance, "Insulation Resistance");
+            //btnNoLoadLoss.Click += (s, e) => SelectTest(btnNoLoadLoss, "No Load Loss");
+            //btnLoadLoss.Click += (s, e) => SelectTest(btnLoadLoss, "Load Loss");
+            //btnIOVTest.Click += (s, e) => SelectTest(btnIOVTest, "IOV Test");
+            //btnHVTest.Click += (s, e) => SelectTest(btnHVTest, "HV Test");
 
             // Slider toggles
             btnToggleSplitter.Click += BtnToggleSplitter_Click;
             btnRightSlider.Click += BtnRightSlider_Click;
 
             // Default selection
-            SelectTest(btnWindingResistance, "Winding Resistance");
+            // SelectTest(btnWindingResistance, "Winding Resistance");
 
             // Save button events
             btnSave.Click += async (s, e) => await SaveWindingResistanceTestAsync();
@@ -81,8 +88,14 @@ namespace Transformer
         {
             try
             {
-                var manufacturers = await _masterDataService.GetDropdownValuesAsync("Manufacturer");
-                cmbManufacturer.Items.AddRange(manufacturers.ToArray());
+                HVCurrentAdd(cmbHvCurrent);
+                LVCurrentAdd(cmbLvCurrent);
+                Label26_LV.Visible=true;
+                cmbTapLV.Visible = true;
+                var manufacturers = await _transformerService.GetAllAsync();
+                cmbManufacturer.DataSource = manufacturers.ToList();
+                cmbManufacturer.DisplayMember = "Make";
+                cmbManufacturer.ValueMember = "Id";
 
                 var lotNumbers = await _masterDataService.GetDropdownValuesAsync("LotNumber");
                 cmbLotNo.Items.AddRange(lotNumbers.ToArray());
@@ -95,18 +108,18 @@ namespace Transformer
             }
         }
 
-        private void SelectTest(Button selectedButton, string testName)
-        {
-            // Reset all navigation buttons
-            ResetNavigationButtons();
+        //private void SelectTest(System.Windows.Forms.Button selectedButton, string testName)
+        //{
+        //    // Reset all navigation buttons
+        //    ResetNavigationButtons();
 
-            // Highlight selected button
-            selectedButton.BackColor = Color.FromArgb(76, 175, 80);
-            _selectedTestButton = selectedButton;
+        //    // Highlight selected button
+        //    selectedButton.BackColor = Color.FromArgb(76, 175, 80);
+        //    _selectedTestButton = selectedButton;
 
-            // Load test content (placeholder)
-            LoadTestContent(testName);
-        }
+        //    // Load test content (placeholder)
+        //    LoadTestContent(testName);
+        //}
 
         private void ResetNavigationButtons()
         {
@@ -505,8 +518,23 @@ namespace Transformer
 
         private void BtnGenerateLot_Click(object sender, EventArgs e)
         {
-            // Generate new lot logic
-            MessageBox.Show("Generate Lot functionality", "Information", MessageBoxButtons.OK, MessageBoxIcon.Information);
+            try
+            {
+                if (string.IsNullOrEmpty(cmbManufacturer.Text) || cmbManufacturer.Text == "Select One")
+                {
+                    MessageBox.Show("Select Customer", "Validation", MessageBoxButtons.OK, MessageBoxIcon.Warning);
+                    cmbManufacturer.Focus();
+                    return;
+                }
+
+                var frmLot = new FrmLot(_masterDataService, _transformerService);
+                frmLot.StartPosition = FormStartPosition.CenterScreen;
+                frmLot.ShowDialog(this);
+            }
+            catch (Exception ex)
+            {
+                MessageBox.Show($"Error opening Lot form: {ex.Message}", "Error", MessageBoxButtons.OK, MessageBoxIcon.Error);
+            }
         }
 
         private void BtnPrint_Click(object sender, EventArgs e)
@@ -515,38 +543,42 @@ namespace Transformer
             MessageBox.Show("Print Report functionality", "Information", MessageBoxButtons.OK, MessageBoxIcon.Information);
         }
 
-        private void cmbLotNo_SelectedIndexChanged(object sender, EventArgs e)
+        private async void cmbLotNo_SelectedIndexChanged(object sender, EventArgs e)
         {
-            // Image selection area
-            var pnlImages = new FlowLayoutPanel
+            try
             {
-                Location = new Point(10, 50),
-                Size = new Size(560, 480),
-                AutoScroll = true,
-                FlowDirection = FlowDirection.TopDown,
-                WrapContents = true,
-                BackgroundImage = (Image)Properties.Resources.ResourceManager.GetObject("Transfor"),   // 👈 resource image
-                BackgroundImageLayout = ImageLayout.Stretch        // or Zoom
-            };
-            pnlImages.BackgroundImage = (Image)Properties.Resources.ResourceManager.GetObject("Transfor");
-            int lot = Convert.ToInt32(cmbLotNo.Text);
+                int selectedLotId = Convert.ToInt32(cmbLotNo.SelectedValue);
+                int selectedMainId = Convert.ToInt32(cmbManufacturer.SelectedValue);
+                
+                var lot = await _lotService.GetByIdAsync(selectedLotId);
+                if (lot == null || lot.MainID != selectedMainId)
+                    return;
 
-            // Add sample images
-            for (int i = 1; i <= lot; i++)
-            {
-                var sampleImage = new Bitmap(100, 100);
-                using (var g = Graphics.FromImage(sampleImage))
+                var lotTransformers = await _lotService.GetLotTransformersAsync(selectedLotId);
+                var incompleteTransformers = lotTransformers.Where(lt => !lt.IsCompleted && lt.LotNumber == lot.LotName);
+
+                var completeTransformers = lotTransformers.Where(lt => lt.IsCompleted && lt.LotNumber == lot.LotName);
+                pnlHvTestParameters.Visible = false;
+                GrpSelectHV.Visible = false;
+                pnlLvTests.Visible = false;
+                pnlTestParameter.Visible = false;
+
+                pnlLeftSlider.Items.Clear();
+                pnlRightSlider.Items.Clear();
+
+                foreach (var transformer in incompleteTransformers)
                 {
-                    g.FillRectangle(Brushes.LightGray, 0, 0, 100, 100);
-                    g.DrawString($"IMG {i}", new Font("Arial", 12), Brushes.Black, 25, 40);
+                    pnlLeftSlider.Items.Add(transformer.SerialNumber, 0);
                 }
-                var testName = "ABC";
-                var imageTile = new ImageTile($"IMG-{testName.Substring(0, 2).ToUpper()}-{i:D3}", sampleImage);
-                imageTile.ImageSelected += ImageTile_Selected;
-                pnlImages.Controls.Add(imageTile);
+                foreach (var transformer in completeTransformers)
+                {
+                    pnlRightSlider.Items.Add(transformer.SerialNumber, 0);
+                }
             }
-
-            pnlLeftSlider.Controls.Add(pnlImages);
+            catch (Exception ex)
+            {
+                MessageBox.Show($"Error: {ex.Message}", "Error", MessageBoxButtons.OK, MessageBoxIcon.Error);
+            }
         }
 
         private void btnTestingParameter_Click(object sender, EventArgs e)
@@ -688,6 +720,69 @@ namespace Transformer
         {
             pnlLvTests.Visible = true;
             pnlLvTests.BringToFront();
+        }
+        public void HVCurrentAdd(System.Windows.Forms.ComboBox cmb)
+        {
+            try
+            {
+                // --Motwane Resistance Meter Range Selection
+                cmb.Items.Clear();
+
+                cmb.Items.Add("100mA-2 Ohm");
+                cmb.Items.Add("100mA-20 Ohm");
+                cmb.Items.Add("100mA-200 Ohm");
+                cmb.Items.Add("100mA-200m Ohm");
+
+                cmb.Items.Add("10mA-2 Ohm");
+                cmb.Items.Add("10mA-20 Ohm");
+                cmb.Items.Add("10mA-200 Ohm");
+                cmb.Items.Add("10mA-2K Ohm");
+
+                cmb.Items.Add("10A-2 Ohm");
+                cmb.Items.Add("10A-2m Ohm");
+                cmb.Items.Add("10A-20m Ohm");
+                cmb.Items.Add("10A-200m Ohm");
+
+                cmb.Items.Add("1A-2 Ohm");
+                cmb.Items.Add("1A-20 Ohm");
+                cmb.Items.Add("1A-20m Ohm");
+                cmb.Items.Add("1A-200m Ohm");
+            }
+            catch (Exception ex)
+            {
+                // Added by Rohini on 18-4-2019
+                MessageBox.Show(Convert.ToString(ex.Message));
+            }
+        }
+        public void LVCurrentAdd(System.Windows.Forms.ComboBox cmb)
+        {
+            try
+            {
+                cmb.Items.Clear();
+
+                cmb.Items.Add("100mA-2 Ohm");
+                cmb.Items.Add("100mA-20 Ohm");
+                cmb.Items.Add("100mA-200 Ohm");
+                cmb.Items.Add("100mA-200m Ohm");
+
+                cmb.Items.Add("10mA-2 Ohm");
+                cmb.Items.Add("10mA-20 Ohm");
+                cmb.Items.Add("10mA-200 Ohm");
+                cmb.Items.Add("10mA-2K Ohm");
+
+                cmb.Items.Add("10A-2 Ohm");
+                cmb.Items.Add("10A-2m Ohm");
+                cmb.Items.Add("10A-20m Ohm");
+                cmb.Items.Add("10A-200m Ohm");
+
+                cmb.Items.Add("1A-2 Ohm");
+                cmb.Items.Add("1A-20 Ohm");
+                cmb.Items.Add("1A-20m Ohm");
+            }
+            catch (Exception ex)
+            {
+                MessageBox.Show(ex.Message.ToString());
+            }
         }
     }
 }

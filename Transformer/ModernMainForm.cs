@@ -142,7 +142,8 @@ namespace Transformer
             {
                 var masterDataService = _serviceProvider.GetRequiredService<MasterDataService>();
                 var testManager = _serviceProvider.GetRequiredService<TestManager>();
-                OpenChildForm(new TransformerTestingForm(_transformerService, masterDataService, testManager));
+                var lot = _serviceProvider.GetRequiredService<LotService>();
+                OpenChildForm(new TransformerTestingForm(_transformerService, masterDataService, testManager,lot));
             };
             menu.Show(btnMain, new Point(0, btnMain.Height));
         }
