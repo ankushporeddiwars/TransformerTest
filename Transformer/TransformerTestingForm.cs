@@ -1,38 +1,50 @@
-using System;
-using System.Drawing;
-using System.Windows.Forms;
-using System.Threading.Tasks;
 using Transformer.Applications.Services;
 using Transformer.Domain.Entities;
-using System.Linq;
-using static System.Net.Mime.MediaTypeNames;
-using static System.Windows.Forms.VisualStyles.VisualStyleElement;
 using System.Data;
-using Microsoft.Extensions.DependencyInjection;
+using Transformer.Utility;
+using System.Reflection;
+using System.Windows.Forms;
 
 namespace Transformer
 {
+    public enum UnitType
+    {
+        Ohms = 116,
+        milliOhms = 117
+    }
     public partial class TransformerTestingForm : Form
     {
         private readonly TransformerService _transformerService;
         private readonly MasterDataService _masterDataService;
+        private readonly InstrumentSettingsService _instrumentSettingsService;
         private readonly LotService _lotService;
         private readonly TestManager _testManager;
-        //private Button _selectedTestButton;
+        private readonly DesignTemplate _designDataService;
+        private Button _selectedTestButton;
         private System.Windows.Forms.Timer _slideTimer;
         private System.Windows.Forms.Timer _slideTimerRight;
         private int _targetWidth;
         private bool _isExpanding;
         private int _currentTransformerTestId = 1; // Default for demo
-
-        public TransformerTestingForm(TransformerService transformerService, 
-            MasterDataService masterDataService, TestManager testManager,LotService lotService)
+        private int no_of_test;
+        private string TapChanger;
+        private string Phase_lV;
+        private string Phase_hv;
+        private decimal rated_frq;
+        private bool PanelOn = false;
+        private bool StartTest_1 =false;
+        private bool StartTest_2 = false;
+        public TransformerTestingForm(TransformerService transformerService,
+            MasterDataService masterDataService, TestManager testManager, LotService lotService,
+            InstrumentSettingsService instrumentSettingsService, DesignTemplate designDataService)
         {
             InitializeComponent();
             _transformerService = transformerService;
             _masterDataService = masterDataService;
             _testManager = testManager;
             _lotService = lotService;
+            _instrumentSettingsService = instrumentSettingsService;
+            _designDataService = designDataService;
             InitializeSlideAnimation();
             InitializeEvents();
             LoadDefaultData();
@@ -58,15 +70,16 @@ namespace Transformer
             btnEditTransformer.Click += BtnEditTransformer_Click;
             btnGenerateLot.Click += BtnGenerateLot_Click;
             btnPrint.Click += BtnPrint_Click;
+            cmbManufacturer.SelectedIndexChanged += CmbManufacturer_SelectedIndexChanged;
 
             // Navigation button events
-            //btnWindingResistance.Click += (s, e) => SelectTest(btnWindingResistance, "Winding Resistance");
-            //btnVoltageRatio.Click += (s, e) => SelectTest(btnVoltageRatio, "Voltage Ratio");
-            //btnInsulationResistance.Click += (s, e) => SelectTest(btnInsulationResistance, "Insulation Resistance");
-            //btnNoLoadLoss.Click += (s, e) => SelectTest(btnNoLoadLoss, "No Load Loss");
-            //btnLoadLoss.Click += (s, e) => SelectTest(btnLoadLoss, "Load Loss");
-            //btnIOVTest.Click += (s, e) => SelectTest(btnIOVTest, "IOV Test");
-            //btnHVTest.Click += (s, e) => SelectTest(btnHVTest, "HV Test");
+            btnWindingResistance.Click += (s, e) => SelectTest(btnWindingResistance, "Winding Resistance");
+            btnVoltageRatio.Click += (s, e) => SelectTest(btnVoltageRatio, "Voltage Ratio");
+            btnInsulationResistance.Click += (s, e) => SelectTest(btnInsulationResistance, "Insulation Resistance");
+            btnNoLoadLoss.Click += (s, e) => SelectTest(btnNoLoadLoss, "No Load Loss");
+            btnLoadLoss.Click += (s, e) => SelectTest(btnLoadLoss, "Load Loss");
+            btnIOVTest.Click += (s, e) => SelectTest(btnIOVTest, "IOV Test");
+            btnHVTest.Click += (s, e) => SelectTest(btnHVTest, "HV Test");
 
             // Slider toggles
             btnToggleSplitter.Click += BtnToggleSplitter_Click;
@@ -90,8 +103,13 @@ namespace Transformer
             {
                 HVCurrentAdd(cmbHvCurrent);
                 LVCurrentAdd(cmbLvCurrent);
-                Label26_LV.Visible=true;
+                Label26_LV.Visible = true;
                 cmbTapLV.Visible = true;
+
+                string plcIp = UtilityClass.GetConfig("PlcIP");
+                var plcload = new PLCEthernetReadWrite(plcIp, "502");
+                no_of_test = 4;
+                ChkWinding_CheckedChanged(ChkWinding, new EventArgs());
                 var manufacturers = await _transformerService.GetAllAsync();
                 cmbManufacturer.DataSource = manufacturers.ToList();
                 cmbManufacturer.DisplayMember = "Make";
@@ -99,6 +117,11 @@ namespace Transformer
 
                 var lotNumbers = await _masterDataService.GetDropdownValuesAsync("LotNumber");
                 cmbLotNo.Items.AddRange(lotNumbers.ToArray());
+                GlobalState.BulkMainID = Convert.ToInt32(cmbManufacturer.SelectedValue);
+                plcload.WriteWord("40010", 0);
+                this.PanelOn = true;
+                plcload.modcom.TCPClose();
+                plcload.Dispose();
             }
             catch (Exception ex)
             {
@@ -108,18 +131,18 @@ namespace Transformer
             }
         }
 
-        //private void SelectTest(System.Windows.Forms.Button selectedButton, string testName)
-        //{
-        //    // Reset all navigation buttons
-        //    ResetNavigationButtons();
+        private void SelectTest(System.Windows.Forms.Button selectedButton, string testName)
+        {
+            // Reset all navigation buttons
+            ResetNavigationButtons();
 
-        //    // Highlight selected button
-        //    selectedButton.BackColor = Color.FromArgb(76, 175, 80);
-        //    _selectedTestButton = selectedButton;
+            // Highlight selected button
+            selectedButton.BackColor = Color.FromArgb(76, 175, 80);
+            _selectedTestButton = selectedButton;
 
-        //    // Load test content (placeholder)
-        //    LoadTestContent(testName);
-        //}
+            // Load test content (placeholder)
+            LoadTestContent(testName);
+        }
 
         private void ResetNavigationButtons()
         {
@@ -516,6 +539,14 @@ namespace Transformer
             MessageBox.Show("Edit Transformer functionality", "Information", MessageBoxButtons.OK, MessageBoxIcon.Information);
         }
 
+        private void CmbManufacturer_SelectedIndexChanged(object sender, EventArgs e)
+        {
+            if (cmbManufacturer.SelectedValue != null && int.TryParse(cmbManufacturer.SelectedValue.ToString(), out int mainId))
+            {
+                GlobalState.BulkMainID = mainId;
+            }
+        }
+
         private void BtnGenerateLot_Click(object sender, EventArgs e)
         {
             try
@@ -527,8 +558,9 @@ namespace Transformer
                     return;
                 }
 
-                var frmLot = new FrmLot(_masterDataService, _transformerService);
+                var frmLot = new FrmLot(_lotService);
                 frmLot.StartPosition = FormStartPosition.CenterScreen;
+                frmLot.Size = (new Size(1000, 500));
                 frmLot.ShowDialog(this);
             }
             catch (Exception ex)
@@ -547,9 +579,10 @@ namespace Transformer
         {
             try
             {
+                GlobalState.BulkMainID = Convert.ToInt32(cmbManufacturer.SelectedValue);
                 int selectedLotId = Convert.ToInt32(cmbLotNo.SelectedValue);
                 int selectedMainId = Convert.ToInt32(cmbManufacturer.SelectedValue);
-                
+
                 var lot = await _lotService.GetByIdAsync(selectedLotId);
                 if (lot == null || lot.MainID != selectedMainId)
                     return;
@@ -784,5 +817,418 @@ namespace Transformer
                 MessageBox.Show(ex.Message.ToString());
             }
         }
+
+        #region CheckBox Events
+        private void ChkWinding_CheckedChanged(object sender, EventArgs e)
+        {
+            try
+            {
+                int i = 0;
+                foreach (Control cnt in PnlSelectTest1.Controls)
+                {
+                    if (cnt is CheckBox cb)
+                    {
+                        // Note: C# is case-sensitive for string comparisons
+                        if (cb.Name != "ChkVector_1")
+                        {
+                            if (cb.Checked)
+                            {
+                                i++;
+                            }
+                        }
+                    }
+                }
+
+                // Update the 'Check All' state based on the count
+                if (i == no_of_test)
+                {
+                    ChkAll1.CheckState = CheckState.Checked;
+                }
+                else if (i == 0)
+                {
+                    ChkAll1.CheckState = CheckState.Unchecked;
+                }
+                else
+                {
+                    ChkAll1.CheckState = CheckState.Indeterminate;
+                }
+
+                i = 0; // Reset i as per original logic
+
+                if (ChkVoltage.Checked)
+                {
+                    if (Phase_lV == "Three")
+                    {
+                        Instrumentsetting();
+                    }
+                }
+                else
+                {
+                    ChkVector.Enabled = true;
+                    ChkVector.Checked = true;
+                }
+
+                if (chkVector_1.Checked)
+                {
+                    ChkVector.CheckState = CheckState.Checked;
+                    ChkVoltage.Enabled = false;
+                    ChkVoltage.Checked = false;
+                }
+                else
+                {
+                    ChkVoltage.Enabled = true;
+                }
+            }
+            catch (Exception ex)
+            {
+            }
+        }
+        private void ChkAll1_CheckedChanged(object sender, EventArgs e)
+        {
+            try
+            {
+                // Check if the state is Checked
+                if (ChkAll1.CheckState == CheckState.Checked)
+                {
+                    foreach (Control cnt in PnlSelectTest1.Controls)
+                    {
+                        // Pattern matching checks type and casts in one step
+                        if (cnt is CheckBox cb && cb.Enabled)
+                        {
+                            cb.Checked = true;
+                        }
+                    }
+                }
+                // Check if the state is Unchecked
+                else if (ChkAll1.CheckState == CheckState.Unchecked)
+                {
+                    foreach (Control cnt in PnlSelectTest1.Controls)
+                    {
+                        if (cnt is CheckBox cb && cb.Enabled)
+                        {
+                            cb.Checked = false;
+                        }
+                    }
+                }
+            }
+            catch (Exception ex)
+            {
+                //Module1.WriteLog(ex, "FrmBulkMain");
+            }
+        }
+        #endregion
+        #region TopFocusButtons
+
+        #endregion
+
+
+        #region Private Methods
+        private async Task fil_Test_paramter(string _partno, string str)
+        {
+            try
+            {
+                var allData = await _transformerService.GetAllAsync();
+
+                var template = allData.FirstOrDefault(a => a.Id == GlobalState.BulkMainID);
+                var masterIds = new[] { (int)template.TapChanger, (int)template.Phase, (int)template.CTRatio,
+                        (int)template.PTRatio,(int)template.CTRatioLoadLoss,(int)template.PTRatioLoadLoss,(int)template.CTRatioIOVT,
+                        (int) template.PTRatioIOVT,template.TimeVoltageTest}.Distinct();
+                if (template != null)
+                {
+                    // Batch fetch master data values
+
+
+                    var masterValues = await _masterDataService.GetMasterValuesByIds((IEnumerable<int>)masterIds);
+
+                    TapChanger = masterValues[(int)template.TapChanger];
+                    Phase_lV = masterValues[(int)template.Phase];
+                    Phase_hv = masterValues[(int)template.Phase];
+
+                    // --- LV Side Details ---
+
+                    // Winding Resistance Test
+                    label17.Text = $"Resis. {template.WindingPrimary} {(template.HV_Unit == (int)UnitType.Ohms ? "(O)" : "(mO)")}";
+                    label46.Text = $"Resis. {template.WindingSecondary} {(template.LV_Unit == (int)UnitType.Ohms ? "(O)" : "(mO)")}";
+                    txtHVResis.Text = template.HV_1U;
+                    txtLVResis.Text = template.LV_1U;
+                    cmbHvCurrent.Text = template.HV_TestCurrent != 0 ? template.HV_TestCurrent.ToString() : _Set_Current_Range(decimal.TryParse(template.HV_1U, out var hvVal) ? hvVal : 0m, (UnitType)template.HV_Unit);
+                    cmbLvCurrent.Text = template.LV_TestCurrent != 0 ? template.LV_TestCurrent.ToString() : _Set_Current_Range(decimal.TryParse(template.LV_1U, out var lvVal) ? lvVal : 0m, (UnitType)template.LV_Unit);
+                    txtTolerence.Text = template.AcceptanceTolerence;
+
+                    // Voltage Ratio Test
+                    //cmbVoltage.Text = template.volappvolt?.ToString();
+
+                    // Insulation Resistance Test
+                    cmbTime.Text = template.InsulationTime?.ToString();
+                    cmb_prim_e.SelectedIndex = template.HvtoE ?? 0;
+                    Cmb_sec_e.SelectedIndex = template.LVtoE ?? 0;
+                    cmb_prim_sec.SelectedIndex = template.HVtoLV ?? 0;
+
+                    // --- HV Side Details ---
+
+                    // No Load Loss Test
+                    chkctpt.CheckState = template.CTRatio == 0 ? CheckState.Unchecked : CheckState.Checked;
+                    cmbctRatio.Text = masterValues[(int)template.CTRatio];
+                    cmbptRatio.Text = masterValues[(int)template.PTRatio];
+                    txtGuarNoLoadLoss.Text = template.NoLoadLoass;
+                    txtGuarNoLoadLossCurr.Text = template.NoLoadCurrent;
+
+                    // Load Loss Test
+                    chkctptLoadLoss.CheckState = template.CTRatioLoadLoss == 0 ? CheckState.Unchecked : CheckState.Checked;
+                    cmbctRatioLoadLoss.Text = masterValues[(int)template.CTRatioLoadLoss];
+                    cmbptRatioLoadLoss.Text = masterValues[(int)template.PTRatioLoadLoss];
+                    txtLoadLossGuar.Text = template.GuaranteedLoadLoss100.ToString();
+
+                    // IOVT Test
+                    chkctptInduced.CheckState = template.CTRatioIOVT == null ? CheckState.Unchecked : CheckState.Checked;
+                    cmbctRatioInduced.Text = masterValues[(int)template.CTRatioIOVT];
+                    cmbptRatioInduced.Text = masterValues[(int)template.PTRatioIOVT];
+                    txtInducedFreq.Text = template.FrqIOVT.ToString();
+                    txtInducedTime.Text = template.Time.ToString();
+
+                    // High Voltage Test
+                    cmbTimeSourceTest.Text = masterValues[(int)template.TimeVoltageTest];
+                    txtSourcehv.Text = template.HV_IOVT.ToString();
+                    txtSourcelv.Text = template.LV_IOVT.ToString();
+
+                    // Assuming this is inside an async method
+                    if (str == "LV")
+                    {
+                        btnTestingParameter.Visible = true;
+
+                        cmbIteration.Items.Clear();
+
+                        // Using your Service and Entity properties instead of GetDataTable
+                        // We filter by InstrumentType 'RE' (Resistance) as per your original SQL
+                        var instrumentSettings = await _instrumentSettingsService.GetAllInstrumentSettingsAsync();
+                        var activeInstrument = instrumentSettings.FirstOrDefault(x => x.IsEnabled && x.InstrumentType == "RE");
+
+                        if (activeInstrument != null)
+                        {
+                            int instid = activeInstrument.Id;
+
+                            // C# Switch statement replaces the VB Select Case
+                            switch (instid)
+                            {
+                                case 30:
+                                    cmbIteration.Items.AddRange(new object[] { "30", "35" });
+                                    break;
+                                default:
+                                    cmbIteration.Items.AddRange(new object[] { "10", "15", "20", "25", "30", "35" });
+                                    break;
+                            }
+
+                            // Common items added regardless of Case
+                            string[] commonIterations = { "40", "45", "50", "55", "60", "65", "70", "75", "80" };
+                            cmbIteration.Items.AddRange(commonIterations);
+                            cmbIteration.SelectedIndex = 0;
+                        }
+                    }
+                    else if (str == "HV")
+                    {
+                        // Assuming dt_template is a List<TemplateEntity> from a previous EF call
+                        rated_frq = template.Frequency;
+                        btnTestingParameter.Visible = true;
+                    }
+                }
+                else
+                {
+                    var templateData = await _designDataService.GetByIdAsync(GlobalState.BulkMainID);
+                    var masterValues = await _masterDataService.GetMasterValuesByIds((IEnumerable<int>)masterIds);
+                    if (templateData != null)
+                    {
+                        // Added By Rohini on 26-4-2019
+                        Phase_lV = masterValues[(int)template.Phase];
+                        Phase_hv = masterValues[(int)template.Phase];
+
+                        // --- LV Side Details ---
+                        // Winding Resistance Test
+                        label17.Text = $"Resis. {template.WindingPrimary} {(template.HV_Unit == (int)UnitType.Ohms ? "(O)" : "(mO)")}";
+                        label46.Text = $"Resis. {template.WindingSecondary} {(template.LV_Unit == (int)UnitType.Ohms ? "(O)" : "(mO)")}";
+                        txtHVResis.Text = template.HV_1U;
+                        txtLVResis.Text = template.LV_1U;
+                        cmbHvCurrent.Text = template.HV_TestCurrent != 0 ? template.HV_TestCurrent.ToString() : _Set_Current_Range(decimal.TryParse(template.HV_1U, out var hvVal) ? hvVal : 0m, (UnitType)template.HV_Unit);
+                        cmbLvCurrent.Text = template.LV_TestCurrent != 0 ? template.LV_TestCurrent.ToString() : _Set_Current_Range(decimal.TryParse(template.LV_1U, out var lvVal) ? lvVal : 0m, (UnitType)template.LV_Unit);
+                        txtTolerence.Text = template.AcceptanceTolerence;
+
+                        // Voltage Ratio Test
+                        // Volt_app.Text = templateData.volappvolt.ToString();
+
+                        /// Insulation Resistance Test
+                        cmbTime.Text = template.InsulationTime?.ToString();
+                        cmb_prim_e.SelectedIndex = template.HvtoE ?? 0;
+                        Cmb_sec_e.SelectedIndex = template.LVtoE ?? 0;
+                        cmb_prim_sec.SelectedIndex = template.HVtoLV ?? 0;
+
+                        // No Load Loss Test
+                        chkctpt.CheckState = template.CTRatio == 0 ? CheckState.Unchecked : CheckState.Checked;
+                        cmbctRatio.Text = masterValues[(int)template.CTRatio];
+                        cmbptRatio.Text = masterValues[(int)template.PTRatio];
+                        txtGuarNoLoadLoss.Text = template.NoLoadLoass;
+                        txtGuarNoLoadLossCurr.Text = template.NoLoadCurrent;
+
+                        // Load Loss Test
+                        chkctptLoadLoss.CheckState = template.CTRatioLoadLoss == 0 ? CheckState.Unchecked : CheckState.Checked;
+                        cmbctRatioLoadLoss.Text = masterValues[(int)template.CTRatioLoadLoss];
+                        cmbptRatioLoadLoss.Text = masterValues[(int)template.PTRatioLoadLoss];
+                        txtLoadLossGuar.Text = template.GuaranteedLoadLoss100.ToString();
+
+                        // IOVT Test
+                        chkctptInduced.CheckState = template.CTRatioIOVT == null ? CheckState.Unchecked : CheckState.Checked;
+                        cmbctRatioInduced.Text = masterValues[(int)template.CTRatioIOVT];
+                        cmbptRatioInduced.Text = masterValues[(int)template.PTRatioIOVT];
+                        txtInducedFreq.Text = template.FrqIOVT.ToString();
+                        txtInducedTime.Text = template.Time.ToString();
+
+                        // High Voltage Test
+                        cmbTimeSourceTest.Text = masterValues[(int)template.TimeVoltageTest];
+                        txtSourcehv.Text = template.HV_IOVT.ToString();
+                        txtSourcelv.Text = template.LV_IOVT.ToString();
+
+                        if (str == "LV")
+                        {
+                            btnTestingParameter.Visible = true;
+                        }
+                        else if (str == "HV")
+                        {
+                            rated_frq = templateData.Frequency;
+                            btnTestingParameter1.Visible = true;
+                        }
+                    }
+                }
+            }
+            catch (Exception ex)
+            {
+            }
+        }
+
+        private string _Set_Current_Range(decimal _value, UnitType _unit)
+        {
+            try
+            {
+                // Handle milliOhms logic first
+                if (_unit == UnitType.milliOhms)
+                {
+                    return "10.0";
+                }
+
+                // Handle Ohms logic
+                if (_unit == UnitType.Ohms)
+                {
+                    if (_value <= 2.5m)
+                        return "10.0";
+
+                    if (_value >= 2.6m && _value <= 4.9999m)
+                        return "5.0";
+
+                    if (_value >= 5.0m && _value <= 9.9999m)
+                        return "2.0";
+
+                    if (_value >= 10.0m && _value <= 14.9999m)
+                        return "1.0";
+
+                    if (_value >= 15.0m && _value <= 24.9999m)
+                        return "0.5";
+
+                    if (_value >= 25.0m && _value <= 200.0m)
+                        return "0.100";
+
+                    return "10.0"; // Default within Ohms if no range matches
+                }
+
+                return "10.0"; // Final fallback if Unit is undefined
+            }
+            catch (Exception ex)
+            {
+                return "10.0"; // Ensure a value is returned even on error
+            }
+        }
+        private async Task Instrumentsetting()
+        {
+            try
+            {
+                var instrumentSettings = await _instrumentSettingsService.GetAllInstrumentSettingsAsync();
+
+                if (instrumentSettings != null && instrumentSettings.Any())
+                {
+                    foreach (var instrument in instrumentSettings)
+                    {
+                        switch (instrument.InstrumentType)
+                        {
+                            case "RO":
+                                if (instrument.Id == 31)
+                                {
+                                    ChkVector.Enabled = true;
+                                }
+                                else
+                                {
+                                    ChkVector.Enabled = true;
+                                }
+                                break;
+
+                            default:
+                                break;
+                        }
+                    }
+                }
+            }
+            catch (Exception ex)
+            {
+            }
+        }
+        #endregion
+
+        #region LVSide Start Test
+        private async Task StartTest()
+        {
+            try
+            {
+                // 1. Check for Freezed Data using Entity Framework logic
+                // Assuming _freezeDataService is your EF-based service
+                //var freezeDataList = await _freezeDataService.GetByMainIdAndSerialAsync(BulkMainID, SerialNo);
+
+                //if (freezeDataList != null && freezeDataList.Any())
+                //{
+                //    MessageBox.Show($"You have already frozen data for serial number '{SerialNo}'.\nUnable to take test.");
+                //    grptestparatmers2.Visible = false;
+                //    return; // C# equivalent of Exit Sub
+                //}
+                //else
+                //{
+                //    grptestparatmers2.Visible = true;
+                //}
+
+                // 2. PLC Operation
+                if (PanelOn)
+                {
+                    // Use 'using' block to ensure the PLC connection closes even if an error occurs
+                    var plcIp = UtilityClass.GetConfig("PlcIP");
+                    using (var st1 = new PLCEthernetReadWrite(plcIp))
+                    {
+                        st1.WriteWord("40101", 0);
+                        st1.WriteWord("40102", 0);
+                        st1.WriteWord("40003", 0);
+                        st1.WriteWord("40004", 0);
+
+                        st1.modcom.TCPClose();
+                    }
+
+                    StartTest_1 = true;
+
+                    // 3. Form Navigation
+                    // Check if form exists before closing to avoid NullReferenceException
+                    //Application.OpenForms["FrmLVManual"]?.Close();
+
+                    FunActiveForm(PLCAuto);
+                }
+            }
+            catch (Exception ex)
+            {
+                // Log the error (Modified by Rohini)
+                Module1.WriteLog(ex, "FrmBulkMain");
+                MessageBox.Show("An error occurred during StartTest. Please check the logs.");
+            }
+        }
+        #endregion
     }
 }

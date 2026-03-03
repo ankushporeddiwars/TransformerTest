@@ -446,6 +446,9 @@ namespace Transformer
 
                 //Insulation Resistance
                 transformer.InsulationTime = Convert.ToInt32(cmbTime.SelectedValue);
+                transformer.HvtoE = Convert.ToInt32(CmbHVtoE.SelectedValue);
+                transformer.LVtoE = Convert.ToInt32(CmbLVtoE.SelectedValue);
+                transformer.HVtoLV = Convert.ToInt32(CmbHVtoLV.SelectedValue);
 
                 //Voltage Ratio
                 transformer.AcceptanceCriteriavoltageRatio = txtAcceptanceCriteria.Text;

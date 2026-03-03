@@ -1,8 +1,14 @@
-﻿
+using System.Configuration;
+
 namespace Transformer.Utility
 {
    public static class UtilityClass
     {
+        public static string GetConfig(string key)
+        {
+            return ConfigurationManager.AppSettings[key] ?? string.Empty;
+        }
+
         public static void BindComboBox<T>(ComboBox comboBox, IList<T> data, string displayMember, string valueMember)
         {
             //if (addDefaultItem)

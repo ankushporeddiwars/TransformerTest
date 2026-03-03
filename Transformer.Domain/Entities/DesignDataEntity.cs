@@ -73,6 +73,9 @@ namespace Transformer.Domain.Entities
         public string? AcceptanceCriteriavoltageRatio { get; set; }
         //Insulation Resistance
         public int? InsulationTime { get; set; }
+        public int? HvtoE { get; set; }
+        public int? LVtoE { get; set; }
+        public int? HVtoLV { get; set; }
 
         // Acceptance Limits
         public string? HV_AcceptanceLimit { get; set; }

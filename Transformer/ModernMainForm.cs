@@ -143,7 +143,9 @@ namespace Transformer
                 var masterDataService = _serviceProvider.GetRequiredService<MasterDataService>();
                 var testManager = _serviceProvider.GetRequiredService<TestManager>();
                 var lot = _serviceProvider.GetRequiredService<LotService>();
-                OpenChildForm(new TransformerTestingForm(_transformerService, masterDataService, testManager,lot));
+                var instrumentService = _serviceProvider.GetRequiredService<InstrumentSettingsService>();
+                var designTemplate = _serviceProvider.GetRequiredService<DesignTemplate>();
+                OpenChildForm(new TransformerTestingForm(_transformerService, masterDataService, testManager, lot, instrumentService, designTemplate));
             };
             menu.Show(btnMain, new Point(0, btnMain.Height));
         }
@@ -170,7 +172,7 @@ namespace Transformer
             {
                 pnlDesignData.Visible = true;
                 //tabControl.Visible = true;
-               // pnlActions.Visible = true;
+                // pnlActions.Visible = true;
             };
         }
 
@@ -240,7 +242,7 @@ namespace Transformer
             btnSave.Click += BtnSave_Click;
             btnClose.Click += BtnClose_Click;
             cmbTransformers.SelectedIndexChanged += CmbTransformers_SelectedIndexChanged;
-            
+
             // Add context menu for delete functionality
             var contextMenu = new ContextMenuStrip();
             var deleteItem = contextMenu.Items.Add("🗑️ Delete Transformer");
@@ -340,31 +342,31 @@ namespace Transformer
 
                 var loadLossWidth = label63.Width;
                 dgvLoadLoss.AllowUserToAddRows = false;
-               dgvLoadLoss.Columns[0].Width = noLoadLossWidth;
-               dgvLoadLoss.Columns[1].Width = noLoadLossWidth;
-               dgvLoadLoss.Columns[2].Width = noLoadLossWidth;
-               dgvLoadLoss.Columns[3].Width = noLoadLossWidth;
-               dgvLoadLoss.Columns[4].Width = noLoadLossWidth;
-               dgvLoadLoss.Columns[5].Width = noLoadLossWidth;
-               dgvLoadLoss.Columns[6].Width = noLoadLossWidth;
-               dgvLoadLoss.Columns[7].Width = noLoadLossWidth;
-               dgvLoadLoss.Columns[8].Width = noLoadLossWidth;
+                dgvLoadLoss.Columns[0].Width = noLoadLossWidth;
+                dgvLoadLoss.Columns[1].Width = noLoadLossWidth;
+                dgvLoadLoss.Columns[2].Width = noLoadLossWidth;
+                dgvLoadLoss.Columns[3].Width = noLoadLossWidth;
+                dgvLoadLoss.Columns[4].Width = noLoadLossWidth;
+                dgvLoadLoss.Columns[5].Width = noLoadLossWidth;
+                dgvLoadLoss.Columns[6].Width = noLoadLossWidth;
+                dgvLoadLoss.Columns[7].Width = noLoadLossWidth;
+                dgvLoadLoss.Columns[8].Width = noLoadLossWidth;
                 dgvLoadLoss.ScrollBars = ScrollBars.None;
 
 
                 _logger.LogInfo("Loading transformers into dropdown");
-                
+
                 // Show loading state
                 cmbTransformers.Enabled = false;
                 cmbTransformers.Text = "Loading...";
-                
+
                 var transformers = await _transformerService.GetAllAsync();
-                
+
                 cmbTransformers.DataSource = null;
                 cmbTransformers.DisplayMember = "Make";
                 cmbTransformers.ValueMember = "Id";
                 cmbTransformers.DataSource = transformers.ToList();
-                
+
                 if (cmbTransformers.Items.Count > 0)
                 {
                     cmbTransformers.SelectedIndex = 0;
@@ -373,7 +375,7 @@ namespace Transformer
                 {
                     cmbTransformers.Text = "No transformers found";
                 }
-                
+
                 cmbTransformers.Enabled = true;
                 _logger.LogInfo($"Loaded {transformers.Count()} transformers");
             }
@@ -400,7 +402,7 @@ namespace Transformer
             {
                 _logger.LogInfo($"Loading transformer data for ID: {transformerId}");
                 _currentTransformer = await _transformerService.GetByIdAsync(transformerId);
-                
+
                 if (_currentTransformer != null)
                 {
                     PopulateFormFields(_currentTransformer);
@@ -425,7 +427,7 @@ namespace Transformer
             txtInducedOverVoltage.Text = transformer.Notes ?? "";
             txtHvVoltage.Text = transformer.HV_IOVT?.ToString() ?? "";
             txtLVVoltage.Text = transformer.LV_IOVT?.ToString() ?? "";
-            
+
             // Initialize DataGridViews with sample data
             InitializeDataGridViews();
         }
@@ -437,19 +439,19 @@ namespace Transformer
             {
                 dgvWindingResistance.Rows.Add("1", "25", "0.0", "0.0", "0.0", "0.0");
             }
-            
+
             // Initialize Voltage Ratio DataGridView
             if (dgvVoltageRatio.Rows.Count == 0)
             {
                 dgvVoltageRatio.Rows.Add("1", "25", "0.0", "0.0");
             }
-            
+
             // Initialize No Load Loss DataGridView
             if (dgvNoLoadLoss.Rows.Count == 0)
             {
                 dgvNoLoadLoss.Rows.Add("1", "25", "0.0", "0.0", "0.0", "0.0", "0.0", "0.0", "0.0");
             }
-            
+
             // Initialize Load Loss DataGridView
             if (dgvLoadLoss.Rows.Count == 0)
             {
@@ -497,10 +499,10 @@ namespace Transformer
                 }
 
                 _logger.LogInfo($"Save transformer button clicked. IsEdit: {_isEditMode}");
-                
+
                 // Collect data from form fields
                 CollectFormData(_currentTransformer);
-                
+
                 if (_isEditMode)
                 {
                     await _transformerService.UpdateAsync(_currentTransformer);
@@ -514,7 +516,7 @@ namespace Transformer
                     _logger.LogInfo($"Transformer created successfully: {savedTransformer.Id}");
                     MessageBox.Show("Transformer created successfully!", "Success", MessageBoxButtons.OK, MessageBoxIcon.Information);
                 }
-                
+
                 await LoadTransformersAsync();
                 SetFormMode(false);
             }
@@ -566,30 +568,30 @@ namespace Transformer
             // Collect basic field data
             if (int.TryParse(txtTemprature.Text, out int temp))
                 transformer.RefTemprature = temp;
-            
+
             if (int.TryParse(txtNoLoadLossPTR.Text, out int ptrNoLoad))
                 transformer.PTRatio = ptrNoLoad;
-            
+
             if (int.TryParse(txtNoLoadLossCTR.Text, out int ctrNoLoad))
                 transformer.CTRatio = ctrNoLoad;
-            
+
             if (decimal.TryParse(txtNoLoadLossFrequency.Text, out decimal freq))
                 transformer.Frequency = freq;
-            
+
             if (int.TryParse(txtInducedPTR.Text, out int ptrInduced))
                 transformer.PTRatioIOVT = ptrInduced;
-            
+
             if (int.TryParse(txtInducedCTR.Text, out int ctrInduced))
                 transformer.CTRatioIOVT = ctrInduced;
-            
+
             transformer.Notes = txtInducedOverVoltage.Text;
-            
+
             if (decimal.TryParse(txtHvVoltage.Text, out decimal hvVolt))
                 transformer.HV_IOVT = hvVolt;
-            
+
             if (decimal.TryParse(txtLVVoltage.Text, out decimal lvVolt))
                 transformer.LV_IOVT = lvVolt;
-            
+
             // Set template name if new
             if (string.IsNullOrEmpty(transformer.TemplateName))
             {
@@ -608,13 +610,13 @@ namespace Transformer
             txtInducedOverVoltage.Clear();
             txtHvVoltage.Clear();
             txtLVVoltage.Clear();
-            
+
             // Clear DataGridViews
             dgvWindingResistance.Rows.Clear();
             dgvVoltageRatio.Rows.Clear();
             dgvNoLoadLoss.Rows.Clear();
             dgvLoadLoss.Rows.Clear();
-            
+
             InitializeDataGridViews();
         }
 
@@ -623,11 +625,11 @@ namespace Transformer
             if (_currentTransformer != null)
             {
                 DialogResult result = MessageBox.Show(
-                    $"Are you sure you want to delete transformer '{_currentTransformer.TemplateName}'?", 
-                    "Confirm Delete", 
-                    MessageBoxButtons.YesNo, 
+                    $"Are you sure you want to delete transformer '{_currentTransformer.TemplateName}'?",
+                    "Confirm Delete",
+                    MessageBoxButtons.YesNo,
                     MessageBoxIcon.Warning);
-                
+
                 if (result == DialogResult.Yes)
                 {
                     try
@@ -636,7 +638,7 @@ namespace Transformer
                         await _transformerService.DeleteAsync(_currentTransformer.Id);
                         _logger.LogInfo("Transformer deleted successfully");
                         MessageBox.Show("Transformer deleted successfully!", "Success", MessageBoxButtons.OK, MessageBoxIcon.Information);
-                        
+
                         _currentTransformer = null;
                         await LoadTransformersAsync();
                         ClearFormFields();
@@ -667,13 +669,13 @@ namespace Transformer
             txtInducedOverVoltage.Enabled = editMode;
             txtHvVoltage.Enabled = editMode;
             txtLVVoltage.Enabled = editMode;
-            
+
             // Enable/disable DataGridViews
             dgvWindingResistance.Enabled = editMode;
             dgvVoltageRatio.Enabled = editMode;
             dgvNoLoadLoss.Enabled = editMode;
             dgvLoadLoss.Enabled = editMode;
-            
+
             // Control button states
             btnNew.Enabled = !editMode;
             btnEdit.Enabled = !editMode && _currentTransformer != null;

@@ -6,6 +6,7 @@ namespace Transformer.Applications.Interfaces
     {
         Task<IEnumerable<MasterData>> GetByCategoryAsync(string category);
         Task<IEnumerable<MasterData>> GetByKeywordAsync(string keyword);
+        Task<string> GetByIdAsync(int id);
         Task<MasterData> AddAsync(MasterData masterData);
         Task UpdateAsync(MasterData masterData);
         Task DeleteAsync(int id);

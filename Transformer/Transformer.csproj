@@ -16,11 +16,18 @@
 	  <PackageReference Include="Microsoft.Extensions.DependencyInjection" Version="9.0.10" />
 	  <PackageReference Include="MaterialSkin.2" Version="2.3.1" />
 	  <PackageReference Include="WinForms.DataVisualization" Version="1.10.0" />
+	  <PackageReference Include="System.Configuration.ConfigurationManager" Version="9.0.0" />
   </ItemGroup>
 
   <ItemGroup>
     <ProjectReference Include="..\Transformer.Application\Transformer.Applications.csproj" />
     <ProjectReference Include="..\Transformer.Infrastructure\Transformer.Infrastructure.csproj" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <Reference Include="ModComTCP">
+      <HintPath>bin\Debug\net8.0-windows\ModComTCP.dll</HintPath>
+    </Reference>
   </ItemGroup>
 
   <ItemGroup>

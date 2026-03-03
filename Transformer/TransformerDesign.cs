@@ -169,6 +169,25 @@ namespace Transformer
                 );
 
                 BindComboBox<Dropdown>(
+                  CmbHVtoE,
+                  (IList<Dropdown>)await _masterDataService.GetDropdownValuesAsync("IR"),
+                  "Value",
+                  "Id"
+              );
+                BindComboBox<Dropdown>(
+                   CmbLVtoE,
+                   (IList<Dropdown>)await _masterDataService.GetDropdownValuesAsync("IR"),
+                   "Value",
+                   "Id"
+               );
+                BindComboBox<Dropdown>(
+                   CmbHVtoLV,
+                   (IList<Dropdown>)await _masterDataService.GetDropdownValuesAsync("IR"),
+                   "Value",
+                   "Id"
+               );
+
+                BindComboBox<Dropdown>(
                     cmbCTRatio,
                    (IList<Dropdown>)await _masterDataService.GetDropdownValuesAsync("CTLoadLoss"),
                     "Value",
@@ -202,7 +221,7 @@ namespace Transformer
                    (IList<Dropdown>)await _masterDataService.GetDropdownValuesAsync("Time"),
                    "Value",
                    "Id"
-               );
+               );              
 
                 BindComboBox<Dropdown>(
                   cmbPtRatioiovt,
@@ -405,6 +424,9 @@ namespace Transformer
 
                 //Insulation Resistance
                 designData.InsulationTime = Convert.ToInt32(cmbTime.SelectedValue);
+                designData.HvtoE = Convert.ToInt32(CmbHVtoE.SelectedValue);
+                designData.LVtoE = Convert.ToInt32(CmbLVtoE.SelectedValue);
+                designData.HVtoLV = Convert.ToInt32(CmbHVtoLV.SelectedValue);
 
                 //Voltage Ratio
                 designData.AcceptanceCriteriavoltageRatio = txtAcceptanceCriteria.Text;

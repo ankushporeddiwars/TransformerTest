@@ -47,6 +47,7 @@ namespace Transformer
             services.AddScoped<IInducedOverVoltageTestRepository, InducedOverVoltageTestRepository>();
             services.AddScoped<IHighVoltageTestRepository, HighVoltageTestRepository>();
             services.AddScoped<ITemperatureRiseTestRepository, TemperatureRiseTestRepository>();
+            services.AddScoped<ILotRepository, LotRepository>();
             // Test services
             services.AddScoped<TransformerTestService>();
             services.AddScoped<TestManager>();
@@ -70,7 +71,7 @@ namespace Transformer
             services.AddScoped<MasterDataService>();
             services.AddScoped<TransformerTestService>();
             services.AddScoped<TestManager>();
-
+            services.AddScoped<LotService>();
             // Forms
             //services.AddTransient<TransformerTestingForm>();
 

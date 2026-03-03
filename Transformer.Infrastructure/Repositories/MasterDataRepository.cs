@@ -59,5 +59,11 @@ namespace Transformer.Infrastructure.Repositories
                 await _context.SaveChangesAsync();
             }
         }
+
+        public async Task<string> GetByIdAsync(int id)
+        {
+            return await _context.MasterData
+                .Where(x => x.Id == id).Select(x => x.Value).FirstOrDefaultAsync();
+        }
     }
 }

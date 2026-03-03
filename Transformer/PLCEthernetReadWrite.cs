@@ -1,0 +1,95 @@
+﻿using System;
+using System.IO;
+using System.Linq;
+
+public class PLCEthernetReadWrite : IDisposable
+{
+    // Assuming ModComTCP namespace exists and is referenced
+    public ModComTCP.ModComTCP modcom = new ModComTCP.ModComTCP();
+    public string IPAddress { get; set; }
+    public string Port { get; set; } = "502";
+
+    public PLCEthernetReadWrite(string ipAddress)
+    {
+        Initialize(ipAddress, "502");
+    }
+
+    public PLCEthernetReadWrite(string ipAddress, string port)
+    {
+        Initialize(ipAddress, port);
+    }
+
+    private void Initialize(string ip, string port)
+    {
+        IPAddress = ip;
+        Port = port;
+        modcom.IPaddress = ip;
+        modcom.TCPport = int.Parse(port);
+        modcom.DataCommBusy = false;
+        modcom.PLCType = ModComTCP.ModComTCP.EnPLCType.EnModbusTCP;
+        modcom.TCPconnect();
+    }
+
+    public void ConnectPLC()
+    {
+        modcom.IPaddress = IPAddress;
+        modcom.TCPport = int.Parse(Port);
+        modcom.DataCommBusy = false;
+        modcom.PLCType = ModComTCP.ModComTCP.EnPLCType.EnModbusTCP;
+        modcom.TCPconnect();
+        modcom.TriggerSendRecMessageEvent = false;
+    }
+
+    public void WriteWord(string mbus, int value)
+    {
+        try
+        {
+            // Implementation logic here
+            // modcom.WritePLCtcp(mbus, value, 2);
+        }
+        catch (Exception ex)
+        {
+            Console.WriteLine($"Write Error: {ex.Message}");
+        }
+    }
+
+    public string ReadWord(string mbus)
+    {
+        try
+        {
+            object readValue = new int[5];
+            object readSize = 3;
+            short resp = modcom.ReadPLCtcp(ref mbus, ref readValue, ref readSize);
+            return ((int[])readValue)[1].ToString();
+        }
+        catch
+        {
+            return "0";
+        }
+    }
+
+    private void WriteFile(string mbus, string value)
+    {
+        string path = @"c:\Windows\PLCValues.dat";
+        var lines = File.Exists(path) ? File.ReadAllLines(path).ToList() : new System.Collections.Generic.List<string>();
+
+        bool found = false;
+        for (int i = 0; i < lines.Count; i++)
+        {
+            if (lines[i].Split(' ')[0] == mbus)
+            {
+                lines[i] = $"{mbus} {value}";
+                found = true;
+                break;
+            }
+        }
+
+        if (!found) lines.Add($"{mbus} {value}");
+        File.WriteAllLines(path, lines);
+    }
+
+    public void Dispose()
+    {
+        modcom?.TCPClose();
+    }
+}

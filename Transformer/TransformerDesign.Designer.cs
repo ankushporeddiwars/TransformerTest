@@ -146,7 +146,13 @@
             txtAcceptanceCriteria = new TextBox();
             label32 = new Label();
             tabInsulationResistance = new TabPage();
+            label51 = new Label();
+            label31 = new Label();
+            label1 = new Label();
             label33 = new Label();
+            CmbHVtoLV = new ComboBox();
+            CmbLVtoE = new ComboBox();
+            CmbHVtoE = new ComboBox();
             cmbTime = new ComboBox();
             tabNoLoadLoss = new TabPage();
             label37 = new Label();
@@ -1244,7 +1250,7 @@
             cmblvCurrent.DropDownStyle = ComboBoxStyle.DropDownList;
             cmblvCurrent.Font = new Font("Segoe UI", 9F);
             cmblvCurrent.FormattingEnabled = true;
-            cmblvCurrent.Location = new Point(1573, 179);
+            cmblvCurrent.Location = new Point(1592, 194);
             cmblvCurrent.Name = "cmblvCurrent";
             cmblvCurrent.Size = new Size(140, 40);
             cmblvCurrent.TabIndex = 15;
@@ -1254,7 +1260,7 @@
             cmbhvCurrent.DropDownStyle = ComboBoxStyle.DropDownList;
             cmbhvCurrent.Font = new Font("Segoe UI", 9F);
             cmbhvCurrent.FormattingEnabled = true;
-            cmbhvCurrent.Location = new Point(1573, 119);
+            cmbhvCurrent.Location = new Point(1592, 134);
             cmbhvCurrent.Name = "cmbhvCurrent";
             cmbhvCurrent.Size = new Size(140, 40);
             cmbhvCurrent.TabIndex = 15;
@@ -1544,7 +1550,13 @@
             // 
             // tabInsulationResistance
             // 
+            tabInsulationResistance.Controls.Add(label51);
+            tabInsulationResistance.Controls.Add(label31);
+            tabInsulationResistance.Controls.Add(label1);
             tabInsulationResistance.Controls.Add(label33);
+            tabInsulationResistance.Controls.Add(CmbHVtoLV);
+            tabInsulationResistance.Controls.Add(CmbLVtoE);
+            tabInsulationResistance.Controls.Add(CmbHVtoE);
             tabInsulationResistance.Controls.Add(cmbTime);
             tabInsulationResistance.Location = new Point(8, 46);
             tabInsulationResistance.Margin = new Padding(6);
@@ -1554,23 +1566,89 @@
             tabInsulationResistance.Text = "Insulation Resistance";
             tabInsulationResistance.UseVisualStyleBackColor = true;
             // 
+            // label51
+            // 
+            label51.AutoSize = true;
+            label51.Font = new Font("Segoe UI", 9F);
+            label51.Location = new Point(75, 231);
+            label51.Margin = new Padding(6, 0, 6, 0);
+            label51.Name = "label51";
+            label51.Size = new Size(142, 32);
+            label51.TabIndex = 5;
+            label51.Text = "HV / LV (V) :";
+            // 
+            // label31
+            // 
+            label31.AutoSize = true;
+            label31.Font = new Font("Segoe UI", 9F);
+            label31.Location = new Point(14, 179);
+            label31.Margin = new Padding(6, 0, 6, 0);
+            label31.Name = "label31";
+            label31.Size = new Size(198, 32);
+            label31.TabIndex = 5;
+            label31.Text = "LV / (HV + E) (V) :";
+            // 
+            // label1
+            // 
+            label1.AutoSize = true;
+            label1.Font = new Font("Segoe UI", 9F);
+            label1.Location = new Point(13, 127);
+            label1.Margin = new Padding(6, 0, 6, 0);
+            label1.Name = "label1";
+            label1.Size = new Size(198, 32);
+            label1.TabIndex = 5;
+            label1.Text = "HV / (LV + E) (V) :";
+            // 
             // label33
             // 
             label33.AutoSize = true;
             label33.Font = new Font("Segoe UI", 9F);
-            label33.Location = new Point(21, 75);
+            label33.Location = new Point(75, 77);
             label33.Margin = new Padding(6, 0, 6, 0);
             label33.Name = "label33";
             label33.Size = new Size(137, 32);
             label33.TabIndex = 5;
             label33.Text = "Time (Sec) :";
             // 
+            // CmbHVtoLV
+            // 
+            CmbHVtoLV.DropDownStyle = ComboBoxStyle.DropDownList;
+            CmbHVtoLV.Font = new Font("Segoe UI", 9F);
+            CmbHVtoLV.FormattingEnabled = true;
+            CmbHVtoLV.Location = new Point(237, 231);
+            CmbHVtoLV.Margin = new Padding(6);
+            CmbHVtoLV.Name = "CmbHVtoLV";
+            CmbHVtoLV.Size = new Size(145, 40);
+            CmbHVtoLV.TabIndex = 15;
+            // 
+            // CmbLVtoE
+            // 
+            CmbLVtoE.DropDownStyle = ComboBoxStyle.DropDownList;
+            CmbLVtoE.Font = new Font("Segoe UI", 9F);
+            CmbLVtoE.FormattingEnabled = true;
+            CmbLVtoE.Location = new Point(237, 179);
+            CmbLVtoE.Margin = new Padding(6);
+            CmbLVtoE.Name = "CmbLVtoE";
+            CmbLVtoE.Size = new Size(145, 40);
+            CmbLVtoE.TabIndex = 15;
+            // 
+            // CmbHVtoE
+            // 
+            CmbHVtoE.DropDownStyle = ComboBoxStyle.DropDownList;
+            CmbHVtoE.Font = new Font("Segoe UI", 9F);
+            CmbHVtoE.FormattingEnabled = true;
+            CmbHVtoE.Location = new Point(237, 127);
+            CmbHVtoE.Margin = new Padding(6);
+            CmbHVtoE.Name = "CmbHVtoE";
+            CmbHVtoE.Size = new Size(145, 40);
+            CmbHVtoE.TabIndex = 15;
+            // 
             // cmbTime
             // 
             cmbTime.DropDownStyle = ComboBoxStyle.DropDownList;
             cmbTime.Font = new Font("Segoe UI", 9F);
             cmbTime.FormattingEnabled = true;
-            cmbTime.Location = new Point(188, 75);
+            cmbTime.Location = new Point(237, 75);
             cmbTime.Margin = new Padding(6);
             cmbTime.Name = "cmbTime";
             cmbTime.Size = new Size(145, 40);
@@ -2384,5 +2462,11 @@
         private MaterialSkin.Controls.MaterialButton btnEdit;
         private MaterialSkin.Controls.MaterialButton btnSave;
         private ComboBox cmbTemplateList;
+        private Label label51;
+        private Label label31;
+        private Label label1;
+        private ComboBox CmbHVtoLV;
+        private ComboBox CmbLVtoE;
+        private ComboBox CmbHVtoE;
     }
 }

@@ -18,77 +18,117 @@ namespace Transformer
         private void InitializeComponent()
         {
             grpHeader = new GroupBox();
-            btnAddTrafo = new Button();
-            txtAddTrafo = new TextBox();
+            PnlAutoSrNo = new Panel();
+            BtnGenerate = new Button();
+            TxtSerialText = new TextBox();
+            BtnAddLot = new Button();
+            TxtAddTrafo = new TextBox();
             lblAddTrafo = new Label();
-            txtLotName = new TextBox();
+            TxtLot = new TextBox();
             lblLotName = new Label();
-            dtpTestDate = new DateTimePicker();
+            DtptestDate = new DateTimePicker();
             lblTestDate = new Label();
-            btnGenerate = new Button();
-            txtSerialPrefix = new TextBox();
-            chkAutoGenerate = new CheckBox();
-            txtUnderTest = new TextBox();
+            ChkAutoSrNo = new CheckBox();
+            TxtNoTrans = new TextBox();
             lblUnderTest = new Label();
-            txtCompleted = new TextBox();
+            LblTransComp = new TextBox();
             lblCompleted = new Label();
-            txtTotal = new TextBox();
+            LblTransNo = new TextBox();
             lblTotal = new Label();
-            lvTransformers = new ListView();
-            colSerialNo = new ColumnHeader();
-            colLotNo = new ColumnHeader();
+            DgvTransNos = new DataGridView();
             pnlBottom = new FlowLayoutPanel();
             btnSave = new Button();
             btnClose = new Button();
+            TabC = new TabControl();
+            TabSerialNo = new TabPage();
+            TabLot = new TabPage();
+            DgvLot = new DataGridView();
             grpHeader.SuspendLayout();
+            PnlAutoSrNo.SuspendLayout();
+            ((System.ComponentModel.ISupportInitialize)DgvTransNos).BeginInit();
             pnlBottom.SuspendLayout();
+            TabC.SuspendLayout();
+            TabSerialNo.SuspendLayout();
+            TabLot.SuspendLayout();
+            ((System.ComponentModel.ISupportInitialize)DgvLot).BeginInit();
             SuspendLayout();
             // 
             // grpHeader
             // 
             grpHeader.BackColor = Color.White;
-            grpHeader.Controls.Add(btnAddTrafo);
-            grpHeader.Controls.Add(txtAddTrafo);
+            grpHeader.Controls.Add(PnlAutoSrNo);
+            grpHeader.Controls.Add(BtnAddLot);
+            grpHeader.Controls.Add(TxtAddTrafo);
             grpHeader.Controls.Add(lblAddTrafo);
-            grpHeader.Controls.Add(txtLotName);
+            grpHeader.Controls.Add(TxtLot);
             grpHeader.Controls.Add(lblLotName);
-            grpHeader.Controls.Add(dtpTestDate);
+            grpHeader.Controls.Add(DtptestDate);
             grpHeader.Controls.Add(lblTestDate);
-            grpHeader.Controls.Add(btnGenerate);
-            grpHeader.Controls.Add(txtSerialPrefix);
-            grpHeader.Controls.Add(chkAutoGenerate);
-            grpHeader.Controls.Add(txtUnderTest);
+            grpHeader.Controls.Add(ChkAutoSrNo);
+            grpHeader.Controls.Add(TxtNoTrans);
             grpHeader.Controls.Add(lblUnderTest);
-            grpHeader.Controls.Add(txtCompleted);
+            grpHeader.Controls.Add(LblTransComp);
             grpHeader.Controls.Add(lblCompleted);
-            grpHeader.Controls.Add(txtTotal);
+            grpHeader.Controls.Add(LblTransNo);
             grpHeader.Controls.Add(lblTotal);
             grpHeader.Dock = DockStyle.Top;
             grpHeader.Location = new Point(0, 0);
-            grpHeader.Margin = new Padding(6, 6, 6, 6);
+            grpHeader.Margin = new Padding(6);
             grpHeader.Name = "grpHeader";
-            grpHeader.Padding = new Padding(6, 6, 6, 6);
+            grpHeader.Padding = new Padding(6);
             grpHeader.Size = new Size(1486, 384);
             grpHeader.TabIndex = 0;
             grpHeader.TabStop = false;
             // 
-            // btnAddTrafo
+            // PnlAutoSrNo
             // 
-            btnAddTrafo.Location = new Point(1263, 128);
-            btnAddTrafo.Margin = new Padding(6, 6, 6, 6);
-            btnAddTrafo.Name = "btnAddTrafo";
-            btnAddTrafo.Size = new Size(186, 49);
-            btnAddTrafo.TabIndex = 15;
-            btnAddTrafo.Text = "Ok";
-            btnAddTrafo.UseVisualStyleBackColor = true;
+            PnlAutoSrNo.Controls.Add(BtnGenerate);
+            PnlAutoSrNo.Controls.Add(TxtSerialText);
+            PnlAutoSrNo.Location = new Point(351, 274);
+            PnlAutoSrNo.Name = "PnlAutoSrNo";
+            PnlAutoSrNo.Size = new Size(491, 57);
+            PnlAutoSrNo.TabIndex = 16;
             // 
-            // txtAddTrafo
+            // BtnGenerate
             // 
-            txtAddTrafo.Location = new Point(1021, 128);
-            txtAddTrafo.Margin = new Padding(6, 6, 6, 6);
-            txtAddTrafo.Name = "txtAddTrafo";
-            txtAddTrafo.Size = new Size(219, 39);
-            txtAddTrafo.TabIndex = 14;
+            BtnGenerate.Enabled = false;
+            BtnGenerate.Location = new Point(265, 6);
+            BtnGenerate.Margin = new Padding(6);
+            BtnGenerate.Name = "BtnGenerate";
+            BtnGenerate.Size = new Size(186, 49);
+            BtnGenerate.TabIndex = 8;
+            BtnGenerate.Text = "Generate";
+            BtnGenerate.UseVisualStyleBackColor = true;
+            BtnGenerate.Click += BtnGenerate_Click;
+            // 
+            // TxtSerialText
+            // 
+            TxtSerialText.Enabled = false;
+            TxtSerialText.Location = new Point(14, 11);
+            TxtSerialText.Margin = new Padding(6);
+            TxtSerialText.Name = "TxtSerialText";
+            TxtSerialText.Size = new Size(182, 39);
+            TxtSerialText.TabIndex = 7;
+            TxtSerialText.Leave += TxtSerialText_Leave;
+            // 
+            // BtnAddLot
+            // 
+            BtnAddLot.Location = new Point(1263, 128);
+            BtnAddLot.Margin = new Padding(6);
+            BtnAddLot.Name = "BtnAddLot";
+            BtnAddLot.Size = new Size(186, 49);
+            BtnAddLot.TabIndex = 15;
+            BtnAddLot.Text = "Ok";
+            BtnAddLot.UseVisualStyleBackColor = true;
+            BtnAddLot.Click += BtnAddLot_Click;
+            // 
+            // TxtAddTrafo
+            // 
+            TxtAddTrafo.Location = new Point(1021, 128);
+            TxtAddTrafo.Margin = new Padding(6);
+            TxtAddTrafo.Name = "TxtAddTrafo";
+            TxtAddTrafo.Size = new Size(219, 39);
+            TxtAddTrafo.TabIndex = 14;
             // 
             // lblAddTrafo
             // 
@@ -100,13 +140,13 @@ namespace Transformer
             lblAddTrafo.TabIndex = 13;
             lblAddTrafo.Text = "Add Trafo to PO:";
             // 
-            // txtLotName
+            // TxtLot
             // 
-            txtLotName.Location = new Point(1021, 203);
-            txtLotName.Margin = new Padding(6, 6, 6, 6);
-            txtLotName.Name = "txtLotName";
-            txtLotName.Size = new Size(424, 39);
-            txtLotName.TabIndex = 12;
+            TxtLot.Location = new Point(1021, 203);
+            TxtLot.Margin = new Padding(6);
+            TxtLot.Name = "TxtLot";
+            TxtLot.Size = new Size(424, 39);
+            TxtLot.TabIndex = 12;
             // 
             // lblLotName
             // 
@@ -118,14 +158,14 @@ namespace Transformer
             lblLotName.TabIndex = 11;
             lblLotName.Text = "LOT Name:";
             // 
-            // dtpTestDate
+            // DtptestDate
             // 
-            dtpTestDate.Format = DateTimePickerFormat.Short;
-            dtpTestDate.Location = new Point(1021, 53);
-            dtpTestDate.Margin = new Padding(6, 6, 6, 6);
-            dtpTestDate.Name = "dtpTestDate";
-            dtpTestDate.Size = new Size(424, 39);
-            dtpTestDate.TabIndex = 10;
+            DtptestDate.Format = DateTimePickerFormat.Short;
+            DtptestDate.Location = new Point(1021, 53);
+            DtptestDate.Margin = new Padding(6);
+            DtptestDate.Name = "DtptestDate";
+            DtptestDate.Size = new Size(424, 39);
+            DtptestDate.TabIndex = 10;
             // 
             // lblTestDate
             // 
@@ -137,47 +177,29 @@ namespace Transformer
             lblTestDate.TabIndex = 9;
             lblTestDate.Text = "Test Date:";
             // 
-            // btnGenerate
+            // ChkAutoSrNo
             // 
-            btnGenerate.Enabled = false;
-            btnGenerate.Location = new Point(539, 277);
-            btnGenerate.Margin = new Padding(6, 6, 6, 6);
-            btnGenerate.Name = "btnGenerate";
-            btnGenerate.Size = new Size(186, 49);
-            btnGenerate.TabIndex = 8;
-            btnGenerate.Text = "Generate";
-            btnGenerate.UseVisualStyleBackColor = true;
+            ChkAutoSrNo.AutoSize = true;
+            ChkAutoSrNo.Location = new Point(37, 282);
+            ChkAutoSrNo.Margin = new Padding(6);
+            ChkAutoSrNo.Name = "ChkAutoSrNo";
+            ChkAutoSrNo.Size = new Size(305, 36);
+            ChkAutoSrNo.TabIndex = 6;
+            ChkAutoSrNo.Text = "Auto Generate Serial No";
+            ChkAutoSrNo.UseVisualStyleBackColor = true;
+            ChkAutoSrNo.CheckedChanged += ChkAutoSrNo_CheckedChanged;
             // 
-            // txtSerialPrefix
+            // TxtNoTrans
             // 
-            txtSerialPrefix.Enabled = false;
-            txtSerialPrefix.Location = new Point(334, 277);
-            txtSerialPrefix.Margin = new Padding(6, 6, 6, 6);
-            txtSerialPrefix.Name = "txtSerialPrefix";
-            txtSerialPrefix.Size = new Size(182, 39);
-            txtSerialPrefix.TabIndex = 7;
-            // 
-            // chkAutoGenerate
-            // 
-            chkAutoGenerate.AutoSize = true;
-            chkAutoGenerate.Location = new Point(37, 282);
-            chkAutoGenerate.Margin = new Padding(6, 6, 6, 6);
-            chkAutoGenerate.Name = "chkAutoGenerate";
-            chkAutoGenerate.Size = new Size(305, 36);
-            chkAutoGenerate.TabIndex = 6;
-            chkAutoGenerate.Text = "Auto Generate Serial No";
-            chkAutoGenerate.UseVisualStyleBackColor = true;
-            // 
-            // txtUnderTest
-            // 
-            txtUnderTest.BackColor = Color.White;
-            txtUnderTest.Location = new Point(409, 192);
-            txtUnderTest.Margin = new Padding(6, 6, 6, 6);
-            txtUnderTest.Name = "txtUnderTest";
-            txtUnderTest.ReadOnly = true;
-            txtUnderTest.Size = new Size(312, 39);
-            txtUnderTest.TabIndex = 5;
-            txtUnderTest.Text = "0";
+            TxtNoTrans.BackColor = Color.White;
+            TxtNoTrans.Location = new Point(409, 192);
+            TxtNoTrans.Margin = new Padding(6);
+            TxtNoTrans.Name = "TxtNoTrans";
+            TxtNoTrans.ReadOnly = true;
+            TxtNoTrans.Size = new Size(312, 39);
+            TxtNoTrans.TabIndex = 5;
+            TxtNoTrans.Text = "0";
+            TxtNoTrans.TextChanged += TxtNoTrans_TextChanged;
             // 
             // lblUnderTest
             // 
@@ -189,15 +211,15 @@ namespace Transformer
             lblUnderTest.TabIndex = 4;
             lblUnderTest.Text = "No. of Transformers under Test:";
             // 
-            // txtCompleted
+            // LblTransComp
             // 
-            txtCompleted.BackColor = Color.FromArgb(255, 248, 220);
-            txtCompleted.Location = new Point(409, 124);
-            txtCompleted.Margin = new Padding(6, 6, 6, 6);
-            txtCompleted.Name = "txtCompleted";
-            txtCompleted.Size = new Size(312, 39);
-            txtCompleted.TabIndex = 3;
-            txtCompleted.Text = "0";
+            LblTransComp.BackColor = Color.FromArgb(255, 248, 220);
+            LblTransComp.Location = new Point(409, 128);
+            LblTransComp.Margin = new Padding(6);
+            LblTransComp.Name = "LblTransComp";
+            LblTransComp.Size = new Size(312, 39);
+            LblTransComp.TabIndex = 3;
+            LblTransComp.Text = "0";
             // 
             // lblCompleted
             // 
@@ -209,14 +231,15 @@ namespace Transformer
             lblCompleted.TabIndex = 2;
             lblCompleted.Text = "No. of Transformers Completed:";
             // 
-            // txtTotal
+            // LblTransNo
             // 
-            txtTotal.BackColor = Color.FromArgb(255, 248, 220);
-            txtTotal.Location = new Point(409, 53);
-            txtTotal.Margin = new Padding(6, 6, 6, 6);
-            txtTotal.Name = "txtTotal";
-            txtTotal.Size = new Size(312, 39);
-            txtTotal.TabIndex = 1;
+            LblTransNo.BackColor = Color.FromArgb(255, 248, 220);
+            LblTransNo.Location = new Point(409, 53);
+            LblTransNo.Margin = new Padding(6);
+            LblTransNo.Name = "LblTransNo";
+            LblTransNo.Size = new Size(312, 39);
+            LblTransNo.TabIndex = 1;
+            LblTransNo.TextChanged += lblTransNo_TextChanged;
             // 
             // lblTotal
             // 
@@ -228,30 +251,20 @@ namespace Transformer
             lblTotal.TabIndex = 0;
             lblTotal.Text = "Total No. of Transformers:";
             // 
-            // lvTransformers
+            // DgvTransNos
             // 
-            lvTransformers.BackColor = Color.White;
-            lvTransformers.Columns.AddRange(new ColumnHeader[] { colSerialNo, colLotNo });
-            lvTransformers.Dock = DockStyle.Fill;
-            lvTransformers.FullRowSelect = true;
-            lvTransformers.GridLines = true;
-            lvTransformers.Location = new Point(0, 384);
-            lvTransformers.Margin = new Padding(6, 6, 6, 6);
-            lvTransformers.Name = "lvTransformers";
-            lvTransformers.Size = new Size(1486, 683);
-            lvTransformers.TabIndex = 1;
-            lvTransformers.UseCompatibleStateImageBehavior = false;
-            lvTransformers.View = View.Details;
-            // 
-            // colSerialNo
-            // 
-            colSerialNo.Text = "Serial No";
-            colSerialNo.Width = 400;
-            // 
-            // colLotNo
-            // 
-            colLotNo.Text = "LOT No.";
-            colLotNo.Width = 380;
+            DgvTransNos.AllowUserToAddRows = false;
+            DgvTransNos.BackgroundColor = Color.White;
+            DgvTransNos.ColumnHeadersHeightSizeMode = DataGridViewColumnHeadersHeightSizeMode.AutoSize;
+            DgvTransNos.GridColor = SystemColors.ControlDark;
+            DgvTransNos.Location = new Point(6, 6);
+            DgvTransNos.Margin = new Padding(6);
+            DgvTransNos.Name = "DgvTransNos";
+            DgvTransNos.RowHeadersVisible = false;
+            DgvTransNos.RowHeadersWidth = 82;
+            DgvTransNos.Size = new Size(1439, 131);
+            DgvTransNos.TabIndex = 1;
+            DgvTransNos.CellEndEdit += DgvTransNos_CellEndEdit;
             // 
             // pnlBottom
             // 
@@ -261,7 +274,7 @@ namespace Transformer
             pnlBottom.Dock = DockStyle.Bottom;
             pnlBottom.FlowDirection = FlowDirection.RightToLeft;
             pnlBottom.Location = new Point(0, 1067);
-            pnlBottom.Margin = new Padding(6, 6, 6, 6);
+            pnlBottom.Margin = new Padding(6);
             pnlBottom.Name = "pnlBottom";
             pnlBottom.Padding = new Padding(19, 21, 19, 21);
             pnlBottom.Size = new Size(1486, 128);
@@ -274,12 +287,13 @@ namespace Transformer
             btnSave.Font = new Font("Segoe UI", 9F, FontStyle.Bold);
             btnSave.ForeColor = Color.White;
             btnSave.Location = new Point(1243, 27);
-            btnSave.Margin = new Padding(6, 6, 6, 6);
+            btnSave.Margin = new Padding(6);
             btnSave.Name = "btnSave";
             btnSave.Size = new Size(199, 75);
             btnSave.TabIndex = 0;
             btnSave.Text = "Save";
             btnSave.UseVisualStyleBackColor = false;
+            btnSave.Click += BtnSave_Click;
             // 
             // btnClose
             // 
@@ -288,12 +302,60 @@ namespace Transformer
             btnClose.Font = new Font("Segoe UI", 9F, FontStyle.Bold);
             btnClose.ForeColor = Color.White;
             btnClose.Location = new Point(1032, 27);
-            btnClose.Margin = new Padding(6, 6, 6, 6);
+            btnClose.Margin = new Padding(6);
             btnClose.Name = "btnClose";
             btnClose.Size = new Size(199, 75);
             btnClose.TabIndex = 1;
             btnClose.Text = "Close";
             btnClose.UseVisualStyleBackColor = false;
+            btnClose.Click += BtnClose_Click;
+            // 
+            // TabC
+            // 
+            TabC.Controls.Add(TabSerialNo);
+            TabC.Controls.Add(TabLot);
+            TabC.Location = new Point(13, 391);
+            TabC.Name = "TabC";
+            TabC.SelectedIndex = 0;
+            TabC.Size = new Size(1461, 200);
+            TabC.TabIndex = 3;
+            TabC.SelectedIndexChanged += TabC_SelectedIndexChanged;
+            // 
+            // TabSerialNo
+            // 
+            TabSerialNo.Controls.Add(DgvTransNos);
+            TabSerialNo.Location = new Point(8, 46);
+            TabSerialNo.Name = "TabSerialNo";
+            TabSerialNo.Padding = new Padding(3);
+            TabSerialNo.Size = new Size(1445, 146);
+            TabSerialNo.TabIndex = 0;
+            TabSerialNo.Text = "Serial No";
+            TabSerialNo.UseVisualStyleBackColor = true;
+            // 
+            // TabLot
+            // 
+            TabLot.Controls.Add(DgvLot);
+            TabLot.Location = new Point(8, 46);
+            TabLot.Name = "TabLot";
+            TabLot.Padding = new Padding(3);
+            TabLot.Size = new Size(1445, 146);
+            TabLot.TabIndex = 1;
+            TabLot.Text = "LOT No.";
+            TabLot.UseVisualStyleBackColor = true;
+            // 
+            // DgvLot
+            // 
+            DgvLot.AllowUserToAddRows = false;
+            DgvLot.BackgroundColor = Color.White;
+            DgvLot.ColumnHeadersHeightSizeMode = DataGridViewColumnHeadersHeightSizeMode.AutoSize;
+            DgvLot.GridColor = SystemColors.ControlDark;
+            DgvLot.Location = new Point(3, 8);
+            DgvLot.Margin = new Padding(6);
+            DgvLot.Name = "DgvLot";
+            DgvLot.RowHeadersVisible = false;
+            DgvLot.RowHeadersWidth = 82;
+            DgvLot.Size = new Size(1439, 131);
+            DgvLot.TabIndex = 2;
             // 
             // FrmLot
             // 
@@ -301,19 +363,27 @@ namespace Transformer
             AutoScaleMode = AutoScaleMode.Font;
             BackColor = Color.FromArgb(255, 224, 192);
             ClientSize = new Size(1486, 1195);
-            Controls.Add(lvTransformers);
+            Controls.Add(TabC);
             Controls.Add(pnlBottom);
             Controls.Add(grpHeader);
             FormBorderStyle = FormBorderStyle.FixedDialog;
-            Margin = new Padding(6, 6, 6, 6);
+            Margin = new Padding(6);
             MaximizeBox = false;
             MinimizeBox = false;
             Name = "FrmLot";
             StartPosition = FormStartPosition.CenterScreen;
             Text = "FrmLot";
+            Load += FrmLot_Load;
             grpHeader.ResumeLayout(false);
             grpHeader.PerformLayout();
+            PnlAutoSrNo.ResumeLayout(false);
+            PnlAutoSrNo.PerformLayout();
+            ((System.ComponentModel.ISupportInitialize)DgvTransNos).EndInit();
             pnlBottom.ResumeLayout(false);
+            TabC.ResumeLayout(false);
+            TabSerialNo.ResumeLayout(false);
+            TabLot.ResumeLayout(false);
+            ((System.ComponentModel.ISupportInitialize)DgvLot).EndInit();
             ResumeLayout(false);
         }
 
@@ -321,26 +391,29 @@ namespace Transformer
 
         private System.Windows.Forms.GroupBox grpHeader;
         private System.Windows.Forms.Label lblTotal;
-        private System.Windows.Forms.TextBox txtTotal;
-        private System.Windows.Forms.TextBox txtCompleted;
+        private System.Windows.Forms.TextBox LblTransNo;
+        private System.Windows.Forms.TextBox LblTransComp;
         private System.Windows.Forms.Label lblCompleted;
-        private System.Windows.Forms.TextBox txtUnderTest;
+        private System.Windows.Forms.TextBox TxtNoTrans;
         private System.Windows.Forms.Label lblUnderTest;
-        private System.Windows.Forms.CheckBox chkAutoGenerate;
-        private System.Windows.Forms.TextBox txtSerialPrefix;
-        private System.Windows.Forms.Button btnGenerate;
-        private System.Windows.Forms.DateTimePicker dtpTestDate;
+        private System.Windows.Forms.CheckBox ChkAutoSrNo;
+        private System.Windows.Forms.TextBox TxtSerialText;
+        private System.Windows.Forms.Button BtnGenerate;
+        private System.Windows.Forms.DateTimePicker DtptestDate;
         private System.Windows.Forms.Label lblTestDate;
-        private System.Windows.Forms.TextBox txtLotName;
+        private System.Windows.Forms.TextBox TxtLot;
         private System.Windows.Forms.Label lblLotName;
-        private System.Windows.Forms.TextBox txtAddTrafo;
+        private System.Windows.Forms.TextBox TxtAddTrafo;
         private System.Windows.Forms.Label lblAddTrafo;
-        private System.Windows.Forms.Button btnAddTrafo;
-        private System.Windows.Forms.ListView lvTransformers;
-        private System.Windows.Forms.ColumnHeader colSerialNo;
-        private System.Windows.Forms.ColumnHeader colLotNo;
+        private System.Windows.Forms.Button BtnAddLot;
+        private System.Windows.Forms.DataGridView DgvTransNos;
         private System.Windows.Forms.FlowLayoutPanel pnlBottom;
         private System.Windows.Forms.Button btnSave;
         private System.Windows.Forms.Button btnClose;
+        private Panel PnlAutoSrNo;
+        private TabControl TabC;
+        private TabPage TabSerialNo;
+        private TabPage TabLot;
+        private DataGridView DgvLot;
     }
 }

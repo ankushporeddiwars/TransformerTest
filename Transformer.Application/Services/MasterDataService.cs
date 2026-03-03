@@ -25,12 +25,30 @@ namespace Transformer.Applications.Services
             }).ToList();
         }
 
-
         public async Task<IEnumerable<string>> GetDropdownValuesByKeywordAsync(string keyword)
         {
             _logger.LogInfo($"Service: Getting dropdown values for keyword: {keyword}");
             var data = await _repository.GetByKeywordAsync(keyword);
             return data.Select(x => x.Value);
+        }
+
+        public async Task<string> GetMasterValueById(int id)
+        {
+            _logger.LogInfo($"Service: Getting dropdown values for id: {id}");
+            var data = await _repository.GetByIdAsync(id);
+            return data ?? string.Empty; 
+        }
+
+        public async Task<Dictionary<int, string>> GetMasterValuesByIds(IEnumerable<int> ids)
+        {
+            _logger.LogInfo($"Service: Getting dropdown values for multiple ids");
+            var result = new Dictionary<int, string>();
+            foreach (var id in ids.Distinct())
+            {
+                var data = await _repository.GetByIdAsync(id);
+                result[id] = data ?? string.Empty;
+            }
+            return result;
         }
     }
 }

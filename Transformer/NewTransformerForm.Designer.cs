@@ -209,6 +209,12 @@ namespace Transformer
             lblDesignData = new Label();
             chkAutoSerial = new CheckBox();
             lblTitle = new Label();
+            label51 = new Label();
+            label1 = new Label();
+            label52 = new Label();
+            CmbHVtoLV = new ComboBox();
+            CmbLVtoE = new ComboBox();
+            CmbHVtoE = new ComboBox();
             pnlMain.SuspendLayout();
             pnlSecond.SuspendLayout();
             groupBox1.SuspendLayout();
@@ -218,20 +224,6 @@ namespace Transformer
             tabControl.SuspendLayout();
             tabWindingResistance.SuspendLayout();
             grpWindingResistance.SuspendLayout();
-            groupBox2.SuspendLayout();
-            grpDesignValue.SuspendLayout();
-            tabVoltageRatio.SuspendLayout();
-            tabInsulationResistance.SuspendLayout();
-            tabNoLoadLoss.SuspendLayout();
-            tabLoadLoss.SuspendLayout();
-            grbCalculation.SuspendLayout();
-            tabIOVT.SuspendLayout();
-            groupBox3.SuspendLayout();
-            groupBox4.SuspendLayout();
-            tabNote.SuspendLayout();
-            pnlFirst.SuspendLayout();
-            ((System.ComponentModel.ISupportInitialize)numTransformers).BeginInit();
-            SuspendLayout();
             groupBox2.SuspendLayout();
             grpDesignValue.SuspendLayout();
             tabVoltageRatio.SuspendLayout();
@@ -584,7 +576,7 @@ namespace Transformer
             label9.AutoSize = true;
             label9.Location = new Point(768, 255);
             label9.Name = "label9";
-            label9.Size = new Size(38, 32);
+            label9.Size = new Size(51, 32);
             label9.TabIndex = 25;
             label9.Text = "�C";
             // 
@@ -1615,6 +1607,12 @@ namespace Transformer
             // 
             // tabInsulationResistance
             // 
+            tabInsulationResistance.Controls.Add(label51);
+            tabInsulationResistance.Controls.Add(label1);
+            tabInsulationResistance.Controls.Add(label52);
+            tabInsulationResistance.Controls.Add(CmbHVtoLV);
+            tabInsulationResistance.Controls.Add(CmbLVtoE);
+            tabInsulationResistance.Controls.Add(CmbHVtoE);
             tabInsulationResistance.Controls.Add(label33);
             tabInsulationResistance.Controls.Add(cmbTime);
             tabInsulationResistance.Location = new Point(8, 46);
@@ -1629,7 +1627,7 @@ namespace Transformer
             // 
             label33.AutoSize = true;
             label33.Font = new Font("Segoe UI", 9F);
-            label33.Location = new Point(21, 75);
+            label33.Location = new Point(67, 86);
             label33.Margin = new Padding(6, 0, 6, 0);
             label33.Name = "label33";
             label33.Size = new Size(137, 32);
@@ -1641,7 +1639,7 @@ namespace Transformer
             cmbTime.DropDownStyle = ComboBoxStyle.DropDownList;
             cmbTime.Font = new Font("Segoe UI", 9F);
             cmbTime.FormattingEnabled = true;
-            cmbTime.Location = new Point(188, 75);
+            cmbTime.Location = new Point(234, 86);
             cmbTime.Margin = new Padding(6);
             cmbTime.Name = "cmbTime";
             cmbTime.Size = new Size(145, 40);
@@ -2488,6 +2486,72 @@ namespace Transformer
             lblTitle.TabIndex = 0;
             lblTitle.Text = "New Transformer - Entry";
             // 
+            // label51
+            // 
+            label51.AutoSize = true;
+            label51.Font = new Font("Segoe UI", 9F);
+            label51.Location = new Point(72, 246);
+            label51.Margin = new Padding(6, 0, 6, 0);
+            label51.Name = "label51";
+            label51.Size = new Size(142, 32);
+            label51.TabIndex = 16;
+            label51.Text = "HV / LV (V) :";
+            // 
+            // label1
+            // 
+            label1.AutoSize = true;
+            label1.Font = new Font("Segoe UI", 9F);
+            label1.Location = new Point(11, 194);
+            label1.Margin = new Padding(6, 0, 6, 0);
+            label1.Name = "label1";
+            label1.Size = new Size(198, 32);
+            label1.TabIndex = 17;
+            label1.Text = "LV / (HV + E) (V) :";
+            // 
+            // label52
+            // 
+            label52.AutoSize = true;
+            label52.Font = new Font("Segoe UI", 9F);
+            label52.Location = new Point(10, 142);
+            label52.Margin = new Padding(6, 0, 6, 0);
+            label52.Name = "label52";
+            label52.Size = new Size(198, 32);
+            label52.TabIndex = 18;
+            label52.Text = "HV / (LV + E) (V) :";
+            // 
+            // CmbHVtoLV
+            // 
+            CmbHVtoLV.DropDownStyle = ComboBoxStyle.DropDownList;
+            CmbHVtoLV.Font = new Font("Segoe UI", 9F);
+            CmbHVtoLV.FormattingEnabled = true;
+            CmbHVtoLV.Location = new Point(234, 246);
+            CmbHVtoLV.Margin = new Padding(6);
+            CmbHVtoLV.Name = "CmbHVtoLV";
+            CmbHVtoLV.Size = new Size(145, 40);
+            CmbHVtoLV.TabIndex = 19;
+            // 
+            // CmbLVtoE
+            // 
+            CmbLVtoE.DropDownStyle = ComboBoxStyle.DropDownList;
+            CmbLVtoE.Font = new Font("Segoe UI", 9F);
+            CmbLVtoE.FormattingEnabled = true;
+            CmbLVtoE.Location = new Point(234, 194);
+            CmbLVtoE.Margin = new Padding(6);
+            CmbLVtoE.Name = "CmbLVtoE";
+            CmbLVtoE.Size = new Size(145, 40);
+            CmbLVtoE.TabIndex = 20;
+            // 
+            // CmbHVtoE
+            // 
+            CmbHVtoE.DropDownStyle = ComboBoxStyle.DropDownList;
+            CmbHVtoE.Font = new Font("Segoe UI", 9F);
+            CmbHVtoE.FormattingEnabled = true;
+            CmbHVtoE.Location = new Point(234, 142);
+            CmbHVtoE.Margin = new Padding(6);
+            CmbHVtoE.Name = "CmbHVtoE";
+            CmbHVtoE.Size = new Size(145, 40);
+            CmbHVtoE.TabIndex = 21;
+            // 
             // NewTransformerForm
             // 
             AutoScaleDimensions = new SizeF(13F, 32F);
@@ -2739,5 +2803,11 @@ namespace Transformer
         private Button button1;
         private Button btngenerate;
         private TextBox txtSerialNumber;
+        private Label label51;
+        private Label label1;
+        private Label label52;
+        private ComboBox CmbHVtoLV;
+        private ComboBox CmbLVtoE;
+        private ComboBox CmbHVtoE;
     }
 }
