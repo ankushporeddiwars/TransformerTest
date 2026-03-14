@@ -31,7 +31,21 @@ namespace Transformer.Infrastructure.Repositories
             if (lot == null) throw new KeyNotFoundException($"Lot with ID {id} not found.");
             return lot;
         }
+        public async Task<IEnumerable<Lot>> GetByMainIdAsync(int mainId)
+        {
+            // Filter the Lots table where the MainID matches the parameter
+            var lots = await _context.Lots
+                                     .Where(l => l.MainID == mainId)
+                                     .ToListAsync();
 
+            // Check if the list is empty
+            if (lots == null || !lots.Any())
+            {
+                throw new KeyNotFoundException($"No lots found for MainID {mainId}.");
+            }
+
+            return lots;
+        }
         public async Task<Lot> AddAsync(Lot lot)
         {
             await _context.Lots.AddAsync(lot);

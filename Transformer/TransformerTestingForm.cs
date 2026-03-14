@@ -4,6 +4,19 @@ using System.Data;
 using Transformer.Utility;
 using System.Reflection;
 using System.Windows.Forms;
+using static System.Windows.Forms.VisualStyles.VisualStyleElement;
+using Microsoft.EntityFrameworkCore;
+using Transformer.Infrastructure.Data;
+using Transformer.Applications.DTOs;
+using System.Diagnostics;
+using static System.Windows.Forms.VisualStyles.VisualStyleElement.Button;
+using System.Drawing;
+using System.IO;
+using static System.Net.WebRequestMethods;
+using System.Collections.Concurrent;
+using System.Diagnostics.Metrics;
+using static System.Net.Mime.MediaTypeNames;
+using Microsoft.IdentityModel.Tokens;
 
 namespace Transformer
 {
@@ -20,7 +33,10 @@ namespace Transformer
         private readonly LotService _lotService;
         private readonly TestManager _testManager;
         private readonly DesignTemplate _designDataService;
-        private Button _selectedTestButton;
+        private readonly TrippingSettingsService _trippingSettingsService;
+        private readonly AppDbContext _context;
+        private readonly Applications.Interfaces.ILogger _logger;
+        private System.Windows.Forms.Button _selectedTestButton;
         private System.Windows.Forms.Timer _slideTimer;
         private System.Windows.Forms.Timer _slideTimerRight;
         private int _targetWidth;
@@ -30,13 +46,56 @@ namespace Transformer
         private string TapChanger;
         private string Phase_lV;
         private string Phase_hv;
-        private decimal rated_frq;
         private bool PanelOn = false;
-        private bool StartTest_1 =false;
+        private bool StartTest_1 = false;
         private bool StartTest_2 = false;
+        private string SerialNo;
+        private string SerialNo1;
+        private IEnumerable<TransformerTest> manufacturers;
+        private int index_select1;
+        private int index_select2;
+        private int MainID;
+        private bool maintimecompleted;
+        private string MainIDForEdit;
+        private bool FlagEdit;
+        private bool ChngTemplate;
+        private bool vect_group;
+        private bool _insulation;
+        private bool LVResDisable;
+        private bool tapchng;
+        private int rated_frq = 50;
+        private bool Part2 = false;
+        public static SortedList<int, Form> HTLT = new SortedList<int, Form>();
+        public static SortedList<int, Form> HTHT = new SortedList<int, Form>();
+        private bool auto = false;
+        private string _testName;
+        private bool emer, dead_switch, _con1, _con2 = false;
+        private bool _system_curr = false;
+        private bool _system_volt = false;
+        private bool _system_Volt_Decreasing = false;
+        private bool _system_over_temp = false;
+        private int _overload_no = 0;
+        private int _isolator_no = 0;
+        private int _contactor_no = 0;
+        private bool meter_start = false;
+        private bool workcomp = false;
+        private string Curr_Windng = "";
+        private bool _contactor = false;
+        private bool _barricade = false;
+        private bool _Crane = false;
+        private bool _over_load = false;
+        private bool _isolator = false;
+        private bool _partition = false;
+        private bool _mastercurrent = false;
+        private bool _HVTrip = false;
+        private bool _LVTrip = false;
+        private bool _mcbcurrent = false;
+        private int Teststarted = 0;
+
         public TransformerTestingForm(TransformerService transformerService,
             MasterDataService masterDataService, TestManager testManager, LotService lotService,
-            InstrumentSettingsService instrumentSettingsService, DesignTemplate designDataService)
+            InstrumentSettingsService instrumentSettingsService, DesignTemplate designDataService,
+            TrippingSettingsService trippingSettingsService, AppDbContext context, Applications.Interfaces.ILogger logger)
         {
             InitializeComponent();
             _transformerService = transformerService;
@@ -45,6 +104,9 @@ namespace Transformer
             _lotService = lotService;
             _instrumentSettingsService = instrumentSettingsService;
             _designDataService = designDataService;
+            _trippingSettingsService = trippingSettingsService;
+            _context = context;
+            _logger = logger;
             InitializeSlideAnimation();
             InitializeEvents();
             LoadDefaultData();
@@ -110,13 +172,12 @@ namespace Transformer
                 var plcload = new PLCEthernetReadWrite(plcIp, "502");
                 no_of_test = 4;
                 ChkWinding_CheckedChanged(ChkWinding, new EventArgs());
-                var manufacturers = await _transformerService.GetAllAsync();
+                manufacturers = await _transformerService.GetAllAsync();
                 cmbManufacturer.DataSource = manufacturers.ToList();
                 cmbManufacturer.DisplayMember = "Make";
                 cmbManufacturer.ValueMember = "Id";
 
-                var lotNumbers = await _masterDataService.GetDropdownValuesAsync("LotNumber");
-                cmbLotNo.Items.AddRange(lotNumbers.ToArray());
+                // Removed Items.AddRange to avoid conflict with DataSource binding
                 GlobalState.BulkMainID = Convert.ToInt32(cmbManufacturer.SelectedValue);
                 plcload.WriteWord("40010", 0);
                 this.PanelOn = true;
@@ -125,9 +186,6 @@ namespace Transformer
             }
             catch (Exception ex)
             {
-                // Fallback data
-                cmbManufacturer.Items.AddRange(new[] { "ABB", "Siemens", "Schneider Electric", "GE" });
-                cmbLotNo.Items.AddRange(new[] { "LOT001", "LOT002", "LOT003" });
             }
         }
 
@@ -246,6 +304,10 @@ namespace Transformer
         }
 
         private ImageTile _selectedImageTile;
+        private bool booster_lv;
+        private string? nomnl2_lv;
+        private double _Tap_Normal;
+
         private void ImageTile_Selected(object sender, string imageCode)
         {
             // Deselect previous
@@ -539,11 +601,67 @@ namespace Transformer
             MessageBox.Show("Edit Transformer functionality", "Information", MessageBoxButtons.OK, MessageBoxIcon.Information);
         }
 
-        private void CmbManufacturer_SelectedIndexChanged(object sender, EventArgs e)
+        private async void CmbManufacturer_SelectedIndexChanged(object sender, EventArgs e)
         {
-            if (cmbManufacturer.SelectedValue != null && int.TryParse(cmbManufacturer.SelectedValue.ToString(), out int mainId))
+            try
             {
+                cmbLotNo.SelectedIndexChanged -= cmbLotNo_SelectedIndexChanged;
+                if (cmbManufacturer.SelectedValue == null || cmbManufacturer.Text == "Select One")
+                {
+                    return;
+                }
+
+                if (!int.TryParse(cmbManufacturer.SelectedValue.ToString(), out int mainId))
+                {
+                    return;
+                }
+
+                // Hide test panels
+                pnlHvTestParameters.Visible = false;
+                GrpSelectHV.Visible = false;
+                pnlTestParameter.Visible = false;
+                pnlSelectTest.Visible = false;
+
+                // Clear list views
+                pnlLeftSlider.Items.Clear();
+                pnlRightSlider.Items.Clear();
+
+                // Set global state
                 GlobalState.BulkMainID = mainId;
+                MainID = mainId;
+
+                // Fetch transformer data
+                var transformer = await _transformerService.GetByIdAsync(mainId);
+                if (transformer == null)
+                {
+                    MessageBox.Show("Please, Select a Customer", "Validation", MessageBoxButtons.OK, MessageBoxIcon.Warning);
+                    return;
+                }
+
+                // Clear and populate lot numbers
+                cmbLotNo.DataSource = null;
+                var lots = await _lotService.GetByMainIdAsync(mainId);
+                var dataSource = lots
+                                .Where(l => !string.IsNullOrEmpty(l.LotName))
+                                .Select(l => new { l.Id, l.LotName }).ToList();
+
+                cmbLotNo.DataSource = dataSource;
+                cmbLotNo.DisplayMember = "LotName"; // What the user sees
+                cmbLotNo.ValueMember = "Id";     // The hidden ID (Index ID)
+
+                // Set phase information
+                if (transformer.Phase != 0)
+                {
+                    var phaseValue = await _masterDataService.GetMasterValueById(transformer.Phase);
+                    Phase_lV = phaseValue;
+                    Phase_hv = phaseValue;
+                }
+                cmbLotNo.SelectedIndexChanged += cmbLotNo_SelectedIndexChanged;
+            }
+            catch (Exception ex)
+            {
+                _logger.LogError("Error in CmbManufacturer_SelectedIndexChanged", ex);
+                MessageBox.Show($"An error occurred: {ex.Message}", "Error", MessageBoxButtons.OK, MessageBoxIcon.Error);
             }
         }
 
@@ -584,7 +702,7 @@ namespace Transformer
                 int selectedMainId = Convert.ToInt32(cmbManufacturer.SelectedValue);
 
                 var lot = await _lotService.GetByIdAsync(selectedLotId);
-                if (lot == null || lot.MainID != selectedMainId)
+                if (lot == null) // || lot.MainID != selectedMainId
                     return;
 
                 var lotTransformers = await _lotService.GetLotTransformersAsync(selectedLotId);
@@ -628,12 +746,94 @@ namespace Transformer
 
         private void btnOk_Click(object sender, EventArgs e)
         {
-            pnlSelectTest.Visible = false;
+            try
+            {
+                HTLT.Clear();
+
+                // 1. Filter and Add selected tests to the SortedList
+                foreach (Control cnt in PnlSelectTest1.Controls)
+                {
+                    // Use pattern matching to safely check if it's a CheckBox
+                    if (cnt is System.Windows.Forms.CheckBox chk && chk.Checked)
+                    {
+                        // C# string comparison is case-sensitive by default
+                        if (chk.Name != "ChkVector")
+                        {
+                            // Access htauto using square brackets []
+                            HTLT.Add(chk.TabIndex, (Form)GlobalState.htauto[chk.TabIndex]);
+                        }
+                    }
+                }
+
+                // 2. Set Test Flags
+                vect_group = ChkVector.Checked;
+                //_TestNo1 = 0;
+                pnlSelectTest.Visible = false;
+                _insulation = false;
+
+                // Logical check for insulation test
+                if (!ChkVoltage.Checked && ChkInsulation.Checked)
+                {
+                    _insulation = true;
+                }
+
+
+            }
+            catch (Exception ex)
+            {
+            }
         }
 
-        private void button3_Click(object sender, EventArgs e)
+        private async void button3_Click(object sender, EventArgs e)
         {
-            pnlTestParameter.Visible = false;
+            try
+            {
+                if (string.IsNullOrEmpty(cmbHvCurrent.Text))
+                {
+                    cmbHvCurrent.Focus();
+                    return;
+                }
+                if (string.IsNullOrEmpty(cmbLvCurrent.Text))
+                {
+                    cmbLvCurrent.Focus();
+                    return;
+                }
+                if (string.IsNullOrEmpty(txtHVResis.Text))
+                {
+                    txtHVResis.Focus();
+                    return;
+                }
+                if (string.IsNullOrEmpty(txtLVResis.Text))
+                {
+                    txtLVResis.Focus();
+                    return;
+                }
+
+                var transformer = await _transformerService.GetByIdAsync(GlobalState.BulkMainID);
+                if (transformer != null)
+                {
+                    transformer.HV_1U = txtHVResis.Text;
+                    transformer.HV_1V = txtHVResis.Text;
+                    transformer.HV_1W = txtHVResis.Text;
+                    transformer.LV_1U = txtLVResis.Text;
+                    transformer.LV_1V = txtLVResis.Text;
+                    transformer.LV_1W = txtLVResis.Text;
+                    transformer.HvtoE = cmb_prim_e.SelectedIndex;
+                    transformer.LVtoE = Cmb_sec_e.SelectedIndex;
+                    transformer.HVtoLV = cmb_prim_sec.SelectedIndex;
+                    transformer.AcceptanceTolerence = txtTolerence.Text;
+                    transformer.InsulationTime = int.Parse(cmbTime.Text);
+
+                    await _transformerService.UpdateAsync(transformer);
+                }
+
+                pnlTestParameter.Visible = false;
+                pnlSelectTest.Visible = true;
+                ChkVector.Checked = false;
+            }
+            catch (Exception ex)
+            {
+            }
         }
 
         // Additional save methods for remaining tests
@@ -749,10 +949,104 @@ namespace Transformer
             }
         }
 
-        private void btnLvStart_Click(object sender, EventArgs e)
+        private async void btnLvStart_Click(object sender, EventArgs e)
         {
-            pnlLvTests.Visible = true;
-            pnlLvTests.BringToFront();
+            GlobalState._TestNo2 = 0;
+
+            if (!Part2)
+            {
+                System.Threading.Thread.Sleep(450);
+                //FrmBulkMain.cmbHVsrno.Enabled = false;
+                Part2 = true;
+            }
+
+            if (HTHT.Count == 0)
+            {
+                btnSelectTestHv_Click(sender, e);
+                return; // Exit Sub equivalent
+            }
+
+            GC.Collect();
+
+            //if (thirdpartyserver)
+            //{
+            //    FrmBulkMain.Btntestparameter2.Visible = false;
+            //}
+
+            // Logic for PLC Configuration (Phase Check)
+            // Using a local scope or 'using' block is better for PLC connections
+            var plcIp = UtilityClass.GetConfig("PlcIP");
+            PLCEthernetReadWrite plc_con = new PLCEthernetReadWrite(plcIp);
+
+            if (Phase_hv == "Single")
+            {
+                // Write 1 to register 40061 for Single Phase
+                plc_con.WriteWord("40061", 1);
+            }
+            else
+            {
+                // Write 3 to register 40061 for Three Phase
+                plc_con.WriteWord("40061", 3);
+            }
+
+            plc_con.modcom.TCPClose();
+            plc_con = null;
+
+            if (SerialNo1.Length > 0)
+            {
+                //_Dttripsettings = GetDataTable("Select * from trip_settings");
+                // await _trippingSettingsService.GetAllTrippingSettingsAsync();
+                PLCEthernetReadWrite plc2 = new PLCEthernetReadWrite(plcIp);
+
+                Teststarted += 1;
+                maintimecompleted = true;
+
+                // UI Updates on Main Form
+                btnSelectTestHv.Visible = false;
+                btnTestingParameter2.Visible = false;
+                //Label32.Visible = true; Sr.No
+                //lblsrno_1.Visible = true;
+                //lblsrno_1.Text = SerialNo1;
+
+                //if (FrmBulkMain.Button4.ImageIndex == 4)
+                //{
+                //    FrmBulkMain.Button4_Click(FrmBulkMain.Button4, new EventArgs());
+                //}
+
+                auto = true;
+                //BtnEditCust.Enabled = false;
+                //BtnPrint.Enabled = false;
+                //BtnClose.Enabled = false;
+                //CmbCustmor.Enabled = false;
+                //Button4.Enabled = false;
+                //Button1.Enabled = false;
+                //BtnGenLOT.Enabled = false;
+
+                this.Close();
+
+                // Handling the SortedList/Hashtable Keys for Test Name
+                // Note: HTHT.Keys[_TestNo2] assumes a SortedList or specific indexed collection
+                string testKeyCode = HTHT.Keys[GlobalState._TestNo2].ToString();
+                if (testKeyCode == "11")
+                {
+                    _testName = "IOV"; // Induced Overvoltage
+                }
+                else if (testKeyCode == "12")
+                {
+                    _testName = "HV";  // High Voltage Test
+                }
+
+                // Launch the Active Form
+                //FunActiveForm2((Form)HTHT.Values[_TestNo2]);
+
+                // Embed the display into the Main Form's SplitContainer
+                //MainDisplay1.TopLevel = false;
+                //FrmBulkMain.SplitContainer2.Panel2.Controls.Add(MainDisplay1);
+                //MainDisplay1.Show();
+
+                plc2.modcom.TCPClose();
+                plc2 = null;
+            }
         }
         public void HVCurrentAdd(System.Windows.Forms.ComboBox cmb)
         {
@@ -826,7 +1120,7 @@ namespace Transformer
                 int i = 0;
                 foreach (Control cnt in PnlSelectTest1.Controls)
                 {
-                    if (cnt is CheckBox cb)
+                    if (cnt is System.Windows.Forms.CheckBox cb)
                     {
                         // Note: C# is case-sensitive for string comparisons
                         if (cb.Name != "ChkVector_1")
@@ -893,7 +1187,7 @@ namespace Transformer
                     foreach (Control cnt in PnlSelectTest1.Controls)
                     {
                         // Pattern matching checks type and casts in one step
-                        if (cnt is CheckBox cb && cb.Enabled)
+                        if (cnt is System.Windows.Forms.CheckBox cb && cb.Enabled)
                         {
                             cb.Checked = true;
                         }
@@ -904,7 +1198,7 @@ namespace Transformer
                 {
                     foreach (Control cnt in PnlSelectTest1.Controls)
                     {
-                        if (cnt is CheckBox cb && cb.Enabled)
+                        if (cnt is System.Windows.Forms.CheckBox cb && cb.Enabled)
                         {
                             cb.Checked = false;
                         }
@@ -914,6 +1208,74 @@ namespace Transformer
             catch (Exception ex)
             {
                 //Module1.WriteLog(ex, "FrmBulkMain");
+            }
+        }
+
+        private void chkNoLoadLoss_CheckedChanged(object sender, EventArgs e)
+        {
+            try
+            {
+                int i = 0;
+                foreach (Control cnt in PnlHvSelectedTest2.Controls)
+                {
+                    if (cnt is System.Windows.Forms.CheckBox chk)
+                    {
+                        if (chk.Checked)
+                        {
+                            i++;
+                        }
+                    }
+                }
+
+                if (i == 4)
+                {
+                    chkAll2.CheckState = CheckState.Checked;
+                }
+                else if (i == 0)
+                {
+                    chkAll2.CheckState = CheckState.Unchecked;
+                }
+                else
+                {
+                    chkAll2.CheckState = CheckState.Indeterminate;
+                }
+
+                i = 0;
+            }
+            catch (Exception ex)
+            {
+            }
+        }
+
+        private void chkAll2_CheckedChanged(object sender, EventArgs e)
+        {
+            try
+            {
+                // C# uses == for comparison and else if (two words)
+                if (chkAll2.CheckState == CheckState.Checked)
+                {
+                    foreach (Control cnt in PnlHvSelectedTest2.Controls)
+                    {
+                        // 'is CheckBox chk' handles both the TypeOf check and the CType cast
+                        if (cnt is System.Windows.Forms.CheckBox chk && chk.Enabled)
+                        {
+                            chk.Checked = true;
+                        }
+                    }
+                }
+                else if (chkAll2.CheckState == CheckState.Unchecked)
+                {
+                    foreach (Control cnt in PnlHvSelectedTest2.Controls)
+                    {
+                        if (cnt is System.Windows.Forms.CheckBox chk && chk.Enabled)
+                        {
+                            chk.Checked = false;
+                        }
+                    }
+                }
+            }
+            catch (Exception ex)
+            {
             }
         }
         #endregion
@@ -1027,7 +1389,7 @@ namespace Transformer
                     else if (str == "HV")
                     {
                         // Assuming dt_template is a List<TemplateEntity> from a previous EF call
-                        rated_frq = template.Frequency;
+                        rated_frq = (int)template.Frequency;
                         btnTestingParameter.Visible = true;
                     }
                 }
@@ -1091,8 +1453,8 @@ namespace Transformer
                         }
                         else if (str == "HV")
                         {
-                            rated_frq = templateData.Frequency;
-                            btnTestingParameter1.Visible = true;
+                            rated_frq = (int)templateData.Frequency;
+                            btnTestingParameter2.Visible = true;
                         }
                     }
                 }
@@ -1214,21 +1576,1181 @@ namespace Transformer
                     }
 
                     StartTest_1 = true;
-
-                    // 3. Form Navigation
-                    // Check if form exists before closing to avoid NullReferenceException
-                    //Application.OpenForms["FrmLVManual"]?.Close();
-
-                    FunActiveForm(PLCAuto);
+                    btnLvStart.Visible = true;
+                    btnLvStart.BringToFront();
                 }
             }
             catch (Exception ex)
             {
-                // Log the error (Modified by Rohini)
-                Module1.WriteLog(ex, "FrmBulkMain");
                 MessageBox.Show("An error occurred during StartTest. Please check the logs.");
             }
         }
+        private async void ListView1_Click(object sender, EventArgs e)
+        {
+            try
+            {
+                //pnlLeftSlider  is a ListView
+                if (pnlLeftSlider.SelectedItems.Count == 0) return;
+
+                var selectedItem = pnlLeftSlider.SelectedItems[0];
+                SerialNo = selectedItem.Text;
+
+                // 2. Update Image Indexes for ListView1
+                foreach (ListViewItem L in pnlLeftSlider.Items)
+                {
+                    if (L.ImageIndex == 4)
+                    {
+                        L.ImageIndex = 5;
+                    }
+                    else
+                    {
+                        // In C#, string comparison is ==
+                        L.ImageIndex = (L.Text == SerialNo) ? 5 : 3;
+                    }
+                }
+
+                // 3. Logic for ListView2 synchronization
+                if (SerialNo == SerialNo1)
+                {
+                    pnlRightSlider.SelectedItems.Clear();
+                    SerialNo1 = "";
+                    foreach (ListViewItem L in pnlRightSlider.Items)
+                    {
+                        L.ImageIndex = 3;
+                    }
+                }
+
+                // 4. Tap Changer Logic
+                if (!string.IsNullOrEmpty(SerialNo))
+                {
+                    // Replace GetDataTable with your async service/repository
+                    var tapChangerId = manufacturers.FirstOrDefault(m => m.Id == GlobalState.BulkMainID)?.TapChanger;
+                    if (tapChangerId.HasValue) // Ensure tapChangerId is not null  
+                    {
+                        var tapChangerType = await _masterDataService.GetMasterValueById(tapChangerId.Value);
+
+                        if (tapChangerType != "NONE")
+                        {
+                            Label26_LV.Visible = true;
+                            cmbTapLV.Visible = true;
+                            cmbTapLV.Items.Clear();
+
+                            int serialNo = GlobalState.BulkMainID;
+                            // Fetch tap details
+                            var tapList = (await _transformerService.GetVoltageRatioBySerialNoAsync(serialNo)).ToList();
+
+                            for (int i = 0; i < tapList.Count; i++)
+                            {
+                                var row = tapList[i];
+
+                                if (row.VariationValue == 0)
+                                {
+                                    index_select1 = i;
+                                    cmbTapLV.Items.Add($"{row.TapNo} (NOR)");
+                                }
+                                else
+                                {
+                                    cmbTapLV.Items.Add(row.TapNo.ToString());
+                                }
+                            }
+
+                            if (cmbTapLV.Items.Count > 0)
+                                cmbTapLV.SelectedIndex = index_select1;
+                        }
+                        else
+                        {
+                            GlobalState._TapNo1 = 0;
+                            Label26_LV.Visible = false;
+                            cmbTapLV.Visible = false;
+                        }
+                    }
+                }
+                btnSelectTest.Visible = true;
+            }
+            catch (Exception ex)
+            {
+            }
+        }
+
+        private async void pnlLeftSlider_DoubleClick(object sender, EventArgs e)
+        {
+            try
+            {
+                maintimecompleted = false;
+                chkVector_1.Enabled = false;
+                //formloaded = false;
+
+                pnlTestParameter.Visible = true;
+
+                if (pnlLeftSlider.SelectedItems.Count > 0)
+                {
+                    MainID = (int)cmbManufacturer.SelectedValue;
+                    SerialNo = pnlLeftSlider.SelectedItems[0].Text;
+
+                    //var templates = await _templateService.GetAllTemplatesAsync();
+                    //Cmbpartno.DataSource = templates.ToList();
+                    //Cmbpartno.DisplayMember = "Templatename";
+                    //Cmbpartno.ValueMember = "Templateid";
+
+                    //formloaded = true;
+                    //Txt_Trafosrno.Text = SerialNo;
+
+                    // Fetch Template Name based on Serial Number
+                    // We replace the complex SQL join with a service call
+                    //string templateName = await _templateService.GetTemplateNameBySerialAsync(SerialNo);
+
+                    //if (!string.IsNullOrEmpty(templateName))
+                    //{
+                    //    Cmbpartno.Text = templateName;
+
+                    //    // Manually trigger the SelectedIndexChanged event logic
+                    //    Cmbpartno_SelectedIndexChanged(Cmbpartno, EventArgs.Empty);
+                    //}
+
+                    // Start the test sequence
+                    await StartTest();
+                }
+            }
+            catch (Exception ex)
+            {
+            }
+        }
+
+        private async void pnlLeftSlider_KeyPress(object sender, KeyPressEventArgs e)
+        {
+            try
+            {
+                // AscW(e.KeyChar) = 13 is the 'Enter' key
+                if (e.KeyChar == (char)Keys.Enter)
+                {
+                    // Awaiting StartTest since it was previously converted to an async Task
+                    await StartTest();
+                }
+            }
+            catch (Exception ex)
+            {
+            }
+        }
         #endregion
+
+        #region HVSide Start Test
+        private async Task StartTest1()
+        {
+            try
+            {
+                //var freezeData = await _freezeDataService.GetByMainIdAndSerialAsync(BulkMainID1, SerialNo1);
+
+                //if (freezeData != null && freezeData.Any())
+                //{
+                //    MessageBox.Show($"You are already freezed data for serial number '{SerialNo1}'.\nUnable to take test.");
+                //    pnlHvTestParameters.Visible = false;
+                //    return; // C# equivalent of Exit Sub
+                //}
+                //else
+                //{
+                //    pnlHvTestParameters.Visible = true;
+                //}
+                pnlHvTestParameters.Visible = true;
+                // 2. PLC Operation
+                if (PanelOn)
+                {
+                    // Null and Length check combined using string.IsNullOrEmpty
+                    if (!string.IsNullOrEmpty(SerialNo1))
+                    {
+                        var plcIp = UtilityClass.GetConfig("PlcIP");
+                        using (var plcfirst = new PLCEthernetReadWrite(plcIp))
+                        {
+                            // Register writes
+                            plcfirst.WriteWord("40004", 0);
+                            plcfirst.WriteWord("40005", 0);
+
+                            // Explicitly close the connection
+                            plcfirst.modcom.TCPClose();
+                        }
+
+                        StartTest_2 = true;
+
+                        btnHvStart.Visible = true;
+                        btnHvStart.BringToFront();
+                        //FunActiveForm2(PLCAuto1);
+                    }
+                }
+            }
+            catch (Exception ex)
+            {
+            }
+        }
+        private async void pnlRightSlider_Click(object sender, EventArgs e)
+        {
+            try
+            {
+                pnlHvTestParameters.Visible = true;
+                GrpSelectHV.Visible = true;
+
+                // Safety check: Ensure an item is selected
+                if (pnlRightSlider.SelectedItems.Count > 0)
+                {
+                    SerialNo1 = pnlRightSlider.SelectedItems[0].Text;
+
+                    // Update ListView2 Image Indexes
+                    foreach (ListViewItem L in pnlRightSlider.Items)
+                    {
+                        if (L.ImageIndex == 4)
+                        {
+                            L.ImageIndex = 5;
+                        }
+                        else
+                        {
+                            // Toggle between index 5 (selected/active) and 3 (default)
+                            L.ImageIndex = (L.Text == SerialNo1) ? 5 : 3;
+                        }
+                    }
+
+                    // Logic to clear ListView1 if the same Serial Number is found
+                    if (SerialNo1 == SerialNo)
+                    {
+                        pnlLeftSlider.SelectedItems.Clear();
+                        SerialNo = "";
+                        foreach (ListViewItem L in pnlLeftSlider.Items)
+                        {
+                            L.ImageIndex = 3;
+                        }
+                    }
+                }
+
+                // Process Tap Changer Logic
+                if (!string.IsNullOrEmpty(SerialNo1))
+                {
+                    var tapChangerId = manufacturers.FirstOrDefault(m => m.Id == GlobalState.BulkMainID)?.TapChanger;
+                    if (tapChangerId.HasValue) // Ensure tapChangerId is not null  
+                    {
+                        var tapChangerType = await _masterDataService.GetMasterValueById(tapChangerId.Value);
+
+                        if (tapChangerType != "NONE")
+                        {
+                            label114.Visible = true;
+                            CmbTapHV.Visible = true;
+                            CmbTapHV.Items.Clear();
+
+                            // Fetch tap details via DB function voltagevariation
+                            int serialNo = GlobalState.BulkMainID;
+                            var tapData = (await _transformerService.GetVoltageRatioBySerialNoAsync(serialNo)).ToList();
+                            // Loop through results using index to set index_select2
+                            for (int i = 0; i < tapData.Count; i++)
+                            {
+                                var row = tapData[i];
+
+                                // Check if it is the Normal Tap (VariationValue == 0)
+                                if (row.VariationValue == 0)
+                                {
+                                    index_select2 = i;
+                                    CmbTapHV.Items.Add($"{row.TapNo} (NOR)");
+                                }
+                                else
+                                {
+                                    CmbTapHV.Items.Add(row.TapNo.ToString());
+                                }
+                            }
+
+                            if (CmbTapHV.Items.Count > 0)
+                            {
+                                CmbTapHV.SelectedIndex = index_select2;
+                            }
+                        }
+                        else
+                        {
+                            //_TapNo2 = 0;
+                            label114.Visible = false;
+                            CmbTapHV.Visible = false;
+                        }
+                    }
+                }
+                btnSelectTestHv.Visible = true;
+            }
+            catch (Exception ex)
+            {
+            }
+        }
+        #endregion
+
+
+        private async void pnlRightSlider_DoubleClick(object sender, EventArgs e)
+        {
+            try
+            {
+                //formloaded = false;
+                pnlHvTestParameters.Visible = true;
+                GrpSelectHV.Visible = true;
+
+                // Check if FocusedItem exists to avoid NullReferenceException
+                if (pnlRightSlider.FocusedItem != null)
+                {
+                    // Equivalent to: SerialNo1 = ListView2.FocusedItem.Text
+                    SerialNo1 = pnlRightSlider.FocusedItem.Text;
+                    //cmbHVsrno.Text = SerialNo1;
+
+                    // Manually trigger the SelectedIndexChanged event
+                    //cmbHVsrno_SelectedIndexChanged(cmbHVsrno, EventArgs.Empty);
+
+                    maintimecompleted = true;
+                    // formloaded = true;
+
+                    await StartTest1();
+                }
+            }
+            catch (Exception ex)
+            {
+            }
+        }
+
+        private async void pnlRightSlider_KeyPress(object sender, KeyPressEventArgs e)
+        {
+            try
+            {
+                // Added BY rohini on 6-5-2019
+                pnlHvTestParameters.Visible = true;
+                GrpSelectHV.Visible = true;
+
+                // Check if the 'Enter' key was pressed (ASCII 13)
+                if (e.KeyChar == (char)Keys.Enter)
+                {
+                    // Await the task since we previously converted StartTest1 to an async method
+                    await StartTest1();
+                }
+            }
+            catch (Exception ex)
+            {
+            }
+        }
+
+        private void btnEditTransformer_Click_1(object sender, EventArgs e)
+        {
+            try
+            {
+                // C# uses != for "Not Equals" and && for "And"
+                if (cmbManufacturer.Text != "Select One" && !string.IsNullOrEmpty(cmbManufacturer.Text))
+                {
+                    // Extracts the ID from "Customer Name (123)"
+                    // Split by '(' then take the second part [1], then remove ')'
+                    string[] parts = cmbManufacturer.Text.Split('(');
+
+                    if (parts.Length > 1)
+                    {
+                        MainIDForEdit = parts[1].Replace(")", "").Trim();
+                    }
+
+                    FlagEdit = true;
+
+                    // In C#, you typically need an instance of the form
+                    // If FrmBulkNewEntry is already open or a static reference, use that.
+                    // Otherwise, create/show it:
+                    NewTransformerForm frmEntry = new NewTransformerForm(_transformerService, _masterDataService, "New Transformer - Entry");
+                    frmEntry.Show();
+
+                    frmEntry.txtPONo.Text = MainIDForEdit;
+
+                    // Note: In FrmBulkNewEntry.cs, ensure 'BtnEdit_Click' is changed 
+                    // from 'private' to 'public' to allow this external call.
+                    frmEntry.btnEdit_Click(frmEntry, EventArgs.Empty);
+
+                    ChngTemplate = false;
+                }
+                else
+                {
+                    MessageBox.Show("Please Select Customer");
+                }
+            }
+            catch (Exception ex)
+            {
+            }
+        }
+
+        private void BtnSelectTestUseHV_Click(object sender, EventArgs e)
+        {
+            try
+            {
+                HTHT.Clear();
+
+                foreach (Control cnt in PnlSelectTest1.Controls)
+                {
+                    if (cnt is System.Windows.Forms.CheckBox chk && chk.Checked)
+                    {
+                        HTHT.Add(cnt.TabIndex, (Form)GlobalState.htauto[cnt.TabIndex]);
+                    }
+                }
+
+                GlobalState._TestNo2 = 0;
+                GrpSelectHV.Visible = false;
+            }
+            catch (Exception ex)
+            {
+            }
+        }
+
+        private void cmbTapLV_SelectedIndexChanged(object sender, EventArgs e)
+        {
+            try
+            {
+                // --- Tap Selection & Resistance Disable Logic ---
+                if (!cmbTapLV.Text.Contains("NOR"))
+                {
+                    GlobalState._TapNo1 = VBVal.Val(cmbTapLV.Text);
+                    LVResDisable = (TapChanger != "NONE");
+                }
+                else
+                {
+                    LVResDisable = false;
+                }
+
+                // --- Detailed UI & Phase Logic ---
+                if (!cmbTapLV.Text.Contains("NOR"))
+                {
+                    GlobalState._TapNo1 = VBVal.Val(cmbTapLV.Text);
+
+                    if (TapChanger != "NONE")
+                    {
+                        ChkInsulation.Enabled = false;
+                        ChkInsulation.CheckState = CheckState.Unchecked;
+                    }
+                    else
+                    {
+                        ChkInsulation.Enabled = true;
+                        ChkInsulation.CheckState = CheckState.Checked;
+                    }
+
+                    if (Phase_lV == "Three")
+                    {
+                        //if (thirdpartyserver)
+                        //{
+                        //    ChkAll1.Enabled = false;
+                        //    chkVector_1.Checked = false;
+                        //    ChkInsulation.Checked = false;
+                        //    chkVector_1.Enabled = false;
+                        //    ChkInsulation.Enabled = false;
+                        //    ChkWinding.CheckState = CheckState.Unchecked;
+                        //}
+                    }
+                    else if (Phase_lV == "Single")
+                    {
+                        ChkVoltage.CheckState = CheckState.Checked;
+                        if (tapchng)
+                        {
+                            ChkWinding.CheckState = CheckState.Checked;
+                            ChkInsulation.Enabled = false;
+                            ChkInsulation.CheckState = CheckState.Unchecked;
+                        }
+                        else
+                        {
+                            if (booster_lv) { GlobalState._TapNo1 = 0; }
+                            if (!string.IsNullOrEmpty(nomnl2_lv)) { GlobalState._TapNo1 = 0; }
+
+                            ChkWinding.CheckState = CheckState.Checked;
+                            ChkInsulation.Enabled = true;
+                            ChkInsulation.CheckState = CheckState.Checked;
+                        }
+                        chkVector_1.Enabled = false;
+                        ChkVector.Enabled = true;
+                        ChkVector.CheckState = CheckState.Checked;
+                        chkVector_1.CheckState = CheckState.Unchecked;
+                    }
+                }
+                else
+                {
+                    // Logic for "NOR" (Normal) Tap
+                    GlobalState._TapNo1 = VBVal.Val(cmbTapLV.Text);
+                    ChkAll1.Enabled = true;
+                    ChkInsulation.Enabled = true;
+                    ChkInsulation.Checked = true;
+                    ChkWinding.CheckState = CheckState.Checked;
+
+                    if (Phase_lV == "Single")
+                    {
+                        if (!tapchng)
+                        {
+                            GlobalState._TapNo1 = 0;
+                        }
+                        else if (booster_lv)
+                        {
+                            GlobalState._TapNo1 = 0;
+                        }
+                        chkVector_1.Enabled = false;
+                        ChkVector.Enabled = true;
+                        ChkVector.CheckState = CheckState.Checked;
+                        chkVector_1.CheckState = CheckState.Unchecked;
+                    }
+                }
+
+                for (int i = 0; i < cmbTapLV.Items.Count; i++)
+                {
+                    if (cmbTapLV.Items[i].ToString().Contains("NOR"))
+                    {
+                        _Tap_Normal = VBVal.Val(cmbTapLV.Items[i].ToString());
+                    }
+                }
+
+                // --- Database Fetching Logic ---
+                DataTable DTRatedVolValue = new DataTable();
+                string query = "";
+
+                //if (Phase_lV == "Single")
+                //{
+                //    if (booster_lv)
+                //    {
+                //        query = $"select rated_vol_p1,rated_vol_s1,(rated_vol_p1/rated_vol_s1) from FunVoltageRatio_TAT('{BulkMainID}') where TapNo={tap_booster}";
+                //    }
+                //    else
+                //    {
+                //        string filter = (nomnl2_lv == "3") ? "where volvariation=0" : $"where TapNo={GlobalState._TapNo1}";
+                //        query = $"select rated_vol_p1,rated_vol_s1,(rated_vol_p1/rated_vol_s1) from FunVoltageRatio_TAT('{BulkMainID}') {filter}";
+                //    }
+                //}
+                //else
+                //{
+                //    // 1.732 is used for 3-Phase Voltage Ratio (Sqrt of 3)
+                //    query = $"select rated_vol_p1,rated_vol_s1,(rated_vol_p1/rated_vol_s1)*1.732 from FunVoltageRatio_TAT('{BulkMainID}') where TapNo={_TapNo1}";
+                //}
+
+                //DTRatedVolValue = GetDataTable_lV(query);
+
+                //// --- Update Grid with Formatted Values ---
+                //if (DTRatedVolValue.Rows.Count > 0)
+                //{
+                //    var grid = FrmLVManual.dgvRatedVolGrid;
+                //    grid.RowCount = 1;
+                //    grid.Rows[0].Cells[0].Value = string.Format("{0:0.0000}", DTRatedVolValue.Rows[0][0]);
+                //    grid.Rows[0].Cells[1].Value = string.Format("{0:0.0000}", DTRatedVolValue.Rows[0][1]);
+                //    grid.Rows[0].Cells[2].Value = string.Format("{0:0.0000}", DTRatedVolValue.Rows[0][2]);
+                //}
+            }
+            catch (Exception ex)
+            {
+            }
+        }
+
+        private void CmbTapHV_SelectedIndexChanged(object sender, EventArgs e)
+        {
+            try
+            {
+                bool isNormalTap = CmbTapHV.Text.Contains("NOR");
+
+                if (!isNormalTap)
+                {
+                    // Added By Rohini on 30-4-2018
+                    GlobalState._TapNo2 = VBVal.Val(CmbTapHV.Text);
+
+                    // Handle Resistance Disable Logic
+                    LVResDisable = (TapChanger != "NONE");
+
+                    // Disable various test options for non-normal taps
+                    chkAll2.Enabled = false;
+                    chkNoLoadLoss.Enabled = false;
+                    chkiov.Enabled = false;
+                    ChkHV.Enabled = false;
+
+                    // Uncheck tests
+                    chkNoLoadLoss.Checked = false;
+                    chkiov.Checked = false;
+                    ChkHV.Checked = false;
+
+                    // Phase specific logic
+                    if (Phase_hv == "Single")
+                    {
+                        if (!CmbTapHV.Visible)
+                        {
+                            GlobalState._TapNo2 = 0;
+                        }
+                    }
+                }
+                else
+                {
+                    // Logic for Normal Tap
+                    LVResDisable = false;
+
+                    chkAll2.Enabled = true;
+                    chkNoLoadLoss.Enabled = true;
+                    chkiov.Enabled = true;
+                    ChkHV.Enabled = true;
+
+                    GlobalState._TapNo2 = VBVal.Val(CmbTapHV.Text);
+                }
+            }
+            catch (Exception ex)
+            {
+            }
+        }
+        private async void btnOKhv_Click(object sender, EventArgs e)
+        {
+            try
+            {
+                if (string.IsNullOrEmpty(cmbctRatio.Text))
+                {
+                    MessageBox.Show("Please Select CT & PT For All Test");
+                    return;
+                }
+
+                var plcIp = UtilityClass.GetConfig("PlcIP");
+                using (var deadManSWBypassLV = new PLCEthernetReadWrite(plcIp))
+                {
+                    deadManSWBypassLV.WriteWord("40005", 4096);
+                    deadManSWBypassLV.modcom.TCPClose();
+                }
+
+                var transformer = await _transformerService.GetByIdAsync(GlobalState.BulkMainID);
+                if (transformer != null)
+                {
+                    transformer.NoLoadLoass = txtGuarNoLoadLoss.Text;
+                    transformer.NoLoadCurrent = txtGuarNoLoadLossCurr.Text;
+                    transformer.CTRatio = int.Parse(cmbctRatio.SelectedValue?.ToString() ?? "0");
+                    transformer.PTRatio = int.Parse(cmbptRatio.SelectedValue?.ToString() ?? "0");
+                    transformer.GuaranteedLoadLoss100 = decimal.Parse(txtLoadLossGuar.Text);
+                    transformer.CTRatioLoadLoss = int.Parse(cmbctRatioLoadLoss.SelectedValue?.ToString() ?? "0");
+                    transformer.PTRatioLoadLoss = int.Parse(cmbptRatioLoadLoss.SelectedValue?.ToString() ?? "0");
+                    transformer.CTRatioIOVT = int.Parse(cmbctRatioInduced.SelectedValue?.ToString() ?? "0");
+                    transformer.PTRatioIOVT = int.Parse(cmbptRatioInduced.SelectedValue?.ToString() ?? "0");
+                    transformer.FrqIOVT = decimal.Parse(txtInducedFreq.Text);
+                    transformer.Time = decimal.Parse(txtInducedTime.Text);
+                    transformer.TimeVoltageTest = int.Parse(cmbTimeSourceTest.SelectedValue?.ToString() ?? "0");
+                    transformer.HV_IOVT = decimal.Parse(txtSourcehv.Text);
+                    transformer.LV_IOVT = decimal.Parse(txtSourcelv.Text);
+
+                    await _transformerService.UpdateAsync(transformer);
+                }
+
+                pnlHvTestParameters.Visible = false;
+            }
+            catch (Exception ex)
+            {
+            }
+        }
+
+        private void btnTestingParameter2_Click(object sender, EventArgs e)
+        {
+            try
+            {
+                pnlHvTestParameters.Visible = true;
+            }
+            catch (Exception ex)
+            {
+            }
+        }
+
+        private void txtInducedFreq_TextChanged(object sender, EventArgs e)
+        {
+            try
+            {
+                if (double.TryParse(txtInducedFreq.Text, out double frequency) && frequency != 0)
+                {
+                    // Formula: (120 * Rated Frequency) / Applied Frequency
+                    // Math.Round(value, decimals) returns a double; .ToString() converts it back for the TextBox
+                    double result = Math.Round((120 * rated_frq) / frequency, 0);
+                    txtInducedTime.Text = result.ToString();
+                }
+            }
+            catch (Exception ex)
+            {
+            }
+        }
+
+        private void chkctpt_CheckedChanged(object sender, EventArgs e)
+        {
+            try
+            {
+                if (chkctpt.Checked)
+                {
+                    cmbctRatio.Enabled = true;
+                    cmbptRatio.Enabled = true;
+                }
+                else
+                {
+                    cmbctRatio.Enabled = false;
+                    cmbptRatio.Enabled = false;
+                }
+            }
+            catch (Exception ex)
+            {
+            }
+        }
+
+        private void chkctptLoadLoss_CheckedChanged(object sender, EventArgs e)
+        {
+            try
+            {
+                if (chkctptLoadLoss.Checked)
+                {
+                    cmbctRatioLoadLoss.Enabled = true;
+                    cmbptRatioLoadLoss.Enabled = true;
+                }
+                else
+                {
+                    cmbctRatioLoadLoss.Enabled = false;
+                    cmbptRatioLoadLoss.Enabled = false;
+                }
+            }
+            catch (Exception ex)
+            {
+            }
+        }
+
+        private void chkctptInduced_CheckedChanged(object sender, EventArgs e)
+        {
+            try
+            {
+                if (chkctptInduced.Checked)
+                {
+                    cmbctRatioInduced.Enabled = true;
+                    cmbptRatioInduced.Enabled = true;
+                }
+                else
+                {
+                    cmbctRatioInduced.Enabled = false;
+                    cmbptRatioInduced.Enabled = false;
+                }
+            }
+            catch (Exception ex)
+            {
+            }
+        }
+
+        private void txtHVResis_TextChanged(object sender, EventArgs e)
+        {
+            try
+            {
+                if (!string.IsNullOrEmpty(txtHVResis.Text))
+                {
+                    cmbHvCurrent.Text = _Set_Current_Range(decimal.Parse(txtHVResis.Text), UnitType.Ohms);
+                }
+            }
+            catch (Exception ex)
+            {
+            }
+        }
+
+        private void txtLVResis_TextChanged(object sender, EventArgs e)
+        {
+            try
+            {
+                if (!string.IsNullOrEmpty(txtLVResis.Text))
+                {
+                    cmbLvCurrent.Text = _Set_Current_Range(decimal.Parse(txtLVResis.Text), UnitType.Ohms);
+                }
+            }
+            catch (Exception ex)
+            {
+            }
+        }
+
+        private void timer1_Tick(object sender, EventArgs e)
+        {
+            try
+            {
+                // --- 1. Emergency Stop Logic ---
+                if (emer)
+                {
+                    lblTrip1.Msg = "Emergency Stopped";
+                    lblTrip2.Msg = "Emergency Stopped";
+
+                    // Local function to handle shutdown repeated for both labels
+                    void StopSystem(dynamic tripLabel)
+                    {
+                        if (!tripLabel.Start)
+                        {
+                            tripLabel.Visible = true;
+                            tripLabel.Start = true;
+                            //PLCAuto1.Close();
+                            pnlHvTestParameters.Visible = false;
+                            GrpSelectHV.Visible = false;
+                        }
+                    }
+
+                    StopSystem(lblTrip1);
+                    StopSystem(lblTrip2);
+
+                    lblconnect2.Visible = false;
+                    lblconnect2.Visible = false;
+                }
+                else
+                {
+                    // Reset trips if emergency is cleared
+                    if (lblTrip1.Start)
+                    {
+                        lblTrip1.Visible = false;
+                        lblTrip1.Start = false;
+                    }
+                    if (lblTrip2.Start)
+                    {
+                        lblTrip2.Visible = false;
+                        lblTrip2.Start = false;
+                    }
+
+                    // Connection Label Logic (Simplified)
+                    UpdateConnectionLabel(lblconnect2, _con1);
+                    UpdateConnectionLabel(lblconnect2, _con2);
+                }
+
+                // --- 2. Meter & Panel Status ---
+                // SplitContainer2.Panel1.Enabled = true; // Set to true as per your VB comment
+
+                // --- 3. Safety Interlocks & Error Messages (Flattened) ---
+                string errorMsg = "";
+                bool shouldDisable = true;
+
+                if (dead_switch)
+                {
+                    errorMsg = "Dead Man Switch Open";
+                }
+                else if (GlobalState.RTDMsgDisplay)
+                {
+                    if (GlobalState.RTDMsgDisplayMsg == 1)
+                    {
+                        errorMsg = "Make sure about RTD is not connected on TUT.";
+                        shouldDisable = false; // Based on your original logic not setting Me.Enabled = False here
+                    }
+                    else
+                    {
+                        errorMsg = "Please Remove The RTD.";
+                    }
+                }
+                else if (_partition) { errorMsg = "Partition Closed"; }
+                else if (_Crane) { errorMsg = "Crane In Tetsing Area"; }
+                else if (_system_curr) { errorMsg = "System Over Current Trip"; }
+                else if (_system_over_temp) { errorMsg = "External Emergency Pressed"; }
+                else if (_system_volt) { errorMsg = "System Over Voltage Trip"; }
+                else if (_over_load) { errorMsg = $"Over load Relay No. {_overload_no} Trip"; }
+                else if (_contactor) { errorMsg = $"Contactor No. {_contactor_no} Faulty"; }
+                else if (_isolator) { errorMsg = $"Isolator Switch No. {_isolator_no} Faulty"; }
+                else if (_barricade) { errorMsg = "Barricades Open"; }
+                else if (_mastercurrent) { errorMsg = "Master Over Current Trip"; }
+                else if (_mcbcurrent || _HVTrip || _LVTrip)
+                {
+                    errorMsg = _LVTrip ? "LV Over Current Trip" : "HV Over Current Trip";
+                }
+                else
+                {
+                    // No errors found
+                    this.Enabled = true;
+                    if (System.Windows.Forms.Application.OpenForms["FrmLVMessgaeBox"] != null)
+                    {
+                        System.Windows.Forms.Application.OpenForms["FrmLVMessgaeBox"].Close();
+                    }
+                    shouldDisable = false;
+                }
+
+                // --- 4. Apply UI Updates ---
+                if (!string.IsNullOrEmpty(errorMsg))
+                {
+                    this.Enabled = !shouldDisable;
+
+                    // 1. Check if the form is already open to avoid creating multiple windows
+                    FrmLVMessgaeBox msgBox = (FrmLVMessgaeBox)System.Windows.Forms.Application.OpenForms["frmlvMessageBox"];
+
+                    if (msgBox == null)
+                    {
+                        msgBox = new FrmLVMessgaeBox();
+                    }
+                    msgBox.lblMessage.Text = errorMsg;
+                    msgBox.Show();
+
+
+                    msgBox.BringToFront();
+                }
+
+                // Voltage Decreasing Logic (Independant of trips)
+                lblVoltDecreasing.Msg = "Decreasing Voltage......";
+                lblVoltDecreasing.Visible = _system_Volt_Decreasing;
+
+            }
+            catch (Exception ex)
+            {
+                //Module1.WriteLog(ex, "FrmBulkMain");
+            }
+        }
+
+
+        // Helper method for connection labels
+        private void UpdateConnectionLabel(Label lbl, bool isConnected) //, SplitContainer split
+        {
+            if (isConnected && !lbl.Visible)
+            {
+                //split.Enabled = true;
+                lbl.Text = "Connection Open";
+                lbl.Visible = true;
+            }
+            else if (!isConnected && lbl.Visible)
+            {
+                //split.Enabled = true;
+                lbl.Visible = false;
+            }
+        }
+
+        private void btnSelectTestHv_Click(object sender, EventArgs e)
+        {
+            try
+            {
+                GrpSelectHV.Visible = true;
+            }
+            catch (Exception ex)
+            {
+                //MsgBox(Convert.ToString(ex.Message))
+            }
+        }
+
+        private void backgroundWorker1_DoWork(object sender, System.ComponentModel.DoWorkEventArgs e)
+        {
+            try
+            {
+                do
+                {
+                    System.Windows.Forms.Application.DoEvents();
+                    var plcIp = UtilityClass.GetConfig("PlcIP");
+                    PLCEthernetReadWrite plc_emer = new PLCEthernetReadWrite(plcIp);
+
+                    int val40101 = Convert.ToInt32(plc_emer.ReadWord("40101"));
+                    if (val40101 == 1)
+                    {
+                        emer = true;
+                    }
+                    else
+                    {
+                        emer = false;
+                        int val40182 = Convert.ToInt32(plc_emer.ReadWord("40182"));
+                        if (val40182 == 1)
+                        {
+                            _con1 = true;
+                        }
+                        else
+                        {
+                            _con1 = false;
+                        }
+                        int val40183 = Convert.ToInt32(plc_emer.ReadWord("40183"));
+                        if (val40183 == 1)
+                        {
+                            _con2 = true;
+                        }
+                        else
+                        {
+                            _con2 = false;
+                        }
+                    }
+
+                    int val40102 = Convert.ToInt32(plc_emer.ReadWord("40102"));
+                    if (val40102 == 0)
+                    {
+                        dead_switch = true;
+                    }
+                    else
+                    {
+                        dead_switch = false;
+                    }
+
+                    int val40114 = Convert.ToInt32(plc_emer.ReadWord("40114"));
+                    if (val40114 == 1)
+                    {
+                        _system_curr = true;
+                    }
+                    else
+                    {
+                        _system_curr = false;
+                    }
+
+                    int val40115 = Convert.ToInt32(plc_emer.ReadWord("40115"));
+                    if (val40115 == 1)
+                    {
+                        _system_volt = true;
+                    }
+                    else
+                    {
+                        _system_volt = false;
+                    }
+
+                    int val40116 = Convert.ToInt32(plc_emer.ReadWord("40116"));
+                    if (val40116 >= 1 && val40116 <= 60)
+                    {
+                        _contactor = true;
+                        _contactor_no = val40116;
+                    }
+                    else
+                    {
+                        _contactor = false;
+                    }
+
+                    int val40117 = Convert.ToInt32(plc_emer.ReadWord("40117"));
+                    if (val40117 >= 1 && val40117 <= 8)
+                    {
+                        _over_load = true;
+                        _overload_no = val40117;
+                    }
+                    else
+                    {
+                        _over_load = false;
+                    }
+
+                    int val40118 = Convert.ToInt32(plc_emer.ReadWord("40118"));
+                    if (val40118 >= 1 && val40118 <= 6)
+                    {
+                        _isolator = true;
+                        _isolator_no = val40118;
+                    }
+                    else
+                    {
+                        _isolator = false;
+                    }
+
+                    int val40120 = Convert.ToInt32(plc_emer.ReadWord("40120"));
+                    if (val40120 == 1)
+                    {
+                        _system_Volt_Decreasing = true;
+                    }
+                    else
+                    {
+                        _system_Volt_Decreasing = false;
+                    }
+
+                    int val40121 = Convert.ToInt32(plc_emer.ReadWord("40121"));
+                    if (val40121 == 1)
+                    {
+                        _system_over_temp = true;
+                    }
+                    else
+                    {
+                        _system_over_temp = false;
+                    }
+
+                    int val40123 = Convert.ToInt32(plc_emer.ReadWord("40123"));
+                    if (val40123 == 1)
+                    {
+                        _Crane = true;
+                    }
+                    else
+                    {
+                        _Crane = false;
+                    }
+
+                    int val40124 = Convert.ToInt32(plc_emer.ReadWord("40124"));
+                    if (val40124 == 1)
+                    {
+                        meter_start = true;
+                    }
+                    else
+                    {
+                        meter_start = false;
+                    }
+
+                    int val40127 = Convert.ToInt32(plc_emer.ReadWord("40127"));
+                    if (val40127 == 1)
+                    {
+                        _partition = true;
+                    }
+                    else
+                    {
+                        _partition = false;
+                    }
+
+                    int val40129 = Convert.ToInt32(plc_emer.ReadWord("40129"));
+                    if (val40129 == 1)
+                    {
+                        _mastercurrent = true;
+                    }
+                    else
+                    {
+                        _mastercurrent = false;
+                    }
+
+                    int val40130 = Convert.ToInt32(plc_emer.ReadWord("40130"));
+                    if (val40130 == 1)
+                    {
+                        if (Curr_Windng == "HV")
+                        {
+                            _HVTrip = true;
+                            _LVTrip = false;
+                        }
+                        else if (Curr_Windng == "LV")
+                        {
+                            _HVTrip = false;
+                            _LVTrip = true;
+                        }
+                    }
+                    else
+                    {
+                        _HVTrip = false;
+                        _LVTrip = false;
+                        _mcbcurrent = false;
+                    }
+
+                    int val40113 = Convert.ToInt32(plc_emer.ReadWord("40113"));
+                    if (val40113 == 1 && StartTest_2 == true)
+                    {
+                        if (dead_switch == true || emer == true || _system_curr == true || _system_volt == true)
+                        {
+                            _barricade = false;
+                        }
+                        else
+                        {
+                            _barricade = true;
+                        }
+                    }
+                    else
+                    {
+                        _barricade = false;
+                    }
+
+                    plc_emer.modcom.TCPClose();
+                    plc_emer = null;
+                } while (!workcomp);
+                workcomp = false;
+            }
+            catch (Exception ex)
+            {
+                //Module1.WriteLog(ex, "FrmBulkMain");
+            }
+        }
+
+        private async void btnShifttoLv_Click(object sender, EventArgs e)
+        {
+            try
+            {
+                var lotTransformers = await _lotService.GetLotTransformersAsync(GlobalState.BulkMainID);
+                var lotTransformer = lotTransformers.FirstOrDefault(lt => lt.SerialNumber == SerialNo1);
+
+                if (lotTransformer == null)
+                {
+                    MessageBox.Show("Please select manufacturer and serial number once again.", "Validation", MessageBoxButtons.OK, MessageBoxIcon.Warning);
+                    return;
+                }
+
+                // Check if freeze data exists
+                var freezeDataExists = await _context.Database
+                    .SqlQuery<int>($"SELECT COUNT(*) FROM FreezeData WHERE MainID = {GlobalState.BulkMainID} AND SrNo = '{SerialNo1}'")
+                    .FirstOrDefaultAsync() > 0;
+
+                if (freezeDataExists)
+                {
+                    MessageBox.Show("You are already freezed data. Unable to transfer data to LV test.", "Information", MessageBoxButtons.OK, MessageBoxIcon.Information);
+                    return;
+                }
+
+                // Check if test flag exists
+                var testFlagExists = await _context.Database
+                    .SqlQuery<int>($"SELECT COUNT(*) FROM vwalltestdata1 WHERE srno = '{SerialNo1}' AND test_flag = 1")
+                    .FirstOrDefaultAsync() > 0;
+
+                if (testFlagExists)
+                {
+                    await _context.Database.ExecuteSqlRawAsync(
+                        $"UPDATE bulkmaindet SET test_flag = '0' WHERE srno = '{SerialNo1}' AND lot = '{cmbLotNo.Text}'");
+                }
+
+                pnlHvTestParameters.Visible = false;
+                GrpSelectHV.Visible = false;
+
+                cmbLotNo_SelectedIndexChanged(cmbLotNo, EventArgs.Empty);
+            }
+            catch (Exception ex)
+            {
+                _logger.LogError("Error in btnShifttoLv_Click", ex);
+                MessageBox.Show($"An error occurred: {ex.Message}", "Error", MessageBoxButtons.OK, MessageBoxIcon.Error);
+            }
+        }
     }
 }
+
+

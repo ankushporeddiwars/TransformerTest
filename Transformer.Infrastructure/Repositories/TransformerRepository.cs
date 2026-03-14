@@ -1,6 +1,7 @@
 using Microsoft.EntityFrameworkCore;
 using System.Collections.Generic;
 using System.Threading.Tasks;
+using Transformer.Applications.DTOs;
 using Transformer.Applications.Interfaces;
 using Transformer.Domain.Entities;
 using Transformer.Infrastructure.Data;
@@ -56,10 +57,11 @@ namespace Transformer.Infrastructure.Repositories
                 await _context.SaveChangesAsync();
             }
         }
-        public async Task GetVoltageRatioBySerialNoAsync(int serialNo)
+        public async Task<IEnumerable<VoltageVariationResult>> GetVoltageRatioBySerialNoAsync(int serialNo)
         {
-            _logger.LogInfo($"Getting voltage ratio by SerialNo: {serialNo}");
-            // Implementation here
+            return await _context.Set<VoltageVariationResult>()
+        .FromSqlInterpolated($"SELECT * FROM dbo.voltagevariation({serialNo}) WHERE tapno <> 0")
+        .ToListAsync();
         }
     }
 }

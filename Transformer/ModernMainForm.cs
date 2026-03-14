@@ -145,7 +145,10 @@ namespace Transformer
                 var lot = _serviceProvider.GetRequiredService<LotService>();
                 var instrumentService = _serviceProvider.GetRequiredService<InstrumentSettingsService>();
                 var designTemplate = _serviceProvider.GetRequiredService<DesignTemplate>();
-                OpenChildForm(new TransformerTestingForm(_transformerService, masterDataService, testManager, lot, instrumentService, designTemplate));
+                var trippingSettingsService = _serviceProvider.GetRequiredService<TrippingSettingsService>();
+                var dbContext = _serviceProvider.GetRequiredService<Transformer.Infrastructure.Data.AppDbContext>();
+                var logger = _serviceProvider.GetRequiredService<Transformer.Applications.Interfaces.ILogger>();
+                OpenChildForm(new TransformerTestingForm(_transformerService, masterDataService, testManager, lot, instrumentService, designTemplate, trippingSettingsService, dbContext, logger));
             };
             menu.Show(btnMain, new Point(0, btnMain.Height));
         }

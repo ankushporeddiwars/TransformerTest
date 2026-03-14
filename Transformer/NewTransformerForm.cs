@@ -651,30 +651,30 @@ namespace Transformer
         private async void cmbPhase_SelectedValueChanged(object sender, EventArgs e)
         {
             IEnumerable<string> vectorGroups = Enumerable.Empty<string>(); // Initialize with an empty enumerable  
-            //if (isFormLoaded)
-            //{
-            //    if (cmbPhase.Text == "Single")
-            //    {
-            //        BindComboBox<Dropdown>(
-            //          cmbCtRatioiovt,
-            //          (IList<Dropdown>)await _masterDataService.GetDropdownValuesAsync("VectorGroupSinglePhase"),
-            //          "Value",
-            //          "Id"
-            //      );
-            //    }
-            //    else
-            //    {
-            //        BindComboBox<Dropdown>(
-            //          cmbCtRatioiovt,
-            //          (IList<Dropdown>)await _masterDataService.GetDropdownValuesAsync("VectorGroup"),
-            //          "Value",
-            //          "Id"
-            //      );
-            //    }
-                //cmbVectorGroup.Items.Add("Select One");
-                //cmbVectorGroup.Items.AddRange(vectorGroups.ToArray());
-                //if (cmbVectorGroup.Items.Count > 0) cmbVectorGroup.SelectedIndex = 1;
-            //}
+                                                                           //if (isFormLoaded)
+                                                                           //{
+                                                                           //    if (cmbPhase.Text == "Single")
+                                                                           //    {
+                                                                           //        BindComboBox<Dropdown>(
+                                                                           //          cmbCtRatioiovt,
+                                                                           //          (IList<Dropdown>)await _masterDataService.GetDropdownValuesAsync("VectorGroupSinglePhase"),
+                                                                           //          "Value",
+                                                                           //          "Id"
+                                                                           //      );
+                                                                           //    }
+                                                                           //    else
+                                                                           //    {
+                                                                           //        BindComboBox<Dropdown>(
+                                                                           //          cmbCtRatioiovt,
+                                                                           //          (IList<Dropdown>)await _masterDataService.GetDropdownValuesAsync("VectorGroup"),
+                                                                           //          "Value",
+                                                                           //          "Id"
+                                                                           //      );
+                                                                           //    }
+                                                                           //cmbVectorGroup.Items.Add("Select One");
+                                                                           //cmbVectorGroup.Items.AddRange(vectorGroups.ToArray());
+                                                                           //if (cmbVectorGroup.Items.Count > 0) cmbVectorGroup.SelectedIndex = 1;
+                                                                           //}
         }
 
         private void cmbVectorGroup_SelectedValueChanged(object sender, EventArgs e)
@@ -694,6 +694,11 @@ namespace Transformer
             }
             lblPrim.Text = prim;
             lblSecondary.Text = sec;
+        }
+
+        public void btnEdit_Click(object sender, EventArgs e)
+        {
+
         }
 
         public static void BindComboBox<T>(ComboBox comboBox, IList<T> data, string displayMember, string valueMember)

@@ -4,6 +4,7 @@ using System.Collections.Generic;
 using System.Linq;
 using System.Text;
 using System.Threading.Tasks;
+using Transformer.Applications.DTOs;
 using Transformer.Domain.Entities;
 
 namespace Transformer.Infrastructure.Data
@@ -11,7 +12,8 @@ namespace Transformer.Infrastructure.Data
     public class AppDbContext : DbContext
     {
         public AppDbContext(DbContextOptions<AppDbContext> options) : base(options) { }
-
+        public IQueryable<VoltageVariationResult> GetVoltageVariation(string serialNo)
+        => FromExpression(() => GetVoltageVariation(serialNo));
         public DbSet<User> Users { get; set; }
         public DbSet<TransformerTest> TransformerTests { get; set; }
         public DbSet<DesignDataEntity> DesignDataEntities { get; set; }
@@ -34,9 +36,16 @@ namespace Transformer.Infrastructure.Data
         public DbSet<ReportHeader> ReportHeaders { get; set; }
         public DbSet<TrippingSettings> TrippingSettings { get; set; }
         public DbSet<InstrumentSettings> InstrumentSettings { get; set; }
-
+        
+        [DbFunction("voltagevariation_count", "dbo")]
+        public static int GetVoltageVariationCount(string serialNo)
+        {
+            throw new NotSupportedException();
+        }
         protected override void OnModelCreating(ModelBuilder modelBuilder)
         {
+            modelBuilder.HasDbFunction(typeof(AppDbContext).GetMethod(nameof(GetVoltageVariationCount), new[] { typeof(string) }));
+
             // Configure relationships
             modelBuilder.Entity<WindingResistanceTest>()
                 .HasOne(w => w.TransformerTest)

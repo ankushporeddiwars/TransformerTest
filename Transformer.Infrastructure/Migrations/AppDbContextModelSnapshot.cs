@@ -87,6 +87,12 @@ namespace Transformer.Infrastructure.Migrations
                     b.Property<int?>("HV_Unit")
                         .HasColumnType("int");
 
+                    b.Property<int?>("HVtoLV")
+                        .HasColumnType("int");
+
+                    b.Property<int?>("HvtoE")
+                        .HasColumnType("int");
+
                     b.Property<int?>("InsulationTime")
                         .HasColumnType("int");
 
@@ -109,6 +115,9 @@ namespace Transformer.Infrastructure.Migrations
                         .HasColumnType("int");
 
                     b.Property<int?>("LV_Unit")
+                        .HasColumnType("int");
+
+                    b.Property<int?>("LVtoE")
                         .HasColumnType("int");
 
                     b.Property<DateTime?>("ModifiedDate")
@@ -1309,6 +1318,12 @@ namespace Transformer.Infrastructure.Migrations
                     b.Property<int?>("HV_Unit")
                         .HasColumnType("int");
 
+                    b.Property<int?>("HVtoLV")
+                        .HasColumnType("int");
+
+                    b.Property<int?>("HvtoE")
+                        .HasColumnType("int");
+
                     b.Property<int?>("InsulationTime")
                         .HasColumnType("int");
 
@@ -1331,6 +1346,9 @@ namespace Transformer.Infrastructure.Migrations
                         .HasColumnType("int");
 
                     b.Property<int?>("LV_Unit")
+                        .HasColumnType("int");
+
+                    b.Property<int?>("LVtoE")
                         .HasColumnType("int");
 
                     b.Property<string>("Make")

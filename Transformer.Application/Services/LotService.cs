@@ -22,6 +22,12 @@ namespace Transformer.Applications.Services
             return await _lotRepo.GetByIdAsync(id);
         }
 
+        public async Task<IEnumerable<Lot>> GetByMainIdAsync(int mainId)
+        {
+            _logger.LogInfo($"Service: Getting lot by ID: {mainId}");
+            return await _lotRepo.GetByMainIdAsync(mainId);
+        }
+
         public async Task<IEnumerable<Lot>> GetAllAsync()
         {
             _logger.LogInfo("Service: Getting all lots");

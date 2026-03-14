@@ -1588,13 +1588,13 @@
             label31.TabIndex = 5;
             label31.Text = "LV / (HV + E) (V) :";
             // 
-            // label1
+            // lblMessage
             // 
             label1.AutoSize = true;
             label1.Font = new Font("Segoe UI", 9F);
             label1.Location = new Point(13, 127);
             label1.Margin = new Padding(6, 0, 6, 0);
-            label1.Name = "label1";
+            label1.Name = "lblMessage";
             label1.Size = new Size(198, 32);
             label1.TabIndex = 5;
             label1.Text = "HV / (LV + E) (V) :";

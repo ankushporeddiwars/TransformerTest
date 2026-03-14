@@ -1,5 +1,6 @@
 using System.Collections.Generic;
 using System.Threading.Tasks;
+using Transformer.Applications.DTOs;
 using Transformer.Applications.Interfaces;
 using Transformer.Domain.Entities;
 
@@ -44,6 +45,12 @@ namespace Transformer.Applications.Services
         {
             _logger.LogInfo($"Service: Deleting transformer with ID: {id}");
             await _transformerRepo.DeleteAsync(id);
+        }
+
+        public async Task<IEnumerable<VoltageVariationResult>> GetVoltageRatioBySerialNoAsync(int SerialNo)
+        {
+            _logger.LogInfo($"Service: Getting voltage ratio for Serial No: {SerialNo}");
+           return await _transformerRepo.GetVoltageRatioBySerialNoAsync(SerialNo);
         }
     }
 }

@@ -1,5 +1,6 @@
 using System.Collections.Generic;
 using System.Threading.Tasks;
+using Transformer.Applications.DTOs;
 using Transformer.Domain.Entities;
 
 namespace Transformer.Applications.Interfaces
@@ -11,6 +12,6 @@ namespace Transformer.Applications.Interfaces
         Task<TransformerTest> AddAsync(TransformerTest transformer);
         Task UpdateAsync(TransformerTest transformer);
         Task DeleteAsync(int id);
-        Task GetVoltageRatioBySerialNoAsync(int SerialNo);
+        Task<IEnumerable<VoltageVariationResult>> GetVoltageRatioBySerialNoAsync(int SerialNo);
     }
 }

@@ -2910,12 +2910,12 @@ namespace Transformer
             cmbKey.Size = new Size(319, 40);
             cmbKey.TabIndex = 8;
             // 
-            // label1
+            // lblMessage
             // 
             label1.AutoSize = true;
             label1.Location = new Point(123, 25);
             label1.Margin = new Padding(6, 0, 6, 0);
-            label1.Name = "label1";
+            label1.Name = "lblMessage";
             label1.Size = new Size(114, 32);
             label1.TabIndex = 0;
             label1.Text = "Test Type";

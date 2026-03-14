@@ -788,13 +788,13 @@ namespace Transformer
             label10.TabIndex = 38;
             label10.Text = "Total Resis.\r\n@75 °C";
             // 
-            // label1
+            // lblMessage
             // 
             label1.BackColor = Color.White;
             label1.BorderStyle = BorderStyle.FixedSingle;
             label1.Font = new Font("Segoe UI", 9F, FontStyle.Bold);
             label1.Location = new Point(10, 85);
-            label1.Name = "label1";
+            label1.Name = "lblMessage";
             label1.Size = new Size(105, 66);
             label1.TabIndex = 33;
             label1.Text = "Tap No.";

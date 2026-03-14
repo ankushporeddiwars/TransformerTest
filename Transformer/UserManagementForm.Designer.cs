@@ -412,13 +412,13 @@ namespace Transformer
             txtUsername.Size = new Size(272, 43);
             txtUsername.TabIndex = 6;
             // 
-            // label1
+            // lblMessage
             // 
             label1.AutoSize = true;
             label1.Font = new Font("Segoe UI", 10F, FontStyle.Bold);
             label1.Location = new Point(51, 149);
             label1.Margin = new Padding(6, 0, 6, 0);
-            label1.Name = "label1";
+            label1.Name = "lblMessage";
             label1.Size = new Size(266, 37);
             label1.TabIndex = 4;
             label1.Text = "Conform Password:";

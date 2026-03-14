@@ -6,7 +6,8 @@ namespace Transformer.Applications.Interfaces
 {
     public interface ILotRepository
     {
-        Task<Lot> GetByIdAsync(int id);
+        Task<Lot> GetByIdAsync(int lotId);
+        Task<IEnumerable<Lot>> GetByMainIdAsync(int mainId);
         Task<IEnumerable<Lot>> GetAllAsync();
         Task<Lot> AddAsync(Lot lot);
         Task UpdateAsync(Lot lot);
