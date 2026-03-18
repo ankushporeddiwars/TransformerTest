@@ -60,8 +60,9 @@ namespace Transformer.Infrastructure.Repositories
         public async Task<IEnumerable<VoltageVariationResult>> GetVoltageRatioBySerialNoAsync(int serialNo)
         {
             return await _context.Set<VoltageVariationResult>()
-        .FromSqlInterpolated($"SELECT * FROM dbo.voltagevariation({serialNo}) WHERE tapno <> 0")
-        .ToListAsync();
+                .FromSqlInterpolated($"SELECT * FROM dbo.voltagevariation({serialNo}) WHERE tapno <> 0")
+                .ToListAsync();
         }
+
     }
 }

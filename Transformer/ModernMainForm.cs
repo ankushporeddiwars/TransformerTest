@@ -128,7 +128,9 @@ namespace Transformer
             {
                 _logger.LogInfo("New Transformer menu item selected");
                 var masterDataService = _serviceProvider.GetRequiredService<MasterDataService>();
-                OpenChildForm(new NewTransformerForm(_transformerService, masterDataService, "New Transformer - Entry"));
+                var designDataService = _serviceProvider.GetRequiredService<DesignTemplate>();
+                var userManagementService = _serviceProvider.GetRequiredService<UserManagementService>();                 
+                OpenChildForm(new NewTransformerForm(_transformerService, masterDataService, designDataService, "New Transformer - Entry", userManagementService));
             };
             Tempraturetest.Click += (s, args) =>
             {
@@ -148,7 +150,8 @@ namespace Transformer
                 var trippingSettingsService = _serviceProvider.GetRequiredService<TrippingSettingsService>();
                 var dbContext = _serviceProvider.GetRequiredService<Transformer.Infrastructure.Data.AppDbContext>();
                 var logger = _serviceProvider.GetRequiredService<Transformer.Applications.Interfaces.ILogger>();
-                OpenChildForm(new TransformerTestingForm(_transformerService, masterDataService, testManager, lot, instrumentService, designTemplate, trippingSettingsService, dbContext, logger));
+                var user = _serviceProvider.GetRequiredService<UserManagementService>();
+                OpenChildForm(new TransformerTestingForm(_transformerService, masterDataService, testManager, lot, instrumentService, designTemplate, trippingSettingsService, dbContext, logger, user));
             };
             menu.Show(btnMain, new Point(0, btnMain.Height));
         }
@@ -364,11 +367,13 @@ namespace Transformer
                 cmbTransformers.Text = "Loading...";
 
                 var transformers = await _transformerService.GetAllAsync();
+                var transformerList = transformers.ToList();
+                transformerList.Insert(0, new TransformerTest { Id = 0, Make = "Select One" });
 
                 cmbTransformers.DataSource = null;
                 cmbTransformers.DisplayMember = "Make";
                 cmbTransformers.ValueMember = "Id";
-                cmbTransformers.DataSource = transformers.ToList();
+                cmbTransformers.DataSource = transformerList;
 
                 if (cmbTransformers.Items.Count > 0)
                 {
@@ -393,10 +398,10 @@ namespace Transformer
 
         private async void CmbTransformers_SelectedIndexChanged(object sender, EventArgs e)
         {
-            if (cmbTransformers.SelectedValue != null && int.TryParse(cmbTransformers.SelectedValue.ToString(), out int transformerId))
-            {
-                await LoadTransformerDataAsync(transformerId);
-            }
+            if (cmbTransformers.SelectedValue == null || cmbTransformers.Text == "Select One") return;
+            if (!int.TryParse(cmbTransformers.SelectedValue.ToString(), out int transformerId) || transformerId == 0) return;
+
+            await LoadTransformerDataAsync(transformerId);
         }
 
         private async Task LoadTransformerDataAsync(int transformerId)

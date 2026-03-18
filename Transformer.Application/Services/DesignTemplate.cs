@@ -51,6 +51,13 @@ namespace Transformer.Applications.Services
             _logger.LogInfo($"Service: Deleting transformer with ID: {id}");
             await _designRepo.DeleteAsync(id);
         }
+
+        public async Task<string> GetTemplateNameBySerialNoAsync(string serialNo)
+        {
+            _logger.LogInfo($"Service: Getting template name for Serial No: {serialNo}");
+            return await _designRepo.GetTemplateNameBySerialNoAsync(serialNo);
+        }
+
         private List<Dropdown> AddSelectOne(
     List<Dropdown> list,
     bool includeSelectOne)

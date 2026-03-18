@@ -1,4 +1,5 @@
 using System;
+using System.ComponentModel.DataAnnotations.Schema;
 
 namespace Transformer.Domain.Entities
 {
@@ -51,6 +52,8 @@ namespace Transformer.Domain.Entities
         public int? RefTemprature { get; set; }
         public string TemperatureWinding { get; set; }
         public string OilQuantity { get; set; }
+        public int? TemplateID { get; set; }
+
         public int? TapChanger { get; set; }
         public int? TapProvided { get; set; }
         public int? WindingVariation { get; set; }

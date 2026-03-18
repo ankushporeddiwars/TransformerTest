@@ -111,6 +111,10 @@ namespace Transformer.Domain.Entities
 
         public DateTime? ModifiedDate { get; set; }
 
+        // TemplateMaster fields
+        public string? Booster { get; set; }
+        public string? Nomnl2 { get; set; }
+
         public DesignDataEntity()
         {
             CreatedDate = DateOnly.FromDateTime(DateTime.Now);

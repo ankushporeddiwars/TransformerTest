@@ -1,5 +1,6 @@
 using System.Collections.Generic;
 using System.Threading.Tasks;
+using Transformer.Applications.DTOs;
 using Transformer.Applications.Interfaces;
 using Transformer.Domain.Entities;
 
@@ -17,6 +18,16 @@ namespace Transformer.Applications.Services
         public async Task<IEnumerable<User>> GetAllUsersAsync()
         {
             return await _userRepository.GetAllAsync();
+        }
+
+        public async Task<IEnumerable<Dropdown>> GetDropdownValuesAsync()
+        {
+            var data = await _userRepository.GetAllAsync();
+            return data.Select(x => new Dropdown
+            {
+                Id = x.Id,
+                Value = x.FullName
+            }).ToList();
         }
 
         public async Task<User> GetUserByIdAsync(int id)

@@ -44,6 +44,9 @@ namespace Transformer.Infrastructure.Data
         }
         protected override void OnModelCreating(ModelBuilder modelBuilder)
         {
+            modelBuilder.Entity<VoltageVariationResult>().HasNoKey().ToView(null);
+
+            modelBuilder.HasDbFunction(typeof(AppDbContext).GetMethod(nameof(GetVoltageVariation), new[] { typeof(string) }));
             modelBuilder.HasDbFunction(typeof(AppDbContext).GetMethod(nameof(GetVoltageVariationCount), new[] { typeof(string) }));
 
             // Configure relationships

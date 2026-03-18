@@ -9,19 +9,25 @@ namespace Transformer
     public partial class NewTransformerForm : Form
     {
         private readonly TransformerService _transformerService;
+        private readonly DesignTemplate _designDataService;
         private readonly MasterDataService _masterDataService;
+        private readonly UserManagementService _userManagementService;
         private int? _currentTransformerId;
         private string _titleName;
         private bool isDesignPage = false;
         private bool isFormLoaded = false;
 
-        public NewTransformerForm(TransformerService transformerService, MasterDataService masterDataService, string titleName)
+        public NewTransformerForm(TransformerService transformerService,
+                MasterDataService masterDataService, DesignTemplate designDataService, string titleName, 
+                UserManagementService userManagementService)
         {
             InitializeComponent();
             _transformerService = transformerService;
             _masterDataService = masterDataService;
             _titleName = titleName;
             lblTitle.Text = _titleName;
+            _designDataService = designDataService;
+            _userManagementService = userManagementService;
         }
 
         private void NewTransformerForm_Load(object sender, EventArgs e)
@@ -48,6 +54,14 @@ namespace Transformer
                 BindComboBox<Dropdown>(cmbFrequency,
                    (IList<Dropdown>)await _masterDataService.GetDropdownValuesAsync("Freq"),
                    "Value", "Id");
+                
+                BindComboBox<Dropdown>(cmbReviewedBy,
+                   (IList<Dropdown>)await _userManagementService.GetDropdownValuesAsync(),
+                   "Value", "Id");
+
+                BindComboBox<Dropdown>(cmbTestedBy,
+                 (IList<Dropdown>)await _userManagementService.GetDropdownValuesAsync(),
+                 "Value", "Id");
 
                 BindComboBox<Dropdown>(cmbPhase,
                  (IList<Dropdown>)await _masterDataService.GetDropdownValuesAsync("Phase"),
@@ -222,11 +236,9 @@ namespace Transformer
                   "Id"
               );
 
-                BindComboBox<Dropdown>(
-                 cmbDesignData,
-                 (IList<Dropdown>)await _masterDataService.GetDropdownValuesAsync("DesignData"),
-                 "Value",
-                 "Id"
+                BindComboBox<Dropdown>(cmbDesignData,
+                   (IList<Dropdown>)await _designDataService.GetAllAsync(),
+                   "Value", "Id"
              );
 
                 BindComboBox<Dropdown>(
@@ -245,13 +257,7 @@ namespace Transformer
             }
             catch (Exception ex)
             {
-                // Fallback to hardcoded values if master data fails
-                cmbTransformerType.Items.AddRange(new[] { "Distribution", "Power", "Auto" });
-                cmbFrequency.Items.AddRange(new[] { "50", "60" });
-                cmbPhase.Items.AddRange(new[] { "Single", "Three" });
-                cmbWinding.Items.AddRange(new[] { "Two", "Three" });
-                cmbCondition.Items.AddRange(new[] { "New", "Old", "Repaired" });
-                SetDefaultValues();
+
             }
         }
         private void SetDefaultValues()
@@ -524,26 +530,26 @@ namespace Transformer
         {
             try
             {
-                var transformer = await _transformerService.GetByIdAsync(id);
+                var transformer = await _designDataService.GetByIdAsync(id);
                 if (transformer != null)
                 {
-                    _currentTransformerId = transformer.Id;
+                    //_currentTransformerId = transformer;
 
                     // Section 1
-                    txtManufacturer.Text = transformer.Make ?? "";
-                    txtPONo.Text = transformer.PoNumber ?? "";
-                    if (transformer.PODate != null)
-                        dtpPODate.Value = transformer.PODate.ToDateTime(TimeOnly.MinValue);
-                    if (transformer.TestDate != null)
-                        dtpTestDate.Value = transformer.TestDate.ToDateTime(TimeOnly.MinValue);
+                   // txtManufacturer.Text = transformer.Make ?? "";
+                   // txtPONo.Text = transformer.PoNumber ?? "";
+                    //if (transformer.PODate != null)
+                    //    dtpPODate.Value = transformer.PODate.ToDateTime(TimeOnly.MinValue);
+                    //if (transformer.TestDate != null)
+                    //    dtpTestDate.Value = transformer.TestDate.ToDateTime(TimeOnly.MinValue);
 
-                    numTransformers.Value = transformer.TransfomerQty;
-                    chkAutoSerial.Checked = transformer.SerialNumber == true ? true : false;
-                    cmbDesignData.Text = transformer.DesignData;
-                    cmbCondition.SelectedValue = transformer.Conditions;
-                    cmbReviewedBy.SelectedValue = transformer.ReviewedBy;
-                    chkEfficiencyReg.Checked = transformer.Efficiency == true ? true : false;
-                    chkTotalLoss.Checked = transformer.TotalLoss == true ? true : false;
+                    //numTransformers.Value = transformer.TransfomerQty;
+                    //chkAutoSerial.Checked = transformer.SerialNumber == true ? true : false;
+                    //cmbDesignData.Text = transformer.DesignData;
+                    //cmbCondition.SelectedValue = transformer.Conditions;
+                    //cmbReviewedBy.SelectedValue = transformer.ReviewedBy;
+                    //chkEfficiencyReg.Checked = transformer.Efficiency == true ? true : false;
+                    //chkTotalLoss.Checked = transformer.TotalLoss == true ? true : false;
 
                     // Section 2
                     cmbTransformerType.SelectedValue = transformer.Type;
@@ -591,10 +597,56 @@ namespace Transformer
                     rdbPh.Checked = transformer.ResistanceType == "Ph-Ph";
                     rdbPhn.Checked = transformer.ResistanceType == "Ph-N";
 
-                    // Other tabs
-                    txtAcceptanceCriteria.Text = transformer.AcceptanceCriteriavoltageRatio?.ToString() ?? "";
-                    txtNoLoadLoss.Text = transformer.NoLoadLoass?.ToString() ?? "";
-                    txtNoLoadCurrent.Text = transformer.NoLoadCurrent?.ToString() ?? "";
+                    cmbRoot.SelectedValue = transformer.Root;
+                    cmbWindingMaterial.SelectedValue = transformer.WindingMaterial;
+                    txtTempRise.Text = transformer.TempRise ?? "";
+                    txtWinding.Text = transformer.TemperatureWinding ?? "";
+                    cmbRefTemp.SelectedValue = transformer.RefTemprature;
+
+                    txtOilQty.Text = transformer.OilQuantity ?? "";
+                    cmbTapChanger.SelectedValue = transformer.TapChanger;
+                    cmbTapProvided.SelectedValue = transformer.TapProvided;
+                    cmbWindingVariation.SelectedValue = transformer.WindingVariation;
+                    txtVoltage.Text = transformer.Voltage ?? "";
+                    txtVoltageto.Text = transformer.VoltageTo ?? "";
+                    txtVoltageIn.Text = transformer.VoltageIn ?? "";
+                    txtVoltageSteps.Text = transformer.VoltageSteps ?? "";
+
+                    // Insulation Resistance
+                    cmbTime.SelectedValue = transformer.InsulationTime;
+                    CmbHVtoE.SelectedValue = transformer.HvtoE;
+                    CmbLVtoE.SelectedValue = transformer.LVtoE;
+                    CmbHVtoLV.SelectedValue = transformer.HVtoLV;
+
+                    // Voltage Ratio
+                    txtAcceptanceCriteria.Text = transformer.AcceptanceCriteriavoltageRatio ?? "";
+
+                    // No Load Loss
+                    txtNoLoadLoss.Text = transformer.NoLoadLoass ?? "";
+                    txtNoLoadCurrent.Text = transformer.NoLoadCurrent ?? "";
+                    cmbCTRatio.SelectedValue = transformer.CTRatio;
+                    cmbPTRatio.SelectedValue = transformer.PTRatio;
+
+                    // Load Loss
+                    txtGuaranteedLoadLoss50.Text = transformer.GuaranteedLoadLoss50.ToString();
+                    txtGuaranteedLoadLoss100.Text = transformer.GuaranteedLoadLoss100.ToString();
+                    txtGuaranteedImpedence.Text = transformer.GuaranteedImpedence.ToString();
+                    txtTolerenceImpedence.Text = transformer.TolerenceImpedence.ToString();
+                    cmbCTRatioLoadLoss.SelectedValue = transformer.CTRatioLoadLoss;
+                    cmbPTRatioLoadLoss.SelectedValue = transformer.PTRatioLoadLoss;
+                    chkTotalLoss100.Checked = transformer.TotalLossCheckBox100;
+                    chkTotalLoss75.Checked = transformer.TotalLossCheckBox75;
+
+                    // IOVT
+                    txtFreqiovt.Text = transformer.FrqIOVT.ToString();
+                    txtTimeiovt.Text = transformer.Time.ToString();
+                    cmbCtRatioiovt.SelectedValue = transformer.CTRatioIOVT;
+                    cmbPtRatioiovt.SelectedValue = transformer.PTRatioIOVT;
+                    cmbTimeiovt.SelectedValue = transformer.TimeVoltageTest;
+                    txtHviovt.Text = transformer.HV_IOVT.ToString();
+                    txtLviovt.Text = transformer.LV_IOVT.ToString();
+
+                    // Notes
                     txtNotes.Text = transformer.Notes ?? "";
                 }
             }
@@ -699,6 +751,13 @@ namespace Transformer
         public void btnEdit_Click(object sender, EventArgs e)
         {
 
+        }
+
+        private void cmbDesignData_SelectedIndexChanged(object sender, EventArgs e)
+        {
+            if (cmbDesignData == null || cmbDesignData.Items.Count <= 0) return;
+            if (cmbDesignData.SelectedItem is not Dropdown selected || selected.Id == 0) return;
+            LoadTransformerAsync(selected.Id);
         }
 
         public static void BindComboBox<T>(ComboBox comboBox, IList<T> data, string displayMember, string valueMember)

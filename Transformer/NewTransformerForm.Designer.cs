@@ -16,6 +16,7 @@ namespace Transformer
         private void InitializeComponent()
         {
             pnlMain = new Panel();
+            btnEdit = new MaterialSkin.Controls.MaterialButton();
             btnClose = new MaterialSkin.Controls.MaterialButton();
             btnNext = new MaterialSkin.Controls.MaterialButton();
             materialButton1 = new MaterialSkin.Controls.MaterialButton();
@@ -215,7 +216,6 @@ namespace Transformer
             lblDesignData = new Label();
             chkAutoSerial = new CheckBox();
             lblTitle = new Label();
-            btnEdit = new MaterialSkin.Controls.MaterialButton();
             pnlMain.SuspendLayout();
             pnlSecond.SuspendLayout();
             groupBox1.SuspendLayout();
@@ -258,6 +258,26 @@ namespace Transformer
             pnlMain.Padding = new Padding(37, 43, 37, 43);
             pnlMain.Size = new Size(2575, 1394);
             pnlMain.TabIndex = 0;
+            // 
+            // btnEdit
+            // 
+            btnEdit.AutoSizeMode = AutoSizeMode.GrowAndShrink;
+            btnEdit.Density = MaterialSkin.Controls.MaterialButton.MaterialButtonDensity.Default;
+            btnEdit.Depth = 0;
+            btnEdit.HighEmphasis = true;
+            btnEdit.Icon = null;
+            btnEdit.Location = new Point(2156, 427);
+            btnEdit.Margin = new Padding(4, 6, 4, 6);
+            btnEdit.MouseState = MaterialSkin.MouseState.HOVER;
+            btnEdit.Name = "btnEdit";
+            btnEdit.NoAccentTextColor = Color.Green;
+            btnEdit.Size = new Size(64, 36);
+            btnEdit.TabIndex = 24;
+            btnEdit.Text = "Edit";
+            btnEdit.Type = MaterialSkin.Controls.MaterialButton.MaterialButtonType.Contained;
+            btnEdit.UseAccentColor = false;
+            btnEdit.UseVisualStyleBackColor = true;
+            btnEdit.Click += btnEdit_Click;
             // 
             // btnClose
             // 
@@ -1636,13 +1656,13 @@ namespace Transformer
             label51.TabIndex = 16;
             label51.Text = "HV / LV (V) :";
             // 
-            // lblMessage
+            // label1
             // 
             label1.AutoSize = true;
             label1.Font = new Font("Segoe UI", 9F);
             label1.Location = new Point(11, 194);
             label1.Margin = new Padding(6, 0, 6, 0);
-            label1.Name = "lblMessage";
+            label1.Name = "label1";
             label1.Size = new Size(198, 32);
             label1.TabIndex = 17;
             label1.Text = "LV / (HV + E) (V) :";
@@ -2345,9 +2365,9 @@ namespace Transformer
             label31.Location = new Point(63, 259);
             label31.Margin = new Padding(6, 0, 6, 0);
             label31.Name = "label31";
-            label31.Size = new Size(160, 32);
+            label31.Size = new Size(151, 32);
             label31.TabIndex = 2;
-            label31.Text = "Reviewed By :";
+            label31.Text = "Checked By :";
             // 
             // lblPONo
             // 
@@ -2386,9 +2406,9 @@ namespace Transformer
             lblReviewedBy.Location = new Point(600, 213);
             lblReviewedBy.Margin = new Padding(6, 0, 6, 0);
             lblReviewedBy.Name = "lblReviewedBy";
-            lblReviewedBy.Size = new Size(169, 32);
+            lblReviewedBy.Size = new Size(156, 32);
             lblReviewedBy.TabIndex = 17;
-            lblReviewedBy.Text = "Authorized By:";
+            lblReviewedBy.Text = "Approved By:";
             // 
             // textBox5
             // 
@@ -2507,6 +2527,7 @@ namespace Transformer
             cmbDesignData.Name = "cmbDesignData";
             cmbDesignData.Size = new Size(243, 40);
             cmbDesignData.TabIndex = 12;
+            cmbDesignData.SelectedIndexChanged += cmbDesignData_SelectedIndexChanged;
             // 
             // numTransformers
             // 
@@ -2553,26 +2574,6 @@ namespace Transformer
             lblTitle.Size = new Size(522, 59);
             lblTitle.TabIndex = 0;
             lblTitle.Text = "New Transformer - Entry";
-            // 
-            // btnEdit
-            // 
-            btnEdit.AutoSizeMode = AutoSizeMode.GrowAndShrink;
-            btnEdit.Density = MaterialSkin.Controls.MaterialButton.MaterialButtonDensity.Default;
-            btnEdit.Depth = 0;
-            btnEdit.HighEmphasis = true;
-            btnEdit.Icon = null;
-            btnEdit.Location = new Point(2156, 427);
-            btnEdit.Margin = new Padding(4, 6, 4, 6);
-            btnEdit.MouseState = MaterialSkin.MouseState.HOVER;
-            btnEdit.Name = "btnEdit";
-            btnEdit.NoAccentTextColor = Color.Green;
-            btnEdit.Size = new Size(66, 36);
-            btnEdit.TabIndex = 24;
-            btnEdit.Text = "Edit";
-            btnEdit.Type = MaterialSkin.Controls.MaterialButton.MaterialButtonType.Contained;
-            btnEdit.UseAccentColor = false;
-            btnEdit.UseVisualStyleBackColor = true;
-            btnEdit.Click += btnEdit_Click;
             // 
             // NewTransformerForm
             // 

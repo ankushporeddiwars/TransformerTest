@@ -36,6 +36,9 @@ namespace Transformer.Infrastructure.Migrations
                     b.Property<string>("AcceptanceTolerence")
                         .HasColumnType("nvarchar(max)");
 
+                    b.Property<string>("Booster")
+                        .HasColumnType("nvarchar(max)");
+
                     b.Property<int?>("CTRatio")
                         .HasColumnType("int");
 
@@ -127,6 +130,9 @@ namespace Transformer.Infrastructure.Migrations
                         .HasColumnType("nvarchar(max)");
 
                     b.Property<string>("NoLoadLoass")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<string>("Nomnl2")
                         .HasColumnType("nvarchar(max)");
 
                     b.Property<string>("Notes")
@@ -1468,6 +1474,9 @@ namespace Transformer.Infrastructure.Migrations
                     b.Property<string>("TemperatureWinding")
                         .IsRequired()
                         .HasColumnType("nvarchar(max)");
+
+                    b.Property<int?>("TemplateID")
+                        .HasColumnType("int");
 
                     b.Property<string>("TemplateName")
                         .HasColumnType("nvarchar(max)");

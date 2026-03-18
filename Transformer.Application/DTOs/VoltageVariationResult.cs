@@ -8,7 +8,7 @@ namespace Transformer.Applications.DTOs
 {
     public class VoltageVariationResult
     {
-        public string TapNo { get; set; }
-        public int VariationValue { get; set; }
+        public int TapNo { get; set; }
+        public float VolVariation { get; set; }
     }
 }

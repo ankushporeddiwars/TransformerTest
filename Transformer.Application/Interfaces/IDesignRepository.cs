@@ -14,5 +14,6 @@ namespace Transformer.Applications.Interfaces
         Task<DesignDataEntity> AddAsync(DesignDataEntity designData);
         Task UpdateAsync(DesignDataEntity designData);
         Task DeleteAsync(int id);
+        Task<string> GetTemplateNameBySerialNoAsync(string serialNo);
     }
 }

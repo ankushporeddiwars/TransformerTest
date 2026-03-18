@@ -54,5 +54,21 @@ namespace Transformer.Infrastructure.Repositories
                 await _context.SaveChangesAsync();
             }
         }
+
+        // SQL: select templatename from TemplateMaster a
+        //      inner join bulkmain b on a.TemplateID = b.TemplateID
+        //      inner join bulkmaindet c on b.MainID = c.MainID
+        //      where c.SrNo = @serialNo
+        public async Task<string> GetTemplateNameBySerialNoAsync(string serialNo)
+        {
+            return await (
+                from d in _context.DesignDataEntities                          // TemplateMaster (a)
+                join t in _context.TransformerTests on d.DesignId equals t.TemplateID  // bulkmain (b)
+                join l in _context.Lots on t.Id equals l.MainID // bulkmain (b)
+                join lt in _context.LotTransformers on l.Id equals lt.LotId // bulkmaindet (c)
+                where lt.SerialNumber == serialNo
+                select d.TemplateName
+            ).FirstOrDefaultAsync();
+        }
     }
 }

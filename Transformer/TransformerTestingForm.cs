@@ -17,6 +17,7 @@ using System.Collections.Concurrent;
 using System.Diagnostics.Metrics;
 using static System.Net.Mime.MediaTypeNames;
 using Microsoft.IdentityModel.Tokens;
+using System.ComponentModel;
 
 namespace Transformer
 {
@@ -30,6 +31,7 @@ namespace Transformer
         private readonly TransformerService _transformerService;
         private readonly MasterDataService _masterDataService;
         private readonly InstrumentSettingsService _instrumentSettingsService;
+        private readonly UserManagementService _userManagementService;
         private readonly LotService _lotService;
         private readonly TestManager _testManager;
         private readonly DesignTemplate _designDataService;
@@ -39,6 +41,7 @@ namespace Transformer
         private System.Windows.Forms.Button _selectedTestButton;
         private System.Windows.Forms.Timer _slideTimer;
         private System.Windows.Forms.Timer _slideTimerRight;
+        private bool formloaded = false;
         private int _targetWidth;
         private bool _isExpanding;
         private int _currentTransformerTestId = 1; // Default for demo
@@ -91,11 +94,13 @@ namespace Transformer
         private bool _LVTrip = false;
         private bool _mcbcurrent = false;
         private int Teststarted = 0;
+        private object _lvpartno;
+        private string _tempsrno1;
 
         public TransformerTestingForm(TransformerService transformerService,
             MasterDataService masterDataService, TestManager testManager, LotService lotService,
             InstrumentSettingsService instrumentSettingsService, DesignTemplate designDataService,
-            TrippingSettingsService trippingSettingsService, AppDbContext context, Applications.Interfaces.ILogger logger)
+            TrippingSettingsService trippingSettingsService, AppDbContext context, Applications.Interfaces.ILogger logger, UserManagementService userManagementService)
         {
             InitializeComponent();
             _transformerService = transformerService;
@@ -110,6 +115,7 @@ namespace Transformer
             InitializeSlideAnimation();
             InitializeEvents();
             LoadDefaultData();
+            _userManagementService = userManagementService;
         }
 
         private void InitializeSlideAnimation()
@@ -165,6 +171,94 @@ namespace Transformer
             {
                 HVCurrentAdd(cmbHvCurrent);
                 LVCurrentAdd(cmbLvCurrent);
+                UtilityClass.BindComboBox<Dropdown>(
+                   cmbTime,
+                   (IList<Dropdown>)await _masterDataService.GetDropdownValuesAsync("Time"),
+                   "Value",
+                   "Id"
+               );
+
+                UtilityClass.BindComboBox<Dropdown>(
+                    cmbHvCurrent,
+                    (IList<Dropdown>)await _masterDataService.GetDropdownValuesAsync("HVCurrent"),
+                    "Value",
+                    "Id"
+                );
+
+                UtilityClass.BindComboBox<Dropdown>(
+                    cmbLvCurrent,
+                    (IList<Dropdown>)await _masterDataService.GetDropdownValuesAsync("HVCurrent"),
+                    "Value",
+                    "Id"
+                );
+
+                UtilityClass.BindComboBox<Dropdown>(
+                cmbctRatio,
+               (IList<Dropdown>)await _masterDataService.GetDropdownValuesAsync("CTLoadLoss"),
+                "Value",
+                "Id"
+            );
+
+                UtilityClass.BindComboBox<Dropdown>(
+                    cmbptRatio,
+                    (IList<Dropdown>)await _masterDataService.GetDropdownValuesAsync("PT"),
+                    "Value",
+                    "Id"
+                );
+
+                UtilityClass.BindComboBox<Dropdown>(
+                   cmbctRatioLoadLoss,
+                   (IList<Dropdown>)await _masterDataService.GetDropdownValuesAsync("CT"),
+                   "Value",
+                   "Id"
+               );
+
+                UtilityClass.BindComboBox<Dropdown>(
+                   cmbptRatioLoadLoss,
+                   (IList<Dropdown>)await _masterDataService.GetDropdownValuesAsync("PT"),
+                   "Value",
+                   "Id"
+               );
+
+                UtilityClass.BindComboBox<Dropdown>(
+                cmbctRatioInduced,
+               (IList<Dropdown>)await _masterDataService.GetDropdownValuesAsync("CTLoadLoss"),
+                "Value",
+                "Id"
+            );
+
+                UtilityClass.BindComboBox<Dropdown>(
+                    cmbptRatioInduced,
+                    (IList<Dropdown>)await _masterDataService.GetDropdownValuesAsync("PT"),
+                    "Value",
+                    "Id"
+                );
+                UtilityClass.BindComboBox<Dropdown>(
+                  cmbTimeSourceTest,
+                  (IList<Dropdown>)await _masterDataService.GetDropdownValuesAsync("Time"),
+                  "Value",
+                  "Id"
+              );
+
+                UtilityClass.BindComboBox<Dropdown>(
+                  cmb_prim_e,
+                  (IList<Dropdown>)await _masterDataService.GetDropdownValuesAsync("IR"),
+                  "Value",
+                  "Id"
+              );
+                UtilityClass.BindComboBox<Dropdown>(
+                   Cmb_sec_e,
+                   (IList<Dropdown>)await _masterDataService.GetDropdownValuesAsync("IR"),
+                   "Value",
+                   "Id"
+               );
+                UtilityClass.BindComboBox<Dropdown>(
+                   cmb_prim_sec,
+                   (IList<Dropdown>)await _masterDataService.GetDropdownValuesAsync("IR"),
+                   "Value",
+                   "Id"
+               );
+
                 Label26_LV.Visible = true;
                 cmbTapLV.Visible = true;
 
@@ -173,16 +267,51 @@ namespace Transformer
                 no_of_test = 4;
                 ChkWinding_CheckedChanged(ChkWinding, new EventArgs());
                 manufacturers = await _transformerService.GetAllAsync();
-                cmbManufacturer.DataSource = manufacturers.ToList();
+                var manufacturerList = manufacturers.ToList();
+                manufacturerList.Insert(0, new TransformerTest { Id = 0, Make = "Select One" });
+                cmbManufacturer.DataSource = manufacturerList;
                 cmbManufacturer.DisplayMember = "Make";
                 cmbManufacturer.ValueMember = "Id";
 
                 // Removed Items.AddRange to avoid conflict with DataSource binding
                 GlobalState.BulkMainID = Convert.ToInt32(cmbManufacturer.SelectedValue);
+                formloaded = true;
                 plcload.WriteWord("40010", 0);
                 this.PanelOn = true;
+                HTLT.Clear();
+                HTHT.Clear();
+
+                foreach (Control cnt in PnlSelectTest1.Controls)
+                {
+                    if (cnt is System.Windows.Forms.CheckBox chk && chk.Checked)
+                        HTLT.Add(cnt.TabIndex, (Form)GlobalState.htauto[cnt.TabIndex]);
+                }
+
+                // PnlSelectedTest2 - add all controls unconditionally
+                foreach (Control cnt in PnlHvSelectedTest2.Controls)
+                {
+                    HTHT.Add(cnt.TabIndex, (Form)GlobalState.htauto[cnt.TabIndex]);
+                }
+
+                _insulation = false;
+                if (!ChkVoltage.Checked && ChkInsulation.Checked)
+                    _insulation = true;
+
+                GlobalState._TestNo1 = 0;
+                GlobalState._TestNo2 = 0;
+
+                lblTrip1.Msg = "Emergency Stopped";
+                lblTrip2.Msg = "Emergency Stopped";
+
                 plcload.modcom.TCPClose();
                 plcload.Dispose();
+
+                timer1.Enabled = true;
+                // thd = new System.Threading.Thread(Timer1_Tick1);
+                // thd.Start();
+                backgroundWorker1.RunWorkerAsync();
+
+                cmbTime.Text = "60";
             }
             catch (Exception ex)
             {
@@ -1294,13 +1423,13 @@ namespace Transformer
                 var template = allData.FirstOrDefault(a => a.Id == GlobalState.BulkMainID);
                 var masterIds = new[] { (int)template.TapChanger, (int)template.Phase, (int)template.CTRatio,
                         (int)template.PTRatio,(int)template.CTRatioLoadLoss,(int)template.PTRatioLoadLoss,(int)template.CTRatioIOVT,
-                        (int) template.PTRatioIOVT,template.TimeVoltageTest}.Distinct();
+                        (int)template.PTRatioIOVT,(int)template.TimeVoltageTest}.Distinct();
                 if (template != null)
                 {
                     // Batch fetch master data values
 
 
-                    var masterValues = await _masterDataService.GetMasterValuesByIds((IEnumerable<int>)masterIds);
+                    var masterValues = await _masterDataService.GetMasterValuesByIds(masterIds);
 
                     TapChanger = masterValues[(int)template.TapChanger];
                     Phase_lV = masterValues[(int)template.Phase];
@@ -1396,7 +1525,7 @@ namespace Transformer
                 else
                 {
                     var templateData = await _designDataService.GetByIdAsync(GlobalState.BulkMainID);
-                    var masterValues = await _masterDataService.GetMasterValuesByIds((IEnumerable<int>)masterIds);
+                    var masterValues = await _masterDataService.GetMasterValuesByIds(masterIds);
                     if (templateData != null)
                     {
                         // Added By Rohini on 26-4-2019
@@ -1557,7 +1686,7 @@ namespace Transformer
                 //}
                 //else
                 //{
-                //    grptestparatmers2.Visible = true;
+                pnlHvTestParameters.Visible = true;
                 //}
 
                 // 2. PLC Operation
@@ -1576,8 +1705,8 @@ namespace Transformer
                     }
 
                     StartTest_1 = true;
-                    btnLvStart.Visible = true;
-                    btnLvStart.BringToFront();
+                    pnlStartLVTest.Visible = true;
+                    //pnlStartLVTest.BringToFront();
                 }
             }
             catch (Exception ex)
@@ -1587,132 +1716,125 @@ namespace Transformer
         }
         private async void ListView1_Click(object sender, EventArgs e)
         {
-            try
-            {
-                //pnlLeftSlider  is a ListView
-                if (pnlLeftSlider.SelectedItems.Count == 0) return;
+            //try
+            //{
+            //    //pnlLeftSlider  is a ListView
+            //    if (pnlLeftSlider.SelectedItems.Count == 0) return;
 
-                var selectedItem = pnlLeftSlider.SelectedItems[0];
-                SerialNo = selectedItem.Text;
+            //    var selectedItem = pnlLeftSlider.SelectedItems[0];
+            //    SerialNo = selectedItem.Text;
 
-                // 2. Update Image Indexes for ListView1
-                foreach (ListViewItem L in pnlLeftSlider.Items)
-                {
-                    if (L.ImageIndex == 4)
-                    {
-                        L.ImageIndex = 5;
-                    }
-                    else
-                    {
-                        // In C#, string comparison is ==
-                        L.ImageIndex = (L.Text == SerialNo) ? 5 : 3;
-                    }
-                }
+            //    // 2. Update Image Indexes for ListView1
+            //    foreach (ListViewItem L in pnlLeftSlider.Items)
+            //    {
+            //        if (L.ImageIndex == 4)
+            //        {
+            //            L.ImageIndex = 5;
+            //        }
+            //        else
+            //        {
+            //            // In C#, string comparison is ==
+            //            L.ImageIndex = (L.Text == SerialNo) ? 5 : 3;
+            //        }
+            //    }
 
-                // 3. Logic for ListView2 synchronization
-                if (SerialNo == SerialNo1)
-                {
-                    pnlRightSlider.SelectedItems.Clear();
-                    SerialNo1 = "";
-                    foreach (ListViewItem L in pnlRightSlider.Items)
-                    {
-                        L.ImageIndex = 3;
-                    }
-                }
+            //    // 3. Logic for ListView2 synchronization
+            //    if (SerialNo == SerialNo1)
+            //    {
+            //        pnlRightSlider.SelectedItems.Clear();
+            //        SerialNo1 = "";
+            //        foreach (ListViewItem L in pnlRightSlider.Items)
+            //        {
+            //            L.ImageIndex = 3;
+            //        }
+            //    }
 
-                // 4. Tap Changer Logic
-                if (!string.IsNullOrEmpty(SerialNo))
-                {
-                    // Replace GetDataTable with your async service/repository
-                    var tapChangerId = manufacturers.FirstOrDefault(m => m.Id == GlobalState.BulkMainID)?.TapChanger;
-                    if (tapChangerId.HasValue) // Ensure tapChangerId is not null  
-                    {
-                        var tapChangerType = await _masterDataService.GetMasterValueById(tapChangerId.Value);
+            //    // 4. Tap Changer Logic
+            //    if (!string.IsNullOrEmpty(SerialNo))
+            //    {
+            //        // Replace GetDataTable with your async service/repository
+            //        var tapChangerId = manufacturers.FirstOrDefault(m => m.Id == GlobalState.BulkMainID)?.TapChanger;
+            //        if (tapChangerId.HasValue) // Ensure tapChangerId is not null  
+            //        {
+            //            var tapChangerType = await _masterDataService.GetMasterValueById(tapChangerId.Value);
 
-                        if (tapChangerType != "NONE")
-                        {
-                            Label26_LV.Visible = true;
-                            cmbTapLV.Visible = true;
-                            cmbTapLV.Items.Clear();
+            //            if (tapChangerType != "NONE")
+            //            {
+            //                Label26_LV.Visible = true;
+            //                cmbTapLV.Visible = true;
+            //                cmbTapLV.Items.Clear();
 
-                            int serialNo = GlobalState.BulkMainID;
-                            // Fetch tap details
-                            var tapList = (await _transformerService.GetVoltageRatioBySerialNoAsync(serialNo)).ToList();
+            //                int serialNo = GlobalState.BulkMainID;
+            //                // Fetch tap details
+            //                var tapList = (await _transformerService.GetVoltageRatioBySerialNoAsync(serialNo)).ToList();
 
-                            for (int i = 0; i < tapList.Count; i++)
-                            {
-                                var row = tapList[i];
+            //                for (int i = 0; i < tapList.Count; i++)
+            //                {
+            //                    var row = tapList[i];
 
-                                if (row.VariationValue == 0)
-                                {
-                                    index_select1 = i;
-                                    cmbTapLV.Items.Add($"{row.TapNo} (NOR)");
-                                }
-                                else
-                                {
-                                    cmbTapLV.Items.Add(row.TapNo.ToString());
-                                }
-                            }
+            //                    if (row.VolVariation == 0)
+            //                    {
+            //                        index_select1 = i;
+            //                        cmbTapLV.Items.Add($"{row.TapNo} (NOR)");
+            //                    }
+            //                    else
+            //                    {
+            //                        cmbTapLV.Items.Add(row.TapNo.ToString());
+            //                    }
+            //                }
 
-                            if (cmbTapLV.Items.Count > 0)
-                                cmbTapLV.SelectedIndex = index_select1;
-                        }
-                        else
-                        {
-                            GlobalState._TapNo1 = 0;
-                            Label26_LV.Visible = false;
-                            cmbTapLV.Visible = false;
-                        }
-                    }
-                }
-                btnSelectTest.Visible = true;
-            }
-            catch (Exception ex)
-            {
-            }
+            //                if (cmbTapLV.Items.Count > 0)
+            //                    cmbTapLV.SelectedIndex = index_select1;
+            //            }
+            //            else
+            //            {
+            //                GlobalState._TapNo1 = 0;
+            //                Label26_LV.Visible = false;
+            //                cmbTapLV.Visible = false;
+            //            }
+            //        }
+            //    }
+            //    btnSelectTest.Visible = true;
+            //}
+            //catch (Exception ex)
+            //{
+            //}
         }
 
         private async void pnlLeftSlider_DoubleClick(object sender, EventArgs e)
         {
             try
             {
+                if (pnlLeftSlider.FocusedItem == null) return;
+
                 maintimecompleted = false;
                 chkVector_1.Enabled = false;
-                //formloaded = false;
+                formloaded = false;
+                MainID = (int)cmbManufacturer.SelectedValue;
+                SerialNo = pnlLeftSlider.FocusedItem.Text;
+                Txt_Trafosrno.Text = SerialNo;
 
-                pnlTestParameter.Visible = true;
+                foreach (ListViewItem L in pnlLeftSlider.Items)
+                    L.ImageIndex = (L.Text == SerialNo) ? 5 : 3;
 
-                if (pnlLeftSlider.SelectedItems.Count > 0)
+                // TemplateMaster (DesignDataEntity) -> populate Cmbpartno
+                var templates = (await _designDataService.GetAllAsync()).ToList();
+                Cmbpartno.DataSource = templates;
+                Cmbpartno.DisplayMember = "Value";
+                Cmbpartno.ValueMember = "Id";
+                formloaded = true;
+                Txt_Trafosrno.Text = pnlLeftSlider.SelectedItems[0].Text;
+                var templateName = await _designDataService.GetTemplateNameBySerialNoAsync(SerialNo);
+                if (!string.IsNullOrEmpty(templateName))
                 {
-                    MainID = (int)cmbManufacturer.SelectedValue;
-                    SerialNo = pnlLeftSlider.SelectedItems[0].Text;
-
-                    //var templates = await _templateService.GetAllTemplatesAsync();
-                    //Cmbpartno.DataSource = templates.ToList();
-                    //Cmbpartno.DisplayMember = "Templatename";
-                    //Cmbpartno.ValueMember = "Templateid";
-
-                    //formloaded = true;
-                    //Txt_Trafosrno.Text = SerialNo;
-
-                    // Fetch Template Name based on Serial Number
-                    // We replace the complex SQL join with a service call
-                    //string templateName = await _templateService.GetTemplateNameBySerialAsync(SerialNo);
-
-                    //if (!string.IsNullOrEmpty(templateName))
-                    //{
-                    //    Cmbpartno.Text = templateName;
-
-                    //    // Manually trigger the SelectedIndexChanged event logic
-                    //    Cmbpartno_SelectedIndexChanged(Cmbpartno, EventArgs.Empty);
-                    //}
-
-                    // Start the test sequence
-                    await StartTest();
+                    Cmbpartno.Text = templateName;
                 }
+
+                await StartTest();
             }
             catch (Exception ex)
             {
+                _logger.LogError("Error in pnlLeftSlider_DoubleClick", ex);
             }
         }
 
@@ -1840,8 +1962,8 @@ namespace Transformer
                             {
                                 var row = tapData[i];
 
-                                // Check if it is the Normal Tap (VariationValue == 0)
-                                if (row.VariationValue == 0)
+                                // Check if it is the Normal Tap (VolVariation == 0)
+                                if (row.VolVariation == 0)
                                 {
                                     index_select2 = i;
                                     CmbTapHV.Items.Add($"{row.TapNo} (NOR)");
@@ -1878,7 +2000,7 @@ namespace Transformer
         {
             try
             {
-                //formloaded = false;
+                formloaded = false;
                 pnlHvTestParameters.Visible = true;
                 GrpSelectHV.Visible = true;
 
@@ -1893,7 +2015,7 @@ namespace Transformer
                     //cmbHVsrno_SelectedIndexChanged(cmbHVsrno, EventArgs.Empty);
 
                     maintimecompleted = true;
-                    // formloaded = true;
+                    formloaded = true;
 
                     await StartTest1();
                 }
@@ -1944,7 +2066,7 @@ namespace Transformer
                     // In C#, you typically need an instance of the form
                     // If FrmBulkNewEntry is already open or a static reference, use that.
                     // Otherwise, create/show it:
-                    NewTransformerForm frmEntry = new NewTransformerForm(_transformerService, _masterDataService, "New Transformer - Entry");
+                    NewTransformerForm frmEntry = new NewTransformerForm(_transformerService, _masterDataService, _designDataService, "New Transformer - Entry", _userManagementService);
                     frmEntry.Show();
 
                     frmEntry.txtPONo.Text = MainIDForEdit;
@@ -2748,6 +2870,237 @@ namespace Transformer
             {
                 _logger.LogError("Error in btnShifttoLv_Click", ex);
                 MessageBox.Show($"An error occurred: {ex.Message}", "Error", MessageBoxButtons.OK, MessageBoxIcon.Error);
+            }
+        }
+
+        private void pnlStartLVTest_Paint(object sender, PaintEventArgs e)
+        {
+
+        }
+
+        private async void cmbHVsrno_SelectedIndexChanged(object sender, EventArgs e)
+        {
+            try
+            {
+                // VB: If cmbHVsrno.Text = "Select One" Then ... Exit Sub
+                if (string.IsNullOrEmpty(cmbHVsrno.Text) || cmbHVsrno.Text == "Select One")
+                {
+                    btnSelectTestHv.Visible = false;
+                    btnTestingParameter2.Visible = false;
+                    return;
+                }
+
+                // VB: bulkmain JOIN TemplateMaster ON a.TemplateID=b.TemplateID WHERE c.SrNo=cmbHVsrno.Text
+                // bulkmain -> TransformerService, TemplateMaster -> DesignTemplate
+                var transformer = await _transformerService.GetByIdAsync(GlobalState.BulkMainID);
+                if (transformer == null) return;
+
+                DesignDataEntity templateData = null;
+                if (transformer.TemplateID.HasValue && transformer.TemplateID.Value > 0)
+                    templateData = await _designDataService.GetByIdAsync(transformer.TemplateID.Value);
+
+                // VB: booster, nomnl2 from TemplateMaster (-> DesignDataEntity)
+                bool booster_hv = templateData?.Booster == "B";
+                string nomnl2_hv = string.IsNullOrEmpty(templateData?.Nomnl2) ? "" : templateData.Nomnl2;
+
+                // VB: Phase_lV = phase, Phase_hv = phase (from bulkmain via master data)
+                if (transformer.Phase != 0)
+                {
+                    var phaseValue = await _masterDataService.GetMasterValueById(transformer.Phase);
+                    Phase_lV = phaseValue;
+                    Phase_hv = phaseValue;
+                }
+
+                txthv_templatename.Enabled = false;
+                txthv_templatename.Text = templateData?.TemplateName ?? "";
+
+                SerialNo1 = cmbHVsrno.Text;
+
+                // VB: If Not SerialNo1 = "" Then / If Not txthv_templatename.Text = "" Then
+                if (!string.IsNullOrEmpty(SerialNo1) && !string.IsNullOrEmpty(txthv_templatename.Text))
+                {
+                    // VB: If nomnl2_hv = "0" Or nomnl2_hv = "" Then  (outer nested if)
+                    if (nomnl2_hv == "0" || nomnl2_hv == "")
+                    {
+                        // VB: tap_changer from bulkmain (TransformerTest.TapChanger -> master value)
+                        var tapChangerValue = transformer.TapChanger.HasValue && transformer.TapChanger.Value != 0
+                            ? await _masterDataService.GetMasterValueById(transformer.TapChanger.Value)
+                            : "NONE";
+
+                        // VB: If Not tap_changer = "NONE" Then
+                        if (tapChangerValue != "NONE")
+                        {
+                            label114.Visible = true;
+                            CmbTapHV.Visible = true;
+                            CmbTapHV.Items.Clear();
+
+                            // VB: voltagevariation(SerialNo1) -> GetVoltageRatioBySerialNoAsync(BulkMainID)
+                            var tapData = (await _transformerService.GetVoltageRatioBySerialNoAsync(GlobalState.BulkMainID)).ToList();
+                            for (int i = 0; i < tapData.Count; i++)
+                            {
+                                if (tapData[i].VolVariation == 0)
+                                {
+                                    index_select2 = i;
+                                    CmbTapHV.Items.Add($"{tapData[i].TapNo} (NOR)");
+                                }
+                                else
+                                {
+                                    CmbTapHV.Items.Add(tapData[i].TapNo.ToString());
+                                }
+                            }
+                            if (CmbTapHV.Items.Count > 0)
+                                CmbTapHV.SelectedIndex = index_select2;
+                        }
+                        else
+                        {
+                            // VB: Label30.Visible = False / CmbTapHV.Visible = False / _TapNo2 = 0
+                            label114.Visible = false;
+                            CmbTapHV.Visible = false;
+                            GlobalState._TapNo2 = 0;
+                        }
+                    }
+                    else
+                    {
+                        // VB: Else (nomnl2 not "0"/"") -> Label30.Visible = False / CmbTapHV.Visible = False / _TapNo2 = 0
+                        label114.Visible = false;
+                        CmbTapHV.Visible = false;
+                        GlobalState._TapNo2 = 0;
+                    }
+
+                    btnSelectTestHv.Visible = true;
+                    fil_Test_paramter(txthv_templatename.Text, "HV");
+                    btnTestingParameter2_Click(btnTestingParameter2, EventArgs.Empty);
+                    chkAll2.CheckState = CheckState.Unchecked;
+                    chkAll2.CheckState = CheckState.Checked;
+                }
+            }
+            catch (Exception ex)
+            {
+                _logger.LogError("Error in cmbHVsrno_SelectedIndexChanged", ex);
+            }
+        }
+
+        private async void Cmbpartno_SelectedIndexChanged(object sender, EventArgs e)
+        {
+            try
+            {
+                if (formloaded)
+                {
+                    if (!PanelOn) return;
+                    if (string.IsNullOrEmpty(Cmbpartno.Text) || Cmbpartno.Text == "Select One") return;
+
+                    // VB: _lvpartno = Cmbpartno.SelectedValue
+                    _lvpartno = Cmbpartno.SelectedValue;
+                    maintimecompleted = false;
+
+                    // VB: _tempsrno1 = SerialNo (save previous before overwrite)
+                    _tempsrno1 = SerialNo;
+                    SerialNo = Txt_Trafosrno.Text;
+
+                    // VB: select booster,nomnl2 from TemplateMaster where TemplateName=Cmbpartno.Text
+                    // TemplateMaster -> _designDataService (DesignTemplate)
+                    if (!int.TryParse(Cmbpartno.SelectedValue?.ToString(), out int templateId)) return;
+                    var templateData = await _designDataService.GetByIdAsync(templateId);
+
+                    // VB: If Not IsDBNull(dt.Rows(0)("booster")) Then ... Else booster_lv=False, nomnl2_lv=0
+                    if (templateData?.Booster != null)
+                    {
+                        booster_lv = templateData.Booster == "B";
+                        // VB: IIf(nomnl2 = "", 0, nomnl2) — empty string becomes "0"
+                        nomnl2_lv = string.IsNullOrEmpty(templateData.Nomnl2) ? "0" : templateData.Nomnl2;
+                    }
+                    else
+                    {
+                        booster_lv = false;
+                        nomnl2_lv = "0";
+                    }
+
+                    // VB: If Not SerialNo = "" Then
+                    if (!string.IsNullOrEmpty(SerialNo))
+                    {
+                        // VB: If Not Cmbpartno.Text = "Select One" Then (already guarded at top)
+                        // VB: If nomnl2_lv = "0" Or nomnl2_lv = "" Then
+                        if (nomnl2_lv == "0" || nomnl2_lv == "")
+                        {
+                            // VB: select tap_changer from bulkmain JOIN TemplateMaster JOIN bulkmaindet WHERE SrNo=Txt_Trafosrno.Text
+                            // bulkmain -> TransformerService
+                            var transformer = await _transformerService.GetByIdAsync(GlobalState.BulkMainID);
+                            var tapChangerValue = transformer?.TapChanger.HasValue == true && transformer.TapChanger.Value != 0
+                                ? await _masterDataService.GetMasterValueById(transformer.TapChanger.Value)
+                                : "NONE";
+
+                            // VB: If Not Tapchanger_Tamplete = "NONE" Then
+                            if (tapChangerValue != "NONE")
+                            {
+                                tapchng = true;
+                                Label26_LV.Visible = true;
+                                cmbTapLV.Visible = true;
+                                cmbTapLV.Items.Clear();
+
+                                // VB: voltagevariation(SerialNo) -> GetVoltageRatioBySerialNoAsync(BulkMainID)
+                                var tapData = (await _transformerService.GetVoltageRatioBySerialNoAsync(GlobalState.BulkMainID)).ToList();
+                                for (int i = 0; i < tapData.Count; i++)
+                                {
+                                    if (tapData[i].VolVariation == 0)
+                                    {
+                                        index_select1 = i;
+                                        cmbTapLV.Items.Add($"{tapData[i].TapNo} (NOR)");
+                                    }
+                                    else
+                                    {
+                                        cmbTapLV.Items.Add(tapData[i].TapNo.ToString());
+                                    }
+                                }
+                                if (cmbTapLV.Items.Count > 0)
+                                    cmbTapLV.SelectedIndex = index_select1;
+                            }
+                            else
+                            {
+                                // VB: tapchng=False, Label26_LV.Visible=False, cmbTapLV.Visible=False, _TapNo1=0
+                                tapchng = false;
+                                Label26_LV.Visible = false;
+                                cmbTapLV.Visible = false;
+                                GlobalState._TapNo1 = 0;
+                            }
+                        }
+                        else
+                        {
+                            // VB: Else (nomnl2 not "0"/"") -> tapchng=False, hide tap controls
+                            tapchng = false;
+                            Label26_LV.Visible = false;
+                            cmbTapLV.Visible = false;
+                        }
+
+                        // VB: BtnSelectTestLV.Visible = True
+                        btnSelectTest.Visible = true;
+                    }
+
+                    // VB: fil_Test_paramter(Cmbpartno.Text, "LV")
+                    fil_Test_paramter(Cmbpartno.Text, "LV");
+                    // VB: Btntestparameter1_Click
+                    btnTestingParameter_Click(btnTestingParameter, EventArgs.Empty);
+                    // VB: cmbtap_SelectedIndexChanged
+                    cmbTapLV_SelectedIndexChanged(cmbTapLV, EventArgs.Empty);
+
+                    // VB: If Phase_lV = "Single" Then ... Else
+                    if (Phase_lV == "Single")
+                    {
+                        chkVector_1.CheckState = CheckState.Unchecked;
+                        ChkVector.CheckState = CheckState.Checked;
+                        ChkVector.Enabled = true;
+                        chkVector_1.Enabled = false;
+                        cmbVoltage.Text = "40";
+                    }
+                    else
+                    {
+                        cmbVoltage.Text = "Auto";
+                        chkVector_1.CheckState = CheckState.Unchecked;
+                    }
+                }
+            }
+            catch (Exception ex)
+            {
+                _logger.LogError("Error in Cmbpartno_SelectedIndexChanged", ex);
             }
         }
     }

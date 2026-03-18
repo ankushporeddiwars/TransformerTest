@@ -7,6 +7,7 @@ namespace Transformer
         public static int BulkMainID { get; set; }
         public static Hashtable htauto = new Hashtable();
         public static int _TestNo2 = 0;
+        public static int _TestNo1 = 0;
         public static double _TapNo1 = 0;
         public static double _TapNo2 = 0;
         public static bool RTDMsgDisplay = false;
