@@ -3,6 +3,7 @@ using System.Drawing;
 using System.Linq;
 using System.Threading.Tasks;
 using System.Windows.Forms;
+using Transformer.Applications.Interfaces;
 using Transformer.Applications.Services;
 using Transformer.Domain.Entities;
 
@@ -11,13 +12,15 @@ namespace Transformer
     public partial class InstrumentSettingsForm : Form
     {
         private readonly InstrumentSettingsService _instrumentSettingsService;
+        private readonly ILogger _logger;
         private InstrumentSettings _currentInstrumentSettings;
         private bool _isEditMode = false;
 
-        public InstrumentSettingsForm(InstrumentSettingsService instrumentSettingsService)
+        public InstrumentSettingsForm(InstrumentSettingsService instrumentSettingsService, ILogger logger)
         {
             InitializeComponent();
             _instrumentSettingsService = instrumentSettingsService;
+            _logger = logger;
             SetupForm();
         }
 
@@ -108,7 +111,7 @@ namespace Transformer
             }
             catch (Exception ex)
             {
-                MessageBox.Show($"Error loading instrument settings: {ex.Message}", "Error", MessageBoxButtons.OK, MessageBoxIcon.Error);
+                _logger.LogError("InstrumentSettingsForm: Error loading instrument settings", ex);
             }
         }
 
@@ -170,7 +173,7 @@ namespace Transformer
             }
             catch (Exception ex)
             {
-                MessageBox.Show($"Error saving instrument settings: {ex.Message}", "Error", MessageBoxButtons.OK, MessageBoxIcon.Error);
+                _logger.LogError("InstrumentSettingsForm: Error saving instrument settings", ex);
             }
         }
 
@@ -194,7 +197,7 @@ namespace Transformer
                     }
                     catch (Exception ex)
                     {
-                        MessageBox.Show($"Error deleting instrument settings: {ex.Message}", "Error", MessageBoxButtons.OK, MessageBoxIcon.Error);
+                        _logger.LogError("InstrumentSettingsForm: Error deleting instrument settings", ex);
                     }
                 }
             }

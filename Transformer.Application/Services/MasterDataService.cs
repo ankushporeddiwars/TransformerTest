@@ -1,5 +1,8 @@
-using Transformer.Applications.Interfaces;
+using System.Collections.Generic;
+using System.Linq;
+using System.Threading.Tasks;
 using Transformer.Applications.DTOs;
+using Transformer.Applications.Interfaces;
 
 namespace Transformer.Applications.Services
 {
@@ -16,39 +19,47 @@ namespace Transformer.Applications.Services
 
         public async Task<IEnumerable<Dropdown>> GetDropdownValuesAsync(string category)
         {
-            _logger.LogInfo($"Service: Getting dropdown values for category: {category}");
-            var data = await _repository.GetByCategoryAsync(category);
-            return data.Select(x => new Dropdown
+            try
             {
-                Id = x.Id,
-                Value = x.Value
-            }).ToList();
+                var data = await _repository.GetByCategoryAsync(category);
+                return data.Select(x => new Dropdown { Id = x.Id, Value = x.Value }).ToList();
+            }
+            catch (Exception ex) { _logger.LogError($"MasterDataService: GetDropdownValuesAsync failed for Category={category}", ex); throw; }
         }
 
         public async Task<IEnumerable<string>> GetDropdownValuesByKeywordAsync(string keyword)
         {
-            _logger.LogInfo($"Service: Getting dropdown values for keyword: {keyword}");
-            var data = await _repository.GetByKeywordAsync(keyword);
-            return data.Select(x => x.Value);
+            try
+            {
+                var data = await _repository.GetByKeywordAsync(keyword);
+                return data.Select(x => x.Value);
+            }
+            catch (Exception ex) { _logger.LogError($"MasterDataService: GetDropdownValuesByKeywordAsync failed for Keyword={keyword}", ex); throw; }
         }
 
         public async Task<string> GetMasterValueById(int id)
         {
-            _logger.LogInfo($"Service: Getting dropdown values for id: {id}");
-            var data = await _repository.GetByIdAsync(id);
-            return data ?? string.Empty; 
+            try
+            {
+                var data = await _repository.GetByIdAsync(id);
+                return data ?? string.Empty;
+            }
+            catch (Exception ex) { _logger.LogError($"MasterDataService: GetMasterValueById failed for ID={id}", ex); throw; }
         }
 
         public async Task<Dictionary<int, string>> GetMasterValuesByIds(IEnumerable<int> ids)
         {
-            _logger.LogInfo($"Service: Getting dropdown values for multiple ids");
-            var result = new Dictionary<int, string>();
-            foreach (var id in ids.Distinct())
+            try
             {
-                var data = await _repository.GetByIdAsync(id);
-                result[id] = data ?? string.Empty;
+                var result = new Dictionary<int, string>();
+                foreach (var id in ids.Distinct())
+                {
+                    var data = await _repository.GetByIdAsync(id);
+                    result[id] = data ?? string.Empty;
+                }
+                return result;
             }
-            return result;
+            catch (Exception ex) { _logger.LogError("MasterDataService: GetMasterValuesByIds failed", ex); throw; }
         }
     }
 }

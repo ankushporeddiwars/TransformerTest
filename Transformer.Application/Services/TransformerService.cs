@@ -19,38 +19,38 @@ namespace Transformer.Applications.Services
 
         public async Task<TransformerTest> GetByIdAsync(int id)
         {
-            _logger.LogInfo($"Service: Getting transformer by ID: {id}");
-            return await _transformerRepo.GetByIdAsync(id);
+            try { return await _transformerRepo.GetByIdAsync(id); }
+            catch (Exception ex) { _logger.LogError($"TransformerService: GetByIdAsync failed for ID={id}", ex); throw; }
         }
 
         public async Task<IEnumerable<TransformerTest>> GetAllAsync()
         {
-            _logger.LogInfo("Service: Getting all transformers");
-            return await _transformerRepo.GetAllAsync();
+            try { return await _transformerRepo.GetAllAsync(); }
+            catch (Exception ex) { _logger.LogError("TransformerService: GetAllAsync failed", ex); throw; }
         }
 
         public async Task<TransformerTest> CreateAsync(TransformerTest transformer)
         {
-            _logger.LogInfo($"Service: Creating transformer: {transformer.TemplateName}");
-            return await _transformerRepo.AddAsync(transformer);
+            try { return await _transformerRepo.AddAsync(transformer); }
+            catch (Exception ex) { _logger.LogError($"TransformerService: CreateAsync failed for Make={transformer.Make}", ex); throw; }
         }
 
         public async Task UpdateAsync(TransformerTest transformer)
         {
-            _logger.LogInfo($"Service: Updating transformer: {transformer.TemplateName}");
-            await _transformerRepo.UpdateAsync(transformer);
+            try { await _transformerRepo.UpdateAsync(transformer); }
+            catch (Exception ex) { _logger.LogError($"TransformerService: UpdateAsync failed for ID={transformer.Id}", ex); throw; }
         }
 
         public async Task DeleteAsync(int id)
         {
-            _logger.LogInfo($"Service: Deleting transformer with ID: {id}");
-            await _transformerRepo.DeleteAsync(id);
+            try { await _transformerRepo.DeleteAsync(id); }
+            catch (Exception ex) { _logger.LogError($"TransformerService: DeleteAsync failed for ID={id}", ex); throw; }
         }
 
-        public async Task<IEnumerable<VoltageVariationResult>> GetVoltageRatioBySerialNoAsync(int SerialNo)
+        public async Task<IEnumerable<VoltageVariationResult>> GetVoltageRatioBySerialNoAsync(int serialNo)
         {
-            _logger.LogInfo($"Service: Getting voltage ratio for Serial No: {SerialNo}");
-           return await _transformerRepo.GetVoltageRatioBySerialNoAsync(SerialNo);
+            try { return await _transformerRepo.GetVoltageRatioBySerialNoAsync(serialNo); }
+            catch (Exception ex) { _logger.LogError($"TransformerService: GetVoltageRatioBySerialNoAsync failed for SerialNo={serialNo}", ex); throw; }
         }
     }
 }

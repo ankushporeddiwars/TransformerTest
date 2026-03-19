@@ -3,6 +3,7 @@ using System.Drawing;
 using System.Linq;
 using System.Threading.Tasks;
 using System.Windows.Forms;
+using Transformer.Applications.Interfaces;
 using Transformer.Applications.Services;
 using Transformer.Domain.Entities;
 
@@ -11,13 +12,15 @@ namespace Transformer
     public partial class TrippingSettingsForm : Form
     {
         private readonly TrippingSettingsService _trippingSettingsService;
+        private readonly ILogger _logger;
         private TrippingSettings _currentTrippingSettings;
         private bool _isEditMode = false;
 
-        public TrippingSettingsForm(TrippingSettingsService trippingSettingsService)
+        public TrippingSettingsForm(TrippingSettingsService trippingSettingsService, ILogger logger)
         {
             InitializeComponent();
             _trippingSettingsService = trippingSettingsService;
+            _logger = logger;
             SetupForm();
         }
 
@@ -88,7 +91,7 @@ namespace Transformer
             }
             catch (Exception ex)
             {
-                MessageBox.Show($"Error loading tripping settings: {ex.Message}", "Error", MessageBoxButtons.OK, MessageBoxIcon.Error);
+                _logger.LogError("TrippingSettingsForm: Error loading tripping settings", ex);
             }
         }
 
@@ -144,7 +147,7 @@ namespace Transformer
             }
             catch (Exception ex)
             {
-                MessageBox.Show($"Error saving tripping settings: {ex.Message}", "Error", MessageBoxButtons.OK, MessageBoxIcon.Error);
+                _logger.LogError("TrippingSettingsForm: Error saving tripping settings", ex);
             }
         }
 
@@ -168,7 +171,7 @@ namespace Transformer
                     }
                     catch (Exception ex)
                     {
-                        MessageBox.Show($"Error deleting tripping settings: {ex.Message}", "Error", MessageBoxButtons.OK, MessageBoxIcon.Error);
+                        _logger.LogError("TrippingSettingsForm: Error deleting tripping settings", ex);
                     }
                 }
             }

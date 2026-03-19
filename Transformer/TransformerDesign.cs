@@ -1,14 +1,5 @@
-﻿using MaterialSkin.Controls;
-using System;
-using System.Collections.Generic;
-using System.ComponentModel;
-using System.Data;
-using System.Drawing;
-using System.Linq;
-using System.Text;
-using System.Threading.Tasks;
-using System.Windows.Forms;
-using Transformer.Applications.DTOs;
+﻿using Transformer.Applications.DTOs;
+using Transformer.Applications.Interfaces;
 using Transformer.Applications.Services;
 using Transformer.Domain.Entities;
 
@@ -18,12 +9,14 @@ namespace Transformer
     {
         private readonly DesignTemplate _designDataService;
         private readonly MasterDataService _masterDataService;
+        private readonly ILogger _logger;
         private int? _currentDesignId;
-        public TransformerDesign(DesignTemplate designDataService, MasterDataService masterDataService)
+        public TransformerDesign(DesignTemplate designDataService, MasterDataService masterDataService, ILogger logger)
         {
             InitializeComponent();
             _designDataService = designDataService;
             _masterDataService = masterDataService;
+            _logger = logger;
         }
         private void cmbFrequency_SelectedIndexChanged(object sender, EventArgs e)
         {
@@ -345,7 +338,7 @@ namespace Transformer
             }
             catch (Exception ex)
             {
-                MessageBox.Show($"Error loading designData: {ex.Message}", "Error", MessageBoxButtons.OK, MessageBoxIcon.Error);
+                _logger.LogError("TransformerDesign: Error loading designData", ex);
             }
         }
         private async void btnSave_Click(object sender, EventArgs e)
@@ -477,7 +470,7 @@ namespace Transformer
             }
             catch (Exception ex)
             {
-                MessageBox.Show($"Error saving designData: {ex.Message}", "Error", MessageBoxButtons.OK, MessageBoxIcon.Error);
+                _logger.LogError("TransformerDesign: Error saving designData", ex);
             }
 
         }

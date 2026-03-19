@@ -1,4 +1,6 @@
-﻿using Microsoft.EntityFrameworkCore;
+using Microsoft.EntityFrameworkCore;
+using System.Collections.Generic;
+using System.Threading.Tasks;
 using Transformer.Applications.Interfaces;
 using Transformer.Domain.Entities;
 using Transformer.Infrastructure.Data;
@@ -18,57 +20,100 @@ namespace Transformer.Infrastructure.Repositories
 
         public async Task<DesignDataEntity> GetByIdAsync(int id)
         {
-            _logger.LogInfo($"Getting Design Template by ID: {id}");
-            return await _context.DesignDataEntities.FindAsync(id);
+            try
+            {
+                _logger.LogDebug($"TemplateRepository: GetByIdAsync ID={id}");
+                return await _context.DesignDataEntities.FindAsync(id);
+            }
+            catch (Exception ex)
+            {
+                _logger.LogError($"TemplateRepository: GetByIdAsync failed for ID={id}", ex);
+                throw;
+            }
         }
 
         public async Task<IEnumerable<DesignDataEntity>> GetAllAsync()
         {
-            _logger.LogInfo("Getting all Template");
-            return await _context.DesignDataEntities.ToListAsync();
+            try
+            {
+                return await _context.DesignDataEntities.ToListAsync();
+            }
+            catch (Exception ex)
+            {
+                _logger.LogError("TemplateRepository: GetAllAsync failed", ex);
+                throw;
+            }
         }
 
         public async Task<DesignDataEntity> AddAsync(DesignDataEntity designData)
         {
-            _logger.LogInfo($"Adding new Design Template: {designData.DesignId}");
-            await _context.DesignDataEntities.AddAsync(designData);
-            await _context.SaveChangesAsync();
-            return designData;
+            try
+            {
+                _logger.LogInfo($"TemplateRepository: Adding DesignId={designData.DesignId}");
+                await _context.DesignDataEntities.AddAsync(designData);
+                await _context.SaveChangesAsync();
+                return designData;
+            }
+            catch (Exception ex)
+            {
+                _logger.LogError($"TemplateRepository: AddAsync failed for DesignId={designData.DesignId}", ex);
+                throw;
+            }
         }
 
         public async Task UpdateAsync(DesignDataEntity designData)
         {
-            _logger.LogInfo($"Updating Design Template: {designData.DesignId}");
-            designData.ModifiedDate = System.DateTime.Now;
-            _context.DesignDataEntities.Update(designData);
-            await _context.SaveChangesAsync();
+            try
+            {
+                _logger.LogInfo($"TemplateRepository: Updating DesignId={designData.DesignId}");
+                designData.ModifiedDate = DateTime.Now;
+                _context.DesignDataEntities.Update(designData);
+                await _context.SaveChangesAsync();
+            }
+            catch (Exception ex)
+            {
+                _logger.LogError($"TemplateRepository: UpdateAsync failed for DesignId={designData.DesignId}", ex);
+                throw;
+            }
         }
 
         public async Task DeleteAsync(int id)
         {
-            _logger.LogInfo($"Deleting Design Template with ID: {id}");
-            var designData = await GetByIdAsync(id);
-            if (designData != null)
+            try
             {
-                _context.DesignDataEntities.Remove(designData);
-                await _context.SaveChangesAsync();
+                _logger.LogInfo($"TemplateRepository: DeleteAsync ID={id}");
+                var designData = await GetByIdAsync(id);
+                if (designData != null)
+                {
+                    _context.DesignDataEntities.Remove(designData);
+                    await _context.SaveChangesAsync();
+                }
+            }
+            catch (Exception ex)
+            {
+                _logger.LogError($"TemplateRepository: DeleteAsync failed for ID={id}", ex);
+                throw;
             }
         }
 
-        // SQL: select templatename from TemplateMaster a
-        //      inner join bulkmain b on a.TemplateID = b.TemplateID
-        //      inner join bulkmaindet c on b.MainID = c.MainID
-        //      where c.SrNo = @serialNo
         public async Task<string> GetTemplateNameBySerialNoAsync(string serialNo)
         {
-            return await (
-                from d in _context.DesignDataEntities                          // TemplateMaster (a)
-                join t in _context.TransformerTests on d.DesignId equals t.TemplateID  // bulkmain (b)
-                join l in _context.Lots on t.Id equals l.MainID // bulkmain (b)
-                join lt in _context.LotTransformers on l.Id equals lt.LotId // bulkmaindet (c)
-                where lt.SerialNumber == serialNo
-                select d.TemplateName
-            ).FirstOrDefaultAsync();
+            try
+            {
+                return await (
+                    from d in _context.DesignDataEntities
+                    join t in _context.TransformerTests on d.DesignId equals t.TemplateID
+                    join l in _context.Lots on t.Id equals l.MainID
+                    join lt in _context.LotTransformers on l.Id equals lt.LotId
+                    where lt.SerialNumber == serialNo
+                    select d.TemplateName
+                ).FirstOrDefaultAsync();
+            }
+            catch (Exception ex)
+            {
+                _logger.LogError($"TemplateRepository: GetTemplateNameBySerialNoAsync failed for SerialNo={serialNo}", ex);
+                throw;
+            }
         }
     }
 }

@@ -4,6 +4,7 @@ using System.Drawing;
 using System.Linq;
 using System.Text;
 using System.Windows.Forms;
+using Transformer.Applications.Interfaces;
 using Transformer.Applications.Services;
 using Transformer.Domain.Entities;
 
@@ -12,14 +13,16 @@ namespace Transformer
     public partial class FrmLot : Form
     {
         private readonly LotService _lotService;
+        private readonly ILogger _logger;
         private int cnt;
         private int LblTransNo1;
         private int LblTransComp1;
 
-        public FrmLot(LotService lotService)
+        public FrmLot(LotService lotService, ILogger logger)
         {
             InitializeComponent();
             _lotService = lotService;
+            _logger = logger;
         }
 
         private async void FrmLot_Load(object sender, EventArgs e)
@@ -80,7 +83,7 @@ namespace Transformer
             }
             catch (Exception ex)
             {
-                MessageBox.Show("Data updation failed");
+                _logger.LogError("FrmLot.BtnAddLot_Click: Data updation failed", ex);
             }
         }
 
@@ -198,7 +201,7 @@ namespace Transformer
             }
             catch (Exception ex)
             {
-                MessageBox.Show($"Error: {ex.Message}");
+                _logger.LogError("FrmLot.BtnSave_Click", ex);
             }
         }
 
@@ -269,7 +272,7 @@ namespace Transformer
             }
             catch (Exception ex)
             {
-                MessageBox.Show($"Error: {ex.Message}");
+                _logger.LogError("FrmLot.BtnGenerate_Click", ex);
             }
         }
 
@@ -320,7 +323,7 @@ namespace Transformer
             }
             catch (Exception ex)
             {
-                MessageBox.Show($"Error: {ex.Message}");
+                _logger.LogError("FrmLot.TabC_SelectedIndexChanged", ex);
             }
         }
 

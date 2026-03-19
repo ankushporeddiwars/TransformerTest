@@ -1,6 +1,5 @@
 using Microsoft.EntityFrameworkCore;
 using System.Collections.Generic;
-using System.Linq;
 using System.Threading.Tasks;
 using Transformer.Applications.Interfaces;
 using Transformer.Infrastructure.Data;
@@ -22,31 +21,63 @@ namespace Transformer.Infrastructure.Repositories
 
         public virtual async Task<T> GetByIdAsync(int id)
         {
-            return await _dbSet.FindAsync(id);
+            try
+            {
+                return await _dbSet.FindAsync(id);
+            }
+            catch (Exception ex)
+            {
+                _logger.LogError($"{typeof(T).Name}: GetByIdAsync failed for ID {id}", ex);
+                throw;
+            }
         }
 
         public abstract Task<IEnumerable<T>> GetByTransformerTestIdAsync(int transformerTestId);
 
         public virtual async Task<T> AddAsync(T entity)
         {
-            await _dbSet.AddAsync(entity);
-            await _context.SaveChangesAsync();
-            return entity;
+            try
+            {
+                await _dbSet.AddAsync(entity);
+                await _context.SaveChangesAsync();
+                return entity;
+            }
+            catch (Exception ex)
+            {
+                _logger.LogError($"{typeof(T).Name}: AddAsync failed", ex);
+                throw;
+            }
         }
 
         public virtual async Task UpdateAsync(T entity)
         {
-            _dbSet.Update(entity);
-            await _context.SaveChangesAsync();
+            try
+            {
+                _dbSet.Update(entity);
+                await _context.SaveChangesAsync();
+            }
+            catch (Exception ex)
+            {
+                _logger.LogError($"{typeof(T).Name}: UpdateAsync failed", ex);
+                throw;
+            }
         }
 
         public virtual async Task DeleteAsync(int id)
         {
-            var entity = await GetByIdAsync(id);
-            if (entity != null)
+            try
             {
-                _dbSet.Remove(entity);
-                await _context.SaveChangesAsync();
+                var entity = await GetByIdAsync(id);
+                if (entity != null)
+                {
+                    _dbSet.Remove(entity);
+                    await _context.SaveChangesAsync();
+                }
+            }
+            catch (Exception ex)
+            {
+                _logger.LogError($"{typeof(T).Name}: DeleteAsync failed for ID {id}", ex);
+                throw;
             }
         }
     }

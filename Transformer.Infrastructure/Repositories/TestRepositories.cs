@@ -14,7 +14,8 @@ namespace Transformer.Infrastructure.Repositories
 
         public override async Task<IEnumerable<WindingResistanceTest>> GetByTransformerTestIdAsync(int transformerTestId)
         {
-            return await _dbSet.Where(x => x.TransformerTestId == transformerTestId).ToListAsync();
+            try { return await _dbSet.Where(x => x.TransformerTestId == transformerTestId).ToListAsync(); }
+            catch (Exception ex) { _logger.LogError($"WindingResistanceTest: GetByTransformerTestIdAsync failed for ID {transformerTestId}", ex); throw; }
         }
     }
 
@@ -24,7 +25,8 @@ namespace Transformer.Infrastructure.Repositories
 
         public override async Task<IEnumerable<VoltageRatioTest>> GetByTransformerTestIdAsync(int transformerTestId)
         {
-            return await _dbSet.Where(x => x.TransformerTestId == transformerTestId).ToListAsync();
+            try { return await _dbSet.Where(x => x.TransformerTestId == transformerTestId).ToListAsync(); }
+            catch (Exception ex) { _logger.LogError($"VoltageRatioTest: GetByTransformerTestIdAsync failed for ID {transformerTestId}", ex); throw; }
         }
     }
 
@@ -34,7 +36,8 @@ namespace Transformer.Infrastructure.Repositories
 
         public override async Task<IEnumerable<InsulationTest>> GetByTransformerTestIdAsync(int transformerTestId)
         {
-            return await _dbSet.Where(x => x.TransformerTestId == transformerTestId).ToListAsync();
+            try { return await _dbSet.Where(x => x.TransformerTestId == transformerTestId).ToListAsync(); }
+            catch (Exception ex) { _logger.LogError($"InsulationTest: GetByTransformerTestIdAsync failed for ID {transformerTestId}", ex); throw; }
         }
     }
 
@@ -44,7 +47,8 @@ namespace Transformer.Infrastructure.Repositories
 
         public override async Task<IEnumerable<NoLoadLossTest>> GetByTransformerTestIdAsync(int transformerTestId)
         {
-            return await _dbSet.Where(x => x.TransformerTestId == transformerTestId).ToListAsync();
+            try { return await _dbSet.Where(x => x.TransformerTestId == transformerTestId).ToListAsync(); }
+            catch (Exception ex) { _logger.LogError($"NoLoadLossTest: GetByTransformerTestIdAsync failed for ID {transformerTestId}", ex); throw; }
         }
     }
 
@@ -54,7 +58,8 @@ namespace Transformer.Infrastructure.Repositories
 
         public override async Task<IEnumerable<LoadLossTest>> GetByTransformerTestIdAsync(int transformerTestId)
         {
-            return await _dbSet.Where(x => x.TransformerTestId == transformerTestId).ToListAsync();
+            try { return await _dbSet.Where(x => x.TransformerTestId == transformerTestId).ToListAsync(); }
+            catch (Exception ex) { _logger.LogError($"LoadLossTest: GetByTransformerTestIdAsync failed for ID {transformerTestId}", ex); throw; }
         }
     }
 
@@ -64,7 +69,8 @@ namespace Transformer.Infrastructure.Repositories
 
         public override async Task<IEnumerable<InducedOverVoltageTest>> GetByTransformerTestIdAsync(int transformerTestId)
         {
-            return await _dbSet.Where(x => x.TransformerTestId == transformerTestId).ToListAsync();
+            try { return await _dbSet.Where(x => x.TransformerTestId == transformerTestId).ToListAsync(); }
+            catch (Exception ex) { _logger.LogError($"InducedOverVoltageTest: GetByTransformerTestIdAsync failed for ID {transformerTestId}", ex); throw; }
         }
     }
 
@@ -74,7 +80,8 @@ namespace Transformer.Infrastructure.Repositories
 
         public override async Task<IEnumerable<HighVoltageTest>> GetByTransformerTestIdAsync(int transformerTestId)
         {
-            return await _dbSet.Where(x => x.TransformerTestId == transformerTestId).ToListAsync();
+            try { return await _dbSet.Where(x => x.TransformerTestId == transformerTestId).ToListAsync(); }
+            catch (Exception ex) { _logger.LogError($"HighVoltageTest: GetByTransformerTestIdAsync failed for ID {transformerTestId}", ex); throw; }
         }
     }
 }

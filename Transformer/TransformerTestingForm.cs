@@ -450,7 +450,7 @@ namespace Transformer
             }
             catch (Exception ex)
             {
-                MessageBox.Show($"Error saving Winding Resistance Test: {ex.Message}", "Error", MessageBoxButtons.OK, MessageBoxIcon.Error);
+                _logger.LogError("Error saving Winding Resistance Test", ex);
             }
         }
 
@@ -472,7 +472,7 @@ namespace Transformer
             }
             catch (Exception ex)
             {
-                MessageBox.Show($"Error saving Voltage Ratio Test: {ex.Message}", "Error", MessageBoxButtons.OK, MessageBoxIcon.Error);
+                _logger.LogError("Error saving Voltage Ratio Test", ex);
             }
         }
 
@@ -494,7 +494,7 @@ namespace Transformer
             }
             catch (Exception ex)
             {
-                MessageBox.Show($"Error saving Insulation Test: {ex.Message}", "Error", MessageBoxButtons.OK, MessageBoxIcon.Error);
+                _logger.LogError("Error saving Insulation Test", ex);
             }
         }
 
@@ -508,7 +508,7 @@ namespace Transformer
             }
             catch (Exception ex)
             {
-                MessageBox.Show($"Error loading test data: {ex.Message}", "Error", MessageBoxButtons.OK, MessageBoxIcon.Error);
+                _logger.LogError("Error loading test data", ex);
             }
         }
 
@@ -734,7 +734,6 @@ namespace Transformer
             catch (Exception ex)
             {
                 _logger.LogError("Error in CmbManufacturer_SelectedIndexChanged", ex);
-                MessageBox.Show($"An error occurred: {ex.Message}", "Error", MessageBoxButtons.OK, MessageBoxIcon.Error);
             }
         }
 
@@ -749,14 +748,14 @@ namespace Transformer
                     return;
                 }
 
-                var frmLot = new FrmLot(_lotService);
+                var frmLot = new FrmLot(_lotService, _logger);
                 frmLot.StartPosition = FormStartPosition.CenterScreen;
                 frmLot.Size = (new Size(1000, 500));
                 frmLot.ShowDialog(this);
             }
             catch (Exception ex)
             {
-                MessageBox.Show($"Error opening Lot form: {ex.Message}", "Error", MessageBoxButtons.OK, MessageBoxIcon.Error);
+                _logger.LogError("Error opening Lot form", ex);
             }
         }
 
@@ -801,7 +800,7 @@ namespace Transformer
             }
             catch (Exception ex)
             {
-                MessageBox.Show($"Error: {ex.Message}", "Error", MessageBoxButtons.OK, MessageBoxIcon.Error);
+                _logger.LogError("Error in cmbLotNo_SelectedIndexChanged", ex);
             }
         }
 
@@ -929,7 +928,7 @@ namespace Transformer
             }
             catch (Exception ex)
             {
-                MessageBox.Show($"Error saving No Load Loss Test: {ex.Message}", "Error", MessageBoxButtons.OK, MessageBoxIcon.Error);
+                _logger.LogError("Error saving No Load Loss Test", ex);
             }
         }
 
@@ -953,7 +952,7 @@ namespace Transformer
             }
             catch (Exception ex)
             {
-                MessageBox.Show($"Error saving Load Loss Test: {ex.Message}", "Error", MessageBoxButtons.OK, MessageBoxIcon.Error);
+                _logger.LogError("Error saving Load Loss Test", ex);
             }
         }
 
@@ -975,7 +974,7 @@ namespace Transformer
             }
             catch (Exception ex)
             {
-                MessageBox.Show($"Error saving Induced Over Voltage Test: {ex.Message}", "Error", MessageBoxButtons.OK, MessageBoxIcon.Error);
+                _logger.LogError("Error saving Induced Over Voltage Test", ex);
             }
         }
 
@@ -997,7 +996,7 @@ namespace Transformer
             }
             catch (Exception ex)
             {
-                MessageBox.Show($"Error saving High Voltage Test: {ex.Message}", "Error", MessageBoxButtons.OK, MessageBoxIcon.Error);
+                _logger.LogError("Error saving High Voltage Test", ex);
             }
         }
 
@@ -1018,7 +1017,7 @@ namespace Transformer
             }
             catch (Exception ex)
             {
-                MessageBox.Show($"Error saving tests: {ex.Message}", "Error", MessageBoxButtons.OK, MessageBoxIcon.Error);
+                _logger.LogError("Error saving all tests", ex);
             }
         }
 
@@ -1142,8 +1141,7 @@ namespace Transformer
             }
             catch (Exception ex)
             {
-                // Added by Rohini on 18-4-2019
-                MessageBox.Show(Convert.ToString(ex.Message));
+                _logger.LogError("HVCurrentAdd", ex);
             }
         }
         public void LVCurrentAdd(System.Windows.Forms.ComboBox cmb)
@@ -1173,7 +1171,7 @@ namespace Transformer
             }
             catch (Exception ex)
             {
-                MessageBox.Show(ex.Message.ToString());
+                _logger.LogError("LVCurrentAdd", ex);
             }
         }
 
@@ -1642,7 +1640,7 @@ namespace Transformer
             }
             catch (Exception ex)
             {
-                MessageBox.Show("An error occurred during StartTest. Please check the logs.");
+                _logger.LogError("StartTest", ex);
             }
         }
         private async void ListView1_Click(object sender, EventArgs e)
@@ -1997,7 +1995,7 @@ namespace Transformer
                     // In C#, you typically need an instance of the form
                     // If FrmBulkNewEntry is already open or a static reference, use that.
                     // Otherwise, create/show it:
-                    NewTransformerForm frmEntry = new NewTransformerForm(_transformerService, _masterDataService, _designDataService, "New Transformer - Entry", _userManagementService);
+                    NewTransformerForm frmEntry = new NewTransformerForm(_transformerService, _masterDataService, _designDataService, "New Transformer - Entry", _userManagementService, _logger);
                     frmEntry.Show();
 
                     frmEntry.txtPONo.Text = MainIDForEdit;
@@ -2806,7 +2804,6 @@ namespace Transformer
             catch (Exception ex)
             {
                 _logger.LogError("Error in btnShifttoLv_Click", ex);
-                MessageBox.Show($"An error occurred: {ex.Message}", "Error", MessageBoxButtons.OK, MessageBoxIcon.Error);
             }
         }
 

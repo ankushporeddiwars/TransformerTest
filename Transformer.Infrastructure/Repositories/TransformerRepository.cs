@@ -21,48 +21,97 @@ namespace Transformer.Infrastructure.Repositories
 
         public async Task<TransformerTest> GetByIdAsync(int id)
         {
-            _logger.LogInfo($"Getting transformer by ID: {id}");
-            return await _context.TransformerTests.FindAsync(id);
+            try
+            {
+                _logger.LogDebug($"TransformerRepository: GetByIdAsync ID={id}");
+                return await _context.TransformerTests.FindAsync(id);
+            }
+            catch (Exception ex)
+            {
+                _logger.LogError($"TransformerRepository: GetByIdAsync failed for ID {id}", ex);
+                throw;
+            }
         }
 
         public async Task<IEnumerable<TransformerTest>> GetAllAsync()
         {
-            _logger.LogInfo("Getting all transformers");
-            return await _context.TransformerTests.ToListAsync();
+            try
+            {
+                _logger.LogDebug("TransformerRepository: GetAllAsync");
+                return await _context.TransformerTests.ToListAsync();
+            }
+            catch (Exception ex)
+            {
+                _logger.LogError("TransformerRepository: GetAllAsync failed", ex);
+                throw;
+            }
         }
 
         public async Task<TransformerTest> AddAsync(TransformerTest transformer)
         {
-            _logger.LogInfo($"Adding new transformer: {transformer.TemplateName}");
-            await _context.TransformerTests.AddAsync(transformer);
-            await _context.SaveChangesAsync();
-            return transformer;
+            try
+            {
+                _logger.LogInfo($"TransformerRepository: Adding transformer Make={transformer.Make}");
+                await _context.TransformerTests.AddAsync(transformer);
+                await _context.SaveChangesAsync();
+                return transformer;
+            }
+            catch (Exception ex)
+            {
+                _logger.LogError($"TransformerRepository: AddAsync failed for Make={transformer.Make}", ex);
+                throw;
+            }
         }
 
         public async Task UpdateAsync(TransformerTest transformer)
         {
-            _logger.LogInfo($"Updating transformer: {transformer.TemplateName}");
-            transformer.ModifiedDate = System.DateTime.Now;
-            _context.TransformerTests.Update(transformer);
-            await _context.SaveChangesAsync();
+            try
+            {
+                _logger.LogInfo($"TransformerRepository: Updating transformer ID={transformer.Id}");
+                transformer.ModifiedDate = DateTime.Now;
+                _context.TransformerTests.Update(transformer);
+                await _context.SaveChangesAsync();
+            }
+            catch (Exception ex)
+            {
+                _logger.LogError($"TransformerRepository: UpdateAsync failed for ID={transformer.Id}", ex);
+                throw;
+            }
         }
 
         public async Task DeleteAsync(int id)
         {
-            _logger.LogInfo($"Deleting transformer with ID: {id}");
-            var transformer = await GetByIdAsync(id);
-            if (transformer != null)
+            try
             {
-                _context.TransformerTests.Remove(transformer);
-                await _context.SaveChangesAsync();
+                _logger.LogInfo($"TransformerRepository: DeleteAsync ID={id}");
+                var transformer = await GetByIdAsync(id);
+                if (transformer != null)
+                {
+                    _context.TransformerTests.Remove(transformer);
+                    await _context.SaveChangesAsync();
+                }
+            }
+            catch (Exception ex)
+            {
+                _logger.LogError($"TransformerRepository: DeleteAsync failed for ID={id}", ex);
+                throw;
             }
         }
+
         public async Task<IEnumerable<VoltageVariationResult>> GetVoltageRatioBySerialNoAsync(int serialNo)
         {
-            return await _context.Set<VoltageVariationResult>()
-                .FromSqlInterpolated($"SELECT * FROM dbo.voltagevariation({serialNo}) WHERE tapno <> 0")
-                .ToListAsync();
+            try
+            {
+                _logger.LogDebug($"TransformerRepository: GetVoltageRatioBySerialNoAsync SerialNo={serialNo}");
+                return await _context.Set<VoltageVariationResult>()
+                    .FromSqlInterpolated($"SELECT * FROM dbo.voltagevariation({serialNo}) WHERE tapno <> 0")
+                    .ToListAsync();
+            }
+            catch (Exception ex)
+            {
+                _logger.LogError($"TransformerRepository: GetVoltageRatioBySerialNoAsync failed for SerialNo={serialNo}", ex);
+                throw;
+            }
         }
-
     }
 }

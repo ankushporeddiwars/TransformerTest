@@ -15,6 +15,7 @@ namespace Transformer.Applications.Services
         private readonly IInducedOverVoltageTestRepository _inducedOverVoltageRepo;
         private readonly IHighVoltageTestRepository _highVoltageRepo;
         private readonly ITemperatureRiseTestRepository _temperatureRiseRepo;
+        private readonly ILogger _logger;
 
         public TransformerTestService(
             IWindingResistanceTestRepository windingResistanceRepo,
@@ -24,7 +25,8 @@ namespace Transformer.Applications.Services
             ILoadLossTestRepository loadLossRepo,
             IInducedOverVoltageTestRepository inducedOverVoltageRepo,
             IHighVoltageTestRepository highVoltageRepo,
-            ITemperatureRiseTestRepository temperatureRiseRepo)
+            ITemperatureRiseTestRepository temperatureRiseRepo,
+            ILogger logger)
         {
             _windingResistanceRepo = windingResistanceRepo;
             _voltageRatioRepo = voltageRatioRepo;
@@ -34,174 +36,176 @@ namespace Transformer.Applications.Services
             _inducedOverVoltageRepo = inducedOverVoltageRepo;
             _highVoltageRepo = highVoltageRepo;
             _temperatureRiseRepo = temperatureRiseRepo;
+            _logger = logger;
         }
 
-        // Winding Resistance Test Methods
         public async Task<WindingResistanceTest> SaveWindingResistanceTestAsync(WindingResistanceTest test)
         {
-            if (test.Id == 0)
-                return await _windingResistanceRepo.AddAsync(test);
-            else
+            try
             {
-                await _windingResistanceRepo.UpdateAsync(test);
-                return test;
+                if (test.Id == 0) return await _windingResistanceRepo.AddAsync(test);
+                await _windingResistanceRepo.UpdateAsync(test); return test;
             }
+            catch (Exception ex) { _logger.LogError($"TransformerTestService: SaveWindingResistanceTestAsync failed for TransformerTestId={test.TransformerTestId}", ex); throw; }
         }
 
         public async Task<IEnumerable<WindingResistanceTest>> GetWindingResistanceTestsAsync(int transformerTestId)
         {
-            return await _windingResistanceRepo.GetByTransformerTestIdAsync(transformerTestId);
+            try { return await _windingResistanceRepo.GetByTransformerTestIdAsync(transformerTestId); }
+            catch (Exception ex) { _logger.LogError($"TransformerTestService: GetWindingResistanceTestsAsync failed for ID={transformerTestId}", ex); throw; }
         }
 
-        // Voltage Ratio Test Methods
         public async Task<VoltageRatioTest> SaveVoltageRatioTestAsync(VoltageRatioTest test)
         {
-            if (test.Id == 0)
-                return await _voltageRatioRepo.AddAsync(test);
-            else
+            try
             {
-                await _voltageRatioRepo.UpdateAsync(test);
-                return test;
+                if (test.Id == 0) return await _voltageRatioRepo.AddAsync(test);
+                await _voltageRatioRepo.UpdateAsync(test); return test;
             }
+            catch (Exception ex) { _logger.LogError($"TransformerTestService: SaveVoltageRatioTestAsync failed for TransformerTestId={test.TransformerTestId}", ex); throw; }
         }
 
         public async Task<IEnumerable<VoltageRatioTest>> GetVoltageRatioTestsAsync(int transformerTestId)
         {
-            return await _voltageRatioRepo.GetByTransformerTestIdAsync(transformerTestId);
+            try { return await _voltageRatioRepo.GetByTransformerTestIdAsync(transformerTestId); }
+            catch (Exception ex) { _logger.LogError($"TransformerTestService: GetVoltageRatioTestsAsync failed for ID={transformerTestId}", ex); throw; }
         }
 
-        // Insulation Test Methods
         public async Task<InsulationTest> SaveInsulationTestAsync(InsulationTest test)
         {
-            if (test.Id == 0)
-                return await _insulationRepo.AddAsync(test);
-            else
+            try
             {
-                await _insulationRepo.UpdateAsync(test);
-                return test;
+                if (test.Id == 0) return await _insulationRepo.AddAsync(test);
+                await _insulationRepo.UpdateAsync(test); return test;
             }
+            catch (Exception ex) { _logger.LogError($"TransformerTestService: SaveInsulationTestAsync failed for TransformerTestId={test.TransformerTestId}", ex); throw; }
         }
 
         public async Task<IEnumerable<InsulationTest>> GetInsulationTestsAsync(int transformerTestId)
         {
-            return await _insulationRepo.GetByTransformerTestIdAsync(transformerTestId);
+            try { return await _insulationRepo.GetByTransformerTestIdAsync(transformerTestId); }
+            catch (Exception ex) { _logger.LogError($"TransformerTestService: GetInsulationTestsAsync failed for ID={transformerTestId}", ex); throw; }
         }
 
-        // No Load Loss Test Methods
         public async Task<NoLoadLossTest> SaveNoLoadLossTestAsync(NoLoadLossTest test)
         {
-            if (test.Id == 0)
-                return await _noLoadLossRepo.AddAsync(test);
-            else
+            try
             {
-                await _noLoadLossRepo.UpdateAsync(test);
-                return test;
+                if (test.Id == 0) return await _noLoadLossRepo.AddAsync(test);
+                await _noLoadLossRepo.UpdateAsync(test); return test;
             }
+            catch (Exception ex) { _logger.LogError($"TransformerTestService: SaveNoLoadLossTestAsync failed for TransformerTestId={test.TransformerTestId}", ex); throw; }
         }
 
         public async Task<IEnumerable<NoLoadLossTest>> GetNoLoadLossTestsAsync(int transformerTestId)
         {
-            return await _noLoadLossRepo.GetByTransformerTestIdAsync(transformerTestId);
+            try { return await _noLoadLossRepo.GetByTransformerTestIdAsync(transformerTestId); }
+            catch (Exception ex) { _logger.LogError($"TransformerTestService: GetNoLoadLossTestsAsync failed for ID={transformerTestId}", ex); throw; }
         }
 
-        // Load Loss Test Methods
         public async Task<LoadLossTest> SaveLoadLossTestAsync(LoadLossTest test)
         {
-            if (test.Id == 0)
-                return await _loadLossRepo.AddAsync(test);
-            else
+            try
             {
-                await _loadLossRepo.UpdateAsync(test);
-                return test;
+                if (test.Id == 0) return await _loadLossRepo.AddAsync(test);
+                await _loadLossRepo.UpdateAsync(test); return test;
             }
+            catch (Exception ex) { _logger.LogError($"TransformerTestService: SaveLoadLossTestAsync failed for TransformerTestId={test.TransformerTestId}", ex); throw; }
         }
 
         public async Task<IEnumerable<LoadLossTest>> GetLoadLossTestsAsync(int transformerTestId)
         {
-            return await _loadLossRepo.GetByTransformerTestIdAsync(transformerTestId);
+            try { return await _loadLossRepo.GetByTransformerTestIdAsync(transformerTestId); }
+            catch (Exception ex) { _logger.LogError($"TransformerTestService: GetLoadLossTestsAsync failed for ID={transformerTestId}", ex); throw; }
         }
 
-        // Induced Over Voltage Test Methods
         public async Task<InducedOverVoltageTest> SaveInducedOverVoltageTestAsync(InducedOverVoltageTest test)
         {
-            if (test.Id == 0)
-                return await _inducedOverVoltageRepo.AddAsync(test);
-            else
+            try
             {
-                await _inducedOverVoltageRepo.UpdateAsync(test);
-                return test;
+                if (test.Id == 0) return await _inducedOverVoltageRepo.AddAsync(test);
+                await _inducedOverVoltageRepo.UpdateAsync(test); return test;
             }
+            catch (Exception ex) { _logger.LogError($"TransformerTestService: SaveInducedOverVoltageTestAsync failed for TransformerTestId={test.TransformerTestId}", ex); throw; }
         }
 
         public async Task<IEnumerable<InducedOverVoltageTest>> GetInducedOverVoltageTestsAsync(int transformerTestId)
         {
-            return await _inducedOverVoltageRepo.GetByTransformerTestIdAsync(transformerTestId);
+            try { return await _inducedOverVoltageRepo.GetByTransformerTestIdAsync(transformerTestId); }
+            catch (Exception ex) { _logger.LogError($"TransformerTestService: GetInducedOverVoltageTestsAsync failed for ID={transformerTestId}", ex); throw; }
         }
 
-        // High Voltage Test Methods
         public async Task<HighVoltageTest> SaveHighVoltageTestAsync(HighVoltageTest test)
         {
-            if (test.Id == 0)
-                return await _highVoltageRepo.AddAsync(test);
-            else
+            try
             {
-                await _highVoltageRepo.UpdateAsync(test);
-                return test;
+                if (test.Id == 0) return await _highVoltageRepo.AddAsync(test);
+                await _highVoltageRepo.UpdateAsync(test); return test;
             }
+            catch (Exception ex) { _logger.LogError($"TransformerTestService: SaveHighVoltageTestAsync failed for TransformerTestId={test.TransformerTestId}", ex); throw; }
         }
 
         public async Task<IEnumerable<HighVoltageTest>> GetHighVoltageTestsAsync(int transformerTestId)
         {
-            return await _highVoltageRepo.GetByTransformerTestIdAsync(transformerTestId);
+            try { return await _highVoltageRepo.GetByTransformerTestIdAsync(transformerTestId); }
+            catch (Exception ex) { _logger.LogError($"TransformerTestService: GetHighVoltageTestsAsync failed for ID={transformerTestId}", ex); throw; }
         }
 
-        // Temperature Rise Test Methods
         public async Task<TemperatureRiseTest> SaveTemperatureRiseTestAsync(TemperatureRiseTest test)
         {
-            if (test.Id == 0)
-                return await _temperatureRiseRepo.AddAsync(test);
-            else
+            try
             {
-                await _temperatureRiseRepo.UpdateAsync(test);
-                return test;
+                if (test.Id == 0) return await _temperatureRiseRepo.AddAsync(test);
+                await _temperatureRiseRepo.UpdateAsync(test); return test;
             }
+            catch (Exception ex) { _logger.LogError($"TransformerTestService: SaveTemperatureRiseTestAsync failed for TransformerTestId={test.TransformerTestId}", ex); throw; }
         }
 
         public async Task<IEnumerable<TemperatureRiseTest>> GetTemperatureRiseTestsAsync(int transformerTestId)
         {
-            return await _temperatureRiseRepo.GetByTransformerTestIdAsync(transformerTestId);
+            try { return await _temperatureRiseRepo.GetByTransformerTestIdAsync(transformerTestId); }
+            catch (Exception ex) { _logger.LogError($"TransformerTestService: GetTemperatureRiseTestsAsync failed for ID={transformerTestId}", ex); throw; }
         }
 
         public async Task<TemperatureRiseTest?> GetTemperatureRiseTestByIdAsync(int id)
         {
-            return await _temperatureRiseRepo.GetByIdAsync(id);
+            try { return await _temperatureRiseRepo.GetByIdAsync(id); }
+            catch (Exception ex) { _logger.LogError($"TransformerTestService: GetTemperatureRiseTestByIdAsync failed for ID={id}", ex); throw; }
         }
 
         public async Task DeleteTemperatureRiseTestAsync(int id)
         {
-            await _temperatureRiseRepo.DeleteAsync(id);
+            try { await _temperatureRiseRepo.DeleteAsync(id); }
+            catch (Exception ex) { _logger.LogError($"TransformerTestService: DeleteTemperatureRiseTestAsync failed for ID={id}", ex); throw; }
         }
 
-        // Temperature Rise Test Reading Methods
         public async Task<TemperatureRiseTestReading> SaveTemperatureRiseTestReadingAsync(TemperatureRiseTestReading reading)
         {
-            if (reading.Id == 0)
-                return await _temperatureRiseRepo.AddReadingAsync(reading);
-            else
+            try
             {
-                await _temperatureRiseRepo.UpdateReadingAsync(reading);
-                return reading;
+                return reading.Id == 0
+                    ? await _temperatureRiseRepo.AddReadingAsync(reading)
+                    : await UpdateReadingAndReturn(reading);
             }
+            catch (Exception ex) { _logger.LogError($"TransformerTestService: SaveTemperatureRiseTestReadingAsync failed", ex); throw; }
         }
 
         public async Task<IEnumerable<TemperatureRiseTestReading>> GetTemperatureRiseTestReadingsAsync(int temperatureRiseTestId)
         {
-            return await _temperatureRiseRepo.GetReadingsByTestIdAsync(temperatureRiseTestId);
+            try { return await _temperatureRiseRepo.GetReadingsByTestIdAsync(temperatureRiseTestId); }
+            catch (Exception ex) { _logger.LogError($"TransformerTestService: GetTemperatureRiseTestReadingsAsync failed for ID={temperatureRiseTestId}", ex); throw; }
         }
 
         public async Task DeleteTemperatureRiseTestReadingAsync(int readingId)
         {
-            await _temperatureRiseRepo.DeleteReadingAsync(readingId);
+            try { await _temperatureRiseRepo.DeleteReadingAsync(readingId); }
+            catch (Exception ex) { _logger.LogError($"TransformerTestService: DeleteTemperatureRiseTestReadingAsync failed for ID={readingId}", ex); throw; }
+        }
+
+        private async Task<TemperatureRiseTestReading> UpdateReadingAndReturn(TemperatureRiseTestReading reading)
+        {
+            await _temperatureRiseRepo.UpdateReadingAsync(reading);
+            return reading;
         }
     }
 }

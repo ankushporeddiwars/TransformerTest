@@ -1,6 +1,7 @@
 using System.Collections.Generic;
 using System.Security.Cryptography.Xml;
 using Transformer.Applications.DTOs;
+using Transformer.Applications.Interfaces;
 using Transformer.Applications.Services;
 using Transformer.Domain.Entities;
 
@@ -12,14 +13,15 @@ namespace Transformer
         private readonly DesignTemplate _designDataService;
         private readonly MasterDataService _masterDataService;
         private readonly UserManagementService _userManagementService;
+        private readonly ILogger _logger;
         private int? _currentTransformerId;
         private string _titleName;
         private bool isDesignPage = false;
         private bool isFormLoaded = false;
 
         public NewTransformerForm(TransformerService transformerService,
-                MasterDataService masterDataService, DesignTemplate designDataService, string titleName, 
-                UserManagementService userManagementService)
+                MasterDataService masterDataService, DesignTemplate designDataService, string titleName,
+                UserManagementService userManagementService, ILogger logger)
         {
             InitializeComponent();
             _transformerService = transformerService;
@@ -28,6 +30,7 @@ namespace Transformer
             lblTitle.Text = _titleName;
             _designDataService = designDataService;
             _userManagementService = userManagementService;
+            _logger = logger;
         }
 
         private void NewTransformerForm_Load(object sender, EventArgs e)
@@ -522,7 +525,7 @@ namespace Transformer
             }
             catch (Exception ex)
             {
-                MessageBox.Show($"Error saving transformer: {ex.Message}", "Error", MessageBoxButtons.OK, MessageBoxIcon.Error);
+                _logger.LogError("NewTransformerForm: Error saving transformer", ex);
             }
         }
 
@@ -652,7 +655,7 @@ namespace Transformer
             }
             catch (Exception ex)
             {
-                MessageBox.Show($"Error loading transformer: {ex.Message}", "Error", MessageBoxButtons.OK, MessageBoxIcon.Error);
+                _logger.LogError("NewTransformerForm: Error loading transformer", ex);
             }
         }
 
@@ -670,7 +673,7 @@ namespace Transformer
             }
             catch (Exception ex)
             {
-                MessageBox.Show($"Error deleting transformer: {ex.Message}", "Error", MessageBoxButtons.OK, MessageBoxIcon.Error);
+                _logger.LogError("NewTransformerForm: Error deleting transformer", ex);
             }
         }
 

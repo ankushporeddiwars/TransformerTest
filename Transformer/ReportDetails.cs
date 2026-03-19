@@ -3,6 +3,7 @@ using System.Drawing;
 using System.Linq;
 using System.Threading.Tasks;
 using System.Windows.Forms;
+using Transformer.Applications.Interfaces;
 using Transformer.Applications.Services;
 using Transformer.Domain.Entities;
 
@@ -11,13 +12,15 @@ namespace Transformer
     public partial class ReportDetails : Form
     {
         private readonly ReportHeaderService _reportHeaderService;
+        private readonly ILogger _logger;
         private ReportHeader _currentReportHeader;
         private bool _isEditMode = false;
 
-        public ReportDetails(ReportHeaderService reportHeaderService)
+        public ReportDetails(ReportHeaderService reportHeaderService, ILogger logger)
         {
             InitializeComponent();
             _reportHeaderService = reportHeaderService;
+            _logger = logger;
             SetupForm();
         }
 
@@ -60,7 +63,7 @@ namespace Transformer
             }
             catch (Exception ex)
             {
-                MessageBox.Show($"Error loading report configuration: {ex.Message}", "Error", MessageBoxButtons.OK, MessageBoxIcon.Error);
+                _logger.LogError("ReportDetails: Error loading report configuration", ex);
                 _currentReportHeader = new ReportHeader();
                 _isEditMode = false;
             }
@@ -101,8 +104,7 @@ namespace Transformer
                     }
                     catch (Exception ex)
                     {
-                        MessageBox.Show($"Error loading image: {ex.Message}", "Error", 
-                            MessageBoxButtons.OK, MessageBoxIcon.Error);
+                        _logger.LogError("ReportDetails: Error loading image", ex);
                     }
                 }
             }
@@ -151,8 +153,7 @@ namespace Transformer
             }
             catch (Exception ex)
             {
-                MessageBox.Show($"Error saving report configuration: {ex.Message}", "Error", 
-                    MessageBoxButtons.OK, MessageBoxIcon.Error);
+                _logger.LogError("ReportDetails: Error saving report configuration", ex);
             }
         }
 

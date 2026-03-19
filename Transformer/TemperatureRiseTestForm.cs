@@ -28,6 +28,7 @@ namespace Transformer
         private readonly ITemperatureRiseTestRepository _temperatureRiseTestRepository;
         private readonly ITransformerRepository _transformerRepository;
         private readonly MasterDataService _masterDataService;
+        private readonly ILogger _logger;
 
         private int _tempId, _paId;
         private string _strFirstShutdown, _strSecondShutdown, _selectedShortCircuit;
@@ -120,12 +121,14 @@ namespace Transformer
         public TemperatureRiseTestForm(
             ITemperatureRiseTestRepository temperatureRiseTestRepository,
             ITransformerRepository transformerRepository,
-           MasterDataService masterDataService)
+           MasterDataService masterDataService,
+           ILogger logger)
         {
             InitializeComponent();
             _temperatureRiseTestRepository = temperatureRiseTestRepository;
             _transformerRepository = transformerRepository;
             _masterDataService = masterDataService;
+            _logger = logger;
         }
         #endregion
 
@@ -223,9 +226,8 @@ namespace Transformer
             }
             catch (Exception ex)
             {
-                MessageBox.Show(ex.Message);
+                _logger.LogError("TemperatureRiseTestForm.BtnBack1_Click", ex);
             }
-            this.Visible = true;
         }
 
         private void BtnNew1_Click(object sender, EventArgs e)
@@ -316,7 +318,7 @@ namespace Transformer
             }
             catch (Exception ex)
             {
-                MessageBox.Show(ex.Message);
+                _logger.LogError("TemperatureRiseTestForm.BtnNew1_Click", ex);
             }
         }
         private void BtnSave1_Click(object sender, EventArgs e)
@@ -385,7 +387,7 @@ namespace Transformer
             }
             catch (Exception ex)
             {
-                MessageBox.Show(ex.Message);
+                _logger.LogError("TemperatureRiseTestForm.BtnAddRow1_Click", ex);
             }
         }
 
@@ -448,9 +450,8 @@ namespace Transformer
             }
             catch (Exception ex)
             {
-                MessageBox.Show(ex.Message);
+                _logger.LogError("TemperatureRiseTestForm.btnvisiblity", ex);
             }
         }
     }
 }
-

@@ -1,4 +1,6 @@
 using Microsoft.EntityFrameworkCore;
+using System.Collections.Generic;
+using System.Threading.Tasks;
 using Transformer.Applications.Interfaces;
 using Transformer.Domain.Entities;
 using Transformer.Infrastructure.Data;
@@ -18,52 +20,97 @@ namespace Transformer.Infrastructure.Repositories
 
         public async Task<IEnumerable<MasterData>> GetByCategoryAsync(string category)
         {
-            _logger.LogInfo($"Getting master data for category: {category}");
-            return await _context.MasterData
-                .Where(x => x.Category == category && x.IsActive)
-                .OrderBy(x => x.SortOrder)
-                .ToListAsync();
+            try
+            {
+                return await _context.MasterData
+                    .Where(x => x.Category == category && x.IsActive)
+                    .OrderBy(x => x.SortOrder)
+                    .ToListAsync();
+            }
+            catch (Exception ex)
+            {
+                _logger.LogError($"MasterDataRepository: GetByCategoryAsync failed for Category={category}", ex);
+                throw;
+            }
         }
 
         public async Task<IEnumerable<MasterData>> GetByKeywordAsync(string keyword)
         {
-            _logger.LogInfo($"Getting master data for keyword: {keyword}");
-            return await _context.MasterData
-                .Where(x => x.Keyword == keyword && x.IsActive)
-                .OrderBy(x => x.SortOrder)
-                .ToListAsync();
-        }
-
-        public async Task<MasterData> AddAsync(MasterData masterData)
-        {
-            _logger.LogInfo($"Adding master data: {masterData.Category} - {masterData.Value}");
-            await _context.MasterData.AddAsync(masterData);
-            await _context.SaveChangesAsync();
-            return masterData;
-        }
-
-        public async Task UpdateAsync(MasterData masterData)
-        {
-            _logger.LogInfo($"Updating master data: {masterData.Id}");
-            _context.MasterData.Update(masterData);
-            await _context.SaveChangesAsync();
-        }
-
-        public async Task DeleteAsync(int id)
-        {
-            _logger.LogInfo($"Deleting master data with ID: {id}");
-            var masterData = await _context.MasterData.FindAsync(id);
-            if (masterData != null)
+            try
             {
-                _context.MasterData.Remove(masterData);
-                await _context.SaveChangesAsync();
+                return await _context.MasterData
+                    .Where(x => x.Keyword == keyword && x.IsActive)
+                    .OrderBy(x => x.SortOrder)
+                    .ToListAsync();
+            }
+            catch (Exception ex)
+            {
+                _logger.LogError($"MasterDataRepository: GetByKeywordAsync failed for Keyword={keyword}", ex);
+                throw;
             }
         }
 
         public async Task<string> GetByIdAsync(int id)
         {
-            return await _context.MasterData
-                .Where(x => x.Id == id).Select(x => x.Value).FirstOrDefaultAsync();
+            try
+            {
+                return await _context.MasterData
+                    .Where(x => x.Id == id)
+                    .Select(x => x.Value)
+                    .FirstOrDefaultAsync();
+            }
+            catch (Exception ex)
+            {
+                _logger.LogError($"MasterDataRepository: GetByIdAsync failed for ID={id}", ex);
+                throw;
+            }
+        }
+
+        public async Task<MasterData> AddAsync(MasterData masterData)
+        {
+            try
+            {
+                await _context.MasterData.AddAsync(masterData);
+                await _context.SaveChangesAsync();
+                return masterData;
+            }
+            catch (Exception ex)
+            {
+                _logger.LogError($"MasterDataRepository: AddAsync failed for Category={masterData.Category}", ex);
+                throw;
+            }
+        }
+
+        public async Task UpdateAsync(MasterData masterData)
+        {
+            try
+            {
+                _context.MasterData.Update(masterData);
+                await _context.SaveChangesAsync();
+            }
+            catch (Exception ex)
+            {
+                _logger.LogError($"MasterDataRepository: UpdateAsync failed for ID={masterData.Id}", ex);
+                throw;
+            }
+        }
+
+        public async Task DeleteAsync(int id)
+        {
+            try
+            {
+                var masterData = await _context.MasterData.FindAsync(id);
+                if (masterData != null)
+                {
+                    _context.MasterData.Remove(masterData);
+                    await _context.SaveChangesAsync();
+                }
+            }
+            catch (Exception ex)
+            {
+                _logger.LogError($"MasterDataRepository: DeleteAsync failed for ID={id}", ex);
+                throw;
+            }
         }
     }
 }

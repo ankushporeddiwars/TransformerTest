@@ -130,7 +130,7 @@ namespace Transformer
                 var masterDataService = _serviceProvider.GetRequiredService<MasterDataService>();
                 var designDataService = _serviceProvider.GetRequiredService<DesignTemplate>();
                 var userManagementService = _serviceProvider.GetRequiredService<UserManagementService>();                 
-                OpenChildForm(new NewTransformerForm(_transformerService, masterDataService, designDataService, "New Transformer - Entry", userManagementService));
+                OpenChildForm(new NewTransformerForm(_transformerService, masterDataService, designDataService, "New Transformer - Entry", userManagementService, _logger));
             };
             Tempraturetest.Click += (s, args) =>
             {
@@ -138,7 +138,7 @@ namespace Transformer
                 var masterDataService = _serviceProvider.GetRequiredService<MasterDataService>();
                 var transformerRepository = _serviceProvider.GetRequiredService<TransformerRepository>();
                 var tempratureRiseTestRepository = _serviceProvider.GetRequiredService<TemperatureRiseTestRepository>();
-                OpenChildForm(new TemperatureRiseTestForm(tempratureRiseTestRepository, transformerRepository, masterDataService));
+                OpenChildForm(new TemperatureRiseTestForm(tempratureRiseTestRepository, transformerRepository, masterDataService, _logger));
             };
             test.Click += (gs, gargs) =>
             {
@@ -199,7 +199,7 @@ namespace Transformer
             instrumentSettings.Click += (s, args) =>
             {
                 var instrumentService = _serviceProvider.GetRequiredService<InstrumentSettingsService>();
-                OpenChildForm(new InstrumentSettingsForm(instrumentService));
+                OpenChildForm(new InstrumentSettingsForm(instrumentService, _logger));
             };
 
             multimeter.Click += (s, args) => OpenChildForm(new MaterialDesignForm());
@@ -219,7 +219,7 @@ namespace Transformer
             {
                 _logger.LogInfo("Report Header menu item selected");
                 var reportHeaderService = _serviceProvider.GetRequiredService<ReportHeaderService>();
-                OpenChildForm(new ReportDetails(reportHeaderService));
+                OpenChildForm(new ReportDetails(reportHeaderService, _logger));
             };
 
             userManagement.Click += (s, args) =>
@@ -227,14 +227,14 @@ namespace Transformer
                 _logger.LogInfo("User Management menu item selected");
                 var masterDataService = _serviceProvider.GetRequiredService<MasterDataService>();
                 var userService = _serviceProvider.GetRequiredService<UserManagementService>();
-                OpenChildForm(new UserManagementForm(userService, masterDataService));
+                OpenChildForm(new UserManagementForm(userService, masterDataService, _logger));
             };
 
             trippingSettings.Click += (s, args) =>
             {
                 _logger.LogInfo("Tripping Settings menu item selected");
                 var trippingService = _serviceProvider.GetRequiredService<TrippingSettingsService>();
-                OpenChildForm(new TrippingSettingsForm(trippingService));
+                OpenChildForm(new TrippingSettingsForm(trippingService, _logger));
             };
 
             designData.Click += (s, args) =>
@@ -242,7 +242,7 @@ namespace Transformer
                 _logger.LogInfo("Design Data menu item selected");
                 var masterDataService = _serviceProvider.GetRequiredService<MasterDataService>();
                 var designTemplateService = _serviceProvider.GetRequiredService<DesignTemplate>();
-                OpenChildForm(new TransformerDesign(designTemplateService, masterDataService));
+                OpenChildForm(new TransformerDesign(designTemplateService, masterDataService, _logger));
             };
             menu.Show(btnUtility, new Point(0, btnUtility.Height));
         }
@@ -274,8 +274,7 @@ namespace Transformer
             }
             catch (Exception ex)
             {
-                // Always wrap async void in try-catch!
-                MessageBox.Show($"Error loading data: {ex.Message}");
+                _logger.LogError("ModernMainForm: Error loading data", ex);
             }
             finally
             {
@@ -397,8 +396,7 @@ namespace Transformer
             {
                 cmbTransformers.Enabled = true;
                 cmbTransformers.Text = "Error loading data";
-                _logger.LogError($"Error loading transformers: {ex.Message}");
-                MessageBox.Show($"Error loading transformers: {ex.Message}", "Error", MessageBoxButtons.OK, MessageBoxIcon.Error);
+                _logger.LogError("ModernMainForm: Error loading transformers", ex);
             }
         }
 
@@ -424,8 +422,7 @@ namespace Transformer
             }
             catch (Exception ex)
             {
-                _logger.LogError($"Error loading transformer data: {ex.Message}");
-                MessageBox.Show($"Error loading transformer data: {ex.Message}", "Error", MessageBoxButtons.OK, MessageBoxIcon.Error);
+                _logger.LogError("ModernMainForm: Error loading transformer data", ex);
             }
         }
 
@@ -536,8 +533,7 @@ namespace Transformer
             }
             catch (Exception ex)
             {
-                _logger.LogError($"Error saving transformer: {ex.Message}");
-                MessageBox.Show($"Error saving transformer: {ex.Message}", "Error", MessageBoxButtons.OK, MessageBoxIcon.Error);
+                _logger.LogError("ModernMainForm: Error saving transformer", ex);
             }
         }
 
@@ -660,8 +656,7 @@ namespace Transformer
                     }
                     catch (Exception ex)
                     {
-                        _logger.LogError($"Error deleting transformer: {ex.Message}");
-                        MessageBox.Show($"Error deleting transformer: {ex.Message}", "Error", MessageBoxButtons.OK, MessageBoxIcon.Error);
+                        _logger.LogError("ModernMainForm: Error deleting transformer", ex);
                     }
                 }
             }

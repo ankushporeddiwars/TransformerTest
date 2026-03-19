@@ -1,4 +1,5 @@
 using Transformer.Applications.DTOs;
+using Transformer.Applications.Interfaces;
 using Transformer.Applications.Services;
 using static System.Runtime.InteropServices.JavaScript.JSType;
 using User = Transformer.Domain.Entities.User;
@@ -8,13 +9,15 @@ namespace Transformer
     public partial class UserManagementForm : Form
     {
         private readonly UserManagementService _userService;
+        private readonly ILogger _logger;
         private User _currentUser;
         private bool _isEditMode = false;
         private readonly MasterDataService _masterDataService;
-        public UserManagementForm(UserManagementService userService, MasterDataService masterDataService)
+        public UserManagementForm(UserManagementService userService, MasterDataService masterDataService, ILogger logger)
         {
             InitializeComponent();
             _userService = userService;
+            _logger = logger;
             SetupForm();
             _masterDataService = masterDataService;
         }
@@ -85,7 +88,7 @@ namespace Transformer
             }
             catch (Exception ex)
             {
-                MessageBox.Show($"Error loading users: {ex.Message}", "Error", MessageBoxButtons.OK, MessageBoxIcon.Error);
+                _logger.LogError("UserManagementForm: Error loading users", ex);
             }
         }
 
@@ -154,7 +157,7 @@ namespace Transformer
             }
             catch (Exception ex)
             {
-                MessageBox.Show($"Error saving user: {ex.Message}", "Error", MessageBoxButtons.OK, MessageBoxIcon.Error);
+                _logger.LogError("UserManagementForm: Error saving user", ex);
             }
         }
 
@@ -178,7 +181,7 @@ namespace Transformer
                     }
                     catch (Exception ex)
                     {
-                        MessageBox.Show($"Error deleting user: {ex.Message}", "Error", MessageBoxButtons.OK, MessageBoxIcon.Error);
+                        _logger.LogError("UserManagementForm: Error deleting user", ex);
                     }
                 }
             }

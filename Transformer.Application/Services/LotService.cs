@@ -19,50 +19,50 @@ namespace Transformer.Applications.Services
 
         public async Task<Lot> GetByIdAsync(int id)
         {
-            _logger.LogInfo($"Service: Getting lot by ID: {id}");
-            return await _lotRepo.GetByIdAsync(id);
+            try { return await _lotRepo.GetByIdAsync(id); }
+            catch (Exception ex) { _logger.LogError($"LotService: GetByIdAsync failed for ID={id}", ex); throw; }
         }
 
         public async Task<IEnumerable<Lot>> GetByMainIdAsync(int mainId)
         {
-            _logger.LogInfo($"Service: Getting lot by ID: {mainId}");
-            return await _lotRepo.GetByMainIdAsync(mainId);
+            try { return await _lotRepo.GetByMainIdAsync(mainId); }
+            catch (Exception ex) { _logger.LogError($"LotService: GetByMainIdAsync failed for MainID={mainId}", ex); throw; }
         }
 
         public async Task<IEnumerable<Lot>> GetAllAsync()
         {
-            _logger.LogInfo("Service: Getting all lots");
-            return await _lotRepo.GetAllAsync();
+            try { return await _lotRepo.GetAllAsync(); }
+            catch (Exception ex) { _logger.LogError("LotService: GetAllAsync failed", ex); throw; }
         }
 
         public async Task<Lot> CreateAsync(Lot lot)
         {
-            _logger.LogInfo($"Service: Creating lot: {lot.LotName}");
-            return await _lotRepo.AddAsync(lot);
+            try { return await _lotRepo.AddAsync(lot); }
+            catch (Exception ex) { _logger.LogError($"LotService: CreateAsync failed for LotName={lot.LotName}", ex); throw; }
         }
 
         public async Task UpdateAsync(Lot lot)
         {
-            _logger.LogInfo($"Service: Updating lot: {lot.LotName}");
-            await _lotRepo.UpdateAsync(lot);
+            try { await _lotRepo.UpdateAsync(lot); }
+            catch (Exception ex) { _logger.LogError($"LotService: UpdateAsync failed for ID={lot.Id}", ex); throw; }
         }
 
         public async Task<IEnumerable<LotTransformer>> GetLotTransformersAsync(int lotId)
         {
-            _logger.LogInfo($"Service: Getting transformers for lot: {lotId}");
-            return await _lotRepo.GetLotTransformersAsync(lotId);
+            try { return await _lotRepo.GetLotTransformersAsync(lotId); }
+            catch (Exception ex) { _logger.LogError($"LotService: GetLotTransformersAsync failed for LotId={lotId}", ex); throw; }
         }
 
         public async Task<IEnumerable<LotTransformerDto>> GetLotTransformersByMainIdAsync(int mainId = 0)
         {
-            _logger.LogInfo($"Service: Getting lot transformers for MainID: {mainId}");
-            return await _lotRepo.GetLotTransformersByMainIdAsync(mainId);
+            try { return await _lotRepo.GetLotTransformersByMainIdAsync(mainId); }
+            catch (Exception ex) { _logger.LogError($"LotService: GetLotTransformersByMainIdAsync failed for MainID={mainId}", ex); throw; }
         }
 
         public async Task<LotTransformer> AddTransformerToLotAsync(LotTransformer lotTransformer)
         {
-            _logger.LogInfo($"Service: Adding transformer to lot: {lotTransformer.LotId}");
-            return await _lotRepo.AddLotTransformerAsync(lotTransformer);
+            try { return await _lotRepo.AddLotTransformerAsync(lotTransformer); }
+            catch (Exception ex) { _logger.LogError($"LotService: AddTransformerToLotAsync failed for LotId={lotTransformer.LotId}", ex); throw; }
         }
     }
 }
