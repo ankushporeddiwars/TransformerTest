@@ -142,16 +142,22 @@ namespace Transformer
             };
             test.Click += (gs, gargs) =>
             {
-                var masterDataService = _serviceProvider.GetRequiredService<MasterDataService>();
-                var testManager = _serviceProvider.GetRequiredService<TestManager>();
-                var lot = _serviceProvider.GetRequiredService<LotService>();
-                var instrumentService = _serviceProvider.GetRequiredService<InstrumentSettingsService>();
-                var designTemplate = _serviceProvider.GetRequiredService<DesignTemplate>();
-                var trippingSettingsService = _serviceProvider.GetRequiredService<TrippingSettingsService>();
-                var dbContext = _serviceProvider.GetRequiredService<Transformer.Infrastructure.Data.AppDbContext>();
-                var logger = _serviceProvider.GetRequiredService<Transformer.Applications.Interfaces.ILogger>();
-                var user = _serviceProvider.GetRequiredService<UserManagementService>();
-                OpenChildForm(new TransformerTestingForm(_transformerService, masterDataService, testManager, lot, instrumentService, designTemplate, trippingSettingsService, dbContext, logger, user));
+                var scope = _serviceProvider.CreateScope();
+                var sp = scope.ServiceProvider;
+                var form = new TransformerTestingForm(
+                    sp.GetRequiredService<TransformerService>(),
+                    sp.GetRequiredService<MasterDataService>(),
+                    sp.GetRequiredService<TestManager>(),
+                    sp.GetRequiredService<LotService>(),
+                    sp.GetRequiredService<InstrumentSettingsService>(),
+                    sp.GetRequiredService<DesignTemplate>(),
+                    sp.GetRequiredService<TrippingSettingsService>(),
+                    sp.GetRequiredService<Transformer.Infrastructure.Data.AppDbContext>(),
+                    sp.GetRequiredService<Transformer.Applications.Interfaces.ILogger>(),
+                    sp.GetRequiredService<UserManagementService>(),
+                    _serviceProvider.GetRequiredService<IServiceScopeFactory>());
+                form.FormClosed += (s, e) => scope.Dispose();
+                OpenChildForm(form);
             };
             menu.Show(btnMain, new Point(0, btnMain.Height));
         }

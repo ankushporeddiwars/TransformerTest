@@ -1,5 +1,6 @@
 using System.Collections.Generic;
 using System.Threading.Tasks;
+using Transformer.Applications.DTOs;
 using Transformer.Applications.Interfaces;
 using Transformer.Domain.Entities;
 
@@ -50,6 +51,12 @@ namespace Transformer.Applications.Services
         {
             _logger.LogInfo($"Service: Getting transformers for lot: {lotId}");
             return await _lotRepo.GetLotTransformersAsync(lotId);
+        }
+
+        public async Task<IEnumerable<LotTransformerDto>> GetLotTransformersByMainIdAsync(int mainId = 0)
+        {
+            _logger.LogInfo($"Service: Getting lot transformers for MainID: {mainId}");
+            return await _lotRepo.GetLotTransformersByMainIdAsync(mainId);
         }
 
         public async Task<LotTransformer> AddTransformerToLotAsync(LotTransformer lotTransformer)

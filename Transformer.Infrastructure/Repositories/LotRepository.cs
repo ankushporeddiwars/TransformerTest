@@ -1,9 +1,10 @@
-﻿using Microsoft.EntityFrameworkCore;
+using Microsoft.EntityFrameworkCore;
 using System;
 using System.Collections.Generic;
 using System.Linq;
 using System.Text;
 using System.Threading.Tasks;
+using Transformer.Applications.DTOs;
 using Transformer.Applications.Interfaces;
 using Transformer.Domain.Entities;
 using Transformer.Infrastructure.Data;
@@ -76,6 +77,40 @@ namespace Transformer.Infrastructure.Repositories
             return await _context.LotTransformers
                 .Where(lt => lt.LotId == lotId)
                 .ToListAsync();
+        }
+
+        public async Task<IEnumerable<LotTransformerDto>> GetLotTransformersByMainIdAsync(int mainId)
+        {
+            var query = _context.LotTransformers
+                .Join(_context.Lots,
+                    lt => lt.LotId,
+                    l  => l.Id,
+                    (lt, l) => new { lt, l })
+                .Join(_context.TransformerTests,
+                    x  => x.l.MainID,
+                    t  => t.Id,
+                    (x, t) => new LotTransformerDto
+                    {
+                        Id           = x.lt.Id,
+                        SerialNumber = x.lt.SerialNumber
+                    });
+
+            if (mainId > 0)
+                query = _context.LotTransformers
+                    .Join(_context.Lots.Where(l => l.MainID == mainId),
+                        lt => lt.LotId,
+                        l  => l.Id,
+                        (lt, l) => new { lt, l })
+                    .Join(_context.TransformerTests,
+                        x  => x.l.MainID,
+                        t  => t.Id,
+                        (x, t) => new LotTransformerDto
+                        {
+                            Id           = x.lt.Id,
+                            SerialNumber = x.lt.SerialNumber
+                        });
+
+            return await query.ToListAsync();
         }
 
         public async Task<LotTransformer> AddLotTransformerAsync(LotTransformer lotTransformer)

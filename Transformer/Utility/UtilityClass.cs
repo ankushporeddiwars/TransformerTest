@@ -9,6 +9,11 @@ namespace Transformer.Utility
             return ConfigurationManager.AppSettings[key] ?? string.Empty;
         }
 
+        public static bool IsPlcConnected()
+        {
+            return GetConfig("IsPlcConnected").Equals("Yes", StringComparison.OrdinalIgnoreCase);
+        }
+
         public static void BindComboBox<T>(ComboBox comboBox, IList<T> data, string displayMember, string valueMember)
         {
             //if (addDefaultItem)

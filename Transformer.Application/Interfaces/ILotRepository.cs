@@ -1,5 +1,6 @@
 using System.Collections.Generic;
 using System.Threading.Tasks;
+using Transformer.Applications.DTOs;
 using Transformer.Domain.Entities;
 
 namespace Transformer.Applications.Interfaces
@@ -14,5 +15,6 @@ namespace Transformer.Applications.Interfaces
         Task DeleteAsync(int id);
         Task<IEnumerable<LotTransformer>> GetLotTransformersAsync(int lotId);
         Task<LotTransformer> AddLotTransformerAsync(LotTransformer lotTransformer);
+        Task<IEnumerable<LotTransformerDto>> GetLotTransformersByMainIdAsync(int mainId);
     }
 }

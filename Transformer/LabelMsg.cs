@@ -15,27 +15,24 @@ namespace Transformer
 
         public void t_Tick()
         {
-            switch (Cnt)
+            string msg = _Msg ?? string.Empty;
+            string text = Cnt switch
             {
-                case 0:
-                    this.Text = Msg;
-                    break;
-                case 1:
-                    this.Text = Msg + " . ";
-                    break;
-                case 2:
-                    this.Text = Msg + " .  . ";
-                    break;
-                case 3:
-                    this.Text = Msg + " .  .  . ";
-                    break;
-                case 4:
-                    this.Text = Msg + " .  .  .  . ";
-                    break;
-                default:
-                    Cnt = 0;
-                    return;
-            }
+                0 => msg,
+                1 => msg + " . ",
+                2 => msg + " .  . ",
+                3 => msg + " .  .  . ",
+                4 => msg + " .  .  .  . ",
+                _ => null
+            };
+
+            if (text == null) { Cnt = 0; return; }
+
+            if (InvokeRequired)
+                BeginInvoke(() => Text = text);
+            else
+                Text = text;
+
             Cnt++;
         }
 
