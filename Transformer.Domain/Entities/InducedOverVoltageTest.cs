@@ -6,6 +6,8 @@ namespace Transformer.Domain.Entities
     {
         public int Id { get; set; }
         public int TransformerTestId { get; set; }
+        public int LotId { get; set; }
+        public string? SerialNumber { get; set; }
         public decimal? Frequency { get; set; }
         public decimal? Time { get; set; }
         public int? CTRatio { get; set; }

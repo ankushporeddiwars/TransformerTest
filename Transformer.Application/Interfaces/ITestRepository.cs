@@ -8,6 +8,7 @@ namespace Transformer.Applications.Interfaces
     {
         Task<T> GetByIdAsync(int id);
         Task<IEnumerable<T>> GetByTransformerTestIdAsync(int transformerTestId);
+        Task<T?> GetByCompositeKeyAsync(int mainId, int lotId, string serialNumber);
         Task<T> AddAsync(T entity);
         Task UpdateAsync(T entity);
         Task DeleteAsync(int id);

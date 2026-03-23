@@ -6,10 +6,13 @@ namespace Transformer.Domain.Entities
     {
         public int Id { get; set; }
         public int TransformerTestId { get; set; }
+        public int LotId { get; set; }
+        public string? SerialNumber { get; set; }
         public int? InsulationTime { get; set; }
-        public string? HV_AcceptanceLimit { get; set; }
-        public string? AcceptanceTolerance { get; set; }
-        public decimal? ResistanceValue { get; set; }
+        public decimal? HVE { get; set; }
+        public decimal? LVE { get; set; }
+        public decimal? HVLV { get; set; }
+        public int? Temp { get; set; }
         public DateTime CreatedDate { get; set; }
         public DateTime? ModifiedDate { get; set; }
 

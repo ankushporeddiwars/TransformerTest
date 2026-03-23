@@ -6,7 +6,12 @@ namespace Transformer.Domain.Entities
     {
         public int Id { get; set; }
         public int TransformerTestId { get; set; }
-        public string? AcceptanceCriteria { get; set; }
+        public int LotId { get; set; }
+        public string? SerialNumber { get; set; }
+        public int? TapNumber { get; set; }
+        public decimal? UV { get; set; }
+        public decimal? VW { get; set; }
+        public decimal? WU { get; set; }
         public decimal? HVVoltage { get; set; }
         public decimal? LVVoltage { get; set; }
         public decimal? Ratio { get; set; }

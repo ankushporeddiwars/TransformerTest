@@ -69,6 +69,16 @@ namespace Transformer
         private bool LVResDisable;
         private bool tapchng;
         private int rated_frq = 50;
+        private bool _isSaving = false;
+        private int _savedWindingResistanceId = 0;
+        private int _savedVoltageRatioId = 0;
+        private int _savedInsulationId = 0;
+        private int _savedNoLoadLossId = 0;
+        private int _savedLoadLossId = 0;
+        private int _savedInducedOverVoltageId = 0;
+        private int _savedHighVoltageId = 0;
+        private int _currentLotId = 0;
+        private string _currentSerialNumber = string.Empty;
         private bool Part2 = false;
         public static SortedList<int, Form> HTLT = new SortedList<int, Form>();
         public static SortedList<int, Form> HTHT = new SortedList<int, Form>();
@@ -138,7 +148,7 @@ namespace Transformer
         {
             await LoadManufacturersAsync();
             await LoadDefaultDataAsync();
-            await LoadAllTestDataAsync();
+            //await LoadAllTestDataAsync();
         }
 
         private async Task LoadManufacturersAsync()
@@ -431,11 +441,18 @@ namespace Transformer
         // Save Methods
         private async Task SaveWindingResistanceTestAsync()
         {
+            if (_isSaving) return;
+            _isSaving = true;
             try
             {
                 var test = new WindingResistanceTest
                 {
+                    Id = _savedWindingResistanceId,
                     TransformerTestId = GlobalState.BulkMainID,
+                    LotId = _currentLotId,
+                    SerialNumber = _currentSerialNumber,
+                    Tap = (int)dgvWindingResistance.Rows[0].Cells[0].Value,
+                    Temperature = (int)dgvWindingResistance.Rows[0].Cells[0].Value,
                     HV_1U = dgvWindingResistance.Rows[0].Cells["HVU"].Value?.ToString(),
                     HV_1V = dgvWindingResistance.Rows[0].Cells["HVVW"].Value?.ToString(),
                     HV_1W = dgvWindingResistance.Rows[0].Cells["HVWU"].Value?.ToString(),
@@ -445,65 +462,121 @@ namespace Transformer
                     ResistanceType = "DC"
                 };
 
-                await _testManager.SaveAllTestsAsync(GlobalState.BulkMainID, new TestData { WindingResistanceTest = test });
+                var saved = await _testManager.SaveWindingResistanceAsync(GlobalState.BulkMainID, _currentLotId, _currentSerialNumber, test);
+                _savedWindingResistanceId = saved.Id;
                 MessageBox.Show("Winding Resistance Test saved successfully!", "Success", MessageBoxButtons.OK, MessageBoxIcon.Information);
             }
             catch (Exception ex)
             {
                 _logger.LogError("Error saving Winding Resistance Test", ex);
             }
+            finally { _isSaving = false; }
         }
 
         private async Task SaveVoltageRatioTestAsync()
         {
+            if (_isSaving) return;
+            _isSaving = true;
             try
             {
                 var test = new VoltageRatioTest
                 {
+                    Id = _savedVoltageRatioId,
                     TransformerTestId = GlobalState.BulkMainID,
-                    AcceptanceCriteria = "±0.5%",
-                    HVVoltage = decimal.TryParse(dgvVoltageRatio.Rows[0].Cells["dataGridViewTextBoxColumn5"].Value?.ToString(), out var hv) ? hv : 0,
-                    LVVoltage = decimal.TryParse(dgvVoltageRatio.Rows[0].Cells["dataGridViewTextBoxColumn6"].Value?.ToString(), out var lv) ? lv : 0,
-                    Ratio = decimal.TryParse(dgvVoltageRatio.Rows[0].Cells["dataGridViewTextBoxColumn7"].Value?.ToString(), out var ratio) ? ratio : 0
+                    LotId = _currentLotId,
+                    SerialNumber = _currentSerialNumber,
+                    TapNumber = (int)dgvVoltageRatio.Rows[0].Cells[0].Value,
+                    UV = (decimal)dgvVoltageRatio.Rows[0].Cells[1].Value,
+                    VW = (decimal)dgvVoltageRatio.Rows[0].Cells[2].Value,
+                    WU = (decimal)dgvVoltageRatio.Rows[0].Cells[3].Value,
+                    HVVoltage = decimal.TryParse(dgvVoltageRatio.Rows[0].Cells[4].Value?.ToString(), out var hv) ? hv : 0,
+                    LVVoltage = decimal.TryParse(dgvVoltageRatio.Rows[0].Cells[5].Value?.ToString(), out var lv) ? lv : 0,
+                    Ratio = decimal.TryParse(dgvVoltageRatio.Rows[0].Cells[6].Value?.ToString(), out var ratio) ? ratio : 0
                 };
 
-                await _testManager.SaveAllTestsAsync(GlobalState.BulkMainID, new TestData { VoltageRatioTest = test });
+                var saved = await _testManager.SaveVoltageRatioAsync(GlobalState.BulkMainID, _currentLotId, _currentSerialNumber, test);
+                _savedVoltageRatioId = saved.Id;
                 MessageBox.Show("Voltage Ratio Test saved successfully!", "Success", MessageBoxButtons.OK, MessageBoxIcon.Information);
             }
             catch (Exception ex)
             {
                 _logger.LogError("Error saving Voltage Ratio Test", ex);
             }
+            finally { _isSaving = false; }
         }
 
         private async Task SaveInsulationTestAsync()
         {
+            if (_isSaving) return;
+            _isSaving = true;
             try
             {
                 var test = new InsulationTest
                 {
+                    Id = _savedInsulationId,
                     TransformerTestId = GlobalState.BulkMainID,
-                    InsulationTime = int.TryParse(cmbTime.Text, out var time) ? time : 60,
-                    HV_AcceptanceLimit = "1000 MΩ",
-                    AcceptanceTolerance = "±10%",
-                    ResistanceValue = decimal.TryParse(dgvInsulationResistance.Rows[0].Cells["dataGridViewTextBoxColumn17"].Value?.ToString(), out var resistance) ? resistance : 0
+                    LotId = _currentLotId,
+                    SerialNumber = _currentSerialNumber,
+                    InsulationTime = (int)dgvInsulationResistance.Rows[0].Cells[0].Value,
+                    HVE = (decimal)dgvInsulationResistance.Rows[0].Cells[1].Value,
+                    LVE = (decimal)dgvInsulationResistance.Rows[0].Cells[2].Value,
+                    HVLV = (decimal)dgvInsulationResistance.Rows[0].Cells[3].Value,
+                    Temp = (int)dgvInsulationResistance.Rows[0].Cells[4].Value
                 };
 
-                await _testManager.SaveAllTestsAsync(GlobalState.BulkMainID, new TestData { InsulationTest = test });
+                var saved = await _testManager.SaveInsulationAsync(GlobalState.BulkMainID, _currentLotId, _currentSerialNumber, test);
+                _savedInsulationId = saved.Id;
                 MessageBox.Show("Insulation Test saved successfully!", "Success", MessageBoxButtons.OK, MessageBoxIcon.Information);
             }
             catch (Exception ex)
             {
                 _logger.LogError("Error saving Insulation Test", ex);
             }
+            finally { _isSaving = false; }
         }
 
         // Load Methods
+        private void ResetSavedTestIds()
+        {
+            _savedWindingResistanceId = 0;
+            _savedVoltageRatioId = 0;
+            _savedInsulationId = 0;
+            _savedNoLoadLossId = 0;
+            _savedLoadLossId = 0;
+            _savedInducedOverVoltageId = 0;
+            _savedHighVoltageId = 0;
+            _currentLotId = 0;
+            _currentSerialNumber = string.Empty;
+        }
+
+        private void ClearAllGridRows()
+        {
+            foreach (DataGridViewRow row in dgvWindingResistance.Rows)
+                foreach (DataGridViewCell cell in row.Cells) cell.Value = null;
+            foreach (DataGridViewRow row in dgvVoltageRatio.Rows)
+                foreach (DataGridViewCell cell in row.Cells) cell.Value = null;
+            foreach (DataGridViewRow row in dgvInsulationResistance.Rows)
+                foreach (DataGridViewCell cell in row.Cells) cell.Value = null;
+            foreach (DataGridViewRow row in dgvNoloadLoss.Rows)
+                foreach (DataGridViewCell cell in row.Cells) cell.Value = null;
+            foreach (DataGridViewRow row in dgvLoadLoss.Rows)
+                foreach (DataGridViewCell cell in row.Cells) cell.Value = null;
+        }
+
         private async Task LoadAllTestDataAsync()
         {
             try
             {
-                var testData = await _testManager.LoadAllTestsAsync(GlobalState.BulkMainID);
+                ClearAllGridRows();
+                if (_currentLotId == 0 || string.IsNullOrEmpty(_currentSerialNumber)) return;
+                var testData = await _testManager.LoadTestsByCompositeKeyAsync(GlobalState.BulkMainID, _currentLotId, _currentSerialNumber);
+                _savedWindingResistanceId  = testData.WindingResistanceTests?.FirstOrDefault()?.Id ?? 0;
+                _savedVoltageRatioId       = testData.VoltageRatioTests?.FirstOrDefault()?.Id ?? 0;
+                _savedInsulationId         = testData.InsulationTests?.FirstOrDefault()?.Id ?? 0;
+                _savedNoLoadLossId         = testData.NoLoadLossTests?.FirstOrDefault()?.Id ?? 0;
+                _savedLoadLossId           = testData.LoadLossTests?.FirstOrDefault()?.Id ?? 0;
+                _savedInducedOverVoltageId = testData.InducedOverVoltageTests?.FirstOrDefault()?.Id ?? 0;
+                _savedHighVoltageId        = testData.HighVoltageTests?.FirstOrDefault()?.Id ?? 0;
                 PopulateFormWithTestData(testData);
             }
             catch (Exception ex)
@@ -520,6 +593,8 @@ namespace Transformer
                 var windingTest = testData.WindingResistanceTests.First();
                 if (dgvWindingResistance.Rows.Count > 0)
                 {
+                    dgvWindingResistance.Rows[0].Cells[0].Value = windingTest.Tap;
+                    dgvWindingResistance.Rows[0].Cells[1].Value = windingTest.Temperature;
                     dgvWindingResistance.Rows[0].Cells["HVU"].Value = windingTest.HV_1U;
                     dgvWindingResistance.Rows[0].Cells["HVVW"].Value = windingTest.HV_1V;
                     dgvWindingResistance.Rows[0].Cells["HVWU"].Value = windingTest.HV_1W;
@@ -535,6 +610,10 @@ namespace Transformer
                 var voltageTest = testData.VoltageRatioTests.First();
                 if (dgvVoltageRatio.Rows.Count > 0)
                 {
+                    dgvVoltageRatio.Rows[0].Cells[0].Value = voltageTest.TapNumber;
+                    dgvVoltageRatio.Rows[0].Cells[1].Value = voltageTest.UV;
+                    dgvVoltageRatio.Rows[0].Cells[2].Value = voltageTest.VW;
+                    dgvVoltageRatio.Rows[0].Cells[3].Value = voltageTest.WU;
                     dgvVoltageRatio.Rows[0].Cells["dataGridViewTextBoxColumn5"].Value = voltageTest.HVVoltage;
                     dgvVoltageRatio.Rows[0].Cells["dataGridViewTextBoxColumn6"].Value = voltageTest.LVVoltage;
                     dgvVoltageRatio.Rows[0].Cells["dataGridViewTextBoxColumn7"].Value = voltageTest.Ratio;
@@ -545,10 +624,13 @@ namespace Transformer
             if (testData.InsulationTests?.Any() == true)
             {
                 var insulationTest = testData.InsulationTests.First();
-                cmbTime.Text = insulationTest.InsulationTime?.ToString();
                 if (dgvInsulationResistance.Rows.Count > 0)
                 {
-                    dgvInsulationResistance.Rows[0].Cells["dataGridViewTextBoxColumn17"].Value = insulationTest.ResistanceValue;
+                    dgvInsulationResistance.Rows[0].Cells[0].Value = insulationTest.InsulationTime;
+                    dgvInsulationResistance.Rows[0].Cells[1].Value = insulationTest.HVE;
+                    dgvInsulationResistance.Rows[0].Cells[2].Value = insulationTest.LVE;
+                    dgvInsulationResistance.Rows[0].Cells[3].Value = insulationTest.HVLV;
+                    dgvInsulationResistance.Rows[0].Cells[4].Value = insulationTest.Temp;
                 }
             }
 
@@ -560,9 +642,17 @@ namespace Transformer
                 txtctr.Text = noLoadTest.CTRatio?.ToString();
                 if (dgvNoloadLoss.Rows.Count > 0)
                 {
-                    dgvNoloadLoss.Rows[0].Cells["dataGridViewTextBoxColumn10"].Value = noLoadTest.Voltage;
-                    dgvNoloadLoss.Rows[0].Cells["dataGridViewTextBoxColumn11"].Value = noLoadTest.Current;
-                    dgvNoloadLoss.Rows[0].Cells["dataGridViewTextBoxColumn12"].Value = noLoadTest.Power;
+                    var row = dgvNoloadLoss.Rows[0];
+                    row.Cells[0].Value = noLoadTest.Vms;
+                    row.Cells[1].Value = noLoadTest.VMean;
+                    row.Cells[2].Value = noLoadTest.I1;
+                    row.Cells[3].Value = noLoadTest.I2;
+                    row.Cells[4].Value = noLoadTest.I3;
+                    row.Cells[5].Value = noLoadTest.IAvg;
+                    row.Cells[6].Value = noLoadTest.W1;
+                    row.Cells[7].Value = noLoadTest.W2;
+                    row.Cells[8].Value = noLoadTest.W3;
+                    row.Cells[9].Value = noLoadTest.Losses;
                 }
             }
 
@@ -574,8 +664,16 @@ namespace Transformer
                 txtLoadLossctr.Text = loadTest.CTRatio?.ToString();
                 if (dgvLoadLoss.Rows.Count > 0)
                 {
-                    dgvLoadLoss.Rows[0].Cells["dataGridViewTextBoxColumn23"].Value = loadTest.MeasuredLoss;
-                    dgvLoadLoss.Rows[0].Cells["dataGridViewTextBoxColumn24"].Value = loadTest.MeasuredImpedance;
+                    var row = dgvLoadLoss.Rows[0];
+                    row.Cells[0].Value = loadTest.Tap;
+                    row.Cells[1].Value = loadTest.Freq;
+                    row.Cells[2].Value = loadTest.Temprature;
+                    row.Cells[3].Value = loadTest.V;
+                    row.Cells[4].Value = loadTest.I1;
+                    row.Cells[5].Value = loadTest.I2;
+                    row.Cells[6].Value = loadTest.I3;
+                    row.Cells[7].Value = loadTest.W1;
+                    row.Cells[8].Value = loadTest.W2;
                 }
             }
 
@@ -703,6 +801,10 @@ namespace Transformer
                 GlobalState.BulkMainID = mainId;
                 MainID = mainId;
 
+                // Reset saved IDs and reload test data for the new MainID
+                ResetSavedTestIds();
+                //await LoadAllTestDataAsync();
+
                 // Fetch transformer data
                 var transformer = await DbScopeAsync(sp => (sp?.GetRequiredService<TransformerService>() ?? _transformerService).GetByIdAsync(mainId));
                 if (transformer == null)
@@ -772,6 +874,18 @@ namespace Transformer
                 GlobalState.BulkMainID = Convert.ToInt32(cmbManufacturer.SelectedValue);
                 int selectedLotId = Convert.ToInt32(cmbLotNo.SelectedValue);
                 int selectedMainId = Convert.ToInt32(cmbManufacturer.SelectedValue);
+
+                // Reset serial context when lot changes
+                _savedWindingResistanceId = 0;
+                _savedVoltageRatioId = 0;
+                _savedInsulationId = 0;
+                _savedNoLoadLossId = 0;
+                _savedLoadLossId = 0;
+                _savedInducedOverVoltageId = 0;
+                _savedHighVoltageId = 0;
+                _currentLotId = selectedLotId;
+                _currentSerialNumber = string.Empty;
+                ClearAllGridRows();
 
                 var lot = await DbScopeAsync(sp => (sp?.GetRequiredService<LotService>() ?? _lotService).GetByIdAsync(selectedLotId));
                 if (lot == null)
@@ -911,93 +1025,136 @@ namespace Transformer
         // Additional save methods for remaining tests
         private async Task SaveNoLoadLossTestAsync()
         {
+            if (_isSaving) return;
+            _isSaving = true;
             try
             {
                 var test = new NoLoadLossTest
                 {
+                    Id = _savedNoLoadLossId,
                     TransformerTestId = GlobalState.BulkMainID,
+                    LotId = _currentLotId,
+                    SerialNumber = _currentSerialNumber,
                     PTRatio = int.TryParse(txtptr.Text, out var ptr) ? ptr : null,
                     CTRatio = int.TryParse(txtctr.Text, out var ctr) ? ctr : null,
-                    Voltage = decimal.TryParse(dgvNoloadLoss.Rows[0].Cells["dataGridViewTextBoxColumn10"].Value?.ToString(), out var voltage) ? voltage : null,
-                    Current = decimal.TryParse(dgvNoloadLoss.Rows[0].Cells["dataGridViewTextBoxColumn11"].Value?.ToString(), out var current) ? current : null,
-                    Power = decimal.TryParse(dgvNoloadLoss.Rows[0].Cells["dataGridViewTextBoxColumn12"].Value?.ToString(), out var power) ? power : null
+
+                    Vms = (decimal)dgvNoloadLoss.Rows[0].Cells[0].Value,
+                    VMean = (decimal)dgvNoloadLoss.Rows[0].Cells[1].Value,
+                    I1 = (decimal)dgvNoloadLoss.Rows[0].Cells[2].Value,
+                    I2 = (decimal)dgvNoloadLoss.Rows[0].Cells[3].Value,
+                    I3 = (decimal)dgvNoloadLoss.Rows[0].Cells[4].Value,
+                    IAvg = (decimal)dgvNoloadLoss.Rows[0].Cells[5].Value,
+                    W1 = (decimal)dgvNoloadLoss.Rows[0].Cells[6].Value,
+                    W2 = (decimal)dgvNoloadLoss.Rows[0].Cells[7].Value,
+                    W3 = (decimal)dgvNoloadLoss.Rows[0].Cells[8].Value,
+                    Losses = (decimal)dgvNoloadLoss.Rows[0].Cells[9].Value,
+
                 };
 
-                await _testManager.SaveAllTestsAsync(GlobalState.BulkMainID, new TestData { NoLoadLossTest = test });
+                var saved = await _testManager.SaveNoLoadLossAsync(GlobalState.BulkMainID, _currentLotId, _currentSerialNumber, test);
+                _savedNoLoadLossId = saved.Id;
                 MessageBox.Show("No Load Loss Test saved successfully!", "Success", MessageBoxButtons.OK, MessageBoxIcon.Information);
             }
             catch (Exception ex)
             {
                 _logger.LogError("Error saving No Load Loss Test", ex);
             }
+            finally { _isSaving = false; }
         }
 
         private async Task SaveLoadLossTestAsync()
         {
+            if (_isSaving) return;
+            _isSaving = true;
             try
             {
+                var row = dgvLoadLoss.Rows[0];
                 var test = new LoadLossTest
                 {
+                    Id = _savedLoadLossId,
                     TransformerTestId = GlobalState.BulkMainID,
+                    LotId = _currentLotId,
+                    SerialNumber = _currentSerialNumber,
                     PTRatio = int.TryParse(txtLoadLossptr.Text, out var ptr) ? ptr : null,
                     CTRatio = int.TryParse(txtLoadLossctr.Text, out var ctr) ? ctr : null,
-                    MeasuredLoss = decimal.TryParse(dgvLoadLoss.Rows[0].Cells["dataGridViewTextBoxColumn23"].Value?.ToString(), out var loss) ? loss : null,
-                    MeasuredImpedance = decimal.TryParse(dgvLoadLoss.Rows[0].Cells["dataGridViewTextBoxColumn24"].Value?.ToString(), out var impedance) ? impedance : null,
-                    TotalLossCheckBox100 = true,
-                    TotalLossCheckBox75 = false
+                    Tap = int.TryParse(row.Cells[0].Value?.ToString(), out var tap) ? tap : null,
+                    Freq = int.TryParse(row.Cells[1].Value?.ToString(), out var freq) ? freq : null,
+                    Temprature = decimal.TryParse(row.Cells[2].Value?.ToString(), out var temp) ? temp : 0,
+                    V = decimal.TryParse(row.Cells[3].Value?.ToString(), out var v) ? v : 0,
+                    I1 = decimal.TryParse(row.Cells[4].Value?.ToString(), out var i1) ? i1 : null,
+                    I2 = decimal.TryParse(row.Cells[5].Value?.ToString(), out var i2) ? i2 : null,
+                    I3 = decimal.TryParse(row.Cells[6].Value?.ToString(), out var i3) ? i3 : 0,
+                    W1 = decimal.TryParse(row.Cells[7].Value?.ToString(), out var w1) ? w1 : 0,
+                    W2 = decimal.TryParse(row.Cells[8].Value?.ToString(), out var w2) ? w2 : 0,
                 };
 
-                await _testManager.SaveAllTestsAsync(GlobalState.BulkMainID, new TestData { LoadLossTest = test });
+                var saved = await _testManager.SaveLoadLossAsync(GlobalState.BulkMainID, _currentLotId, _currentSerialNumber, test);
+                _savedLoadLossId = saved.Id;
                 MessageBox.Show("Load Loss Test saved successfully!", "Success", MessageBoxButtons.OK, MessageBoxIcon.Information);
             }
             catch (Exception ex)
             {
                 _logger.LogError("Error saving Load Loss Test", ex);
             }
+            finally { _isSaving = false; }
         }
 
         private async Task SaveInducedOverVoltageTestAsync()
         {
+            if (_isSaving) return;
+            _isSaving = true;
             try
             {
                 var test = new InducedOverVoltageTest
                 {
+                    Id = _savedInducedOverVoltageId,
                     TransformerTestId = GlobalState.BulkMainID,
+                    LotId = _currentLotId,
+                    SerialNumber = _currentSerialNumber,
                     Frequency = decimal.TryParse(txtInducedFreq.Text, out var freq) ? freq : null,
                     Time = decimal.TryParse(txtInducedTime.Text, out var time) ? time : null,
                     CTRatio = int.TryParse(cmbctRatioInduced.Text, out var ctr) ? ctr : null,
                     PTRatio = int.TryParse(cmbptRatioInduced.Text, out var ptr) ? ptr : null
                 };
 
-                await _testManager.SaveAllTestsAsync(GlobalState.BulkMainID, new TestData { InducedOverVoltageTest = test });
+                var saved = await _testManager.SaveInducedOverVoltageAsync(GlobalState.BulkMainID, _currentLotId, _currentSerialNumber, test);
+                _savedInducedOverVoltageId = saved.Id;
                 MessageBox.Show("Induced Over Voltage Test saved successfully!", "Success", MessageBoxButtons.OK, MessageBoxIcon.Information);
             }
             catch (Exception ex)
             {
                 _logger.LogError("Error saving Induced Over Voltage Test", ex);
             }
+            finally { _isSaving = false; }
         }
 
         private async Task SaveHighVoltageTestAsync()
         {
+            if (_isSaving) return;
+            _isSaving = true;
             try
             {
                 var test = new HighVoltageTest
                 {
+                    Id = _savedHighVoltageId,
                     TransformerTestId = GlobalState.BulkMainID,
+                    LotId = _currentLotId,
+                    SerialNumber = _currentSerialNumber,
                     TestType = "AC",
                     TestDuration = 60,
                     Passed = true,
                     Remarks = richTextBox1.Text
                 };
 
-                await _testManager.SaveAllTestsAsync(GlobalState.BulkMainID, new TestData { HighVoltageTest = test });
+                var saved = await _testManager.SaveHighVoltageAsync(GlobalState.BulkMainID, _currentLotId, _currentSerialNumber, test);
+                _savedHighVoltageId = saved.Id;
                 MessageBox.Show("High Voltage Test saved successfully!", "Success", MessageBoxButtons.OK, MessageBoxIcon.Information);
             }
             catch (Exception ex)
             {
                 _logger.LogError("Error saving High Voltage Test", ex);
             }
+            finally { _isSaving = false; }
         }
 
         // Method to save all tests at once
@@ -1024,6 +1181,7 @@ namespace Transformer
         private async void btnLvStart_Click(object sender, EventArgs e)
         {
             setGridColumns();
+            await LoadAllTestDataAsync();
             pnlStartLVTest.Visible = false;
             GlobalState._TestNo2 = 0;
             pnlLvTests.Visible = true;
@@ -1743,6 +1901,17 @@ namespace Transformer
                 MainID = (int)cmbManufacturer.SelectedValue;
                 SerialNo = pnlLeftSlider.FocusedItem.Text;
                 Txt_Trafosrno.Text = SerialNo;
+
+                // Set composite key context and reload grids for this serial
+                _savedWindingResistanceId = 0;
+                _savedVoltageRatioId = 0;
+                _savedInsulationId = 0;
+                _savedNoLoadLossId = 0;
+                _savedLoadLossId = 0;
+                _savedInducedOverVoltageId = 0;
+                _savedHighVoltageId = 0;
+                _currentLotId = Convert.ToInt32(cmbLotNo.SelectedValue);
+                _currentSerialNumber = SerialNo;
 
                 foreach (ListViewItem L in pnlLeftSlider.Items)
                     L.ImageIndex = (L.Text == SerialNo) ? 5 : 3;

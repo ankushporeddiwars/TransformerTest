@@ -17,6 +17,12 @@ namespace Transformer.Infrastructure.Repositories
             try { return await _dbSet.Where(x => x.TransformerTestId == transformerTestId).ToListAsync(); }
             catch (Exception ex) { _logger.LogError($"WindingResistanceTest: GetByTransformerTestIdAsync failed for ID {transformerTestId}", ex); throw; }
         }
+
+        public override async Task<WindingResistanceTest?> GetByCompositeKeyAsync(int mainId, int lotId, string serialNumber)
+        {
+            try { return await _dbSet.FirstOrDefaultAsync(x => x.TransformerTestId == mainId && x.LotId == lotId && x.SerialNumber == serialNumber); }
+            catch (Exception ex) { _logger.LogError($"WindingResistanceTest: GetByCompositeKeyAsync failed", ex); throw; }
+        }
     }
 
     public class VoltageRatioTestRepository : TestRepository<VoltageRatioTest>, IVoltageRatioTestRepository
@@ -27,6 +33,12 @@ namespace Transformer.Infrastructure.Repositories
         {
             try { return await _dbSet.Where(x => x.TransformerTestId == transformerTestId).ToListAsync(); }
             catch (Exception ex) { _logger.LogError($"VoltageRatioTest: GetByTransformerTestIdAsync failed for ID {transformerTestId}", ex); throw; }
+        }
+
+        public override async Task<VoltageRatioTest?> GetByCompositeKeyAsync(int mainId, int lotId, string serialNumber)
+        {
+            try { return await _dbSet.FirstOrDefaultAsync(x => x.TransformerTestId == mainId && x.LotId == lotId && x.SerialNumber == serialNumber); }
+            catch (Exception ex) { _logger.LogError($"VoltageRatioTest: GetByCompositeKeyAsync failed", ex); throw; }
         }
     }
 
@@ -39,6 +51,12 @@ namespace Transformer.Infrastructure.Repositories
             try { return await _dbSet.Where(x => x.TransformerTestId == transformerTestId).ToListAsync(); }
             catch (Exception ex) { _logger.LogError($"InsulationTest: GetByTransformerTestIdAsync failed for ID {transformerTestId}", ex); throw; }
         }
+
+        public override async Task<InsulationTest?> GetByCompositeKeyAsync(int mainId, int lotId, string serialNumber)
+        {
+            try { return await _dbSet.FirstOrDefaultAsync(x => x.TransformerTestId == mainId && x.LotId == lotId && x.SerialNumber == serialNumber); }
+            catch (Exception ex) { _logger.LogError($"InsulationTest: GetByCompositeKeyAsync failed", ex); throw; }
+        }
     }
 
     public class NoLoadLossTestRepository : TestRepository<NoLoadLossTest>, INoLoadLossTestRepository
@@ -49,6 +67,12 @@ namespace Transformer.Infrastructure.Repositories
         {
             try { return await _dbSet.Where(x => x.TransformerTestId == transformerTestId).ToListAsync(); }
             catch (Exception ex) { _logger.LogError($"NoLoadLossTest: GetByTransformerTestIdAsync failed for ID {transformerTestId}", ex); throw; }
+        }
+
+        public override async Task<NoLoadLossTest?> GetByCompositeKeyAsync(int mainId, int lotId, string serialNumber)
+        {
+            try { return await _dbSet.FirstOrDefaultAsync(x => x.TransformerTestId == mainId && x.LotId == lotId && x.SerialNumber == serialNumber); }
+            catch (Exception ex) { _logger.LogError($"NoLoadLossTest: GetByCompositeKeyAsync failed", ex); throw; }
         }
     }
 
@@ -61,6 +85,12 @@ namespace Transformer.Infrastructure.Repositories
             try { return await _dbSet.Where(x => x.TransformerTestId == transformerTestId).ToListAsync(); }
             catch (Exception ex) { _logger.LogError($"LoadLossTest: GetByTransformerTestIdAsync failed for ID {transformerTestId}", ex); throw; }
         }
+
+        public override async Task<LoadLossTest?> GetByCompositeKeyAsync(int mainId, int lotId, string serialNumber)
+        {
+            try { return await _dbSet.FirstOrDefaultAsync(x => x.TransformerTestId == mainId && x.LotId == lotId && x.SerialNumber == serialNumber); }
+            catch (Exception ex) { _logger.LogError($"LoadLossTest: GetByCompositeKeyAsync failed", ex); throw; }
+        }
     }
 
     public class InducedOverVoltageTestRepository : TestRepository<InducedOverVoltageTest>, IInducedOverVoltageTestRepository
@@ -72,6 +102,12 @@ namespace Transformer.Infrastructure.Repositories
             try { return await _dbSet.Where(x => x.TransformerTestId == transformerTestId).ToListAsync(); }
             catch (Exception ex) { _logger.LogError($"InducedOverVoltageTest: GetByTransformerTestIdAsync failed for ID {transformerTestId}", ex); throw; }
         }
+
+        public override async Task<InducedOverVoltageTest?> GetByCompositeKeyAsync(int mainId, int lotId, string serialNumber)
+        {
+            try { return await _dbSet.FirstOrDefaultAsync(x => x.TransformerTestId == mainId && x.LotId == lotId && x.SerialNumber == serialNumber); }
+            catch (Exception ex) { _logger.LogError($"InducedOverVoltageTest: GetByCompositeKeyAsync failed", ex); throw; }
+        }
     }
 
     public class HighVoltageTestRepository : TestRepository<HighVoltageTest>, IHighVoltageTestRepository
@@ -82,6 +118,12 @@ namespace Transformer.Infrastructure.Repositories
         {
             try { return await _dbSet.Where(x => x.TransformerTestId == transformerTestId).ToListAsync(); }
             catch (Exception ex) { _logger.LogError($"HighVoltageTest: GetByTransformerTestIdAsync failed for ID {transformerTestId}", ex); throw; }
+        }
+
+        public override async Task<HighVoltageTest?> GetByCompositeKeyAsync(int mainId, int lotId, string serialNumber)
+        {
+            try { return await _dbSet.FirstOrDefaultAsync(x => x.TransformerTestId == mainId && x.LotId == lotId && x.SerialNumber == serialNumber); }
+            catch (Exception ex) { _logger.LogError($"HighVoltageTest: GetByCompositeKeyAsync failed", ex); throw; }
         }
     }
 }

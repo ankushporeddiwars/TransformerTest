@@ -5,7 +5,11 @@ namespace Transformer.Domain.Entities
     public class WindingResistanceTest
     {
         public int Id { get; set; }
+        public int Tap { get; set; }
+        public int Temperature { get; set; }
         public int TransformerTestId { get; set; }
+        public int LotId { get; set; }
+        public string? SerialNumber { get; set; }
         public int? HV_Unit { get; set; }
         public int? LV_Unit { get; set; }
         public string? HV_1U { get; set; }

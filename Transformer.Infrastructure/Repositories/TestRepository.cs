@@ -34,6 +34,8 @@ namespace Transformer.Infrastructure.Repositories
 
         public abstract Task<IEnumerable<T>> GetByTransformerTestIdAsync(int transformerTestId);
 
+        public abstract Task<T?> GetByCompositeKeyAsync(int mainId, int lotId, string serialNumber);
+
         public virtual async Task<T> AddAsync(T entity)
         {
             try

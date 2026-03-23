@@ -22,6 +22,20 @@ namespace Transformer.Infrastructure.Migrations
 
             SqlServerModelBuilderExtensions.UseIdentityColumns(modelBuilder);
 
+            modelBuilder.Entity("Transformer.Applications.DTOs.VoltageVariationResult", b =>
+                {
+                    b.Property<int>("TapNo")
+                        .HasColumnType("int");
+
+                    b.Property<string>("VolVariation")
+                        .IsRequired()
+                        .HasColumnType("nvarchar(max)");
+
+                    b.ToTable((string)null);
+
+                    b.ToView(null, (string)null);
+                });
+
             modelBuilder.Entity("Transformer.Domain.Entities.DesignDataEntity", b =>
                 {
                     b.Property<int>("DesignId")
@@ -297,6 +311,9 @@ namespace Transformer.Infrastructure.Migrations
                     b.Property<DateTime>("CreatedDate")
                         .HasColumnType("datetime2");
 
+                    b.Property<int>("LotId")
+                        .HasColumnType("int");
+
                     b.Property<DateTime?>("ModifiedDate")
                         .HasColumnType("datetime2");
 
@@ -304,6 +321,9 @@ namespace Transformer.Infrastructure.Migrations
                         .HasColumnType("bit");
 
                     b.Property<string>("Remarks")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<string>("SerialNumber")
                         .HasColumnType("nvarchar(max)");
 
                     b.Property<int?>("TestDuration")
@@ -351,11 +371,17 @@ namespace Transformer.Infrastructure.Migrations
                     b.Property<decimal?>("LV_IOVT")
                         .HasColumnType("decimal(18,2)");
 
+                    b.Property<int>("LotId")
+                        .HasColumnType("int");
+
                     b.Property<DateTime?>("ModifiedDate")
                         .HasColumnType("datetime2");
 
                     b.Property<int?>("PTRatio")
                         .HasColumnType("int");
+
+                    b.Property<string>("SerialNumber")
+                        .HasColumnType("nvarchar(max)");
 
                     b.Property<decimal?>("Time")
                         .HasColumnType("decimal(18,2)");
@@ -444,23 +470,32 @@ namespace Transformer.Infrastructure.Migrations
 
                     SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("Id"));
 
-                    b.Property<string>("AcceptanceTolerance")
-                        .HasColumnType("nvarchar(max)");
-
                     b.Property<DateTime>("CreatedDate")
                         .HasColumnType("datetime2");
 
-                    b.Property<string>("HV_AcceptanceLimit")
-                        .HasColumnType("nvarchar(max)");
+                    b.Property<decimal?>("HVE")
+                        .HasColumnType("decimal(18,2)");
+
+                    b.Property<decimal?>("HVLV")
+                        .HasColumnType("decimal(18,2)");
 
                     b.Property<int?>("InsulationTime")
+                        .HasColumnType("int");
+
+                    b.Property<decimal?>("LVE")
+                        .HasColumnType("decimal(18,2)");
+
+                    b.Property<int>("LotId")
                         .HasColumnType("int");
 
                     b.Property<DateTime?>("ModifiedDate")
                         .HasColumnType("datetime2");
 
-                    b.Property<decimal?>("ResistanceValue")
-                        .HasColumnType("decimal(18,2)");
+                    b.Property<string>("SerialNumber")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<int?>("Temp")
+                        .HasColumnType("int");
 
                     b.Property<int>("TransformerTestId")
                         .HasColumnType("int");
@@ -486,20 +521,20 @@ namespace Transformer.Infrastructure.Migrations
                     b.Property<DateTime>("CreatedDate")
                         .HasColumnType("datetime2");
 
-                    b.Property<decimal?>("GuaranteedImpedance")
+                    b.Property<int?>("Freq")
+                        .HasColumnType("int");
+
+                    b.Property<decimal?>("I1")
                         .HasColumnType("decimal(18,2)");
 
-                    b.Property<decimal?>("GuaranteedLoadLoss100")
+                    b.Property<decimal?>("I2")
                         .HasColumnType("decimal(18,2)");
 
-                    b.Property<decimal?>("GuaranteedLoadLoss50")
+                    b.Property<decimal>("I3")
                         .HasColumnType("decimal(18,2)");
 
-                    b.Property<decimal?>("MeasuredImpedance")
-                        .HasColumnType("decimal(18,2)");
-
-                    b.Property<decimal?>("MeasuredLoss")
-                        .HasColumnType("decimal(18,2)");
+                    b.Property<int>("LotId")
+                        .HasColumnType("int");
 
                     b.Property<DateTime?>("ModifiedDate")
                         .HasColumnType("datetime2");
@@ -507,17 +542,32 @@ namespace Transformer.Infrastructure.Migrations
                     b.Property<int?>("PTRatio")
                         .HasColumnType("int");
 
-                    b.Property<decimal?>("ToleranceImpedance")
+                    b.Property<string>("SerialNumber")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<int?>("Tap")
+                        .HasColumnType("int");
+
+                    b.Property<decimal>("Temprature")
                         .HasColumnType("decimal(18,2)");
-
-                    b.Property<bool>("TotalLossCheckBox100")
-                        .HasColumnType("bit");
-
-                    b.Property<bool>("TotalLossCheckBox75")
-                        .HasColumnType("bit");
 
                     b.Property<int>("TransformerTestId")
                         .HasColumnType("int");
+
+                    b.Property<decimal>("V")
+                        .HasColumnType("decimal(18,2)");
+
+                    b.Property<decimal>("W1")
+                        .HasColumnType("decimal(18,2)");
+
+                    b.Property<decimal>("W2")
+                        .HasColumnType("decimal(18,2)");
+
+                    b.Property<decimal>("W3")
+                        .HasColumnType("decimal(18,2)");
+
+                    b.Property<decimal>("WAmb")
+                        .HasColumnType("decimal(18,2)");
 
                     b.HasKey("Id");
 
@@ -654,28 +704,49 @@ namespace Transformer.Infrastructure.Migrations
                     b.Property<DateTime>("CreatedDate")
                         .HasColumnType("datetime2");
 
-                    b.Property<decimal?>("Current")
+                    b.Property<decimal?>("I1")
                         .HasColumnType("decimal(18,2)");
+
+                    b.Property<decimal?>("I2")
+                        .HasColumnType("decimal(18,2)");
+
+                    b.Property<decimal?>("I3")
+                        .HasColumnType("decimal(18,2)");
+
+                    b.Property<decimal?>("IAvg")
+                        .HasColumnType("decimal(18,2)");
+
+                    b.Property<decimal?>("Losses")
+                        .HasColumnType("decimal(18,2)");
+
+                    b.Property<int>("LotId")
+                        .HasColumnType("int");
 
                     b.Property<DateTime?>("ModifiedDate")
                         .HasColumnType("datetime2");
 
-                    b.Property<string>("NoLoadCurrent")
-                        .HasColumnType("nvarchar(max)");
-
-                    b.Property<string>("NoLoadLoss")
-                        .HasColumnType("nvarchar(max)");
-
                     b.Property<int?>("PTRatio")
                         .HasColumnType("int");
 
-                    b.Property<decimal?>("Power")
-                        .HasColumnType("decimal(18,2)");
+                    b.Property<string>("SerialNumber")
+                        .HasColumnType("nvarchar(max)");
 
                     b.Property<int>("TransformerTestId")
                         .HasColumnType("int");
 
-                    b.Property<decimal?>("Voltage")
+                    b.Property<decimal?>("VMean")
+                        .HasColumnType("decimal(18,2)");
+
+                    b.Property<decimal?>("Vms")
+                        .HasColumnType("decimal(18,2)");
+
+                    b.Property<decimal?>("W1")
+                        .HasColumnType("decimal(18,2)");
+
+                    b.Property<decimal?>("W2")
+                        .HasColumnType("decimal(18,2)");
+
+                    b.Property<decimal?>("W3")
                         .HasColumnType("decimal(18,2)");
 
                     b.HasKey("Id");
@@ -1660,9 +1731,6 @@ namespace Transformer.Infrastructure.Migrations
 
                     SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("Id"));
 
-                    b.Property<string>("AcceptanceCriteria")
-                        .HasColumnType("nvarchar(max)");
-
                     b.Property<DateTime>("CreatedDate")
                         .HasColumnType("datetime2");
 
@@ -1672,14 +1740,32 @@ namespace Transformer.Infrastructure.Migrations
                     b.Property<decimal?>("LVVoltage")
                         .HasColumnType("decimal(18,2)");
 
+                    b.Property<int>("LotId")
+                        .HasColumnType("int");
+
                     b.Property<DateTime?>("ModifiedDate")
                         .HasColumnType("datetime2");
 
                     b.Property<decimal?>("Ratio")
                         .HasColumnType("decimal(18,2)");
 
+                    b.Property<string>("SerialNumber")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<int?>("TapNumber")
+                        .HasColumnType("int");
+
                     b.Property<int>("TransformerTestId")
                         .HasColumnType("int");
+
+                    b.Property<decimal?>("UV")
+                        .HasColumnType("decimal(18,2)");
+
+                    b.Property<decimal?>("VW")
+                        .HasColumnType("decimal(18,2)");
+
+                    b.Property<decimal?>("WU")
+                        .HasColumnType("decimal(18,2)");
 
                     b.HasKey("Id");
 
@@ -1729,12 +1815,24 @@ namespace Transformer.Infrastructure.Migrations
                     b.Property<int?>("LV_Unit")
                         .HasColumnType("int");
 
+                    b.Property<int>("LotId")
+                        .HasColumnType("int");
+
                     b.Property<DateTime?>("ModifiedDate")
                         .HasColumnType("datetime2");
 
                     b.Property<string>("ResistanceType")
                         .IsRequired()
                         .HasColumnType("nvarchar(max)");
+
+                    b.Property<string>("SerialNumber")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<int>("Tap")
+                        .HasColumnType("int");
+
+                    b.Property<int>("Temperature")
+                        .HasColumnType("int");
 
                     b.Property<int>("TransformerTestId")
                         .HasColumnType("int");

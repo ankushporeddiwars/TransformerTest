@@ -6,13 +6,21 @@ namespace Transformer.Domain.Entities
     {
         public int Id { get; set; }
         public int TransformerTestId { get; set; }
-        public string? NoLoadLoss { get; set; }
-        public string? NoLoadCurrent { get; set; }
+        public int LotId { get; set; }
+        public string? SerialNumber { get; set; }
+        public decimal? Vms { get; set; }
+        public decimal? VMean { get; set; }
         public int? PTRatio { get; set; }
         public int? CTRatio { get; set; }
-        public decimal? Voltage { get; set; }
-        public decimal? Current { get; set; }
-        public decimal? Power { get; set; }
+        public decimal? I1 { get; set; }
+        public decimal? I2 { get; set; }
+        public decimal? I3 { get; set; }
+        public decimal? IAvg { get; set; }
+        public decimal? W1 { get; set; }
+
+        public decimal? W2 { get; set; }
+        public decimal? W3 { get; set; }
+        public decimal? Losses { get; set; }
         public DateTime CreatedDate { get; set; }
         public DateTime? ModifiedDate { get; set; }
 

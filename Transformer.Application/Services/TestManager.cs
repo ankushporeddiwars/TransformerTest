@@ -17,47 +17,68 @@ namespace Transformer.Applications.Services
             _logger = logger;
         }
 
-        public async Task SaveAllTestsAsync(int transformerTestId, TestData testData)
+        public async Task<WindingResistanceTest> SaveWindingResistanceAsync(int transformerTestId, int lotId, string serialNumber, WindingResistanceTest test)
+        {
+            try { test.TransformerTestId = transformerTestId; test.LotId = lotId; test.SerialNumber = serialNumber; return await _testService.SaveWindingResistanceTestAsync(test); }
+            catch (Exception ex) { _logger.LogError($"TestManager: SaveWindingResistanceAsync failed", ex); throw; }
+        }
+
+        public async Task<VoltageRatioTest> SaveVoltageRatioAsync(int transformerTestId, int lotId, string serialNumber, VoltageRatioTest test)
+        {
+            try { test.TransformerTestId = transformerTestId; test.LotId = lotId; test.SerialNumber = serialNumber; return await _testService.SaveVoltageRatioTestAsync(test); }
+            catch (Exception ex) { _logger.LogError($"TestManager: SaveVoltageRatioAsync failed", ex); throw; }
+        }
+
+        public async Task<InsulationTest> SaveInsulationAsync(int transformerTestId, int lotId, string serialNumber, InsulationTest test)
+        {
+            try { test.TransformerTestId = transformerTestId; test.LotId = lotId; test.SerialNumber = serialNumber; return await _testService.SaveInsulationTestAsync(test); }
+            catch (Exception ex) { _logger.LogError($"TestManager: SaveInsulationAsync failed", ex); throw; }
+        }
+
+        public async Task<NoLoadLossTest> SaveNoLoadLossAsync(int transformerTestId, int lotId, string serialNumber, NoLoadLossTest test)
+        {
+            try { test.TransformerTestId = transformerTestId; test.LotId = lotId; test.SerialNumber = serialNumber; return await _testService.SaveNoLoadLossTestAsync(test); }
+            catch (Exception ex) { _logger.LogError($"TestManager: SaveNoLoadLossAsync failed", ex); throw; }
+        }
+
+        public async Task<LoadLossTest> SaveLoadLossAsync(int transformerTestId, int lotId, string serialNumber, LoadLossTest test)
+        {
+            try { test.TransformerTestId = transformerTestId; test.LotId = lotId; test.SerialNumber = serialNumber; return await _testService.SaveLoadLossTestAsync(test); }
+            catch (Exception ex) { _logger.LogError($"TestManager: SaveLoadLossAsync failed", ex); throw; }
+        }
+
+        public async Task<InducedOverVoltageTest> SaveInducedOverVoltageAsync(int transformerTestId, int lotId, string serialNumber, InducedOverVoltageTest test)
+        {
+            try { test.TransformerTestId = transformerTestId; test.LotId = lotId; test.SerialNumber = serialNumber; return await _testService.SaveInducedOverVoltageTestAsync(test); }
+            catch (Exception ex) { _logger.LogError($"TestManager: SaveInducedOverVoltageAsync failed", ex); throw; }
+        }
+
+        public async Task<HighVoltageTest> SaveHighVoltageAsync(int transformerTestId, int lotId, string serialNumber, HighVoltageTest test)
+        {
+            try { test.TransformerTestId = transformerTestId; test.LotId = lotId; test.SerialNumber = serialNumber; return await _testService.SaveHighVoltageTestAsync(test); }
+            catch (Exception ex) { _logger.LogError($"TestManager: SaveHighVoltageAsync failed", ex); throw; }
+        }
+
+        public async Task SaveAllTestsAsync(int transformerTestId, int lotId, string serialNumber, TestData testData)
         {
             try
             {
                 _logger.LogInfo($"TestManager: SaveAllTestsAsync for TransformerTestId={transformerTestId}");
 
                 if (testData.WindingResistanceTest != null)
-                {
-                    testData.WindingResistanceTest.TransformerTestId = transformerTestId;
-                    await _testService.SaveWindingResistanceTestAsync(testData.WindingResistanceTest);
-                }
+                    await SaveWindingResistanceAsync(transformerTestId, lotId, serialNumber, testData.WindingResistanceTest);
                 if (testData.VoltageRatioTest != null)
-                {
-                    testData.VoltageRatioTest.TransformerTestId = transformerTestId;
-                    await _testService.SaveVoltageRatioTestAsync(testData.VoltageRatioTest);
-                }
+                    await SaveVoltageRatioAsync(transformerTestId, lotId, serialNumber, testData.VoltageRatioTest);
                 if (testData.InsulationTest != null)
-                {
-                    testData.InsulationTest.TransformerTestId = transformerTestId;
-                    await _testService.SaveInsulationTestAsync(testData.InsulationTest);
-                }
+                    await SaveInsulationAsync(transformerTestId, lotId, serialNumber, testData.InsulationTest);
                 if (testData.NoLoadLossTest != null)
-                {
-                    testData.NoLoadLossTest.TransformerTestId = transformerTestId;
-                    await _testService.SaveNoLoadLossTestAsync(testData.NoLoadLossTest);
-                }
+                    await SaveNoLoadLossAsync(transformerTestId, lotId, serialNumber, testData.NoLoadLossTest);
                 if (testData.LoadLossTest != null)
-                {
-                    testData.LoadLossTest.TransformerTestId = transformerTestId;
-                    await _testService.SaveLoadLossTestAsync(testData.LoadLossTest);
-                }
+                    await SaveLoadLossAsync(transformerTestId, lotId, serialNumber, testData.LoadLossTest);
                 if (testData.InducedOverVoltageTest != null)
-                {
-                    testData.InducedOverVoltageTest.TransformerTestId = transformerTestId;
-                    await _testService.SaveInducedOverVoltageTestAsync(testData.InducedOverVoltageTest);
-                }
+                    await SaveInducedOverVoltageAsync(transformerTestId, lotId, serialNumber, testData.InducedOverVoltageTest);
                 if (testData.HighVoltageTest != null)
-                {
-                    testData.HighVoltageTest.TransformerTestId = transformerTestId;
-                    await _testService.SaveHighVoltageTestAsync(testData.HighVoltageTest);
-                }
+                    await SaveHighVoltageAsync(transformerTestId, lotId, serialNumber, testData.HighVoltageTest);
             }
             catch (Exception ex)
             {
@@ -66,28 +87,16 @@ namespace Transformer.Applications.Services
             }
         }
 
-        public async Task<TestData> LoadAllTestsAsync(int transformerTestId)
+        public async Task<TestData> LoadTestsByCompositeKeyAsync(int mainId, int lotId, string serialNumber)
         {
             try
             {
-                _logger.LogInfo($"TestManager: LoadAllTestsAsync for TransformerTestId={transformerTestId}");
-                return new TestData
-                {
-                    WindingResistanceTests   = await _testService.GetWindingResistanceTestsAsync(transformerTestId),
-                    VoltageRatioTests        = await _testService.GetVoltageRatioTestsAsync(transformerTestId),
-                    InsulationTests          = await _testService.GetInsulationTestsAsync(transformerTestId),
-                    NoLoadLossTests          = await _testService.GetNoLoadLossTestsAsync(transformerTestId),
-                    LoadLossTests            = await _testService.GetLoadLossTestsAsync(transformerTestId),
-                    InducedOverVoltageTests  = await _testService.GetInducedOverVoltageTestsAsync(transformerTestId),
-                    HighVoltageTests         = await _testService.GetHighVoltageTestsAsync(transformerTestId),
-                };
+                _logger.LogInfo($"TestManager: LoadTestsByCompositeKeyAsync MainId={mainId} LotId={lotId} Serial={serialNumber}");
+                return await _testService.LoadTestsByCompositeKeyAsync(mainId, lotId, serialNumber);
             }
-            catch (Exception ex)
-            {
-                _logger.LogError($"TestManager: LoadAllTestsAsync failed for TransformerTestId={transformerTestId}", ex);
-                throw;
-            }
+            catch (Exception ex) { _logger.LogError($"TestManager: LoadTestsByCompositeKeyAsync failed", ex); throw; }
         }
+
     }
 
     public class TestData

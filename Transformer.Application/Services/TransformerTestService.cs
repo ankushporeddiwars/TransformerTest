@@ -151,6 +151,24 @@ namespace Transformer.Applications.Services
             catch (Exception ex) { _logger.LogError($"TransformerTestService: GetHighVoltageTestsAsync failed for ID={transformerTestId}", ex); throw; }
         }
 
+        public async Task<TestData> LoadTestsByCompositeKeyAsync(int mainId, int lotId, string serialNumber)
+        {
+            try
+            {
+                return new TestData
+                {
+                    WindingResistanceTests   = new[] { await _windingResistanceRepo.GetByCompositeKeyAsync(mainId, lotId, serialNumber) }.Where(x => x != null).Select(x => x!),
+                    VoltageRatioTests        = new[] { await _voltageRatioRepo.GetByCompositeKeyAsync(mainId, lotId, serialNumber) }.Where(x => x != null).Select(x => x!),
+                    InsulationTests          = new[] { await _insulationRepo.GetByCompositeKeyAsync(mainId, lotId, serialNumber) }.Where(x => x != null).Select(x => x!),
+                    NoLoadLossTests          = new[] { await _noLoadLossRepo.GetByCompositeKeyAsync(mainId, lotId, serialNumber) }.Where(x => x != null).Select(x => x!),
+                    LoadLossTests            = new[] { await _loadLossRepo.GetByCompositeKeyAsync(mainId, lotId, serialNumber) }.Where(x => x != null).Select(x => x!),
+                    InducedOverVoltageTests  = new[] { await _inducedOverVoltageRepo.GetByCompositeKeyAsync(mainId, lotId, serialNumber) }.Where(x => x != null).Select(x => x!),
+                    HighVoltageTests         = new[] { await _highVoltageRepo.GetByCompositeKeyAsync(mainId, lotId, serialNumber) }.Where(x => x != null).Select(x => x!),
+                };
+            }
+            catch (Exception ex) { _logger.LogError($"TransformerTestService: LoadTestsByCompositeKeyAsync failed for MainId={mainId} LotId={lotId} Serial={serialNumber}", ex); throw; }
+        }
+
         public async Task<TemperatureRiseTest> SaveTemperatureRiseTestAsync(TemperatureRiseTest test)
         {
             try
