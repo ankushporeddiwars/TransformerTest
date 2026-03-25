@@ -64,5 +64,17 @@ namespace Transformer.Applications.Services
             try { return await _lotRepo.AddLotTransformerAsync(lotTransformer); }
             catch (Exception ex) { _logger.LogError($"LotService: AddTransformerToLotAsync failed for LotId={lotTransformer.LotId}", ex); throw; }
         }
+
+        public async Task<IEnumerable<AllTestDataDto>> GetAllTestDataAsync()
+        {
+            try { return await _lotRepo.GetAllTestDataAsync(); }
+            catch (Exception ex) { _logger.LogError("LotService: GetAllTestDataAsync failed", ex); throw; }
+        }
+
+        public async Task SetTestCompletedAsync(string serialNumber, string lotNumber)
+        {
+            try { await _lotRepo.SetTestCompletedAsync(serialNumber, lotNumber); }
+            catch (Exception ex) { _logger.LogError($"LotService: SetTestCompletedAsync failed for SerialNumber={serialNumber}", ex); throw; }
+        }
     }
 }

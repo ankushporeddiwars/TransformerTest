@@ -16,5 +16,7 @@ namespace Transformer.Applications.Interfaces
         Task<IEnumerable<LotTransformer>> GetLotTransformersAsync(int lotId);
         Task<LotTransformer> AddLotTransformerAsync(LotTransformer lotTransformer);
         Task<IEnumerable<LotTransformerDto>> GetLotTransformersByMainIdAsync(int mainId);
+        Task<IEnumerable<AllTestDataDto>> GetAllTestDataAsync();
+        Task SetTestCompletedAsync(string serialNumber, string lotNumber);
     }
 }

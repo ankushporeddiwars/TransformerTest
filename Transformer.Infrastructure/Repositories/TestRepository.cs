@@ -1,5 +1,6 @@
 using Microsoft.EntityFrameworkCore;
 using System.Collections.Generic;
+using System.Linq;
 using System.Threading.Tasks;
 using Transformer.Applications.Interfaces;
 using Transformer.Infrastructure.Data;
@@ -55,7 +56,15 @@ namespace Transformer.Infrastructure.Repositories
         {
             try
             {
-                _dbSet.Update(entity);
+                var idValue = entity.GetType().GetProperty("Id")!.GetValue(entity);
+                var tracked = _context.ChangeTracker.Entries<T>()
+                    .FirstOrDefault(e => e.Property("Id").CurrentValue!.Equals(idValue));
+
+                if (tracked != null)
+                    tracked.CurrentValues.SetValues(entity);
+                else
+                    _dbSet.Update(entity);
+
                 await _context.SaveChangesAsync();
             }
             catch (Exception ex)

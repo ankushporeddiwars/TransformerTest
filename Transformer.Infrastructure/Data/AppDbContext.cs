@@ -31,6 +31,7 @@ namespace Transformer.Infrastructure.Data
         public DbSet<HighVoltageTest> HighVoltageTests { get; set; }
         public DbSet<TemperatureRiseTest> TemperatureRiseTests { get; set; }
         public DbSet<TemperatureRiseTestReading> TemperatureRiseTestReadings { get; set; }
+        public DbSet<AllTestDataDto> VWAlltestdata1 { get; set; }
 
         // System Configuration Entities
         public DbSet<ReportHeader> ReportHeaders { get; set; }
@@ -45,6 +46,7 @@ namespace Transformer.Infrastructure.Data
         protected override void OnModelCreating(ModelBuilder modelBuilder)
         {
             modelBuilder.Entity<VoltageVariationResult>().HasNoKey().ToView(null);
+            modelBuilder.Entity<AllTestDataDto>().HasNoKey().ToView("VWAlltestdata1");
 
             modelBuilder.HasDbFunction(typeof(AppDbContext).GetMethod(nameof(GetVoltageVariation), new[] { typeof(string) }));
             modelBuilder.HasDbFunction(typeof(AppDbContext).GetMethod(nameof(GetVoltageVariationCount), new[] { typeof(string) }));

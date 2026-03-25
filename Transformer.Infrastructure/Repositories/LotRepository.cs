@@ -152,6 +152,38 @@ namespace Transformer.Infrastructure.Repositories
             }
         }
 
+        public async Task<IEnumerable<AllTestDataDto>> GetAllTestDataAsync()
+        {
+            try
+            {
+                return await _context.VWAlltestdata1.ToListAsync();
+            }
+            catch (Exception ex)
+            {
+                _logger.LogError("LotRepository: GetAllTestDataAsync failed", ex);
+                throw;
+            }
+        }
+
+        public async Task SetTestCompletedAsync(string serialNumber, string lotNumber)
+        {
+            try
+            {
+                var lotTransformer = await _context.LotTransformers
+                    .FirstOrDefaultAsync(lt => lt.SerialNumber == serialNumber && lt.LotNumber == lotNumber);
+                if (lotTransformer != null)
+                {
+                    lotTransformer.IsCompleted = true;
+                    await _context.SaveChangesAsync();
+                }
+            }
+            catch (Exception ex)
+            {
+                _logger.LogError($"LotRepository: SetTestCompletedAsync failed for SerialNumber={serialNumber}", ex);
+                throw;
+            }
+        }
+
         public async Task<LotTransformer> AddLotTransformerAsync(LotTransformer lotTransformer)
         {
             try
