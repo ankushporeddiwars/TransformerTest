@@ -13,6 +13,7 @@ namespace Transformer.Domain.Entities
         public string? TestType { get; set; }
         public bool Passed { get; set; }
         public string? Remarks { get; set; }
+        public string? LVRemarks { get; set; }
         public DateTime CreatedDate { get; set; }
         public DateTime? ModifiedDate { get; set; }
 

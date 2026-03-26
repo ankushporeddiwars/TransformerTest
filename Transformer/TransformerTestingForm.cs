@@ -349,7 +349,7 @@ namespace Transformer
             };
             //pnlRight.Controls.Add(lblResults);           
         }
-        private void setGridColumns()
+        private void setLVGridColumns()
         {
             dgvWindingResistance.Rows.Add();
             dgvWindingResistance.AllowUserToAddRows = false;
@@ -383,35 +383,58 @@ namespace Transformer
             dgvInsulationResistance.Columns[3].Width = label42.Width;
             dgvInsulationResistance.ScrollBars = ScrollBars.None;
 
-            dgvNoloadLoss.Rows.Add();
-            dgvNoloadLoss.AllowUserToAddRows = false;
-            int width = label52.Width;
-            int NoloadLossPadding = 3;
-            //dgvNoloadLoss.Width = dgvNoloadLoss.Width + 3;
-            dgvNoloadLoss.Columns[0].Width = label52.Width; //- 2;
-            dgvNoloadLoss.Columns[1].Width = label48.Width;
-            dgvNoloadLoss.Columns[2].Width = label51.Width;
-            dgvNoloadLoss.Columns[3].Width = label54.Width;
-            dgvNoloadLoss.Columns[4].Width = label55.Width;
-            dgvNoloadLoss.Columns[5].Width = label57.Width;
-            dgvNoloadLoss.Columns[6].Width = label86.Width;
-            dgvNoloadLoss.Columns[7].Width = label87.Width;
-            dgvNoloadLoss.Columns[8].Width = label88.Width;
-            dgvNoloadLoss.Columns[9].Width = label89.Width;
-            dgvNoloadLoss.ScrollBars = ScrollBars.None;
-
-            dgvLoadLoss.Columns[0].Width = label65.Width;
-            dgvLoadLoss.Columns[1].Width = label96.Width;
-            dgvLoadLoss.Columns[2].Width = label95.Width;
-            dgvLoadLoss.Columns[3].Width = label94.Width;
-            dgvLoadLoss.Columns[4].Width = label93.Width;
-            dgvLoadLoss.Columns[5].Width = label91.Width;
-            dgvLoadLoss.Columns[6].Width = label68.Width;
-            dgvLoadLoss.Columns[7].Width = label60.Width;
-            dgvLoadLoss.Columns[8].Width = label59.Width;
-            dgvLoadLoss.ScrollBars = ScrollBars.None;
         }
 
+        private void setHVGridColumns()
+        {
+            if (dgvHVWindingResistance.Rows.Count == 0)
+            {
+                dgvHVWindingResistance.Rows.Add();
+                dgvHVWindingResistance.AllowUserToAddRows = false;
+            }
+            if (dgvHVVoltRatio.Rows.Count == 0)
+            {
+                dgvHVVoltRatio.Rows.Add();
+                dgvHVVoltRatio.AllowUserToAddRows = false;
+            }
+            if (dgvHVIR.Rows.Count == 0)
+            {
+                dgvHVIR.Rows.Add();
+                dgvHVIR.AllowUserToAddRows = false;
+            }
+            int padding = 2;
+            if (dgvNoloadLoss.Rows.Count == 0)
+            {
+                dgvNoloadLoss.Rows.Add();
+                dgvNoloadLoss.AllowUserToAddRows = false;
+                dgvNoloadLoss.Columns[0].Width = label52.Width - padding;
+                dgvNoloadLoss.Columns[1].Width = label48.Width - padding;
+                dgvNoloadLoss.Columns[2].Width = label51.Width - padding;
+                dgvNoloadLoss.Columns[3].Width = label54.Width - padding;
+                dgvNoloadLoss.Columns[4].Width = label55.Width - padding;
+                dgvNoloadLoss.Columns[5].Width = label57.Width - padding;
+                dgvNoloadLoss.Columns[6].Width = label86.Width - padding;
+                dgvNoloadLoss.Columns[7].Width = label87.Width - padding;
+                dgvNoloadLoss.Columns[8].Width = label88.Width - padding;
+                dgvNoloadLoss.Columns[9].Width = label89.Width - padding;
+                dgvNoloadLoss.ScrollBars = ScrollBars.Horizontal;
+            }
+            if (dgvLoadLoss.Rows.Count == 0)
+            {
+                dgvLoadLoss.Rows.Add();
+                dgvLoadLoss.AllowUserToAddRows = false;
+                dgvLoadLoss.Columns[0].Width = label65.Width - padding;
+                dgvLoadLoss.Columns[1].Width = label96.Width - padding;
+                dgvLoadLoss.Columns[2].Width = label95.Width - padding;
+                dgvLoadLoss.Columns[3].Width = label94.Width - padding;
+                dgvLoadLoss.Columns[4].Width = label93.Width - padding;
+                dgvLoadLoss.Columns[5].Width = label91.Width - padding;
+                dgvLoadLoss.Columns[6].Width = label68.Width - padding;
+                dgvLoadLoss.Columns[7].Width = label60.Width - padding;
+                dgvLoadLoss.Columns[8].Width = label59.Width - padding;
+                dgvLoadLoss.ScrollBars = ScrollBars.Horizontal;
+            }
+        }
         private void ImageTile_Selected(object sender, string imageCode)
         {
             // Deselect previous
@@ -570,7 +593,7 @@ namespace Transformer
             _currentSerialNumber = string.Empty;
         }
 
-        private void ClearAllGridRows()
+        private void ClearLVGridRows()
         {
             foreach (DataGridViewRow row in dgvWindingResistance.Rows)
                 foreach (DataGridViewCell cell in row.Cells) cell.Value = null;
@@ -578,10 +601,66 @@ namespace Transformer
                 foreach (DataGridViewCell cell in row.Cells) cell.Value = null;
             foreach (DataGridViewRow row in dgvInsulationResistance.Rows)
                 foreach (DataGridViewCell cell in row.Cells) cell.Value = null;
+        }
+
+        private void ClearHVGridRows()
+        {
+            foreach (DataGridViewRow row in dgvHVWindingResistance.Rows)
+                foreach (DataGridViewCell cell in row.Cells) cell.Value = null;
+            foreach (DataGridViewRow row in dgvHVVoltRatio.Rows)
+                foreach (DataGridViewCell cell in row.Cells) cell.Value = null;
+            foreach (DataGridViewRow row in dgvHVIR.Rows)
+                foreach (DataGridViewCell cell in row.Cells) cell.Value = null;
             foreach (DataGridViewRow row in dgvNoloadLoss.Rows)
                 foreach (DataGridViewCell cell in row.Cells) cell.Value = null;
             foreach (DataGridViewRow row in dgvLoadLoss.Rows)
                 foreach (DataGridViewCell cell in row.Cells) cell.Value = null;
+        }
+
+        private void ClearAllGridRows()
+        {
+            ClearLVGridRows();
+            ClearHVGridRows();
+        }
+
+        private async Task LoadLVTestDataAsync()
+        {
+            try
+            {
+                ClearLVGridRows();
+                if (_currentLotId == 0 || string.IsNullOrEmpty(_currentSerialNumber)) return;
+                var testData = await _testManager.LoadTestsByCompositeKeyAsync(GlobalState.BulkMainID, _currentLotId, _currentSerialNumber);
+                _savedWindingResistanceId = testData.WindingResistanceTests?.FirstOrDefault()?.Id ?? 0;
+                _savedVoltageRatioId = testData.VoltageRatioTests?.FirstOrDefault()?.Id ?? 0;
+                _savedInsulationId = testData.InsulationTests?.FirstOrDefault()?.Id ?? 0;
+                PopulateLVGrids(testData);
+            }
+            catch (Exception ex)
+            {
+                _logger.LogError("Error loading LV test data", ex);
+            }
+        }
+
+        private async Task LoadHVTestDataAsync()
+        {
+            try
+            {
+                ClearHVGridRows();
+                if (_currentLotId == 0 || string.IsNullOrEmpty(_currentSerialNumber)) return;
+                var testData = await _testManager.LoadTestsByCompositeKeyAsync(GlobalState.BulkMainID, _currentLotId, _currentSerialNumber);
+                _savedWindingResistanceId = testData.WindingResistanceTests?.FirstOrDefault()?.Id ?? 0;
+                _savedVoltageRatioId = testData.VoltageRatioTests?.FirstOrDefault()?.Id ?? 0;
+                _savedInsulationId = testData.InsulationTests?.FirstOrDefault()?.Id ?? 0;
+                _savedNoLoadLossId = testData.NoLoadLossTests?.FirstOrDefault()?.Id ?? 0;
+                _savedLoadLossId = testData.LoadLossTests?.FirstOrDefault()?.Id ?? 0;
+                _savedInducedOverVoltageId = testData.InducedOverVoltageTests?.FirstOrDefault()?.Id ?? 0;
+                _savedHighVoltageId = testData.HighVoltageTests?.FirstOrDefault()?.Id ?? 0;
+                PopulateHVGrids(testData);
+            }
+            catch (Exception ex)
+            {
+                _logger.LogError("Error loading HV test data", ex);
+            }
         }
 
         private async Task LoadAllTestDataAsync()
@@ -608,7 +687,12 @@ namespace Transformer
 
         private void PopulateFormWithTestData(TestData testData)
         {
-            // Populate Winding Resistance Test
+            PopulateLVGrids(testData);
+            PopulateHVGrids(testData);
+        }
+
+        private void PopulateLVGrids(TestData testData)
+        {
             if (testData.WindingResistanceTests?.Any() == true)
             {
                 var windingTest = testData.WindingResistanceTests.First();
@@ -625,7 +709,6 @@ namespace Transformer
                 }
             }
 
-            // Populate Voltage Ratio Test
             if (testData.VoltageRatioTests?.Any() == true)
             {
                 var voltageTest = testData.VoltageRatioTests.First();
@@ -641,7 +724,6 @@ namespace Transformer
                 }
             }
 
-            // Populate Insulation Test
             if (testData.InsulationTests?.Any() == true)
             {
                 var insulationTest = testData.InsulationTests.First();
@@ -654,13 +736,58 @@ namespace Transformer
                     dgvInsulationResistance.Rows[0].Cells[4].Value = insulationTest.Temp;
                 }
             }
+        }
 
-            // Populate No Load Loss Test
+        private void PopulateHVGrids(TestData testData)
+        {
+            if (testData.WindingResistanceTests?.Any() == true)
+            {
+                var windingTest = testData.WindingResistanceTests.First();
+                if (dgvHVWindingResistance.Rows.Count > 0)
+                {
+                    dgvHVWindingResistance.Rows[0].Cells[0].Value = windingTest.Tap;
+                    dgvHVWindingResistance.Rows[0].Cells[1].Value = windingTest.Temperature;
+                    dgvHVWindingResistance.Rows[0].Cells[2].Value = windingTest.HV_1U;
+                    dgvHVWindingResistance.Rows[0].Cells[3].Value = windingTest.HV_1V;
+                    dgvHVWindingResistance.Rows[0].Cells[4].Value = windingTest.HV_1W;
+                    dgvHVWindingResistance.Rows[0].Cells[5].Value = windingTest.LV_1U;
+                    dgvHVWindingResistance.Rows[0].Cells[6].Value = windingTest.LV_1V;
+                    dgvHVWindingResistance.Rows[0].Cells[7].Value = windingTest.LV_1W;
+                }
+            }
+
+            if (testData.VoltageRatioTests?.Any() == true)
+            {
+                var voltageTest = testData.VoltageRatioTests.First();
+                if (dgvHVVoltRatio.Rows.Count > 0)
+                {
+                    dgvHVVoltRatio.Rows[0].Cells[0].Value = voltageTest.TapNumber;
+                    dgvHVVoltRatio.Rows[0].Cells[1].Value = voltageTest.UV;
+                    dgvHVVoltRatio.Rows[0].Cells[2].Value = voltageTest.VW;
+                    dgvHVVoltRatio.Rows[0].Cells[3].Value = voltageTest.WU;
+                }
+            }
+
+            if (testData.InsulationTests?.Any() == true)
+            {
+                var insulationTest = testData.InsulationTests.First();
+                if (dgvHVIR.Rows.Count > 0)
+                {
+                    dgvHVIR.Rows[0].Cells[0].Value = insulationTest.InsulationTime;
+                    dgvHVIR.Rows[0].Cells[1].Value = insulationTest.HVE;
+                    dgvHVIR.Rows[0].Cells[2].Value = insulationTest.LVE;
+                    dgvHVIR.Rows[0].Cells[3].Value = insulationTest.HVLV;
+                    dgvHVIR.Rows[0].Cells[4].Value = insulationTest.Temp;
+                }
+            }
+
             if (testData.NoLoadLossTests?.Any() == true)
             {
                 var noLoadTest = testData.NoLoadLossTests.First();
                 txtptr.Text = noLoadTest.PTRatio?.ToString();
                 txtctr.Text = noLoadTest.CTRatio?.ToString();
+                txtTapNo.Text = noLoadTest.TapNo?.ToString();
+                txtFrequency.Text = noLoadTest.Frequency?.ToString();
                 if (dgvNoloadLoss.Rows.Count > 0)
                 {
                     var row = dgvNoloadLoss.Rows[0];
@@ -677,42 +804,40 @@ namespace Transformer
                 }
             }
 
-            // Populate Load Loss Test
             if (testData.LoadLossTests?.Any() == true)
             {
                 var loadTest = testData.LoadLossTests.First();
                 txtLoadLossptr.Text = loadTest.PTRatio?.ToString();
                 txtLoadLossctr.Text = loadTest.CTRatio?.ToString();
+                txtLoadLossTap.Text = loadTest.Tap?.ToString();
+                txtLoadLossFreq.Text = loadTest.Freq?.ToString();
                 if (dgvLoadLoss.Rows.Count > 0)
                 {
                     var row = dgvLoadLoss.Rows[0];
-                    row.Cells[0].Value = loadTest.Tap;
-                    row.Cells[1].Value = loadTest.Freq;
-                    row.Cells[2].Value = loadTest.Temprature;
-                    row.Cells[3].Value = loadTest.V;
-                    row.Cells[4].Value = loadTest.I1;
-                    row.Cells[5].Value = loadTest.I2;
-                    row.Cells[6].Value = loadTest.I3;
-                    row.Cells[7].Value = loadTest.W1;
-                    row.Cells[8].Value = loadTest.W2;
+                    row.Cells[0].Value = loadTest.Temprature;
+                    row.Cells[1].Value = loadTest.V;
+                    row.Cells[2].Value = loadTest.I1;
+                    row.Cells[3].Value = loadTest.I2;
+                    row.Cells[4].Value = loadTest.I3;
+                    row.Cells[5].Value = loadTest.W1;
+                    row.Cells[6].Value = loadTest.W2;
                 }
             }
 
-            // Populate Induced Over Voltage Test
             if (testData.InducedOverVoltageTests?.Any() == true)
             {
                 var inducedTest = testData.InducedOverVoltageTests.First();
                 txtInducedFreq.Text = inducedTest.Frequency?.ToString();
                 txtInducedTime.Text = inducedTest.Time?.ToString();
-                cmbctRatioInduced.Text = inducedTest.CTRatio?.ToString();
-                cmbptRatioInduced.Text = inducedTest.PTRatio?.ToString();
+                textBox1.Text = inducedTest.CTRatio?.ToString();
+                textBox2.Text = inducedTest.PTRatio?.ToString();
+                txtInducedVoltage.Text = inducedTest.AppliedVoltage;
             }
 
-            // Populate High Voltage Test
             if (testData.HighVoltageTests?.Any() == true)
             {
                 var hvTest = testData.HighVoltageTests.First();
-                richTextBox1.Text = hvTest.Remarks;
+                TxtHV.Text = hvTest.Remarks;
             }
         }
         private void SlideTimer_Tick(object sender, EventArgs e)
@@ -1047,6 +1172,139 @@ namespace Transformer
             }
         }
 
+        // HV Panel Save Methods
+        private async Task SaveHVNoLoadLossAsync()
+        {
+            if (_isSaving) return;
+            _isSaving = true;
+            try
+            {
+                var test = new NoLoadLossTest
+                {
+                    Id = _savedNoLoadLossId,
+                    TransformerTestId = GlobalState.BulkMainID,
+                    LotId = _currentLotId,
+                    SerialNumber = _currentSerialNumber,
+                    PTRatio = int.TryParse(txtptr.Text, out var ptr) ? ptr : null,
+                    CTRatio = int.TryParse(txtctr.Text, out var ctr) ? ctr : null,
+                    TapNo = int.TryParse(txtTapNo.Text, out var tapNo) ? tapNo : null,
+                    Frequency = decimal.TryParse(txtFrequency.Text, out var freq) ? freq : null,
+                    Vms = decimal.TryParse(dgvNoloadLoss.Rows[0].Cells[0].Value?.ToString(), out var vms) ? vms : 0,
+                    VMean = decimal.TryParse(dgvNoloadLoss.Rows[0].Cells[1].Value?.ToString(), out var vmean) ? vmean : 0,
+                    I1 = decimal.TryParse(dgvNoloadLoss.Rows[0].Cells[2].Value?.ToString(), out var i1) ? i1 : 0,
+                    I2 = decimal.TryParse(dgvNoloadLoss.Rows[0].Cells[3].Value?.ToString(), out var i2) ? i2 : 0,
+                    I3 = decimal.TryParse(dgvNoloadLoss.Rows[0].Cells[4].Value?.ToString(), out var i3) ? i3 : 0,
+                    IAvg = decimal.TryParse(dgvNoloadLoss.Rows[0].Cells[5].Value?.ToString(), out var iavg) ? iavg : 0,
+                    W1 = decimal.TryParse(dgvNoloadLoss.Rows[0].Cells[6].Value?.ToString(), out var w1) ? w1 : 0,
+                    W2 = decimal.TryParse(dgvNoloadLoss.Rows[0].Cells[7].Value?.ToString(), out var w2) ? w2 : 0,
+                    W3 = decimal.TryParse(dgvNoloadLoss.Rows[0].Cells[8].Value?.ToString(), out var w3) ? w3 : 0,
+                    Losses = decimal.TryParse(dgvNoloadLoss.Rows[0].Cells[9].Value?.ToString(), out var losses) ? losses : 0,
+                };
+                var saved = await _testManager.SaveNoLoadLossAsync(GlobalState.BulkMainID, _currentLotId, _currentSerialNumber, test);
+                _savedNoLoadLossId = saved.Id;
+            }
+            catch (Exception ex) { _logger.LogError("Error saving HV No Load Loss", ex); }
+            finally { _isSaving = false; }
+        }
+
+        private async Task SaveHVLoadLossAsync()
+        {
+            if (_isSaving) return;
+            _isSaving = true;
+            try
+            {
+                var row = dgvLoadLoss.Rows[0];
+                var test = new LoadLossTest
+                {
+                    Id = _savedLoadLossId,
+                    TransformerTestId = GlobalState.BulkMainID,
+                    LotId = _currentLotId,
+                    SerialNumber = _currentSerialNumber,
+                    PTRatio = int.TryParse(txtLoadLossptr.Text, out var ptr) ? ptr : null,
+                    CTRatio = int.TryParse(txtLoadLossctr.Text, out var ctr) ? ctr : null,
+                    Tap = int.TryParse(txtLoadLossTap.Text, out var tap) ? tap : null,
+                    Freq = int.TryParse(txtLoadLossFreq.Text, out var freq) ? freq : null,
+                    Temprature = decimal.TryParse(row.Cells[0].Value?.ToString(), out var temp) ? temp : 0,
+                    V = decimal.TryParse(row.Cells[1].Value?.ToString(), out var v) ? v : 0,
+                    I1 = decimal.TryParse(row.Cells[2].Value?.ToString(), out var i1) ? i1 : null,
+                    I2 = decimal.TryParse(row.Cells[3].Value?.ToString(), out var i2) ? i2 : null,
+                    I3 = decimal.TryParse(row.Cells[4].Value?.ToString(), out var i3) ? i3 : 0,
+                    W1 = decimal.TryParse(row.Cells[5].Value?.ToString(), out var w1) ? w1 : 0,
+                    W2 = decimal.TryParse(row.Cells[6].Value?.ToString(), out var w2) ? w2 : 0,
+                };
+                var saved = await _testManager.SaveLoadLossAsync(GlobalState.BulkMainID, _currentLotId, _currentSerialNumber, test);
+                _savedLoadLossId = saved.Id;
+            }
+            catch (Exception ex) { _logger.LogError("Error saving HV Load Loss", ex); }
+            finally { _isSaving = false; }
+        }
+
+        private async Task SaveHVInducedOverVoltageAsync()
+        {
+            if (_isSaving) return;
+            _isSaving = true;
+            try
+            {
+                var test = new InducedOverVoltageTest
+                {
+                    Id = _savedInducedOverVoltageId,
+                    TransformerTestId = GlobalState.BulkMainID,
+                    LotId = _currentLotId,
+                    SerialNumber = _currentSerialNumber,
+                    Frequency = decimal.TryParse(txtInducedFreq.Text, out var freq) ? freq : null,
+                    Time = decimal.TryParse(txtInducedTime.Text, out var time) ? time : null,
+                    CTRatio = int.TryParse(textBox1.Text, out var ctr) ? ctr : null,
+                    PTRatio = int.TryParse(textBox2.Text, out var ptr) ? ptr : null,
+                    AppliedVoltage = txtInducedVoltage.Text
+                };
+                var saved = await _testManager.SaveInducedOverVoltageAsync(GlobalState.BulkMainID, _currentLotId, _currentSerialNumber, test);
+                _savedInducedOverVoltageId = saved.Id;
+            }
+            catch (Exception ex) { _logger.LogError("Error saving HV Induced Over Voltage", ex); }
+            finally { _isSaving = false; }
+        }
+
+        private async Task SaveHVHighVoltageAsync()
+        {
+            if (_isSaving) return;
+            _isSaving = true;
+            try
+            {
+                var test = new HighVoltageTest
+                {
+                    Id = _savedHighVoltageId,
+                    TransformerTestId = GlobalState.BulkMainID,
+                    LotId = _currentLotId,
+                    SerialNumber = _currentSerialNumber,
+                    TestType = "AC",
+                    TestDuration = 60,
+                    Passed = true,
+                    Remarks = TxtHV.Text,
+                    LVRemarks = TxtLV.Text
+                };
+                var saved = await _testManager.SaveHighVoltageAsync(GlobalState.BulkMainID, _currentLotId, _currentSerialNumber, test);
+                _savedHighVoltageId = saved.Id;
+            }
+            catch (Exception ex) { _logger.LogError("Error saving HV High Voltage", ex); }
+            finally { _isSaving = false; }
+        }
+
+        private async void btnSaveHV_Click(object sender, EventArgs e)
+        {
+            try
+            {
+                await SaveHVNoLoadLossAsync();
+                await SaveHVLoadLossAsync();
+                await SaveHVInducedOverVoltageAsync();
+                await SaveHVHighVoltageAsync();
+                MessageBox.Show("HV test data saved successfully!", "Success", MessageBoxButtons.OK, MessageBoxIcon.Information);
+            }
+            catch (Exception ex)
+            {
+                _logger.LogError("Error saving HV test data", ex);
+            }
+        }
+
         // Additional save methods for remaining tests
         private async Task SaveNoLoadLossTestAsync()
         {
@@ -1168,7 +1426,7 @@ namespace Transformer
                     TestType = "AC",
                     TestDuration = 60,
                     Passed = true,
-                    Remarks = richTextBox1.Text
+                    Remarks = TxtHV.Text
                 };
 
                 var saved = await _testManager.SaveHighVoltageAsync(GlobalState.BulkMainID, _currentLotId, _currentSerialNumber, test);
@@ -1205,8 +1463,8 @@ namespace Transformer
 
         private async void btnLvStart_Click(object sender, EventArgs e)
         {
-            setGridColumns();
-            await LoadAllTestDataAsync();
+            setLVGridColumns();
+            await LoadLVTestDataAsync();
             ///*************Mistakenly added COde ***********
             //pnlStartLVTest.Visible = false;
             //GlobalState._TestNo2 = 0;
@@ -1963,7 +2221,7 @@ namespace Transformer
                 _currentSerialNumber = SerialNo;
 
                 foreach (ListViewItem L in pnlLeftSlider.Items)
-                    L.ImageIndex = (L.Text == SerialNo) ? 5 : 3;
+                    L.ImageIndex = (L.Text == SerialNo) ? 1 : 0;
 
                 // TemplateMaster (DesignDataEntity) -> populate Cmbpartno
                 var templates = (await _designDataService.GetAllAsync()).ToList();
@@ -2104,14 +2362,13 @@ namespace Transformer
                     // Update ListView2 Image Indexes
                     foreach (ListViewItem L in pnlRightSlider.Items)
                     {
-                        if (L.ImageIndex == 4)
+                        if (L.ImageIndex == 0)
                         {
-                            L.ImageIndex = 5;
+                            L.ImageIndex = 1;
                         }
                         else
                         {
-                            // Toggle between index 5 (selected/active) and 3 (default)
-                            L.ImageIndex = (L.Text == SerialNo1) ? 5 : 3;
+                            L.ImageIndex = (L.Text == SerialNo1) ? 1 : 2;
                         }
                     }
 
@@ -2198,7 +2455,7 @@ namespace Transformer
                     // Equivalent to: SerialNo1 = ListView2.FocusedItem.Text
                     SerialNo1 = pnlRightSlider.FocusedItem.Text;
                     cmbHVsrno.Text = SerialNo1;
-
+                    _currentSerialNumber = SerialNo1;
                     // Manually trigger the SelectedIndexChanged event
                     cmbHVsrno_SelectedIndexChanged(cmbHVsrno, EventArgs.Empty);
 
@@ -3351,8 +3608,10 @@ namespace Transformer
             }
         }
 
-        private void btnHvStart_Click(object sender, EventArgs e)
+        private async void btnHvStart_Click(object sender, EventArgs e)
         {
+            setHVGridColumns();
+            await LoadHVTestDataAsync();
             GlobalState._TestNo2 = 0;
             if (Part2 == false)
             {
@@ -3369,24 +3628,28 @@ namespace Transformer
             //If thirdpartyserver Then
             //    FrmBulkMain.Btntestparameter2.Visible = False
             //End If
-            string plcIp = UtilityClass.GetConfig("PlcIP");
-            var plc_con = new PLCEthernetReadWrite(plcIp, "502");
-            if (Phase_hv == "Single")
+            string plcIp = string.Empty;
+            if (UtilityClass.IsPlcConnected())
             {
-                if (booster_hv)
+                plcIp = UtilityClass.GetConfig("PlcIP");
+                var plc_con = new PLCEthernetReadWrite(plcIp, "502");
+                if (Phase_hv == "Single")
                 {
-                    plc_con.WriteWord("40061", 1);
+                    if (booster_hv)
+                    {
+                        plc_con.WriteWord("40061", 1);
+                    }
+                    else
+                    {
+                        plc_con.WriteWord("40061", 1);
+                    }
                 }
                 else
                 {
-                    plc_con.WriteWord("40061", 1);
+                    plc_con.WriteWord("40061", 3);
                 }
+                plc_con.modcom.TCPClose();
             }
-            else
-            {
-                plc_con.WriteWord("40061", 3);
-            }
-            plc_con.modcom.TCPClose();
             //plc_con = Nothing
             if (SerialNo1.Length > 0)
             {
@@ -3413,7 +3676,7 @@ namespace Transformer
 
                 auto = true;
 
-                this.Close();
+                btnHvStart.Visible = false;
 
                 // Handling the test name mapping
                 if (HTHT.Keys[GlobalState._TestNo2].ToString() == "11")
@@ -3424,7 +3687,6 @@ namespace Transformer
                 {
                     _testName = "HV";
                 }
-
                 pnlHV.Visible = true;
 
                 // PLC Cleanup

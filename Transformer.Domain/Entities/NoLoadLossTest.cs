@@ -21,6 +21,8 @@ namespace Transformer.Domain.Entities
         public decimal? W2 { get; set; }
         public decimal? W3 { get; set; }
         public decimal? Losses { get; set; }
+        public int? TapNo { get; set; }
+        public decimal? Frequency { get; set; }
         public DateTime CreatedDate { get; set; }
         public DateTime? ModifiedDate { get; set; }
 

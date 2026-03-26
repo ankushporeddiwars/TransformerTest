@@ -22,6 +22,23 @@ namespace Transformer.Infrastructure.Migrations
 
             SqlServerModelBuilderExtensions.UseIdentityColumns(modelBuilder);
 
+            modelBuilder.Entity("Transformer.Applications.DTOs.AllTestDataDto", b =>
+                {
+                    b.Property<bool>("IsCompleted")
+                        .HasColumnType("bit");
+
+                    b.Property<string>("SerialNumber")
+                        .IsRequired()
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<int?>("Tap")
+                        .HasColumnType("int");
+
+                    b.ToTable((string)null);
+
+                    b.ToView("VWAlltestdata1", (string)null);
+                });
+
             modelBuilder.Entity("Transformer.Applications.DTOs.VoltageVariationResult", b =>
                 {
                     b.Property<int>("TapNo")
@@ -311,6 +328,9 @@ namespace Transformer.Infrastructure.Migrations
                     b.Property<DateTime>("CreatedDate")
                         .HasColumnType("datetime2");
 
+                    b.Property<string>("LVRemarks")
+                        .HasColumnType("nvarchar(max)");
+
                     b.Property<int>("LotId")
                         .HasColumnType("int");
 
@@ -353,8 +373,8 @@ namespace Transformer.Infrastructure.Migrations
 
                     SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("Id"));
 
-                    b.Property<decimal?>("AppliedVoltage")
-                        .HasColumnType("decimal(18,2)");
+                    b.Property<string>("AppliedVoltage")
+                        .HasColumnType("nvarchar(max)");
 
                     b.Property<int?>("CTRatio")
                         .HasColumnType("int");
@@ -704,6 +724,9 @@ namespace Transformer.Infrastructure.Migrations
                     b.Property<DateTime>("CreatedDate")
                         .HasColumnType("datetime2");
 
+                    b.Property<decimal?>("Frequency")
+                        .HasColumnType("decimal(18,2)");
+
                     b.Property<decimal?>("I1")
                         .HasColumnType("decimal(18,2)");
 
@@ -730,6 +753,9 @@ namespace Transformer.Infrastructure.Migrations
 
                     b.Property<string>("SerialNumber")
                         .HasColumnType("nvarchar(max)");
+
+                    b.Property<int?>("TapNo")
+                        .HasColumnType("int");
 
                     b.Property<int>("TransformerTestId")
                         .HasColumnType("int");
