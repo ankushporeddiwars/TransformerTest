@@ -56,7 +56,8 @@ namespace Transformer
             services.AddScoped<InstrumentSettingsService>();
 
             var provider = services.BuildServiceProvider();
-
+            Application.EnableVisualStyles(); // This enables the modern Windows 10/11 look
+            Application.SetCompatibleTextRenderingDefault(false);
             Application.Run(new Login(
                 provider.GetRequiredService<AuthService>(),
                 provider.GetRequiredService<TransformerService>(),

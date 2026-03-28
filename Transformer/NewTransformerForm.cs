@@ -18,6 +18,7 @@ namespace Transformer
         private string _titleName;
         private bool isDesignPage = false;
         private bool isFormLoaded = false;
+        private bool ChngTemplate = false;
 
         public NewTransformerForm(TransformerService transformerService,
                 MasterDataService masterDataService, DesignTemplate designDataService, string titleName,
@@ -57,7 +58,7 @@ namespace Transformer
                 BindComboBox<Dropdown>(cmbFrequency,
                    (IList<Dropdown>)await _masterDataService.GetDropdownValuesAsync("Freq"),
                    "Value", "Id");
-                
+
                 BindComboBox<Dropdown>(cmbReviewedBy,
                    (IList<Dropdown>)await _userManagementService.GetDropdownValuesAsync(),
                    "Value", "Id");
@@ -539,8 +540,8 @@ namespace Transformer
                     //_currentTransformerId = transformer;
 
                     // Section 1
-                   // txtManufacturer.Text = transformer.Make ?? "";
-                   // txtPONo.Text = transformer.PoNumber ?? "";
+                    // txtManufacturer.Text = transformer.Make ?? "";
+                    // txtPONo.Text = transformer.PoNumber ?? "";
                     //if (transformer.PODate != null)
                     //    dtpPODate.Value = transformer.PODate.ToDateTime(TimeOnly.MinValue);
                     //if (transformer.TestDate != null)
@@ -761,6 +762,40 @@ namespace Transformer
             if (cmbDesignData == null || cmbDesignData.Items.Count <= 0) return;
             if (cmbDesignData.SelectedItem is not Dropdown selected || selected.Id == 0) return;
             LoadTransformerAsync(selected.Id);
+        }
+
+        private void btnClear_Click(object sender, EventArgs e)
+        {
+            try
+            {
+                foreach (Control cnt in pnlSecond.Controls)
+                {
+                    if (cnt is TextBox || cnt is ComboBox)
+                        cnt.Text = "";
+                    if (cnt is CheckBox chk)
+                        chk.Checked = false;
+                }
+                foreach (Control cnt in groupBox2.Controls)
+                {
+                    if (cnt is TextBox)
+                        cnt.Text = "";
+                }
+                foreach (Control cnt in groupBox3.Controls)
+                {
+                    if (cnt is TextBox)
+                        cnt.Text = "";
+                }
+                ChngTemplate = true;
+            }
+            catch (Exception ex)
+            {
+                _logger.LogError("btnClear_Click", ex);
+            }
+        }
+
+        private void cmbReviewedBy_SelectedIndexChanged(object sender, EventArgs e)
+        {
+
         }
 
         public static void BindComboBox<T>(ComboBox comboBox, IList<T> data, string displayMember, string valueMember)
