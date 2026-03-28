@@ -20,47 +20,47 @@ namespace Transformer
         private void InitializeComponent()
         {
             components = new System.ComponentModel.Container();
-            DataGridViewCellStyle dataGridViewCellStyle41 = new DataGridViewCellStyle();
-            DataGridViewCellStyle dataGridViewCellStyle42 = new DataGridViewCellStyle();
-            DataGridViewCellStyle dataGridViewCellStyle43 = new DataGridViewCellStyle();
-            DataGridViewCellStyle dataGridViewCellStyle44 = new DataGridViewCellStyle();
-            DataGridViewCellStyle dataGridViewCellStyle45 = new DataGridViewCellStyle();
-            DataGridViewCellStyle dataGridViewCellStyle46 = new DataGridViewCellStyle();
-            DataGridViewCellStyle dataGridViewCellStyle47 = new DataGridViewCellStyle();
-            DataGridViewCellStyle dataGridViewCellStyle48 = new DataGridViewCellStyle();
-            DataGridViewCellStyle dataGridViewCellStyle49 = new DataGridViewCellStyle();
-            DataGridViewCellStyle dataGridViewCellStyle50 = new DataGridViewCellStyle();
-            DataGridViewCellStyle dataGridViewCellStyle51 = new DataGridViewCellStyle();
-            DataGridViewCellStyle dataGridViewCellStyle52 = new DataGridViewCellStyle();
-            DataGridViewCellStyle dataGridViewCellStyle53 = new DataGridViewCellStyle();
-            DataGridViewCellStyle dataGridViewCellStyle54 = new DataGridViewCellStyle();
-            DataGridViewCellStyle dataGridViewCellStyle55 = new DataGridViewCellStyle();
+            DataGridViewCellStyle dataGridViewCellStyle86 = new DataGridViewCellStyle();
+            DataGridViewCellStyle dataGridViewCellStyle87 = new DataGridViewCellStyle();
+            DataGridViewCellStyle dataGridViewCellStyle88 = new DataGridViewCellStyle();
+            DataGridViewCellStyle dataGridViewCellStyle89 = new DataGridViewCellStyle();
+            DataGridViewCellStyle dataGridViewCellStyle90 = new DataGridViewCellStyle();
+            DataGridViewCellStyle dataGridViewCellStyle91 = new DataGridViewCellStyle();
+            DataGridViewCellStyle dataGridViewCellStyle92 = new DataGridViewCellStyle();
+            DataGridViewCellStyle dataGridViewCellStyle93 = new DataGridViewCellStyle();
+            DataGridViewCellStyle dataGridViewCellStyle94 = new DataGridViewCellStyle();
+            DataGridViewCellStyle dataGridViewCellStyle95 = new DataGridViewCellStyle();
+            DataGridViewCellStyle dataGridViewCellStyle96 = new DataGridViewCellStyle();
+            DataGridViewCellStyle dataGridViewCellStyle97 = new DataGridViewCellStyle();
+            DataGridViewCellStyle dataGridViewCellStyle98 = new DataGridViewCellStyle();
+            DataGridViewCellStyle dataGridViewCellStyle99 = new DataGridViewCellStyle();
+            DataGridViewCellStyle dataGridViewCellStyle100 = new DataGridViewCellStyle();
             System.ComponentModel.ComponentResourceManager resources = new System.ComponentModel.ComponentResourceManager(typeof(TransformerTestingForm));
-            DataGridViewCellStyle dataGridViewCellStyle56 = new DataGridViewCellStyle();
-            DataGridViewCellStyle dataGridViewCellStyle57 = new DataGridViewCellStyle();
-            DataGridViewCellStyle dataGridViewCellStyle58 = new DataGridViewCellStyle();
-            DataGridViewCellStyle dataGridViewCellStyle59 = new DataGridViewCellStyle();
-            DataGridViewCellStyle dataGridViewCellStyle60 = new DataGridViewCellStyle();
-            DataGridViewCellStyle dataGridViewCellStyle61 = new DataGridViewCellStyle();
-            DataGridViewCellStyle dataGridViewCellStyle62 = new DataGridViewCellStyle();
-            DataGridViewCellStyle dataGridViewCellStyle63 = new DataGridViewCellStyle();
-            DataGridViewCellStyle dataGridViewCellStyle64 = new DataGridViewCellStyle();
-            DataGridViewCellStyle dataGridViewCellStyle65 = new DataGridViewCellStyle();
-            DataGridViewCellStyle dataGridViewCellStyle66 = new DataGridViewCellStyle();
-            DataGridViewCellStyle dataGridViewCellStyle67 = new DataGridViewCellStyle();
-            DataGridViewCellStyle dataGridViewCellStyle68 = new DataGridViewCellStyle();
-            DataGridViewCellStyle dataGridViewCellStyle69 = new DataGridViewCellStyle();
-            DataGridViewCellStyle dataGridViewCellStyle70 = new DataGridViewCellStyle();
-            DataGridViewCellStyle dataGridViewCellStyle71 = new DataGridViewCellStyle();
-            DataGridViewCellStyle dataGridViewCellStyle72 = new DataGridViewCellStyle();
-            DataGridViewCellStyle dataGridViewCellStyle73 = new DataGridViewCellStyle();
-            DataGridViewCellStyle dataGridViewCellStyle74 = new DataGridViewCellStyle();
-            DataGridViewCellStyle dataGridViewCellStyle75 = new DataGridViewCellStyle();
-            DataGridViewCellStyle dataGridViewCellStyle76 = new DataGridViewCellStyle();
-            DataGridViewCellStyle dataGridViewCellStyle77 = new DataGridViewCellStyle();
-            DataGridViewCellStyle dataGridViewCellStyle78 = new DataGridViewCellStyle();
-            DataGridViewCellStyle dataGridViewCellStyle79 = new DataGridViewCellStyle();
-            DataGridViewCellStyle dataGridViewCellStyle80 = new DataGridViewCellStyle();
+            DataGridViewCellStyle dataGridViewCellStyle101 = new DataGridViewCellStyle();
+            DataGridViewCellStyle dataGridViewCellStyle102 = new DataGridViewCellStyle();
+            DataGridViewCellStyle dataGridViewCellStyle103 = new DataGridViewCellStyle();
+            DataGridViewCellStyle dataGridViewCellStyle104 = new DataGridViewCellStyle();
+            DataGridViewCellStyle dataGridViewCellStyle105 = new DataGridViewCellStyle();
+            DataGridViewCellStyle dataGridViewCellStyle106 = new DataGridViewCellStyle();
+            DataGridViewCellStyle dataGridViewCellStyle107 = new DataGridViewCellStyle();
+            DataGridViewCellStyle dataGridViewCellStyle108 = new DataGridViewCellStyle();
+            DataGridViewCellStyle dataGridViewCellStyle109 = new DataGridViewCellStyle();
+            DataGridViewCellStyle dataGridViewCellStyle110 = new DataGridViewCellStyle();
+            DataGridViewCellStyle dataGridViewCellStyle111 = new DataGridViewCellStyle();
+            DataGridViewCellStyle dataGridViewCellStyle112 = new DataGridViewCellStyle();
+            DataGridViewCellStyle dataGridViewCellStyle113 = new DataGridViewCellStyle();
+            DataGridViewCellStyle dataGridViewCellStyle114 = new DataGridViewCellStyle();
+            DataGridViewCellStyle dataGridViewCellStyle115 = new DataGridViewCellStyle();
+            DataGridViewCellStyle dataGridViewCellStyle81 = new DataGridViewCellStyle();
+            DataGridViewCellStyle dataGridViewCellStyle82 = new DataGridViewCellStyle();
+            DataGridViewCellStyle dataGridViewCellStyle83 = new DataGridViewCellStyle();
+            DataGridViewCellStyle dataGridViewCellStyle84 = new DataGridViewCellStyle();
+            DataGridViewCellStyle dataGridViewCellStyle85 = new DataGridViewCellStyle();
+            DataGridViewCellStyle dataGridViewCellStyle116 = new DataGridViewCellStyle();
+            DataGridViewCellStyle dataGridViewCellStyle117 = new DataGridViewCellStyle();
+            DataGridViewCellStyle dataGridViewCellStyle118 = new DataGridViewCellStyle();
+            DataGridViewCellStyle dataGridViewCellStyle119 = new DataGridViewCellStyle();
+            DataGridViewCellStyle dataGridViewCellStyle120 = new DataGridViewCellStyle();
             pnlHeader = new Panel();
             panel9 = new Panel();
             label118 = new Label();
@@ -212,11 +212,10 @@ namespace Transformer
             imageList2 = new ImageList(components);
             btnRightSlider = new Button();
             pnlRight = new Panel();
-            lblsrno_1 = new Label();
-            label120 = new Label();
             btnTestingParameter2 = new Button();
             btnSelectTestHv = new Button();
             pnlHV = new Panel();
+            lblsrno_1 = new Label();
             btnSaveHV = new Button();
             panel10 = new Panel();
             label149 = new Label();
@@ -285,9 +284,6 @@ namespace Transformer
             label89 = new Label();
             label88 = new Label();
             label85 = new Label();
-            label84 = new Label();
-            txtctr = new TextBox();
-            txtptr = new TextBox();
             label47 = new Label();
             label50 = new Label();
             label49 = new Label();
@@ -303,6 +299,9 @@ namespace Transformer
             label51 = new Label();
             label48 = new Label();
             label52 = new Label();
+            lblDataBits = new Label();
+            txtctr = new TextBox();
+            txtptr = new TextBox();
             panel6 = new Panel();
             dgvLoadLoss = new DataGridView();
             dataGridViewTextBoxColumn5 = new DataGridViewTextBoxColumn();
@@ -320,16 +319,12 @@ namespace Transformer
             label59 = new Label();
             label60 = new Label();
             label61 = new Label();
-            TxtVoltage = new TextBox();
-            TxtRating = new TextBox();
-            txtLoadLossTap = new TextBox();
             label98 = new Label();
             label92 = new Label();
             label97 = new Label();
             label65 = new Label();
             label63 = new Label();
             txtLoadLossctr = new TextBox();
-            txtLoadLossptr = new TextBox();
             label64 = new Label();
             label66 = new Label();
             label67 = new Label();
@@ -341,6 +336,10 @@ namespace Transformer
             label95 = new Label();
             label96 = new Label();
             label62 = new Label();
+            TxtVoltage = new TextBox();
+            TxtRating = new TextBox();
+            txtLoadLossTap = new TextBox();
+            txtLoadLossptr = new TextBox();
             panel8 = new Panel();
             label100 = new Label();
             label78 = new Label();
@@ -361,8 +360,8 @@ namespace Transformer
             txtInducedVoltage = new RichTextBox();
             label69 = new Label();
             label70 = new Label();
-            textBox1 = new TextBox();
-            textBox2 = new TextBox();
+            txtinducedctr = new TextBox();
+            txtinducedptr = new TextBox();
             label76 = new Label();
             lblA3 = new Label();
             lblA2 = new Label();
@@ -370,6 +369,7 @@ namespace Transformer
             lbl_iov_curr3 = new Label();
             lbl_iov_curr2 = new Label();
             lbl_iov_curr1 = new Label();
+            label120 = new Label();
             pnlHvTestParameters = new Panel();
             groupBox4 = new GroupBox();
             label113 = new Label();
@@ -480,7 +480,7 @@ namespace Transformer
             // 
             // pnlHeader
             // 
-            pnlHeader.BackColor = Color.FromArgb(76, 175, 80);
+            pnlHeader.BackColor = Color.FromArgb(0, 137, 123);
             pnlHeader.Controls.Add(panel9);
             pnlHeader.Controls.Add(lblManufacturer);
             pnlHeader.Controls.Add(cmbManufacturer);
@@ -843,7 +843,7 @@ namespace Transformer
             // 
             // pnlLeft
             // 
-            pnlLeft.BackColor = Color.FromArgb(250, 248, 240);
+            pnlLeft.BackColor = Color.FromArgb(245, 246, 250);
             pnlLeft.BorderStyle = BorderStyle.FixedSingle;
             pnlLeft.Controls.Add(LblMsg);
             pnlLeft.Controls.Add(btnSelectTest);
@@ -1014,47 +1014,47 @@ namespace Transformer
             dgvWindingResistance.AllowUserToDeleteRows = false;
             dgvWindingResistance.AllowUserToResizeColumns = false;
             dgvWindingResistance.AllowUserToResizeRows = false;
-            dataGridViewCellStyle41.BackColor = Color.White;
-            dgvWindingResistance.AlternatingRowsDefaultCellStyle = dataGridViewCellStyle41;
+            dataGridViewCellStyle86.BackColor = Color.White;
+            dgvWindingResistance.AlternatingRowsDefaultCellStyle = dataGridViewCellStyle86;
             dgvWindingResistance.BackgroundColor = Color.White;
-            dataGridViewCellStyle42.Alignment = DataGridViewContentAlignment.MiddleLeft;
-            dataGridViewCellStyle42.BackColor = SystemColors.Control;
-            dataGridViewCellStyle42.Font = new Font("Segoe UI", 9F);
-            dataGridViewCellStyle42.ForeColor = SystemColors.WindowText;
-            dataGridViewCellStyle42.SelectionBackColor = SystemColors.Highlight;
-            dataGridViewCellStyle42.SelectionForeColor = SystemColors.HighlightText;
-            dataGridViewCellStyle42.WrapMode = DataGridViewTriState.True;
-            dgvWindingResistance.ColumnHeadersDefaultCellStyle = dataGridViewCellStyle42;
+            dataGridViewCellStyle87.Alignment = DataGridViewContentAlignment.MiddleLeft;
+            dataGridViewCellStyle87.BackColor = SystemColors.Control;
+            dataGridViewCellStyle87.Font = new Font("Segoe UI", 9F);
+            dataGridViewCellStyle87.ForeColor = SystemColors.WindowText;
+            dataGridViewCellStyle87.SelectionBackColor = SystemColors.Highlight;
+            dataGridViewCellStyle87.SelectionForeColor = SystemColors.HighlightText;
+            dataGridViewCellStyle87.WrapMode = DataGridViewTriState.True;
+            dgvWindingResistance.ColumnHeadersDefaultCellStyle = dataGridViewCellStyle87;
             dgvWindingResistance.ColumnHeadersHeightSizeMode = DataGridViewColumnHeadersHeightSizeMode.AutoSize;
             dgvWindingResistance.ColumnHeadersVisible = false;
             dgvWindingResistance.Columns.AddRange(new DataGridViewColumn[] { Tap, Temp, HVU, HVVW, HVWU, LVUN, LVVN, LVWN });
-            dataGridViewCellStyle43.Alignment = DataGridViewContentAlignment.MiddleCenter;
-            dataGridViewCellStyle43.BackColor = SystemColors.Window;
-            dataGridViewCellStyle43.Font = new Font("Microsoft Sans Serif", 8.25F, FontStyle.Bold);
-            dataGridViewCellStyle43.ForeColor = SystemColors.ControlText;
-            dataGridViewCellStyle43.SelectionBackColor = SystemColors.Highlight;
-            dataGridViewCellStyle43.SelectionForeColor = SystemColors.HighlightText;
-            dataGridViewCellStyle43.WrapMode = DataGridViewTriState.False;
-            dgvWindingResistance.DefaultCellStyle = dataGridViewCellStyle43;
+            dataGridViewCellStyle88.Alignment = DataGridViewContentAlignment.MiddleCenter;
+            dataGridViewCellStyle88.BackColor = SystemColors.Window;
+            dataGridViewCellStyle88.Font = new Font("Microsoft Sans Serif", 8.25F, FontStyle.Bold);
+            dataGridViewCellStyle88.ForeColor = SystemColors.ControlText;
+            dataGridViewCellStyle88.SelectionBackColor = SystemColors.Highlight;
+            dataGridViewCellStyle88.SelectionForeColor = SystemColors.HighlightText;
+            dataGridViewCellStyle88.WrapMode = DataGridViewTriState.False;
+            dgvWindingResistance.DefaultCellStyle = dataGridViewCellStyle88;
             dgvWindingResistance.EditMode = DataGridViewEditMode.EditOnEnter;
             dgvWindingResistance.GridColor = SystemColors.ControlDark;
             dgvWindingResistance.Location = new Point(7, 150);
             dgvWindingResistance.Name = "dgvWindingResistance";
-            dataGridViewCellStyle44.Alignment = DataGridViewContentAlignment.MiddleLeft;
-            dataGridViewCellStyle44.BackColor = SystemColors.Control;
-            dataGridViewCellStyle44.Font = new Font("Microsoft Sans Serif", 8.25F);
-            dataGridViewCellStyle44.ForeColor = SystemColors.WindowText;
-            dataGridViewCellStyle44.SelectionBackColor = Color.Gray;
-            dataGridViewCellStyle44.SelectionForeColor = SystemColors.HighlightText;
-            dataGridViewCellStyle44.WrapMode = DataGridViewTriState.True;
-            dgvWindingResistance.RowHeadersDefaultCellStyle = dataGridViewCellStyle44;
+            dataGridViewCellStyle89.Alignment = DataGridViewContentAlignment.MiddleLeft;
+            dataGridViewCellStyle89.BackColor = SystemColors.Control;
+            dataGridViewCellStyle89.Font = new Font("Microsoft Sans Serif", 8.25F);
+            dataGridViewCellStyle89.ForeColor = SystemColors.WindowText;
+            dataGridViewCellStyle89.SelectionBackColor = Color.Gray;
+            dataGridViewCellStyle89.SelectionForeColor = SystemColors.HighlightText;
+            dataGridViewCellStyle89.WrapMode = DataGridViewTriState.True;
+            dgvWindingResistance.RowHeadersDefaultCellStyle = dataGridViewCellStyle89;
             dgvWindingResistance.RowHeadersVisible = false;
             dgvWindingResistance.RowHeadersWidth = 82;
-            dataGridViewCellStyle45.BackColor = Color.White;
-            dataGridViewCellStyle45.ForeColor = Color.Black;
-            dataGridViewCellStyle45.SelectionBackColor = Color.White;
-            dataGridViewCellStyle45.SelectionForeColor = Color.Black;
-            dgvWindingResistance.RowsDefaultCellStyle = dataGridViewCellStyle45;
+            dataGridViewCellStyle90.BackColor = Color.White;
+            dataGridViewCellStyle90.ForeColor = Color.Black;
+            dataGridViewCellStyle90.SelectionBackColor = Color.White;
+            dataGridViewCellStyle90.SelectionForeColor = Color.Black;
+            dgvWindingResistance.RowsDefaultCellStyle = dataGridViewCellStyle90;
             dgvWindingResistance.RowTemplate.Height = 22;
             dgvWindingResistance.ScrollBars = ScrollBars.None;
             dgvWindingResistance.SelectionMode = DataGridViewSelectionMode.CellSelect;
@@ -1224,47 +1224,47 @@ namespace Transformer
             dgvVoltageRatio.AllowUserToDeleteRows = false;
             dgvVoltageRatio.AllowUserToResizeColumns = false;
             dgvVoltageRatio.AllowUserToResizeRows = false;
-            dataGridViewCellStyle46.BackColor = Color.White;
-            dgvVoltageRatio.AlternatingRowsDefaultCellStyle = dataGridViewCellStyle46;
+            dataGridViewCellStyle91.BackColor = Color.White;
+            dgvVoltageRatio.AlternatingRowsDefaultCellStyle = dataGridViewCellStyle91;
             dgvVoltageRatio.BackgroundColor = Color.White;
-            dataGridViewCellStyle47.Alignment = DataGridViewContentAlignment.MiddleLeft;
-            dataGridViewCellStyle47.BackColor = SystemColors.Control;
-            dataGridViewCellStyle47.Font = new Font("Segoe UI", 9F);
-            dataGridViewCellStyle47.ForeColor = SystemColors.WindowText;
-            dataGridViewCellStyle47.SelectionBackColor = SystemColors.Highlight;
-            dataGridViewCellStyle47.SelectionForeColor = SystemColors.HighlightText;
-            dataGridViewCellStyle47.WrapMode = DataGridViewTriState.True;
-            dgvVoltageRatio.ColumnHeadersDefaultCellStyle = dataGridViewCellStyle47;
+            dataGridViewCellStyle92.Alignment = DataGridViewContentAlignment.MiddleLeft;
+            dataGridViewCellStyle92.BackColor = SystemColors.Control;
+            dataGridViewCellStyle92.Font = new Font("Segoe UI", 9F);
+            dataGridViewCellStyle92.ForeColor = SystemColors.WindowText;
+            dataGridViewCellStyle92.SelectionBackColor = SystemColors.Highlight;
+            dataGridViewCellStyle92.SelectionForeColor = SystemColors.HighlightText;
+            dataGridViewCellStyle92.WrapMode = DataGridViewTriState.True;
+            dgvVoltageRatio.ColumnHeadersDefaultCellStyle = dataGridViewCellStyle92;
             dgvVoltageRatio.ColumnHeadersHeightSizeMode = DataGridViewColumnHeadersHeightSizeMode.AutoSize;
             dgvVoltageRatio.ColumnHeadersVisible = false;
             dgvVoltageRatio.Columns.AddRange(new DataGridViewColumn[] { dataGridViewTextBoxColumn28, dataGridViewTextBoxColumn30, dataGridViewTextBoxColumn31, dataGridViewTextBoxColumn32, dataGridViewTextBoxColumn36, dataGridViewTextBoxColumn37, dataGridViewTextBoxColumn38 });
-            dataGridViewCellStyle48.Alignment = DataGridViewContentAlignment.MiddleCenter;
-            dataGridViewCellStyle48.BackColor = SystemColors.Window;
-            dataGridViewCellStyle48.Font = new Font("Microsoft Sans Serif", 8.25F, FontStyle.Bold);
-            dataGridViewCellStyle48.ForeColor = SystemColors.ControlText;
-            dataGridViewCellStyle48.SelectionBackColor = SystemColors.Highlight;
-            dataGridViewCellStyle48.SelectionForeColor = SystemColors.HighlightText;
-            dataGridViewCellStyle48.WrapMode = DataGridViewTriState.False;
-            dgvVoltageRatio.DefaultCellStyle = dataGridViewCellStyle48;
+            dataGridViewCellStyle93.Alignment = DataGridViewContentAlignment.MiddleCenter;
+            dataGridViewCellStyle93.BackColor = SystemColors.Window;
+            dataGridViewCellStyle93.Font = new Font("Microsoft Sans Serif", 8.25F, FontStyle.Bold);
+            dataGridViewCellStyle93.ForeColor = SystemColors.ControlText;
+            dataGridViewCellStyle93.SelectionBackColor = SystemColors.Highlight;
+            dataGridViewCellStyle93.SelectionForeColor = SystemColors.HighlightText;
+            dataGridViewCellStyle93.WrapMode = DataGridViewTriState.False;
+            dgvVoltageRatio.DefaultCellStyle = dataGridViewCellStyle93;
             dgvVoltageRatio.EditMode = DataGridViewEditMode.EditOnEnter;
             dgvVoltageRatio.GridColor = SystemColors.ControlDark;
             dgvVoltageRatio.Location = new Point(7, 137);
             dgvVoltageRatio.Name = "dgvVoltageRatio";
-            dataGridViewCellStyle49.Alignment = DataGridViewContentAlignment.MiddleLeft;
-            dataGridViewCellStyle49.BackColor = SystemColors.Control;
-            dataGridViewCellStyle49.Font = new Font("Microsoft Sans Serif", 8.25F);
-            dataGridViewCellStyle49.ForeColor = SystemColors.WindowText;
-            dataGridViewCellStyle49.SelectionBackColor = Color.Gray;
-            dataGridViewCellStyle49.SelectionForeColor = SystemColors.HighlightText;
-            dataGridViewCellStyle49.WrapMode = DataGridViewTriState.True;
-            dgvVoltageRatio.RowHeadersDefaultCellStyle = dataGridViewCellStyle49;
+            dataGridViewCellStyle94.Alignment = DataGridViewContentAlignment.MiddleLeft;
+            dataGridViewCellStyle94.BackColor = SystemColors.Control;
+            dataGridViewCellStyle94.Font = new Font("Microsoft Sans Serif", 8.25F);
+            dataGridViewCellStyle94.ForeColor = SystemColors.WindowText;
+            dataGridViewCellStyle94.SelectionBackColor = Color.Gray;
+            dataGridViewCellStyle94.SelectionForeColor = SystemColors.HighlightText;
+            dataGridViewCellStyle94.WrapMode = DataGridViewTriState.True;
+            dgvVoltageRatio.RowHeadersDefaultCellStyle = dataGridViewCellStyle94;
             dgvVoltageRatio.RowHeadersVisible = false;
             dgvVoltageRatio.RowHeadersWidth = 82;
-            dataGridViewCellStyle50.BackColor = Color.White;
-            dataGridViewCellStyle50.ForeColor = Color.Black;
-            dataGridViewCellStyle50.SelectionBackColor = Color.White;
-            dataGridViewCellStyle50.SelectionForeColor = Color.Black;
-            dgvVoltageRatio.RowsDefaultCellStyle = dataGridViewCellStyle50;
+            dataGridViewCellStyle95.BackColor = Color.White;
+            dataGridViewCellStyle95.ForeColor = Color.Black;
+            dataGridViewCellStyle95.SelectionBackColor = Color.White;
+            dataGridViewCellStyle95.SelectionForeColor = Color.Black;
+            dgvVoltageRatio.RowsDefaultCellStyle = dataGridViewCellStyle95;
             dgvVoltageRatio.RowTemplate.Height = 22;
             dgvVoltageRatio.ScrollBars = ScrollBars.None;
             dgvVoltageRatio.SelectionMode = DataGridViewSelectionMode.CellSelect;
@@ -1501,47 +1501,47 @@ namespace Transformer
             dgvInsulationResistance.AllowUserToDeleteRows = false;
             dgvInsulationResistance.AllowUserToResizeColumns = false;
             dgvInsulationResistance.AllowUserToResizeRows = false;
-            dataGridViewCellStyle51.BackColor = Color.White;
-            dgvInsulationResistance.AlternatingRowsDefaultCellStyle = dataGridViewCellStyle51;
+            dataGridViewCellStyle96.BackColor = Color.White;
+            dgvInsulationResistance.AlternatingRowsDefaultCellStyle = dataGridViewCellStyle96;
             dgvInsulationResistance.BackgroundColor = Color.White;
-            dataGridViewCellStyle52.Alignment = DataGridViewContentAlignment.MiddleLeft;
-            dataGridViewCellStyle52.BackColor = SystemColors.Control;
-            dataGridViewCellStyle52.Font = new Font("Segoe UI", 9F);
-            dataGridViewCellStyle52.ForeColor = SystemColors.WindowText;
-            dataGridViewCellStyle52.SelectionBackColor = SystemColors.Highlight;
-            dataGridViewCellStyle52.SelectionForeColor = SystemColors.HighlightText;
-            dataGridViewCellStyle52.WrapMode = DataGridViewTriState.True;
-            dgvInsulationResistance.ColumnHeadersDefaultCellStyle = dataGridViewCellStyle52;
+            dataGridViewCellStyle97.Alignment = DataGridViewContentAlignment.MiddleLeft;
+            dataGridViewCellStyle97.BackColor = SystemColors.Control;
+            dataGridViewCellStyle97.Font = new Font("Segoe UI", 9F);
+            dataGridViewCellStyle97.ForeColor = SystemColors.WindowText;
+            dataGridViewCellStyle97.SelectionBackColor = SystemColors.Highlight;
+            dataGridViewCellStyle97.SelectionForeColor = SystemColors.HighlightText;
+            dataGridViewCellStyle97.WrapMode = DataGridViewTriState.True;
+            dgvInsulationResistance.ColumnHeadersDefaultCellStyle = dataGridViewCellStyle97;
             dgvInsulationResistance.ColumnHeadersHeightSizeMode = DataGridViewColumnHeadersHeightSizeMode.AutoSize;
             dgvInsulationResistance.ColumnHeadersVisible = false;
             dgvInsulationResistance.Columns.AddRange(new DataGridViewColumn[] { dataGridViewTextBoxColumn1, dataGridViewTextBoxColumn2, dataGridViewTextBoxColumn3, dataGridViewTextBoxColumn4, dataGridViewTextBoxColumn39 });
-            dataGridViewCellStyle53.Alignment = DataGridViewContentAlignment.MiddleCenter;
-            dataGridViewCellStyle53.BackColor = SystemColors.Window;
-            dataGridViewCellStyle53.Font = new Font("Microsoft Sans Serif", 8.25F, FontStyle.Bold);
-            dataGridViewCellStyle53.ForeColor = SystemColors.ControlText;
-            dataGridViewCellStyle53.SelectionBackColor = SystemColors.Highlight;
-            dataGridViewCellStyle53.SelectionForeColor = SystemColors.HighlightText;
-            dataGridViewCellStyle53.WrapMode = DataGridViewTriState.False;
-            dgvInsulationResistance.DefaultCellStyle = dataGridViewCellStyle53;
+            dataGridViewCellStyle98.Alignment = DataGridViewContentAlignment.MiddleCenter;
+            dataGridViewCellStyle98.BackColor = SystemColors.Window;
+            dataGridViewCellStyle98.Font = new Font("Microsoft Sans Serif", 8.25F, FontStyle.Bold);
+            dataGridViewCellStyle98.ForeColor = SystemColors.ControlText;
+            dataGridViewCellStyle98.SelectionBackColor = SystemColors.Highlight;
+            dataGridViewCellStyle98.SelectionForeColor = SystemColors.HighlightText;
+            dataGridViewCellStyle98.WrapMode = DataGridViewTriState.False;
+            dgvInsulationResistance.DefaultCellStyle = dataGridViewCellStyle98;
             dgvInsulationResistance.EditMode = DataGridViewEditMode.EditOnEnter;
             dgvInsulationResistance.GridColor = SystemColors.ControlDark;
             dgvInsulationResistance.Location = new Point(7, 170);
             dgvInsulationResistance.Name = "dgvInsulationResistance";
-            dataGridViewCellStyle54.Alignment = DataGridViewContentAlignment.MiddleLeft;
-            dataGridViewCellStyle54.BackColor = SystemColors.Control;
-            dataGridViewCellStyle54.Font = new Font("Microsoft Sans Serif", 8.25F);
-            dataGridViewCellStyle54.ForeColor = SystemColors.WindowText;
-            dataGridViewCellStyle54.SelectionBackColor = Color.Gray;
-            dataGridViewCellStyle54.SelectionForeColor = SystemColors.HighlightText;
-            dataGridViewCellStyle54.WrapMode = DataGridViewTriState.True;
-            dgvInsulationResistance.RowHeadersDefaultCellStyle = dataGridViewCellStyle54;
+            dataGridViewCellStyle99.Alignment = DataGridViewContentAlignment.MiddleLeft;
+            dataGridViewCellStyle99.BackColor = SystemColors.Control;
+            dataGridViewCellStyle99.Font = new Font("Microsoft Sans Serif", 8.25F);
+            dataGridViewCellStyle99.ForeColor = SystemColors.WindowText;
+            dataGridViewCellStyle99.SelectionBackColor = Color.Gray;
+            dataGridViewCellStyle99.SelectionForeColor = SystemColors.HighlightText;
+            dataGridViewCellStyle99.WrapMode = DataGridViewTriState.True;
+            dgvInsulationResistance.RowHeadersDefaultCellStyle = dataGridViewCellStyle99;
             dgvInsulationResistance.RowHeadersVisible = false;
             dgvInsulationResistance.RowHeadersWidth = 82;
-            dataGridViewCellStyle55.BackColor = Color.White;
-            dataGridViewCellStyle55.ForeColor = Color.Black;
-            dataGridViewCellStyle55.SelectionBackColor = Color.White;
-            dataGridViewCellStyle55.SelectionForeColor = Color.Black;
-            dgvInsulationResistance.RowsDefaultCellStyle = dataGridViewCellStyle55;
+            dataGridViewCellStyle100.BackColor = Color.White;
+            dataGridViewCellStyle100.ForeColor = Color.Black;
+            dataGridViewCellStyle100.SelectionBackColor = Color.White;
+            dataGridViewCellStyle100.SelectionForeColor = Color.Black;
+            dgvInsulationResistance.RowsDefaultCellStyle = dataGridViewCellStyle100;
             dgvInsulationResistance.RowTemplate.Height = 22;
             dgvInsulationResistance.ScrollBars = ScrollBars.None;
             dgvInsulationResistance.SelectionMode = DataGridViewSelectionMode.CellSelect;
@@ -2279,7 +2279,7 @@ namespace Transformer
             // pnlLeftSlider
             // 
             pnlLeftSlider.Activation = ItemActivation.OneClick;
-            pnlLeftSlider.BackColor = Color.FromArgb(240, 240, 240);
+            pnlLeftSlider.BackColor = Color.White;
             pnlLeftSlider.BorderStyle = BorderStyle.FixedSingle;
             pnlLeftSlider.Dock = DockStyle.Left;
             pnlLeftSlider.LabelEdit = true;
@@ -2320,10 +2320,8 @@ namespace Transformer
             // 
             // pnlRight
             // 
-            pnlRight.BackColor = Color.FromArgb(250, 248, 240);
+            pnlRight.BackColor = Color.FromArgb(245, 246, 250);
             pnlRight.BorderStyle = BorderStyle.FixedSingle;
-            pnlRight.Controls.Add(lblsrno_1);
-            pnlRight.Controls.Add(label120);
             pnlRight.Controls.Add(btnTestingParameter2);
             pnlRight.Controls.Add(btnSelectTestHv);
             pnlRight.Controls.Add(pnlHV);
@@ -2337,26 +2335,6 @@ namespace Transformer
             pnlRight.Padding = new Padding(16);
             pnlRight.Size = new Size(1069, 1291);
             pnlRight.TabIndex = 0;
-            // 
-            // lblsrno_1
-            // 
-            lblsrno_1.AutoSize = true;
-            lblsrno_1.Font = new Font("Segoe UI", 9F, FontStyle.Bold);
-            lblsrno_1.Location = new Point(400, 16);
-            lblsrno_1.Name = "lblsrno_1";
-            lblsrno_1.Size = new Size(84, 32);
-            lblsrno_1.TabIndex = 48;
-            lblsrno_1.Text = "_______";
-            // 
-            // label120
-            // 
-            label120.AutoSize = true;
-            label120.Font = new Font("Segoe UI", 9F, FontStyle.Bold);
-            label120.Location = new Point(290, 16);
-            label120.Name = "label120";
-            label120.Size = new Size(104, 32);
-            label120.TabIndex = 49;
-            label120.Text = "Sr. No. :";
             // 
             // btnTestingParameter2
             // 
@@ -2393,6 +2371,7 @@ namespace Transformer
             // 
             pnlHV.AutoScroll = true;
             pnlHV.BorderStyle = BorderStyle.FixedSingle;
+            pnlHV.Controls.Add(lblsrno_1);
             pnlHV.Controls.Add(btnSaveHV);
             pnlHV.Controls.Add(panel10);
             pnlHV.Controls.Add(panel3);
@@ -2400,11 +2379,22 @@ namespace Transformer
             pnlHV.Controls.Add(panel6);
             pnlHV.Controls.Add(panel8);
             pnlHV.Controls.Add(panel7);
-            pnlHV.Location = new Point(3, 21);
+            pnlHV.Controls.Add(label120);
+            pnlHV.Location = new Point(3, 39);
             pnlHV.Name = "pnlHV";
-            pnlHV.Size = new Size(1161, 1331);
+            pnlHV.Size = new Size(1161, 1313);
             pnlHV.TabIndex = 41;
             pnlHV.Visible = false;
+            // 
+            // lblsrno_1
+            // 
+            lblsrno_1.AutoSize = true;
+            lblsrno_1.Font = new Font("Segoe UI", 9F, FontStyle.Bold);
+            lblsrno_1.Location = new Point(1044, 21);
+            lblsrno_1.Name = "lblsrno_1";
+            lblsrno_1.Size = new Size(84, 32);
+            lblsrno_1.TabIndex = 48;
+            lblsrno_1.Text = "_______";
             // 
             // btnSaveHV
             // 
@@ -2465,47 +2455,47 @@ namespace Transformer
             dgvHVIR.AllowUserToDeleteRows = false;
             dgvHVIR.AllowUserToResizeColumns = false;
             dgvHVIR.AllowUserToResizeRows = false;
-            dataGridViewCellStyle56.BackColor = Color.White;
-            dgvHVIR.AlternatingRowsDefaultCellStyle = dataGridViewCellStyle56;
+            dataGridViewCellStyle101.BackColor = Color.White;
+            dgvHVIR.AlternatingRowsDefaultCellStyle = dataGridViewCellStyle101;
             dgvHVIR.BackgroundColor = Color.White;
-            dataGridViewCellStyle57.Alignment = DataGridViewContentAlignment.MiddleLeft;
-            dataGridViewCellStyle57.BackColor = SystemColors.Control;
-            dataGridViewCellStyle57.Font = new Font("Segoe UI", 9F);
-            dataGridViewCellStyle57.ForeColor = SystemColors.WindowText;
-            dataGridViewCellStyle57.SelectionBackColor = SystemColors.Highlight;
-            dataGridViewCellStyle57.SelectionForeColor = SystemColors.HighlightText;
-            dataGridViewCellStyle57.WrapMode = DataGridViewTriState.True;
-            dgvHVIR.ColumnHeadersDefaultCellStyle = dataGridViewCellStyle57;
+            dataGridViewCellStyle102.Alignment = DataGridViewContentAlignment.MiddleLeft;
+            dataGridViewCellStyle102.BackColor = SystemColors.Control;
+            dataGridViewCellStyle102.Font = new Font("Segoe UI", 9F);
+            dataGridViewCellStyle102.ForeColor = SystemColors.WindowText;
+            dataGridViewCellStyle102.SelectionBackColor = SystemColors.Highlight;
+            dataGridViewCellStyle102.SelectionForeColor = SystemColors.HighlightText;
+            dataGridViewCellStyle102.WrapMode = DataGridViewTriState.True;
+            dgvHVIR.ColumnHeadersDefaultCellStyle = dataGridViewCellStyle102;
             dgvHVIR.ColumnHeadersHeightSizeMode = DataGridViewColumnHeadersHeightSizeMode.AutoSize;
             dgvHVIR.ColumnHeadersVisible = false;
             dgvHVIR.Columns.AddRange(new DataGridViewColumn[] { dataGridViewTextBoxColumn45, dataGridViewTextBoxColumn46, dataGridViewTextBoxColumn47, dataGridViewTextBoxColumn48, dataGridViewTextBoxColumn49 });
-            dataGridViewCellStyle58.Alignment = DataGridViewContentAlignment.MiddleCenter;
-            dataGridViewCellStyle58.BackColor = SystemColors.Window;
-            dataGridViewCellStyle58.Font = new Font("Microsoft Sans Serif", 8.25F, FontStyle.Bold);
-            dataGridViewCellStyle58.ForeColor = SystemColors.ControlText;
-            dataGridViewCellStyle58.SelectionBackColor = SystemColors.Highlight;
-            dataGridViewCellStyle58.SelectionForeColor = SystemColors.HighlightText;
-            dataGridViewCellStyle58.WrapMode = DataGridViewTriState.False;
-            dgvHVIR.DefaultCellStyle = dataGridViewCellStyle58;
+            dataGridViewCellStyle103.Alignment = DataGridViewContentAlignment.MiddleCenter;
+            dataGridViewCellStyle103.BackColor = SystemColors.Window;
+            dataGridViewCellStyle103.Font = new Font("Microsoft Sans Serif", 8.25F, FontStyle.Bold);
+            dataGridViewCellStyle103.ForeColor = SystemColors.ControlText;
+            dataGridViewCellStyle103.SelectionBackColor = SystemColors.Highlight;
+            dataGridViewCellStyle103.SelectionForeColor = SystemColors.HighlightText;
+            dataGridViewCellStyle103.WrapMode = DataGridViewTriState.False;
+            dgvHVIR.DefaultCellStyle = dataGridViewCellStyle103;
             dgvHVIR.EditMode = DataGridViewEditMode.EditOnEnter;
             dgvHVIR.GridColor = SystemColors.ControlDark;
             dgvHVIR.Location = new Point(476, 105);
             dgvHVIR.Name = "dgvHVIR";
-            dataGridViewCellStyle59.Alignment = DataGridViewContentAlignment.MiddleLeft;
-            dataGridViewCellStyle59.BackColor = SystemColors.Control;
-            dataGridViewCellStyle59.Font = new Font("Microsoft Sans Serif", 8.25F);
-            dataGridViewCellStyle59.ForeColor = SystemColors.WindowText;
-            dataGridViewCellStyle59.SelectionBackColor = Color.Gray;
-            dataGridViewCellStyle59.SelectionForeColor = SystemColors.HighlightText;
-            dataGridViewCellStyle59.WrapMode = DataGridViewTriState.True;
-            dgvHVIR.RowHeadersDefaultCellStyle = dataGridViewCellStyle59;
+            dataGridViewCellStyle104.Alignment = DataGridViewContentAlignment.MiddleLeft;
+            dataGridViewCellStyle104.BackColor = SystemColors.Control;
+            dataGridViewCellStyle104.Font = new Font("Microsoft Sans Serif", 8.25F);
+            dataGridViewCellStyle104.ForeColor = SystemColors.WindowText;
+            dataGridViewCellStyle104.SelectionBackColor = Color.Gray;
+            dataGridViewCellStyle104.SelectionForeColor = SystemColors.HighlightText;
+            dataGridViewCellStyle104.WrapMode = DataGridViewTriState.True;
+            dgvHVIR.RowHeadersDefaultCellStyle = dataGridViewCellStyle104;
             dgvHVIR.RowHeadersVisible = false;
             dgvHVIR.RowHeadersWidth = 82;
-            dataGridViewCellStyle60.BackColor = Color.White;
-            dataGridViewCellStyle60.ForeColor = Color.Black;
-            dataGridViewCellStyle60.SelectionBackColor = Color.White;
-            dataGridViewCellStyle60.SelectionForeColor = Color.Black;
-            dgvHVIR.RowsDefaultCellStyle = dataGridViewCellStyle60;
+            dataGridViewCellStyle105.BackColor = Color.White;
+            dataGridViewCellStyle105.ForeColor = Color.Black;
+            dataGridViewCellStyle105.SelectionBackColor = Color.White;
+            dataGridViewCellStyle105.SelectionForeColor = Color.Black;
+            dgvHVIR.RowsDefaultCellStyle = dataGridViewCellStyle105;
             dgvHVIR.RowTemplate.Height = 22;
             dgvHVIR.ScrollBars = ScrollBars.None;
             dgvHVIR.SelectionMode = DataGridViewSelectionMode.CellSelect;
@@ -2665,7 +2655,7 @@ namespace Transformer
             // 
             // label134
             // 
-            label134.BackColor = Color.FromArgb(250, 248, 240);
+            label134.BackColor = Color.Lavender;
             label134.BorderStyle = BorderStyle.FixedSingle;
             label134.Font = new Font("Segoe UI", 9F, FontStyle.Bold);
             label134.Location = new Point(3, 47);
@@ -2680,47 +2670,47 @@ namespace Transformer
             dgvHVVoltRatio.AllowUserToDeleteRows = false;
             dgvHVVoltRatio.AllowUserToResizeColumns = false;
             dgvHVVoltRatio.AllowUserToResizeRows = false;
-            dataGridViewCellStyle61.BackColor = Color.White;
-            dgvHVVoltRatio.AlternatingRowsDefaultCellStyle = dataGridViewCellStyle61;
+            dataGridViewCellStyle106.BackColor = Color.White;
+            dgvHVVoltRatio.AlternatingRowsDefaultCellStyle = dataGridViewCellStyle106;
             dgvHVVoltRatio.BackgroundColor = Color.White;
-            dataGridViewCellStyle62.Alignment = DataGridViewContentAlignment.MiddleLeft;
-            dataGridViewCellStyle62.BackColor = SystemColors.Control;
-            dataGridViewCellStyle62.Font = new Font("Segoe UI", 9F);
-            dataGridViewCellStyle62.ForeColor = SystemColors.WindowText;
-            dataGridViewCellStyle62.SelectionBackColor = SystemColors.Highlight;
-            dataGridViewCellStyle62.SelectionForeColor = SystemColors.HighlightText;
-            dataGridViewCellStyle62.WrapMode = DataGridViewTriState.True;
-            dgvHVVoltRatio.ColumnHeadersDefaultCellStyle = dataGridViewCellStyle62;
+            dataGridViewCellStyle107.Alignment = DataGridViewContentAlignment.MiddleLeft;
+            dataGridViewCellStyle107.BackColor = SystemColors.Control;
+            dataGridViewCellStyle107.Font = new Font("Segoe UI", 9F);
+            dataGridViewCellStyle107.ForeColor = SystemColors.WindowText;
+            dataGridViewCellStyle107.SelectionBackColor = SystemColors.Highlight;
+            dataGridViewCellStyle107.SelectionForeColor = SystemColors.HighlightText;
+            dataGridViewCellStyle107.WrapMode = DataGridViewTriState.True;
+            dgvHVVoltRatio.ColumnHeadersDefaultCellStyle = dataGridViewCellStyle107;
             dgvHVVoltRatio.ColumnHeadersHeightSizeMode = DataGridViewColumnHeadersHeightSizeMode.AutoSize;
             dgvHVVoltRatio.ColumnHeadersVisible = false;
             dgvHVVoltRatio.Columns.AddRange(new DataGridViewColumn[] { dataGridViewTextBoxColumn33, dataGridViewTextBoxColumn35, dataGridViewTextBoxColumn40, dataGridViewTextBoxColumn41 });
-            dataGridViewCellStyle63.Alignment = DataGridViewContentAlignment.MiddleCenter;
-            dataGridViewCellStyle63.BackColor = SystemColors.Window;
-            dataGridViewCellStyle63.Font = new Font("Microsoft Sans Serif", 8.25F, FontStyle.Bold);
-            dataGridViewCellStyle63.ForeColor = SystemColors.ControlText;
-            dataGridViewCellStyle63.SelectionBackColor = SystemColors.Highlight;
-            dataGridViewCellStyle63.SelectionForeColor = SystemColors.HighlightText;
-            dataGridViewCellStyle63.WrapMode = DataGridViewTriState.False;
-            dgvHVVoltRatio.DefaultCellStyle = dataGridViewCellStyle63;
+            dataGridViewCellStyle108.Alignment = DataGridViewContentAlignment.MiddleCenter;
+            dataGridViewCellStyle108.BackColor = SystemColors.Window;
+            dataGridViewCellStyle108.Font = new Font("Microsoft Sans Serif", 8.25F, FontStyle.Bold);
+            dataGridViewCellStyle108.ForeColor = SystemColors.ControlText;
+            dataGridViewCellStyle108.SelectionBackColor = SystemColors.Highlight;
+            dataGridViewCellStyle108.SelectionForeColor = SystemColors.HighlightText;
+            dataGridViewCellStyle108.WrapMode = DataGridViewTriState.False;
+            dgvHVVoltRatio.DefaultCellStyle = dataGridViewCellStyle108;
             dgvHVVoltRatio.EditMode = DataGridViewEditMode.EditOnEnter;
             dgvHVVoltRatio.GridColor = SystemColors.ControlDark;
             dgvHVVoltRatio.Location = new Point(3, 110);
             dgvHVVoltRatio.Name = "dgvHVVoltRatio";
-            dataGridViewCellStyle64.Alignment = DataGridViewContentAlignment.MiddleLeft;
-            dataGridViewCellStyle64.BackColor = SystemColors.Control;
-            dataGridViewCellStyle64.Font = new Font("Microsoft Sans Serif", 8.25F);
-            dataGridViewCellStyle64.ForeColor = SystemColors.WindowText;
-            dataGridViewCellStyle64.SelectionBackColor = Color.Gray;
-            dataGridViewCellStyle64.SelectionForeColor = SystemColors.HighlightText;
-            dataGridViewCellStyle64.WrapMode = DataGridViewTriState.True;
-            dgvHVVoltRatio.RowHeadersDefaultCellStyle = dataGridViewCellStyle64;
+            dataGridViewCellStyle109.Alignment = DataGridViewContentAlignment.MiddleLeft;
+            dataGridViewCellStyle109.BackColor = SystemColors.Control;
+            dataGridViewCellStyle109.Font = new Font("Microsoft Sans Serif", 8.25F);
+            dataGridViewCellStyle109.ForeColor = SystemColors.WindowText;
+            dataGridViewCellStyle109.SelectionBackColor = Color.Gray;
+            dataGridViewCellStyle109.SelectionForeColor = SystemColors.HighlightText;
+            dataGridViewCellStyle109.WrapMode = DataGridViewTriState.True;
+            dgvHVVoltRatio.RowHeadersDefaultCellStyle = dataGridViewCellStyle109;
             dgvHVVoltRatio.RowHeadersVisible = false;
             dgvHVVoltRatio.RowHeadersWidth = 82;
-            dataGridViewCellStyle65.BackColor = Color.White;
-            dataGridViewCellStyle65.ForeColor = Color.Black;
-            dataGridViewCellStyle65.SelectionBackColor = Color.White;
-            dataGridViewCellStyle65.SelectionForeColor = Color.Black;
-            dgvHVVoltRatio.RowsDefaultCellStyle = dataGridViewCellStyle65;
+            dataGridViewCellStyle110.BackColor = Color.White;
+            dataGridViewCellStyle110.ForeColor = Color.Black;
+            dataGridViewCellStyle110.SelectionBackColor = Color.White;
+            dataGridViewCellStyle110.SelectionForeColor = Color.Black;
+            dgvHVVoltRatio.RowsDefaultCellStyle = dataGridViewCellStyle110;
             dgvHVVoltRatio.RowTemplate.Height = 22;
             dgvHVVoltRatio.ScrollBars = ScrollBars.None;
             dgvHVVoltRatio.SelectionMode = DataGridViewSelectionMode.CellSelect;
@@ -2763,6 +2753,7 @@ namespace Transformer
             // 
             // label138
             // 
+            label138.BackColor = Color.Lavender;
             label138.BorderStyle = BorderStyle.FixedSingle;
             label138.Font = new Font("Segoe UI", 9F, FontStyle.Bold);
             label138.Location = new Point(110, 47);
@@ -2774,6 +2765,7 @@ namespace Transformer
             // 
             // label135
             // 
+            label135.BackColor = Color.Lavender;
             label135.BorderStyle = BorderStyle.FixedSingle;
             label135.Font = new Font("Segoe UI", 9F, FontStyle.Bold);
             label135.Location = new Point(110, 77);
@@ -2785,6 +2777,7 @@ namespace Transformer
             // 
             // label140
             // 
+            label140.BackColor = Color.Lavender;
             label140.BorderStyle = BorderStyle.FixedSingle;
             label140.Font = new Font("Segoe UI", 9F, FontStyle.Bold);
             label140.Location = new Point(342, 77);
@@ -2795,6 +2788,7 @@ namespace Transformer
             // 
             // label139
             // 
+            label139.BackColor = Color.Lavender;
             label139.BorderStyle = BorderStyle.FixedSingle;
             label139.Font = new Font("Segoe UI", 9F, FontStyle.Bold);
             label139.Location = new Point(342, 47);
@@ -2805,6 +2799,7 @@ namespace Transformer
             // 
             // label136
             // 
+            label136.BackColor = Color.Lavender;
             label136.BorderStyle = BorderStyle.FixedSingle;
             label136.Font = new Font("Segoe UI", 9F, FontStyle.Bold);
             label136.Location = new Point(226, 77);
@@ -2815,6 +2810,7 @@ namespace Transformer
             // 
             // label137
             // 
+            label137.BackColor = Color.Lavender;
             label137.BorderStyle = BorderStyle.FixedSingle;
             label137.Font = new Font("Segoe UI", 9F, FontStyle.Bold);
             label137.Location = new Point(226, 47);
@@ -2838,7 +2834,7 @@ namespace Transformer
             panel3.Controls.Add(label133);
             panel3.Location = new Point(3, 13);
             panel3.Name = "panel3";
-            panel3.Size = new Size(1058, 128);
+            panel3.Size = new Size(901, 128);
             panel3.TabIndex = 37;
             // 
             // label124
@@ -2878,47 +2874,47 @@ namespace Transformer
             dgvHVWindingResistance.AllowUserToDeleteRows = false;
             dgvHVWindingResistance.AllowUserToResizeColumns = false;
             dgvHVWindingResistance.AllowUserToResizeRows = false;
-            dataGridViewCellStyle66.BackColor = Color.White;
-            dgvHVWindingResistance.AlternatingRowsDefaultCellStyle = dataGridViewCellStyle66;
+            dataGridViewCellStyle111.BackColor = Color.White;
+            dgvHVWindingResistance.AlternatingRowsDefaultCellStyle = dataGridViewCellStyle111;
             dgvHVWindingResistance.BackgroundColor = Color.White;
-            dataGridViewCellStyle67.Alignment = DataGridViewContentAlignment.MiddleLeft;
-            dataGridViewCellStyle67.BackColor = SystemColors.Control;
-            dataGridViewCellStyle67.Font = new Font("Segoe UI", 9F);
-            dataGridViewCellStyle67.ForeColor = SystemColors.WindowText;
-            dataGridViewCellStyle67.SelectionBackColor = SystemColors.Highlight;
-            dataGridViewCellStyle67.SelectionForeColor = SystemColors.HighlightText;
-            dataGridViewCellStyle67.WrapMode = DataGridViewTriState.True;
-            dgvHVWindingResistance.ColumnHeadersDefaultCellStyle = dataGridViewCellStyle67;
+            dataGridViewCellStyle112.Alignment = DataGridViewContentAlignment.MiddleLeft;
+            dataGridViewCellStyle112.BackColor = SystemColors.Control;
+            dataGridViewCellStyle112.Font = new Font("Segoe UI", 9F);
+            dataGridViewCellStyle112.ForeColor = SystemColors.WindowText;
+            dataGridViewCellStyle112.SelectionBackColor = SystemColors.Highlight;
+            dataGridViewCellStyle112.SelectionForeColor = SystemColors.HighlightText;
+            dataGridViewCellStyle112.WrapMode = DataGridViewTriState.True;
+            dgvHVWindingResistance.ColumnHeadersDefaultCellStyle = dataGridViewCellStyle112;
             dgvHVWindingResistance.ColumnHeadersHeightSizeMode = DataGridViewColumnHeadersHeightSizeMode.AutoSize;
             dgvHVWindingResistance.ColumnHeadersVisible = false;
             dgvHVWindingResistance.Columns.AddRange(new DataGridViewColumn[] { dataGridViewTextBoxColumn12, dataGridViewTextBoxColumn21, dataGridViewTextBoxColumn22, dataGridViewTextBoxColumn23, dataGridViewTextBoxColumn24, dataGridViewTextBoxColumn25, dataGridViewTextBoxColumn26, dataGridViewTextBoxColumn27 });
-            dataGridViewCellStyle68.Alignment = DataGridViewContentAlignment.MiddleCenter;
-            dataGridViewCellStyle68.BackColor = SystemColors.Window;
-            dataGridViewCellStyle68.Font = new Font("Microsoft Sans Serif", 8.25F, FontStyle.Bold);
-            dataGridViewCellStyle68.ForeColor = SystemColors.ControlText;
-            dataGridViewCellStyle68.SelectionBackColor = SystemColors.Highlight;
-            dataGridViewCellStyle68.SelectionForeColor = SystemColors.HighlightText;
-            dataGridViewCellStyle68.WrapMode = DataGridViewTriState.False;
-            dgvHVWindingResistance.DefaultCellStyle = dataGridViewCellStyle68;
+            dataGridViewCellStyle113.Alignment = DataGridViewContentAlignment.MiddleCenter;
+            dataGridViewCellStyle113.BackColor = SystemColors.Window;
+            dataGridViewCellStyle113.Font = new Font("Microsoft Sans Serif", 8.25F, FontStyle.Bold);
+            dataGridViewCellStyle113.ForeColor = SystemColors.ControlText;
+            dataGridViewCellStyle113.SelectionBackColor = SystemColors.Highlight;
+            dataGridViewCellStyle113.SelectionForeColor = SystemColors.HighlightText;
+            dataGridViewCellStyle113.WrapMode = DataGridViewTriState.False;
+            dgvHVWindingResistance.DefaultCellStyle = dataGridViewCellStyle113;
             dgvHVWindingResistance.EditMode = DataGridViewEditMode.EditOnEnter;
             dgvHVWindingResistance.GridColor = SystemColors.ControlDark;
             dgvHVWindingResistance.Location = new Point(8, 74);
             dgvHVWindingResistance.Name = "dgvHVWindingResistance";
-            dataGridViewCellStyle69.Alignment = DataGridViewContentAlignment.MiddleLeft;
-            dataGridViewCellStyle69.BackColor = SystemColors.Control;
-            dataGridViewCellStyle69.Font = new Font("Microsoft Sans Serif", 8.25F);
-            dataGridViewCellStyle69.ForeColor = SystemColors.WindowText;
-            dataGridViewCellStyle69.SelectionBackColor = Color.Gray;
-            dataGridViewCellStyle69.SelectionForeColor = SystemColors.HighlightText;
-            dataGridViewCellStyle69.WrapMode = DataGridViewTriState.True;
-            dgvHVWindingResistance.RowHeadersDefaultCellStyle = dataGridViewCellStyle69;
+            dataGridViewCellStyle114.Alignment = DataGridViewContentAlignment.MiddleLeft;
+            dataGridViewCellStyle114.BackColor = SystemColors.Control;
+            dataGridViewCellStyle114.Font = new Font("Microsoft Sans Serif", 8.25F);
+            dataGridViewCellStyle114.ForeColor = SystemColors.WindowText;
+            dataGridViewCellStyle114.SelectionBackColor = Color.Gray;
+            dataGridViewCellStyle114.SelectionForeColor = SystemColors.HighlightText;
+            dataGridViewCellStyle114.WrapMode = DataGridViewTriState.True;
+            dgvHVWindingResistance.RowHeadersDefaultCellStyle = dataGridViewCellStyle114;
             dgvHVWindingResistance.RowHeadersVisible = false;
             dgvHVWindingResistance.RowHeadersWidth = 82;
-            dataGridViewCellStyle70.BackColor = Color.White;
-            dataGridViewCellStyle70.ForeColor = Color.Black;
-            dataGridViewCellStyle70.SelectionBackColor = Color.White;
-            dataGridViewCellStyle70.SelectionForeColor = Color.Black;
-            dgvHVWindingResistance.RowsDefaultCellStyle = dataGridViewCellStyle70;
+            dataGridViewCellStyle115.BackColor = Color.White;
+            dataGridViewCellStyle115.ForeColor = Color.Black;
+            dataGridViewCellStyle115.SelectionBackColor = Color.White;
+            dataGridViewCellStyle115.SelectionForeColor = Color.Black;
+            dgvHVWindingResistance.RowsDefaultCellStyle = dataGridViewCellStyle115;
             dgvHVWindingResistance.RowTemplate.Height = 22;
             dgvHVWindingResistance.ScrollBars = ScrollBars.None;
             dgvHVWindingResistance.SelectionMode = DataGridViewSelectionMode.CellSelect;
@@ -3069,9 +3065,6 @@ namespace Transformer
             panel5.Controls.Add(label89);
             panel5.Controls.Add(label88);
             panel5.Controls.Add(label85);
-            panel5.Controls.Add(label84);
-            panel5.Controls.Add(txtctr);
-            panel5.Controls.Add(txtptr);
             panel5.Controls.Add(label47);
             panel5.Controls.Add(label50);
             panel5.Controls.Add(label87);
@@ -3082,6 +3075,9 @@ namespace Transformer
             panel5.Controls.Add(label51);
             panel5.Controls.Add(label48);
             panel5.Controls.Add(label52);
+            panel5.Controls.Add(lblDataBits);
+            panel5.Controls.Add(txtctr);
+            panel5.Controls.Add(txtptr);
             panel5.Location = new Point(5, 309);
             panel5.Name = "panel5";
             panel5.Size = new Size(1105, 217);
@@ -3093,47 +3089,47 @@ namespace Transformer
             dgvNoloadLoss.AllowUserToDeleteRows = false;
             dgvNoloadLoss.AllowUserToResizeColumns = false;
             dgvNoloadLoss.AllowUserToResizeRows = false;
-            dataGridViewCellStyle71.BackColor = Color.White;
-            dgvNoloadLoss.AlternatingRowsDefaultCellStyle = dataGridViewCellStyle71;
+            dataGridViewCellStyle81.BackColor = Color.White;
+            dgvNoloadLoss.AlternatingRowsDefaultCellStyle = dataGridViewCellStyle81;
             dgvNoloadLoss.BackgroundColor = Color.White;
-            dataGridViewCellStyle72.Alignment = DataGridViewContentAlignment.MiddleLeft;
-            dataGridViewCellStyle72.BackColor = SystemColors.Control;
-            dataGridViewCellStyle72.Font = new Font("Segoe UI", 9F);
-            dataGridViewCellStyle72.ForeColor = SystemColors.WindowText;
-            dataGridViewCellStyle72.SelectionBackColor = SystemColors.Highlight;
-            dataGridViewCellStyle72.SelectionForeColor = SystemColors.HighlightText;
-            dataGridViewCellStyle72.WrapMode = DataGridViewTriState.True;
-            dgvNoloadLoss.ColumnHeadersDefaultCellStyle = dataGridViewCellStyle72;
+            dataGridViewCellStyle82.Alignment = DataGridViewContentAlignment.MiddleLeft;
+            dataGridViewCellStyle82.BackColor = SystemColors.Control;
+            dataGridViewCellStyle82.Font = new Font("Segoe UI", 9F);
+            dataGridViewCellStyle82.ForeColor = SystemColors.WindowText;
+            dataGridViewCellStyle82.SelectionBackColor = SystemColors.Highlight;
+            dataGridViewCellStyle82.SelectionForeColor = SystemColors.HighlightText;
+            dataGridViewCellStyle82.WrapMode = DataGridViewTriState.True;
+            dgvNoloadLoss.ColumnHeadersDefaultCellStyle = dataGridViewCellStyle82;
             dgvNoloadLoss.ColumnHeadersHeightSizeMode = DataGridViewColumnHeadersHeightSizeMode.AutoSize;
             dgvNoloadLoss.ColumnHeadersVisible = false;
             dgvNoloadLoss.Columns.AddRange(new DataGridViewColumn[] { dataGridViewTextBoxColumn6, dataGridViewTextBoxColumn7, dataGridViewTextBoxColumn15, dataGridViewTextBoxColumn16, dataGridViewTextBoxColumn17, dataGridViewTextBoxColumn18, dataGridViewTextBoxColumn19, Column1, Column2, Column3 });
-            dataGridViewCellStyle73.Alignment = DataGridViewContentAlignment.MiddleCenter;
-            dataGridViewCellStyle73.BackColor = SystemColors.Window;
-            dataGridViewCellStyle73.Font = new Font("Microsoft Sans Serif", 8.25F, FontStyle.Bold);
-            dataGridViewCellStyle73.ForeColor = SystemColors.ControlText;
-            dataGridViewCellStyle73.SelectionBackColor = SystemColors.Highlight;
-            dataGridViewCellStyle73.SelectionForeColor = SystemColors.HighlightText;
-            dataGridViewCellStyle73.WrapMode = DataGridViewTriState.False;
-            dgvNoloadLoss.DefaultCellStyle = dataGridViewCellStyle73;
+            dataGridViewCellStyle83.Alignment = DataGridViewContentAlignment.MiddleCenter;
+            dataGridViewCellStyle83.BackColor = SystemColors.Window;
+            dataGridViewCellStyle83.Font = new Font("Microsoft Sans Serif", 8.25F, FontStyle.Bold);
+            dataGridViewCellStyle83.ForeColor = SystemColors.ControlText;
+            dataGridViewCellStyle83.SelectionBackColor = SystemColors.Highlight;
+            dataGridViewCellStyle83.SelectionForeColor = SystemColors.HighlightText;
+            dataGridViewCellStyle83.WrapMode = DataGridViewTriState.False;
+            dgvNoloadLoss.DefaultCellStyle = dataGridViewCellStyle83;
             dgvNoloadLoss.EditMode = DataGridViewEditMode.EditOnEnter;
             dgvNoloadLoss.GridColor = SystemColors.ControlDark;
             dgvNoloadLoss.Location = new Point(1, 164);
             dgvNoloadLoss.Name = "dgvNoloadLoss";
-            dataGridViewCellStyle74.Alignment = DataGridViewContentAlignment.MiddleLeft;
-            dataGridViewCellStyle74.BackColor = SystemColors.Control;
-            dataGridViewCellStyle74.Font = new Font("Microsoft Sans Serif", 8.25F);
-            dataGridViewCellStyle74.ForeColor = SystemColors.WindowText;
-            dataGridViewCellStyle74.SelectionBackColor = Color.Gray;
-            dataGridViewCellStyle74.SelectionForeColor = SystemColors.HighlightText;
-            dataGridViewCellStyle74.WrapMode = DataGridViewTriState.True;
-            dgvNoloadLoss.RowHeadersDefaultCellStyle = dataGridViewCellStyle74;
+            dataGridViewCellStyle84.Alignment = DataGridViewContentAlignment.MiddleLeft;
+            dataGridViewCellStyle84.BackColor = SystemColors.Control;
+            dataGridViewCellStyle84.Font = new Font("Microsoft Sans Serif", 8.25F);
+            dataGridViewCellStyle84.ForeColor = SystemColors.WindowText;
+            dataGridViewCellStyle84.SelectionBackColor = Color.Gray;
+            dataGridViewCellStyle84.SelectionForeColor = SystemColors.HighlightText;
+            dataGridViewCellStyle84.WrapMode = DataGridViewTriState.True;
+            dgvNoloadLoss.RowHeadersDefaultCellStyle = dataGridViewCellStyle84;
             dgvNoloadLoss.RowHeadersVisible = false;
             dgvNoloadLoss.RowHeadersWidth = 82;
-            dataGridViewCellStyle75.BackColor = Color.White;
-            dataGridViewCellStyle75.ForeColor = Color.Black;
-            dataGridViewCellStyle75.SelectionBackColor = Color.White;
-            dataGridViewCellStyle75.SelectionForeColor = Color.Black;
-            dgvNoloadLoss.RowsDefaultCellStyle = dataGridViewCellStyle75;
+            dataGridViewCellStyle85.BackColor = Color.White;
+            dataGridViewCellStyle85.ForeColor = Color.Black;
+            dataGridViewCellStyle85.SelectionBackColor = Color.White;
+            dataGridViewCellStyle85.SelectionForeColor = Color.Black;
+            dgvNoloadLoss.RowsDefaultCellStyle = dataGridViewCellStyle85;
             dgvNoloadLoss.RowTemplate.Height = 22;
             dgvNoloadLoss.ScrollBars = ScrollBars.None;
             dgvNoloadLoss.SelectionMode = DataGridViewSelectionMode.CellSelect;
@@ -3240,6 +3236,7 @@ namespace Transformer
             // 
             // label89
             // 
+            label89.BackColor = Color.Lavender;
             label89.BorderStyle = BorderStyle.FixedSingle;
             label89.Font = new Font("Segoe UI", 9F, FontStyle.Bold);
             label89.Location = new Point(991, 130);
@@ -3250,6 +3247,7 @@ namespace Transformer
             // 
             // label88
             // 
+            label88.BackColor = Color.Lavender;
             label88.BorderStyle = BorderStyle.FixedSingle;
             label88.Font = new Font("Segoe UI", 9F, FontStyle.Bold);
             label88.Location = new Point(881, 130);
@@ -3261,37 +3259,15 @@ namespace Transformer
             // 
             // label85
             // 
+            label85.BackColor = Color.FromArgb(0, 150, 136);
             label85.BorderStyle = BorderStyle.FixedSingle;
-            label85.Font = new Font("Segoe UI", 9F, FontStyle.Bold);
-            label85.Location = new Point(862, 32);
+            label85.Font = new Font("Segoe UI", 10F, FontStyle.Bold);
+            label85.ForeColor = Color.White;
+            label85.Location = new Point(856, 35);
             label85.Name = "label85";
-            label85.Size = new Size(61, 34);
+            label85.Size = new Size(97, 43);
             label85.TabIndex = 32;
             label85.Text = "CTR";
-            // 
-            // label84
-            // 
-            label84.BorderStyle = BorderStyle.FixedSingle;
-            label84.Font = new Font("Segoe UI", 9F, FontStyle.Bold);
-            label84.Location = new Point(643, 32);
-            label84.Name = "label84";
-            label84.Size = new Size(61, 34);
-            label84.TabIndex = 1;
-            label84.Text = "PTR";
-            // 
-            // txtctr
-            // 
-            txtctr.Location = new Point(935, 28);
-            txtctr.Name = "txtctr";
-            txtctr.Size = new Size(115, 39);
-            txtctr.TabIndex = 31;
-            // 
-            // txtptr
-            // 
-            txtptr.Location = new Point(718, 28);
-            txtptr.Name = "txtptr";
-            txtptr.Size = new Size(115, 39);
-            txtptr.TabIndex = 31;
             // 
             // label47
             // 
@@ -3320,11 +3296,12 @@ namespace Transformer
             // 
             // label49
             // 
-            label49.BackColor = Color.FromArgb(250, 248, 240);
-            label49.Font = new Font("Segoe UI", 9F, FontStyle.Bold);
+            label49.BackColor = Color.FromArgb(0, 150, 136);
+            label49.Font = new Font("Segoe UI", 10F, FontStyle.Bold);
+            label49.ForeColor = Color.White;
             label49.Location = new Point(2, 6);
             label49.Name = "label49";
-            label49.Size = new Size(110, 39);
+            label49.Size = new Size(97, 43);
             label49.TabIndex = 1;
             label49.Text = "Tap No.";
             label49.TextAlign = ContentAlignment.MiddleCenter;
@@ -3341,30 +3318,36 @@ namespace Transformer
             // 
             // label53
             // 
-            label53.Font = new Font("Segoe UI", 9F, FontStyle.Bold);
+            label53.AutoSize = true;
+            label53.BackColor = Color.FromArgb(0, 150, 136);
+            label53.Font = new Font("Segoe UI", 10F, FontStyle.Bold);
+            label53.ForeColor = Color.White;
             label53.Location = new Point(672, 8);
             label53.Name = "label53";
-            label53.Size = new Size(195, 35);
+            label53.Size = new Size(210, 37);
             label53.TabIndex = 1;
             label53.Text = "Frequency [Hz]";
             // 
             // txtFrequency
             // 
-            txtFrequency.Location = new Point(873, 6);
+            txtFrequency.Font = new Font("Segoe UI", 10F);
+            txtFrequency.Location = new Point(882, 6);
             txtFrequency.Name = "txtFrequency";
-            txtFrequency.Size = new Size(80, 39);
+            txtFrequency.Size = new Size(80, 43);
             txtFrequency.TabIndex = 31;
             // 
             // txtTapNo
             // 
             txtTapNo.BorderStyle = BorderStyle.FixedSingle;
-            txtTapNo.Location = new Point(119, 5);
+            txtTapNo.Font = new Font("Segoe UI", 10F);
+            txtTapNo.Location = new Point(97, 6);
             txtTapNo.Name = "txtTapNo";
-            txtTapNo.Size = new Size(47, 39);
+            txtTapNo.Size = new Size(94, 43);
             txtTapNo.TabIndex = 31;
             // 
             // label87
             // 
+            label87.BackColor = Color.Lavender;
             label87.BorderStyle = BorderStyle.FixedSingle;
             label87.Font = new Font("Segoe UI", 9F, FontStyle.Bold);
             label87.Location = new Point(771, 130);
@@ -3376,6 +3359,7 @@ namespace Transformer
             // 
             // label86
             // 
+            label86.BackColor = Color.Lavender;
             label86.BorderStyle = BorderStyle.FixedSingle;
             label86.Font = new Font("Segoe UI", 9F, FontStyle.Bold);
             label86.Location = new Point(661, 130);
@@ -3387,6 +3371,7 @@ namespace Transformer
             // 
             // label57
             // 
+            label57.BackColor = Color.Lavender;
             label57.BorderStyle = BorderStyle.FixedSingle;
             label57.Font = new Font("Segoe UI", 9F, FontStyle.Bold);
             label57.Location = new Point(551, 130);
@@ -3398,6 +3383,7 @@ namespace Transformer
             // 
             // label55
             // 
+            label55.BackColor = Color.Lavender;
             label55.BorderStyle = BorderStyle.FixedSingle;
             label55.Font = new Font("Segoe UI", 9F, FontStyle.Bold);
             label55.Location = new Point(441, 130);
@@ -3409,6 +3395,7 @@ namespace Transformer
             // 
             // label54
             // 
+            label54.BackColor = Color.Lavender;
             label54.BorderStyle = BorderStyle.FixedSingle;
             label54.Font = new Font("Segoe UI", 9F, FontStyle.Bold);
             label54.Location = new Point(331, 130);
@@ -3420,6 +3407,7 @@ namespace Transformer
             // 
             // label51
             // 
+            label51.BackColor = Color.Lavender;
             label51.BorderStyle = BorderStyle.FixedSingle;
             label51.Font = new Font("Segoe UI", 9F, FontStyle.Bold);
             label51.Location = new Point(221, 130);
@@ -3431,6 +3419,7 @@ namespace Transformer
             // 
             // label48
             // 
+            label48.BackColor = Color.Lavender;
             label48.BorderStyle = BorderStyle.FixedSingle;
             label48.Font = new Font("Segoe UI", 9F, FontStyle.Bold);
             label48.Location = new Point(111, 130);
@@ -3442,6 +3431,7 @@ namespace Transformer
             // 
             // label52
             // 
+            label52.BackColor = Color.Lavender;
             label52.BorderStyle = BorderStyle.FixedSingle;
             label52.Font = new Font("Segoe UI", 9F, FontStyle.Bold);
             label52.Location = new Point(1, 130);
@@ -3450,6 +3440,35 @@ namespace Transformer
             label52.TabIndex = 1;
             label52.Text = "Vms";
             label52.TextAlign = ContentAlignment.MiddleCenter;
+            // 
+            // lblDataBits
+            // 
+            lblDataBits.BackColor = Color.FromArgb(0, 137, 123);
+            lblDataBits.Font = new Font("Segoe UI", 10F, FontStyle.Bold);
+            lblDataBits.ForeColor = Color.White;
+            lblDataBits.Location = new Point(622, 35);
+            lblDataBits.Margin = new Padding(6, 0, 6, 0);
+            lblDataBits.Name = "lblDataBits";
+            lblDataBits.Size = new Size(97, 43);
+            lblDataBits.TabIndex = 58;
+            lblDataBits.Text = "PTR";
+            // 
+            // txtctr
+            // 
+            txtctr.Font = new Font("Segoe UI", 10F);
+            txtctr.Location = new Point(953, 35);
+            txtctr.Name = "txtctr";
+            txtctr.Size = new Size(115, 43);
+            txtctr.TabIndex = 31;
+            // 
+            // txtptr
+            // 
+            txtptr.BorderStyle = BorderStyle.FixedSingle;
+            txtptr.Font = new Font("Segoe UI", 10F);
+            txtptr.Location = new Point(718, 35);
+            txtptr.Name = "txtptr";
+            txtptr.Size = new Size(115, 43);
+            txtptr.TabIndex = 31;
             // 
             // panel6
             // 
@@ -3460,16 +3479,12 @@ namespace Transformer
             panel6.Controls.Add(label59);
             panel6.Controls.Add(label60);
             panel6.Controls.Add(label61);
-            panel6.Controls.Add(TxtVoltage);
-            panel6.Controls.Add(TxtRating);
-            panel6.Controls.Add(txtLoadLossTap);
             panel6.Controls.Add(label98);
             panel6.Controls.Add(label92);
             panel6.Controls.Add(label97);
             panel6.Controls.Add(label65);
             panel6.Controls.Add(label63);
             panel6.Controls.Add(txtLoadLossctr);
-            panel6.Controls.Add(txtLoadLossptr);
             panel6.Controls.Add(label64);
             panel6.Controls.Add(label68);
             panel6.Controls.Add(label91);
@@ -3478,9 +3493,13 @@ namespace Transformer
             panel6.Controls.Add(label95);
             panel6.Controls.Add(label96);
             panel6.Controls.Add(label62);
+            panel6.Controls.Add(TxtVoltage);
+            panel6.Controls.Add(TxtRating);
+            panel6.Controls.Add(txtLoadLossTap);
+            panel6.Controls.Add(txtLoadLossptr);
             panel6.Location = new Point(1, 539);
             panel6.Name = "panel6";
-            panel6.Size = new Size(1102, 266);
+            panel6.Size = new Size(1177, 266);
             panel6.TabIndex = 31;
             // 
             // dgvLoadLoss
@@ -3489,47 +3508,47 @@ namespace Transformer
             dgvLoadLoss.AllowUserToDeleteRows = false;
             dgvLoadLoss.AllowUserToResizeColumns = false;
             dgvLoadLoss.AllowUserToResizeRows = false;
-            dataGridViewCellStyle76.BackColor = Color.White;
-            dgvLoadLoss.AlternatingRowsDefaultCellStyle = dataGridViewCellStyle76;
+            dataGridViewCellStyle116.BackColor = Color.White;
+            dgvLoadLoss.AlternatingRowsDefaultCellStyle = dataGridViewCellStyle116;
             dgvLoadLoss.BackgroundColor = Color.White;
-            dataGridViewCellStyle77.Alignment = DataGridViewContentAlignment.MiddleLeft;
-            dataGridViewCellStyle77.BackColor = SystemColors.Control;
-            dataGridViewCellStyle77.Font = new Font("Segoe UI", 9F);
-            dataGridViewCellStyle77.ForeColor = SystemColors.WindowText;
-            dataGridViewCellStyle77.SelectionBackColor = SystemColors.Highlight;
-            dataGridViewCellStyle77.SelectionForeColor = SystemColors.HighlightText;
-            dataGridViewCellStyle77.WrapMode = DataGridViewTriState.True;
-            dgvLoadLoss.ColumnHeadersDefaultCellStyle = dataGridViewCellStyle77;
+            dataGridViewCellStyle117.Alignment = DataGridViewContentAlignment.MiddleLeft;
+            dataGridViewCellStyle117.BackColor = SystemColors.Control;
+            dataGridViewCellStyle117.Font = new Font("Segoe UI", 9F);
+            dataGridViewCellStyle117.ForeColor = SystemColors.WindowText;
+            dataGridViewCellStyle117.SelectionBackColor = SystemColors.Highlight;
+            dataGridViewCellStyle117.SelectionForeColor = SystemColors.HighlightText;
+            dataGridViewCellStyle117.WrapMode = DataGridViewTriState.True;
+            dgvLoadLoss.ColumnHeadersDefaultCellStyle = dataGridViewCellStyle117;
             dgvLoadLoss.ColumnHeadersHeightSizeMode = DataGridViewColumnHeadersHeightSizeMode.AutoSize;
             dgvLoadLoss.ColumnHeadersVisible = false;
             dgvLoadLoss.Columns.AddRange(new DataGridViewColumn[] { dataGridViewTextBoxColumn5, dataGridViewTextBoxColumn8, dataGridViewTextBoxColumn9, dataGridViewTextBoxColumn10, dataGridViewTextBoxColumn11, dataGridViewTextBoxColumn13, dataGridViewTextBoxColumn14, dataGridViewTextBoxColumn20, dataGridViewTextBoxColumn29 });
-            dataGridViewCellStyle78.Alignment = DataGridViewContentAlignment.MiddleCenter;
-            dataGridViewCellStyle78.BackColor = SystemColors.Window;
-            dataGridViewCellStyle78.Font = new Font("Microsoft Sans Serif", 8.25F, FontStyle.Bold);
-            dataGridViewCellStyle78.ForeColor = SystemColors.ControlText;
-            dataGridViewCellStyle78.SelectionBackColor = SystemColors.Highlight;
-            dataGridViewCellStyle78.SelectionForeColor = SystemColors.HighlightText;
-            dataGridViewCellStyle78.WrapMode = DataGridViewTriState.False;
-            dgvLoadLoss.DefaultCellStyle = dataGridViewCellStyle78;
+            dataGridViewCellStyle118.Alignment = DataGridViewContentAlignment.MiddleCenter;
+            dataGridViewCellStyle118.BackColor = SystemColors.Window;
+            dataGridViewCellStyle118.Font = new Font("Microsoft Sans Serif", 8.25F, FontStyle.Bold);
+            dataGridViewCellStyle118.ForeColor = SystemColors.ControlText;
+            dataGridViewCellStyle118.SelectionBackColor = SystemColors.Highlight;
+            dataGridViewCellStyle118.SelectionForeColor = SystemColors.HighlightText;
+            dataGridViewCellStyle118.WrapMode = DataGridViewTriState.False;
+            dgvLoadLoss.DefaultCellStyle = dataGridViewCellStyle118;
             dgvLoadLoss.EditMode = DataGridViewEditMode.EditOnEnter;
             dgvLoadLoss.GridColor = SystemColors.ControlDark;
             dgvLoadLoss.Location = new Point(84, 159);
             dgvLoadLoss.Name = "dgvLoadLoss";
-            dataGridViewCellStyle79.Alignment = DataGridViewContentAlignment.MiddleLeft;
-            dataGridViewCellStyle79.BackColor = SystemColors.Control;
-            dataGridViewCellStyle79.Font = new Font("Microsoft Sans Serif", 8.25F);
-            dataGridViewCellStyle79.ForeColor = SystemColors.WindowText;
-            dataGridViewCellStyle79.SelectionBackColor = Color.Gray;
-            dataGridViewCellStyle79.SelectionForeColor = SystemColors.HighlightText;
-            dataGridViewCellStyle79.WrapMode = DataGridViewTriState.True;
-            dgvLoadLoss.RowHeadersDefaultCellStyle = dataGridViewCellStyle79;
+            dataGridViewCellStyle119.Alignment = DataGridViewContentAlignment.MiddleLeft;
+            dataGridViewCellStyle119.BackColor = SystemColors.Control;
+            dataGridViewCellStyle119.Font = new Font("Microsoft Sans Serif", 8.25F);
+            dataGridViewCellStyle119.ForeColor = SystemColors.WindowText;
+            dataGridViewCellStyle119.SelectionBackColor = Color.Gray;
+            dataGridViewCellStyle119.SelectionForeColor = SystemColors.HighlightText;
+            dataGridViewCellStyle119.WrapMode = DataGridViewTriState.True;
+            dgvLoadLoss.RowHeadersDefaultCellStyle = dataGridViewCellStyle119;
             dgvLoadLoss.RowHeadersVisible = false;
             dgvLoadLoss.RowHeadersWidth = 82;
-            dataGridViewCellStyle80.BackColor = Color.White;
-            dataGridViewCellStyle80.ForeColor = Color.Black;
-            dataGridViewCellStyle80.SelectionBackColor = Color.White;
-            dataGridViewCellStyle80.SelectionForeColor = Color.Black;
-            dgvLoadLoss.RowsDefaultCellStyle = dataGridViewCellStyle80;
+            dataGridViewCellStyle120.BackColor = Color.White;
+            dataGridViewCellStyle120.ForeColor = Color.Black;
+            dataGridViewCellStyle120.SelectionBackColor = Color.White;
+            dataGridViewCellStyle120.SelectionForeColor = Color.Black;
+            dgvLoadLoss.RowsDefaultCellStyle = dataGridViewCellStyle120;
             dgvLoadLoss.RowTemplate.Height = 22;
             dgvLoadLoss.ScrollBars = ScrollBars.None;
             dgvLoadLoss.SelectionMode = DataGridViewSelectionMode.CellSelect;
@@ -3607,33 +3626,36 @@ namespace Transformer
             // 
             // label123
             // 
-            label123.BackColor = Color.FromArgb(250, 248, 240);
-            label123.Font = new Font("Segoe UI", 9F, FontStyle.Bold);
-            label123.Location = new Point(586, 23);
+            label123.BackColor = Color.FromArgb(0, 150, 136);
+            label123.Font = new Font("Segoe UI", 10F, FontStyle.Bold);
+            label123.ForeColor = Color.White;
+            label123.Location = new Point(600, 26);
             label123.Name = "label123";
-            label123.Size = new Size(113, 39);
+            label123.Size = new Size(97, 43);
             label123.TabIndex = 43;
             label123.Text = "Volt [V]";
             label123.TextAlign = ContentAlignment.MiddleCenter;
             // 
             // label122
             // 
-            label122.BackColor = Color.FromArgb(250, 248, 240);
-            label122.Font = new Font("Segoe UI", 9F, FontStyle.Bold);
-            label122.Location = new Point(453, 27);
+            label122.BackColor = Color.FromArgb(0, 150, 136);
+            label122.Font = new Font("Segoe UI", 10F, FontStyle.Bold);
+            label122.ForeColor = Color.White;
+            label122.Location = new Point(415, 26);
             label122.Name = "label122";
-            label122.Size = new Size(98, 39);
+            label122.Size = new Size(110, 43);
             label122.TabIndex = 43;
             label122.Text = "Rating [KVA]";
             label122.TextAlign = ContentAlignment.MiddleCenter;
             // 
             // label58
             // 
-            label58.BackColor = Color.FromArgb(250, 248, 240);
-            label58.Font = new Font("Segoe UI", 9F, FontStyle.Bold);
-            label58.Location = new Point(286, 27);
+            label58.BackColor = Color.FromArgb(0, 150, 136);
+            label58.Font = new Font("Segoe UI", 10F, FontStyle.Bold);
+            label58.ForeColor = Color.White;
+            label58.Location = new Point(245, 26);
             label58.Name = "label58";
-            label58.Size = new Size(114, 39);
+            label58.Size = new Size(97, 43);
             label58.TabIndex = 43;
             label58.Text = "Tap No.";
             label58.TextAlign = ContentAlignment.MiddleCenter;
@@ -3661,39 +3683,15 @@ namespace Transformer
             // 
             // label61
             // 
+            label61.BackColor = Color.FromArgb(0, 150, 136);
             label61.BorderStyle = BorderStyle.FixedSingle;
-            label61.Font = new Font("Segoe UI", 9F, FontStyle.Bold);
-            label61.Location = new Point(993, 27);
+            label61.Font = new Font("Segoe UI", 10F, FontStyle.Bold);
+            label61.ForeColor = Color.White;
+            label61.Location = new Point(993, 26);
             label61.Name = "label61";
-            label61.Size = new Size(61, 34);
+            label61.Size = new Size(97, 43);
             label61.TabIndex = 49;
             label61.Text = "CTR";
-            // 
-            // TxtVoltage
-            // 
-            TxtVoltage.BorderStyle = BorderStyle.FixedSingle;
-            TxtVoltage.Location = new Point(687, 26);
-            TxtVoltage.Name = "TxtVoltage";
-            TxtVoltage.Size = new Size(83, 39);
-            TxtVoltage.TabIndex = 31;
-            TxtVoltage.Text = "11000";
-            // 
-            // TxtRating
-            // 
-            TxtRating.BorderStyle = BorderStyle.FixedSingle;
-            TxtRating.Location = new Point(548, 24);
-            TxtRating.Name = "TxtRating";
-            TxtRating.Size = new Size(49, 39);
-            TxtRating.TabIndex = 31;
-            TxtRating.Text = "11";
-            // 
-            // txtLoadLossTap
-            // 
-            txtLoadLossTap.BorderStyle = BorderStyle.FixedSingle;
-            txtLoadLossTap.Location = new Point(402, 23);
-            txtLoadLossTap.Name = "txtLoadLossTap";
-            txtLoadLossTap.Size = new Size(47, 39);
-            txtLoadLossTap.TabIndex = 31;
             // 
             // label98
             // 
@@ -3738,29 +3736,23 @@ namespace Transformer
             // 
             // label63
             // 
+            label63.BackColor = Color.FromArgb(0, 150, 136);
             label63.BorderStyle = BorderStyle.FixedSingle;
-            label63.Font = new Font("Segoe UI", 9F, FontStyle.Bold);
-            label63.Location = new Point(774, 27);
+            label63.Font = new Font("Segoe UI", 10F, FontStyle.Bold);
+            label63.ForeColor = Color.White;
+            label63.Location = new Point(791, 26);
             label63.Name = "label63";
-            label63.Size = new Size(61, 34);
+            label63.Size = new Size(97, 43);
             label63.TabIndex = 44;
             label63.Text = "PTR";
             // 
             // txtLoadLossctr
             // 
-            txtLoadLossctr.Location = new Point(1066, 23);
+            txtLoadLossctr.Location = new Point(1066, 26);
             txtLoadLossctr.Name = "txtLoadLossctr";
             txtLoadLossctr.Size = new Size(115, 39);
             txtLoadLossctr.TabIndex = 48;
             txtLoadLossctr.Text = "1/1";
-            // 
-            // txtLoadLossptr
-            // 
-            txtLoadLossptr.Location = new Point(849, 23);
-            txtLoadLossptr.Name = "txtLoadLossptr";
-            txtLoadLossptr.Size = new Size(115, 39);
-            txtLoadLossptr.TabIndex = 47;
-            txtLoadLossptr.Text = "1/1";
             // 
             // label64
             // 
@@ -3787,18 +3779,21 @@ namespace Transformer
             // 
             // label67
             // 
-            label67.Font = new Font("Segoe UI", 9F, FontStyle.Bold);
-            label67.Location = new Point(549, 7);
+            label67.BackColor = Color.FromArgb(0, 150, 136);
+            label67.Font = new Font("Segoe UI", 10F, FontStyle.Bold);
+            label67.ForeColor = Color.White;
+            label67.Location = new Point(529, 7);
             label67.Name = "label67";
-            label67.Size = new Size(195, 35);
+            label67.Size = new Size(215, 43);
             label67.TabIndex = 1;
             label67.Text = "Frequency [Hz]";
             // 
             // txtLoadLossFreq
             // 
-            txtLoadLossFreq.Location = new Point(773, 6);
+            txtLoadLossFreq.Font = new Font("Segoe UI", 10F);
+            txtLoadLossFreq.Location = new Point(745, 7);
             txtLoadLossFreq.Name = "txtLoadLossFreq";
-            txtLoadLossFreq.Size = new Size(80, 39);
+            txtLoadLossFreq.Size = new Size(107, 43);
             txtLoadLossFreq.TabIndex = 31;
             // 
             // label68
@@ -3869,13 +3864,50 @@ namespace Transformer
             // 
             // label62
             // 
-            label62.AutoSize = true;
             label62.Font = new Font("Arial Black", 12F, FontStyle.Bold);
-            label62.Location = new Point(11, 4);
+            label62.Location = new Point(9, 4);
             label62.Name = "label62";
-            label62.Size = new Size(284, 45);
+            label62.Size = new Size(166, 45);
             label62.TabIndex = 31;
             label62.Text = "Load Loss Test";
+            // 
+            // TxtVoltage
+            // 
+            TxtVoltage.BorderStyle = BorderStyle.FixedSingle;
+            TxtVoltage.Font = new Font("Segoe UI", 10F);
+            TxtVoltage.Location = new Point(697, 26);
+            TxtVoltage.Name = "TxtVoltage";
+            TxtVoltage.Size = new Size(83, 43);
+            TxtVoltage.TabIndex = 31;
+            TxtVoltage.Text = "11000";
+            // 
+            // TxtRating
+            // 
+            TxtRating.BorderStyle = BorderStyle.FixedSingle;
+            TxtRating.Font = new Font("Segoe UI", 10F);
+            TxtRating.Location = new Point(525, 26);
+            TxtRating.Name = "TxtRating";
+            TxtRating.Size = new Size(66, 43);
+            TxtRating.TabIndex = 31;
+            TxtRating.Text = "11";
+            // 
+            // txtLoadLossTap
+            // 
+            txtLoadLossTap.BorderStyle = BorderStyle.FixedSingle;
+            txtLoadLossTap.Font = new Font("Segoe UI", 10F);
+            txtLoadLossTap.Location = new Point(342, 26);
+            txtLoadLossTap.Name = "txtLoadLossTap";
+            txtLoadLossTap.Size = new Size(66, 43);
+            txtLoadLossTap.TabIndex = 31;
+            // 
+            // txtLoadLossptr
+            // 
+            txtLoadLossptr.Font = new Font("Segoe UI", 10F);
+            txtLoadLossptr.Location = new Point(889, 26);
+            txtLoadLossptr.Name = "txtLoadLossptr";
+            txtLoadLossptr.Size = new Size(97, 43);
+            txtLoadLossptr.TabIndex = 47;
+            txtLoadLossptr.Text = "1/1";
             // 
             // panel8
             // 
@@ -3902,10 +3934,10 @@ namespace Transformer
             // label100
             // 
             label100.AutoSize = true;
-            label100.Font = new Font("Segoe UI", 9F, FontStyle.Bold);
-            label100.Location = new Point(962, 185);
+            label100.Font = new Font("Segoe UI", 10F, FontStyle.Bold);
+            label100.Location = new Point(966, 183);
             label100.Name = "label100";
-            label100.Size = new Size(53, 32);
+            label100.Size = new Size(61, 37);
             label100.TabIndex = 55;
             label100.Text = "mA";
             // 
@@ -3913,7 +3945,7 @@ namespace Transformer
             // 
             label78.AutoSize = true;
             label78.Font = new Font("Segoe UI", 9F, FontStyle.Bold);
-            label78.Location = new Point(966, 49);
+            label78.Location = new Point(974, 47);
             label78.Name = "label78";
             label78.Size = new Size(53, 32);
             label78.TabIndex = 55;
@@ -3922,100 +3954,100 @@ namespace Transformer
             // label99
             // 
             label99.AutoSize = true;
-            label99.Font = new Font("Segoe UI", 9F, FontStyle.Bold);
-            label99.Location = new Point(722, 184);
+            label99.Font = new Font("Segoe UI", 10F, FontStyle.Bold);
+            label99.Location = new Point(726, 182);
             label99.Name = "label99";
-            label99.Size = new Size(214, 32);
+            label99.Size = new Size(241, 37);
             label99.TabIndex = 55;
             label99.Text = "Leakage Current :";
             // 
             // label80
             // 
             label80.AutoSize = true;
-            label80.Font = new Font("Segoe UI", 9F, FontStyle.Bold);
-            label80.Location = new Point(962, 149);
+            label80.Font = new Font("Segoe UI", 10F, FontStyle.Bold);
+            label80.Location = new Point(966, 147);
             label80.Name = "label80";
-            label80.Size = new Size(43, 32);
+            label80.Size = new Size(50, 37);
             label80.TabIndex = 55;
             label80.Text = "kV";
             // 
             // label77
             // 
             label77.AutoSize = true;
-            label77.Font = new Font("Segoe UI", 9F, FontStyle.Bold);
-            label77.Location = new Point(726, 48);
+            label77.Font = new Font("Segoe UI", 10F, FontStyle.Bold);
+            label77.Location = new Point(726, 46);
             label77.Name = "label77";
-            label77.Size = new Size(214, 32);
+            label77.Size = new Size(241, 37);
             label77.TabIndex = 55;
             label77.Text = "Leakage Current :";
             // 
             // label79
             // 
             label79.AutoSize = true;
-            label79.Font = new Font("Segoe UI", 9F, FontStyle.Bold);
-            label79.Location = new Point(722, 146);
+            label79.Font = new Font("Segoe UI", 10F, FontStyle.Bold);
+            label79.Location = new Point(726, 144);
             label79.Name = "label79";
-            label79.Size = new Size(210, 32);
+            label79.Size = new Size(238, 37);
             label79.TabIndex = 55;
             label79.Text = "Voltage Applied :";
             // 
             // label72
             // 
             label72.AutoSize = true;
-            label72.Font = new Font("Segoe UI", 9F, FontStyle.Bold);
-            label72.Location = new Point(966, 13);
+            label72.Font = new Font("Segoe UI", 10F, FontStyle.Bold);
+            label72.Location = new Point(966, 8);
             label72.Name = "label72";
-            label72.Size = new Size(43, 32);
+            label72.Size = new Size(50, 37);
             label72.TabIndex = 55;
             label72.Text = "kV";
             // 
             // label71
             // 
             label71.AutoSize = true;
-            label71.Font = new Font("Segoe UI", 9F, FontStyle.Bold);
-            label71.Location = new Point(726, 10);
+            label71.Font = new Font("Segoe UI", 10F, FontStyle.Bold);
+            label71.Location = new Point(726, 8);
             label71.Name = "label71";
-            label71.Size = new Size(210, 32);
+            label71.Size = new Size(238, 37);
             label71.TabIndex = 55;
             label71.Text = "Voltage Applied :";
             // 
             // label121
             // 
             label121.AutoSize = true;
-            label121.Font = new Font("Segoe UI", 9F, FontStyle.Bold);
-            label121.Location = new Point(251, 181);
+            label121.Font = new Font("Segoe UI", 10F, FontStyle.Bold);
+            label121.Location = new Point(272, 181);
             label121.Name = "label121";
-            label121.Size = new Size(41, 32);
+            label121.Size = new Size(47, 37);
             label121.TabIndex = 55;
             label121.Text = "LV";
             // 
             // label75
             // 
             label75.AutoSize = true;
-            label75.Font = new Font("Segoe UI", 9F, FontStyle.Bold);
-            label75.Location = new Point(251, 48);
+            label75.Font = new Font("Segoe UI", 10F, FontStyle.Bold);
+            label75.Location = new Point(272, 46);
             label75.Name = "label75";
-            label75.Size = new Size(48, 32);
+            label75.Size = new Size(56, 37);
             label75.TabIndex = 55;
             label75.Text = "HV";
             // 
             // label119
             // 
             label119.AutoSize = true;
-            label119.Font = new Font("Segoe UI", 9F, FontStyle.Bold);
-            label119.Location = new Point(37, 181);
+            label119.Font = new Font("Segoe UI", 10F, FontStyle.Bold);
+            label119.Location = new Point(37, 179);
             label119.Name = "label119";
-            label119.Size = new Size(210, 32);
+            label119.Size = new Size(238, 37);
             label119.TabIndex = 55;
             label119.Text = "Voltage Applied :";
             // 
             // label74
             // 
             label74.AutoSize = true;
-            label74.Font = new Font("Segoe UI", 9F, FontStyle.Bold);
-            label74.Location = new Point(37, 48);
+            label74.Font = new Font("Segoe UI", 10F, FontStyle.Bold);
+            label74.Location = new Point(37, 46);
             label74.Name = "label74";
-            label74.Size = new Size(210, 32);
+            label74.Size = new Size(238, 37);
             label74.TabIndex = 55;
             label74.Text = "Voltage Applied :";
             // 
@@ -4052,8 +4084,8 @@ namespace Transformer
             panel7.Controls.Add(txtInducedVoltage);
             panel7.Controls.Add(label69);
             panel7.Controls.Add(label70);
-            panel7.Controls.Add(textBox1);
-            panel7.Controls.Add(textBox2);
+            panel7.Controls.Add(txtinducedctr);
+            panel7.Controls.Add(txtinducedptr);
             panel7.Controls.Add(label76);
             panel7.Controls.Add(lblA3);
             panel7.Controls.Add(lblA2);
@@ -4077,107 +4109,129 @@ namespace Transformer
             // 
             // label69
             // 
+            label69.BackColor = Color.FromArgb(0, 150, 136);
             label69.BorderStyle = BorderStyle.FixedSingle;
-            label69.Font = new Font("Segoe UI", 9F, FontStyle.Bold);
-            label69.Location = new Point(948, 37);
+            label69.Font = new Font("Segoe UI", 10F, FontStyle.Bold);
+            label69.ForeColor = Color.White;
+            label69.Location = new Point(925, 41);
             label69.Name = "label69";
-            label69.Size = new Size(61, 34);
+            label69.Size = new Size(96, 43);
             label69.TabIndex = 53;
             label69.Text = "CTR";
             // 
             // label70
             // 
+            label70.BackColor = Color.FromArgb(0, 150, 136);
             label70.BorderStyle = BorderStyle.FixedSingle;
-            label70.Font = new Font("Segoe UI", 9F, FontStyle.Bold);
-            label70.Location = new Point(750, 37);
+            label70.Font = new Font("Segoe UI", 10F, FontStyle.Bold);
+            label70.ForeColor = Color.White;
+            label70.Location = new Point(694, 41);
             label70.Name = "label70";
-            label70.Size = new Size(61, 34);
+            label70.Size = new Size(96, 43);
             label70.TabIndex = 50;
             label70.Text = "PTR";
             // 
-            // textBox1
+            // txtinducedctr
             // 
-            textBox1.Location = new Point(1015, 33);
-            textBox1.Name = "textBox1";
-            textBox1.Size = new Size(115, 39);
-            textBox1.TabIndex = 52;
+            txtinducedctr.Font = new Font("Segoe UI", 10F);
+            txtinducedctr.Location = new Point(1024, 41);
+            txtinducedctr.Name = "txtinducedctr";
+            txtinducedctr.Size = new Size(115, 43);
+            txtinducedctr.TabIndex = 52;
             // 
-            // textBox2
+            // txtinducedptr
             // 
-            textBox2.Location = new Point(819, 33);
-            textBox2.Name = "textBox2";
-            textBox2.Size = new Size(115, 39);
-            textBox2.TabIndex = 51;
+            txtinducedptr.AcceptsReturn = true;
+            txtinducedptr.Font = new Font("Segoe UI", 10F);
+            txtinducedptr.Location = new Point(791, 41);
+            txtinducedptr.Name = "txtinducedptr";
+            txtinducedptr.Size = new Size(115, 43);
+            txtinducedptr.TabIndex = 51;
             // 
             // label76
             // 
-            label76.AutoSize = true;
             label76.Font = new Font("Arial Black", 10F, FontStyle.Bold);
-            label76.Location = new Point(11, 37);
+            label76.Location = new Point(11, 1);
             label76.Name = "label76";
-            label76.Size = new Size(409, 38);
+            label76.Size = new Size(337, 38);
             label76.TabIndex = 31;
             label76.Text = "Induced Over Voltage Test";
             // 
             // lblA3
             // 
-            lblA3.AutoSize = true;
-            lblA3.Font = new Font("Segoe UI", 9F, FontStyle.Bold);
-            lblA3.Location = new Point(645, 41);
+            lblA3.BackColor = Color.FromArgb(0, 150, 136);
+            lblA3.Font = new Font("Segoe UI", 10F, FontStyle.Bold);
+            lblA3.ForeColor = Color.White;
+            lblA3.Location = new Point(521, 41);
             lblA3.Name = "lblA3";
-            lblA3.Size = new Size(76, 32);
+            lblA3.Size = new Size(84, 43);
             lblA3.TabIndex = 55;
             lblA3.Text = "A3 = ";
             // 
             // lblA2
             // 
-            lblA2.AutoSize = true;
-            lblA2.Font = new Font("Segoe UI", 9F, FontStyle.Bold);
-            lblA2.Location = new Point(540, 43);
+            lblA2.BackColor = Color.FromArgb(0, 150, 136);
+            lblA2.Font = new Font("Segoe UI", 10F, FontStyle.Bold);
+            lblA2.ForeColor = Color.White;
+            lblA2.Location = new Point(373, 41);
             lblA2.Name = "lblA2";
-            lblA2.Size = new Size(76, 32);
+            lblA2.Size = new Size(84, 43);
             lblA2.TabIndex = 55;
             lblA2.Text = "A2 = ";
             // 
             // lblA1
             // 
-            lblA1.AutoSize = true;
-            lblA1.Font = new Font("Segoe UI", 9F, FontStyle.Bold);
-            lblA1.Location = new Point(425, 43);
+            lblA1.BackColor = Color.FromArgb(0, 150, 136);
+            lblA1.Font = new Font("Segoe UI", 10F, FontStyle.Bold);
+            lblA1.ForeColor = Color.White;
+            lblA1.Location = new Point(228, 41);
             lblA1.Name = "lblA1";
-            lblA1.Size = new Size(76, 32);
+            lblA1.Size = new Size(84, 43);
             lblA1.TabIndex = 55;
             lblA1.Text = "A1 = ";
             // 
             // lbl_iov_curr3
             // 
-            lbl_iov_curr3.AutoSize = true;
-            lbl_iov_curr3.Font = new Font("Segoe UI", 9F, FontStyle.Bold);
-            lbl_iov_curr3.Location = new Point(719, 41);
+            lbl_iov_curr3.BackColor = Color.White;
+            lbl_iov_curr3.Font = new Font("Segoe UI", 10F, FontStyle.Bold);
+            lbl_iov_curr3.Location = new Point(607, 41);
             lbl_iov_curr3.Name = "lbl_iov_curr3";
-            lbl_iov_curr3.Size = new Size(28, 32);
+            lbl_iov_curr3.Size = new Size(53, 43);
             lbl_iov_curr3.TabIndex = 55;
             lbl_iov_curr3.Text = "2";
+            lbl_iov_curr3.TextAlign = ContentAlignment.MiddleCenter;
             // 
             // lbl_iov_curr2
             // 
-            lbl_iov_curr2.AutoSize = true;
-            lbl_iov_curr2.Font = new Font("Segoe UI", 9F, FontStyle.Bold);
-            lbl_iov_curr2.Location = new Point(614, 43);
+            lbl_iov_curr2.BackColor = Color.White;
+            lbl_iov_curr2.Font = new Font("Segoe UI", 10F, FontStyle.Bold);
+            lbl_iov_curr2.Location = new Point(461, 41);
             lbl_iov_curr2.Name = "lbl_iov_curr2";
-            lbl_iov_curr2.Size = new Size(28, 32);
+            lbl_iov_curr2.Size = new Size(53, 43);
             lbl_iov_curr2.TabIndex = 55;
             lbl_iov_curr2.Text = "2";
             // 
             // lbl_iov_curr1
             // 
-            lbl_iov_curr1.AutoSize = true;
-            lbl_iov_curr1.Font = new Font("Segoe UI", 9F, FontStyle.Bold);
-            lbl_iov_curr1.Location = new Point(499, 43);
+            lbl_iov_curr1.BackColor = Color.White;
+            lbl_iov_curr1.Font = new Font("Segoe UI", 10F, FontStyle.Bold);
+            lbl_iov_curr1.ForeColor = Color.Black;
+            lbl_iov_curr1.Location = new Point(312, 41);
             lbl_iov_curr1.Name = "lbl_iov_curr1";
-            lbl_iov_curr1.Size = new Size(28, 32);
+            lbl_iov_curr1.Size = new Size(53, 43);
             lbl_iov_curr1.TabIndex = 55;
             lbl_iov_curr1.Text = "2";
+            lbl_iov_curr1.TextAlign = ContentAlignment.MiddleCenter;
+            // 
+            // label120
+            // 
+            label120.AutoSize = true;
+            label120.Font = new Font("Segoe UI", 9F, FontStyle.Bold);
+            label120.Location = new Point(919, 21);
+            label120.Name = "label120";
+            label120.Size = new Size(104, 32);
+            label120.TabIndex = 49;
+            label120.Text = "Sr. No. :";
             // 
             // pnlHvTestParameters
             // 
@@ -4747,7 +4801,7 @@ namespace Transformer
             // 
             // pnlRightSlider
             // 
-            pnlRightSlider.BackColor = Color.FromArgb(240, 240, 240);
+            pnlRightSlider.BackColor = Color.White;
             pnlRightSlider.BorderStyle = BorderStyle.FixedSingle;
             pnlRightSlider.Dock = DockStyle.Left;
             pnlRightSlider.LargeImageList = imageList2;
@@ -4915,8 +4969,8 @@ namespace Transformer
             PnlSelectTest1.ResumeLayout(false);
             PnlSelectTest1.PerformLayout();
             pnlRight.ResumeLayout(false);
-            pnlRight.PerformLayout();
             pnlHV.ResumeLayout(false);
+            pnlHV.PerformLayout();
             panel10.ResumeLayout(false);
             ((System.ComponentModel.ISupportInitialize)dgvHVIR).EndInit();
             ((System.ComponentModel.ISupportInitialize)dgvHVVoltRatio).EndInit();
@@ -5091,7 +5145,6 @@ namespace Transformer
         private Label label76;
         private TextBox txtTapNo;
         private TextBox txtFrequency;
-        private Label label84;
         private Label label85;
         private TextBox txtptr;
         private TextBox txtctr;
@@ -5130,8 +5183,8 @@ namespace Transformer
         private RichTextBox txtInducedVoltage;
         private Label label69;
         private Label label70;
-        private TextBox textBox1;
-        private TextBox textBox2;
+        private TextBox txtinducedctr;
+        private TextBox txtinducedptr;
         private Panel panel8;
         private RichTextBox TxtHV;
         private Label label73;
@@ -5329,5 +5382,6 @@ namespace Transformer
         private DataGridViewTextBoxColumn dataGridViewTextBoxColumn35;
         private DataGridViewTextBoxColumn dataGridViewTextBoxColumn40;
         private DataGridViewTextBoxColumn dataGridViewTextBoxColumn41;
+        private Label lblDataBits;
     }
 }

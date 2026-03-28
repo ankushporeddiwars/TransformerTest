@@ -2,28 +2,10 @@ using Transformer.Applications.Services;
 using Transformer.Domain.Entities;
 using System.Data;
 using Transformer.Utility;
-using System.Reflection;
-using System.Windows.Forms;
-using static System.Windows.Forms.VisualStyles.VisualStyleElement;
 using Microsoft.EntityFrameworkCore;
 using Transformer.Infrastructure.Data;
 using Transformer.Applications.DTOs;
-using System.Diagnostics;
-using static System.Windows.Forms.VisualStyles.VisualStyleElement.Button;
-using System.Drawing;
-using System.IO;
-using static System.Net.WebRequestMethods;
-using System.Collections.Concurrent;
-using System.Diagnostics.Metrics;
-using static System.Net.Mime.MediaTypeNames;
-using Microsoft.IdentityModel.Tokens;
-using System.ComponentModel;
 using Microsoft.Extensions.DependencyInjection;
-using System.Collections;
-using Microsoft.VisualBasic.ApplicationServices;
-using static System.Windows.Forms.VisualStyles.VisualStyleElement.ProgressBar;
-using System;
-using System.IO.Ports;
 
 namespace Transformer
 {
@@ -829,8 +811,8 @@ namespace Transformer
                 var inducedTest = testData.InducedOverVoltageTests.First();
                 txtInducedFreq.Text = inducedTest.Frequency?.ToString();
                 txtInducedTime.Text = inducedTest.Time?.ToString();
-                textBox1.Text = inducedTest.CTRatio?.ToString();
-                textBox2.Text = inducedTest.PTRatio?.ToString();
+                txtinducedctr.Text = inducedTest.CTRatio?.ToString();
+                txtinducedptr.Text = inducedTest.PTRatio?.ToString();
                 txtInducedVoltage.Text = inducedTest.AppliedVoltage;
             }
 
@@ -1253,8 +1235,8 @@ namespace Transformer
                     SerialNumber = _currentSerialNumber,
                     Frequency = decimal.TryParse(txtInducedFreq.Text, out var freq) ? freq : null,
                     Time = decimal.TryParse(txtInducedTime.Text, out var time) ? time : null,
-                    CTRatio = int.TryParse(textBox1.Text, out var ctr) ? ctr : null,
-                    PTRatio = int.TryParse(textBox2.Text, out var ptr) ? ptr : null,
+                    CTRatio = int.TryParse(txtinducedctr.Text, out var ctr) ? ctr : null,
+                    PTRatio = int.TryParse(txtinducedptr.Text, out var ptr) ? ptr : null,
                     AppliedVoltage = txtInducedVoltage.Text
                 };
                 var saved = await _testManager.SaveInducedOverVoltageAsync(GlobalState.BulkMainID, _currentLotId, _currentSerialNumber, test);

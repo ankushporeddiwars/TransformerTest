@@ -286,7 +286,7 @@ namespace Transformer
             // 
             // lblTimeout
             // 
-            lblTimeout.BackColor = Color.FromArgb(16, 185, 129);
+            lblTimeout.BackColor = Color.FromArgb(0, 150, 136);
             lblTimeout.Font = new Font("Segoe UI", 10F, FontStyle.Bold);
             lblTimeout.ForeColor = Color.White;
             lblTimeout.Location = new Point(37, 785);
@@ -298,7 +298,7 @@ namespace Transformer
             // 
             // lblStopBits
             // 
-            lblStopBits.BackColor = Color.FromArgb(16, 185, 129);
+            lblStopBits.BackColor = Color.FromArgb(0, 150, 136);
             lblStopBits.Font = new Font("Segoe UI", 10F, FontStyle.Bold);
             lblStopBits.ForeColor = Color.White;
             lblStopBits.Location = new Point(37, 700);
@@ -310,7 +310,7 @@ namespace Transformer
             // 
             // lblParity
             // 
-            lblParity.BackColor = Color.FromArgb(16, 185, 129);
+            lblParity.BackColor = Color.FromArgb(0, 150, 136);
             lblParity.Font = new Font("Segoe UI", 10F, FontStyle.Bold);
             lblParity.ForeColor = Color.White;
             lblParity.Location = new Point(37, 614);
@@ -322,7 +322,7 @@ namespace Transformer
             // 
             // lblDataBits
             // 
-            lblDataBits.BackColor = Color.FromArgb(16, 185, 129);
+            lblDataBits.BackColor = Color.FromArgb(0, 150, 136);
             lblDataBits.Font = new Font("Segoe UI", 10F, FontStyle.Bold);
             lblDataBits.ForeColor = Color.White;
             lblDataBits.Location = new Point(37, 529);
@@ -334,7 +334,7 @@ namespace Transformer
             // 
             // lblBaudRate
             // 
-            lblBaudRate.BackColor = Color.FromArgb(16, 185, 129);
+            lblBaudRate.BackColor = Color.FromArgb(0, 150, 136);
             lblBaudRate.Font = new Font("Segoe UI", 10F, FontStyle.Bold);
             lblBaudRate.ForeColor = Color.White;
             lblBaudRate.Location = new Point(37, 444);
@@ -346,7 +346,7 @@ namespace Transformer
             // 
             // lblComPort
             // 
-            lblComPort.BackColor = Color.FromArgb(16, 185, 129);
+            lblComPort.BackColor = Color.FromArgb(0, 150, 136);
             lblComPort.Font = new Font("Segoe UI", 10F, FontStyle.Bold);
             lblComPort.ForeColor = Color.White;
             lblComPort.Location = new Point(37, 358);
@@ -358,7 +358,7 @@ namespace Transformer
             // 
             // lblConnectionString
             // 
-            lblConnectionString.BackColor = Color.FromArgb(16, 185, 129);
+            lblConnectionString.BackColor = Color.FromArgb(0, 150, 136);
             lblConnectionString.Font = new Font("Segoe UI", 10F, FontStyle.Bold);
             lblConnectionString.ForeColor = Color.White;
             lblConnectionString.Location = new Point(37, 273);
@@ -370,7 +370,7 @@ namespace Transformer
             // 
             // lblInstrumentType
             // 
-            lblInstrumentType.BackColor = Color.FromArgb(16, 185, 129);
+            lblInstrumentType.BackColor = Color.FromArgb(0, 150, 136);
             lblInstrumentType.Font = new Font("Segoe UI", 10F, FontStyle.Bold);
             lblInstrumentType.ForeColor = Color.White;
             lblInstrumentType.Location = new Point(37, 188);
@@ -382,7 +382,7 @@ namespace Transformer
             // 
             // lblInstrumentName
             // 
-            lblInstrumentName.BackColor = Color.FromArgb(16, 185, 129);
+            lblInstrumentName.BackColor = Color.FromArgb(0, 150, 136);
             lblInstrumentName.Font = new Font("Segoe UI", 10F, FontStyle.Bold);
             lblInstrumentName.ForeColor = Color.White;
             lblInstrumentName.Location = new Point(37, 102);
