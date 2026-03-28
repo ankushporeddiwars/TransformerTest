@@ -165,26 +165,20 @@ namespace Transformer
 
         private void OpenChildForm(Form childForm)
         {
-            // Hide existing content
-            //tabControl.Visible = false;
-            //pnlActions.Visible = false;
-            // Set up child form
+            // Close any existing child forms
+            foreach (Control c in pnlContent.Controls.OfType<Form>().ToList())
+                c.Dispose();
+            pnlContent.Controls.Clear();
+
             childForm.TopLevel = false;
             childForm.FormBorderStyle = FormBorderStyle.None;
             childForm.Dock = DockStyle.Fill;
-            childForm.Margin = new Padding(0, 100, 0, 0);
 
-            // Add to main form below header
-            this.Controls.Add(childForm);
+            pnlContent.Controls.Add(childForm);
             childForm.BringToFront();
             childForm.Show();
 
-            // Handle child form closing
-            childForm.FormClosed += (s, e) =>
-            {
-                //tabControl.Visible = true;
-                // pnlActions.Visible = true;
-            };
+            childForm.FormClosed += (s, e) => pnlContent.Controls.Remove(childForm);
         }
 
         private void btnInstruments_Click(object sender, EventArgs e)

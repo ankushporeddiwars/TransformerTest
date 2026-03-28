@@ -21,8 +21,16 @@ namespace Transformer
             btnInstruments = new Button();
             btnMain = new Button();
             lblTitle = new Label();
+            pnlContent = new Panel();
             pnlHeader.SuspendLayout();
             SuspendLayout();
+            // 
+            // pnlContent
+            // 
+            pnlContent.Dock = DockStyle.Fill;
+            pnlContent.Location = new Point(0, 85);
+            pnlContent.Name = "pnlContent";
+            pnlContent.TabIndex = 2;
             // 
             // pnlHeader
             // 
@@ -124,6 +132,7 @@ namespace Transformer
             AutoScaleMode = AutoScaleMode.Font;
             BackColor = Color.FromArgb(248, 250, 252);
             ClientSize = new Size(2389, 1493);
+            Controls.Add(pnlContent);
             Controls.Add(pnlHeader);
             Margin = new Padding(6);
             MaximizeBox = false;
@@ -138,6 +147,7 @@ namespace Transformer
         }
 
         private Panel pnlHeader;
+        private Panel pnlContent;
         private Label lblTitle;
         private Button btnMain;
         private Button btnInstruments;
