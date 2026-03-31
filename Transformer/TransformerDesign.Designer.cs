@@ -155,9 +155,19 @@
             CmbHVtoE = new ComboBox();
             cmbTime = new ComboBox();
             tabNoLoadLoss = new TabPage();
+            groupBox5 = new GroupBox();
+            label55 = new Label();
+            label54 = new Label();
+            label53 = new Label();
+            txtC = new TextBox();
+            txtB = new TextBox();
+            txtA = new TextBox();
+            chkNllCT = new CheckBox();
             label37 = new Label();
+            label52 = new Label();
             label36 = new Label();
             cmbPTRatio = new ComboBox();
+            CmbNLLEnergised = new ComboBox();
             cmbCTRatio = new ComboBox();
             txtNoLoadCurrent = new TextBox();
             label34 = new Label();
@@ -216,6 +226,7 @@
             tabVoltageRatio.SuspendLayout();
             tabInsulationResistance.SuspendLayout();
             tabNoLoadLoss.SuspendLayout();
+            groupBox5.SuspendLayout();
             tabLoadLoss.SuspendLayout();
             grbCalculation.SuspendLayout();
             tabIOVT.SuspendLayout();
@@ -1656,9 +1667,13 @@
             // 
             // tabNoLoadLoss
             // 
+            tabNoLoadLoss.Controls.Add(groupBox5);
+            tabNoLoadLoss.Controls.Add(chkNllCT);
             tabNoLoadLoss.Controls.Add(label37);
+            tabNoLoadLoss.Controls.Add(label52);
             tabNoLoadLoss.Controls.Add(label36);
             tabNoLoadLoss.Controls.Add(cmbPTRatio);
+            tabNoLoadLoss.Controls.Add(CmbNLLEnergised);
             tabNoLoadLoss.Controls.Add(cmbCTRatio);
             tabNoLoadLoss.Controls.Add(txtNoLoadCurrent);
             tabNoLoadLoss.Controls.Add(label34);
@@ -1672,6 +1687,91 @@
             tabNoLoadLoss.Text = "No Load Loss";
             tabNoLoadLoss.UseVisualStyleBackColor = true;
             // 
+            // groupBox5
+            // 
+            groupBox5.Controls.Add(label55);
+            groupBox5.Controls.Add(label54);
+            groupBox5.Controls.Add(label53);
+            groupBox5.Controls.Add(txtC);
+            groupBox5.Controls.Add(txtB);
+            groupBox5.Controls.Add(txtA);
+            groupBox5.Location = new Point(1105, 41);
+            groupBox5.Name = "groupBox5";
+            groupBox5.Size = new Size(661, 139);
+            groupBox5.TabIndex = 25;
+            groupBox5.TabStop = false;
+            groupBox5.Text = "Voltage Trip (%)";
+            // 
+            // label55
+            // 
+            label55.AutoSize = true;
+            label55.Location = new Point(565, 35);
+            label55.Name = "label55";
+            label55.Size = new Size(29, 32);
+            label55.TabIndex = 21;
+            label55.Text = "C";
+            // 
+            // label54
+            // 
+            label54.AutoSize = true;
+            label54.Location = new Point(316, 35);
+            label54.Name = "label54";
+            label54.Size = new Size(28, 32);
+            label54.TabIndex = 21;
+            label54.Text = "B";
+            // 
+            // label53
+            // 
+            label53.AutoSize = true;
+            label53.Location = new Point(70, 44);
+            label53.Name = "label53";
+            label53.Size = new Size(29, 32);
+            label53.TabIndex = 21;
+            label53.Text = "A";
+            // 
+            // txtC
+            // 
+            txtC.Font = new Font("Segoe UI", 9F);
+            txtC.Location = new Point(503, 82);
+            txtC.Margin = new Padding(6);
+            txtC.Name = "txtC";
+            txtC.Size = new Size(155, 39);
+            txtC.TabIndex = 20;
+            txtC.Text = "3";
+            txtC.TextAlign = HorizontalAlignment.Center;
+            // 
+            // txtB
+            // 
+            txtB.Font = new Font("Segoe UI", 9F);
+            txtB.Location = new Point(256, 82);
+            txtB.Margin = new Padding(6);
+            txtB.Name = "txtB";
+            txtB.Size = new Size(155, 39);
+            txtB.TabIndex = 20;
+            txtB.Text = "3";
+            txtB.TextAlign = HorizontalAlignment.Center;
+            // 
+            // txtA
+            // 
+            txtA.Font = new Font("Segoe UI", 9F);
+            txtA.Location = new Point(9, 82);
+            txtA.Margin = new Padding(6);
+            txtA.Name = "txtA";
+            txtA.Size = new Size(155, 39);
+            txtA.TabIndex = 20;
+            txtA.Text = "3";
+            txtA.TextAlign = HorizontalAlignment.Center;
+            // 
+            // chkNllCT
+            // 
+            chkNllCT.AutoSize = true;
+            chkNllCT.Location = new Point(913, 252);
+            chkNllCT.Name = "chkNllCT";
+            chkNllCT.Size = new Size(74, 36);
+            chkNllCT.TabIndex = 24;
+            chkNllCT.Text = "CT";
+            chkNllCT.UseVisualStyleBackColor = true;
+            // 
             // label37
             // 
             label37.AutoSize = true;
@@ -1682,6 +1782,17 @@
             label37.Size = new Size(113, 32);
             label37.TabIndex = 23;
             label37.Text = "PT Ratio :";
+            // 
+            // label52
+            // 
+            label52.AutoSize = true;
+            label52.Font = new Font("Segoe UI", 9F);
+            label52.Location = new Point(886, 189);
+            label52.Margin = new Padding(6, 0, 6, 0);
+            label52.Name = "label52";
+            label52.Size = new Size(192, 32);
+            label52.TabIndex = 23;
+            label52.Text = "Energised From :";
             // 
             // label36
             // 
@@ -1704,6 +1815,18 @@
             cmbPTRatio.Name = "cmbPTRatio";
             cmbPTRatio.Size = new Size(155, 40);
             cmbPTRatio.TabIndex = 21;
+            // 
+            // CmbNLLEnergised
+            // 
+            CmbNLLEnergised.DropDownStyle = ComboBoxStyle.DropDownList;
+            CmbNLLEnergised.Font = new Font("Segoe UI", 9F);
+            CmbNLLEnergised.FormattingEnabled = true;
+            CmbNLLEnergised.Items.AddRange(new object[] { "Select One", "HV", "LV" });
+            CmbNLLEnergised.Location = new Point(1090, 189);
+            CmbNLLEnergised.Margin = new Padding(6);
+            CmbNLLEnergised.Name = "CmbNLLEnergised";
+            CmbNLLEnergised.Size = new Size(155, 40);
+            CmbNLLEnergised.TabIndex = 22;
             // 
             // cmbCTRatio
             // 
@@ -2277,6 +2400,8 @@
             tabInsulationResistance.PerformLayout();
             tabNoLoadLoss.ResumeLayout(false);
             tabNoLoadLoss.PerformLayout();
+            groupBox5.ResumeLayout(false);
+            groupBox5.PerformLayout();
             tabLoadLoss.ResumeLayout(false);
             tabLoadLoss.PerformLayout();
             grbCalculation.ResumeLayout(false);
@@ -2468,5 +2593,15 @@
         private ComboBox CmbHVtoLV;
         private ComboBox CmbLVtoE;
         private ComboBox CmbHVtoE;
+        private Label label52;
+        private ComboBox CmbNLLEnergised;
+        private CheckBox chkNllCT;
+        private GroupBox groupBox5;
+        private TextBox txtC;
+        private TextBox txtB;
+        private TextBox txtA;
+        private Label label55;
+        private Label label54;
+        private Label label53;
     }
 }

@@ -52,5 +52,11 @@ namespace Transformer.Applications.Services
             try { return await _transformerRepo.GetVoltageRatioBySerialNoAsync(serialNo); }
             catch (Exception ex) { _logger.LogError($"TransformerService: GetVoltageRatioBySerialNoAsync failed for SerialNo={serialNo}", ex); throw; }
         }
+
+        public async Task<IEnumerable<HeadersForVectorResult>> GetHeadersForVectorAsync(int bulkMainId)
+        {
+            try { return await _transformerRepo.GetHeadersForVectorAsync(bulkMainId); }
+            catch (Exception ex) { _logger.LogError($"TransformerService: GetHeadersForVectorAsync failed for BulkMainId={bulkMainId}", ex); throw; }
+        }
     }
 }

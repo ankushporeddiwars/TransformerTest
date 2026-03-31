@@ -23,6 +23,8 @@ namespace Transformer.Domain.Entities
         public decimal? Losses { get; set; }
         public int? TapNo { get; set; }
         public decimal? Frequency { get; set; }
+        public string? GuarNoLoadLoss { get; set; }
+        public string? GuarNoLoadLossCurr { get; set; }
         public DateTime CreatedDate { get; set; }
         public DateTime? ModifiedDate { get; set; }
 

@@ -1,0 +1,122 @@
+using System.ComponentModel.DataAnnotations;
+using System.ComponentModel.DataAnnotations.Schema;
+
+namespace Transformer.Domain.Entities
+{
+    [Table("TblCTPanel")]
+    public class TblCTPanel
+    {
+        [Key]
+        public int Srno { get; set; }
+        public int? DefaultLang { get; set; }
+        public int? RptDiffLang { get; set; }
+        public int? LLAnnexure { get; set; }
+        public int? LLFreqStary { get; set; }
+        public int? ResisVI { get; set; }
+        public bool? Root3PA { get; set; }
+        public int? LLPrntCalcSheet { get; set; }
+        public int? NLLTrtCorrec { get; set; }
+        public int? TrtPolygraph { get; set; }
+        public int? PtrCtrPA { get; set; }
+        public int? NLLFrqCorr { get; set; }
+        public int? DesignThrdServer { get; set; }
+        public string? DBType { get; set; }
+        public string? DBServer { get; set; }
+        public string? DBProvider { get; set; }
+        public string? DBDataSource { get; set; }
+        public string? DBUserID { get; set; }
+        public string? DBPassword { get; set; }
+        public string? DBConnString { get; set; }
+        public string? RatingUnit { get; set; }
+        public int? RatingUnitValue { get; set; }
+        public string? CustomerType { get; set; }
+        public string? BackupPath { get; set; }
+        public string? RestoreBackupPath { get; set; }
+        public string? VectorImgPath { get; set; }
+        public string? NoiseImgPath { get; set; }
+        public int? WebUpload { get; set; }
+        public string? FTPPath { get; set; }
+        public string? FTPUserID { get; set; }
+        public string? FTPPassword { get; set; }
+        public bool? Vrms { get; set; }
+        public double? VrmsCorrFact { get; set; }
+        public int? DisableShtrSumm { get; set; }
+        public int? ResisTrt { get; set; }
+        public DateOnly? TestDate { get; set; }
+        public string? ErrMsg { get; set; }
+        public bool? NablNotes { get; set; }
+        public string? FTPConnStr { get; set; }
+        public bool? Magbal { get; set; }
+        public bool? IOVTPD { get; set; }
+        public bool? LossTestRatedFrq { get; set; }
+        public bool? ImpAtAmb { get; set; }
+        public bool? NoiseCooling { get; set; }
+        public bool? LossOtherMva { get; set; }
+        public bool? StrayImpCorrection { get; set; }
+        public bool? TapWindLoss { get; set; }
+        public string? IOImagePath { get; set; }
+        public string? WR75 { get; set; }
+        public bool? WRAmb { get; set; }
+        public double? LLPF1 { get; set; }
+        public double? LLPF2 { get; set; }
+        public string? DateFormat { get; set; }
+        public bool? ThirdPartyChkbox { get; set; }
+        public bool? Footer { get; set; }
+        public string? DName { get; set; }
+        public string? DUser { get; set; }
+        public string? DPwd { get; set; }
+        public string? RptServer { get; set; }
+        public bool? CapDisTestMode { get; set; }
+        public bool? ParamPlc { get; set; }
+        public bool? LL50P100P { get; set; }
+        public bool? ChkTDiagram { get; set; }
+        public bool? PHPHPA { get; set; }
+        public bool? ShowNLLAt50 { get; set; }
+        public bool? VRMSPA { get; set; }
+        public string? IndustryType { get; set; }
+        public bool? CapDisTestModeBushing { get; set; }
+        public bool? ShowDateReport { get; set; }
+        public bool? EnbCalibration { get; set; }
+        public bool? DemoExpired { get; set; }
+        public string? TempIn { get; set; }
+        public string? MeterTempIn { get; set; }
+        public string? Client { get; set; }
+        public bool? CorrPowPA { get; set; }
+        public bool? EffSupply { get; set; }
+        public bool? HideHeaderDesc { get; set; }
+        public bool? HideKwKvA { get; set; }
+        public string? LLPower { get; set; }
+        public string? LLVoltage { get; set; }
+        public string? NLLPower { get; set; }
+        public string? NLLVoltage { get; set; }
+        public bool? ShowExCurr { get; set; }
+        public bool? ShowTTPToIBM { get; set; }
+        public bool? ZPSIFormula { get; set; }
+        public bool? NLLDisableW2W3 { get; set; }
+        public bool? LLDisableW2W3 { get; set; }
+        public bool? ChkImpPtrCtr { get; set; }
+        public bool? ChkShowNLLFormula { get; set; }
+        public bool? ChkBaseRating { get; set; }
+        public bool? ShowImpFor50InReport { get; set; }
+        public bool? LLResultLoassesStarRatingPlan { get; set; }
+        public bool? LICalcAsPerFWCW { get; set; }
+        public bool? CertNoAutoIncr { get; set; }
+        public bool? ChkResUnitSetting { get; set; }
+        public bool? LLDisableManualEntry { get; set; }
+        public bool? NLLDisableManualEntry { get; set; }
+        public bool? DisableEffRegRptShortExtShort { get; set; }
+        public bool? ChkRefTempConv { get; set; }
+        public int? ChkZpsiPtr { get; set; }
+        public int? ChkTestLeadResist { get; set; }
+        public string? TestLeadResist { get; set; }
+        public int? NLLChkTestLeadResist { get; set; }
+        public string? NLLTestLeadResist { get; set; }
+        public string? PageNoStart { get; set; }
+        public string? PageNoTotal { get; set; }
+        public string? PrintType { get; set; }
+        public string? ReportNo { get; set; }
+        public string? Location { get; set; }
+        public int? ChkShowResult { get; set; }
+        public string? ULRNo { get; set; }
+    }
+}

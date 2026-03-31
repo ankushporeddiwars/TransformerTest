@@ -6,6 +6,7 @@ using Microsoft.EntityFrameworkCore;
 using Transformer.Infrastructure.Data;
 using Transformer.Applications.DTOs;
 using Microsoft.Extensions.DependencyInjection;
+using Transformer.Infrastructure.Repositories;
 
 namespace Transformer
 {
@@ -360,8 +361,8 @@ namespace Transformer
             dgvInsulationResistance.Rows.Add();
             dgvInsulationResistance.AllowUserToAddRows = false;
             dgvInsulationResistance.Columns[0].Width = label34.Width - padding;
-            dgvInsulationResistance.Columns[1].Width = label36.Width;
-            dgvInsulationResistance.Columns[2].Width = label36.Width;
+            dgvInsulationResistance.Columns[1].Width = LblLV_E_Volt.Width;
+            dgvInsulationResistance.Columns[2].Width = LblLV_E_Volt.Width;
             dgvInsulationResistance.Columns[3].Width = label42.Width;
             dgvInsulationResistance.ScrollBars = ScrollBars.None;
 
@@ -471,6 +472,12 @@ namespace Transformer
             _isSaving = true;
             try
             {
+                // Fetch Data From this function and stored in db  
+                var headers = await _transformerService.GetHeadersForVectorAsync(GlobalState.BulkMainID);
+
+                // Ensure headers is converted to a list to allow indexing  
+                var headersList = headers.ToList();
+
                 var test = new WindingResistanceTest
                 {
                     Id = _savedWindingResistanceId,
@@ -485,7 +492,13 @@ namespace Transformer
                     LV_1U = dgvWindingResistance.Rows[0].Cells["LVUN"].Value?.ToString(),
                     LV_1V = dgvWindingResistance.Rows[0].Cells["LVVN"].Value?.ToString(),
                     LV_1W = dgvWindingResistance.Rows[0].Cells["LVWN"].Value?.ToString(),
-                    ResistanceType = "DC"
+                    ResistanceType = "DC",
+                    hvuphaseinput = headersList[0].Header1,
+                    hvvphaseinput = headersList[0].Header2,
+                    hvwphaseinput = headersList[0].Header3,
+                    lvuphaseinput = headersList[1].Header1,
+                    lvvphaseinput = headersList[1].Header2,
+                    lvwphaseinput = headersList[1].Header3
                 };
 
                 var saved = await _testManager.SaveWindingResistanceAsync(GlobalState.BulkMainID, _currentLotId, _currentSerialNumber, test);
@@ -537,6 +550,7 @@ namespace Transformer
             _isSaving = true;
             try
             {
+               var  result = "Pass";
                 var test = new InsulationTest
                 {
                     Id = _savedInsulationId,
@@ -547,7 +561,11 @@ namespace Transformer
                     HVE = Convert.ToDecimal(dgvInsulationResistance.Rows[0].Cells[1].Value),
                     LVE = Convert.ToDecimal(dgvInsulationResistance.Rows[0].Cells[2].Value),
                     HVLV = Convert.ToDecimal(dgvInsulationResistance.Rows[0].Cells[3].Value),
-                    Temp = Convert.ToInt32(dgvInsulationResistance.Rows[0].Cells[4].Value)
+                    Temp = Convert.ToInt32(dgvInsulationResistance.Rows[0].Cells[4].Value),
+                    HV_E_Volt = LblHV_E_Volt.Text,
+                    LV_E_Volt = LblLV_E_Volt.Text,
+                    HV_LV_Volt = LblHV_LV_Volt.Text,
+                    Result = result
                 };
 
                 var saved = await _testManager.SaveInsulationAsync(GlobalState.BulkMainID, _currentLotId, _currentSerialNumber, test);
@@ -991,8 +1009,28 @@ namespace Transformer
 
         private void BtnPrint_Click(object sender, EventArgs e)
         {
-            // Print report logic
-            MessageBox.Show("Print Report functionality", "Information", MessageBoxButtons.OK, MessageBoxIcon.Information);
+            try
+            {
+                var scope = _scopeFactory?.CreateScope();
+                var sp = scope?.ServiceProvider;
+
+                var reportDataService = sp?.GetRequiredService<ReportDataService>()
+                    ?? new ReportDataService(_logger, sp?.GetRequiredService<ReportServiceRepository>());
+
+                var frm = new FrmReportSelection(
+                    sp?.GetRequiredService<TransformerService>() ?? _transformerService,
+                    sp?.GetRequiredService<LotService>() ?? _lotService,
+                    reportDataService,
+                    _logger,
+                    _scopeFactory);
+
+                frm.ShowDialog(this);
+                scope?.Dispose();
+            }
+            catch (Exception ex)
+            {
+                _logger.LogError("Error opening report selection", ex);
+            }
         }
 
         private async void cmbLotNo_SelectedIndexChanged(object sender, EventArgs e)
@@ -1312,7 +1350,7 @@ namespace Transformer
                     W1 = (decimal)dgvNoloadLoss.Rows[0].Cells[6].Value,
                     W2 = (decimal)dgvNoloadLoss.Rows[0].Cells[7].Value,
                     W3 = (decimal)dgvNoloadLoss.Rows[0].Cells[8].Value,
-                    Losses = (decimal)dgvNoloadLoss.Rows[0].Cells[9].Value,
+                    Losses = (decimal)dgvNoloadLoss.Rows[0].Cells[9].Value,                 GuarNoLoadLossCurr = txtGuarNoLoadLossCurr.Text,
 
                 };
 

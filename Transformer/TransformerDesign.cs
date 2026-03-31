@@ -1,4 +1,5 @@
-﻿using Transformer.Applications.DTOs;
+﻿using System.Security.Cryptography.Xml;
+using Transformer.Applications.DTOs;
 using Transformer.Applications.Interfaces;
 using Transformer.Applications.Services;
 using Transformer.Domain.Entities;
@@ -214,7 +215,7 @@ namespace Transformer
                    (IList<Dropdown>)await _masterDataService.GetDropdownValuesAsync("Time"),
                    "Value",
                    "Id"
-               );              
+               );
 
                 BindComboBox<Dropdown>(
                   cmbPtRatioiovt,
@@ -334,6 +335,13 @@ namespace Transformer
                     txtNoLoadLoss.Text = designData.NoLoadLoass?.ToString() ?? "";
                     txtNoLoadCurrent.Text = designData.NoLoadCurrent?.ToString() ?? "";
                     txtNotes.Text = designData.Notes ?? "";
+
+
+                    txtA.Text = designData.NllA ?? "";
+                    txtB.Text = designData.NllB ?? "";
+                    txtC.Text = designData.NllC;
+                    CmbNLLEnergised.Text = designData.NllEnergised;
+                    chkNllCT.Checked = designData.NllCT ? true : false;
                 }
             }
             catch (Exception ex)
@@ -431,6 +439,11 @@ namespace Transformer
                 designData.NoLoadCurrent = txtNoLoadCurrent.Text;
                 designData.CTRatio = Convert.ToInt32(cmbCTRatio.SelectedValue);
                 designData.PTRatio = Convert.ToInt32(cmbPTRatio.SelectedValue);
+                designData.NllA = txtA.Text;
+                designData.NllB = txtB.Text;
+                designData.NllC = txtC.Text;
+                designData.NllEnergised = CmbNLLEnergised.SelectedItem?.ToString() ?? "Select One";
+                designData.NllCT = chkNllCT.Checked ? true : false;
 
                 //Load Loss
                 designData.GuaranteedLoadLoss50 = Convert.ToDecimal(txtGuaranteedLoadLoss50.Text);

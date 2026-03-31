@@ -113,5 +113,21 @@ namespace Transformer.Infrastructure.Repositories
                 throw;
             }
         }
+
+        public async Task<IEnumerable<HeadersForVectorResult>> GetHeadersForVectorAsync(int bulkMainId)
+        {
+            try
+            {
+                _logger.LogDebug($"TransformerRepository: GetHeadersForVectorAsync BulkMainId={bulkMainId}");
+                return await _context.Set<HeadersForVectorResult>()
+                    .FromSqlInterpolated($"SELECT * FROM FunHeadersForVector_TAT({bulkMainId})")
+                    .ToListAsync();
+            }
+            catch (Exception ex)
+            {
+                _logger.LogError($"TransformerRepository: GetHeadersForVectorAsync failed for BulkMainId={bulkMainId}", ex);
+                throw;
+            }
+        }
     }
 }

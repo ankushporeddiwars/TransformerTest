@@ -54,6 +54,7 @@ namespace Transformer
             services.AddScoped<ReportHeaderService>();
             services.AddScoped<TrippingSettingsService>();
             services.AddScoped<InstrumentSettingsService>();
+            services.AddScoped<ReportDataService>();
 
             var provider = services.BuildServiceProvider();
             Application.EnableVisualStyles(); // This enables the modern Windows 10/11 look

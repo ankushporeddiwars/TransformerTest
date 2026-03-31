@@ -13,6 +13,10 @@ namespace Transformer.Domain.Entities
         public decimal? LVE { get; set; }
         public decimal? HVLV { get; set; }
         public int? Temp { get; set; }
+        public string? Result { get; set; }
+        public string? HV_E_Volt { get; set; }
+        public string? LV_E_Volt { get; set; }
+        public string? HV_LV_Volt { get; set; }
         public DateTime CreatedDate { get; set; }
         public DateTime? ModifiedDate { get; set; }
 

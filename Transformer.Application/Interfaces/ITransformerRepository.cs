@@ -13,5 +13,6 @@ namespace Transformer.Applications.Interfaces
         Task UpdateAsync(TransformerTest transformer);
         Task DeleteAsync(int id);
         Task<IEnumerable<VoltageVariationResult>> GetVoltageRatioBySerialNoAsync(int SerialNo);
+        Task<IEnumerable<HeadersForVectorResult>> GetHeadersForVectorAsync(int bulkMainId);
     }
 }

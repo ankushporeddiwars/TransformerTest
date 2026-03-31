@@ -14,6 +14,9 @@ namespace Transformer.Infrastructure.Data
         public AppDbContext(DbContextOptions<AppDbContext> options) : base(options) { }
         public IQueryable<VoltageVariationResult> GetVoltageVariation(string serialNo)
         => FromExpression(() => GetVoltageVariation(serialNo));
+
+        public IQueryable<HeadersForVectorResult> GetHeadersForVector(int bulkMainId)
+        => FromExpression(() => GetHeadersForVector(bulkMainId));
         public DbSet<User> Users { get; set; }
         public DbSet<TransformerTest> TransformerTests { get; set; }
         public DbSet<DesignDataEntity> DesignDataEntities { get; set; }
@@ -37,6 +40,7 @@ namespace Transformer.Infrastructure.Data
         public DbSet<ReportHeader> ReportHeaders { get; set; }
         public DbSet<TrippingSettings> TrippingSettings { get; set; }
         public DbSet<InstrumentSettings> InstrumentSettings { get; set; }
+        public DbSet<TblCTPanel> TblCTPanels { get; set; }
         
         [DbFunction("voltagevariation_count", "dbo")]
         public static int GetVoltageVariationCount(string serialNo)
@@ -46,9 +50,11 @@ namespace Transformer.Infrastructure.Data
         protected override void OnModelCreating(ModelBuilder modelBuilder)
         {
             modelBuilder.Entity<VoltageVariationResult>().HasNoKey().ToView(null);
+            modelBuilder.Entity<HeadersForVectorResult>().HasNoKey().ToView(null);
             modelBuilder.Entity<AllTestDataDto>().HasNoKey().ToView("VWAlltestdata1");
 
             modelBuilder.HasDbFunction(typeof(AppDbContext).GetMethod(nameof(GetVoltageVariation), new[] { typeof(string) }));
+            modelBuilder.HasDbFunction(typeof(AppDbContext).GetMethod(nameof(GetHeadersForVector), new[] { typeof(int) }));
             modelBuilder.HasDbFunction(typeof(AppDbContext).GetMethod(nameof(GetVoltageVariationCount), new[] { typeof(string) }));
 
             // Configure relationships

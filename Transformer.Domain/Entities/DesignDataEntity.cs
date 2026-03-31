@@ -85,6 +85,11 @@ namespace Transformer.Domain.Entities
         public string? NoLoadCurrent { get; set; }
         public int? PTRatio { get; set; }
         public int? CTRatio { get; set; }
+        public string? NllA { get; set; }
+        public string? NllB { get; set; }
+        public string? NllC { get; set; }
+        public string? NllEnergised { get; set; }
+        public bool NllCT { get; set; }
 
         //Load Loss
         public decimal? GuaranteedLoadLoss50 { get; set; }
