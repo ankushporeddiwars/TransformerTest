@@ -201,7 +201,7 @@ namespace Transformer
             txtSerialNumber = new TextBox();
             txtManufacturer = new TextBox();
             lblReviewedBy = new Label();
-            textBox5 = new TextBox();
+            txtWitness1 = new TextBox();
             txtPONo = new TextBox();
             cmbTestedBy = new ComboBox();
             lblPODate = new Label();
@@ -2300,7 +2300,7 @@ namespace Transformer
             pnlFirst.Controls.Add(txtSerialNumber);
             pnlFirst.Controls.Add(txtManufacturer);
             pnlFirst.Controls.Add(lblReviewedBy);
-            pnlFirst.Controls.Add(textBox5);
+            pnlFirst.Controls.Add(txtWitness1);
             pnlFirst.Controls.Add(txtPONo);
             pnlFirst.Controls.Add(cmbTestedBy);
             pnlFirst.Controls.Add(lblPODate);
@@ -2454,15 +2454,15 @@ namespace Transformer
             lblReviewedBy.TabIndex = 17;
             lblReviewedBy.Text = "Approved By:";
             // 
-            // textBox5
+            // txtWitness1
             // 
-            textBox5.BorderStyle = BorderStyle.FixedSingle;
-            textBox5.Font = new Font("Microsoft Sans Serif", 9F, FontStyle.Bold);
-            textBox5.Location = new Point(256, 255);
-            textBox5.Margin = new Padding(6);
-            textBox5.Name = "textBox5";
-            textBox5.Size = new Size(243, 35);
-            textBox5.TabIndex = 3;
+            txtWitness1.BorderStyle = BorderStyle.FixedSingle;
+            txtWitness1.Font = new Font("Microsoft Sans Serif", 9F, FontStyle.Bold);
+            txtWitness1.Location = new Point(256, 255);
+            txtWitness1.Margin = new Padding(6);
+            txtWitness1.Name = "txtWitness1";
+            txtWitness1.Size = new Size(243, 35);
+            txtWitness1.TabIndex = 3;
             // 
             // txtPONo
             // 
@@ -2816,7 +2816,7 @@ namespace Transformer
         private TabPage tabNote;
         private MaterialSkin.Controls.MaterialButton materialButton1;
         private Label label31;
-        private TextBox textBox5;
+        private TextBox txtWitness1;
         private ComboBox cmbWindingMaterial;
         private ComboBox cmbRoot;
         private Label lblWindingMaterial;

@@ -20,6 +20,10 @@ namespace Transformer.Domain.Entities
         public bool TotalLoss { get; set; }
         public bool SerialNumber { get; set; }
 
+        public string Witness1 { get; set; }
+        public string Witness2 { get; set; }
+        public int TestedBy { get; set; }
+
         //============================================
         public int Type { get; set; }
         public int ReferenceStandard { get; set; }

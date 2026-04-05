@@ -133,8 +133,40 @@ namespace Transformer
             {
                 _currentReportHeader.CompanyName = txtCompanyName.Text.Trim();
                 _currentReportHeader.CompanyAddress = txtCompanyAddress.Text.Trim();
+                _currentReportHeader.DocumentNo = txtDocumentNo.Text.Trim();
+                _currentReportHeader.RevisionNo = txtRevisionNo.Text.Trim();
+                _currentReportHeader.Division = txtDivision.Text.Trim();
                 _currentReportHeader.ReportTitle = txtCertificateHeader.Text.Trim();
                 _currentReportHeader.ReportSubtitle = txtCustomerName.Text.Trim();
+                _currentReportHeader.SalesOrderNo = txtSalesOrderNo.Text.Trim();
+                _currentReportHeader.SerialNo = txtSerialNo.Text.Trim();
+                _currentReportHeader.RefStandard = txtRefStandard.Text.Trim();
+                _currentReportHeader.ReportDate = txtDate.Text.Trim();
+                _currentReportHeader.IsJobRating = rbJobRating.Checked;
+                _currentReportHeader.ShowCertNo = chkCertNo.Checked;
+                _currentReportHeader.CertNo = txtCertNo.Text.Trim();
+                _currentReportHeader.Logo1MarginLeft = txtMarginLeft1.Value;
+                _currentReportHeader.Logo1MarginTop = txtMarginTop1.Value;
+                _currentReportHeader.ShowTagLine = chkTagLine.Checked;
+                _currentReportHeader.TagLine = txtTagLine.Text.Trim();
+                _currentReportHeader.Logo2MarginLeft = txtMarginLeft2.Value;
+                _currentReportHeader.Logo2MarginTop = txtMarginTop2.Value;
+                _currentReportHeader.ShowReportHeader = chkReportHeader.Checked;
+                _currentReportHeader.ShowReportFooter = chkReportFooter.Checked;
+                _currentReportHeader.ShowWitnessedBy = chkWitnessedBy.Checked;
+                _currentReportHeader.WitnessedBy = txtWitnessedBy.Text.Trim();
+                _currentReportHeader.ShowCol1_1 = chkCol1_1.Checked;
+                _currentReportHeader.TestedBy = txtTestedBy.Text.Trim();
+                _currentReportHeader.ShowCol1_2 = chkCol1_2.Checked;
+                _currentReportHeader.Col1_2 = txtCol1_2.Text.Trim();
+                _currentReportHeader.ShowCol3 = chkCol3.Checked;
+                _currentReportHeader.ReviewedBy = txtReviewedBy.Text.Trim();
+                _currentReportHeader.ShowCol4 = chkCol4.Checked;
+                _currentReportHeader.HOL = txtHOL.Text.Trim();
+                _currentReportHeader.PageNo = txtPageNo.Text.Trim();
+                _currentReportHeader.IsPageFormat123 = rbFormat123.Checked;
+                _currentReportHeader.ShowWitnessDesignation = chkShowWitnessDesignation.Checked;
+                _currentReportHeader.AuthSignatureTitle = txtAuthSignatureTitle.Text.Trim();
                 _currentReportHeader.FooterText = txtAuthSignatureTitle.Text.Trim();
 
                 if (_isEditMode)
@@ -161,9 +193,42 @@ namespace Transformer
         {
             txtCompanyName.Text = reportHeader.CompanyName;
             txtCompanyAddress.Text = reportHeader.CompanyAddress;
+            txtDocumentNo.Text = reportHeader.DocumentNo;
+            txtRevisionNo.Text = reportHeader.RevisionNo;
+            txtDivision.Text = reportHeader.Division;
             txtCertificateHeader.Text = reportHeader.ReportTitle;
             txtCustomerName.Text = reportHeader.ReportSubtitle;
-            txtAuthSignatureTitle.Text = reportHeader.FooterText;
+            txtSalesOrderNo.Text = reportHeader.SalesOrderNo;
+            txtSerialNo.Text = reportHeader.SerialNo;
+            txtRefStandard.Text = reportHeader.RefStandard;
+            txtDate.Text = reportHeader.ReportDate;
+            rbJobRating.Checked = reportHeader.IsJobRating;
+            rbUnit.Checked = !reportHeader.IsJobRating;
+            chkCertNo.Checked = reportHeader.ShowCertNo;
+            txtCertNo.Text = reportHeader.CertNo;
+            txtMarginLeft1.Value = reportHeader.Logo1MarginLeft ?? 0;
+            txtMarginTop1.Value = reportHeader.Logo1MarginTop ?? 0;
+            chkTagLine.Checked = reportHeader.ShowTagLine;
+            txtTagLine.Text = reportHeader.TagLine;
+            txtMarginLeft2.Value = reportHeader.Logo2MarginLeft ?? 0;
+            txtMarginTop2.Value = reportHeader.Logo2MarginTop ?? 0;
+            chkReportHeader.Checked = reportHeader.ShowReportHeader;
+            chkReportFooter.Checked = reportHeader.ShowReportFooter;
+            chkWitnessedBy.Checked = reportHeader.ShowWitnessedBy;
+            txtWitnessedBy.Text = reportHeader.WitnessedBy;
+            chkCol1_1.Checked = reportHeader.ShowCol1_1;
+            txtTestedBy.Text = reportHeader.TestedBy;
+            chkCol1_2.Checked = reportHeader.ShowCol1_2;
+            txtCol1_2.Text = reportHeader.Col1_2;
+            chkCol3.Checked = reportHeader.ShowCol3;
+            txtReviewedBy.Text = reportHeader.ReviewedBy;
+            chkCol4.Checked = reportHeader.ShowCol4;
+            txtHOL.Text = reportHeader.HOL;
+            txtPageNo.Text = reportHeader.PageNo;
+            rbFormat123.Checked = reportHeader.IsPageFormat123;
+            rbFormatXofN.Checked = !reportHeader.IsPageFormat123;
+            chkShowWitnessDesignation.Checked = reportHeader.ShowWitnessDesignation;
+            txtAuthSignatureTitle.Text = reportHeader.AuthSignatureTitle;
         }
     }
 }

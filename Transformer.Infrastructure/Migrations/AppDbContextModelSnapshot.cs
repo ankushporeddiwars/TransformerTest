@@ -39,6 +39,25 @@ namespace Transformer.Infrastructure.Migrations
                     b.ToView("VWAlltestdata1", (string)null);
                 });
 
+            modelBuilder.Entity("Transformer.Applications.DTOs.HeadersForVectorResult", b =>
+                {
+                    b.Property<string>("Header1")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<string>("Header2")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<string>("Header3")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<string>("Winding")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.ToTable((string)null);
+
+                    b.ToView(null, (string)null);
+                });
+
             modelBuilder.Entity("Transformer.Applications.DTOs.VoltageVariationResult", b =>
                 {
                     b.Property<int>("TapNo")
@@ -156,6 +175,21 @@ namespace Transformer.Infrastructure.Migrations
 
                     b.Property<DateTime?>("ModifiedDate")
                         .HasColumnType("datetime2");
+
+                    b.Property<string>("NllA")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<string>("NllB")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<string>("NllC")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<bool>("NllCT")
+                        .HasColumnType("bit");
+
+                    b.Property<string>("NllEnergised")
+                        .HasColumnType("nvarchar(max)");
 
                     b.Property<string>("NoLoadCurrent")
                         .HasColumnType("nvarchar(max)");
@@ -499,17 +533,29 @@ namespace Transformer.Infrastructure.Migrations
                     b.Property<decimal?>("HVLV")
                         .HasColumnType("decimal(18,2)");
 
+                    b.Property<string>("HV_E_Volt")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<string>("HV_LV_Volt")
+                        .HasColumnType("nvarchar(max)");
+
                     b.Property<int?>("InsulationTime")
                         .HasColumnType("int");
 
                     b.Property<decimal?>("LVE")
                         .HasColumnType("decimal(18,2)");
 
+                    b.Property<string>("LV_E_Volt")
+                        .HasColumnType("nvarchar(max)");
+
                     b.Property<int>("LotId")
                         .HasColumnType("int");
 
                     b.Property<DateTime?>("ModifiedDate")
                         .HasColumnType("datetime2");
+
+                    b.Property<string>("Result")
+                        .HasColumnType("nvarchar(max)");
 
                     b.Property<string>("SerialNumber")
                         .HasColumnType("nvarchar(max)");
@@ -553,6 +599,18 @@ namespace Transformer.Infrastructure.Migrations
                     b.Property<decimal>("I3")
                         .HasColumnType("decimal(18,2)");
 
+                    b.Property<decimal?>("LL1At75")
+                        .HasColumnType("decimal(18,2)");
+
+                    b.Property<decimal?>("LL2At75")
+                        .HasColumnType("decimal(18,2)");
+
+                    b.Property<decimal?>("LoadLossAt100")
+                        .HasColumnType("decimal(18,2)");
+
+                    b.Property<decimal?>("LoadLossAt50")
+                        .HasColumnType("decimal(18,2)");
+
                     b.Property<int>("LotId")
                         .HasColumnType("int");
 
@@ -562,11 +620,35 @@ namespace Transformer.Infrastructure.Migrations
                     b.Property<int?>("PTRatio")
                         .HasColumnType("int");
 
+                    b.Property<int>("Percentage50_100")
+                        .HasColumnType("int");
+
+                    b.Property<decimal?>("R75")
+                        .HasColumnType("decimal(18,2)");
+
+                    b.Property<decimal?>("Ramb")
+                        .HasColumnType("decimal(18,2)");
+
+                    b.Property<decimal?>("RatedVolt")
+                        .HasColumnType("decimal(18,2)");
+
+                    b.Property<decimal?>("Rating")
+                        .HasColumnType("decimal(18,2)");
+
                     b.Property<string>("SerialNumber")
                         .HasColumnType("nvarchar(max)");
 
+                    b.Property<decimal?>("TLAt100")
+                        .HasColumnType("decimal(18,2)");
+
+                    b.Property<decimal?>("TLAt50")
+                        .HasColumnType("decimal(18,2)");
+
                     b.Property<int?>("Tap")
                         .HasColumnType("int");
+
+                    b.Property<decimal?>("Temp")
+                        .HasColumnType("decimal(18,2)");
 
                     b.Property<decimal>("Temprature")
                         .HasColumnType("decimal(18,2)");
@@ -575,6 +657,18 @@ namespace Transformer.Infrastructure.Migrations
                         .HasColumnType("int");
 
                     b.Property<decimal>("V")
+                        .HasColumnType("decimal(18,2)");
+
+                    b.Property<decimal?>("Voltage1")
+                        .HasColumnType("decimal(18,2)");
+
+                    b.Property<decimal?>("Voltage2")
+                        .HasColumnType("decimal(18,2)");
+
+                    b.Property<decimal?>("Voltage3")
+                        .HasColumnType("decimal(18,2)");
+
+                    b.Property<decimal?>("VoltsAt100")
                         .HasColumnType("decimal(18,2)");
 
                     b.Property<decimal>("W1")
@@ -587,6 +681,15 @@ namespace Transformer.Infrastructure.Migrations
                         .HasColumnType("decimal(18,2)");
 
                     b.Property<decimal>("WAmb")
+                        .HasColumnType("decimal(18,2)");
+
+                    b.Property<decimal?>("Xamb")
+                        .HasColumnType("decimal(18,2)");
+
+                    b.Property<decimal?>("Z75")
+                        .HasColumnType("decimal(18,2)");
+
+                    b.Property<decimal?>("Zamb")
                         .HasColumnType("decimal(18,2)");
 
                     b.HasKey("Id");
@@ -727,6 +830,12 @@ namespace Transformer.Infrastructure.Migrations
                     b.Property<decimal?>("Frequency")
                         .HasColumnType("decimal(18,2)");
 
+                    b.Property<string>("GuarNoLoadLoss")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<string>("GuarNoLoadLossCurr")
+                        .HasColumnType("nvarchar(max)");
+
                     b.Property<decimal?>("I1")
                         .HasColumnType("decimal(18,2)");
 
@@ -790,43 +899,110 @@ namespace Transformer.Infrastructure.Migrations
 
                     SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("Id"));
 
+                    b.Property<string>("AuthSignatureTitle")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<string>("CertNo")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<string>("Col1_2")
+                        .HasColumnType("nvarchar(max)");
+
                     b.Property<string>("CompanyAddress")
-                        .IsRequired()
                         .HasColumnType("nvarchar(max)");
 
                     b.Property<string>("CompanyEmail")
-                        .IsRequired()
                         .HasColumnType("nvarchar(max)");
 
                     b.Property<string>("CompanyName")
-                        .IsRequired()
                         .HasColumnType("nvarchar(max)");
 
                     b.Property<string>("CompanyPhone")
-                        .IsRequired()
                         .HasColumnType("nvarchar(max)");
 
                     b.Property<DateTime>("CreatedDate")
                         .HasColumnType("datetime2");
 
+                    b.Property<string>("Division")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<string>("DocumentNo")
+                        .HasColumnType("nvarchar(max)");
+
                     b.Property<string>("FooterText")
-                        .IsRequired()
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<string>("HOL")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<bool>("IsJobRating")
+                        .HasColumnType("bit");
+
+                    b.Property<bool>("IsPageFormat123")
+                        .HasColumnType("bit");
+
+                    b.Property<decimal?>("Logo1MarginLeft")
+                        .HasColumnType("decimal(18,2)");
+
+                    b.Property<decimal?>("Logo1MarginTop")
+                        .HasColumnType("decimal(18,2)");
+
+                    b.Property<decimal?>("Logo2MarginLeft")
+                        .HasColumnType("decimal(18,2)");
+
+                    b.Property<decimal?>("Logo2MarginTop")
+                        .HasColumnType("decimal(18,2)");
+
+                    b.Property<string>("Logo2Path")
                         .HasColumnType("nvarchar(max)");
 
                     b.Property<string>("LogoPath")
-                        .IsRequired()
                         .HasColumnType("nvarchar(max)");
 
                     b.Property<DateTime?>("ModifiedDate")
                         .HasColumnType("datetime2");
 
+                    b.Property<string>("PageNo")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<string>("RefStandard")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<string>("ReportDate")
+                        .HasColumnType("nvarchar(max)");
+
                     b.Property<string>("ReportSubtitle")
-                        .IsRequired()
                         .HasColumnType("nvarchar(max)");
 
                     b.Property<string>("ReportTitle")
-                        .IsRequired()
                         .HasColumnType("nvarchar(max)");
+
+                    b.Property<string>("ReviewedBy")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<string>("RevisionNo")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<string>("SalesOrderNo")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<string>("SerialNo")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<bool>("ShowCertNo")
+                        .HasColumnType("bit");
+
+                    b.Property<bool>("ShowCol1_1")
+                        .HasColumnType("bit");
+
+                    b.Property<bool>("ShowCol1_2")
+                        .HasColumnType("bit");
+
+                    b.Property<bool>("ShowCol3")
+                        .HasColumnType("bit");
+
+                    b.Property<bool>("ShowCol4")
+                        .HasColumnType("bit");
 
                     b.Property<bool>("ShowDate")
                         .HasColumnType("bit");
@@ -836,6 +1012,30 @@ namespace Transformer.Infrastructure.Migrations
 
                     b.Property<bool>("ShowPageNumber")
                         .HasColumnType("bit");
+
+                    b.Property<bool>("ShowReportFooter")
+                        .HasColumnType("bit");
+
+                    b.Property<bool>("ShowReportHeader")
+                        .HasColumnType("bit");
+
+                    b.Property<bool>("ShowTagLine")
+                        .HasColumnType("bit");
+
+                    b.Property<bool>("ShowWitnessDesignation")
+                        .HasColumnType("bit");
+
+                    b.Property<bool>("ShowWitnessedBy")
+                        .HasColumnType("bit");
+
+                    b.Property<string>("TagLine")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<string>("TestedBy")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<string>("WitnessedBy")
+                        .HasColumnType("nvarchar(max)");
 
                     b.HasKey("Id");
 
@@ -984,6 +1184,349 @@ namespace Transformer.Infrastructure.Migrations
                     b.HasIndex("ResistanceMeasurementId");
 
                     b.ToTable("ResistanceMeasurementReadings");
+                });
+
+            modelBuilder.Entity("Transformer.Domain.Entities.TblCTPanel", b =>
+                {
+                    b.Property<int>("Srno")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("int");
+
+                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("Srno"));
+
+                    b.Property<string>("BackupPath")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<bool?>("CapDisTestMode")
+                        .HasColumnType("bit");
+
+                    b.Property<bool?>("CapDisTestModeBushing")
+                        .HasColumnType("bit");
+
+                    b.Property<bool?>("CertNoAutoIncr")
+                        .HasColumnType("bit");
+
+                    b.Property<bool?>("ChkBaseRating")
+                        .HasColumnType("bit");
+
+                    b.Property<bool?>("ChkImpPtrCtr")
+                        .HasColumnType("bit");
+
+                    b.Property<bool?>("ChkRefTempConv")
+                        .HasColumnType("bit");
+
+                    b.Property<bool?>("ChkResUnitSetting")
+                        .HasColumnType("bit");
+
+                    b.Property<bool?>("ChkShowNLLFormula")
+                        .HasColumnType("bit");
+
+                    b.Property<int?>("ChkShowResult")
+                        .HasColumnType("int");
+
+                    b.Property<bool?>("ChkTDiagram")
+                        .HasColumnType("bit");
+
+                    b.Property<int?>("ChkTestLeadResist")
+                        .HasColumnType("int");
+
+                    b.Property<int?>("ChkZpsiPtr")
+                        .HasColumnType("int");
+
+                    b.Property<string>("Client")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<bool?>("CorrPowPA")
+                        .HasColumnType("bit");
+
+                    b.Property<string>("CustomerType")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<string>("DBConnString")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<string>("DBDataSource")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<string>("DBPassword")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<string>("DBProvider")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<string>("DBServer")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<string>("DBType")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<string>("DBUserID")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<string>("DName")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<string>("DPwd")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<string>("DUser")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<string>("DateFormat")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<int?>("DefaultLang")
+                        .HasColumnType("int");
+
+                    b.Property<bool?>("DemoExpired")
+                        .HasColumnType("bit");
+
+                    b.Property<int?>("DesignThrdServer")
+                        .HasColumnType("int");
+
+                    b.Property<bool?>("DisableEffRegRptShortExtShort")
+                        .HasColumnType("bit");
+
+                    b.Property<int?>("DisableShtrSumm")
+                        .HasColumnType("int");
+
+                    b.Property<bool?>("EffSupply")
+                        .HasColumnType("bit");
+
+                    b.Property<bool?>("EnbCalibration")
+                        .HasColumnType("bit");
+
+                    b.Property<string>("ErrMsg")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<string>("FTPConnStr")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<string>("FTPPassword")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<string>("FTPPath")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<string>("FTPUserID")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<bool?>("Footer")
+                        .HasColumnType("bit");
+
+                    b.Property<bool?>("HideHeaderDesc")
+                        .HasColumnType("bit");
+
+                    b.Property<bool?>("HideKwKvA")
+                        .HasColumnType("bit");
+
+                    b.Property<string>("IOImagePath")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<bool?>("IOVTPD")
+                        .HasColumnType("bit");
+
+                    b.Property<bool?>("ImpAtAmb")
+                        .HasColumnType("bit");
+
+                    b.Property<string>("IndustryType")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<bool?>("LICalcAsPerFWCW")
+                        .HasColumnType("bit");
+
+                    b.Property<bool?>("LL50P100P")
+                        .HasColumnType("bit");
+
+                    b.Property<int?>("LLAnnexure")
+                        .HasColumnType("int");
+
+                    b.Property<bool?>("LLDisableManualEntry")
+                        .HasColumnType("bit");
+
+                    b.Property<bool?>("LLDisableW2W3")
+                        .HasColumnType("bit");
+
+                    b.Property<int?>("LLFreqStary")
+                        .HasColumnType("int");
+
+                    b.Property<double?>("LLPF1")
+                        .HasColumnType("float");
+
+                    b.Property<double?>("LLPF2")
+                        .HasColumnType("float");
+
+                    b.Property<string>("LLPower")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<int?>("LLPrntCalcSheet")
+                        .HasColumnType("int");
+
+                    b.Property<bool?>("LLResultLoassesStarRatingPlan")
+                        .HasColumnType("bit");
+
+                    b.Property<string>("LLVoltage")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<string>("Location")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<bool?>("LossOtherMva")
+                        .HasColumnType("bit");
+
+                    b.Property<bool?>("LossTestRatedFrq")
+                        .HasColumnType("bit");
+
+                    b.Property<bool?>("Magbal")
+                        .HasColumnType("bit");
+
+                    b.Property<string>("MeterTempIn")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<int?>("NLLChkTestLeadResist")
+                        .HasColumnType("int");
+
+                    b.Property<bool?>("NLLDisableManualEntry")
+                        .HasColumnType("bit");
+
+                    b.Property<bool?>("NLLDisableW2W3")
+                        .HasColumnType("bit");
+
+                    b.Property<int?>("NLLFrqCorr")
+                        .HasColumnType("int");
+
+                    b.Property<string>("NLLPower")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<string>("NLLTestLeadResist")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<int?>("NLLTrtCorrec")
+                        .HasColumnType("int");
+
+                    b.Property<string>("NLLVoltage")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<bool?>("NablNotes")
+                        .HasColumnType("bit");
+
+                    b.Property<bool?>("NoiseCooling")
+                        .HasColumnType("bit");
+
+                    b.Property<string>("NoiseImgPath")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<bool?>("PHPHPA")
+                        .HasColumnType("bit");
+
+                    b.Property<string>("PageNoStart")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<string>("PageNoTotal")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<bool?>("ParamPlc")
+                        .HasColumnType("bit");
+
+                    b.Property<string>("PrintType")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<int?>("PtrCtrPA")
+                        .HasColumnType("int");
+
+                    b.Property<string>("RatingUnit")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<int?>("RatingUnitValue")
+                        .HasColumnType("int");
+
+                    b.Property<string>("ReportNo")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<int?>("ResisTrt")
+                        .HasColumnType("int");
+
+                    b.Property<int?>("ResisVI")
+                        .HasColumnType("int");
+
+                    b.Property<string>("RestoreBackupPath")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<bool?>("Root3PA")
+                        .HasColumnType("bit");
+
+                    b.Property<int?>("RptDiffLang")
+                        .HasColumnType("int");
+
+                    b.Property<string>("RptServer")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<bool?>("ShowDateReport")
+                        .HasColumnType("bit");
+
+                    b.Property<bool?>("ShowExCurr")
+                        .HasColumnType("bit");
+
+                    b.Property<bool?>("ShowImpFor50InReport")
+                        .HasColumnType("bit");
+
+                    b.Property<bool?>("ShowNLLAt50")
+                        .HasColumnType("bit");
+
+                    b.Property<bool?>("ShowTTPToIBM")
+                        .HasColumnType("bit");
+
+                    b.Property<bool?>("StrayImpCorrection")
+                        .HasColumnType("bit");
+
+                    b.Property<bool?>("TapWindLoss")
+                        .HasColumnType("bit");
+
+                    b.Property<string>("TempIn")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<DateOnly?>("TestDate")
+                        .HasColumnType("date");
+
+                    b.Property<string>("TestLeadResist")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<bool?>("ThirdPartyChkbox")
+                        .HasColumnType("bit");
+
+                    b.Property<int?>("TrtPolygraph")
+                        .HasColumnType("int");
+
+                    b.Property<string>("ULRNo")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<bool?>("VRMSPA")
+                        .HasColumnType("bit");
+
+                    b.Property<string>("VectorImgPath")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<bool?>("Vrms")
+                        .HasColumnType("bit");
+
+                    b.Property<double?>("VrmsCorrFact")
+                        .HasColumnType("float");
+
+                    b.Property<string>("WR75")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<bool?>("WRAmb")
+                        .HasColumnType("bit");
+
+                    b.Property<int?>("WebUpload")
+                        .HasColumnType("int");
+
+                    b.Property<bool?>("ZPSIFormula")
+                        .HasColumnType("bit");
+
+                    b.HasKey("Srno");
+
+                    b.ToTable("TblCTPanel");
                 });
 
             modelBuilder.Entity("Transformer.Domain.Entities.TemperatureDetermination", b =>
@@ -1581,6 +2124,9 @@ namespace Transformer.Infrastructure.Migrations
                     b.Property<DateOnly>("TestDate")
                         .HasColumnType("date");
 
+                    b.Property<int>("TestedBy")
+                        .HasColumnType("int");
+
                     b.Property<decimal?>("Time")
                         .HasColumnType("decimal(18,2)");
 
@@ -1637,6 +2183,14 @@ namespace Transformer.Infrastructure.Migrations
 
                     b.Property<int?>("WindingVariation")
                         .HasColumnType("int");
+
+                    b.Property<string>("Witness1")
+                        .IsRequired()
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<string>("Witness2")
+                        .IsRequired()
+                        .HasColumnType("nvarchar(max)");
 
                     b.HasKey("Id");
 
@@ -1757,6 +2311,10 @@ namespace Transformer.Infrastructure.Migrations
 
                     SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("Id"));
 
+                    b.Property<string>("CalRatio")
+                        .IsRequired()
+                        .HasColumnType("nvarchar(max)");
+
                     b.Property<DateTime>("CreatedDate")
                         .HasColumnType("datetime2");
 
@@ -1775,6 +2333,10 @@ namespace Transformer.Infrastructure.Migrations
                     b.Property<decimal?>("Ratio")
                         .HasColumnType("decimal(18,2)");
 
+                    b.Property<string>("Result")
+                        .IsRequired()
+                        .HasColumnType("nvarchar(max)");
+
                     b.Property<string>("SerialNumber")
                         .HasColumnType("nvarchar(max)");
 
@@ -1784,14 +2346,34 @@ namespace Transformer.Infrastructure.Migrations
                     b.Property<int>("TransformerTestId")
                         .HasColumnType("int");
 
+                    b.Property<string>("UPhaseInput")
+                        .IsRequired()
+                        .HasColumnType("nvarchar(max)");
+
                     b.Property<decimal?>("UV")
                         .HasColumnType("decimal(18,2)");
+
+                    b.Property<string>("VPhaseInput")
+                        .IsRequired()
+                        .HasColumnType("nvarchar(max)");
 
                     b.Property<decimal?>("VW")
                         .HasColumnType("decimal(18,2)");
 
+                    b.Property<string>("VectorDetected")
+                        .IsRequired()
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<string>("WPhaseInput")
+                        .IsRequired()
+                        .HasColumnType("nvarchar(max)");
+
                     b.Property<decimal?>("WU")
                         .HasColumnType("decimal(18,2)");
+
+                    b.Property<string>("accCritData")
+                        .IsRequired()
+                        .HasColumnType("nvarchar(max)");
 
                     b.HasKey("Id");
 
@@ -1851,6 +2433,10 @@ namespace Transformer.Infrastructure.Migrations
                         .IsRequired()
                         .HasColumnType("nvarchar(max)");
 
+                    b.Property<string>("Result")
+                        .IsRequired()
+                        .HasColumnType("nvarchar(max)");
+
                     b.Property<string>("SerialNumber")
                         .HasColumnType("nvarchar(max)");
 
@@ -1862,6 +2448,36 @@ namespace Transformer.Infrastructure.Migrations
 
                     b.Property<int>("TransformerTestId")
                         .HasColumnType("int");
+
+                    b.Property<double>("hv75")
+                        .HasColumnType("float");
+
+                    b.Property<double>("hvavg")
+                        .HasColumnType("float");
+
+                    b.Property<string>("hvuphaseinput")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<string>("hvvphaseinput")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<string>("hvwphaseinput")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<double>("lv75")
+                        .HasColumnType("float");
+
+                    b.Property<double>("lvavg")
+                        .HasColumnType("float");
+
+                    b.Property<string>("lvuphaseinput")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<string>("lvvphaseinput")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<string>("lvwphaseinput")
+                        .HasColumnType("nvarchar(max)");
 
                     b.HasKey("Id");
 
