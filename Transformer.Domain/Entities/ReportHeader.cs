@@ -23,7 +23,7 @@ namespace Transformer.Domain.Entities
         public bool IsJobRating { get; set; }
 
         // Logo 1
-        public string? LogoPath { get; set; }
+        public string? Logo1Path { get; set; }
         public bool ShowCertNo { get; set; }
         public string? CertNo { get; set; }
         public decimal? Logo1MarginLeft { get; set; }

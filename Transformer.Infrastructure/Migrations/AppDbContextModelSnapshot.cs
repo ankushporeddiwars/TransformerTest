@@ -351,6 +351,58 @@ namespace Transformer.Infrastructure.Migrations
                     b.ToTable("DesignDataEntities");
                 });
 
+            modelBuilder.Entity("Transformer.Domain.Entities.HVTestResult", b =>
+                {
+                    b.Property<int>("ID")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("int");
+
+                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("ID"));
+
+                    b.Property<string>("Conclusion")
+                        .IsRequired()
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<DateTime>("CreatedDate")
+                        .HasColumnType("datetime2");
+
+                    b.Property<string>("Lot")
+                        .IsRequired()
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<DateTime?>("ModifiedDate")
+                        .HasColumnType("datetime2");
+
+                    b.Property<string>("Remark")
+                        .IsRequired()
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<string>("Result")
+                        .IsRequired()
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<string>("Srno")
+                        .IsRequired()
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<string>("TapNo")
+                        .IsRequired()
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<string>("TestType")
+                        .IsRequired()
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<int>("TransformerTestID")
+                        .HasColumnType("int");
+
+                    b.HasKey("ID");
+
+                    b.HasIndex("TransformerTestID");
+
+                    b.ToTable("HVTestResult");
+                });
+
             modelBuilder.Entity("Transformer.Domain.Entities.HighVoltageTest", b =>
                 {
                     b.Property<int>("Id")
@@ -947,6 +999,9 @@ namespace Transformer.Infrastructure.Migrations
                     b.Property<decimal?>("Logo1MarginTop")
                         .HasColumnType("decimal(18,2)");
 
+                    b.Property<string>("Logo1Path")
+                        .HasColumnType("nvarchar(max)");
+
                     b.Property<decimal?>("Logo2MarginLeft")
                         .HasColumnType("decimal(18,2)");
 
@@ -954,9 +1009,6 @@ namespace Transformer.Infrastructure.Migrations
                         .HasColumnType("decimal(18,2)");
 
                     b.Property<string>("Logo2Path")
-                        .HasColumnType("nvarchar(max)");
-
-                    b.Property<string>("LogoPath")
                         .HasColumnType("nvarchar(max)");
 
                     b.Property<DateTime?>("ModifiedDate")
@@ -2154,6 +2206,9 @@ namespace Transformer.Infrastructure.Migrations
                     b.Property<int>("Vector")
                         .HasColumnType("int");
 
+                    b.Property<bool?>("VectorVoltageRatio")
+                        .HasColumnType("bit");
+
                     b.Property<string>("Voltage")
                         .IsRequired()
                         .HasColumnType("nvarchar(max)");
@@ -2484,6 +2539,17 @@ namespace Transformer.Infrastructure.Migrations
                     b.HasIndex("TransformerTestId");
 
                     b.ToTable("WindingResistanceTests");
+                });
+
+            modelBuilder.Entity("Transformer.Domain.Entities.HVTestResult", b =>
+                {
+                    b.HasOne("Transformer.Domain.Entities.TransformerTest", "TransformerTest")
+                        .WithMany()
+                        .HasForeignKey("TransformerTestID")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.Navigation("TransformerTest");
                 });
 
             modelBuilder.Entity("Transformer.Domain.Entities.HighVoltageTest", b =>

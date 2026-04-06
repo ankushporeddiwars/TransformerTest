@@ -216,6 +216,7 @@ namespace Transformer
             lblDesignData = new Label();
             chkAutoSerial = new CheckBox();
             lblTitle = new Label();
+            vector = new CheckBox();
             pnlMain.SuspendLayout();
             pnlSecond.SuspendLayout();
             groupBox1.SuspendLayout();
@@ -1628,6 +1629,7 @@ namespace Transformer
             // 
             // tabVoltageRatio
             // 
+            tabVoltageRatio.Controls.Add(vector);
             tabVoltageRatio.Controls.Add(txtAcceptanceCriteria);
             tabVoltageRatio.Controls.Add(label32);
             tabVoltageRatio.Location = new Point(8, 43);
@@ -2622,6 +2624,18 @@ namespace Transformer
             lblTitle.TabIndex = 0;
             lblTitle.Text = "New Transformer - Entry";
             // 
+            // vector
+            // 
+            vector.AutoSize = true;
+            vector.Font = new Font("Microsoft Sans Serif", 9F, FontStyle.Bold);
+            vector.Location = new Point(13, 179);
+            vector.Margin = new Padding(6);
+            vector.Name = "vector";
+            vector.Size = new Size(258, 33);
+            vector.TabIndex = 23;
+            vector.Text = "Vector Group Test";
+            vector.UseVisualStyleBackColor = true;
+            // 
             // NewTransformerForm
             // 
             AutoScaleDimensions = new SizeF(13F, 32F);
@@ -2880,5 +2894,6 @@ namespace Transformer
         private ComboBox CmbLVtoE;
         private ComboBox CmbHVtoE;
         private MaterialSkin.Controls.MaterialButton btnEdit;
+        private CheckBox vector;
     }
 }

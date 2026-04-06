@@ -94,13 +94,14 @@ namespace Transformer
             {
                 openFileDialog.Filter = "Image Files|*.jpg;*.jpeg;*.png;*.bmp;*.gif";
                 openFileDialog.Title = "Select Logo Image";
-                
+
                 if (openFileDialog.ShowDialog() == DialogResult.OK)
                 {
                     try
                     {
                         pictureBox.Image = Image.FromFile(openFileDialog.FileName);
                         pictureBox.SizeMode = PictureBoxSizeMode.StretchImage;
+                        pictureBox.Tag = openFileDialog.FileName;
                     }
                     catch (Exception ex)
                     {
@@ -113,6 +114,7 @@ namespace Transformer
         private void ClearLogo(PictureBox pictureBox)
         {
             pictureBox.Image = null;
+            pictureBox.Tag = null;
         }
 
         private bool ValidateForm()
@@ -168,6 +170,8 @@ namespace Transformer
                 _currentReportHeader.ShowWitnessDesignation = chkShowWitnessDesignation.Checked;
                 _currentReportHeader.AuthSignatureTitle = txtAuthSignatureTitle.Text.Trim();
                 _currentReportHeader.FooterText = txtAuthSignatureTitle.Text.Trim();
+                _currentReportHeader.Logo1Path = pbLogo1.Tag?.ToString();
+                _currentReportHeader.Logo2Path = pbLogo2.Tag?.ToString();
 
                 if (_isEditMode)
                 {
@@ -229,6 +233,23 @@ namespace Transformer
             rbFormatXofN.Checked = !reportHeader.IsPageFormat123;
             chkShowWitnessDesignation.Checked = reportHeader.ShowWitnessDesignation;
             txtAuthSignatureTitle.Text = reportHeader.AuthSignatureTitle;
+            LoadLogoFromPath(pbLogo1, reportHeader.Logo1Path);
+            LoadLogoFromPath(pbLogo2, reportHeader.Logo2Path);
+        }
+
+        private void LoadLogoFromPath(PictureBox pictureBox, string? path)
+        {
+            if (string.IsNullOrEmpty(path) || !System.IO.File.Exists(path)) return;
+            try
+            {
+                pictureBox.Image = Image.FromFile(path);
+                pictureBox.SizeMode = PictureBoxSizeMode.StretchImage;
+                pictureBox.Tag = path;
+            }
+            catch (Exception ex)
+            {
+                _logger.LogError("ReportDetails: Error loading logo from path", ex);
+            }
         }
     }
 }
