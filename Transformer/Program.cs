@@ -57,7 +57,8 @@ namespace Transformer
             services.AddScoped<ReportDataService>();
 
             var provider = services.BuildServiceProvider();
-            Application.EnableVisualStyles(); // This enables the modern Windows 10/11 look
+            Application.SetHighDpiMode(HighDpiMode.PerMonitorV2);
+            Application.EnableVisualStyles();
             Application.SetCompatibleTextRenderingDefault(false);
             Application.Run(new Login(
                 provider.GetRequiredService<AuthService>(),
