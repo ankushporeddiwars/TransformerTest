@@ -66,8 +66,10 @@ namespace Transformer.Infrastructure.Repositories
             try
             {
                 _logger.LogInfo($"TemplateRepository: Updating DesignId={designData.DesignId}");
+                var tracked = await _context.DesignDataEntities.FindAsync(designData.DesignId);
+                if (tracked == null) return;
                 designData.ModifiedDate = DateTime.Now;
-                _context.DesignDataEntities.Update(designData);
+                _context.Entry(tracked).CurrentValues.SetValues(designData);
                 await _context.SaveChangesAsync();
             }
             catch (Exception ex)

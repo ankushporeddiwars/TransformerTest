@@ -34,10 +34,10 @@ namespace Transformer
             _logger = logger;
         }
 
-        private void NewTransformerForm_Load(object sender, EventArgs e)
+        private async void NewTransformerForm_Load(object sender, EventArgs e)
         {
             isFormLoaded = false;
-            LoadDefaultValues();
+            await LoadDefaultValues();
             materialButton1.Click += btnSave_Click;
             isFormLoaded = true;
         }
@@ -46,7 +46,7 @@ namespace Transformer
             this.Close();
         }
 
-        private async void LoadDefaultValues()
+        private async Task LoadDefaultValues()
         {
             try
             {
@@ -204,6 +204,27 @@ namespace Transformer
                     "Id"
                 );
 
+
+                BindComboBox<Dropdown>(
+                  CmbHVtoE,
+                  (IList<Dropdown>)await _masterDataService.GetDropdownValuesAsync("IR"),
+                  "Value",
+                  "Id"
+              );
+
+                BindComboBox<Dropdown>(
+                  CmbLVtoE,
+                  (IList<Dropdown>)await _masterDataService.GetDropdownValuesAsync("IR"),
+                  "Value",
+                  "Id"
+              );
+
+                BindComboBox<Dropdown>(
+                  CmbHVtoLV,
+                  (IList<Dropdown>)await _masterDataService.GetDropdownValuesAsync("IR"),
+                  "Value",
+                  "Id"
+              );
 
                 BindComboBox<Dropdown>(
                     cmbCTRatioLoadLoss,
@@ -377,13 +398,15 @@ namespace Transformer
                     transformer.PoNumber = txtPONo.Text;
                     transformer.PODate = DateOnly.FromDateTime(dtpPODate.Value);
                     transformer.TestDate = DateOnly.FromDateTime(dtpTestDate.Value);
-                    transformer.TransfomerQty = (int)numTransformers.Value;
+                    transformer.TransfomerQty = numTransformers.Value;
                     transformer.SerialNumber = chkAutoSerial.Checked;
                     transformer.DesignData = cmbDesignData.Text;
                     transformer.Conditions = Convert.ToInt32(cmbCondition.SelectedValue);
                     transformer.ReviewedBy = Convert.ToInt32(cmbReviewedBy.SelectedValue);
+                    transformer.TestedBy   = Convert.ToInt32(cmbTestedBy.SelectedValue);
+                    transformer.Witness1   = txtWitness1.Text;
                     transformer.Efficiency = chkEfficiencyReg.Checked;
-                    transformer.TotalLoss = chkTotalLoss.Checked;
+                    transformer.TotalLoss  = chkTotalLoss.Checked;
                 }
                 #endregion
 
@@ -393,7 +416,7 @@ namespace Transformer
                 transformer.ReferenceStandard = Convert.ToInt32(cmbRefStandard.SelectedValue);
                 transformer.Rating = int.TryParse(txtJobRating.Text, out var rating) ? rating : 0;
                 transformer.StarRating = txtStarRating.Text;
-                transformer.Frequency = Convert.ToInt32(cmbFrequency.SelectedValue);
+                transformer.Frequency = Convert.ToDecimal(cmbFrequency.SelectedValue);
                 transformer.Phase = Convert.ToInt32(cmbPhase.SelectedValue);
                 transformer.Winding = Convert.ToInt32(cmbWinding.SelectedValue);
                 transformer.Vector = Convert.ToInt32(cmbVectorGroup.SelectedValue);
@@ -462,6 +485,7 @@ namespace Transformer
 
                 //Voltage Ratio
                 transformer.AcceptanceCriteriavoltageRatio = txtAcceptanceCriteria.Text;
+                transformer.VectorVoltageRatio = vector.Checked;
 
                 //No Load Loss
                 transformer.NoLoadLoass = txtNoLoadLoss.Text;
@@ -475,7 +499,7 @@ namespace Transformer
                 transformer.GuaranteedImpedence = Convert.ToDecimal(txtGuaranteedImpedence.Text);
                 transformer.TolerenceImpedence = Convert.ToDecimal(txtTolerenceImpedence.Text);
                 transformer.CTRatioLoadLoss = Convert.ToInt32(cmbCTRatioLoadLoss.SelectedValue);
-                transformer.PTRatioLoadLoss = Convert.ToInt32(cmbCTRatioLoadLoss.SelectedValue);
+                transformer.PTRatioLoadLoss = Convert.ToInt32(cmbPTRatioLoadLoss.SelectedValue);
                 transformer.TotalLossCheckBox100 = chkTotalLoss100.Checked;
                 transformer.TotalLossCheckBox75 = chkTotalLoss75.Checked;
 
@@ -560,8 +584,8 @@ namespace Transformer
                     cmbRefStandard.SelectedValue = transformer.ReferenceStandard;
                     txtJobRating.Text = transformer.Rating.ToString();
                     txtStarRating.Text = transformer.StarRating ?? "";
-                    cmbFrequency.Text = transformer.Frequency.ToString();
-                    cmbPhase.Text = transformer.Phase.ToString();
+                    cmbFrequency.SelectedValue = (int)transformer.Frequency;
+                    cmbPhase.SelectedValue = transformer.Phase;
                     cmbWinding.SelectedValue = transformer.Winding;
                     cmbVectorGroup.SelectedValue = transformer.Vector;
                     cmbCoolingType.SelectedValue = transformer.Cooling;
@@ -624,6 +648,7 @@ namespace Transformer
 
                     // Voltage Ratio
                     txtAcceptanceCriteria.Text = transformer.AcceptanceCriteriavoltageRatio ?? "";
+                    vector.Checked = transformer.VectorVoltageRatio.HasValue && transformer.VectorVoltageRatio.Value;
 
                     // No Load Loss
                     txtNoLoadLoss.Text = transformer.NoLoadLoass ?? "";

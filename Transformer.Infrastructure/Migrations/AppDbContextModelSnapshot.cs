@@ -316,6 +316,9 @@ namespace Transformer.Infrastructure.Migrations
                     b.Property<int>("Vector")
                         .HasColumnType("int");
 
+                    b.Property<bool?>("VectorVoltageRatio")
+                        .HasColumnType("bit");
+
                     b.Property<string>("Voltage")
                         .IsRequired()
                         .HasColumnType("nvarchar(max)");
@@ -1989,7 +1992,6 @@ namespace Transformer.Infrastructure.Migrations
                         .HasColumnType("date");
 
                     b.Property<string>("DesignData")
-                        .IsRequired()
                         .HasColumnType("nvarchar(max)");
 
                     b.Property<bool>("Efficiency")
@@ -2065,7 +2067,6 @@ namespace Transformer.Infrastructure.Migrations
                         .HasColumnType("int");
 
                     b.Property<string>("Make")
-                        .IsRequired()
                         .HasColumnType("nvarchar(max)");
 
                     b.Property<DateTime?>("ModifiedDate")
@@ -2078,11 +2079,9 @@ namespace Transformer.Infrastructure.Migrations
                         .HasColumnType("nvarchar(max)");
 
                     b.Property<string>("Notes")
-                        .IsRequired()
                         .HasColumnType("nvarchar(max)");
 
                     b.Property<string>("OilQuantity")
-                        .IsRequired()
                         .HasColumnType("nvarchar(max)");
 
                     b.Property<DateOnly>("PODate")
@@ -2101,7 +2100,6 @@ namespace Transformer.Infrastructure.Migrations
                         .HasColumnType("int");
 
                     b.Property<string>("PoNumber")
-                        .IsRequired()
                         .HasColumnType("nvarchar(max)");
 
                     b.Property<decimal>("PrimaryCurrent")
@@ -2132,7 +2130,6 @@ namespace Transformer.Infrastructure.Migrations
                         .HasColumnType("int");
 
                     b.Property<string>("ResistanceType")
-                        .IsRequired()
                         .HasColumnType("nvarchar(max)");
 
                     b.Property<int>("ReviewedBy")
@@ -2175,11 +2172,9 @@ namespace Transformer.Infrastructure.Migrations
                         .HasColumnType("int");
 
                     b.Property<string>("TempRise")
-                        .IsRequired()
                         .HasColumnType("nvarchar(max)");
 
                     b.Property<string>("TemperatureWinding")
-                        .IsRequired()
                         .HasColumnType("nvarchar(max)");
 
                     b.Property<int?>("TemplateID")
@@ -2225,15 +2220,12 @@ namespace Transformer.Infrastructure.Migrations
                         .HasColumnType("bit");
 
                     b.Property<string>("Voltage")
-                        .IsRequired()
                         .HasColumnType("nvarchar(max)");
 
                     b.Property<string>("VoltageIn")
-                        .IsRequired()
                         .HasColumnType("nvarchar(max)");
 
                     b.Property<string>("VoltageSteps")
-                        .IsRequired()
                         .HasColumnType("nvarchar(max)");
 
                     b.Property<string>("VoltageTo")
@@ -2255,11 +2247,9 @@ namespace Transformer.Infrastructure.Migrations
                         .HasColumnType("int");
 
                     b.Property<string>("Witness1")
-                        .IsRequired()
                         .HasColumnType("nvarchar(max)");
 
                     b.Property<string>("Witness2")
-                        .IsRequired()
                         .HasColumnType("nvarchar(max)");
 
                     b.HasKey("Id");

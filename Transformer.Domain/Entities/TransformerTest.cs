@@ -8,20 +8,20 @@ namespace Transformer.Domain.Entities
         public int Id { get; set; }
         public string? TemplateName { get; set; }
         public decimal TransfomerQty { get; set; }
-        public string Make { get; set; }
-        public string PoNumber { get; set; }
+        public string? Make { get; set; }
+        public string? PoNumber { get; set; }
         public DateOnly PODate { get; set; }
         public DateOnly TestDate { get; set; }
         public DateOnly CreatedDate { get; set; }
-        public string DesignData { get; set; }
+        public string? DesignData { get; set; }
         public int Conditions { get; set; }
         public int ReviewedBy { get; set; }
         public bool Efficiency { get; set; }
         public bool TotalLoss { get; set; }
         public bool SerialNumber { get; set; }
 
-        public string Witness1 { get; set; }
-        public string Witness2 { get; set; }
+        public string? Witness1 { get; set; }
+        public string? Witness2 { get; set; }
         public int TestedBy { get; set; }
 
         //============================================
@@ -52,19 +52,19 @@ namespace Transformer.Domain.Entities
         public decimal SecondaryKVA { get; set; }
         public decimal SecondaryVoltage { get; set; }
         public decimal SecondaryCurrent { get; set; }
-        public string TempRise { get; set; }
+        public string? TempRise { get; set; }
         public int? RefTemprature { get; set; }
-        public string TemperatureWinding { get; set; }
-        public string OilQuantity { get; set; }
+        public string? TemperatureWinding { get; set; }
+        public string? OilQuantity { get; set; }
         public int? TemplateID { get; set; }
 
         public int? TapChanger { get; set; }
         public int? TapProvided { get; set; }
         public int? WindingVariation { get; set; }
-        public string Voltage { get; set; }
+        public string? Voltage { get; set; }
         public string? VoltageTo { get; set; }
-        public string VoltageIn { get; set; }
-        public string VoltageSteps { get; set; }
+        public string? VoltageIn { get; set; }
+        public string? VoltageSteps { get; set; }
 
 
 
@@ -81,7 +81,7 @@ namespace Transformer.Domain.Entities
         public string? LV_1W { get; set; }
         public int HV_TestCurrent { get; set; }
         public int LV_TestCurrent { get; set; }
-        public string ResistanceType { get; set; }
+        public string? ResistanceType { get; set; }
 
         //Voltage Ratio
         public string? AcceptanceCriteriavoltageRatio { get; set; }
@@ -123,7 +123,7 @@ namespace Transformer.Domain.Entities
 
         //Notes
 
-        public string Notes { get; set; }
+        public string? Notes { get; set; }
 
         public DateTime? ModifiedDate { get; set; }
 

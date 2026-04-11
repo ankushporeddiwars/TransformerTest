@@ -24,12 +24,12 @@ namespace Transformer
 
         }
 
-        private void TransformerDesign_Load(object sender, EventArgs e)
+        private async void TransformerDesign_Load(object sender, EventArgs e)
         {
-            LoadDefaultValues();
+            await LoadDefaultValues();
             btnSave.Click += btnSave_Click;
         }
-        private async void LoadDefaultValues()
+        private async Task LoadDefaultValues()
         {
             try
             {
@@ -289,8 +289,8 @@ namespace Transformer
                     txtTemplateName.Text = designData.TemplateName;
                     txtJobRating.Text = designData.Rating.ToString();
                     txtStarRating.Text = designData.StarRating ?? "";
-                    cmbFrequency.Text = designData.Frequency.ToString();
-                    cmbPhase.Text = designData.Phase.ToString();
+                    cmbFrequency.SelectedValue = (int)designData.Frequency;
+                    cmbPhase.SelectedValue = designData.Phase;
                     cmbWinding.SelectedValue = designData.Winding;
                     cmbVectorGroup.SelectedValue = designData.Vector;
                     cmbCoolingType.SelectedValue = designData.Cooling;
@@ -315,6 +315,20 @@ namespace Transformer
                     txtSecondaryVoltage.Text = designData.SecondaryVoltage.ToString();
                     txtSecondaryCurrent.Text = designData.SecondaryCurrent.ToString();
 
+                    cmbRoot.SelectedValue = designData.Root;
+                    cmbWindingMaterial.SelectedValue = designData.WindingMaterial;
+                    txtTempRise.Text = designData.TempRise ?? "";
+                    txtWinding.Text = designData.TemperatureWinding ?? "";
+                    cmbRefTemp.SelectedValue = designData.RefTemprature;
+                    txtOilQty.Text = designData.OilQuantity ?? "";
+                    cmbTapChanger.SelectedValue = designData.TapChanger;
+                    cmbTapProvided.SelectedValue = designData.TapProvided;
+                    cmbWindingVariation.SelectedValue = designData.WindingVariation;
+                    txtVoltage.Text = designData.Voltage ?? "";
+                    txtVoltageto.Text = designData.VoltageTo ?? "";
+                    txtVoltageIn.Text = designData.VoltageIn ?? "";
+                    txtVoltageSteps.Text = designData.VoltageSteps ?? "";
+
                     // Section 3 - Winding Resistance
                     txthv1u.Text = designData.HV_1U?.ToString() ?? "";
                     txthv1v.Text = designData.HV_1V?.ToString() ?? "";
@@ -330,18 +344,48 @@ namespace Transformer
                     rdbPh.Checked = designData.ResistanceType == "Ph-Ph";
                     rdbPhn.Checked = designData.ResistanceType == "Ph-N";
 
-                    // Other tabs
+                    // Insulation Resistance
+                    cmbTime.SelectedValue = designData.InsulationTime;
+                    CmbHVtoE.SelectedValue = designData.HvtoE;
+                    CmbLVtoE.SelectedValue = designData.LVtoE;
+                    CmbHVtoLV.SelectedValue = designData.HVtoLV;
+
+                    // Voltage Ratio
                     txtAcceptanceCriteria.Text = designData.AcceptanceCriteriavoltageRatio?.ToString() ?? "";
+                    vector.Checked = designData.VectorVoltageRatio == true;
+
+                    // No Load Loss
                     txtNoLoadLoss.Text = designData.NoLoadLoass?.ToString() ?? "";
                     txtNoLoadCurrent.Text = designData.NoLoadCurrent?.ToString() ?? "";
-                    txtNotes.Text = designData.Notes ?? "";
-
-
+                    cmbCTRatio.SelectedValue = designData.CTRatio;
+                    cmbPTRatio.SelectedValue = designData.PTRatio;
                     txtA.Text = designData.NllA ?? "";
                     txtB.Text = designData.NllB ?? "";
-                    txtC.Text = designData.NllC;
+                    txtC.Text = designData.NllC ?? "";
                     CmbNLLEnergised.Text = designData.NllEnergised;
-                    chkNllCT.Checked = designData.NllCT ? true : false;
+                    chkNllCT.Checked = designData.NllCT;
+
+                    // Load Loss
+                    txtGuaranteedLoadLoss50.Text = designData.GuaranteedLoadLoss50.ToString();
+                    txtGuaranteedLoadLoss100.Text = designData.GuaranteedLoadLoss100.ToString();
+                    txtGuaranteedImpedence.Text = designData.GuaranteedImpedence.ToString();
+                    txtTolerenceImpedence.Text = designData.TolerenceImpedence.ToString();
+                    cmbCTRatioLoadLoss.SelectedValue = designData.CTRatioLoadLoss;
+                    cmbPTRatioLoadLoss.SelectedValue = designData.PTRatioLoadLoss;
+                    chkTotalLoss100.Checked = designData.TotalLossCheckBox100;
+                    chkTotalLoss75.Checked = designData.TotalLossCheckBox75;
+
+                    // IOVT
+                    txtFreqiovt.Text = designData.FrqIOVT.ToString();
+                    txtTimeiovt.Text = designData.Time.ToString();
+                    cmbCtRatioiovt.SelectedValue = designData.CTRatioIOVT;
+                    cmbPtRatioiovt.SelectedValue = designData.PTRatioIOVT;
+                    cmbTimeiovt.SelectedValue = designData.TimeVoltageTest;
+                    txtHviovt.Text = designData.HV_IOVT.ToString();
+                    txtLviovt.Text = designData.LV_IOVT.ToString();
+
+                    // Notes
+                    txtNotes.Text = designData.Notes ?? "";
                 }
             }
             catch (Exception ex)
@@ -433,6 +477,7 @@ namespace Transformer
 
                 //Voltage Ratio
                 designData.AcceptanceCriteriavoltageRatio = txtAcceptanceCriteria.Text;
+                designData.VectorVoltageRatio = vector.Checked;
 
                 //No Load Loss
                 designData.NoLoadLoass = txtNoLoadLoss.Text;
@@ -451,7 +496,7 @@ namespace Transformer
                 designData.GuaranteedImpedence = Convert.ToDecimal(txtGuaranteedImpedence.Text);
                 designData.TolerenceImpedence = Convert.ToDecimal(txtTolerenceImpedence.Text);
                 designData.CTRatioLoadLoss = Convert.ToInt32(cmbCTRatioLoadLoss.SelectedValue);
-                designData.PTRatioLoadLoss = Convert.ToInt32(cmbCTRatioLoadLoss.SelectedValue);
+                designData.PTRatioLoadLoss = Convert.ToInt32(cmbPTRatioLoadLoss.SelectedValue);
                 designData.TotalLossCheckBox100 = chkTotalLoss100.Checked;
                 designData.TotalLossCheckBox75 = chkTotalLoss75.Checked;
 

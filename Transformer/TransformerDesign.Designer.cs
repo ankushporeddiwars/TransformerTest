@@ -143,6 +143,7 @@
             label30 = new Label();
             label29 = new Label();
             tabVoltageRatio = new TabPage();
+            vector = new CheckBox();
             txtAcceptanceCriteria = new TextBox();
             label32 = new Label();
             tabInsulationResistance = new TabPage();
@@ -1528,6 +1529,7 @@
             // 
             // tabVoltageRatio
             // 
+            tabVoltageRatio.Controls.Add(vector);
             tabVoltageRatio.Controls.Add(txtAcceptanceCriteria);
             tabVoltageRatio.Controls.Add(label32);
             tabVoltageRatio.Location = new Point(8, 46);
@@ -1537,6 +1539,18 @@
             tabVoltageRatio.TabIndex = 1;
             tabVoltageRatio.Text = "Voltage Ratio";
             tabVoltageRatio.UseVisualStyleBackColor = true;
+            // 
+            // vector
+            // 
+            vector.AutoSize = true;
+            vector.Font = new Font("Microsoft Sans Serif", 9F, FontStyle.Bold);
+            vector.Location = new Point(13, 160);
+            vector.Margin = new Padding(6);
+            vector.Name = "vector";
+            vector.Size = new Size(258, 33);
+            vector.TabIndex = 24;
+            vector.Text = "Vector Group Test";
+            vector.UseVisualStyleBackColor = true;
             // 
             // txtAcceptanceCriteria
             // 
@@ -1626,6 +1640,7 @@
             CmbHVtoLV.DropDownStyle = ComboBoxStyle.DropDownList;
             CmbHVtoLV.Font = new Font("Segoe UI", 9F);
             CmbHVtoLV.FormattingEnabled = true;
+            CmbHVtoLV.Items.AddRange(new object[] { "Select One", "250", "500", "1000", "2500", "5000" });
             CmbHVtoLV.Location = new Point(237, 231);
             CmbHVtoLV.Margin = new Padding(6);
             CmbHVtoLV.Name = "CmbHVtoLV";
@@ -1637,6 +1652,7 @@
             CmbLVtoE.DropDownStyle = ComboBoxStyle.DropDownList;
             CmbLVtoE.Font = new Font("Segoe UI", 9F);
             CmbLVtoE.FormattingEnabled = true;
+            CmbLVtoE.Items.AddRange(new object[] { "Select One", "250", "500", "1000", "2500", "5000" });
             CmbLVtoE.Location = new Point(237, 179);
             CmbLVtoE.Margin = new Padding(6);
             CmbLVtoE.Name = "CmbLVtoE";
@@ -1648,6 +1664,7 @@
             CmbHVtoE.DropDownStyle = ComboBoxStyle.DropDownList;
             CmbHVtoE.Font = new Font("Segoe UI", 9F);
             CmbHVtoE.FormattingEnabled = true;
+            CmbHVtoE.Items.AddRange(new object[] { "Select One", "250", "500", "1000", "2500", "5000" });
             CmbHVtoE.Location = new Point(237, 127);
             CmbHVtoE.Margin = new Padding(6);
             CmbHVtoE.Name = "CmbHVtoE";
@@ -2603,5 +2620,6 @@
         private Label label55;
         private Label label54;
         private Label label53;
+        private CheckBox vector;
     }
 }

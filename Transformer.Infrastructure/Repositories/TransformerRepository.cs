@@ -68,8 +68,10 @@ namespace Transformer.Infrastructure.Repositories
             try
             {
                 _logger.LogInfo($"TransformerRepository: Updating transformer ID={transformer.Id}");
+                var tracked = await _context.TransformerTests.FindAsync(transformer.Id);
+                if (tracked == null) return;
                 transformer.ModifiedDate = DateTime.Now;
-                _context.TransformerTests.Update(transformer);
+                _context.Entry(tracked).CurrentValues.SetValues(transformer);
                 await _context.SaveChangesAsync();
             }
             catch (Exception ex)
