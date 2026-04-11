@@ -7,170 +7,134 @@ namespace Transformer
         protected override void Dispose(bool disposing)
         {
             if (disposing && (components != null))
-            {
                 components.Dispose();
-            }
             base.Dispose(disposing);
         }
 
         private void InitializeComponent()
         {
-            pnlHeader = new Panel();
-            btnLogout = new Button();
-            btnReports = new Button();
-            btnUtility = new Button();
-            btnInstruments = new Button();
-            btnMain = new Button();
-            lblTitle = new Label();
-            pnlContent = new Panel();
-            pnlHeader.SuspendLayout();
+            pnlSidebar    = new Panel();
+            pnlLogoArea   = new Panel();
+            pnlLogoDivider = new Panel();
+            lblAppTitle   = new Label();
+            lblAppVersion = new Label();
+            pnlNavScroll  = new Panel();
+            pnlNavInner   = new FlowLayoutPanel();
+            pnlContent    = new Panel();
+
+            pnlSidebar.SuspendLayout();
+            pnlLogoArea.SuspendLayout();
+            pnlNavScroll.SuspendLayout();
             SuspendLayout();
-            // 
-            // pnlContent
-            // 
-            pnlContent.Dock = DockStyle.Fill;
-            pnlContent.Location = new Point(0, 85);
-            pnlContent.Name = "pnlContent";
-            pnlContent.TabIndex = 2;
-            // 
-            // pnlHeader
-            // 
-            pnlHeader.BackColor = Color.FromArgb(30, 41, 59);
-            pnlHeader.BorderStyle = BorderStyle.FixedSingle;
-            pnlHeader.Controls.Add(btnLogout);
-            pnlHeader.Controls.Add(btnReports);
-            pnlHeader.Controls.Add(btnUtility);
-            pnlHeader.Controls.Add(btnInstruments);
-            pnlHeader.Controls.Add(btnMain);
-            pnlHeader.Controls.Add(lblTitle);
-            pnlHeader.Dock = DockStyle.Top;
-            pnlHeader.Location = new Point(0, 0);
-            pnlHeader.Margin = new Padding(6);
-            pnlHeader.Name = "pnlHeader";
-            pnlHeader.Size = new Size(2389, 85);
-            pnlHeader.TabIndex = 0;
-            // 
-            // btnLogout
-            // 
-            btnLogout.Anchor = AnchorStyles.Top | AnchorStyles.Right;
-            btnLogout.BackColor = Color.FromArgb(220, 38, 127);
-            btnLogout.FlatAppearance.BorderSize = 0;
-            btnLogout.FlatStyle = FlatStyle.Flat;
-            btnLogout.Font = new Font("Segoe UI", 11F, FontStyle.Bold);
-            btnLogout.ForeColor = Color.White;
-            btnLogout.Location = new Point(2208, 13);
-            btnLogout.Margin = new Padding(6);
-            btnLogout.Name = "btnLogout";
-            btnLogout.Size = new Size(150, 50);
-            btnLogout.TabIndex = 4;
-            btnLogout.Text = "🚪 Logout";
-            btnLogout.UseVisualStyleBackColor = false;
-            // 
-            // btnReports
-            // 
-            btnReports.BackColor = Color.FromArgb(234, 88, 12);
-            btnReports.FlatAppearance.BorderSize = 0;
-            btnReports.FlatStyle = FlatStyle.Flat;
-            btnReports.Font = new Font("Segoe UI", 11F, FontStyle.Bold);
-            btnReports.ForeColor = Color.White;
-            btnReports.Location = new Point(610, 13);
-            btnReports.Margin = new Padding(6);
-            btnReports.Name = "btnReports";
-            btnReports.Size = new Size(160, 50);
-            btnReports.TabIndex = 5;
-            btnReports.Text = "🖨️ Reports ▼";
-            btnReports.UseVisualStyleBackColor = false;
-            btnReports.Click += btnReports_Click;
-            // 
-            // btnUtility
-            // 
-            btnUtility.BackColor = Color.FromArgb(168, 85, 247);
-            btnUtility.FlatAppearance.BorderSize = 0;
-            btnUtility.FlatStyle = FlatStyle.Flat;
-            btnUtility.Font = new Font("Segoe UI", 11F, FontStyle.Bold);
-            btnUtility.ForeColor = Color.White;
-            btnUtility.Location = new Point(420, 13);
-            btnUtility.Margin = new Padding(6);
-            btnUtility.Name = "btnUtility";
-            btnUtility.Size = new Size(170, 50);
-            btnUtility.TabIndex = 3;
-            btnUtility.Text = "⚙️ Utilities ▼";
-            btnUtility.UseVisualStyleBackColor = false;
-            btnUtility.Click += btnUtility_Click;
-            // 
-            // btnInstruments
-            // 
-            btnInstruments.BackColor = Color.FromArgb(16, 185, 129);
-            btnInstruments.FlatAppearance.BorderSize = 0;
-            btnInstruments.FlatStyle = FlatStyle.Flat;
-            btnInstruments.Font = new Font("Segoe UI", 11F, FontStyle.Bold);
-            btnInstruments.ForeColor = Color.White;
-            btnInstruments.Location = new Point(200, 13);
-            btnInstruments.Margin = new Padding(6);
-            btnInstruments.Name = "btnInstruments";
-            btnInstruments.Size = new Size(200, 50);
-            btnInstruments.TabIndex = 2;
-            btnInstruments.Text = "🔧 Instruments ▼";
-            btnInstruments.UseVisualStyleBackColor = false;
-            btnInstruments.Click += btnInstruments_Click;
-            // 
-            // btnMain
-            // 
-            btnMain.BackColor = Color.FromArgb(59, 130, 246);
-            btnMain.FlatAppearance.BorderSize = 0;
-            btnMain.FlatStyle = FlatStyle.Flat;
-            btnMain.Font = new Font("Segoe UI", 11F, FontStyle.Bold);
-            btnMain.ForeColor = Color.White;
-            btnMain.Location = new Point(30, 13);
-            btnMain.Margin = new Padding(6);
-            btnMain.Name = "btnMain";
-            btnMain.Size = new Size(150, 50);
-            btnMain.TabIndex = 1;
-            btnMain.Text = "📊 Main ▼";
-            btnMain.UseVisualStyleBackColor = false;
-            btnMain.Click += btnMain_Click;
-            // 
-            // lblTitle
-            // 
-            lblTitle.Anchor = AnchorStyles.Top;
-            lblTitle.AutoSize = true;
-            lblTitle.Font = new Font("Segoe UI", 20F, FontStyle.Bold);
-            lblTitle.ForeColor = Color.FromArgb(248, 250, 252);
-            lblTitle.Location = new Point(879, 7);
-            lblTitle.Margin = new Padding(6, 0, 6, 0);
-            lblTitle.Name = "lblTitle";
-            lblTitle.Size = new Size(740, 72);
-            lblTitle.TabIndex = 0;
-            lblTitle.Text = "⚡ Transformer Test System";
-            lblTitle.TextAlign = ContentAlignment.MiddleCenter;
-            // 
-            // ModernMainForm
-            // 
+
+            // ── Sidebar outer shell ──────────────────────────────────────────
+            // Spec: Panel, Dock=Left, Width=220
+            pnlSidebar.BackColor   = Color.FromArgb(15, 23, 42);   // #0F172A
+            pnlSidebar.Dock        = DockStyle.Left;
+            pnlSidebar.Name        = "pnlSidebar";
+            pnlSidebar.Width       = 260;
+            pnlSidebar.MinimumSize = new Size(48, 0);
+            pnlSidebar.Padding     = Padding.Empty;
+            // Dock=Fill child must be added BEFORE Dock=Top children
+            pnlSidebar.Controls.Add(pnlNavScroll);
+            pnlSidebar.Controls.Add(pnlLogoDivider);
+            pnlSidebar.Controls.Add(pnlLogoArea);
+
+            // ── Logo / app title area ────────────────────────────────────────
+            pnlLogoArea.BackColor = Color.FromArgb(15, 23, 42);
+            pnlLogoArea.Dock      = DockStyle.Top;
+            pnlLogoArea.Height    = 72;
+            pnlLogoArea.Name      = "pnlLogoArea";
+            pnlLogoArea.Padding   = new Padding(16, 0, 16, 0);
+            pnlLogoArea.Controls.Add(lblAppVersion);
+            pnlLogoArea.Controls.Add(lblAppTitle);
+
+            lblAppTitle.AutoSize  = false;
+            lblAppTitle.Dock      = DockStyle.Top;
+            lblAppTitle.Font      = new Font("Segoe UI", 13F, FontStyle.Bold);
+            lblAppTitle.ForeColor = Color.White;
+            lblAppTitle.Height    = 44;
+            lblAppTitle.Name      = "lblAppTitle";
+            lblAppTitle.Text      = "⚡ Transformer Test";
+            lblAppTitle.TextAlign = ContentAlignment.BottomLeft;
+
+            lblAppVersion.AutoSize  = false;
+            lblAppVersion.Dock      = DockStyle.Top;
+            lblAppVersion.Font      = new Font("Segoe UI", 8F);
+            lblAppVersion.ForeColor = Color.FromArgb(100, 116, 139);  // #64748B
+            lblAppVersion.Height    = 20;
+            lblAppVersion.Name      = "lblAppVersion";
+            lblAppVersion.Text      = "TechnoClimb IT Solutions";
+            lblAppVersion.TextAlign = ContentAlignment.TopLeft;
+
+            // ── Thin divider line below logo ─────────────────────────────────
+            pnlLogoDivider.BackColor = Color.FromArgb(30, 41, 59);   // #1E293B
+            pnlLogoDivider.Dock      = DockStyle.Top;
+            pnlLogoDivider.Height    = 1;
+            pnlLogoDivider.Name      = "pnlLogoDivider";
+
+            // ── Scroll wrapper — plain Panel with AutoScroll ─────────────────
+            // This is the key fix: AutoScroll on a plain Panel, not FlowLayoutPanel
+            pnlNavScroll.AutoScroll = true;
+            pnlNavScroll.BackColor  = Color.FromArgb(15, 23, 42);
+            pnlNavScroll.Dock       = DockStyle.Fill;
+            pnlNavScroll.Name       = "pnlNavScroll";
+            pnlNavScroll.Padding    = Padding.Empty;
+            pnlNavScroll.Controls.Add(pnlNavInner);
+
+            // ── Inner FlowLayoutPanel — grows downward, never wraps ──────────
+            // Dock=Top so it anchors to top of scroll panel and grows with content
+            pnlNavInner.AutoSize      = true;
+            pnlNavInner.AutoSizeMode  = AutoSizeMode.GrowAndShrink;
+            pnlNavInner.BackColor     = Color.FromArgb(15, 23, 42);
+            pnlNavInner.Dock          = DockStyle.Top;
+            pnlNavInner.FlowDirection = FlowDirection.TopDown;
+            pnlNavInner.Name          = "pnlNavInner";
+            pnlNavInner.Padding       = new Padding(0, 8, 0, 24);
+            pnlNavInner.WrapContents  = false;
+            pnlNavInner.Width         = 260;
+
+            // ── Content area ─────────────────────────────────────────────────
+            pnlContent.BackColor = Color.FromArgb(248, 250, 252);
+            pnlContent.Dock      = DockStyle.Fill;
+            pnlContent.Name      = "pnlContent";
+
+            // ── Form ─────────────────────────────────────────────────────────
             AutoScaleDimensions = new SizeF(13F, 32F);
-            AutoScaleMode = AutoScaleMode.Font;
-            BackColor = Color.FromArgb(248, 250, 252);
-            ClientSize = new Size(2389, 1493);
-            Controls.Add(pnlContent);
-            Controls.Add(pnlHeader);
-            Margin = new Padding(6);
-            MaximizeBox = false;
-            Name = "ModernMainForm";
+            AutoScaleMode       = AutoScaleMode.Font;
+            BackColor           = Color.FromArgb(248, 250, 252);
+            ClientSize          = new Size(1400, 900);
+            Controls.Add(pnlContent);    // Fill — first
+            Controls.Add(pnlSidebar);    // Left  — second
+            Name          = "ModernMainForm";
             StartPosition = FormStartPosition.CenterScreen;
-            Text = "Transformer Test System - Modern UI";
-            WindowState = FormWindowState.Maximized;
-            Load += ModernMainForm_Load;
-            pnlHeader.ResumeLayout(false);
-            pnlHeader.PerformLayout();
+            Text          = "Transformer Test System";
+            WindowState   = FormWindowState.Maximized;
+            Load         += ModernMainForm_Load;
+
+            pnlNavScroll.ResumeLayout(false);
+            pnlLogoArea.ResumeLayout(false);
+            pnlSidebar.ResumeLayout(false);
             ResumeLayout(false);
         }
 
-        private Panel pnlHeader;
-        private Panel pnlContent;
-        private Label lblTitle;
-        private Button btnMain;
-        private Button btnInstruments;
-        private Button btnUtility;
-        private Button btnReports;
-        private Button btnLogout;
+        // ── Designer fields ───────────────────────────────────────────────────
+        private Panel           pnlSidebar;
+        private Panel           pnlLogoArea;
+        private Panel           pnlLogoDivider;
+        private Label           lblAppTitle;
+        private Label           lblAppVersion;
+        private Panel           pnlNavScroll;
+        private FlowLayoutPanel pnlNavInner;
+        private Panel           pnlContent;
+
+        // Compile stubs (no longer used but kept to avoid reference errors)
+        private FlowLayoutPanel pnlNav        => pnlNavInner;
+        private Button          btnMain       { get; set; }
+        private Button          btnInstruments{ get; set; }
+        private Button          btnUtility    { get; set; }
+        private Button          btnReports    { get; set; }
+        private Button          btnLogout     { get; set; }
+        private Label           lblTitle      { get; set; }
     }
 }
