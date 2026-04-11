@@ -17,13 +17,13 @@ namespace Transformer
             lblTitle = new Label();
             btnClose = new Button();
             pnlMain = new Panel();
+            bClose = new Button();
             grpCustomer = new GroupBox();
             lblCustomer = new Label();
             cmbCustomer = new ComboBox();
             grpSerialNo = new GroupBox();
             lstSrNo = new ListBox();
             btnPrint = new Button();
-            bClose = new Button();
             pnlHeader.SuspendLayout();
             pnlMain.SuspendLayout();
             grpCustomer.SuspendLayout();
@@ -60,9 +60,9 @@ namespace Transformer
             btnClose.FlatStyle = FlatStyle.Flat;
             btnClose.Font = new Font("Segoe UI", 10F, FontStyle.Bold);
             btnClose.ForeColor = Color.White;
-            btnClose.Location = new Point(1518, 12);
+            btnClose.Location = new Point(1092, 7);
             btnClose.Name = "btnClose";
-            btnClose.Size = new Size(100, 36);
+            btnClose.Size = new Size(80, 45);
             btnClose.TabIndex = 1;
             btnClose.Text = "✖ Close";
             btnClose.UseVisualStyleBackColor = false;
@@ -80,6 +80,17 @@ namespace Transformer
             pnlMain.Padding = new Padding(12);
             pnlMain.Size = new Size(1188, 815);
             pnlMain.TabIndex = 1;
+            // 
+            // bClose
+            // 
+            bClose.Font = new Font("Segoe UI", 11F, FontStyle.Bold);
+            bClose.Location = new Point(423, 687);
+            bClose.Name = "bClose";
+            bClose.Size = new Size(147, 63);
+            bClose.TabIndex = 5;
+            bClose.Text = "Close";
+            bClose.UseVisualStyleBackColor = true;
+            bClose.Click += btnClose_Click;
             // 
             // grpCustomer
             // 
@@ -149,16 +160,6 @@ namespace Transformer
             btnPrint.Text = "🖨️ Print";
             btnPrint.UseVisualStyleBackColor = false;
             btnPrint.Click += btnPrint_Click;
-            // 
-            // bClose
-            // 
-            bClose.Font = new Font("Segoe UI", 11F, FontStyle.Bold);
-            bClose.Location = new Point(423, 687);
-            bClose.Name = "bClose";
-            bClose.Size = new Size(147, 63);
-            bClose.TabIndex = 5;
-            bClose.Text = "Close";
-            bClose.UseVisualStyleBackColor = true;
             // 
             // FrmReportSelection
             // 

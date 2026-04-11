@@ -68,7 +68,7 @@ namespace Transformer
             pnlHeader.Location = new Point(0, 0);
             pnlHeader.Margin = new Padding(6);
             pnlHeader.Name = "pnlHeader";
-            pnlHeader.Size = new Size(2564, 128);
+            pnlHeader.Size = new Size(2564, 116);
             pnlHeader.TabIndex = 0;
             // 
             // lblTitle
@@ -90,11 +90,11 @@ namespace Transformer
             pnlMain.Controls.Add(pnlInstrumentList);
             pnlMain.Controls.Add(pnlButtons);
             pnlMain.Dock = DockStyle.Fill;
-            pnlMain.Location = new Point(0, 128);
+            pnlMain.Location = new Point(0, 116);
             pnlMain.Margin = new Padding(6);
             pnlMain.Name = "pnlMain";
             pnlMain.Padding = new Padding(37, 43, 37, 43);
-            pnlMain.Size = new Size(2564, 1431);
+            pnlMain.Size = new Size(2564, 1443);
             pnlMain.TabIndex = 1;
             // 
             // pnlInstrumentDetails
@@ -455,7 +455,7 @@ namespace Transformer
             pnlButtons.Controls.Add(btnEdit);
             pnlButtons.Controls.Add(btnNew);
             pnlButtons.Dock = DockStyle.Bottom;
-            pnlButtons.Location = new Point(37, 1260);
+            pnlButtons.Location = new Point(37, 1272);
             pnlButtons.Margin = new Padding(6);
             pnlButtons.Name = "pnlButtons";
             pnlButtons.Size = new Size(2490, 128);

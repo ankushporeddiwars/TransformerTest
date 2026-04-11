@@ -16,7 +16,6 @@ namespace Transformer
         private void InitializeComponent()
         {
             pnlMain = new Panel();
-            btnEdit = new MaterialSkin.Controls.MaterialButton();
             btnClose = new MaterialSkin.Controls.MaterialButton();
             btnNext = new MaterialSkin.Controls.MaterialButton();
             materialButton1 = new MaterialSkin.Controls.MaterialButton();
@@ -132,6 +131,7 @@ namespace Transformer
             label30 = new Label();
             label29 = new Label();
             tabVoltageRatio = new TabPage();
+            vector = new CheckBox();
             txtAcceptanceCriteria = new TextBox();
             label32 = new Label();
             tabInsulationResistance = new TabPage();
@@ -215,8 +215,10 @@ namespace Transformer
             numTransformers = new NumericUpDown();
             lblDesignData = new Label();
             chkAutoSerial = new CheckBox();
+            pnlHeader = new Panel();
             lblTitle = new Label();
-            vector = new CheckBox();
+            btnSaveHeader = new Button();
+            btnCloseHeader = new Button();
             pnlMain.SuspendLayout();
             pnlSecond.SuspendLayout();
             groupBox1.SuspendLayout();
@@ -239,46 +241,25 @@ namespace Transformer
             tabNote.SuspendLayout();
             pnlFirst.SuspendLayout();
             ((System.ComponentModel.ISupportInitialize)numTransformers).BeginInit();
+            pnlHeader.SuspendLayout();
             SuspendLayout();
             // 
             // pnlMain
             // 
             pnlMain.BackColor = Color.FromArgb(248, 250, 252);
             pnlMain.BorderStyle = BorderStyle.FixedSingle;
-            pnlMain.Controls.Add(btnEdit);
             pnlMain.Controls.Add(btnClose);
             pnlMain.Controls.Add(btnNext);
             pnlMain.Controls.Add(materialButton1);
             pnlMain.Controls.Add(pnlSecond);
             pnlMain.Controls.Add(pnlThird);
             pnlMain.Controls.Add(pnlFirst);
-            pnlMain.Controls.Add(lblTitle);
+            pnlMain.Controls.Add(pnlHeader);
             pnlMain.Location = new Point(0, 0);
             pnlMain.Margin = new Padding(6);
             pnlMain.Name = "pnlMain";
-            pnlMain.Padding = new Padding(37, 43, 37, 43);
             pnlMain.Size = new Size(2575, 1394);
             pnlMain.TabIndex = 0;
-            // 
-            // btnEdit
-            // 
-            btnEdit.AutoSizeMode = AutoSizeMode.GrowAndShrink;
-            btnEdit.Density = MaterialSkin.Controls.MaterialButton.MaterialButtonDensity.Default;
-            btnEdit.Depth = 0;
-            btnEdit.HighEmphasis = true;
-            btnEdit.Icon = null;
-            btnEdit.Location = new Point(2156, 425);
-            btnEdit.Margin = new Padding(4, 6, 4, 6);
-            btnEdit.MouseState = MaterialSkin.MouseState.HOVER;
-            btnEdit.Name = "btnEdit";
-            btnEdit.NoAccentTextColor = Color.Green;
-            btnEdit.Size = new Size(64, 36);
-            btnEdit.TabIndex = 4;
-            btnEdit.Text = "Edit";
-            btnEdit.Type = MaterialSkin.Controls.MaterialButton.MaterialButtonType.Contained;
-            btnEdit.UseAccentColor = false;
-            btnEdit.UseVisualStyleBackColor = true;
-            btnEdit.Click += btnEdit_Click;
             // 
             // btnClose
             // 
@@ -287,7 +268,7 @@ namespace Transformer
             btnClose.Depth = 0;
             btnClose.HighEmphasis = true;
             btnClose.Icon = null;
-            btnClose.Location = new Point(2156, 344);
+            btnClose.Location = new Point(2424, 284);
             btnClose.Margin = new Padding(4, 6, 4, 6);
             btnClose.MouseState = MaterialSkin.MouseState.HOVER;
             btnClose.Name = "btnClose";
@@ -307,7 +288,7 @@ namespace Transformer
             btnNext.Depth = 0;
             btnNext.HighEmphasis = true;
             btnNext.Icon = null;
-            btnNext.Location = new Point(2156, 263);
+            btnNext.Location = new Point(2424, 222);
             btnNext.Margin = new Padding(4, 6, 4, 6);
             btnNext.MouseState = MaterialSkin.MouseState.HOVER;
             btnNext.Name = "btnNext";
@@ -327,7 +308,7 @@ namespace Transformer
             materialButton1.Depth = 0;
             materialButton1.HighEmphasis = true;
             materialButton1.Icon = null;
-            materialButton1.Location = new Point(2156, 182);
+            materialButton1.Location = new Point(2424, 160);
             materialButton1.Margin = new Padding(4, 6, 4, 6);
             materialButton1.MouseState = MaterialSkin.MouseState.HOVER;
             materialButton1.Name = "materialButton1";
@@ -396,9 +377,9 @@ namespace Transformer
             pnlSecond.Controls.Add(cmbWinding);
             pnlSecond.Controls.Add(label6);
             pnlSecond.Controls.Add(lblVectorGroup);
-            pnlSecond.Location = new Point(43, 458);
+            pnlSecond.Location = new Point(43, 395);
             pnlSecond.Name = "pnlSecond";
-            pnlSecond.Size = new Size(2090, 462);
+            pnlSecond.Size = new Size(2352, 462);
             pnlSecond.TabIndex = 6;
             // 
             // groupBox1
@@ -626,7 +607,7 @@ namespace Transformer
             txtWinding.Margin = new Padding(6);
             txtWinding.Name = "txtWinding";
             txtWinding.Size = new Size(145, 35);
-            txtWinding.TabIndex = 21;
+            txtWinding.TabIndex = 23;
             // 
             // txtTempRise
             // 
@@ -636,7 +617,7 @@ namespace Transformer
             txtTempRise.Margin = new Padding(6);
             txtTempRise.Name = "txtTempRise";
             txtTempRise.Size = new Size(145, 35);
-            txtTempRise.TabIndex = 48;
+            txtTempRise.TabIndex = 22;
             // 
             // txtSecondaryFour
             // 
@@ -688,7 +669,7 @@ namespace Transformer
             txtOilQty.Margin = new Padding(6);
             txtOilQty.Name = "txtOilQty";
             txtOilQty.Size = new Size(145, 35);
-            txtOilQty.TabIndex = 49;
+            txtOilQty.TabIndex = 24;
             // 
             // txtPrimaryFour
             // 
@@ -805,7 +786,7 @@ namespace Transformer
             txtSecondaryKVA.Margin = new Padding(6);
             txtSecondaryKVA.Name = "txtSecondaryKVA";
             txtSecondaryKVA.Size = new Size(145, 35);
-            txtSecondaryKVA.TabIndex = 3;
+            txtSecondaryKVA.TabIndex = 19;
             // 
             // lblSecondaryKVA
             // 
@@ -837,7 +818,7 @@ namespace Transformer
             txtSecondaryVoltage.Margin = new Padding(6);
             txtSecondaryVoltage.Name = "txtSecondaryVoltage";
             txtSecondaryVoltage.Size = new Size(145, 35);
-            txtSecondaryVoltage.TabIndex = 4;
+            txtSecondaryVoltage.TabIndex = 20;
             // 
             // lblSecondaryVoltage
             // 
@@ -858,7 +839,7 @@ namespace Transformer
             txtSecondaryCurrent.Margin = new Padding(6);
             txtSecondaryCurrent.Name = "txtSecondaryCurrent";
             txtSecondaryCurrent.Size = new Size(145, 35);
-            txtSecondaryCurrent.TabIndex = 5;
+            txtSecondaryCurrent.TabIndex = 21;
             // 
             // grpPrimary
             // 
@@ -884,7 +865,7 @@ namespace Transformer
             txtPrimaryKVA.Margin = new Padding(6);
             txtPrimaryKVA.Name = "txtPrimaryKVA";
             txtPrimaryKVA.Size = new Size(145, 35);
-            txtPrimaryKVA.TabIndex = 3;
+            txtPrimaryKVA.TabIndex = 16;
             // 
             // lblPrimaryKVA
             // 
@@ -905,7 +886,7 @@ namespace Transformer
             txtPrimaryVoltage.Margin = new Padding(6);
             txtPrimaryVoltage.Name = "txtPrimaryVoltage";
             txtPrimaryVoltage.Size = new Size(145, 35);
-            txtPrimaryVoltage.TabIndex = 4;
+            txtPrimaryVoltage.TabIndex = 17;
             // 
             // lblPrimaryVoltage
             // 
@@ -937,7 +918,7 @@ namespace Transformer
             txtPrimaryCurrent.Margin = new Padding(6);
             txtPrimaryCurrent.Name = "txtPrimaryCurrent";
             txtPrimaryCurrent.Size = new Size(145, 35);
-            txtPrimaryCurrent.TabIndex = 5;
+            txtPrimaryCurrent.TabIndex = 18;
             // 
             // lblTransformerType
             // 
@@ -959,7 +940,7 @@ namespace Transformer
             cmbCoolingType.Margin = new Padding(6);
             cmbCoolingType.Name = "cmbCoolingType";
             cmbCoolingType.Size = new Size(145, 37);
-            cmbCoolingType.TabIndex = 21;
+            cmbCoolingType.TabIndex = 8;
             // 
             // cmbTransformerType
             // 
@@ -1003,7 +984,7 @@ namespace Transformer
             cmbRefStandard.Margin = new Padding(6);
             cmbRefStandard.Name = "cmbRefStandard";
             cmbRefStandard.Size = new Size(283, 37);
-            cmbRefStandard.TabIndex = 3;
+            cmbRefStandard.TabIndex = 2;
             // 
             // lblJobRating
             // 
@@ -1025,7 +1006,7 @@ namespace Transformer
             txtStarRating.Margin = new Padding(6);
             txtStarRating.Name = "txtStarRating";
             txtStarRating.Size = new Size(182, 35);
-            txtStarRating.TabIndex = 5;
+            txtStarRating.TabIndex = 4;
             // 
             // txtJobRating
             // 
@@ -1035,7 +1016,7 @@ namespace Transformer
             txtJobRating.Margin = new Padding(6);
             txtJobRating.Name = "txtJobRating";
             txtJobRating.Size = new Size(182, 35);
-            txtJobRating.TabIndex = 5;
+            txtJobRating.TabIndex = 3;
             // 
             // lblStarRating
             // 
@@ -1134,7 +1115,7 @@ namespace Transformer
             cmbPhase.Margin = new Padding(6);
             cmbPhase.Name = "cmbPhase";
             cmbPhase.Size = new Size(148, 37);
-            cmbPhase.TabIndex = 11;
+            cmbPhase.TabIndex = 5;
             cmbPhase.SelectedValueChanged += cmbPhase_SelectedValueChanged;
             // 
             // lblWinding
@@ -1157,7 +1138,7 @@ namespace Transformer
             cmbWindingMaterial.Margin = new Padding(6);
             cmbWindingMaterial.Name = "cmbWindingMaterial";
             cmbWindingMaterial.Size = new Size(145, 37);
-            cmbWindingMaterial.TabIndex = 15;
+            cmbWindingMaterial.TabIndex = 13;
             // 
             // cmbRoot
             // 
@@ -1168,7 +1149,7 @@ namespace Transformer
             cmbRoot.Margin = new Padding(6);
             cmbRoot.Name = "cmbRoot";
             cmbRoot.Size = new Size(145, 37);
-            cmbRoot.TabIndex = 15;
+            cmbRoot.TabIndex = 12;
             // 
             // cmbRefTemp
             // 
@@ -1179,7 +1160,7 @@ namespace Transformer
             cmbRefTemp.Margin = new Padding(6);
             cmbRefTemp.Name = "cmbRefTemp";
             cmbRefTemp.Size = new Size(145, 37);
-            cmbRefTemp.TabIndex = 15;
+            cmbRefTemp.TabIndex = 14;
             // 
             // cmbTapChanger
             // 
@@ -1201,8 +1182,7 @@ namespace Transformer
             cmbVectorGroup.Margin = new Padding(6);
             cmbVectorGroup.Name = "cmbVectorGroup";
             cmbVectorGroup.Size = new Size(145, 37);
-            cmbVectorGroup.TabIndex = 15;
-            cmbVectorGroup.SelectedValueChanged += cmbVectorGroup_SelectedValueChanged;
+            cmbVectorGroup.TabIndex = 7;
             // 
             // lblWindingMaterial
             // 
@@ -1225,7 +1205,7 @@ namespace Transformer
             cmbwindingSecondary.Margin = new Padding(6);
             cmbwindingSecondary.Name = "cmbwindingSecondary";
             cmbwindingSecondary.Size = new Size(145, 37);
-            cmbwindingSecondary.TabIndex = 13;
+            cmbwindingSecondary.TabIndex = 11;
             // 
             // lblRoot
             // 
@@ -1247,7 +1227,7 @@ namespace Transformer
             cmbwindingPrimary.Margin = new Padding(6);
             cmbwindingPrimary.Name = "cmbwindingPrimary";
             cmbwindingPrimary.Size = new Size(145, 37);
-            cmbwindingPrimary.TabIndex = 13;
+            cmbwindingPrimary.TabIndex = 10;
             // 
             // label10
             // 
@@ -1269,7 +1249,7 @@ namespace Transformer
             cmbWinding.Margin = new Padding(6);
             cmbWinding.Name = "cmbWinding";
             cmbWinding.Size = new Size(145, 37);
-            cmbWinding.TabIndex = 13;
+            cmbWinding.TabIndex = 6;
             // 
             // label6
             // 
@@ -1297,10 +1277,10 @@ namespace Transformer
             // 
             pnlThird.BorderStyle = BorderStyle.FixedSingle;
             pnlThird.Controls.Add(tabControl);
-            pnlThird.Location = new Point(43, 932);
+            pnlThird.Location = new Point(43, 870);
             pnlThird.Margin = new Padding(6);
             pnlThird.Name = "pnlThird";
-            pnlThird.Size = new Size(2090, 451);
+            pnlThird.Size = new Size(2352, 451);
             pnlThird.TabIndex = 7;
             // 
             // tabControl
@@ -1318,7 +1298,7 @@ namespace Transformer
             tabControl.Margin = new Padding(6);
             tabControl.Name = "tabControl";
             tabControl.SelectedIndex = 0;
-            tabControl.Size = new Size(2088, 449);
+            tabControl.Size = new Size(2350, 449);
             tabControl.TabIndex = 0;
             // 
             // tabWindingResistance
@@ -1328,7 +1308,7 @@ namespace Transformer
             tabWindingResistance.Margin = new Padding(6);
             tabWindingResistance.Name = "tabWindingResistance";
             tabWindingResistance.Padding = new Padding(6);
-            tabWindingResistance.Size = new Size(2072, 398);
+            tabWindingResistance.Size = new Size(2334, 398);
             tabWindingResistance.TabIndex = 0;
             tabWindingResistance.Text = "Winding Resistance";
             tabWindingResistance.UseVisualStyleBackColor = true;
@@ -1351,7 +1331,7 @@ namespace Transformer
             grpWindingResistance.Margin = new Padding(6);
             grpWindingResistance.Name = "grpWindingResistance";
             grpWindingResistance.Padding = new Padding(19, 21, 19, 21);
-            grpWindingResistance.Size = new Size(2060, 386);
+            grpWindingResistance.Size = new Size(2322, 386);
             grpWindingResistance.TabIndex = 0;
             grpWindingResistance.TabStop = false;
             // 
@@ -1635,10 +1615,22 @@ namespace Transformer
             tabVoltageRatio.Location = new Point(8, 43);
             tabVoltageRatio.Margin = new Padding(6);
             tabVoltageRatio.Name = "tabVoltageRatio";
-            tabVoltageRatio.Size = new Size(2072, 398);
+            tabVoltageRatio.Size = new Size(2472, 398);
             tabVoltageRatio.TabIndex = 1;
             tabVoltageRatio.Text = "Voltage Ratio";
             tabVoltageRatio.UseVisualStyleBackColor = true;
+            // 
+            // vector
+            // 
+            vector.AutoSize = true;
+            vector.Font = new Font("Microsoft Sans Serif", 9F, FontStyle.Bold);
+            vector.Location = new Point(13, 179);
+            vector.Margin = new Padding(6);
+            vector.Name = "vector";
+            vector.Size = new Size(258, 33);
+            vector.TabIndex = 23;
+            vector.Text = "Vector Group Test";
+            vector.UseVisualStyleBackColor = true;
             // 
             // txtAcceptanceCriteria
             // 
@@ -1675,7 +1667,7 @@ namespace Transformer
             tabInsulationResistance.Location = new Point(8, 43);
             tabInsulationResistance.Margin = new Padding(6);
             tabInsulationResistance.Name = "tabInsulationResistance";
-            tabInsulationResistance.Size = new Size(2072, 398);
+            tabInsulationResistance.Size = new Size(2472, 398);
             tabInsulationResistance.TabIndex = 2;
             tabInsulationResistance.Text = "Insulation Resistance";
             tabInsulationResistance.UseVisualStyleBackColor = true;
@@ -1781,7 +1773,7 @@ namespace Transformer
             tabNoLoadLoss.Location = new Point(8, 43);
             tabNoLoadLoss.Margin = new Padding(6);
             tabNoLoadLoss.Name = "tabNoLoadLoss";
-            tabNoLoadLoss.Size = new Size(2072, 398);
+            tabNoLoadLoss.Size = new Size(2472, 398);
             tabNoLoadLoss.TabIndex = 3;
             tabNoLoadLoss.Text = "No Load Loss";
             tabNoLoadLoss.UseVisualStyleBackColor = true;
@@ -1893,7 +1885,7 @@ namespace Transformer
             tabLoadLoss.Location = new Point(8, 43);
             tabLoadLoss.Margin = new Padding(6);
             tabLoadLoss.Name = "tabLoadLoss";
-            tabLoadLoss.Size = new Size(2072, 398);
+            tabLoadLoss.Size = new Size(2472, 398);
             tabLoadLoss.TabIndex = 4;
             tabLoadLoss.Text = "Load Loss";
             // 
@@ -2077,7 +2069,7 @@ namespace Transformer
             tabIOVT.Location = new Point(8, 43);
             tabIOVT.Margin = new Padding(6);
             tabIOVT.Name = "tabIOVT";
-            tabIOVT.Size = new Size(2072, 398);
+            tabIOVT.Size = new Size(2472, 398);
             tabIOVT.TabIndex = 5;
             tabIOVT.Text = "IOVT & Separate Source";
             tabIOVT.UseVisualStyleBackColor = true;
@@ -2273,7 +2265,7 @@ namespace Transformer
             tabNote.Location = new Point(8, 43);
             tabNote.Margin = new Padding(6);
             tabNote.Name = "tabNote";
-            tabNote.Size = new Size(2072, 398);
+            tabNote.Size = new Size(2472, 398);
             tabNote.TabIndex = 6;
             tabNote.Text = "Note";
             tabNote.UseVisualStyleBackColor = true;
@@ -2316,9 +2308,9 @@ namespace Transformer
             pnlFirst.Controls.Add(numTransformers);
             pnlFirst.Controls.Add(lblDesignData);
             pnlFirst.Controls.Add(chkAutoSerial);
-            pnlFirst.Location = new Point(43, 141);
+            pnlFirst.Location = new Point(43, 80);
             pnlFirst.Name = "pnlFirst";
-            pnlFirst.Size = new Size(2090, 305);
+            pnlFirst.Size = new Size(2352, 305);
             pnlFirst.TabIndex = 5;
             // 
             // btnClear
@@ -2351,7 +2343,7 @@ namespace Transformer
             chkTotalLoss.Margin = new Padding(6);
             chkTotalLoss.Name = "chkTotalLoss";
             chkTotalLoss.Size = new Size(250, 33);
-            chkTotalLoss.TabIndex = 22;
+            chkTotalLoss.TabIndex = 13;
             chkTotalLoss.Text = "Total Loss @50%";
             chkTotalLoss.UseVisualStyleBackColor = true;
             // 
@@ -2363,7 +2355,7 @@ namespace Transformer
             dtpPODate.Margin = new Padding(6);
             dtpPODate.Name = "dtpPODate";
             dtpPODate.Size = new Size(275, 35);
-            dtpPODate.TabIndex = 5;
+            dtpPODate.TabIndex = 3;
             // 
             // chkEfficiencyReg
             // 
@@ -2373,7 +2365,7 @@ namespace Transformer
             chkEfficiencyReg.Margin = new Padding(6);
             chkEfficiencyReg.Name = "chkEfficiencyReg";
             chkEfficiencyReg.Size = new Size(290, 33);
-            chkEfficiencyReg.TabIndex = 21;
+            chkEfficiencyReg.TabIndex = 12;
             chkEfficiencyReg.Text = "Efficiency Regulation";
             chkEfficiencyReg.UseVisualStyleBackColor = true;
             // 
@@ -2399,7 +2391,7 @@ namespace Transformer
             cmbReviewedBy.Margin = new Padding(6);
             cmbReviewedBy.Name = "cmbReviewedBy";
             cmbReviewedBy.Size = new Size(326, 37);
-            cmbReviewedBy.TabIndex = 18;
+            cmbReviewedBy.TabIndex = 10;
             cmbReviewedBy.SelectedIndexChanged += cmbReviewedBy_SelectedIndexChanged;
             // 
             // label31
@@ -2464,7 +2456,7 @@ namespace Transformer
             txtWitness1.Margin = new Padding(6);
             txtWitness1.Name = "txtWitness1";
             txtWitness1.Size = new Size(243, 35);
-            txtWitness1.TabIndex = 3;
+            txtWitness1.TabIndex = 11;
             // 
             // txtPONo
             // 
@@ -2474,7 +2466,7 @@ namespace Transformer
             txtPONo.Margin = new Padding(6);
             txtPONo.Name = "txtPONo";
             txtPONo.Size = new Size(219, 35);
-            txtPONo.TabIndex = 3;
+            txtPONo.TabIndex = 2;
             // 
             // cmbTestedBy
             // 
@@ -2486,7 +2478,7 @@ namespace Transformer
             cmbTestedBy.Margin = new Padding(6);
             cmbTestedBy.Name = "cmbTestedBy";
             cmbTestedBy.Size = new Size(243, 37);
-            cmbTestedBy.TabIndex = 16;
+            cmbTestedBy.TabIndex = 9;
             // 
             // lblPODate
             // 
@@ -2530,7 +2522,7 @@ namespace Transformer
             cmbCondition.Margin = new Padding(6);
             cmbCondition.Name = "cmbCondition";
             cmbCondition.Size = new Size(326, 37);
-            cmbCondition.TabIndex = 14;
+            cmbCondition.TabIndex = 8;
             // 
             // dtpTestDate
             // 
@@ -2540,7 +2532,7 @@ namespace Transformer
             dtpTestDate.Margin = new Padding(6);
             dtpTestDate.Name = "dtpTestDate";
             dtpTestDate.Size = new Size(275, 35);
-            dtpTestDate.TabIndex = 7;
+            dtpTestDate.TabIndex = 4;
             // 
             // lblCondition
             // 
@@ -2575,7 +2567,7 @@ namespace Transformer
             cmbDesignData.Margin = new Padding(6);
             cmbDesignData.Name = "cmbDesignData";
             cmbDesignData.Size = new Size(243, 37);
-            cmbDesignData.TabIndex = 12;
+            cmbDesignData.TabIndex = 7;
             cmbDesignData.SelectedIndexChanged += cmbDesignData_SelectedIndexChanged;
             // 
             // numTransformers
@@ -2585,7 +2577,7 @@ namespace Transformer
             numTransformers.Margin = new Padding(6);
             numTransformers.Name = "numTransformers";
             numTransformers.Size = new Size(111, 35);
-            numTransformers.TabIndex = 9;
+            numTransformers.TabIndex = 5;
             numTransformers.Value = new decimal(new int[] { 1, 0, 0, 0 });
             // 
             // lblDesignData
@@ -2607,10 +2599,23 @@ namespace Transformer
             chkAutoSerial.Margin = new Padding(6);
             chkAutoSerial.Name = "chkAutoSerial";
             chkAutoSerial.Size = new Size(336, 33);
-            chkAutoSerial.TabIndex = 10;
+            chkAutoSerial.TabIndex = 6;
             chkAutoSerial.Text = "Auto Generate Serial No.";
             chkAutoSerial.UseVisualStyleBackColor = true;
             chkAutoSerial.CheckedChanged += chkAutoSerial_CheckedChanged;
+            // 
+            // pnlHeader
+            // 
+            pnlHeader.BackColor = Color.FromArgb(30, 41, 59);
+            pnlHeader.Controls.Add(lblTitle);
+            pnlHeader.Controls.Add(btnSaveHeader);
+            pnlHeader.Controls.Add(btnCloseHeader);
+            pnlHeader.Dock = DockStyle.Top;
+            pnlHeader.Location = new Point(0, 0);
+            pnlHeader.Name = "pnlHeader";
+            pnlHeader.Size = new Size(2573, 70);
+            pnlHeader.TabIndex = 0;
+            pnlHeader.Paint += pnlHeader_Paint;
             // 
             // lblTitle
             // 
@@ -2624,17 +2629,37 @@ namespace Transformer
             lblTitle.TabIndex = 0;
             lblTitle.Text = "New Transformer - Entry";
             // 
-            // vector
+            // btnSaveHeader
             // 
-            vector.AutoSize = true;
-            vector.Font = new Font("Microsoft Sans Serif", 9F, FontStyle.Bold);
-            vector.Location = new Point(13, 179);
-            vector.Margin = new Padding(6);
-            vector.Name = "vector";
-            vector.Size = new Size(258, 33);
-            vector.TabIndex = 23;
-            vector.Text = "Vector Group Test";
-            vector.UseVisualStyleBackColor = true;
+            btnSaveHeader.BackColor = Color.FromArgb(16, 185, 129);
+            btnSaveHeader.Dock = DockStyle.Right;
+            btnSaveHeader.FlatAppearance.BorderSize = 0;
+            btnSaveHeader.FlatStyle = FlatStyle.Flat;
+            btnSaveHeader.Font = new Font("Segoe UI", 10F, FontStyle.Bold);
+            btnSaveHeader.ForeColor = Color.White;
+            btnSaveHeader.Location = new Point(2333, 0);
+            btnSaveHeader.Name = "btnSaveHeader";
+            btnSaveHeader.Size = new Size(120, 70);
+            btnSaveHeader.TabIndex = 1;
+            btnSaveHeader.Text = "💾 Save";
+            btnSaveHeader.UseVisualStyleBackColor = false;
+            btnSaveHeader.Click += btnSave_Click;
+            // 
+            // btnCloseHeader
+            // 
+            btnCloseHeader.BackColor = Color.FromArgb(220, 38, 127);
+            btnCloseHeader.Dock = DockStyle.Right;
+            btnCloseHeader.FlatAppearance.BorderSize = 0;
+            btnCloseHeader.FlatStyle = FlatStyle.Flat;
+            btnCloseHeader.Font = new Font("Segoe UI", 10F, FontStyle.Bold);
+            btnCloseHeader.ForeColor = Color.White;
+            btnCloseHeader.Location = new Point(2453, 0);
+            btnCloseHeader.Name = "btnCloseHeader";
+            btnCloseHeader.Size = new Size(120, 70);
+            btnCloseHeader.TabIndex = 2;
+            btnCloseHeader.Text = "✖ Close";
+            btnCloseHeader.UseVisualStyleBackColor = false;
+            btnCloseHeader.Click += btnClose_Click;
             // 
             // NewTransformerForm
             // 
@@ -2686,9 +2711,14 @@ namespace Transformer
             pnlFirst.ResumeLayout(false);
             pnlFirst.PerformLayout();
             ((System.ComponentModel.ISupportInitialize)numTransformers).EndInit();
+            pnlHeader.ResumeLayout(false);
+            pnlHeader.PerformLayout();
             ResumeLayout(false);
         }
 
+        private Panel pnlHeader;
+        private Button btnSaveHeader;
+        private Button btnCloseHeader;
         private Panel pnlMain;
         private Label lblTitle;
         private Label lblManufacturer;
@@ -2893,7 +2923,6 @@ namespace Transformer
         private ComboBox CmbHVtoLV;
         private ComboBox CmbLVtoE;
         private ComboBox CmbHVtoE;
-        private MaterialSkin.Controls.MaterialButton btnEdit;
         private CheckBox vector;
     }
 }

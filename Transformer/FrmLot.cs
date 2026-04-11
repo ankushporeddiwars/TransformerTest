@@ -56,7 +56,6 @@ namespace Transformer
                 var distinctLots = existingLots.Select(l => l.LotName).Distinct().Count();
                 TxtLot.Text = "Lot-" + (distinctLots + 1);
                 TxtLot.Enabled = false;
-                //DgvTransNos.Rows.Clear();
             }
             catch (Exception ex)
             {
@@ -251,7 +250,7 @@ namespace Transformer
                             {
                                 DgvTransNos.Rows[i].Cells[j].Value = "";
                                 DgvTransNos.Rows[i].Cells[j].ReadOnly = true;
-                                DgvTransNos.Rows[i].Cells[j].Style.BackColor = Color.Gray;
+                                DgvTransNos.Rows[i].Cells[j].Style.BackColor = Color.FromArgb(226, 232, 240);
                             }
                         }
                     }
@@ -282,8 +281,6 @@ namespace Transformer
             {
                 if (TabC.SelectedIndex == 1)
                 {
-                   // DgvTransNos.Rows.Clear();
-                    //DgvTransNos.Columns.Clear();
                     DgvLot.Rows.Clear();
                     DgvLot.Columns.Clear();
                     DgvLot.ColumnCount = 11;
@@ -291,7 +288,7 @@ namespace Transformer
 
                     var lots = await _lotService.GetAllAsync();
                     var mainLots = lots.Where(l => l.MainID == GlobalState.BulkMainID)
-                        .Select(l => new { l.MainID, l.LotName,l.Id }).Distinct().ToList();
+                        .Select(l => new { l.MainID, l.LotName, l.Id }).Distinct().ToList();
 
                     if (mainLots.Count > 0)
                     {
@@ -301,20 +298,17 @@ namespace Transformer
                                 .SelectMany(l => l.LotTransformers).ToList();
 
                             int rowsNeeded = (int)Math.Ceiling(lotTransformers.Count / 10.0);
-                            int startRow = DgvLot.Rows.Count;
-                            
+
                             for (int r = 0; r < rowsNeeded; r++)
                             {
                                 int rowIndex = DgvLot.Rows.Add();
                                 DgvLot.Rows[rowIndex].Cells[0].Value = mainLot.LotName;
-                                
+
                                 for (int col = 1; col <= 10; col++)
                                 {
                                     int transformerIndex = r * 10 + (col - 1);
                                     if (transformerIndex < lotTransformers.Count)
-                                    {
                                         DgvLot.Rows[rowIndex].Cells[col].Value = lotTransformers[transformerIndex].SerialNumber;
-                                    }
                                 }
                             }
                         }
@@ -332,14 +326,7 @@ namespace Transformer
             try
             {
                 var count = (int.Parse(LblTransNo.Text) - int.Parse(LblTransComp.Text));
-                if (count > 0 || LblTransNo.Text != LblTransComp.Text)
-                {
-                    TxtNoTrans.Enabled = true;
-                }
-                else
-                {
-                    TxtNoTrans.Enabled = false;
-                }
+                TxtNoTrans.Enabled = count > 0 || LblTransNo.Text != LblTransComp.Text;
             }
             catch { }
         }
@@ -348,16 +335,9 @@ namespace Transformer
         {
             try
             {
-                if (ChkAutoSrNo.Checked)
-                {
-                    PnlAutoSrNo.Visible = true;
-                    TxtSerialText.Enabled = true;
-                    BtnGenerate.Enabled = true;
-                }
-                else
-                {
-                    PnlAutoSrNo.Visible = false;
-                }
+                PnlAutoSrNo.Visible = ChkAutoSrNo.Checked;
+                TxtSerialText.Enabled = ChkAutoSrNo.Checked;
+                BtnGenerate.Enabled = ChkAutoSrNo.Checked;
             }
             catch { }
         }
@@ -371,9 +351,7 @@ namespace Transformer
                 DgvLot.ColumnCount = 10;
 
                 if (!string.IsNullOrEmpty(TxtNoTrans.Text) && TxtNoTrans.Text == "0")
-                {
                     DgvTransNos.RowCount = (int)Math.Ceiling(int.Parse(TxtNoTrans.Text) / 10.0);
-                }
                 else
                 {
                     DgvTransNos.Rows.Clear();
@@ -390,7 +368,7 @@ namespace Transformer
                         {
                             DgvTransNos.Rows[i].Cells[j].Value = "";
                             DgvTransNos.Rows[i].Cells[j].ReadOnly = true;
-                            DgvTransNos.Rows[i].Cells[j].Style.BackColor = Color.Gray;
+                            DgvTransNos.Rows[i].Cells[j].Style.BackColor = Color.FromArgb(226, 232, 240);
                         }
                     }
                 }
@@ -417,9 +395,7 @@ namespace Transformer
                 DgvLot.ColumnCount = 10;
 
                 if (!string.IsNullOrEmpty(TxtNoTrans.Text) && TxtNoTrans.Text != "0")
-                {
                     DgvTransNos.RowCount = (int)Math.Ceiling(int.Parse(TxtNoTrans.Text) / 10.0);
-                }
                 else
                 {
                     DgvTransNos.Rows.Clear();
@@ -436,7 +412,7 @@ namespace Transformer
                         {
                             DgvTransNos.Rows[i].Cells[j].Value = "";
                             DgvTransNos.Rows[i].Cells[j].ReadOnly = true;
-                            DgvTransNos.Rows[i].Cells[j].Style.BackColor = Color.Gray;
+                            DgvTransNos.Rows[i].Cells[j].Style.BackColor = Color.FromArgb(226, 232, 240);
                         }
                     }
                 }
@@ -455,7 +431,7 @@ namespace Transformer
                 if (lots.SelectMany(l => l.LotTransformers).Any(lt => lt.SerialNumber == cellValue))
                 {
                     MessageBox.Show($"Serial No {cellValue} already exists in DB.");
-                    DgvTransNos.Rows[e.RowIndex].Cells[e.ColumnIndex].Style.BackColor = Color.Red;
+                    DgvTransNos.Rows[e.RowIndex].Cells[e.ColumnIndex].Style.BackColor = Color.FromArgb(254, 202, 202);
                     return;
                 }
 
@@ -465,13 +441,10 @@ namespace Transformer
                     {
                         if (!(e.RowIndex == i && e.ColumnIndex == j))
                         {
-                            if (!string.IsNullOrEmpty(cellValue))
+                            if (!string.IsNullOrEmpty(cellValue) && DgvTransNos.Rows[i].Cells[j].Value?.ToString() == cellValue)
                             {
-                                if (DgvTransNos.Rows[i].Cells[j].Value?.ToString() == cellValue)
-                                {
-                                    MessageBox.Show($"Serial No {cellValue} already added");
-                                    return;
-                                }
+                                MessageBox.Show($"Serial No {cellValue} already added");
+                                return;
                             }
                         }
                     }

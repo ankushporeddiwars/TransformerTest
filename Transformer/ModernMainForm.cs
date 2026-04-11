@@ -28,6 +28,22 @@ namespace Transformer
     /// 4. Click 'Save' to persist changes
     /// 5. Right-click dropdown to delete transformer
     /// </summary>
+    internal class MenuRenderer : ToolStripProfessionalRenderer
+    {
+        public MenuRenderer() : base(new MenuColorTable()) { }
+    }
+
+    internal class MenuColorTable : ProfessionalColorTable
+    {
+        public override Color MenuItemSelected => Color.FromArgb(59, 130, 246);
+        public override Color MenuItemBorder => Color.Transparent;
+        public override Color MenuBorder => Color.FromArgb(226, 232, 240);
+        public override Color ToolStripDropDownBackground => Color.White;
+        public override Color ImageMarginGradientBegin => Color.White;
+        public override Color ImageMarginGradientMiddle => Color.White;
+        public override Color ImageMarginGradientEnd => Color.White;
+    }
+
     public partial class ModernMainForm : Form
     {
         private readonly TransformerService _transformerService;
@@ -113,35 +129,20 @@ namespace Transformer
         private void btnMain_Click(object sender, EventArgs e)
         {
             _logger.LogInfo("Main button clicked - showing context menu");
-            ContextMenuStrip menu = new ContextMenuStrip();
-            var newItem = menu.Items.Add("➕ New Transformer");
-            var editItem = menu.Items.Add("✏️ View Transformer");
-            var test = menu.Items.Add("✏️ Test Transformer");
-            var Tempraturetest = menu.Items.Add("🌡️ Temperature Rise Test");
-
-            newItem.Click += (s, args) =>
+            var menu = BuildStyledMenu();
+            menu.Items.Add(BuildMenuItem("➕ New Transformer", Color.FromArgb(59, 130, 246), (s, args) =>
             {
-                _logger.LogInfo("New Transformer menu item selected");
                 var masterDataService = _serviceProvider.GetRequiredService<MasterDataService>();
                 var designDataService = _serviceProvider.GetRequiredService<DesignTemplate>();
                 var userManagementService = _serviceProvider.GetRequiredService<UserManagementService>();
                 OpenChildForm(new NewTransformerForm(_transformerService, masterDataService, designDataService, "New Transformer - Entry", userManagementService, _logger));
-            };
-            Tempraturetest.Click += (s, args) =>
+            }));
+            menu.Items.Add(BuildMenuItem("✏️ View Transformer", Color.FromArgb(59, 130, 246), (s, args) =>
             {
-                _logger.LogInfo("Temperature Rise Test menu item selected");
-                var masterDataService = _serviceProvider.GetRequiredService<MasterDataService>();
-                var transformerRepository = _serviceProvider.GetRequiredService<TransformerRepository>();
-                var tempratureRiseTestRepository = _serviceProvider.GetRequiredService<TemperatureRiseTestRepository>();
-                OpenChildForm(new TemperatureRiseTestForm(tempratureRiseTestRepository, transformerRepository, masterDataService, _logger));
-            };
-            editItem.Click += (s, args) =>
-            {
-                _logger.LogInfo("Temperature Rise Test menu item selected");
-                var _transformerService = _serviceProvider.GetRequiredService<TransformerService>();
-                OpenChildForm(new ViewTransformer(_transformerService, _serviceProvider));
-            };
-            test.Click += (gs, gargs) =>
+                var svc = _serviceProvider.GetRequiredService<TransformerService>();
+                OpenChildForm(new ViewTransformer(svc, _serviceProvider));
+            }));
+            menu.Items.Add(BuildMenuItem("🧪 Test Transformer", Color.FromArgb(59, 130, 246), (gs, gargs) =>
             {
                 var scope = _serviceProvider.CreateScope();
                 var sp = scope.ServiceProvider;
@@ -159,7 +160,14 @@ namespace Transformer
                     _serviceProvider.GetRequiredService<IServiceScopeFactory>());
                 form.FormClosed += (s, e) => scope.Dispose();
                 OpenChildForm(form);
-            };
+            }));
+            menu.Items.Add(BuildMenuItem("🌡️ Temperature Rise Test", Color.FromArgb(59, 130, 246), (s, args) =>
+            {
+                var masterDataService = _serviceProvider.GetRequiredService<MasterDataService>();
+                var transformerRepository = _serviceProvider.GetRequiredService<TransformerRepository>();
+                var tempratureRiseTestRepository = _serviceProvider.GetRequiredService<TemperatureRiseTestRepository>();
+                OpenChildForm(new TemperatureRiseTestForm(tempratureRiseTestRepository, transformerRepository, masterDataService, _logger));
+            }));
             menu.Show(btnMain, new Point(0, btnMain.Height));
         }
 
@@ -183,65 +191,90 @@ namespace Transformer
 
         private void btnInstruments_Click(object sender, EventArgs e)
         {
-            ContextMenuStrip menu = new ContextMenuStrip();
-            var instrumentSettings = menu.Items.Add("🔧 Instrument Settings");
-            var multimeter = menu.Items.Add("🔌 Multimeter");
-            menu.Items.Add("⚡ Power Analyzer");
-            menu.Items.Add("🔋 Oscilloscope");
-
-            instrumentSettings.Click += (s, args) =>
+            var menu = BuildStyledMenu();
+            menu.Items.Add(BuildMenuItem("🔧 Instrument Settings", Color.FromArgb(16, 185, 129), (s, args) =>
             {
                 var instrumentService = _serviceProvider.GetRequiredService<InstrumentSettingsService>();
                 OpenChildForm(new InstrumentSettingsForm(instrumentService, _logger));
-            };
-
-            multimeter.Click += (s, args) => OpenChildForm(new MaterialDesignForm());
+            }));
+            menu.Items.Add(BuildMenuItem("🔌 Multimeter", Color.FromArgb(16, 185, 129), (s, args) => OpenChildForm(new MaterialDesignForm())));
+            menu.Items.Add(BuildMenuItem("⚡ Power Analyzer", Color.FromArgb(16, 185, 129), null));
+            menu.Items.Add(BuildMenuItem("🔋 Oscilloscope", Color.FromArgb(16, 185, 129), null));
             menu.Show(btnInstruments, new Point(0, btnInstruments.Height));
         }
 
         private void btnUtility_Click(object sender, EventArgs e)
         {
             _logger.LogInfo("Utilities button clicked - showing context menu");
-            ContextMenuStrip menu = new ContextMenuStrip();
-            var reportDetails = menu.Items.Add("📄 Report Header");
-            var userManagement = menu.Items.Add("👥 User Management");
-            var trippingSettings = menu.Items.Add("⚠️ Tripping Settings");
-            var designData = menu.Items.Add("📊 Design Data");
-
-            reportDetails.Click += (s, args) =>
+            var menu = BuildStyledMenu();
+            menu.Items.Add(BuildMenuItem("📄 Report Header", Color.FromArgb(168, 85, 247), (s, args) =>
             {
-                _logger.LogInfo("Report Header menu item selected");
                 var reportHeaderService = _serviceProvider.GetRequiredService<ReportHeaderService>();
                 OpenChildForm(new ReportDetails(reportHeaderService, _logger));
-            };
-
-            userManagement.Click += (s, args) =>
+            }));
+            menu.Items.Add(BuildMenuItem("👥 User Management", Color.FromArgb(168, 85, 247), (s, args) =>
             {
-                _logger.LogInfo("User Management menu item selected");
                 var masterDataService = _serviceProvider.GetRequiredService<MasterDataService>();
                 var userService = _serviceProvider.GetRequiredService<UserManagementService>();
                 OpenChildForm(new UserManagementForm(userService, masterDataService, _logger));
-            };
-
-            trippingSettings.Click += (s, args) =>
+            }));
+            menu.Items.Add(BuildMenuItem("⚠️ Tripping Settings", Color.FromArgb(168, 85, 247), (s, args) =>
             {
-                _logger.LogInfo("Tripping Settings menu item selected");
                 var trippingService = _serviceProvider.GetRequiredService<TrippingSettingsService>();
                 OpenChildForm(new TrippingSettingsForm(trippingService, _logger));
-            };
-
-            designData.Click += (s, args) =>
+            }));
+            menu.Items.Add(BuildMenuItem("📊 Design Data", Color.FromArgb(168, 85, 247), (s, args) =>
             {
-                _logger.LogInfo("Design Data menu item selected");
                 var masterDataService = _serviceProvider.GetRequiredService<MasterDataService>();
                 var designTemplateService = _serviceProvider.GetRequiredService<DesignTemplate>();
                 OpenChildForm(new TransformerDesign(designTemplateService, masterDataService, _logger));
-            };
+            }));
             menu.Show(btnUtility, new Point(0, btnUtility.Height));
+        }
+
+        private ContextMenuStrip BuildStyledMenu()
+        {
+            var menu = new ContextMenuStrip();
+            menu.Renderer = new MenuRenderer();
+            menu.Font = new Font("Segoe UI", 11F);
+            menu.Padding = new Padding(0, 4, 0, 4);
+            return menu;
+        }
+
+        private ToolStripMenuItem BuildMenuItem(string text, Color accentColor, EventHandler onClick)
+        {
+            var item = new ToolStripMenuItem(text);
+            item.Font = new Font("Segoe UI", 11F);
+            item.Padding = new Padding(12, 6, 20, 6);
+            item.ForeColor = Color.FromArgb(30, 41, 59);
+            item.BackColor = Color.White;
+            item.MouseEnter += (s, e) => { item.BackColor = accentColor; item.ForeColor = Color.White; };
+            item.MouseLeave += (s, e) => { item.BackColor = Color.White; item.ForeColor = Color.FromArgb(30, 41, 59); };
+            if (onClick != null) item.Click += onClick;
+            return item;
         }
 
         private void SetupEventHandlers()
         {
+        }
+
+        private void btnReports_Click(object sender, EventArgs e)
+        {
+            var menu = BuildStyledMenu();
+            menu.Items.Add(BuildMenuItem("🖨️ Print Report", Color.FromArgb(234, 88, 12), (s, args) =>
+            {
+                var scope = _serviceProvider.CreateScope();
+                var sp = scope.ServiceProvider;
+                var form = new FrmReportSelection(
+                    sp.GetRequiredService<TransformerService>(),
+                    sp.GetRequiredService<LotService>(),
+                    sp.GetRequiredService<ReportDataService>(),
+                    _logger,
+                    _serviceProvider.GetRequiredService<IServiceScopeFactory>());
+                form.FormClosed += (s2, e2) => scope.Dispose();
+                OpenChildForm(form);
+            }));
+            menu.Show(btnReports, new Point(0, btnReports.Height));
         }
 
         private void ModernMainForm_Load(object sender, EventArgs e)

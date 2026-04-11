@@ -17,6 +17,7 @@ namespace Transformer
         {
             pnlHeader = new Panel();
             btnLogout = new Button();
+            btnReports = new Button();
             btnUtility = new Button();
             btnInstruments = new Button();
             btnMain = new Button();
@@ -37,6 +38,7 @@ namespace Transformer
             pnlHeader.BackColor = Color.FromArgb(30, 41, 59);
             pnlHeader.BorderStyle = BorderStyle.FixedSingle;
             pnlHeader.Controls.Add(btnLogout);
+            pnlHeader.Controls.Add(btnReports);
             pnlHeader.Controls.Add(btnUtility);
             pnlHeader.Controls.Add(btnInstruments);
             pnlHeader.Controls.Add(btnMain);
@@ -63,6 +65,22 @@ namespace Transformer
             btnLogout.TabIndex = 4;
             btnLogout.Text = "🚪 Logout";
             btnLogout.UseVisualStyleBackColor = false;
+            // 
+            // btnReports
+            // 
+            btnReports.BackColor = Color.FromArgb(234, 88, 12);
+            btnReports.FlatAppearance.BorderSize = 0;
+            btnReports.FlatStyle = FlatStyle.Flat;
+            btnReports.Font = new Font("Segoe UI", 11F, FontStyle.Bold);
+            btnReports.ForeColor = Color.White;
+            btnReports.Location = new Point(610, 13);
+            btnReports.Margin = new Padding(6);
+            btnReports.Name = "btnReports";
+            btnReports.Size = new Size(160, 50);
+            btnReports.TabIndex = 5;
+            btnReports.Text = "🖨️ Reports ▼";
+            btnReports.UseVisualStyleBackColor = false;
+            btnReports.Click += btnReports_Click;
             // 
             // btnUtility
             // 
@@ -152,6 +170,7 @@ namespace Transformer
         private Button btnMain;
         private Button btnInstruments;
         private Button btnUtility;
+        private Button btnReports;
         private Button btnLogout;
     }
 }

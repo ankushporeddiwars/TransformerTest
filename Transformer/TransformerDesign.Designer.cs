@@ -214,6 +214,10 @@
             btnClose = new MaterialSkin.Controls.MaterialButton();
             btnEdit = new MaterialSkin.Controls.MaterialButton();
             btnSave = new MaterialSkin.Controls.MaterialButton();
+            pnlHeader = new Panel();
+            btnSaveHeader = new Button();
+            btnEditHeader = new Button();
+            btnCloseHeader = new Button();
             pnlSecond.SuspendLayout();
             groupBox1.SuspendLayout();
             grpSecondary.SuspendLayout();
@@ -234,6 +238,7 @@
             groupBox3.SuspendLayout();
             groupBox4.SuspendLayout();
             tabNote.SuspendLayout();
+            pnlHeader.SuspendLayout();
             SuspendLayout();
             // 
             // pnlSecond
@@ -296,9 +301,9 @@
             pnlSecond.Controls.Add(cmbWinding);
             pnlSecond.Controls.Add(label6);
             pnlSecond.Controls.Add(lblVectorGroup);
-            pnlSecond.Location = new Point(10, 142);
+            pnlSecond.Location = new Point(10, 100);
             pnlSecond.Name = "pnlSecond";
-            pnlSecond.Size = new Size(2090, 462);
+            pnlSecond.Size = new Size(2300, 462);
             pnlSecond.TabIndex = 7;
             // 
             // txtTemplateName
@@ -1199,10 +1204,10 @@
             // 
             pnlThird.BorderStyle = BorderStyle.FixedSingle;
             pnlThird.Controls.Add(tabControl);
-            pnlThird.Location = new Point(10, 675);
+            pnlThird.Location = new Point(10, 575);
             pnlThird.Margin = new Padding(6);
             pnlThird.Name = "pnlThird";
-            pnlThird.Size = new Size(2090, 451);
+            pnlThird.Size = new Size(2300, 451);
             pnlThird.TabIndex = 6;
             // 
             // tabControl
@@ -1220,7 +1225,7 @@
             tabControl.Margin = new Padding(6);
             tabControl.Name = "tabControl";
             tabControl.SelectedIndex = 0;
-            tabControl.Size = new Size(2088, 449);
+            tabControl.Size = new Size(2298, 449);
             tabControl.TabIndex = 0;
             // 
             // tabWindingResistance
@@ -1230,7 +1235,7 @@
             tabWindingResistance.Margin = new Padding(6);
             tabWindingResistance.Name = "tabWindingResistance";
             tabWindingResistance.Padding = new Padding(6);
-            tabWindingResistance.Size = new Size(2072, 395);
+            tabWindingResistance.Size = new Size(2282, 395);
             tabWindingResistance.TabIndex = 0;
             tabWindingResistance.Text = "Winding Resistance";
             tabWindingResistance.UseVisualStyleBackColor = true;
@@ -1253,7 +1258,7 @@
             grpWindingResistance.Margin = new Padding(6);
             grpWindingResistance.Name = "grpWindingResistance";
             grpWindingResistance.Padding = new Padding(19, 21, 19, 21);
-            grpWindingResistance.Size = new Size(2060, 383);
+            grpWindingResistance.Size = new Size(2270, 383);
             grpWindingResistance.TabIndex = 0;
             grpWindingResistance.TabStop = false;
             // 
@@ -1535,7 +1540,7 @@
             tabVoltageRatio.Location = new Point(8, 46);
             tabVoltageRatio.Margin = new Padding(6);
             tabVoltageRatio.Name = "tabVoltageRatio";
-            tabVoltageRatio.Size = new Size(2072, 395);
+            tabVoltageRatio.Size = new Size(2282, 395);
             tabVoltageRatio.TabIndex = 1;
             tabVoltageRatio.Text = "Voltage Ratio";
             tabVoltageRatio.UseVisualStyleBackColor = true;
@@ -1586,7 +1591,7 @@
             tabInsulationResistance.Location = new Point(8, 46);
             tabInsulationResistance.Margin = new Padding(6);
             tabInsulationResistance.Name = "tabInsulationResistance";
-            tabInsulationResistance.Size = new Size(2072, 395);
+            tabInsulationResistance.Size = new Size(2282, 395);
             tabInsulationResistance.TabIndex = 2;
             tabInsulationResistance.Text = "Insulation Resistance";
             tabInsulationResistance.UseVisualStyleBackColor = true;
@@ -1699,7 +1704,7 @@
             tabNoLoadLoss.Location = new Point(8, 46);
             tabNoLoadLoss.Margin = new Padding(6);
             tabNoLoadLoss.Name = "tabNoLoadLoss";
-            tabNoLoadLoss.Size = new Size(2072, 395);
+            tabNoLoadLoss.Size = new Size(2282, 395);
             tabNoLoadLoss.TabIndex = 3;
             tabNoLoadLoss.Text = "No Load Loss";
             tabNoLoadLoss.UseVisualStyleBackColor = true;
@@ -1918,7 +1923,7 @@
             tabLoadLoss.Location = new Point(8, 46);
             tabLoadLoss.Margin = new Padding(6);
             tabLoadLoss.Name = "tabLoadLoss";
-            tabLoadLoss.Size = new Size(2072, 395);
+            tabLoadLoss.Size = new Size(2282, 395);
             tabLoadLoss.TabIndex = 4;
             tabLoadLoss.Text = "Load Loss";
             tabLoadLoss.UseVisualStyleBackColor = true;
@@ -2101,7 +2106,7 @@
             tabIOVT.Location = new Point(8, 46);
             tabIOVT.Margin = new Padding(6);
             tabIOVT.Name = "tabIOVT";
-            tabIOVT.Size = new Size(2072, 395);
+            tabIOVT.Size = new Size(2282, 395);
             tabIOVT.TabIndex = 5;
             tabIOVT.Text = "IOVT & Separate Source";
             tabIOVT.UseVisualStyleBackColor = true;
@@ -2295,7 +2300,7 @@
             tabNote.Location = new Point(8, 46);
             tabNote.Margin = new Padding(6);
             tabNote.Name = "tabNote";
-            tabNote.Size = new Size(2072, 395);
+            tabNote.Size = new Size(2282, 395);
             tabNote.TabIndex = 6;
             tabNote.Text = "Note";
             tabNote.UseVisualStyleBackColor = true;
@@ -2311,13 +2316,12 @@
             // lblTitle
             // 
             lblTitle.AutoSize = true;
-            lblTitle.Font = new Font("Segoe UI", 16F, FontStyle.Bold);
-            lblTitle.ForeColor = Color.FromArgb(30, 41, 59);
-            lblTitle.Location = new Point(980, 45);
-            lblTitle.Margin = new Padding(6, 0, 6, 0);
+            lblTitle.Font = new Font("Segoe UI", 14F, FontStyle.Bold);
+            lblTitle.ForeColor = Color.White;
+            lblTitle.Location = new Point(20, 16);
             lblTitle.Name = "lblTitle";
-            lblTitle.Size = new Size(271, 59);
-            lblTitle.TabIndex = 8;
+            lblTitle.Size = new Size(239, 51);
+            lblTitle.TabIndex = 0;
             lblTitle.Text = "Design Data";
             // 
             // btnClose
@@ -2327,18 +2331,15 @@
             btnClose.Depth = 0;
             btnClose.HighEmphasis = true;
             btnClose.Icon = null;
-            btnClose.Location = new Point(2156, 318);
+            btnClose.Location = new Point(0, 0);
             btnClose.Margin = new Padding(4, 6, 4, 6);
             btnClose.MouseState = MaterialSkin.MouseState.HOVER;
             btnClose.Name = "btnClose";
-            btnClose.NoAccentTextColor = Color.Green;
-            btnClose.Size = new Size(66, 36);
-            btnClose.TabIndex = 25;
-            btnClose.Text = "Close";
+            btnClose.NoAccentTextColor = Color.Empty;
+            btnClose.Size = new Size(75, 36);
+            btnClose.TabIndex = 0;
             btnClose.Type = MaterialSkin.Controls.MaterialButton.MaterialButtonType.Contained;
             btnClose.UseAccentColor = false;
-            btnClose.UseVisualStyleBackColor = true;
-            btnClose.Click += btnClose_Click;
             // 
             // btnEdit
             // 
@@ -2347,18 +2348,15 @@
             btnEdit.Depth = 0;
             btnEdit.HighEmphasis = true;
             btnEdit.Icon = null;
-            btnEdit.Location = new Point(2156, 241);
+            btnEdit.Location = new Point(0, 0);
             btnEdit.Margin = new Padding(4, 6, 4, 6);
             btnEdit.MouseState = MaterialSkin.MouseState.HOVER;
             btnEdit.Name = "btnEdit";
-            btnEdit.NoAccentTextColor = Color.Green;
-            btnEdit.Size = new Size(64, 36);
-            btnEdit.TabIndex = 26;
-            btnEdit.Text = "Edit";
+            btnEdit.NoAccentTextColor = Color.Empty;
+            btnEdit.Size = new Size(75, 36);
+            btnEdit.TabIndex = 0;
             btnEdit.Type = MaterialSkin.Controls.MaterialButton.MaterialButtonType.Contained;
             btnEdit.UseAccentColor = false;
-            btnEdit.UseVisualStyleBackColor = true;
-            btnEdit.Click += btnEdit_Click;
             // 
             // btnSave
             // 
@@ -2367,30 +2365,87 @@
             btnSave.Depth = 0;
             btnSave.HighEmphasis = true;
             btnSave.Icon = null;
-            btnSave.Location = new Point(2156, 164);
+            btnSave.Location = new Point(0, 0);
             btnSave.Margin = new Padding(4, 6, 4, 6);
             btnSave.MouseState = MaterialSkin.MouseState.HOVER;
             btnSave.Name = "btnSave";
-            btnSave.NoAccentTextColor = Color.Green;
-            btnSave.Size = new Size(64, 36);
-            btnSave.TabIndex = 27;
-            btnSave.Text = "Save";
+            btnSave.NoAccentTextColor = Color.Empty;
+            btnSave.Size = new Size(75, 36);
+            btnSave.TabIndex = 0;
             btnSave.Type = MaterialSkin.Controls.MaterialButton.MaterialButtonType.Contained;
             btnSave.UseAccentColor = false;
-            btnSave.UseVisualStyleBackColor = true;
-            btnSave.Click += btnSave_Click;
+            // 
+            // pnlHeader
+            // 
+            pnlHeader.BackColor = Color.FromArgb(30, 41, 59);
+            pnlHeader.Controls.Add(lblTitle);
+            pnlHeader.Controls.Add(btnSaveHeader);
+            pnlHeader.Controls.Add(btnEditHeader);
+            pnlHeader.Controls.Add(btnCloseHeader);
+            pnlHeader.Dock = DockStyle.Top;
+            pnlHeader.Location = new Point(0, 0);
+            pnlHeader.Name = "pnlHeader";
+            pnlHeader.Size = new Size(2326, 103);
+            pnlHeader.TabIndex = 0;
+            // 
+            // btnSaveHeader
+            // 
+            btnSaveHeader.Anchor = AnchorStyles.Top | AnchorStyles.Right;
+            btnSaveHeader.BackColor = Color.FromArgb(16, 185, 129);
+            btnSaveHeader.FlatAppearance.BorderSize = 0;
+            btnSaveHeader.FlatStyle = FlatStyle.Flat;
+            btnSaveHeader.Font = new Font("Segoe UI", 10F, FontStyle.Bold);
+            btnSaveHeader.ForeColor = Color.White;
+            btnSaveHeader.Location = new Point(1923, 15);
+            btnSaveHeader.Name = "btnSaveHeader";
+            btnSaveHeader.Size = new Size(120, 63);
+            btnSaveHeader.TabIndex = 1;
+            btnSaveHeader.Text = "💾 Save";
+            btnSaveHeader.UseVisualStyleBackColor = false;
+            btnSaveHeader.Click += btnSave_Click;
+            // 
+            // btnEditHeader
+            // 
+            btnEditHeader.Anchor = AnchorStyles.Top | AnchorStyles.Right;
+            btnEditHeader.BackColor = Color.FromArgb(59, 130, 246);
+            btnEditHeader.FlatAppearance.BorderSize = 0;
+            btnEditHeader.FlatStyle = FlatStyle.Flat;
+            btnEditHeader.Font = new Font("Segoe UI", 10F, FontStyle.Bold);
+            btnEditHeader.ForeColor = Color.White;
+            btnEditHeader.Location = new Point(2056, 15);
+            btnEditHeader.Name = "btnEditHeader";
+            btnEditHeader.Size = new Size(120, 63);
+            btnEditHeader.TabIndex = 2;
+            btnEditHeader.Text = "✏️ Edit";
+            btnEditHeader.UseVisualStyleBackColor = false;
+            btnEditHeader.Click += btnEdit_Click;
+            // 
+            // btnCloseHeader
+            // 
+            btnCloseHeader.Anchor = AnchorStyles.Top | AnchorStyles.Right;
+            btnCloseHeader.BackColor = Color.FromArgb(220, 38, 127);
+            btnCloseHeader.FlatAppearance.BorderSize = 0;
+            btnCloseHeader.FlatStyle = FlatStyle.Flat;
+            btnCloseHeader.Font = new Font("Segoe UI", 10F, FontStyle.Bold);
+            btnCloseHeader.ForeColor = Color.White;
+            btnCloseHeader.Location = new Point(2189, 15);
+            btnCloseHeader.Name = "btnCloseHeader";
+            btnCloseHeader.Size = new Size(120, 63);
+            btnCloseHeader.TabIndex = 3;
+            btnCloseHeader.Text = "✖ Close";
+            btnCloseHeader.UseVisualStyleBackColor = false;
+            btnCloseHeader.Click += btnClose_Click;
             // 
             // TransformerDesign
             // 
             AutoScaleDimensions = new SizeF(13F, 32F);
             AutoScaleMode = AutoScaleMode.Font;
-            ClientSize = new Size(2326, 1319);
-            Controls.Add(btnClose);
-            Controls.Add(btnEdit);
-            Controls.Add(btnSave);
-            Controls.Add(lblTitle);
-            Controls.Add(pnlSecond);
+            BackColor = Color.FromArgb(248, 250, 252);
+            ClientSize = new Size(2326, 1100);
             Controls.Add(pnlThird);
+            Controls.Add(pnlSecond);
+            Controls.Add(pnlHeader);
+            FormBorderStyle = FormBorderStyle.None;
             Name = "TransformerDesign";
             Text = "TransformerDesign";
             Load += TransformerDesign_Load;
@@ -2429,8 +2484,9 @@
             groupBox4.ResumeLayout(false);
             groupBox4.PerformLayout();
             tabNote.ResumeLayout(false);
+            pnlHeader.ResumeLayout(false);
+            pnlHeader.PerformLayout();
             ResumeLayout(false);
-            PerformLayout();
         }
 
         #endregion
@@ -2599,7 +2655,11 @@
         private RichTextBox txtNotes;
         private TextBox txtTemplateName;
         private Label lblTemplateName;
+        private Panel pnlHeader;
         private Label lblTitle;
+        private Button btnSaveHeader;
+        private Button btnEditHeader;
+        private Button btnCloseHeader;
         private MaterialSkin.Controls.MaterialButton btnClose;
         private MaterialSkin.Controls.MaterialButton btnEdit;
         private MaterialSkin.Controls.MaterialButton btnSave;

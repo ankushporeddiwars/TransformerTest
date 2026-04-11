@@ -403,10 +403,10 @@ namespace Transformer
                     transformer.DesignData = cmbDesignData.Text;
                     transformer.Conditions = Convert.ToInt32(cmbCondition.SelectedValue);
                     transformer.ReviewedBy = Convert.ToInt32(cmbReviewedBy.SelectedValue);
-                    transformer.TestedBy   = Convert.ToInt32(cmbTestedBy.SelectedValue);
-                    transformer.Witness1   = txtWitness1.Text;
+                    transformer.TestedBy = Convert.ToInt32(cmbTestedBy.SelectedValue);
+                    transformer.Witness1 = txtWitness1.Text;
                     transformer.Efficiency = chkEfficiencyReg.Checked;
-                    transformer.TotalLoss  = chkTotalLoss.Checked;
+                    transformer.TotalLoss = chkTotalLoss.Checked;
                 }
                 #endregion
 
@@ -819,6 +819,11 @@ namespace Transformer
         }
 
         private void cmbReviewedBy_SelectedIndexChanged(object sender, EventArgs e)
+        {
+
+        }
+
+        private void pnlHeader_Paint(object sender, PaintEventArgs e)
         {
 
         }

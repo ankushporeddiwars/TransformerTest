@@ -26,8 +26,96 @@ namespace Transformer
 
         private async void TransformerDesign_Load(object sender, EventArgs e)
         {
+            ApplyStyle();
             await LoadDefaultValues();
-            btnSave.Click += btnSave_Click;
+        }
+
+        private void ApplyStyle()
+        {
+            if (this.Controls.ContainsKey("pnlHeader")) return;
+
+            // Form
+            this.BackColor = Color.FromArgb(248, 250, 252);
+            this.FormBorderStyle = FormBorderStyle.None;
+
+            // Header panel
+            var pnlHeader = new Panel
+            {
+                Name = "pnlHeader",
+                BackColor = Color.FromArgb(30, 41, 59),
+                Dock = DockStyle.Top,
+                Height = 70
+            };
+
+            var lblHeader = new Label
+            {
+                Text = "Design Data",
+                Font = new Font("Segoe UI", 14F, FontStyle.Bold),
+                ForeColor = Color.White,
+                AutoSize = true,
+                Location = new Point(20, 16)
+            };
+
+            var btnSaveH = new Button
+            {
+                Text = "💾 Save",
+                BackColor = Color.FromArgb(16, 185, 129),
+                ForeColor = Color.White,
+                FlatStyle = FlatStyle.Flat,
+                Font = new Font("Segoe UI", 10F, FontStyle.Bold),
+                Size = new Size(120, 40),
+                Location = new Point(pnlHeader.Width - 240, 15),
+                Anchor = AnchorStyles.Top | AnchorStyles.Right
+            };
+            btnSaveH.FlatAppearance.BorderSize = 0;
+            btnSaveH.Click += btnSave_Click;
+
+            var btnEditH = new Button
+            {
+                Text = "✏️ Edit",
+                BackColor = Color.FromArgb(59, 130, 246),
+                ForeColor = Color.White,
+                FlatStyle = FlatStyle.Flat,
+                Font = new Font("Segoe UI", 10F, FontStyle.Bold),
+                Size = new Size(120, 40),
+                Location = new Point(pnlHeader.Width - 370, 15),
+                Anchor = AnchorStyles.Top | AnchorStyles.Right
+            };
+            btnEditH.FlatAppearance.BorderSize = 0;
+            btnEditH.Click += btnEdit_Click;
+
+            var btnCloseH = new Button
+            {
+                Text = "✖ Close",
+                BackColor = Color.FromArgb(220, 38, 127),
+                ForeColor = Color.White,
+                FlatStyle = FlatStyle.Flat,
+                Font = new Font("Segoe UI", 10F, FontStyle.Bold),
+                Size = new Size(100, 40),
+                Location = new Point(pnlHeader.Width - 110, 15),
+                Anchor = AnchorStyles.Top | AnchorStyles.Right
+            };
+            btnCloseH.FlatAppearance.BorderSize = 0;
+            btnCloseH.Click += btnClose_Click;
+
+            pnlHeader.Controls.AddRange(new Control[] { lblHeader, btnSaveH, btnEditH, btnCloseH });
+
+            // Shift existing panels down
+            pnlSecond.Top = 80;
+            pnlThird.Top = pnlSecond.Bottom + 10;
+
+            // Hide old floating buttons and title
+            lblTitle.Visible = false;
+            btnSave.Visible = false;
+            btnEdit.Visible = false;
+            btnClose.Visible = false;
+
+            // Panel backgrounds
+            pnlSecond.BackColor = Color.White;
+            pnlThird.BackColor = Color.White;
+
+            this.Controls.Add(pnlHeader);
+            pnlHeader.BringToFront();
         }
         private async Task LoadDefaultValues()
         {
