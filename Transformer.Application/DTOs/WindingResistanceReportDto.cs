@@ -2,36 +2,34 @@ namespace Transformer.Applications.DTOs
 {
     public class WindingResistanceReportDto
     {
-        // From LotTransformer (BulkMainDET)
-        public int    MainId          { get; set; }
-        public int    MainDetId       { get; set; }
-        public string SrNo            { get; set; }
-        public string Lot             { get; set; }
+        public int      TransformerTestId { get; set; }   // INT
+        public string?  SerialNumber      { get; set; }   // VARCHAR(50)
+        public string?  LotName           { get; set; }   // VARCHAR(50)
+        public int      Tap               { get; set; }   // INT
+        public decimal  Temperature       { get; set; }   // DECIMAL(18,2)
+        public string?  WindingPrimary    { get; set; }   // VARCHAR(50)
+        public decimal  PrimaryVoltage    { get; set; }   // DECIMAL(18,2)
+        public string?  HV_Unit           { get; set; }   // VARCHAR(50)
+        public string?  HVUPhaseInput     { get; set; }   // VARCHAR(50)
+        public string?  HVWPhaseInput     { get; set; }   // VARCHAR(50)
+        public string?  HVVPhaseInput     { get; set; }   // VARCHAR(50)
+        public decimal? ResistanceHVU     { get; set; }   // DECIMAL(18,4)
+        public decimal? ResistanceHVV     { get; set; }   // DECIMAL(18,4)
+        public decimal? ResistanceHVW     { get; set; }   // DECIMAL(18,4)
+        public decimal  HV75              { get; set; }   // DECIMAL(18,4)
+        public decimal  HVAvg             { get; set; }   // DECIMAL(18,4)
+        public string?  Material          { get; set; }   // VARCHAR(50)
+        public string?  Result            { get; set; }   // VARCHAR(50)
+    }
 
-        // From WindingResistanceTest
-        public int    TapNo           { get; set; }
-        public int    Temp            { get; set; }
-        public int?   HVUnit          { get; set; }
-        public int?   LVUnit          { get; set; }
+    public class WindingResistancePhaseDto
+    {
+        public string? Phase      { get; set; }
+        public string? TapChanger { get; set; }
+    }
 
-        // HV Phase Inputs
-        public string HVUPhaseInput   { get; set; }
-        public string HVVPhaseInput   { get; set; }
-        public string HVWPhaseInput   { get; set; }
-
-        // HV Resistance Results
-        public string ResistanceHVU   { get; set; }
-        public string ResistanceHVV   { get; set; }
-        public string ResistanceHVW   { get; set; }
-
-        // LV Resistance Results
-        public string ResistanceLVU   { get; set; }
-        public string ResistanceLVV   { get; set; }
-        public string ResistanceLVW   { get; set; }
-
-        // Test Info
-        public string ResistanceType  { get; set; }
-        public int    HVTestCurrent   { get; set; }
-        public int    LVTestCurrent   { get; set; }
+    public class WindingResistancePanelDto
+    {
+        public int? ChkShowResult { get; set; }
     }
 }

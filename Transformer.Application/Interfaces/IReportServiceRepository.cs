@@ -1,9 +1,28 @@
-﻿using Transformer.Applications.DTOs;
+using Transformer.Applications.DTOs;
 
 namespace Transformer.Applications.Interfaces
 {
     public interface IReportServiceRepository
     {
-        Task<IEnumerable<WindingResistanceReportDto>> GetWindingResistanceReportAsync(int mainId, string srNo);
+        Task<IEnumerable<WindingResistanceReportDto>>  GetWindingResistanceReportAsync(int mainId, string srNo);
+        Task<WindingResistancePhaseDto?>               GetWindingResistancePhaseAsync(int mainId);
+        Task<WindingResistancePanelDto?>               GetWindingResistancePanelAsync();
+        Task<IEnumerable<CustomerInfoDto>>             GetCustomerInfoAsync(int mainId, string srNo);
+        Task<IEnumerable<ReportHeaderDto>>             GetReportHeadersAsync();
+        Task<IEnumerable<VoltageRatioReportDto>>       GetVoltageRatioReportAsync(int mainId, string srNo);
+        Task<IEnumerable<InsulationReportDto>>          GetInsulationReportAsync(int mainId, string srNo);
+        Task<IEnumerable<NoLoadLossReportDto>>          GetNoLoadLossReportAsync(int mainId, string srNo);
+        Task<IEnumerable<LoadLossReportDto>>            GetLoadLossReportAsync(int mainId, string srNo);
+        Task<LoadLossTransformerDto?>                   GetLoadLossTransformerAsync(int mainId);
+        Task<IEnumerable<TotalLossRemarkDto>>           GetTotalLossRemarkAsync(int mainId, string srNo);
+        Task<IEnumerable<LoadLossReportDto>>            GetCalEffLoadLossAsync(int mainId, string srNo);
+        Task<IEnumerable<CalEffRegulationDto>>          GetCalEffRegulationAsync(int mainId, string srNo);
+        Task<IEnumerable<HighVoltageReportDto>>         GetHighVoltageReportAsync(int mainId, string srNo);
+        Task<IEnumerable<HVTestResultDto>>              GetHVTestResultAsync(int mainId, string srNo);
+        Task<IEnumerable<InducedOverVoltageReportDto>>  GetInducedOverVoltageReportAsync(int mainId, string srNo);
+        Task<RptVecDataSet2Dto?>                         GetRptVecDataSet2Async(int mainId);
+        Task<IEnumerable<TATReportDataSet1Dto>>          GetTATReportDataSet1Async(int mainId);
+        Task<IEnumerable<TATReportDataSet2Dto>>          GetTATReportDataSet2Async(int mainId, string srNo);
+        Task<IEnumerable<ReportHeaderDto>>               GetTATReportDataSet3Async();
     }
 }

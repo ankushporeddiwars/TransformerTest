@@ -22,6 +22,9 @@ namespace Transformer
             services.AddDbContext<AppDbContext>(options =>
                 options.UseSqlServer("Server=HP;Database=TransformerDB;User Id=sa;Password=Ankush1993;TrustServerCertificate=True;MultipleActiveResultSets=True"));
 
+            services.AddDbContextFactory<AppDbContext>(options =>
+                options.UseSqlServer("Server=HP;Database=TransformerDB;User Id=sa;Password=Ankush1993;TrustServerCertificate=True;MultipleActiveResultSets=True"));
+
             services.AddSingleton<ILogger, FileLogger>();
 
             // Repositories
@@ -41,6 +44,7 @@ namespace Transformer
             services.AddScoped<IReportHeaderRepository, ReportHeaderRepository>();
             services.AddScoped<ITrippingSettingsRepository, TrippingSettingsRepository>();
             services.AddScoped<IInstrumentSettingsRepository, InstrumentSettingsRepository>();
+            services.AddScoped<IReportServiceRepository, ReportServiceRepository>();
 
             // Services
             services.AddScoped<AuthService>();

@@ -465,6 +465,9 @@ namespace Transformer.Infrastructure.Migrations
                     b.Property<int?>("CTRatio")
                         .HasColumnType("int");
 
+                    b.Property<string>("Conclusion")
+                        .HasColumnType("nvarchar(max)");
+
                     b.Property<DateTime>("CreatedDate")
                         .HasColumnType("datetime2");
 
@@ -486,7 +489,19 @@ namespace Transformer.Infrastructure.Migrations
                     b.Property<int?>("PTRatio")
                         .HasColumnType("int");
 
+                    b.Property<string>("Remark")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<string>("Result")
+                        .HasColumnType("nvarchar(max)");
+
                     b.Property<string>("SerialNumber")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<string>("TapNo")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<string>("TestType")
                         .HasColumnType("nvarchar(max)");
 
                     b.Property<decimal?>("Time")

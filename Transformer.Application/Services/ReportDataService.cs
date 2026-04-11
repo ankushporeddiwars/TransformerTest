@@ -16,15 +16,122 @@ namespace Transformer.Applications.Services
 
         public async Task<IEnumerable<WindingResistanceReportDto>> GetWindingResistanceReportAsync(int mainId, string srNo)
         {
-            try
-            {
-                return await _repository.GetWindingResistanceReportAsync(mainId, srNo);
-            }
-            catch (Exception ex)
-            {
-                _logger.LogError($"ReportDataService: GetWindingResistanceReportAsync failed for MainId={mainId}, SrNo={srNo}", ex);
-                throw;
-            }
+            try   { return await _repository.GetWindingResistanceReportAsync(mainId, srNo); }
+            catch (Exception ex) { _logger.LogError($"ReportDataService: GetWindingResistanceReportAsync failed for MainId={mainId}, SrNo={srNo}", ex); throw; }
+        }
+
+        public async Task<WindingResistancePhaseDto?> GetWindingResistancePhaseAsync(int mainId)
+        {
+            try   { return await _repository.GetWindingResistancePhaseAsync(mainId); }
+            catch (Exception ex) { _logger.LogError($"ReportDataService: GetWindingResistancePhaseAsync failed for MainId={mainId}", ex); throw; }
+        }
+
+        public async Task<WindingResistancePanelDto?> GetWindingResistancePanelAsync()
+        {
+            try   { return await _repository.GetWindingResistancePanelAsync(); }
+            catch (Exception ex) { _logger.LogError("ReportDataService: GetWindingResistancePanelAsync failed", ex); throw; }
+        }
+
+        public async Task<IEnumerable<CustomerInfoDto>> GetCustomerInfoAsync(int mainId, string srNo)
+        {
+            try   { return await _repository.GetCustomerInfoAsync(mainId, srNo); }
+            catch (Exception ex) { _logger.LogError($"ReportDataService: GetCustomerInfoAsync failed for MainId={mainId}, SrNo={srNo}", ex); throw; }
+        }
+
+        public async Task<IEnumerable<ReportHeaderDto>> GetReportHeadersAsync()
+        {
+            try   { return await _repository.GetReportHeadersAsync(); }
+            catch (Exception ex) { _logger.LogError("ReportDataService: GetReportHeadersAsync failed", ex); throw; }
+        }
+
+        public async Task<IEnumerable<VoltageRatioReportDto>> GetVoltageRatioReportAsync(int mainId, string srNo)
+        {
+            try   { return await _repository.GetVoltageRatioReportAsync(mainId, srNo); }
+            catch (Exception ex) { _logger.LogError($"ReportDataService: GetVoltageRatioReportAsync failed for MainId={mainId}, SrNo={srNo}", ex); throw; }
+        }
+
+        public async Task<IEnumerable<InsulationReportDto>> GetInsulationReportAsync(int mainId, string srNo)
+        {
+            try   { return await _repository.GetInsulationReportAsync(mainId, srNo); }
+            catch (Exception ex) { _logger.LogError($"ReportDataService: GetInsulationReportAsync failed for MainId={mainId}, SrNo={srNo}", ex); throw; }
+        }
+
+        public async Task<IEnumerable<NoLoadLossReportDto>> GetNoLoadLossReportAsync(int mainId, string srNo)
+        {
+            try   { return await _repository.GetNoLoadLossReportAsync(mainId, srNo); }
+            catch (Exception ex) { _logger.LogError($"ReportDataService: GetNoLoadLossReportAsync failed for MainId={mainId}, SrNo={srNo}", ex); throw; }
+        }
+
+        public async Task<IEnumerable<LoadLossReportDto>> GetLoadLossReportAsync(int mainId, string srNo)
+        {
+            try   { return await _repository.GetLoadLossReportAsync(mainId, srNo); }
+            catch (Exception ex) { _logger.LogError($"ReportDataService: GetLoadLossReportAsync failed for MainId={mainId}, SrNo={srNo}", ex); throw; }
+        }
+
+        public async Task<LoadLossTransformerDto?> GetLoadLossTransformerAsync(int mainId)
+        {
+            try   { return await _repository.GetLoadLossTransformerAsync(mainId); }
+            catch (Exception ex) { _logger.LogError($"ReportDataService: GetLoadLossTransformerAsync failed for MainId={mainId}", ex); throw; }
+        }
+
+        public async Task<IEnumerable<TotalLossRemarkDto>> GetTotalLossRemarkAsync(int mainId, string srNo)
+        {
+            try   { return await _repository.GetTotalLossRemarkAsync(mainId, srNo); }
+            catch (Exception ex) { _logger.LogError($"ReportDataService: GetTotalLossRemarkAsync failed for MainId={mainId}, SrNo={srNo}", ex); throw; }
+        }
+
+        public async Task<IEnumerable<LoadLossReportDto>> GetCalEffLoadLossAsync(int mainId, string srNo)
+        {
+            try   { return await _repository.GetCalEffLoadLossAsync(mainId, srNo); }
+            catch (Exception ex) { _logger.LogError($"ReportDataService: GetCalEffLoadLossAsync failed for MainId={mainId}, SrNo={srNo}", ex); throw; }
+        }
+
+        public async Task<IEnumerable<CalEffRegulationDto>> GetCalEffRegulationAsync(int mainId, string srNo)
+        {
+            try   { return await _repository.GetCalEffRegulationAsync(mainId, srNo); }
+            catch (Exception ex) { _logger.LogError($"ReportDataService: GetCalEffRegulationAsync failed for MainId={mainId}, SrNo={srNo}", ex); throw; }
+        }
+
+        public async Task<IEnumerable<HighVoltageReportDto>> GetHighVoltageReportAsync(int mainId, string srNo)
+        {
+            try   { return await _repository.GetHighVoltageReportAsync(mainId, srNo); }
+            catch (Exception ex) { _logger.LogError($"ReportDataService: GetHighVoltageReportAsync failed for MainId={mainId}, SrNo={srNo}", ex); throw; }
+        }
+
+        public async Task<IEnumerable<HVTestResultDto>> GetHVTestResultAsync(int mainId, string srNo)
+        {
+            try   { return await _repository.GetHVTestResultAsync(mainId, srNo); }
+            catch (Exception ex) { _logger.LogError($"ReportDataService: GetHVTestResultAsync failed for MainId={mainId}, SrNo={srNo}", ex); throw; }
+        }
+
+        public async Task<IEnumerable<InducedOverVoltageReportDto>> GetInducedOverVoltageReportAsync(int mainId, string srNo)
+        {
+            try   { return await _repository.GetInducedOverVoltageReportAsync(mainId, srNo); }
+            catch (Exception ex) { _logger.LogError($"ReportDataService: GetInducedOverVoltageReportAsync failed for MainId={mainId}, SrNo={srNo}", ex); throw; }
+        }
+
+        public async Task<RptVecDataSet2Dto?> GetRptVecDataSet2Async(int mainId)
+        {
+            try   { return await _repository.GetRptVecDataSet2Async(mainId); }
+            catch (Exception ex) { _logger.LogError($"ReportDataService: GetRptVecDataSet2Async failed for MainId={mainId}", ex); throw; }
+        }
+
+        public async Task<IEnumerable<TATReportDataSet1Dto>> GetTATReportDataSet1Async(int mainId)
+        {
+            try   { return await _repository.GetTATReportDataSet1Async(mainId); }
+            catch (Exception ex) { _logger.LogError($"ReportDataService: GetTATReportDataSet1Async failed for MainId={mainId}", ex); throw; }
+        }
+
+        public async Task<IEnumerable<TATReportDataSet2Dto>> GetTATReportDataSet2Async(int mainId, string srNo)
+        {
+            try   { return await _repository.GetTATReportDataSet2Async(mainId, srNo); }
+            catch (Exception ex) { _logger.LogError($"ReportDataService: GetTATReportDataSet2Async failed for MainId={mainId}", ex); throw; }
+        }
+
+        public async Task<IEnumerable<ReportHeaderDto>> GetTATReportDataSet3Async()
+        {
+            try   { return await _repository.GetTATReportDataSet3Async(); }
+            catch (Exception ex) { _logger.LogError("ReportDataService: GetTATReportDataSet3Async failed", ex); throw; }
         }
     }
 }

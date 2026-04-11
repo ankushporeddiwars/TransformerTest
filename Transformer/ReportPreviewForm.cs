@@ -1,5 +1,4 @@
 using Microsoft.Reporting.WinForms;
-using System.Drawing.Printing;
 
 namespace Transformer
 {
@@ -15,17 +14,22 @@ namespace Transformer
             IEnumerable<ReportParameter>? parameters = null)
         {
             InitializeComponent();
-            _reportPath = reportPath;
+            _reportPath  = reportPath;
             _dataSources = dataSources;
-            _parameters = parameters;
+            _parameters  = parameters;
         }
+
+        public Microsoft.Reporting.WinForms.LocalReport LocalReport => reportViewer.LocalReport;
 
         private void ReportPreviewForm_Load(object sender, EventArgs e)
         {
             try
             {
-                reportViewer.LocalReport.ReportPath = _reportPath;
                 reportViewer.LocalReport.DataSources.Clear();
+
+                // Load main report from stream — avoids .rdlc lookup for subreports
+                using (var mainStream = File.OpenRead(_reportPath))
+                    reportViewer.LocalReport.LoadReportDefinition(mainStream);
 
                 foreach (var ds in _dataSources)
                     reportViewer.LocalReport.DataSources.Add(ds);
@@ -33,8 +37,28 @@ namespace Transformer
                 if (_parameters?.Any() == true)
                     reportViewer.LocalReport.SetParameters(_parameters);
 
-                reportViewer.LocalReport.Refresh();
-                reportViewer.RefreshReport();
+                // Load every .rdl in the same folder as a subreport definition
+                string reportsDir = Path.GetDirectoryName(_reportPath)!;
+                var streams = new List<FileStream>();
+                try
+                {
+                    foreach (var rdlFile in Directory.GetFiles(reportsDir, "*.rdl"))
+                    {
+                        if (string.Equals(rdlFile, _reportPath, StringComparison.OrdinalIgnoreCase))
+                            continue;
+                        string subName = Path.GetFileNameWithoutExtension(rdlFile);
+                        var stream = File.OpenRead(rdlFile);
+                        streams.Add(stream);
+                        reportViewer.LocalReport.LoadSubreportDefinition(subName, stream);
+                    }
+
+                    reportViewer.LocalReport.Refresh();
+                    reportViewer.RefreshReport();
+                }
+                finally
+                {
+                    foreach (var s in streams) s.Dispose();
+                }
             }
             catch (Exception ex)
             {
@@ -45,13 +69,10 @@ namespace Transformer
 
         private void btnPrint_Click(object sender, EventArgs e)
         {
-            try
-            {
-                reportViewer.PrintDialog();
-            }
+            try { reportViewer.PrintDialog(); }
             catch (Exception ex)
             {
-                MessageBox.Show($"Error printing report: {ex.Message}", "Print Error",
+                MessageBox.Show($"Error printing: {ex.Message}", "Print Error",
                     MessageBoxButtons.OK, MessageBoxIcon.Error);
             }
         }

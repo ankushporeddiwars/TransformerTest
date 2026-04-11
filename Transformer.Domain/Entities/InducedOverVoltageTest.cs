@@ -16,6 +16,11 @@ namespace Transformer.Domain.Entities
         public decimal? HV_IOVT { get; set; }
         public decimal? LV_IOVT { get; set; }
         public string? AppliedVoltage { get; set; }
+        public string? TestType        { get; set; }
+        public string? TapNo           { get; set; }
+        public string? Result          { get; set; }
+        public string? Remark          { get; set; }
+        public string? Conclusion      { get; set; }
         public DateTime CreatedDate { get; set; }
         public DateTime? ModifiedDate { get; set; }
 
