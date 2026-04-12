@@ -35,6 +35,16 @@
   </ItemGroup>
 
   <ItemGroup>
+    <None Update="Resources\**\*">
+      <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
+    </None>
+  </ItemGroup>
+
+  <ItemGroup>
+    <Compile Update="ModernMainForm.cs" />
+    <Compile Update="ModernMainForm.Designer.cs">
+      <DependentUpon>ModernMainForm.cs</DependentUpon>
+    </Compile>
     <Compile Update="ReportPreviewForm.cs">
       <SubType>Form</SubType>
     </Compile>
@@ -49,6 +59,9 @@
   </ItemGroup>
 
   <ItemGroup>
+    <EmbeddedResource Update="ModernMainForm.resx">
+      <DependentUpon>ModernMainForm.cs</DependentUpon>
+    </EmbeddedResource>
     <EmbeddedResource Update="ViewTransformer.resx">
       <SubType>Designer</SubType>
     </EmbeddedResource>
