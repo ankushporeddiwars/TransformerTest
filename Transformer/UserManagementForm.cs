@@ -6,7 +6,7 @@ using User = Transformer.Domain.Entities.User;
 
 namespace Transformer
 {
-    public partial class UserManagementForm : Form
+    public partial class UserManagementForm : MaterialSkin.Controls.MaterialForm
     {
         private readonly UserManagementService _userService;
         private readonly ILogger _logger;
@@ -16,6 +16,7 @@ namespace Transformer
         public UserManagementForm(UserManagementService userService, MasterDataService masterDataService, ILogger logger)
         {
             InitializeComponent();
+            MaterialSkin.MaterialSkinManager.Instance.AddFormToManage(this);
             _userService = userService;
             _logger = logger;
             SetupForm();

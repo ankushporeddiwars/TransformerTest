@@ -50,12 +50,13 @@ namespace Transformer
             // 
             // pnlHeader
             // 
-            pnlHeader.BackColor = Color.FromArgb(30, 41, 59);
+            pnlHeader.BackColor = Color.FromArgb(67, 160, 71);
             pnlHeader.Controls.Add(lblTitle);
             pnlHeader.Dock = DockStyle.Top;
-            pnlHeader.Location = new Point(0, 0);
+            pnlHeader.Location = new Point(6, 137);
+            pnlHeader.Margin = new Padding(6, 6, 6, 6);
             pnlHeader.Name = "pnlHeader";
-            pnlHeader.Size = new Size(1200, 60);
+            pnlHeader.Size = new Size(2220, 128);
             pnlHeader.TabIndex = 0;
             // 
             // lblTitle
@@ -63,9 +64,10 @@ namespace Transformer
             lblTitle.AutoSize = true;
             lblTitle.Font = new Font("Segoe UI", 16F, FontStyle.Bold);
             lblTitle.ForeColor = Color.White;
-            lblTitle.Location = new Point(20, 15);
+            lblTitle.Location = new Point(37, 32);
+            lblTitle.Margin = new Padding(6, 0, 6, 0);
             lblTitle.Name = "lblTitle";
-            lblTitle.Size = new Size(200, 30);
+            lblTitle.Size = new Size(444, 59);
             lblTitle.TabIndex = 0;
             lblTitle.Text = "⚠️ Tripping Settings";
             // 
@@ -76,10 +78,11 @@ namespace Transformer
             pnlMain.Controls.Add(pnlSettingsList);
             pnlMain.Controls.Add(pnlButtons);
             pnlMain.Dock = DockStyle.Fill;
-            pnlMain.Location = new Point(0, 60);
+            pnlMain.Location = new Point(6, 265);
+            pnlMain.Margin = new Padding(6, 6, 6, 6);
             pnlMain.Name = "pnlMain";
-            pnlMain.Padding = new Padding(20);
-            pnlMain.Size = new Size(1200, 640);
+            pnlMain.Padding = new Padding(37, 43, 37, 43);
+            pnlMain.Size = new Size(2220, 1213);
             pnlMain.TabIndex = 1;
             // 
             // pnlSettingsDetails
@@ -98,9 +101,10 @@ namespace Transformer
             pnlSettingsDetails.Controls.Add(lblMinValue);
             pnlSettingsDetails.Controls.Add(lblTestType);
             pnlSettingsDetails.Controls.Add(lblSettingsDetails);
-            pnlSettingsDetails.Location = new Point(620, 20);
+            pnlSettingsDetails.Location = new Point(1151, 43);
+            pnlSettingsDetails.Margin = new Padding(6, 6, 6, 6);
             pnlSettingsDetails.Name = "pnlSettingsDetails";
-            pnlSettingsDetails.Size = new Size(560, 520);
+            pnlSettingsDetails.Size = new Size(1038, 954);
             pnlSettingsDetails.TabIndex = 2;
             // 
             // chkIsEnabled
@@ -109,9 +113,10 @@ namespace Transformer
             chkIsEnabled.Checked = true;
             chkIsEnabled.CheckState = CheckState.Checked;
             chkIsEnabled.Font = new Font("Segoe UI", 10F);
-            chkIsEnabled.Location = new Point(150, 380);
+            chkIsEnabled.Location = new Point(279, 617);
+            chkIsEnabled.Margin = new Padding(6, 6, 6, 6);
             chkIsEnabled.Name = "chkIsEnabled";
-            chkIsEnabled.Size = new Size(76, 23);
+            chkIsEnabled.Size = new Size(145, 41);
             chkIsEnabled.TabIndex = 11;
             chkIsEnabled.Text = "Enabled";
             chkIsEnabled.UseVisualStyleBackColor = true;
@@ -119,10 +124,11 @@ namespace Transformer
             // txtDescription
             // 
             txtDescription.Font = new Font("Segoe UI", 10F);
-            txtDescription.Location = new Point(150, 420);
+            txtDescription.Location = new Point(279, 718);
+            txtDescription.Margin = new Padding(6, 6, 6, 6);
             txtDescription.Multiline = true;
             txtDescription.Name = "txtDescription";
-            txtDescription.Size = new Size(350, 60);
+            txtDescription.Size = new Size(647, 123);
             txtDescription.TabIndex = 10;
             // 
             // cmbUnit
@@ -130,25 +136,28 @@ namespace Transformer
             cmbUnit.DropDownStyle = ComboBoxStyle.DropDownList;
             cmbUnit.Font = new Font("Segoe UI", 10F);
             cmbUnit.FormattingEnabled = true;
-            cmbUnit.Location = new Point(150, 320);
+            cmbUnit.Location = new Point(279, 512);
+            cmbUnit.Margin = new Padding(6, 6, 6, 6);
             cmbUnit.Name = "cmbUnit";
-            cmbUnit.Size = new Size(350, 25);
+            cmbUnit.Size = new Size(647, 45);
             cmbUnit.TabIndex = 9;
             // 
             // txtMaxValue
             // 
             txtMaxValue.Font = new Font("Segoe UI", 10F);
-            txtMaxValue.Location = new Point(150, 260);
+            txtMaxValue.Location = new Point(279, 417);
+            txtMaxValue.Margin = new Padding(6, 6, 6, 6);
             txtMaxValue.Name = "txtMaxValue";
-            txtMaxValue.Size = new Size(350, 25);
+            txtMaxValue.Size = new Size(647, 43);
             txtMaxValue.TabIndex = 8;
             // 
             // txtMinValue
             // 
             txtMinValue.Font = new Font("Segoe UI", 10F);
-            txtMinValue.Location = new Point(150, 200);
+            txtMinValue.Location = new Point(279, 303);
+            txtMinValue.Margin = new Padding(6, 6, 6, 6);
             txtMinValue.Name = "txtMinValue";
-            txtMinValue.Size = new Size(350, 25);
+            txtMinValue.Size = new Size(647, 43);
             txtMinValue.TabIndex = 7;
             // 
             // cmbTestType
@@ -156,18 +165,20 @@ namespace Transformer
             cmbTestType.DropDownStyle = ComboBoxStyle.DropDownList;
             cmbTestType.Font = new Font("Segoe UI", 10F);
             cmbTestType.FormattingEnabled = true;
-            cmbTestType.Location = new Point(150, 140);
+            cmbTestType.Location = new Point(279, 193);
+            cmbTestType.Margin = new Padding(6, 6, 6, 6);
             cmbTestType.Name = "cmbTestType";
-            cmbTestType.Size = new Size(350, 25);
+            cmbTestType.Size = new Size(647, 45);
             cmbTestType.TabIndex = 6;
             // 
             // lblDescription
             // 
             lblDescription.AutoSize = true;
             lblDescription.Font = new Font("Segoe UI", 10F);
-            lblDescription.Location = new Point(20, 423);
+            lblDescription.Location = new Point(37, 748);
+            lblDescription.Margin = new Padding(6, 0, 6, 0);
             lblDescription.Name = "lblDescription";
-            lblDescription.Size = new Size(81, 19);
+            lblDescription.Size = new Size(158, 37);
             lblDescription.TabIndex = 5;
             lblDescription.Text = "Description:";
             // 
@@ -175,9 +186,10 @@ namespace Transformer
             // 
             lblUnit.AutoSize = true;
             lblUnit.Font = new Font("Segoe UI", 10F);
-            lblUnit.Location = new Point(20, 323);
+            lblUnit.Location = new Point(37, 520);
+            lblUnit.Margin = new Padding(6, 0, 6, 0);
             lblUnit.Name = "lblUnit";
-            lblUnit.Size = new Size(36, 19);
+            lblUnit.Size = new Size(73, 37);
             lblUnit.TabIndex = 4;
             lblUnit.Text = "Unit:";
             // 
@@ -185,9 +197,10 @@ namespace Transformer
             // 
             lblMaxValue.AutoSize = true;
             lblMaxValue.Font = new Font("Segoe UI", 10F);
-            lblMaxValue.Location = new Point(20, 263);
+            lblMaxValue.Location = new Point(37, 409);
+            lblMaxValue.Margin = new Padding(6, 0, 6, 0);
             lblMaxValue.Name = "lblMaxValue";
-            lblMaxValue.Size = new Size(74, 19);
+            lblMaxValue.Size = new Size(145, 37);
             lblMaxValue.TabIndex = 3;
             lblMaxValue.Text = "Max Value:";
             // 
@@ -195,9 +208,10 @@ namespace Transformer
             // 
             lblMinValue.AutoSize = true;
             lblMinValue.Font = new Font("Segoe UI", 10F);
-            lblMinValue.Location = new Point(20, 203);
+            lblMinValue.Location = new Point(37, 301);
+            lblMinValue.Margin = new Padding(6, 0, 6, 0);
             lblMinValue.Name = "lblMinValue";
-            lblMinValue.Size = new Size(72, 19);
+            lblMinValue.Size = new Size(141, 37);
             lblMinValue.TabIndex = 2;
             lblMinValue.Text = "Min Value:";
             // 
@@ -205,9 +219,10 @@ namespace Transformer
             // 
             lblTestType.AutoSize = true;
             lblTestType.Font = new Font("Segoe UI", 10F);
-            lblTestType.Location = new Point(20, 143);
+            lblTestType.Location = new Point(37, 199);
+            lblTestType.Margin = new Padding(6, 0, 6, 0);
             lblTestType.Name = "lblTestType";
-            lblTestType.Size = new Size(70, 19);
+            lblTestType.Size = new Size(131, 37);
             lblTestType.TabIndex = 1;
             lblTestType.Text = "Test Type:";
             // 
@@ -216,9 +231,10 @@ namespace Transformer
             lblSettingsDetails.AutoSize = true;
             lblSettingsDetails.Font = new Font("Segoe UI", 12F, FontStyle.Bold);
             lblSettingsDetails.ForeColor = Color.FromArgb(30, 41, 59);
-            lblSettingsDetails.Location = new Point(20, 20);
+            lblSettingsDetails.Location = new Point(37, 43);
+            lblSettingsDetails.Margin = new Padding(6, 0, 6, 0);
             lblSettingsDetails.Name = "lblSettingsDetails";
-            lblSettingsDetails.Size = new Size(127, 21);
+            lblSettingsDetails.Size = new Size(252, 45);
             lblSettingsDetails.TabIndex = 0;
             lblSettingsDetails.Text = "Settings Details";
             // 
@@ -228,9 +244,10 @@ namespace Transformer
             pnlSettingsList.BorderStyle = BorderStyle.FixedSingle;
             pnlSettingsList.Controls.Add(dgvTrippingSettings);
             pnlSettingsList.Controls.Add(lblSettingsList);
-            pnlSettingsList.Location = new Point(20, 20);
+            pnlSettingsList.Location = new Point(37, 43);
+            pnlSettingsList.Margin = new Padding(6, 6, 6, 6);
             pnlSettingsList.Name = "pnlSettingsList";
-            pnlSettingsList.Size = new Size(580, 520);
+            pnlSettingsList.Size = new Size(1075, 954);
             pnlSettingsList.TabIndex = 1;
             // 
             // dgvTrippingSettings
@@ -241,13 +258,15 @@ namespace Transformer
             dgvTrippingSettings.BackgroundColor = Color.White;
             dgvTrippingSettings.BorderStyle = BorderStyle.None;
             dgvTrippingSettings.ColumnHeadersHeightSizeMode = DataGridViewColumnHeadersHeightSizeMode.AutoSize;
-            dgvTrippingSettings.Location = new Point(20, 60);
+            dgvTrippingSettings.Location = new Point(37, 128);
+            dgvTrippingSettings.Margin = new Padding(6, 6, 6, 6);
             dgvTrippingSettings.MultiSelect = false;
             dgvTrippingSettings.Name = "dgvTrippingSettings";
             dgvTrippingSettings.ReadOnly = true;
             dgvTrippingSettings.RowHeadersVisible = false;
+            dgvTrippingSettings.RowHeadersWidth = 82;
             dgvTrippingSettings.SelectionMode = DataGridViewSelectionMode.FullRowSelect;
-            dgvTrippingSettings.Size = new Size(540, 440);
+            dgvTrippingSettings.Size = new Size(1003, 939);
             dgvTrippingSettings.TabIndex = 1;
             // 
             // lblSettingsList
@@ -255,9 +274,10 @@ namespace Transformer
             lblSettingsList.AutoSize = true;
             lblSettingsList.Font = new Font("Segoe UI", 12F, FontStyle.Bold);
             lblSettingsList.ForeColor = Color.FromArgb(30, 41, 59);
-            lblSettingsList.Location = new Point(20, 20);
+            lblSettingsList.Location = new Point(37, 43);
+            lblSettingsList.Margin = new Padding(6, 0, 6, 0);
             lblSettingsList.Name = "lblSettingsList";
-            lblSettingsList.Size = new Size(102, 21);
+            lblSettingsList.Size = new Size(201, 45);
             lblSettingsList.TabIndex = 0;
             lblSettingsList.Text = "Settings List";
             // 
@@ -269,9 +289,10 @@ namespace Transformer
             pnlButtons.Controls.Add(btnEdit);
             pnlButtons.Controls.Add(btnNew);
             pnlButtons.Dock = DockStyle.Bottom;
-            pnlButtons.Location = new Point(20, 560);
+            pnlButtons.Location = new Point(37, 1033);
+            pnlButtons.Margin = new Padding(6, 6, 6, 6);
             pnlButtons.Name = "pnlButtons";
-            pnlButtons.Size = new Size(1160, 60);
+            pnlButtons.Size = new Size(2146, 137);
             pnlButtons.TabIndex = 0;
             // 
             // btnCancel
@@ -281,37 +302,40 @@ namespace Transformer
             btnCancel.FlatStyle = FlatStyle.Flat;
             btnCancel.Font = new Font("Segoe UI", 10F, FontStyle.Bold);
             btnCancel.ForeColor = Color.White;
-            btnCancel.Location = new Point(640, 10);
+            btnCancel.Location = new Point(1189, 21);
+            btnCancel.Margin = new Padding(6, 6, 6, 6);
             btnCancel.Name = "btnCancel";
-            btnCancel.Size = new Size(120, 40);
+            btnCancel.Size = new Size(297, 94);
             btnCancel.TabIndex = 4;
             btnCancel.Text = "❌ Cancel";
             btnCancel.UseVisualStyleBackColor = false;
             // 
             // btnDelete
             // 
-            btnDelete.BackColor = Color.FromArgb(220, 38, 127);
+            btnDelete.BackColor = Color.FromArgb(244, 67, 54);
             btnDelete.FlatAppearance.BorderSize = 0;
             btnDelete.FlatStyle = FlatStyle.Flat;
             btnDelete.Font = new Font("Segoe UI", 10F, FontStyle.Bold);
             btnDelete.ForeColor = Color.White;
-            btnDelete.Location = new Point(500, 10);
+            btnDelete.Location = new Point(854, 21);
+            btnDelete.Margin = new Padding(6, 6, 6, 6);
             btnDelete.Name = "btnDelete";
-            btnDelete.Size = new Size(120, 40);
+            btnDelete.Size = new Size(297, 94);
             btnDelete.TabIndex = 3;
             btnDelete.Text = "🗑️ Delete";
             btnDelete.UseVisualStyleBackColor = false;
             // 
             // btnSave
             // 
-            btnSave.BackColor = Color.FromArgb(16, 185, 129);
+            btnSave.BackColor = Color.FromArgb(67, 160, 71);
             btnSave.FlatAppearance.BorderSize = 0;
             btnSave.FlatStyle = FlatStyle.Flat;
             btnSave.Font = new Font("Segoe UI", 10F, FontStyle.Bold);
             btnSave.ForeColor = Color.White;
-            btnSave.Location = new Point(360, 10);
+            btnSave.Location = new Point(520, 21);
+            btnSave.Margin = new Padding(6, 6, 6, 6);
             btnSave.Name = "btnSave";
-            btnSave.Size = new Size(120, 40);
+            btnSave.Size = new Size(297, 94);
             btnSave.TabIndex = 2;
             btnSave.Text = "💾 Save";
             btnSave.UseVisualStyleBackColor = false;
@@ -323,9 +347,10 @@ namespace Transformer
             btnEdit.FlatStyle = FlatStyle.Flat;
             btnEdit.Font = new Font("Segoe UI", 10F, FontStyle.Bold);
             btnEdit.ForeColor = Color.White;
-            btnEdit.Location = new Point(220, 10);
+            btnEdit.Location = new Point(186, 21);
+            btnEdit.Margin = new Padding(6, 6, 6, 6);
             btnEdit.Name = "btnEdit";
-            btnEdit.Size = new Size(120, 40);
+            btnEdit.Size = new Size(297, 94);
             btnEdit.TabIndex = 1;
             btnEdit.Text = "✏️ Edit";
             btnEdit.UseVisualStyleBackColor = false;
@@ -337,23 +362,26 @@ namespace Transformer
             btnNew.FlatStyle = FlatStyle.Flat;
             btnNew.Font = new Font("Segoe UI", 10F, FontStyle.Bold);
             btnNew.ForeColor = Color.White;
-            btnNew.Location = new Point(80, 10);
+            btnNew.Location = new Point(0, 21);
+            btnNew.Margin = new Padding(6, 6, 6, 6);
             btnNew.Name = "btnNew";
-            btnNew.Size = new Size(120, 40);
+            btnNew.Size = new Size(149, 94);
             btnNew.TabIndex = 0;
             btnNew.Text = "➕ New";
             btnNew.UseVisualStyleBackColor = false;
             // 
             // TrippingSettingsForm
             // 
-            AutoScaleDimensions = new SizeF(7F, 15F);
+            AutoScaleDimensions = new SizeF(13F, 32F);
             AutoScaleMode = AutoScaleMode.Font;
-            ClientSize = new Size(1200, 700);
+            ClientSize = new Size(2232, 1484);
             Controls.Add(pnlMain);
             Controls.Add(pnlHeader);
             FormBorderStyle = FormBorderStyle.FixedSingle;
+            Margin = new Padding(6, 6, 6, 6);
             MaximizeBox = false;
             Name = "TrippingSettingsForm";
+            Padding = new Padding(6, 137, 6, 6);
             StartPosition = FormStartPosition.CenterScreen;
             Text = "Tripping Settings - Transformer Test System";
             pnlHeader.ResumeLayout(false);

@@ -10,7 +10,7 @@ using Transformer.Domain.Entities;
 
 namespace Transformer
 {
-    public partial class FrmLot : Form
+    public partial class FrmLot : MaterialSkin.Controls.MaterialForm
     {
         private readonly LotService _lotService;
         private readonly ILogger _logger;
@@ -21,8 +21,21 @@ namespace Transformer
         public FrmLot(LotService lotService, ILogger logger)
         {
             InitializeComponent();
+            SetupMaterialDesign();
             _lotService = lotService;
             _logger = logger;
+        }
+
+        private void SetupMaterialDesign()
+        {
+            var manager = MaterialSkin.MaterialSkinManager.Instance;
+            manager.AddFormToManage(this);
+            manager.Theme = MaterialSkin.MaterialSkinManager.Themes.LIGHT;
+            manager.ColorScheme = new MaterialSkin.ColorScheme(
+                MaterialSkin.Primary.Green600, MaterialSkin.Primary.Green700,
+                MaterialSkin.Primary.Green200, MaterialSkin.Accent.Green200,
+                MaterialSkin.TextShade.WHITE
+            );
         }
 
         private async void FrmLot_Load(object sender, EventArgs e)

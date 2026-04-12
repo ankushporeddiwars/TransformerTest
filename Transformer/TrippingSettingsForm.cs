@@ -9,7 +9,7 @@ using Transformer.Domain.Entities;
 
 namespace Transformer
 {
-    public partial class TrippingSettingsForm : Form
+    public partial class TrippingSettingsForm : MaterialSkin.Controls.MaterialForm
     {
         private readonly TrippingSettingsService _trippingSettingsService;
         private readonly ILogger _logger;
@@ -19,6 +19,7 @@ namespace Transformer
         public TrippingSettingsForm(TrippingSettingsService trippingSettingsService, ILogger logger)
         {
             InitializeComponent();
+            MaterialSkin.MaterialSkinManager.Instance.AddFormToManage(this);
             _trippingSettingsService = trippingSettingsService;
             _logger = logger;
             SetupForm();

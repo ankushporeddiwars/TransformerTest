@@ -2377,7 +2377,7 @@
             // 
             // pnlHeader
             // 
-            pnlHeader.BackColor = Color.FromArgb(30, 41, 59);
+            pnlHeader.BackColor = Color.FromArgb(67, 160, 71);
             pnlHeader.Controls.Add(lblTitle);
             pnlHeader.Controls.Add(btnSaveHeader);
             pnlHeader.Controls.Add(btnEditHeader);
@@ -2391,7 +2391,7 @@
             // btnSaveHeader
             // 
             btnSaveHeader.Anchor = AnchorStyles.Top | AnchorStyles.Right;
-            btnSaveHeader.BackColor = Color.FromArgb(16, 185, 129);
+            btnSaveHeader.BackColor = Color.FromArgb(67, 160, 71);
             btnSaveHeader.FlatAppearance.BorderSize = 0;
             btnSaveHeader.FlatStyle = FlatStyle.Flat;
             btnSaveHeader.Font = new Font("Segoe UI", 10F, FontStyle.Bold);
@@ -2423,7 +2423,7 @@
             // btnCloseHeader
             // 
             btnCloseHeader.Anchor = AnchorStyles.Top | AnchorStyles.Right;
-            btnCloseHeader.BackColor = Color.FromArgb(220, 38, 127);
+            btnCloseHeader.BackColor = Color.FromArgb(244, 67, 54);
             btnCloseHeader.FlatAppearance.BorderSize = 0;
             btnCloseHeader.FlatStyle = FlatStyle.Flat;
             btnCloseHeader.Font = new Font("Segoe UI", 10F, FontStyle.Bold);

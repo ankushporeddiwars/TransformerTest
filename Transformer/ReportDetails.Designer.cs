@@ -106,7 +106,7 @@ namespace Transformer
             // 
             // pnlHeader
             // 
-            pnlHeader.BackColor = Color.FromArgb(16, 185, 129);
+            pnlHeader.BackColor = Color.FromArgb(67, 160, 71);
             pnlHeader.BorderStyle = BorderStyle.FixedSingle;
             pnlHeader.Controls.Add(lblTitle);
             pnlHeader.Dock = DockStyle.Top;
@@ -185,7 +185,7 @@ namespace Transformer
             // 
             // btnSave
             // 
-            btnSave.BackColor = Color.FromArgb(16, 185, 129);
+            btnSave.BackColor = Color.FromArgb(67, 160, 71);
             btnSave.FlatAppearance.BorderSize = 0;
             btnSave.FlatStyle = FlatStyle.Flat;
             btnSave.Font = new Font("Segoe UI", 12F, FontStyle.Bold);
@@ -200,7 +200,7 @@ namespace Transformer
             // 
             // btnClose
             // 
-            btnClose.BackColor = Color.FromArgb(220, 38, 127);
+            btnClose.BackColor = Color.FromArgb(244, 67, 54);
             btnClose.FlatAppearance.BorderSize = 0;
             btnClose.FlatStyle = FlatStyle.Flat;
             btnClose.Font = new Font("Segoe UI", 12F, FontStyle.Bold);

@@ -28,7 +28,7 @@ namespace Transformer
     /// 4. Click 'Save' to persist changes
     /// 5. Right-click dropdown to delete transformer
     /// </summary>
-    public partial class ViewTransformer : Form
+    public partial class ViewTransformer : MaterialSkin.Controls.MaterialForm
     {
         private readonly TransformerService _transformerService;
         private readonly IServiceProvider _serviceProvider;
@@ -39,6 +39,7 @@ namespace Transformer
         public ViewTransformer(TransformerService transformerService, IServiceProvider serviceProvider)
         {
             InitializeComponent();
+            MaterialSkin.MaterialSkinManager.Instance.AddFormToManage(this);
             _transformerService = transformerService;
             _serviceProvider = serviceProvider;
             _logger = new Transformer.Infrastructure.Services.FileLogger();

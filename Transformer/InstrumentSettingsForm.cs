@@ -9,7 +9,7 @@ using Transformer.Domain.Entities;
 
 namespace Transformer
 {
-    public partial class InstrumentSettingsForm : Form
+    public partial class InstrumentSettingsForm : MaterialSkin.Controls.MaterialForm
     {
         private readonly InstrumentSettingsService _instrumentSettingsService;
         private readonly ILogger _logger;
@@ -19,6 +19,7 @@ namespace Transformer
         public InstrumentSettingsForm(InstrumentSettingsService instrumentSettingsService, ILogger logger)
         {
             InitializeComponent();
+            MaterialSkin.MaterialSkinManager.Instance.AddFormToManage(this);
             _instrumentSettingsService = instrumentSettingsService;
             _logger = logger;
             SetupForm();

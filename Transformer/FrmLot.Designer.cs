@@ -17,6 +17,9 @@ namespace Transformer
             lblTitle = new Label();
             btnSaveHeader = new Button();
             btnCloseHeader = new Button();
+            pnlFooter = new Panel();
+            btnSaveFooter = new Button();
+            btnCloseFooter = new Button();
             pnlContent = new Panel();
             grpHeader = new GroupBox();
             PnlAutoSrNo = new Panel();
@@ -44,6 +47,7 @@ namespace Transformer
             btnSave = new Button();
             btnClose = new Button();
             pnlHeader.SuspendLayout();
+            pnlFooter.SuspendLayout();
             pnlContent.SuspendLayout();
             grpHeader.SuspendLayout();
             PnlAutoSrNo.SuspendLayout();
@@ -56,7 +60,7 @@ namespace Transformer
             // 
             // pnlHeader
             // 
-            pnlHeader.BackColor = Color.FromArgb(30, 41, 59);
+            pnlHeader.BackColor = Color.FromArgb(67, 160, 71);
             pnlHeader.Controls.Add(lblTitle);
             pnlHeader.Controls.Add(btnSaveHeader);
             pnlHeader.Controls.Add(btnCloseHeader);
@@ -79,7 +83,7 @@ namespace Transformer
             // btnSaveHeader
             // 
             btnSaveHeader.Anchor = AnchorStyles.Top | AnchorStyles.Right;
-            btnSaveHeader.BackColor = Color.FromArgb(16, 185, 129);
+            btnSaveHeader.BackColor = Color.FromArgb(67, 160, 71);
             btnSaveHeader.FlatAppearance.BorderSize = 0;
             btnSaveHeader.FlatStyle = FlatStyle.Flat;
             btnSaveHeader.Font = new Font("Segoe UI", 10F, FontStyle.Bold);
@@ -95,7 +99,7 @@ namespace Transformer
             // btnCloseHeader
             // 
             btnCloseHeader.Anchor = AnchorStyles.Top | AnchorStyles.Right;
-            btnCloseHeader.BackColor = Color.FromArgb(220, 38, 127);
+            btnCloseHeader.BackColor = Color.FromArgb(244, 67, 54);
             btnCloseHeader.FlatAppearance.BorderSize = 0;
             btnCloseHeader.FlatStyle = FlatStyle.Flat;
             btnCloseHeader.Font = new Font("Segoe UI", 10F, FontStyle.Bold);
@@ -107,6 +111,49 @@ namespace Transformer
             btnCloseHeader.Text = "\u2716 Close";
             btnCloseHeader.UseVisualStyleBackColor = false;
             btnCloseHeader.Click += BtnClose_Click;
+            // 
+            // pnlFooter
+            // 
+            pnlFooter.BackColor = Color.FromArgb(248, 250, 252);
+            pnlFooter.BorderStyle = BorderStyle.FixedSingle;
+            pnlFooter.Controls.Add(btnSaveFooter);
+            pnlFooter.Controls.Add(btnCloseFooter);
+            pnlFooter.Dock = DockStyle.Bottom;
+            pnlFooter.Name = "pnlFooter";
+            pnlFooter.Size = new Size(1486, 60);
+            pnlFooter.TabIndex = 3;
+            // 
+            // btnSaveFooter
+            // 
+            btnSaveFooter.Anchor = AnchorStyles.Top | AnchorStyles.Right;
+            btnSaveFooter.BackColor = Color.FromArgb(67, 160, 71);
+            btnSaveFooter.FlatAppearance.BorderSize = 0;
+            btnSaveFooter.FlatStyle = FlatStyle.Flat;
+            btnSaveFooter.Font = new Font("Segoe UI", 10F, FontStyle.Bold);
+            btnSaveFooter.ForeColor = Color.White;
+            btnSaveFooter.Location = new Point(1240, 10);
+            btnSaveFooter.Name = "btnSaveFooter";
+            btnSaveFooter.Size = new Size(120, 40);
+            btnSaveFooter.TabIndex = 0;
+            btnSaveFooter.Text = "\U0001F4BE Save";
+            btnSaveFooter.UseVisualStyleBackColor = false;
+            btnSaveFooter.Click += BtnSave_Click;
+            // 
+            // btnCloseFooter
+            // 
+            btnCloseFooter.Anchor = AnchorStyles.Top | AnchorStyles.Right;
+            btnCloseFooter.BackColor = Color.FromArgb(244, 67, 54);
+            btnCloseFooter.FlatAppearance.BorderSize = 0;
+            btnCloseFooter.FlatStyle = FlatStyle.Flat;
+            btnCloseFooter.Font = new Font("Segoe UI", 10F, FontStyle.Bold);
+            btnCloseFooter.ForeColor = Color.White;
+            btnCloseFooter.Location = new Point(1370, 10);
+            btnCloseFooter.Name = "btnCloseFooter";
+            btnCloseFooter.Size = new Size(100, 40);
+            btnCloseFooter.TabIndex = 1;
+            btnCloseFooter.Text = "\u2716 Close";
+            btnCloseFooter.UseVisualStyleBackColor = false;
+            btnCloseFooter.Click += BtnClose_Click;
             // 
             // pnlContent
             // 
@@ -422,6 +469,7 @@ namespace Transformer
             BackColor = Color.FromArgb(248, 250, 252);
             ClientSize = new Size(1486, 980);
             Controls.Add(pnlContent);
+            Controls.Add(pnlFooter);
             Controls.Add(pnlHeader);
             FormBorderStyle = FormBorderStyle.None;
             Margin = new Padding(6);
@@ -433,6 +481,7 @@ namespace Transformer
             Load += FrmLot_Load;
             pnlHeader.ResumeLayout(false);
             pnlHeader.PerformLayout();
+            pnlFooter.ResumeLayout(false);
             pnlContent.ResumeLayout(false);
             grpHeader.ResumeLayout(false);
             grpHeader.PerformLayout();
@@ -450,6 +499,9 @@ namespace Transformer
         private Label lblTitle;
         private Button btnSaveHeader;
         private Button btnCloseHeader;
+        private Panel pnlFooter;
+        private Button btnSaveFooter;
+        private Button btnCloseFooter;
         private Panel pnlContent;
         private System.Windows.Forms.GroupBox grpHeader;
         private System.Windows.Forms.Label lblTotal;

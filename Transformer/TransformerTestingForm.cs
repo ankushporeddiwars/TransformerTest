@@ -15,7 +15,7 @@ namespace Transformer
         Ohms = 116,
         milliOhms = 117
     }
-    public partial class TransformerTestingForm : Form
+    public partial class TransformerTestingForm : MaterialSkin.Controls.MaterialForm
     {
         private readonly TransformerService _transformerService;
         private readonly MasterDataService _masterDataService;
@@ -111,6 +111,7 @@ namespace Transformer
             TrippingSettingsService trippingSettingsService, AppDbContext context, Applications.Interfaces.ILogger logger, UserManagementService userManagementService, IServiceScopeFactory scopeFactory = null)
         {
             InitializeComponent();
+            SetupMaterialDesign();
             _transformerService = transformerService;
             _masterDataService = masterDataService;
             _testManager = testManager;
@@ -124,6 +125,85 @@ namespace Transformer
             InitializeSlideAnimation();
             InitializeEvents();
             _userManagementService = userManagementService;
+        }
+
+        private void SetupMaterialDesign()
+        {
+            var manager = MaterialSkin.MaterialSkinManager.Instance;
+            manager.AddFormToManage(this);
+            manager.Theme = MaterialSkin.MaterialSkinManager.Themes.LIGHT;
+            manager.ColorScheme = new MaterialSkin.ColorScheme(
+                MaterialSkin.Primary.Green600, MaterialSkin.Primary.Green700,
+                MaterialSkin.Primary.Green200, MaterialSkin.Accent.Green200,
+                MaterialSkin.TextShade.WHITE
+            );
+            SetFontRecursive(this, 10F);
+        }
+
+        protected override void OnShown(EventArgs e)
+        {
+            base.OnShown(e);
+            ConfigureMaterialButtons();
+            pnlLeftSlider.BackColor = Color.White;
+            pnlRightSlider.BackColor = Color.White;
+            pnlHeader.BackColor = Color.FromArgb(15, 23, 42);
+            panel11.BackColor = Color.FromArgb(15, 23, 42);
+            lblManufacturer.BackColor = Color.FromArgb(15, 23, 42);
+            lblLotNo.BackColor = Color.FromArgb(15, 23, 42);
+            lblManufacturer.ForeColor = Color.White;
+            lblLotNo.ForeColor = Color.White;
+        }
+
+        private void ConfigureMaterialButtons()
+        {
+            // Header buttons with specific accent colors via NoAccentTextColor trick
+            SetMaterialBtn(btnClose, Color.FromArgb(244, 67, 54));
+            SetMaterialBtn(btnEditTransformer, Color.FromArgb(33, 150, 243));
+            SetMaterialBtn(btnGenerateLot, Color.FromArgb(67, 160, 71));
+            SetMaterialBtn(btnPrint, Color.FromArgb(168, 85, 247));
+            // Nav + all other MaterialButtons — green
+            foreach (Control c in this.Controls)
+                ApplyMaterialBtnsRecursive(c);
+        }
+
+        private static void SetMaterialBtn(MaterialSkin.Controls.MaterialButton btn, Color accent)
+        {
+            btn.Type = MaterialSkin.Controls.MaterialButton.MaterialButtonType.Contained;
+            btn.HighEmphasis = true;
+            btn.UseAccentColor = false;
+            btn.NoAccentTextColor = accent;   // MaterialSkin uses this as the contained bg when UseAccentColor=false
+            btn.ForeColor = Color.White;
+            btn.Font = new Font("Segoe UI", 10F, FontStyle.Bold);
+        }
+
+        private static void ApplyMaterialBtnsRecursive(Control parent)
+        {
+            foreach (Control c in parent.Controls)
+            {
+                if (c is MaterialSkin.Controls.MaterialButton mb)
+                {
+                    mb.Type = MaterialSkin.Controls.MaterialButton.MaterialButtonType.Contained;
+                    mb.HighEmphasis = true;
+                    mb.UseAccentColor = false;
+                    mb.NoAccentTextColor = Color.FromArgb(67, 160, 71);
+                    mb.ForeColor = Color.White;
+                    mb.Font = new Font("Segoe UI", 10F, FontStyle.Bold);
+                }
+                if (c.HasChildren) ApplyMaterialBtnsRecursive(c);
+            }
+        }
+
+        private static void SetFontRecursive(Control parent, float size)
+        {
+            foreach (Control c in parent.Controls)
+            {
+                if (c is MaterialSkin.Controls.MaterialButton ||
+                    c is MaterialSkin.Controls.MaterialLabel ||
+                    c is MaterialSkin.Controls.MaterialTextBox)
+                    continue;
+                c.Font = new Font(c.Font.FontFamily, size, c.Font.Style);
+                if (c.HasChildren) SetFontRecursive(c, size);
+            }
         }
 
         private void InitializeSlideAnimation()
@@ -278,13 +358,13 @@ namespace Transformer
             }
         }
 
-        private void SelectTest(System.Windows.Forms.Button selectedButton, string testName)
+        private void SelectTest(MaterialSkin.Controls.MaterialButton selectedButton, string testName)
         {
             // Reset all navigation buttons
             ResetNavigationButtons();
 
             // Highlight selected button
-            selectedButton.BackColor = Color.FromArgb(76, 175, 80);
+            selectedButton.NoAccentTextColor = Color.FromArgb(76, 175, 80);
             _selectedTestButton = selectedButton;
 
             // Load test content (placeholder)
@@ -298,7 +378,7 @@ namespace Transformer
 
             foreach (var btn in navigationButtons)
             {
-                btn.BackColor = Color.FromArgb(33, 150, 243);
+                btn.NoAccentTextColor = Color.FromArgb(33, 150, 243);
             }
         }
 
@@ -472,10 +552,13 @@ namespace Transformer
             _isSaving = true;
             try
             {
-                // Fetch Data From this function and stored in db  
-                var headers = await _transformerService.GetHeadersForVectorAsync(GlobalState.BulkMainID);
+                if (dgvWindingResistance.Rows.Count == 0)
+                {
+                    MessageBox.Show("No winding resistance data to save.", "Validation", MessageBoxButtons.OK, MessageBoxIcon.Warning);
+                    return;
+                }
 
-                // Ensure headers is converted to a list to allow indexing  
+                var headers = await _transformerService.GetHeadersForVectorAsync(GlobalState.BulkMainID);
                 var headersList = headers.ToList();
 
                 var test = new WindingResistanceTest
@@ -484,8 +567,8 @@ namespace Transformer
                     TransformerTestId = GlobalState.BulkMainID,
                     LotId = _currentLotId,
                     SerialNumber = _currentSerialNumber,
-                    Tap = Convert.ToInt32(dgvWindingResistance.Rows[0].Cells[0].Value),
-                    Temperature = Convert.ToInt32(dgvWindingResistance.Rows[0].Cells[1].Value),
+                    Tap         = int.TryParse(dgvWindingResistance.Rows[0].Cells[0].Value?.ToString(), out var tap) ? tap : 0,
+                    Temperature = int.TryParse(dgvWindingResistance.Rows[0].Cells[1].Value?.ToString(), out var temp) ? temp : 0,
                     HV_1U = dgvWindingResistance.Rows[0].Cells["HVU"].Value?.ToString(),
                     HV_1V = dgvWindingResistance.Rows[0].Cells["HVVW"].Value?.ToString(),
                     HV_1W = dgvWindingResistance.Rows[0].Cells["HVWU"].Value?.ToString(),
@@ -493,12 +576,12 @@ namespace Transformer
                     LV_1V = dgvWindingResistance.Rows[0].Cells["LVVN"].Value?.ToString(),
                     LV_1W = dgvWindingResistance.Rows[0].Cells["LVWN"].Value?.ToString(),
                     ResistanceType = "DC",
-                    hvuphaseinput = headersList[0].Header1,
-                    hvvphaseinput = headersList[0].Header2,
-                    hvwphaseinput = headersList[0].Header3,
-                    lvuphaseinput = headersList[1].Header1,
-                    lvvphaseinput = headersList[1].Header2,
-                    lvwphaseinput = headersList[1].Header3
+                    hvuphaseinput = headersList.Count > 0 ? headersList[0].Header1 : null,
+                    hvvphaseinput = headersList.Count > 0 ? headersList[0].Header2 : null,
+                    hvwphaseinput = headersList.Count > 0 ? headersList[0].Header3 : null,
+                    lvuphaseinput = headersList.Count > 1 ? headersList[1].Header1 : null,
+                    lvvphaseinput = headersList.Count > 1 ? headersList[1].Header2 : null,
+                    lvwphaseinput = headersList.Count > 1 ? headersList[1].Header3 : null
                 };
 
                 var saved = await _testManager.SaveWindingResistanceAsync(GlobalState.BulkMainID, _currentLotId, _currentSerialNumber, test);
@@ -508,6 +591,7 @@ namespace Transformer
             catch (Exception ex)
             {
                 _logger.LogError("Error saving Winding Resistance Test", ex);
+                MessageBox.Show($"Save failed: {ex.Message}", "Error", MessageBoxButtons.OK, MessageBoxIcon.Error);
             }
             finally { _isSaving = false; }
         }
@@ -550,7 +634,7 @@ namespace Transformer
             _isSaving = true;
             try
             {
-               var  result = "Pass";
+                var result = "Pass";
                 var test = new InsulationTest
                 {
                     Id = _savedInsulationId,
@@ -1350,7 +1434,8 @@ namespace Transformer
                     W1 = (decimal)dgvNoloadLoss.Rows[0].Cells[6].Value,
                     W2 = (decimal)dgvNoloadLoss.Rows[0].Cells[7].Value,
                     W3 = (decimal)dgvNoloadLoss.Rows[0].Cells[8].Value,
-                    Losses = (decimal)dgvNoloadLoss.Rows[0].Cells[9].Value,                 GuarNoLoadLossCurr = txtGuarNoLoadLossCurr.Text,
+                    Losses = (decimal)dgvNoloadLoss.Rows[0].Cells[9].Value,
+                    GuarNoLoadLossCurr = txtGuarNoLoadLossCurr.Text,
 
                 };
 

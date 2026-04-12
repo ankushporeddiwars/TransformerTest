@@ -6,7 +6,7 @@ using Transformer.Domain.Entities;
 
 namespace Transformer
 {
-    public partial class TransformerDesign : Form
+    public partial class TransformerDesign : MaterialSkin.Controls.MaterialForm
     {
         private readonly DesignTemplate _designDataService;
         private readonly MasterDataService _masterDataService;
@@ -15,6 +15,7 @@ namespace Transformer
         public TransformerDesign(DesignTemplate designDataService, MasterDataService masterDataService, ILogger logger)
         {
             InitializeComponent();
+            MaterialSkin.MaterialSkinManager.Instance.AddFormToManage(this);
             _designDataService = designDataService;
             _masterDataService = masterDataService;
             _logger = logger;

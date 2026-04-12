@@ -9,7 +9,7 @@ using Transformer.Domain.Entities;
 
 namespace Transformer
 {
-    public partial class ReportDetails : Form
+    public partial class ReportDetails : MaterialSkin.Controls.MaterialForm
     {
         private readonly ReportHeaderService _reportHeaderService;
         private readonly ILogger _logger;
@@ -19,6 +19,7 @@ namespace Transformer
         public ReportDetails(ReportHeaderService reportHeaderService, ILogger logger)
         {
             InitializeComponent();
+            MaterialSkin.MaterialSkinManager.Instance.AddFormToManage(this);
             _reportHeaderService = reportHeaderService;
             _logger = logger;
             SetupForm();

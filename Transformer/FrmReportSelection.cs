@@ -5,7 +5,7 @@ using Transformer.Applications.Services;
 
 namespace Transformer
 {
-    public partial class FrmReportSelection : Form
+    public partial class FrmReportSelection : MaterialSkin.Controls.MaterialForm
     {
         private readonly TransformerService _transformerService;
         private readonly LotService _lotService;
@@ -27,6 +27,7 @@ namespace Transformer
             IServiceScopeFactory scopeFactory = null)
         {
             InitializeComponent();
+            MaterialSkin.MaterialSkinManager.Instance.AddFormToManage(this);
             _transformerService = transformerService;
             _lotService = lotService;
             _reportDataService = reportDataService;

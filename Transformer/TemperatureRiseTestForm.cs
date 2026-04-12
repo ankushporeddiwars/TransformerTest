@@ -22,7 +22,7 @@ using static System.Windows.Forms.VisualStyles.VisualStyleElement;
 
 namespace Transformer
 {
-    public partial class TemperatureRiseTestForm : Form
+    public partial class TemperatureRiseTestForm : MaterialSkin.Controls.MaterialForm
     {
         #region Fields
         private readonly ITemperatureRiseTestRepository _temperatureRiseTestRepository;
@@ -125,6 +125,7 @@ namespace Transformer
            ILogger logger)
         {
             InitializeComponent();
+            MaterialSkin.MaterialSkinManager.Instance.AddFormToManage(this);
             _temperatureRiseTestRepository = temperatureRiseTestRepository;
             _transformerRepository = transformerRepository;
             _masterDataService = masterDataService;
