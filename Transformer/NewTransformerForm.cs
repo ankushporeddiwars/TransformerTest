@@ -1,5 +1,7 @@
 using System.Collections.Generic;
 using System.Security.Cryptography.Xml;
+using MaterialSkin;
+using MaterialSkin.Controls;
 using Transformer.Applications.DTOs;
 using Transformer.Applications.Interfaces;
 using Transformer.Applications.Services;
@@ -7,7 +9,7 @@ using Transformer.Domain.Entities;
 
 namespace Transformer
 {
-    public partial class NewTransformerForm : Form
+    public partial class NewTransformerForm : MaterialForm
     {
         private readonly TransformerService _transformerService;
         private readonly DesignTemplate _designDataService;
@@ -25,6 +27,7 @@ namespace Transformer
                 UserManagementService userManagementService, ILogger logger)
         {
             InitializeComponent();
+            SetupMaterialDesign();
             _transformerService = transformerService;
             _masterDataService = masterDataService;
             _titleName = titleName;
@@ -34,11 +37,123 @@ namespace Transformer
             _logger = logger;
         }
 
+        private void SetupMaterialDesign()
+        {
+            var manager = MaterialSkinManager.Instance;
+            manager.AddFormToManage(this);
+            manager.Theme = MaterialSkinManager.Themes.LIGHT;
+            manager.ColorScheme = new ColorScheme(
+                Primary.Green600, Primary.Green700,
+                Primary.Green200, Accent.Green200,
+                TextShade.WHITE
+            );
+
+            // ── TITLE BAR BUTTONS ──
+            // Use regular Buttons so BackColor is respected (MaterialButton ignores it).
+            int btnH  = 30;
+            int btnW  = 90;
+            int btnY0 = 27;  // aligns top edge with the title text
+            int gap   = 6;
+
+            Button MakeTitleBtn(string text, Color back) => new Button
+            {
+                Text                     = text,
+                Size                     = new Size(btnW, btnH),
+                BackColor                = back,
+                ForeColor                = Color.White,
+                FlatStyle                = FlatStyle.Flat,
+                Font                     = new Font("Segoe UI", 9F, FontStyle.Bold),
+                Cursor                   = Cursors.Hand,
+                Anchor                   = AnchorStyles.Top | AnchorStyles.Right,
+                UseVisualStyleBackColor  = false,
+                FlatAppearance           = { BorderSize = 0, MouseOverBackColor = Color.Transparent }
+            };
+
+            var hSave  = MakeTitleBtn("💾 Save",  Color.FromArgb(67, 160, 71));    // Primary.Green600 - matches btnSubmit
+            var hNext  = MakeTitleBtn("▶ Next",   Color.FromArgb(33, 150, 243));   // MaterialSkin default blue
+            var hClose = MakeTitleBtn("✖ Close",  Color.FromArgb(244, 67, 54));    // MaterialSkin default red
+
+            hSave.Click  += (s, e) => btnSave_Click(s, e);
+            hNext.Click  += (s, e) => btnNext_Click(s, e);
+            hClose.Click += (s, e) => Close();
+
+            // System buttons (minimize + close) occupy ~100px on the right
+            void LayoutTitleBtns()
+            {
+                int x = this.ClientSize.Width - 100 - gap;
+                foreach (var b in new Control[] { hClose, hNext, hSave })
+                {
+                    x -= b.Width;
+                    b.Location = new Point(x, btnY0);
+                    x -= gap;
+                }
+            }
+
+            this.Controls.AddRange(new Control[] { hSave, hNext, hClose });
+            this.Resize += (s, e) => LayoutTitleBtns();
+            LayoutTitleBtns();
+
+            // ── BOTTOM BUTTONS ──
+            int btnWb = 120, btnHb = 44;
+            materialButton1.Text       = "Save";
+            materialButton1.Size       = new Size(btnWb, btnHb);
+            materialButton1.MouseState = MaterialSkin.MouseState.HOVER;
+            materialButton1.Visible    = true;
+
+            btnNext.Size       = new Size(btnWb, btnHb);
+            btnNext.MouseState = MaterialSkin.MouseState.HOVER;
+            btnNext.Visible    = true;
+
+            btnClose.Size       = new Size(btnWb, btnHb);
+            btnClose.MouseState = MaterialSkin.MouseState.HOVER;
+            btnClose.Visible    = true;
+
+            // Re-stack content panels
+            pnlFirst.Location  = new Point(pnlFirst.Location.X,  6);
+            pnlSecond.Location = new Point(pnlSecond.Location.X, pnlFirst.Bottom  + 6);
+            pnlThird.Location  = new Point(pnlThird.Location.X,  pnlSecond.Bottom + 6);
+
+            int btnY = pnlThird.Bottom + 16;
+
+            void LayoutBottomBtns()
+            {
+                int right = pnlMain.Width - gap;
+                int y     = btnY;
+                foreach (var b in new Control[] { btnClose, btnNext, materialButton1 })
+                {
+                    right -= b.Width;
+                    b.Location = new Point(right, y);
+                    right -= gap;
+                }
+            }
+
+            pnlMain.Dock   = DockStyle.Fill;
+            pnlMain.Height = btnY + btnHb + 16;
+            LayoutBottomBtns();
+            pnlMain.Resize += (s, e) => LayoutBottomBtns();
+
+            SetFontRecursive(pnlMain, 10F);
+        }
+
+        private static void SetFontRecursive(Control parent, float size)
+        {
+            foreach (Control c in parent.Controls)
+            {
+                if (c is MaterialSkin.Controls.MaterialButton ||
+                    c is MaterialSkin.Controls.MaterialLabel  ||
+                    c is MaterialSkin.Controls.MaterialTextBox)
+                    continue;
+
+                // Preserve Bold/Italic style, only change size
+                c.Font = new Font(c.Font.FontFamily, size, c.Font.Style);
+                if (c.HasChildren) SetFontRecursive(c, size);
+            }
+        }
+
         private async void NewTransformerForm_Load(object sender, EventArgs e)
         {
             isFormLoaded = false;
             await LoadDefaultValues();
-            materialButton1.Click += btnSave_Click;
             isFormLoaded = true;
         }
         private void btnClose_Click(object sender, EventArgs e)
@@ -819,11 +934,6 @@ namespace Transformer
         }
 
         private void cmbReviewedBy_SelectedIndexChanged(object sender, EventArgs e)
-        {
-
-        }
-
-        private void pnlHeader_Paint(object sender, PaintEventArgs e)
         {
 
         }

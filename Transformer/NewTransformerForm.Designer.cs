@@ -1,6 +1,6 @@
 namespace Transformer
 {
-    partial class NewTransformerForm
+    partial class NewTransformerForm : MaterialSkin.Controls.MaterialForm
     {
         private System.ComponentModel.IContainer components = null;
 
@@ -215,10 +215,7 @@ namespace Transformer
             numTransformers = new NumericUpDown();
             lblDesignData = new Label();
             chkAutoSerial = new CheckBox();
-            pnlHeader = new Panel();
             lblTitle = new Label();
-            btnSaveHeader = new Button();
-            btnCloseHeader = new Button();
             pnlMain.SuspendLayout();
             pnlSecond.SuspendLayout();
             groupBox1.SuspendLayout();
@@ -241,7 +238,6 @@ namespace Transformer
             tabNote.SuspendLayout();
             pnlFirst.SuspendLayout();
             ((System.ComponentModel.ISupportInitialize)numTransformers).BeginInit();
-            pnlHeader.SuspendLayout();
             SuspendLayout();
             // 
             // pnlMain
@@ -254,7 +250,6 @@ namespace Transformer
             pnlMain.Controls.Add(pnlSecond);
             pnlMain.Controls.Add(pnlThird);
             pnlMain.Controls.Add(pnlFirst);
-            pnlMain.Controls.Add(pnlHeader);
             pnlMain.Location = new Point(0, 0);
             pnlMain.Margin = new Padding(6);
             pnlMain.Name = "pnlMain";
@@ -1615,7 +1610,7 @@ namespace Transformer
             tabVoltageRatio.Location = new Point(8, 43);
             tabVoltageRatio.Margin = new Padding(6);
             tabVoltageRatio.Name = "tabVoltageRatio";
-            tabVoltageRatio.Size = new Size(2472, 398);
+            tabVoltageRatio.Size = new Size(2334, 398);
             tabVoltageRatio.TabIndex = 1;
             tabVoltageRatio.Text = "Voltage Ratio";
             tabVoltageRatio.UseVisualStyleBackColor = true;
@@ -1667,7 +1662,7 @@ namespace Transformer
             tabInsulationResistance.Location = new Point(8, 43);
             tabInsulationResistance.Margin = new Padding(6);
             tabInsulationResistance.Name = "tabInsulationResistance";
-            tabInsulationResistance.Size = new Size(2472, 398);
+            tabInsulationResistance.Size = new Size(2334, 398);
             tabInsulationResistance.TabIndex = 2;
             tabInsulationResistance.Text = "Insulation Resistance";
             tabInsulationResistance.UseVisualStyleBackColor = true;
@@ -1773,7 +1768,7 @@ namespace Transformer
             tabNoLoadLoss.Location = new Point(8, 43);
             tabNoLoadLoss.Margin = new Padding(6);
             tabNoLoadLoss.Name = "tabNoLoadLoss";
-            tabNoLoadLoss.Size = new Size(2472, 398);
+            tabNoLoadLoss.Size = new Size(2334, 398);
             tabNoLoadLoss.TabIndex = 3;
             tabNoLoadLoss.Text = "No Load Loss";
             tabNoLoadLoss.UseVisualStyleBackColor = true;
@@ -1885,7 +1880,7 @@ namespace Transformer
             tabLoadLoss.Location = new Point(8, 43);
             tabLoadLoss.Margin = new Padding(6);
             tabLoadLoss.Name = "tabLoadLoss";
-            tabLoadLoss.Size = new Size(2472, 398);
+            tabLoadLoss.Size = new Size(2334, 398);
             tabLoadLoss.TabIndex = 4;
             tabLoadLoss.Text = "Load Loss";
             // 
@@ -2069,7 +2064,7 @@ namespace Transformer
             tabIOVT.Location = new Point(8, 43);
             tabIOVT.Margin = new Padding(6);
             tabIOVT.Name = "tabIOVT";
-            tabIOVT.Size = new Size(2472, 398);
+            tabIOVT.Size = new Size(2334, 398);
             tabIOVT.TabIndex = 5;
             tabIOVT.Text = "IOVT & Separate Source";
             tabIOVT.UseVisualStyleBackColor = true;
@@ -2265,7 +2260,7 @@ namespace Transformer
             tabNote.Location = new Point(8, 43);
             tabNote.Margin = new Padding(6);
             tabNote.Name = "tabNote";
-            tabNote.Size = new Size(2472, 398);
+            tabNote.Size = new Size(2334, 398);
             tabNote.TabIndex = 6;
             tabNote.Text = "Note";
             tabNote.UseVisualStyleBackColor = true;
@@ -2604,62 +2599,12 @@ namespace Transformer
             chkAutoSerial.UseVisualStyleBackColor = true;
             chkAutoSerial.CheckedChanged += chkAutoSerial_CheckedChanged;
             // 
-            // pnlHeader
-            // 
-            pnlHeader.BackColor = Color.FromArgb(30, 41, 59);
-            pnlHeader.Controls.Add(lblTitle);
-            pnlHeader.Controls.Add(btnSaveHeader);
-            pnlHeader.Controls.Add(btnCloseHeader);
-            pnlHeader.Dock = DockStyle.Top;
-            pnlHeader.Location = new Point(0, 0);
-            pnlHeader.Name = "pnlHeader";
-            pnlHeader.Size = new Size(2573, 70);
-            pnlHeader.TabIndex = 0;
-            pnlHeader.Paint += pnlHeader_Paint;
-            // 
             // lblTitle
             // 
-            lblTitle.AutoSize = true;
-            lblTitle.Font = new Font("Segoe UI", 10F, FontStyle.Bold);
-            lblTitle.ForeColor = Color.FromArgb(30, 41, 59);
-            lblTitle.Location = new Point(939, 8);
-            lblTitle.Margin = new Padding(6, 0, 6, 0);
+            lblTitle.Location = new Point(0, 0);
             lblTitle.Name = "lblTitle";
-            lblTitle.Size = new Size(332, 37);
+            lblTitle.Size = new Size(100, 23);
             lblTitle.TabIndex = 0;
-            lblTitle.Text = "New Transformer - Entry";
-            // 
-            // btnSaveHeader
-            // 
-            btnSaveHeader.BackColor = Color.FromArgb(16, 185, 129);
-            btnSaveHeader.Dock = DockStyle.Right;
-            btnSaveHeader.FlatAppearance.BorderSize = 0;
-            btnSaveHeader.FlatStyle = FlatStyle.Flat;
-            btnSaveHeader.Font = new Font("Segoe UI", 10F, FontStyle.Bold);
-            btnSaveHeader.ForeColor = Color.White;
-            btnSaveHeader.Location = new Point(2333, 0);
-            btnSaveHeader.Name = "btnSaveHeader";
-            btnSaveHeader.Size = new Size(120, 70);
-            btnSaveHeader.TabIndex = 1;
-            btnSaveHeader.Text = "💾 Save";
-            btnSaveHeader.UseVisualStyleBackColor = false;
-            btnSaveHeader.Click += btnSave_Click;
-            // 
-            // btnCloseHeader
-            // 
-            btnCloseHeader.BackColor = Color.FromArgb(220, 38, 127);
-            btnCloseHeader.Dock = DockStyle.Right;
-            btnCloseHeader.FlatAppearance.BorderSize = 0;
-            btnCloseHeader.FlatStyle = FlatStyle.Flat;
-            btnCloseHeader.Font = new Font("Segoe UI", 10F, FontStyle.Bold);
-            btnCloseHeader.ForeColor = Color.White;
-            btnCloseHeader.Location = new Point(2453, 0);
-            btnCloseHeader.Name = "btnCloseHeader";
-            btnCloseHeader.Size = new Size(120, 70);
-            btnCloseHeader.TabIndex = 2;
-            btnCloseHeader.Text = "✖ Close";
-            btnCloseHeader.UseVisualStyleBackColor = false;
-            btnCloseHeader.Click += btnClose_Click;
             // 
             // NewTransformerForm
             // 
@@ -2667,7 +2612,6 @@ namespace Transformer
             AutoScaleMode = AutoScaleMode.Font;
             ClientSize = new Size(2590, 1372);
             Controls.Add(pnlMain);
-            FormBorderStyle = FormBorderStyle.None;
             Margin = new Padding(6);
             MaximizeBox = false;
             Name = "NewTransformerForm";
@@ -2711,14 +2655,9 @@ namespace Transformer
             pnlFirst.ResumeLayout(false);
             pnlFirst.PerformLayout();
             ((System.ComponentModel.ISupportInitialize)numTransformers).EndInit();
-            pnlHeader.ResumeLayout(false);
-            pnlHeader.PerformLayout();
             ResumeLayout(false);
         }
 
-        private Panel pnlHeader;
-        private Button btnSaveHeader;
-        private Button btnCloseHeader;
         private Panel pnlMain;
         private Label lblTitle;
         private Label lblManufacturer;
