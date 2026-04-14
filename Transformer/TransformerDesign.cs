@@ -1,4 +1,4 @@
-﻿using System.Security.Cryptography.Xml;
+using System.Security.Cryptography.Xml;
 using Transformer.Applications.DTOs;
 using Transformer.Applications.Interfaces;
 using Transformer.Applications.Services;
@@ -475,6 +475,10 @@ namespace Transformer
 
                     // Notes
                     txtNotes.Text = designData.Notes ?? "";
+
+                    // Labels
+                    lblPrim.Text      = designData.lblPrim      ?? "-";
+                    lblSecondary.Text = designData.lblSecondary ?? "-";
                 }
             }
             catch (Exception ex)
@@ -601,6 +605,10 @@ namespace Transformer
                 //Notes
                 designData.Notes = txtNotes.Text;
 
+                //Labels
+                designData.lblPrim      = lblPrim.Text;
+                designData.lblSecondary = lblSecondary.Text;
+
                 #endregion
                 if (_currentDesignId.HasValue)
                 {
@@ -641,6 +649,27 @@ namespace Transformer
                 LoadTransformerAsync(id);
             }
 
+        }
+
+        private async void cmbVectorGroup_SelectedIndexChanged(object sender, EventArgs e)
+        {
+            var vectorName = (cmbVectorGroup.SelectedItem as Dropdown)?.Value;
+            if (string.IsNullOrEmpty(vectorName) || vectorName == "Select One")
+            {
+                lblPrim.Text      = "-";
+                lblSecondary.Text = "-";
+                return;
+            }
+            try
+            {
+                var result = await _masterDataService.GetVectorConnectionsAsync(vectorName);
+                lblPrim.Text      = result?.Conn1 ?? "-";
+                lblSecondary.Text = result?.Conn2 ?? "-";
+            }
+            catch (Exception ex)
+            {
+                _logger.LogError("Error loading vector connections", ex);
+            }
         }
 
         public static void BindComboBox<T>(ComboBox comboBox, IList<T> data, string displayMember, string valueMember)

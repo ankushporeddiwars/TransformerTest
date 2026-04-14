@@ -121,6 +121,9 @@ namespace Transformer.Domain.Entities
         public string? Booster { get; set; }
         public string? Nomnl2 { get; set; }
 
+        public string? lblPrim      { get; set; }
+        public string? lblSecondary { get; set; }
+
         public DesignDataEntity()
         {
             CreatedDate = DateOnly.FromDateTime(DateTime.Now);

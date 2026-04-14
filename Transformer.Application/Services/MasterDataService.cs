@@ -61,5 +61,11 @@ namespace Transformer.Applications.Services
             }
             catch (Exception ex) { _logger.LogError("MasterDataService: GetMasterValuesByIds failed", ex); throw; }
         }
+
+        public async Task<VectorConnectionDto> GetVectorConnectionsAsync(string vectorName)
+        {
+            try { return await _repository.GetVectorConnectionsAsync(vectorName); }
+            catch (Exception ex) { _logger.LogError($"MasterDataService: GetVectorConnectionsAsync failed for VectorName={vectorName}", ex); throw; }
+        }
     }
 }

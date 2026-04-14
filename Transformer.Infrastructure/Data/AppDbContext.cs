@@ -42,6 +42,10 @@ namespace Transformer.Infrastructure.Data
         public DbSet<TrippingSettings> TrippingSettings { get; set; }
         public DbSet<InstrumentSettings> InstrumentSettings { get; set; }
         public DbSet<TblCTPanel> TblCTPanels { get; set; }
+        public DbSet<ConnectionMaster> ConnectionMasters { get; set; }
+        public DbSet<VectorMaster> VectorMasters { get; set; }
+        public DbSet<TypeMaster> TypeMasters { get; set; }
+        public DbSet<PhaseMaster> PhaseMasters { get; set; }
         
         [DbFunction("voltagevariation_count", "dbo")]
         public static int GetVoltageVariationCount(string serialNo)
@@ -52,6 +56,9 @@ namespace Transformer.Infrastructure.Data
         {
             modelBuilder.Entity<VoltageVariationResult>().HasNoKey().ToView(null);
             modelBuilder.Entity<HeadersForVectorResult>().HasNoKey().ToView(null);
+            modelBuilder.Entity<RatedVoltageResult>().HasNoKey().ToView(null);
+            modelBuilder.Entity<BulkMainDetailDto>().HasNoKey().ToView(null);
+            modelBuilder.Entity<VectorConnectionDto>().HasNoKey().ToView(null);
             modelBuilder.Entity<AllTestDataDto>().HasNoKey().ToView("VWAlltestdata1");
 
             modelBuilder.HasDbFunction(typeof(AppDbContext).GetMethod(nameof(GetVoltageVariation), new[] { typeof(string) }));

@@ -578,7 +578,7 @@ namespace Transformer
 
                 #region Section 3
 
-                //Winding Resistance
+                //Winding cmbwindingPrimary
                 transformer.HV_1U = txthv1u.Text;
                 transformer.HV_1V = txthv1v.Text;
                 transformer.HV_1W = txthv1w.Text;
@@ -629,6 +629,10 @@ namespace Transformer
 
                 //Notes
                 transformer.Notes = txtNotes.Text;
+
+                //Labels
+                transformer.lblPrim      = lblPrim.Text;
+                transformer.lblSecondary = lblSecondary.Text;
 
                 #endregion
 
@@ -792,6 +796,10 @@ namespace Transformer
 
                     // Notes
                     txtNotes.Text = transformer.Notes ?? "";
+
+                    // Labels
+                    lblPrim.Text      = transformer.lblPrim      ?? "-";
+                    lblSecondary.Text = transformer.lblSecondary ?? "-";
                 }
             }
             catch (Exception ex)
@@ -873,23 +881,26 @@ namespace Transformer
                                                                            //}
         }
 
-        private void cmbVectorGroup_SelectedValueChanged(object sender, EventArgs e)
+        private async void cmbVectorGroup_SelectedValueChanged(object sender, EventArgs e)
         {
-            var prim = "";
-            var sec = "";
-            if (cmbVectorGroup.Text == "Dyn11")
+            if (!isFormLoaded) return;
+            var vectorName = (cmbVectorGroup.SelectedItem as Dropdown)?.Value;
+            if (string.IsNullOrEmpty(vectorName) || vectorName == "Select One")
             {
-                prim = "DELTA";
-                sec = "STAR";
+                lblPrim.Text      = "-";
+                lblSecondary.Text = "-";
+                return;
             }
-            else if (cmbVectorGroup.Text == "YNyn0")
+            try
             {
-                prim = "STAR";
-                sec = "STAR";
-                txtPrimaryFour.Text = "1N";
+                var result = await _masterDataService.GetVectorConnectionsAsync(vectorName);
+                lblPrim.Text      = result?.Conn1 ?? "-";
+                lblSecondary.Text = result?.Conn2 ?? "-";
             }
-            lblPrim.Text = prim;
-            lblSecondary.Text = sec;
+            catch (Exception ex)
+            {
+                _logger.LogError("Error loading vector connections", ex);
+            }
         }
 
         public void btnEdit_Click(object sender, EventArgs e)

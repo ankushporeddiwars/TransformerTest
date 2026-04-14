@@ -58,5 +58,17 @@ namespace Transformer.Applications.Services
             try { return await _transformerRepo.GetHeadersForVectorAsync(bulkMainId); }
             catch (Exception ex) { _logger.LogError($"TransformerService: GetHeadersForVectorAsync failed for BulkMainId={bulkMainId}", ex); throw; }
         }
+
+        public async Task<RatedVoltageResult> GetRatedVoltageAsync(int bulkMainId, double tapNo, bool isThreePhase)
+        {
+            try { return await _transformerRepo.GetRatedVoltageAsync(bulkMainId, tapNo, isThreePhase); }
+            catch (Exception ex) { _logger.LogError($"TransformerService: GetRatedVoltageAsync failed for BulkMainId={bulkMainId}", ex); throw; }
+        }
+
+        public async Task<BulkMainDetailDto> GetBulkMainDetailAsync(int bulkMainId, string serialNo)
+        {
+            try { return await _transformerRepo.GetBulkMainDetailAsync(bulkMainId, serialNo); }
+            catch (Exception ex) { _logger.LogError($"TransformerService: GetBulkMainDetailAsync failed for BulkMainId={bulkMainId}", ex); throw; }
+        }
     }
 }

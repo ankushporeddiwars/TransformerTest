@@ -1,5 +1,6 @@
 using Microsoft.EntityFrameworkCore;
 using System.Collections.Generic;
+using System.Data;
 using System.Threading.Tasks;
 using Transformer.Applications.DTOs;
 using Transformer.Applications.Interfaces;
@@ -128,6 +129,46 @@ namespace Transformer.Infrastructure.Repositories
             catch (Exception ex)
             {
                 _logger.LogError($"TransformerRepository: GetHeadersForVectorAsync failed for BulkMainId={bulkMainId}", ex);
+                throw;
+            }
+        }
+
+        public async Task<RatedVoltageResult> GetRatedVoltageAsync(int bulkMainId, double tapNo, bool isThreePhase)
+        {
+            try
+            {
+                string ratioExpr = isThreePhase ? "(rated_vol_p1/rated_vol_s1)*1.732" : "(rated_vol_p1/rated_vol_s1)";
+                var sql = $"SELECT TapNo, VolVariation, vol_var1_wind AS VolVar1Wind, rated_vol_p1 AS RatedVolP1, rated_vol_s1 AS RatedVolS1, mainid AS MainId, {ratioExpr} AS Ratio FROM FunVoltageRatio_TAT('{bulkMainId}') WHERE TapNo={tapNo}";
+                var results = await _context.Set<RatedVoltageResult>()
+                    .FromSqlRaw(sql)
+                    .ToListAsync();
+                return results.FirstOrDefault();
+            }
+            catch (Exception ex)
+            {
+                _logger.LogError($"TransformerRepository: GetRatedVoltageAsync failed for BulkMainId={bulkMainId}", ex);
+                throw;
+            }
+        }
+
+        public async Task<BulkMainDetailDto> GetBulkMainDetailAsync(int bulkMainId, string serialNo)
+        {
+            try
+            {
+                return await _context.TransformerTests
+                    .Where(t => t.Id == bulkMainId)
+                    .Select(t => new BulkMainDetailDto
+                    {
+                        lblPrim       = t.lblPrim,
+                        lblSecondary  = t.lblSecondary,
+                        PrimaryFour   = t.PrimaryFour,
+                        SecondaryFour = t.SecondaryFour
+                    })
+                    .FirstOrDefaultAsync();
+            }
+            catch (Exception ex)
+            {
+                _logger.LogError($"TransformerRepository: GetBulkMainDetailAsync failed for BulkMainId={bulkMainId}", ex);
                 throw;
             }
         }

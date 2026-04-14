@@ -39,6 +39,25 @@ namespace Transformer.Infrastructure.Migrations
                     b.ToView("VWAlltestdata1", (string)null);
                 });
 
+            modelBuilder.Entity("Transformer.Applications.DTOs.BulkMainDetailDto", b =>
+                {
+                    b.Property<string>("Prim_Conn")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<string>("Prim_not4")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<string>("Sec_Conn")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<string>("Sec_not4")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.ToTable((string)null);
+
+                    b.ToView(null, (string)null);
+                });
+
             modelBuilder.Entity("Transformer.Applications.DTOs.HeadersForVectorResult", b =>
                 {
                     b.Property<string>("Header1")
@@ -58,6 +77,35 @@ namespace Transformer.Infrastructure.Migrations
                     b.ToView(null, (string)null);
                 });
 
+            modelBuilder.Entity("Transformer.Applications.DTOs.RatedVoltageResult", b =>
+                {
+                    b.Property<decimal>("RatedVolP1")
+                        .HasColumnType("decimal(18,2)");
+
+                    b.Property<decimal>("RatedVolS1")
+                        .HasColumnType("decimal(18,2)");
+
+                    b.Property<decimal>("Ratio")
+                        .HasColumnType("decimal(18,2)");
+
+                    b.ToTable((string)null);
+
+                    b.ToView(null, (string)null);
+                });
+
+            modelBuilder.Entity("Transformer.Applications.DTOs.VectorConnectionDto", b =>
+                {
+                    b.Property<string>("Conn1")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<string>("Conn2")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.ToTable((string)null);
+
+                    b.ToView(null, (string)null);
+                });
+
             modelBuilder.Entity("Transformer.Applications.DTOs.VoltageVariationResult", b =>
                 {
                     b.Property<int>("TapNo")
@@ -70,6 +118,27 @@ namespace Transformer.Infrastructure.Migrations
                     b.ToTable((string)null);
 
                     b.ToView(null, (string)null);
+                });
+
+            modelBuilder.Entity("Transformer.Domain.Entities.ConnectionMaster", b =>
+                {
+                    b.Property<int>("ConnectID")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("int");
+
+                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("ConnectID"));
+
+                    b.Property<string>("ConnectName")
+                        .IsRequired()
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<string>("Description")
+                        .IsRequired()
+                        .HasColumnType("nvarchar(max)");
+
+                    b.HasKey("ConnectID");
+
+                    b.ToTable("ConnectionMasters");
                 });
 
             modelBuilder.Entity("Transformer.Domain.Entities.DesignDataEntity", b =>
@@ -348,6 +417,12 @@ namespace Transformer.Infrastructure.Migrations
 
                     b.Property<int?>("WindingVariation")
                         .HasColumnType("int");
+
+                    b.Property<string>("lblPrim")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<string>("lblSecondary")
+                        .HasColumnType("nvarchar(max)");
 
                     b.HasKey("DesignId");
 
@@ -959,6 +1034,27 @@ namespace Transformer.Infrastructure.Migrations
                     b.HasIndex("TransformerTestId");
 
                     b.ToTable("NoLoadLossTests");
+                });
+
+            modelBuilder.Entity("Transformer.Domain.Entities.PhaseMaster", b =>
+                {
+                    b.Property<int>("PhaseID")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("int");
+
+                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("PhaseID"));
+
+                    b.Property<string>("Description")
+                        .IsRequired()
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<string>("PhaseName")
+                        .IsRequired()
+                        .HasColumnType("nvarchar(max)");
+
+                    b.HasKey("PhaseID");
+
+                    b.ToTable("PhaseMasters");
                 });
 
             modelBuilder.Entity("Transformer.Domain.Entities.ReportHeader", b =>
@@ -2252,6 +2348,12 @@ namespace Transformer.Infrastructure.Migrations
                     b.Property<string>("Witness2")
                         .HasColumnType("nvarchar(max)");
 
+                    b.Property<string>("lblPrim")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<string>("lblSecondary")
+                        .HasColumnType("nvarchar(max)");
+
                     b.HasKey("Id");
 
                     b.ToTable("TransformerTests");
@@ -2295,6 +2397,27 @@ namespace Transformer.Infrastructure.Migrations
                     b.HasKey("Id");
 
                     b.ToTable("TrippingSettings");
+                });
+
+            modelBuilder.Entity("Transformer.Domain.Entities.TypeMaster", b =>
+                {
+                    b.Property<int>("TypeID")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("int");
+
+                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("TypeID"));
+
+                    b.Property<string>("Description")
+                        .IsRequired()
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<string>("TypeName")
+                        .IsRequired()
+                        .HasColumnType("nvarchar(max)");
+
+                    b.HasKey("TypeID");
+
+                    b.ToTable("TypeMasters");
                 });
 
             modelBuilder.Entity("Transformer.Domain.Entities.User", b =>
@@ -2361,6 +2484,57 @@ namespace Transformer.Infrastructure.Migrations
                     b.HasKey("Id");
 
                     b.ToTable("Users");
+                });
+
+            modelBuilder.Entity("Transformer.Domain.Entities.VectorMaster", b =>
+                {
+                    b.Property<int>("VectorID")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("int");
+
+                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("VectorID"));
+
+                    b.Property<string>("Conn1")
+                        .IsRequired()
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<string>("Conn2")
+                        .IsRequired()
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<string>("Conn3")
+                        .IsRequired()
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<string>("Conn4")
+                        .IsRequired()
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<int>("PhaseID")
+                        .HasColumnType("int");
+
+                    b.Property<string>("TransformerType")
+                        .IsRequired()
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<int>("TypeID")
+                        .HasColumnType("int");
+
+                    b.Property<string>("VectorName")
+                        .IsRequired()
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<string>("vectorGroup1")
+                        .IsRequired()
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<string>("vectorGroup2")
+                        .IsRequired()
+                        .HasColumnType("nvarchar(max)");
+
+                    b.HasKey("VectorID");
+
+                    b.ToTable("VectorMasters");
                 });
 
             modelBuilder.Entity("Transformer.Domain.Entities.VoltageRatioTest", b =>

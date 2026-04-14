@@ -104,6 +104,13 @@ namespace Transformer
         private string? nomnl2_lv;
         private double _Tap_Normal;
         public bool _isexist = false;
+        private RatedVoltageResult DTRatedVolValue;
+        private decimal u1dt;
+        private decimal u2dt;
+        private string calratio;
+        private decimal VarTolerance;
+        private const double root3 = 1.7320508075688772;
+        private const string DecimalPlaces = "0.0000";
 
         public TransformerTestingForm(TransformerService transformerService,
             MasterDataService masterDataService, TestManager testManager, LotService lotService,
@@ -224,7 +231,98 @@ namespace Transformer
         {
             await LoadManufacturersAsync();
             await LoadDefaultDataAsync();
+            await LoadPhaseAndRatedVoltageAsync();
             //await LoadAllTestDataAsync();
+        }
+
+        private async Task LoadPhaseAndRatedVoltageAsync()
+        {
+            try
+            {
+                if (GlobalState.BulkMainID == 0) return;
+
+                var transformer = await DbScopeAsync(sp =>
+                    (sp?.GetRequiredService<TransformerService>() ?? _transformerService).GetByIdAsync(GlobalState.BulkMainID));
+                if (transformer == null) return;
+
+                if (transformer.Phase != 0)
+                {
+                    var phaseValue = await DbScopeAsync(sp =>
+                        (sp?.GetRequiredService<MasterDataService>() ?? _masterDataService).GetMasterValueById(transformer.Phase));
+                    Phase_lV = phaseValue;
+                    Phase_hv = phaseValue;
+                }
+
+                bool isThreePhase = Phase_hv != "Single";
+                DTRatedVolValue = await DbScopeAsync(sp =>
+                    (sp?.GetRequiredService<TransformerService>() ?? _transformerService)
+                        .GetRatedVoltageAsync(GlobalState.BulkMainID, GlobalState._TapNo1, isThreePhase));
+
+                if (DTRatedVolValue != null)
+                {
+                    u1dt = (decimal)((DTRatedVolValue.RatedVolP1 ?? 0) / 1000);
+                    u2dt = (decimal)((DTRatedVolValue.RatedVolS1 ?? 0) / 1000);
+
+                    var bulkDetail = await DbScopeAsync(sp =>
+                        (sp?.GetRequiredService<TransformerService>() ?? _transformerService)
+                            .GetBulkMainDetailAsync(GlobalState.BulkMainID, SerialNo));
+
+                    if (bulkDetail != null)
+                    {
+                        string primConn = bulkDetail.Prim_Conn ?? "";
+                        string secConn  = bulkDetail.Sec_Conn  ?? "";
+                        string primNot4 = bulkDetail.Prim_not4 ?? "";
+                        string secNot4  = bulkDetail.Sec_not4  ?? "";
+
+                        if (primConn.Contains("STAR") && secConn.Contains("STAR"))
+                        {
+                            calratio     = (u1dt / u2dt).ToString(DecimalPlaces);
+                            VarTolerance = u1dt / u2dt;
+                        }
+                        else if (primConn.Contains("DELTA-STAR"))
+                        {
+                            calratio     = (u1dt / u2dt).ToString(DecimalPlaces);
+                            VarTolerance = u1dt / u2dt;
+                        }
+                        else if (primConn.Contains("STAR") && secConn.Contains("DELTA") && primNot4 == "")
+                        {
+                            calratio     = (u1dt / (u2dt / (decimal)root3)).ToString(DecimalPlaces);
+                            VarTolerance = u1dt / (u2dt / (decimal)root3);
+                        }
+                        else if (primConn.Contains("STAR"))
+                        {
+                            calratio     = ((u1dt / (decimal)root3) / u2dt).ToString(DecimalPlaces);
+                            VarTolerance = (u1dt / (decimal)root3) / u2dt;
+                        }
+                        else if (secConn.Contains("STAR") && secNot4.Length > 0)
+                        {
+                            calratio     = (u1dt / (u2dt / (decimal)root3)).ToString(DecimalPlaces);
+                            VarTolerance = u1dt / (u2dt / (decimal)root3);
+                        }
+                        else if (primConn.Contains("DELTA") && secConn.Contains("STAR") && secNot4.Length == 0)
+                        {
+                            calratio     = (u1dt / (u2dt / (decimal)root3)).ToString(DecimalPlaces);
+                            VarTolerance = u1dt / (u2dt / (decimal)root3);
+                        }
+                        else
+                        {
+                            calratio     = (u1dt / u2dt).ToString(DecimalPlaces);
+                            VarTolerance = u1dt / u2dt;
+                        }
+                    }
+
+                    if (DTRatedVolValue != null && dgvVoltageRatio.Rows.Count > 0)
+                    {
+                        dgvVoltageRatio.Rows[0].Cells[4].Value = u1dt.ToString(DecimalPlaces);
+                        dgvVoltageRatio.Rows[0].Cells[5].Value = u2dt.ToString(DecimalPlaces);
+                        dgvVoltageRatio.Rows[0].Cells[6].Value = calratio;
+                    }
+                }
+            }
+            catch (Exception ex)
+            {
+                _logger.LogError("Error in LoadPhaseAndRatedVoltageAsync", ex);
+            }
         }
 
         private async Task LoadManufacturersAsync()
@@ -581,7 +679,9 @@ namespace Transformer
                     hvwphaseinput = headersList.Count > 0 ? headersList[0].Header3 : null,
                     lvuphaseinput = headersList.Count > 1 ? headersList[1].Header1 : null,
                     lvvphaseinput = headersList.Count > 1 ? headersList[1].Header2 : null,
-                    lvwphaseinput = headersList.Count > 1 ? headersList[1].Header3 : null
+                    lvwphaseinput = headersList.Count > 1 ? headersList[1].Header3 : null,
+                    Result="Pass"
+                    
                 };
 
                 var saved = await _testManager.SaveWindingResistanceAsync(GlobalState.BulkMainID, _currentLotId, _currentSerialNumber, test);
@@ -602,6 +702,12 @@ namespace Transformer
             _isSaving = true;
             try
             {
+                var headers = await _transformerService.GetHeadersForVectorAsync(GlobalState.BulkMainID);
+                var headersList = headers.ToList();
+
+                var transformer = await DbScopeAsync(sp =>
+                    (sp?.GetRequiredService<TransformerService>() ?? _transformerService).GetByIdAsync(GlobalState.BulkMainID));
+
                 var test = new VoltageRatioTest
                 {
                     Id = _savedVoltageRatioId,
@@ -614,7 +720,14 @@ namespace Transformer
                     WU = Convert.ToDecimal(dgvVoltageRatio.Rows[0].Cells[3].Value),
                     HVVoltage = decimal.TryParse(dgvVoltageRatio.Rows[0].Cells[4].Value?.ToString(), out var hv) ? hv : 0,
                     LVVoltage = decimal.TryParse(dgvVoltageRatio.Rows[0].Cells[5].Value?.ToString(), out var lv) ? lv : 0,
-                    Ratio = decimal.TryParse(dgvVoltageRatio.Rows[0].Cells[6].Value?.ToString(), out var ratio) ? ratio : 0
+                    Ratio = decimal.TryParse(dgvVoltageRatio.Rows[0].Cells[6].Value?.ToString(), out var ratio) ? ratio : 0,
+                    UPhaseInput = headersList.Count > 0 ? headersList[0].Header1 : null,
+                    VPhaseInput = headersList.Count > 0 ? headersList[0].Header2 : null,
+                    WPhaseInput = headersList.Count > 0 ? headersList[0].Header3 : null,
+                    CalRatio = calratio,
+                    accCritData = transformer?.AcceptanceTolerence,
+                    Result = "Pass",
+                    VectorDetected = string.Empty
                 };
 
                 var saved = await _testManager.SaveVoltageRatioAsync(GlobalState.BulkMainID, _currentLotId, _currentSerialNumber, test);
@@ -1016,7 +1129,8 @@ namespace Transformer
                 {
                     return;
                 }
-
+                GlobalState.BulkMainID = mainId;
+                LoadPhaseAndRatedVoltageAsync();
                 // Hide test panels
                 pnlHvTestParameters.Visible = false;
                 GrpSelectHV.Visible = false;
@@ -2513,7 +2627,7 @@ namespace Transformer
                                 var row = tapData[i];
 
                                 // Check if it is the Normal Tap (VolVariation == 0)
-                                if (row.VolVariation == "0")
+                                if (row.VolVariation.GetValueOrDefault() == 0)
                                 {
                                     index_select2 = i;
                                     CmbTapHV.Items.Add($"{row.TapNo} (NOR)");
@@ -3489,7 +3603,7 @@ namespace Transformer
                             var tapList = tapData.ToList();
                             for (int i = 0; i < tapList.Count; i++)
                             {
-                                if (tapList[i].VolVariation == "0")
+                                if (tapList[i].VolVariation.GetValueOrDefault() == 0)
                                 {
                                     index_select2 = i;
                                     CmbTapHV.Items.Add($"{tapList[i].TapNo} (NOR)");
@@ -3591,7 +3705,7 @@ namespace Transformer
                                 tapData = tapData2.ToList();
                                 for (int i = 0; i < tapData.Count; i++)
                                 {
-                                    if (tapData[i].VolVariation == "0")
+                                    if (tapData[i].VolVariation.GetValueOrDefault() == 0)
                                     {
                                         index_select1 = i;
                                         cmbTapLV.Items.Add($"{tapData[i].TapNo} (NOR)");

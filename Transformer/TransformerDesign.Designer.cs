@@ -1111,6 +1111,7 @@
             cmbVectorGroup.Name = "cmbVectorGroup";
             cmbVectorGroup.Size = new Size(145, 40);
             cmbVectorGroup.TabIndex = 15;
+            cmbVectorGroup.SelectedIndexChanged += cmbVectorGroup_SelectedIndexChanged;
             // 
             // lblWindingMaterial
             // 
@@ -2383,9 +2384,9 @@
             pnlHeader.Controls.Add(btnEditHeader);
             pnlHeader.Controls.Add(btnCloseHeader);
             pnlHeader.Dock = DockStyle.Top;
-            pnlHeader.Location = new Point(0, 0);
+            pnlHeader.Location = new Point(3, 64);
             pnlHeader.Name = "pnlHeader";
-            pnlHeader.Size = new Size(2326, 103);
+            pnlHeader.Size = new Size(2320, 103);
             pnlHeader.TabIndex = 0;
             // 
             // btnSaveHeader
@@ -2396,7 +2397,7 @@
             btnSaveHeader.FlatStyle = FlatStyle.Flat;
             btnSaveHeader.Font = new Font("Segoe UI", 10F, FontStyle.Bold);
             btnSaveHeader.ForeColor = Color.White;
-            btnSaveHeader.Location = new Point(1923, 15);
+            btnSaveHeader.Location = new Point(1917, 15);
             btnSaveHeader.Name = "btnSaveHeader";
             btnSaveHeader.Size = new Size(120, 63);
             btnSaveHeader.TabIndex = 1;
@@ -2412,7 +2413,7 @@
             btnEditHeader.FlatStyle = FlatStyle.Flat;
             btnEditHeader.Font = new Font("Segoe UI", 10F, FontStyle.Bold);
             btnEditHeader.ForeColor = Color.White;
-            btnEditHeader.Location = new Point(2056, 15);
+            btnEditHeader.Location = new Point(2050, 15);
             btnEditHeader.Name = "btnEditHeader";
             btnEditHeader.Size = new Size(120, 63);
             btnEditHeader.TabIndex = 2;
@@ -2428,7 +2429,7 @@
             btnCloseHeader.FlatStyle = FlatStyle.Flat;
             btnCloseHeader.Font = new Font("Segoe UI", 10F, FontStyle.Bold);
             btnCloseHeader.ForeColor = Color.White;
-            btnCloseHeader.Location = new Point(2189, 15);
+            btnCloseHeader.Location = new Point(2183, 15);
             btnCloseHeader.Name = "btnCloseHeader";
             btnCloseHeader.Size = new Size(120, 63);
             btnCloseHeader.TabIndex = 3;
@@ -2445,7 +2446,6 @@
             Controls.Add(pnlThird);
             Controls.Add(pnlSecond);
             Controls.Add(pnlHeader);
-            FormBorderStyle = FormBorderStyle.None;
             Name = "TransformerDesign";
             Text = "TransformerDesign";
             Load += TransformerDesign_Load;

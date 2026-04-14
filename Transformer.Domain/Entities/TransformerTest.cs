@@ -125,6 +125,9 @@ namespace Transformer.Domain.Entities
 
         public string? Notes { get; set; }
 
+        public string? lblPrim      { get; set; }
+        public string? lblSecondary { get; set; }
+
         public DateTime? ModifiedDate { get; set; }
 
         public TransformerTest()

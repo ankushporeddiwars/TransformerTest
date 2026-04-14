@@ -1,6 +1,7 @@
 using Microsoft.EntityFrameworkCore;
 using System.Collections.Generic;
 using System.Threading.Tasks;
+using Transformer.Applications.DTOs;
 using Transformer.Applications.Interfaces;
 using Transformer.Domain.Entities;
 using Transformer.Infrastructure.Data;
@@ -109,6 +110,20 @@ namespace Transformer.Infrastructure.Repositories
             catch (Exception ex)
             {
                 _logger.LogError($"MasterDataRepository: DeleteAsync failed for ID={id}", ex);
+                throw;
+            }
+        }
+        public async Task<VectorConnectionDto> GetVectorConnectionsAsync(string vectorName)
+        {
+            try
+            {
+                return await _context.Set<VectorConnectionDto>()
+                    .FromSqlRaw($"SELECT conn1 AS Conn1, conn2 AS Conn2 FROM vwvector WHERE vectorname = '{vectorName}'")
+                    .FirstOrDefaultAsync();
+            }
+            catch (Exception ex)
+            {
+                _logger.LogError($"MasterDataRepository: GetVectorConnectionsAsync failed for VectorName={vectorName}", ex);
                 throw;
             }
         }

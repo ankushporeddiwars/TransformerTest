@@ -1,3 +1,4 @@
+using Transformer.Applications.DTOs;
 using Transformer.Domain.Entities;
 
 namespace Transformer.Applications.Interfaces
@@ -10,5 +11,6 @@ namespace Transformer.Applications.Interfaces
         Task<MasterData> AddAsync(MasterData masterData);
         Task UpdateAsync(MasterData masterData);
         Task DeleteAsync(int id);
+        Task<VectorConnectionDto> GetVectorConnectionsAsync(string vectorName);
     }
 }
