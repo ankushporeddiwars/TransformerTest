@@ -2368,7 +2368,7 @@ namespace Transformer
             // 
             lblManufacturer.AutoSize = true;
             lblManufacturer.Font = new Font("Microsoft Sans Serif", 9F, FontStyle.Bold);
-            lblManufacturer.Location = new Point(83, 23);
+            lblManufacturer.Location = new Point(73, 26);
             lblManufacturer.Margin = new Padding(6, 0, 6, 0);
             lblManufacturer.Name = "lblManufacturer";
             lblManufacturer.Size = new Size(171, 29);

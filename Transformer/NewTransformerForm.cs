@@ -145,7 +145,9 @@ namespace Transformer
                     continue;
 
                 // Preserve Bold/Italic style, only change size
+                var savedSize = c.Size;
                 c.Font = new Font(c.Font.FontFamily, size, c.Font.Style);
+                c.Size = savedSize;
                 if (c.HasChildren) SetFontRecursive(c, size);
             }
         }
@@ -155,6 +157,23 @@ namespace Transformer
             isFormLoaded = false;
             await LoadDefaultValues();
             isFormLoaded = true;
+        }
+
+        protected override void OnShown(EventArgs e)
+        {
+            base.OnShown(e);
+            SetInputBackColorRecursive(this);
+        }
+
+        private static void SetInputBackColorRecursive(Control parent)
+        {
+            foreach (Control c in parent.Controls)
+            {
+                if (c is TextBox || c is ComboBox || c is RichTextBox)
+                    c.BackColor = Color.White;
+                if (c.HasChildren)
+                    SetInputBackColorRecursive(c);
+            }
         }
         private void btnClose_Click(object sender, EventArgs e)
         {

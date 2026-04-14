@@ -19,10 +19,73 @@ namespace Transformer
         public InstrumentSettingsForm(InstrumentSettingsService instrumentSettingsService, ILogger logger)
         {
             InitializeComponent();
-            MaterialSkin.MaterialSkinManager.Instance.AddFormToManage(this);
             _instrumentSettingsService = instrumentSettingsService;
             _logger = logger;
+            SetupMaterialDesign();
             SetupForm();
+        }
+
+        private void SetupMaterialDesign()
+        {
+            var manager = MaterialSkin.MaterialSkinManager.Instance;
+            manager.AddFormToManage(this);
+            manager.Theme = MaterialSkin.MaterialSkinManager.Themes.LIGHT;
+            manager.ColorScheme = new MaterialSkin.ColorScheme(
+                MaterialSkin.Primary.Green600, MaterialSkin.Primary.Green700,
+                MaterialSkin.Primary.Green200, MaterialSkin.Accent.Green200,
+                MaterialSkin.TextShade.WHITE
+            );
+            SetFontRecursive(this, 10F);
+        }
+
+        protected override void OnShown(EventArgs e)
+        {
+            base.OnShown(e);
+            // Restore button BackColors overridden by MaterialSkin
+            btnNew.BackColor    = Color.FromArgb(168, 85, 247);
+            btnEdit.BackColor   = Color.FromArgb(59, 130, 246);
+            btnSave.BackColor   = Color.FromArgb(67, 160, 71);
+            btnDelete.BackColor = Color.FromArgb(244, 67, 54);
+            btnCancel.BackColor = Color.FromArgb(107, 114, 128);
+            foreach (var btn in new[] { btnNew, btnEdit, btnSave, btnDelete, btnCancel })
+            {
+                btn.ForeColor  = Color.White;
+                btn.FlatStyle  = FlatStyle.Flat;
+                btn.FlatAppearance.BorderSize = 0;
+                btn.Font       = new Font("Segoe UI", 10F, FontStyle.Bold);
+                btn.UseVisualStyleBackColor = false;
+            }
+            // White background for inputs, black text for labels
+            SetInputBackColorRecursive(this);
+        }
+
+        private static void SetFontRecursive(Control parent, float size)
+        {
+            foreach (Control c in parent.Controls)
+            {
+                if (c is MaterialSkin.Controls.MaterialButton ||
+                    c is MaterialSkin.Controls.MaterialLabel  ||
+                    c is MaterialSkin.Controls.MaterialTextBox)
+                    continue;
+                if (c is Label lbl && lbl.BorderStyle == BorderStyle.FixedSingle)
+                    continue;
+                var savedSize = c.Size;
+                c.Font = new Font(c.Font.FontFamily, size, c.Font.Style);
+                c.Size = savedSize;
+                if (c.HasChildren) SetFontRecursive(c, size);
+            }
+        }
+
+        private static void SetInputBackColorRecursive(Control parent)
+        {
+            foreach (Control c in parent.Controls)
+            {
+                if (c is TextBox || c is ComboBox || c is RichTextBox)
+                    c.BackColor = Color.White;
+                else if (c is Label lbl && lbl.ForeColor != Color.White)
+                    lbl.ForeColor = Color.Black;
+                if (c.HasChildren) SetInputBackColorRecursive(c);
+            }
         }
 
         private void SetupForm()

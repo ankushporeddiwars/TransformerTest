@@ -1,6 +1,7 @@
 using Microsoft.Extensions.DependencyInjection;
 using System.Drawing.Drawing2D;
 using System.Windows.Forms;
+using Transformer.Applications.DTOs;
 using Transformer.Applications.Interfaces;
 using Transformer.Applications.Services;
 using Transformer.Domain.Entities;
@@ -28,36 +29,60 @@ namespace Transformer
     /// 4. Click 'Save' to persist changes
     /// 5. Right-click dropdown to delete transformer
     /// </summary>
-    public partial class ViewTransformer : MaterialSkin.Controls.MaterialForm
+    public partial class ViewTransformer : Form
     {
         private readonly TransformerService _transformerService;
+        private readonly LotService _lotService;
+        private readonly TestManager _testManager;
         private readonly IServiceProvider _serviceProvider;
         private readonly ILogger _logger;
         private TransformerTest _currentTransformer;
         private bool _isEditMode = false;
-        private bool _isLoading = false; // Class-level flag
-        public ViewTransformer(TransformerService transformerService, IServiceProvider serviceProvider)
+        private bool _isLoading = false;
+        private int _currentLotId = 0;
+        private string _currentSerialNumber = string.Empty;
+
+        public ViewTransformer(TransformerService transformerService, LotService lotService,
+            TestManager testManager, IServiceProvider serviceProvider)
         {
             InitializeComponent();
-            MaterialSkin.MaterialSkinManager.Instance.AddFormToManage(this);
             _transformerService = transformerService;
-            _serviceProvider = serviceProvider;
+            _lotService         = lotService;
+            _testManager        = testManager;
+            _serviceProvider    = serviceProvider;
             _logger = new Transformer.Infrastructure.Services.FileLogger();
             _logger.LogInfo("ViewTransformer initialized");
             SetupEventHandlers();
         }
 
+        protected override void OnShown(EventArgs e)
+        {
+            base.OnShown(e);
+            SetInputBackColorRecursive(this);
+        }
+
+        private static void SetInputBackColorRecursive(Control parent)
+        {
+            foreach (Control c in parent.Controls)
+            {
+                if (c is TextBox || c is ComboBox || c is RichTextBox)
+                    c.BackColor = Color.White;
+                if (c.HasChildren)
+                    SetInputBackColorRecursive(c);
+            }
+        }
+
         private void SetupEventHandlers()
         {
-            btnNew.Click += BtnNew_Click;
-            btnEdit.Click += BtnEdit_Click;
-            btnSave.Click += BtnSave_Click;
+            btnNew.Click   += BtnNew_Click;
+            btnEdit.Click  += BtnEdit_Click;
+            btnSave.Click  += BtnSave_Click;
             btnClose.Click += BtnClose_Click;
             cmbTransformers.SelectedIndexChanged += CmbTransformers_SelectedIndexChanged;
+            cmbSerialNo.SelectedIndexChanged     += CmbSerialNo_SelectedIndexChanged;
 
-            // Add context menu for delete functionality
             var contextMenu = new ContextMenuStrip();
-            var deleteItem = contextMenu.Items.Add("🗑️ Delete Transformer");
+            var deleteItem  = contextMenu.Items.Add("🗑️ Delete Transformer");
             deleteItem.Click += DeleteItem_Click;
             cmbTransformers.ContextMenuStrip = contextMenu;
         }
@@ -205,69 +230,167 @@ namespace Transformer
             if (cmbTransformers.SelectedValue == null || cmbTransformers.Text == "Select One") return;
             if (!int.TryParse(cmbTransformers.SelectedValue.ToString(), out int transformerId) || transformerId == 0) return;
 
-            await LoadTransformerDataAsync(transformerId);
+            _currentTransformer = await _transformerService.GetByIdAsync(transformerId);
+            btnEdit.Enabled = _currentTransformer != null && _currentTransformer.Id > 0;
+
+            // Load serial numbers for this transformer
+            await LoadSerialNumbersAsync(transformerId);
         }
 
-        private async Task LoadTransformerDataAsync(int transformerId)
+        private async Task LoadSerialNumbersAsync(int transformerId)
         {
             try
             {
-                _logger.LogInfo($"Loading transformer data for ID: {transformerId}");
-                _currentTransformer = await _transformerService.GetByIdAsync(transformerId);
+                cmbSerialNo.SelectedIndexChanged -= CmbSerialNo_SelectedIndexChanged;
+                cmbSerialNo.DataSource = null;
+                ClearFormFields();
 
-                if (_currentTransformer != null)
+                var lots = await _lotService.GetByMainIdAsync(transformerId);
+                var serials = new List<LotTransformerDto> { new LotTransformerDto { Id = 0, SerialNumber = "Select One" } };
+
+                foreach (var lot in lots)
                 {
-                    PopulateFormFields(_currentTransformer);
+                    var lotTransformers = await _lotService.GetLotTransformersAsync(lot.Id);
+                    foreach (var lt in lotTransformers)
+                    {
+                        serials.Add(new LotTransformerDto { Id = lt.LotId, SerialNumber = lt.SerialNumber });
+                        _currentLotId = lt.LotId;
+                    }
                 }
+
+                cmbSerialNo.DisplayMember = "SerialNumber";
+                cmbSerialNo.ValueMember   = "Id";
+                cmbSerialNo.DataSource    = serials;
+                cmbSerialNo.SelectedIndex = 0;
             }
             catch (Exception ex)
             {
-                _logger.LogError("ViewTransformer: Error loading transformer data", ex);
+                _logger.LogError("ViewTransformer: LoadSerialNumbersAsync failed", ex);
+            }
+            finally
+            {
+                cmbSerialNo.SelectedIndexChanged += CmbSerialNo_SelectedIndexChanged;
+            }
+        }
+
+        private async void CmbSerialNo_SelectedIndexChanged(object sender, EventArgs e)
+        {
+            if (cmbSerialNo.SelectedItem is not LotTransformerDto selected || selected.Id == 0) return;
+            _currentSerialNumber = selected.SerialNumber;
+            _currentLotId        = selected.Id;
+            await LoadTestDataAsync();
+        }
+
+        private async Task LoadTestDataAsync()
+        {
+            try
+            {
+                if (_currentTransformer == null || _currentLotId == 0 || string.IsNullOrEmpty(_currentSerialNumber)) return;
+
+                var testData = await _testManager.LoadTestsByCompositeKeyAsync(
+                    _currentTransformer.Id, _currentLotId, _currentSerialNumber);
+
+                ClearFormFields();
+                PopulateFormFields(_currentTransformer);
+                PopulateGrids(testData);
+            }
+            catch (Exception ex)
+            {
+                _logger.LogError("ViewTransformer: LoadTestDataAsync failed", ex);
             }
         }
 
         private void PopulateFormFields(TransformerTest transformer)
         {
-            // Populate basic fields
-            txtTemprature.Text = transformer.RefTemprature?.ToString() ?? "";
-            txtNoLoadLossPTR.Text = transformer.PTRatio?.ToString() ?? "";
-            txtNoLoadLossCTR.Text = transformer.CTRatio?.ToString() ?? "";
-            txtNoLoadLossFrequency.Text = transformer.Frequency.ToString();
-            txtInducedPTR.Text = transformer.PTRatioIOVT?.ToString() ?? "";
-            txtInducedCTR.Text = transformer.CTRatioIOVT?.ToString() ?? "";
-            txtInducedOverVoltage.Text = transformer.Notes ?? "";
-            txtHvVoltage.Text = transformer.HV_IOVT?.ToString() ?? "";
-            txtLVVoltage.Text = transformer.LV_IOVT?.ToString() ?? "";
+            txtTemprature.Text          = transformer.RefTemprature?.ToString() ?? "";
+            txtNoLoadLossPTR.Text        = transformer.PTRatio?.ToString()       ?? "";
+            txtNoLoadLossCTR.Text        = transformer.CTRatio?.ToString()       ?? "";
+            txtNoLoadLossFrequency.Text  = transformer.Frequency.ToString();
+            txtInducedPTR.Text           = transformer.PTRatioIOVT?.ToString()   ?? "";
+            txtInducedCTR.Text           = transformer.CTRatioIOVT?.ToString()   ?? "";
+            txtInducedOverVoltage.Text   = transformer.Notes                     ?? "";
+            txtHvVoltage.Text            = transformer.HV_IOVT?.ToString()       ?? "";
+            txtLVVoltage.Text            = transformer.LV_IOVT?.ToString()       ?? "";
+        }
 
-            // Initialize DataGridViews with sample data
-            InitializeDataGridViews();
+        private void PopulateGrids(TestData testData)
+        {
+            if (testData == null) return;
+
+            // Winding Resistance (HV)
+            var wr = testData.WindingResistanceTests?.FirstOrDefault();
+            if (wr != null)
+            {
+                dgvWindingResistance.Rows.Clear();
+                dgvWindingResistance.Rows.Add(wr.Tap, wr.Temperature, wr.HV_1U, wr.HV_1V, wr.HV_1W, "");
+                // LV winding
+                dgvWindingLV.Rows.Clear();
+                dgvWindingLV.Rows.Add(wr.Tap, wr.Temperature, wr.LV_1U, wr.LV_1V, wr.LV_1W, "");
+            }
+
+            // Voltage Ratio
+            var vr = testData.VoltageRatioTests?.FirstOrDefault();
+            if (vr != null)
+            {
+                dgvVoltageRatio.Rows.Clear();
+                dgvVoltageRatio.Rows.Add(vr.TapNumber, vr.UV, vr.VW, vr.WU);
+            }
+
+            // Insulation Resistance
+            var ir = testData.InsulationTests?.FirstOrDefault();
+            if (ir != null)
+            {
+                dgvInsulationRes.Rows.Clear();
+                dgvInsulationRes.Rows.Add(ir.InsulationTime, ir.HVE, ir.LVE, ir.HVLV);
+            }
+
+            // No Load Loss
+            var nl = testData.NoLoadLossTests?.FirstOrDefault();
+            if (nl != null)
+            {
+                dgvNoLoadLoss.Rows.Clear();
+                dgvNoLoadLoss.Rows.Add(nl.Vms, nl.VMean, nl.I1, nl.I2, nl.I3, nl.IAvg, nl.W1, nl.W2, nl.Losses);
+                txtNoLoadLossPTR.Text       = nl.PTRatio?.ToString() ?? "";
+                txtNoLoadLossCTR.Text       = nl.CTRatio?.ToString() ?? "";
+                txtNoLoadLossFrequency.Text = nl.Frequency?.ToString() ?? "";
+            }
+
+            // Load Loss
+            var ll = testData.LoadLossTests?.FirstOrDefault();
+            if (ll != null)
+            {
+                dgvLoadLoss.Rows.Clear();
+                dgvLoadLoss.Rows.Add(ll.Temprature, ll.V, ll.I1, ll.I2, ll.I3, ll.W1, ll.W2, "", "");
+            }
+
+            // High Voltage
+            var hv = testData.HighVoltageTests?.FirstOrDefault();
+            if (hv != null)
+            {
+                txtHvVoltage.Text = hv.Remarks ?? "";
+                txtLVVoltage.Text = hv.LVRemarks ?? "";
+            }
+
+            // Induced Over Voltage
+            var iov = testData.InducedOverVoltageTests?.FirstOrDefault();
+            if (iov != null)
+            {
+                txtInducedPTR.Text         = iov.PTRatio?.ToString()     ?? "";
+                txtInducedCTR.Text         = iov.CTRatio?.ToString()     ?? "";
+                txtInducedOverVoltage.Text = iov.AppliedVoltage          ?? "";
+            }
         }
 
         private void InitializeDataGridViews()
         {
-            // Initialize Winding Resistance DataGridView
-            if (dgvWindingResistance.Rows.Count == 0)
-            {
-                dgvWindingResistance.Rows.Add("1", "25", "0.0", "0.0", "0.0", "0.0");
-            }
-
-            // Initialize Voltage Ratio DataGridView
-            if (dgvVoltageRatio.Rows.Count == 0)
-            {
-                dgvVoltageRatio.Rows.Add("1", "25", "0.0", "0.0");
-            }
-
-            // Initialize No Load Loss DataGridView
-            if (dgvNoLoadLoss.Rows.Count == 0)
-            {
-                dgvNoLoadLoss.Rows.Add("1", "25", "0.0", "0.0", "0.0", "0.0", "0.0", "0.0", "0.0");
-            }
-
-            // Initialize Load Loss DataGridView
-            if (dgvLoadLoss.Rows.Count == 0)
-            {
-                dgvLoadLoss.Rows.Add("1", "25", "0.0", "0.0", "0.0", "0.0", "0.0", "0.0", "0.0");
-            }
+            // Add empty editable rows — no dummy data
+            if (dgvWindingResistance.Rows.Count == 0) dgvWindingResistance.Rows.Add();
+            if (dgvWindingLV.Rows.Count == 0)         dgvWindingLV.Rows.Add();
+            if (dgvVoltageRatio.Rows.Count == 0)      dgvVoltageRatio.Rows.Add();
+            if (dgvInsulationRes.Rows.Count == 0)     dgvInsulationRes.Rows.Add();
+            if (dgvVectorVoltage.Rows.Count == 0)     dgvVectorVoltage.Rows.Add();
+            if (dgvNoLoadLoss.Rows.Count == 0)        dgvNoLoadLoss.Rows.Add();
+            if (dgvLoadLoss.Rows.Count == 0)          dgvLoadLoss.Rows.Add();
         }
 
         private async void BtnNew_Click(object sender, EventArgs e)
@@ -360,6 +483,17 @@ namespace Transformer
         private void BtnClose_Click(object sender, EventArgs e)
         {
             _logger.LogInfo("Close button clicked");
+            if (!_isEditMode)
+            {
+                this.Close();
+                return;
+            }
+            // Cancel edit — reload original data
+            _isEditMode = false;
+            if (_currentTransformer != null && _currentTransformer.Id > 0)
+                PopulateFormFields(_currentTransformer);
+            else
+                ClearFormFields();
             SetFormMode(false);
         }
 
@@ -421,13 +555,13 @@ namespace Transformer
             txtHvVoltage.Clear();
             txtLVVoltage.Clear();
 
-            // Clear DataGridViews
             dgvWindingResistance.Rows.Clear();
+            dgvWindingLV.Rows.Clear();
             dgvVoltageRatio.Rows.Clear();
+            dgvInsulationRes.Rows.Clear();
+            dgvVectorVoltage.Rows.Clear();
             dgvNoLoadLoss.Rows.Clear();
             dgvLoadLoss.Rows.Clear();
-
-            InitializeDataGridViews();
         }
 
         private async void DeleteItem_Click(object sender, EventArgs e)
@@ -468,28 +602,28 @@ namespace Transformer
 
         private void SetFormMode(bool editMode)
         {
-            // Enable/disable form controls based on mode
-            txtTemprature.Enabled = editMode;
-            txtNoLoadLossPTR.Enabled = editMode;
-            txtNoLoadLossCTR.Enabled = editMode;
-            txtNoLoadLossFrequency.Enabled = editMode;
-            txtInducedPTR.Enabled = editMode;
-            txtInducedCTR.Enabled = editMode;
-            txtInducedOverVoltage.Enabled = editMode;
-            txtHvVoltage.Enabled = editMode;
-            txtLVVoltage.Enabled = editMode;
+            txtTemprature.Enabled          = editMode;
+            txtNoLoadLossPTR.Enabled        = editMode;
+            txtNoLoadLossCTR.Enabled        = editMode;
+            txtNoLoadLossFrequency.Enabled  = editMode;
+            txtInducedPTR.Enabled           = editMode;
+            txtInducedCTR.Enabled           = editMode;
+            txtInducedOverVoltage.Enabled   = editMode;
+            txtHvVoltage.Enabled            = editMode;
+            txtLVVoltage.Enabled            = editMode;
 
-            // Enable/disable DataGridViews
-            dgvWindingResistance.Enabled = editMode;
-            dgvVoltageRatio.Enabled = editMode;
-            dgvNoLoadLoss.Enabled = editMode;
-            dgvLoadLoss.Enabled = editMode;
+            dgvWindingResistance.Enabled    = editMode;
+            dgvWindingLV.Enabled            = editMode;
+            dgvVoltageRatio.Enabled         = editMode;
+            dgvInsulationRes.Enabled        = editMode;
+            dgvVectorVoltage.Enabled        = editMode;
+            dgvNoLoadLoss.Enabled           = editMode;
+            dgvLoadLoss.Enabled             = editMode;
 
-            // Control button states
-            btnNew.Enabled = !editMode;
-            btnEdit.Enabled = !editMode && _currentTransformer != null;
-            btnSave.Enabled = editMode;
-            btnClose.Enabled = editMode;
+            btnNew.Enabled          = !editMode;
+            btnEdit.Enabled         = !editMode && _currentTransformer != null && _currentTransformer.Id > 0;
+            btnSave.Enabled         = editMode;
+            btnClose.Enabled        = true;   // always enabled — cancels edit or closes form
             cmbTransformers.Enabled = !editMode;
         }
     }

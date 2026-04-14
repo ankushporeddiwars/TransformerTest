@@ -456,7 +456,11 @@ namespace Transformer
         }
 
         private Form CreateViewTransformerForm() =>
-            new ViewTransformer(_serviceProvider.GetRequiredService<TransformerService>(), _serviceProvider);
+            new ViewTransformer(
+                _serviceProvider.GetRequiredService<TransformerService>(),
+                _serviceProvider.GetRequiredService<LotService>(),
+                _serviceProvider.GetRequiredService<TestManager>(),
+                _serviceProvider);
 
         private Form CreateTestingForm()
         {

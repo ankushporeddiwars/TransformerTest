@@ -159,6 +159,20 @@ namespace Transformer
             lblLotNo.BackColor = Color.FromArgb(15, 23, 42);
             lblManufacturer.ForeColor = Color.White;
             lblLotNo.ForeColor = Color.White;
+            SetInputBackColorRecursive(this);
+        }
+
+        private static void SetInputBackColorRecursive(Control parent)
+        {
+            foreach (Control c in parent.Controls)
+            {
+                if (c is TextBox || c is ComboBox || c is RichTextBox)
+                    c.BackColor = Color.White;
+                else if (c is Label lbl && lbl.ForeColor != Color.White)
+                    lbl.ForeColor = Color.Black;
+                if (c.HasChildren)
+                    SetInputBackColorRecursive(c);
+            }
         }
 
         private void ConfigureMaterialButtons()
@@ -205,10 +219,18 @@ namespace Transformer
             foreach (Control c in parent.Controls)
             {
                 if (c is MaterialSkin.Controls.MaterialButton ||
-                    c is MaterialSkin.Controls.MaterialLabel ||
+                    c is MaterialSkin.Controls.MaterialLabel  ||
                     c is MaterialSkin.Controls.MaterialTextBox)
                     continue;
+                // Skip grid-header labels - their font is managed by setLVGridColumns/setHVGridColumns
+                if (c is Label headerLbl && headerLbl.BorderStyle == BorderStyle.FixedSingle)
+                    continue;
+                // Skip controls explicitly tagged to preserve their designer font
+                if (c.Tag is string tag && tag == "fixed-font")
+                    continue;
+                var savedSize = c.Size;
                 c.Font = new Font(c.Font.FontFamily, size, c.Font.Style);
+                c.Size = savedSize;
                 if (c.HasChildren) SetFontRecursive(c, size);
             }
         }
@@ -224,6 +246,9 @@ namespace Transformer
         protected override void OnLoad(EventArgs e)
         {
             base.OnLoad(e);
+            // Constrain form to working area so bottom border stays visible
+            this.MaximumSize = Screen.GetWorkingArea(this).Size;
+            this.MinimumSize = new Size(1280, 720);
             _ = InitializeFormAsync();
         }
 
@@ -367,6 +392,16 @@ namespace Transformer
 
             // Default selection
             // SelectTest(btnWindingResistance, "Winding Resistance");
+
+            // Smooth scroll on pnlHV
+            pnlHV.MouseWheel += (s, e) =>
+            {
+                int delta = e.Delta > 0 ? -40 : 40;
+                int newVal = Math.Max(pnlHV.VerticalScroll.Minimum,
+                             Math.Min(pnlHV.VerticalScroll.Maximum, pnlHV.VerticalScroll.Value + delta));
+                pnlHV.VerticalScroll.Value = newVal;
+                pnlHV.PerformLayout();
+            };
 
             // Save button events
             btnSave.Click += async (s, e) => await SaveWindingResistanceTestAsync();
@@ -512,6 +547,15 @@ namespace Transformer
         }
         private void setLVGridColumns()
         {
+            // Match header label fonts to grid DefaultCellStyle font
+            var gridFont = new Font("Microsoft Sans Serif", 8.25F, FontStyle.Bold);
+            foreach (Control c in panel1.Controls)
+                if (c is Label lbl && lbl.BorderStyle == BorderStyle.FixedSingle) lbl.Font = gridFont;
+            foreach (Control c in panel2.Controls)
+                if (c is Label lbl && lbl.BorderStyle == BorderStyle.FixedSingle) lbl.Font = gridFont;
+            foreach (Control c in panel4.Controls)
+                if (c is Label lbl && lbl.BorderStyle == BorderStyle.FixedSingle) lbl.Font = gridFont;
+
             dgvWindingResistance.Rows.Add();
             dgvWindingResistance.AllowUserToAddRows = false;
             int padding = 4;
@@ -548,6 +592,17 @@ namespace Transformer
 
         private void setHVGridColumns()
         {
+            // Match header label fonts to grid DefaultCellStyle font
+            var gridFont = new Font("Microsoft Sans Serif", 8.25F, FontStyle.Bold);
+            foreach (Control c in panel3.Controls)
+                if (c is Label lbl && lbl.BorderStyle == BorderStyle.FixedSingle) lbl.Font = gridFont;
+            foreach (Control c in panel10.Controls)
+                if (c is Label lbl && lbl.BorderStyle == BorderStyle.FixedSingle) lbl.Font = gridFont;
+            foreach (Control c in panel5.Controls)
+                if (c is Label lbl && lbl.BorderStyle == BorderStyle.FixedSingle) lbl.Font = gridFont;
+            foreach (Control c in panel6.Controls)
+                if (c is Label lbl && lbl.BorderStyle == BorderStyle.FixedSingle) lbl.Font = gridFont;
+
             if (dgvHVWindingResistance.Rows.Count == 0)
             {
                 dgvHVWindingResistance.Rows.Add();
