@@ -13,14 +13,80 @@ namespace Transformer
         private User _currentUser;
         private bool _isEditMode = false;
         private readonly MasterDataService _masterDataService;
+        // MaterialButton references created at runtime
+        private MaterialSkin.Controls.MaterialButton _mbNew;
+        private MaterialSkin.Controls.MaterialButton _mbEdit;
+        private MaterialSkin.Controls.MaterialButton _mbSave;
+        private MaterialSkin.Controls.MaterialButton _mbDelete;
+        private MaterialSkin.Controls.MaterialButton _mbCancel;
         public UserManagementForm(UserManagementService userService, MasterDataService masterDataService, ILogger logger)
         {
             InitializeComponent();
-            MaterialSkin.MaterialSkinManager.Instance.AddFormToManage(this);
             _userService = userService;
             _logger = logger;
-            SetupForm();
             _masterDataService = masterDataService;
+            SetupMaterialDesign();
+            SetupForm();
+        }
+
+        private void SetupMaterialDesign()
+        {
+            var mgr = MaterialSkin.MaterialSkinManager.Instance;
+            mgr.AddFormToManage(this);
+            mgr.Theme = MaterialSkin.MaterialSkinManager.Themes.LIGHT;
+            mgr.ColorScheme = new MaterialSkin.ColorScheme(
+                MaterialSkin.Primary.Green600, MaterialSkin.Primary.Green700,
+                MaterialSkin.Primary.Green200, MaterialSkin.Accent.Green200,
+                MaterialSkin.TextShade.WHITE);
+
+            // Title bar buttons (same pattern as NewTransformerForm)
+            int btnW = 90, btnH = 30, btnY0 = 27, gap = 6;
+
+            Button MakeTitleBtn(string text, Color back) => new Button
+            {
+                Text                    = text,
+                Size                    = new Size(btnW, btnH),
+                BackColor               = back,
+                ForeColor               = Color.White,
+                FlatStyle               = FlatStyle.Flat,
+                Font                    = new Font("Segoe UI", 9F, FontStyle.Bold),
+                Cursor                  = Cursors.Hand,
+                Anchor                  = AnchorStyles.Top | AnchorStyles.Right,
+                UseVisualStyleBackColor = false,
+                FlatAppearance          = { BorderSize = 0, MouseOverBackColor = Color.Transparent }
+            };
+
+            var hClose = MakeTitleBtn("✖ Close", Color.FromArgb(244, 67, 54));
+            hClose.Click += (s, e) => Close();
+
+            void LayoutTitleBtns()
+            {
+                int x = this.ClientSize.Width - 100 - gap;
+                x -= hClose.Width;
+                hClose.Location = new Point(x, btnY0);
+            }
+
+            this.Controls.Add(hClose);
+            this.Resize += (s, e) => LayoutTitleBtns();
+            LayoutTitleBtns();
+
+            // Font (same as NewTransformerForm)
+            SetFontRecursive(pnlMain, 10F);
+        }
+
+        private static void SetFontRecursive(Control parent, float size)
+        {
+            foreach (Control c in parent.Controls)
+            {
+                if (c is MaterialSkin.Controls.MaterialButton ||
+                    c is MaterialSkin.Controls.MaterialLabel  ||
+                    c is MaterialSkin.Controls.MaterialTextBox)
+                    continue;
+                var savedSize = c.Size;
+                c.Font = new Font(c.Font.FontFamily, size, c.Font.Style);
+                c.Size = savedSize;
+                if (c.HasChildren) SetFontRecursive(c, size);
+            }
         }
 
         private void SetupForm()
@@ -39,6 +105,83 @@ namespace Transformer
         private async void UserManagementForm_Load(object sender, EventArgs e)
         {
             await LoadUsersAsync();
+        }
+
+        protected override void OnShown(EventArgs e)
+        {
+            base.OnShown(e);
+            // Set white background on all inputs (same as NewTransformerForm)
+            SetInputBackColorRecursive(this);
+            // Replace plain bottom buttons with MaterialButtons
+            ReplacePanelButtonsWithMaterial();
+        }
+
+        private static void SetInputBackColorRecursive(Control parent)
+        {
+            foreach (Control c in parent.Controls)
+            {
+                if (c is TextBox || c is ComboBox || c is RichTextBox)
+                    c.BackColor = Color.White;
+                if (c.HasChildren) SetInputBackColorRecursive(c);
+            }
+        }
+
+        private void ReplacePanelButtonsWithMaterial()
+        {
+            pnlButtons.Controls.Clear();
+
+            int btnW = 120, btnH = 44, gap = 12;
+
+            MaterialSkin.Controls.MaterialButton MakeMBtn(string text) =>
+                new MaterialSkin.Controls.MaterialButton
+                {
+                    Text           = text,
+                    Size           = new Size(btnW, btnH),
+                    HighEmphasis   = true,
+                    Type           = MaterialSkin.Controls.MaterialButton.MaterialButtonType.Contained,
+                    UseAccentColor = false,
+                    MouseState     = MaterialSkin.MouseState.HOVER,
+                    Anchor         = AnchorStyles.None
+                };
+
+            var mbNew    = MakeMBtn("New");
+            var mbEdit   = MakeMBtn("Edit");
+            var mbSave   = MakeMBtn("Save");
+            var mbDelete = MakeMBtn("Delete");
+            var mbCancel = MakeMBtn("Cancel");
+
+            mbNew.Click    += BtnNew_Click;
+            mbEdit.Click   += BtnEdit_Click;
+            mbSave.Click   += BtnSave_Click;
+            mbDelete.Click += BtnDelete_Click;
+            mbCancel.Click += BtnCancel_Click;
+
+            var buttons = new[] { mbNew, mbEdit, mbSave, mbDelete, mbCancel };
+            pnlButtons.Controls.AddRange(buttons);
+
+            void LayoutButtons()
+            {
+                int totalWidth = buttons.Length * btnW + (buttons.Length - 1) * gap;
+                int startX     = (pnlButtons.Width - totalWidth) / 2;
+                int y          = (pnlButtons.Height - btnH) / 2;
+                int x          = startX;
+                foreach (var b in buttons)
+                {
+                    b.Location = new Point(x, y);
+                    x += btnW + gap;
+                }
+            }
+
+            pnlButtons.Resize += (s, e) => LayoutButtons();
+            LayoutButtons();
+
+            _mbNew    = mbNew;
+            _mbEdit   = mbEdit;
+            _mbSave   = mbSave;
+            _mbDelete = mbDelete;
+            _mbCancel = mbCancel;
+
+            SetButtonStates(false);
         }
 
         private async Task LoadUsersAsync()
@@ -196,8 +339,11 @@ namespace Transformer
 
         private void DgvUsers_SelectionChanged(object sender, EventArgs e)
         {
-            btnEdit.Enabled = dgvUsers.SelectedRows.Count > 0;
-            btnDelete.Enabled = dgvUsers.SelectedRows.Count > 0;
+            bool hasSelection = dgvUsers.SelectedRows.Count > 0;
+            btnEdit.Enabled   = hasSelection;
+            btnDelete.Enabled = hasSelection;
+            if (_mbEdit   != null) _mbEdit.Enabled   = hasSelection;
+            if (_mbDelete != null) _mbDelete.Enabled = hasSelection;
         }
 
         private bool ValidateForm()
@@ -323,28 +469,32 @@ namespace Transformer
 
         private void SetButtonStates(bool isEditing)
         {
-            btnNew.Enabled = !isEditing;
-            btnEdit.Enabled = !isEditing && dgvUsers.SelectedRows.Count > 0;
-            btnSave.Enabled = isEditing;
+            btnNew.Enabled    = !isEditing;
+            btnEdit.Enabled   = !isEditing && dgvUsers.SelectedRows.Count > 0;
+            btnSave.Enabled   = isEditing;
             btnCancel.Enabled = isEditing;
             btnDelete.Enabled = !isEditing && dgvUsers.SelectedRows.Count > 0;
 
-            // Enable/disable form controls
-            txtUsername.Enabled = isEditing;
-            txtFullName.Enabled = isEditing;
-            txtEmail.Enabled = isEditing;
-            txtPassword.Enabled = isEditing;
-            cmbRole.Enabled = isEditing;
-            chkIsActive.Enabled = isEditing;
-            txtDesignation.Enabled = isEditing;
-            txtPhoneNumber.Enabled = isEditing;
-            txtSecurityAnswer.Enabled = isEditing;
-            cmbRole.Enabled = isEditing;
-            rdbMale.Enabled = isEditing;
-            rdbFemale.Enabled = isEditing;
+            // Also update MaterialButtons if they exist
+            if (_mbNew    != null) _mbNew.Enabled    = !isEditing;
+            if (_mbEdit   != null) _mbEdit.Enabled   = !isEditing && dgvUsers.SelectedRows.Count > 0;
+            if (_mbSave   != null) _mbSave.Enabled   = isEditing;
+            if (_mbCancel != null) _mbCancel.Enabled = isEditing;
+            if (_mbDelete != null) _mbDelete.Enabled = !isEditing && dgvUsers.SelectedRows.Count > 0;
+
+            txtUsername.Enabled        = isEditing;
+            txtFullName.Enabled        = isEditing;
+            txtEmail.Enabled           = isEditing;
+            txtPassword.Enabled        = isEditing;
+            cmbRole.Enabled            = isEditing;
+            chkIsActive.Enabled        = isEditing;
+            txtDesignation.Enabled     = isEditing;
+            txtPhoneNumber.Enabled     = isEditing;
+            txtSecurityAnswer.Enabled  = isEditing;
+            rdbMale.Enabled            = isEditing;
+            rdbFemale.Enabled          = isEditing;
             cmbSecurityQuestions.Enabled = isEditing;
             txtConfirmPassword.Clear();
-
         }
         public static void BindComboBox<T>(ComboBox comboBox, IList<T> data, string displayMember, string valueMember)
         {

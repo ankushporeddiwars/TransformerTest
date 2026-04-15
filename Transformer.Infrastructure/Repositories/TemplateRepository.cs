@@ -9,12 +9,12 @@ namespace Transformer.Infrastructure.Repositories
 {
     public class TemplateRepository : IDesignRepository
     {
-        private readonly AppDbContext _context;
+        private readonly IDbContextFactory<AppDbContext> _contextFactory;
         private readonly ILogger _logger;
 
-        public TemplateRepository(AppDbContext context, ILogger logger)
+        public TemplateRepository(IDbContextFactory<AppDbContext> contextFactory, ILogger logger)
         {
-            _context = context;
+            _contextFactory = contextFactory;
             _logger = logger;
         }
 
@@ -23,7 +23,8 @@ namespace Transformer.Infrastructure.Repositories
             try
             {
                 _logger.LogDebug($"TemplateRepository: GetByIdAsync ID={id}");
-                return await _context.DesignDataEntities.FindAsync(id);
+                using var context = _contextFactory.CreateDbContext();
+                return await context.DesignDataEntities.FindAsync(id);
             }
             catch (Exception ex)
             {
@@ -36,7 +37,8 @@ namespace Transformer.Infrastructure.Repositories
         {
             try
             {
-                return await _context.DesignDataEntities.ToListAsync();
+                using var context = _contextFactory.CreateDbContext();
+                return await context.DesignDataEntities.ToListAsync();
             }
             catch (Exception ex)
             {
@@ -50,8 +52,9 @@ namespace Transformer.Infrastructure.Repositories
             try
             {
                 _logger.LogInfo($"TemplateRepository: Adding DesignId={designData.DesignId}");
-                await _context.DesignDataEntities.AddAsync(designData);
-                await _context.SaveChangesAsync();
+                using var context = _contextFactory.CreateDbContext();
+                await context.DesignDataEntities.AddAsync(designData);
+                await context.SaveChangesAsync();
                 return designData;
             }
             catch (Exception ex)
@@ -66,11 +69,12 @@ namespace Transformer.Infrastructure.Repositories
             try
             {
                 _logger.LogInfo($"TemplateRepository: Updating DesignId={designData.DesignId}");
-                var tracked = await _context.DesignDataEntities.FindAsync(designData.DesignId);
+                using var context = _contextFactory.CreateDbContext();
+                var tracked = await context.DesignDataEntities.FindAsync(designData.DesignId);
                 if (tracked == null) return;
                 designData.ModifiedDate = DateTime.Now;
-                _context.Entry(tracked).CurrentValues.SetValues(designData);
-                await _context.SaveChangesAsync();
+                context.Entry(tracked).CurrentValues.SetValues(designData);
+                await context.SaveChangesAsync();
             }
             catch (Exception ex)
             {
@@ -84,11 +88,12 @@ namespace Transformer.Infrastructure.Repositories
             try
             {
                 _logger.LogInfo($"TemplateRepository: DeleteAsync ID={id}");
-                var designData = await GetByIdAsync(id);
+                using var context = _contextFactory.CreateDbContext();
+                var designData = await context.DesignDataEntities.FindAsync(id);
                 if (designData != null)
                 {
-                    _context.DesignDataEntities.Remove(designData);
-                    await _context.SaveChangesAsync();
+                    context.DesignDataEntities.Remove(designData);
+                    await context.SaveChangesAsync();
                 }
             }
             catch (Exception ex)
@@ -102,11 +107,12 @@ namespace Transformer.Infrastructure.Repositories
         {
             try
             {
+                using var context = _contextFactory.CreateDbContext();
                 return await (
-                    from d in _context.DesignDataEntities
-                    join t in _context.TransformerTests on d.DesignId equals t.TemplateID
-                    join l in _context.Lots on t.Id equals l.MainID
-                    join lt in _context.LotTransformers on l.Id equals lt.LotId
+                    from d in context.DesignDataEntities
+                    join t in context.TransformerTests on d.DesignId equals t.TemplateID
+                    join l in context.Lots on t.Id equals l.MainID
+                    join lt in context.LotTransformers on l.Id equals lt.LotId
                     where lt.SerialNumber == serialNo
                     select d.TemplateName
                 ).FirstOrDefaultAsync();

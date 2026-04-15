@@ -27,96 +27,165 @@ namespace Transformer
 
         private async void TransformerDesign_Load(object sender, EventArgs e)
         {
-            ApplyStyle();
+            SetupMaterialDesign();
             await LoadDefaultValues();
         }
 
-        private void ApplyStyle()
+        protected override void OnShown(EventArgs e)
         {
-            if (this.Controls.ContainsKey("pnlHeader")) return;
+            base.OnShown(e);
+            SetInputBackColorRecursive(this);
+            SetTextBoxBorderRecursive(this);
+        }
 
-            // Form
-            this.BackColor = Color.FromArgb(248, 250, 252);
-            this.FormBorderStyle = FormBorderStyle.None;
+        private void SetupMaterialDesign()
+        {
+            // ── MaterialSkin green theme (same as NewTransformerForm) ──
+            var mgr = MaterialSkin.MaterialSkinManager.Instance;
+            mgr.Theme = MaterialSkin.MaterialSkinManager.Themes.LIGHT;
+            mgr.ColorScheme = new MaterialSkin.ColorScheme(
+                MaterialSkin.Primary.Green600, MaterialSkin.Primary.Green700,
+                MaterialSkin.Primary.Green200, MaterialSkin.Accent.Green200,
+                MaterialSkin.TextShade.WHITE);
 
-            // Header panel
-            var pnlHeader = new Panel
+            // ── Title bar buttons (plain Button, same as NewTransformerForm) ──
+            int btnW = 90, btnH = 30, btnY = 27, gap = 6;
+
+            Button MakeTitleBtn(string text, Color back) => new Button
             {
-                Name = "pnlHeader",
-                BackColor = Color.FromArgb(30, 41, 59),
-                Dock = DockStyle.Top,
-                Height = 70
+                Text                    = text,
+                Size                    = new Size(btnW, btnH),
+                BackColor               = back,
+                ForeColor               = Color.White,
+                FlatStyle               = FlatStyle.Flat,
+                Font                    = new Font("Segoe UI", 9F, FontStyle.Bold),
+                Cursor                  = Cursors.Hand,
+                Anchor                  = AnchorStyles.Top | AnchorStyles.Right,
+                UseVisualStyleBackColor = false,
+                FlatAppearance          = { BorderSize = 0, MouseOverBackColor = Color.Transparent }
             };
 
-            var lblHeader = new Label
+            var hSave  = MakeTitleBtn("💾 Save",  Color.FromArgb(67, 160, 71));
+            var hEdit  = MakeTitleBtn("✏️ Edit",  Color.FromArgb(33, 150, 243));
+            var hClose = MakeTitleBtn("✖ Close", Color.FromArgb(244, 67, 54));
+
+            hSave.Click  += btnSave_Click;
+            hEdit.Click  += btnEdit_Click;
+            hClose.Click += btnClose_Click;
+
+            void LayoutTitleBtns()
             {
-                Text = "Design Data",
-                Font = new Font("Segoe UI", 14F, FontStyle.Bold),
-                ForeColor = Color.White,
-                AutoSize = true,
-                Location = new Point(20, 16)
+                int x = this.ClientSize.Width - 100 - gap;
+                foreach (var b in new Control[] { hClose, hEdit, hSave })
+                {
+                    x -= b.Width;
+                    b.Location = new Point(x, btnY);
+                    x -= gap;
+                }
+            }
+
+            this.Controls.AddRange(new Control[] { hSave, hEdit, hClose });
+            this.Resize += (s, e) => LayoutTitleBtns();
+            LayoutTitleBtns();
+
+            // ── Stack panels flush with no gap (same as NewTransformerForm) ──
+            pnlSecond.Location = new Point(pnlSecond.Location.X, pnlHeader.Bottom + 6);
+            pnlThird.Location  = new Point(pnlThird.Location.X,  pnlSecond.Bottom + 6);
+
+            // ── Bottom MaterialButtons (Save / Edit / Close) ──
+            int btnWb = 120, btnHb = 44, gapB = 6;
+
+            var mbSave  = new MaterialSkin.Controls.MaterialButton
+            {
+                Text         = "Save",
+                Size         = new Size(btnWb, btnHb),
+                HighEmphasis = true,
+                Type         = MaterialSkin.Controls.MaterialButton.MaterialButtonType.Contained,
+                UseAccentColor = false,
+                MouseState   = MaterialSkin.MouseState.HOVER,
+                Visible      = true
+            };
+            var mbEdit  = new MaterialSkin.Controls.MaterialButton
+            {
+                Text         = "Edit",
+                Size         = new Size(btnWb, btnHb),
+                HighEmphasis = true,
+                Type         = MaterialSkin.Controls.MaterialButton.MaterialButtonType.Contained,
+                UseAccentColor = false,
+                MouseState   = MaterialSkin.MouseState.HOVER,
+                Visible      = true
+            };
+            var mbClose = new MaterialSkin.Controls.MaterialButton
+            {
+                Text         = "Close",
+                Size         = new Size(btnWb, btnHb),
+                HighEmphasis = true,
+                Type         = MaterialSkin.Controls.MaterialButton.MaterialButtonType.Contained,
+                UseAccentColor = false,
+                MouseState   = MaterialSkin.MouseState.HOVER,
+                Visible      = true
             };
 
-            var btnSaveH = new Button
+            mbSave.Click  += btnSave_Click;
+            mbEdit.Click  += btnEdit_Click;
+            mbClose.Click += btnClose_Click;
+
+            int bottomY = pnlThird.Bottom + 16;
+
+            void LayoutBottomBtns()
             {
-                Text = "💾 Save",
-                BackColor = Color.FromArgb(16, 185, 129),
-                ForeColor = Color.White,
-                FlatStyle = FlatStyle.Flat,
-                Font = new Font("Segoe UI", 10F, FontStyle.Bold),
-                Size = new Size(120, 40),
-                Location = new Point(pnlHeader.Width - 240, 15),
-                Anchor = AnchorStyles.Top | AnchorStyles.Right
-            };
-            btnSaveH.FlatAppearance.BorderSize = 0;
-            btnSaveH.Click += btnSave_Click;
+                int right = this.ClientSize.Width - gapB;
+                int y     = pnlThird.Bottom + 16;
+                foreach (var b in new Control[] { mbClose, mbEdit, mbSave })
+                {
+                    right -= b.Width;
+                    b.Location = new Point(right, y);
+                    right -= gapB;
+                }
+            }
 
-            var btnEditH = new Button
+            this.Controls.AddRange(new Control[] { mbSave, mbEdit, mbClose });
+            this.Resize += (s, e) => LayoutBottomBtns();
+            LayoutBottomBtns();
+
+            // ── Font: preserve Bold/Italic, only change size to 10F ──
+            SetFontRecursive(pnlSecond, 10F);
+            SetFontRecursive(pnlThird,  10F);
+        }
+
+        private static void SetFontRecursive(Control parent, float size)
+        {
+            foreach (Control c in parent.Controls)
             {
-                Text = "✏️ Edit",
-                BackColor = Color.FromArgb(59, 130, 246),
-                ForeColor = Color.White,
-                FlatStyle = FlatStyle.Flat,
-                Font = new Font("Segoe UI", 10F, FontStyle.Bold),
-                Size = new Size(120, 40),
-                Location = new Point(pnlHeader.Width - 370, 15),
-                Anchor = AnchorStyles.Top | AnchorStyles.Right
-            };
-            btnEditH.FlatAppearance.BorderSize = 0;
-            btnEditH.Click += btnEdit_Click;
+                if (c is MaterialSkin.Controls.MaterialButton ||
+                    c is MaterialSkin.Controls.MaterialLabel  ||
+                    c is MaterialSkin.Controls.MaterialTextBox)
+                    continue;
+                var savedSize = c.Size;
+                c.Font = new Font(c.Font.FontFamily, size, c.Font.Style);
+                c.Size = savedSize;
+                if (c.HasChildren) SetFontRecursive(c, size);
+            }
+        }
 
-            var btnCloseH = new Button
+        private static void SetInputBackColorRecursive(Control parent)
+        {
+            foreach (Control c in parent.Controls)
             {
-                Text = "✖ Close",
-                BackColor = Color.FromArgb(220, 38, 127),
-                ForeColor = Color.White,
-                FlatStyle = FlatStyle.Flat,
-                Font = new Font("Segoe UI", 10F, FontStyle.Bold),
-                Size = new Size(100, 40),
-                Location = new Point(pnlHeader.Width - 110, 15),
-                Anchor = AnchorStyles.Top | AnchorStyles.Right
-            };
-            btnCloseH.FlatAppearance.BorderSize = 0;
-            btnCloseH.Click += btnClose_Click;
+                if (c is TextBox || c is ComboBox || c is RichTextBox)
+                    c.BackColor = Color.White;
+                if (c.HasChildren) SetInputBackColorRecursive(c);
+            }
+        }
 
-            pnlHeader.Controls.AddRange(new Control[] { lblHeader, btnSaveH, btnEditH, btnCloseH });
-
-            // Shift existing panels down
-            pnlSecond.Top = 80;
-            pnlThird.Top = pnlSecond.Bottom + 10;
-
-            // Hide old floating buttons and title
-            lblTitle.Visible = false;
-            btnSave.Visible = false;
-            btnEdit.Visible = false;
-            btnClose.Visible = false;
-
-            // Panel backgrounds
-            pnlSecond.BackColor = Color.White;
-            pnlThird.BackColor = Color.White;
-
-            this.Controls.Add(pnlHeader);
-            pnlHeader.BringToFront();
+        private static void SetTextBoxBorderRecursive(Control parent)
+        {
+            foreach (Control c in parent.Controls)
+            {
+                if (c is TextBox txt)
+                    txt.BorderStyle = BorderStyle.FixedSingle;
+                if (c.HasChildren) SetTextBoxBorderRecursive(c);
+            }
         }
         private async Task LoadDefaultValues()
         {
@@ -325,10 +394,10 @@ namespace Transformer
             catch (Exception ex)
             {
                 // Fallback to hardcoded values if master data fails
-                cmbTransformerType.Items.AddRange(new[] { "Distribution", "Power", "Auto" });
-                cmbFrequency.Items.AddRange(new[] { "50", "60" });
-                cmbPhase.Items.AddRange(new[] { "Single", "Three" });
-                cmbWinding.Items.AddRange(new[] { "Two", "Three" });
+                //cmbTransformerType.Items.AddRange(new[] { "Distribution", "Power", "Auto" });
+                //cmbFrequency.Items.AddRange(new[] { "50", "60" });
+                //cmbPhase.Items.AddRange(new[] { "Single", "Three" });
+                //cmbWinding.Items.AddRange(new[] { "Two", "Three" });
                 SetDefaultValues();
             }
         }
@@ -674,32 +743,20 @@ namespace Transformer
 
         public static void BindComboBox<T>(ComboBox comboBox, IList<T> data, string displayMember, string valueMember)
         {
-            //if (addDefaultItem)
-            //{
             if (data != null && data.Any())
             {
-                var list = data.ToList();
-                //var defaultItem = Activator.CreateInstance<T>();
+                // Clear existing DataSource and Items first to avoid
+                // "Items collection cannot be modified when DataSource is set"
+                comboBox.DataSource    = null;
+                comboBox.Items.Clear();
 
-                ////typeof(T).GetProperty(displayMember)?.SetValue(defaultItem, defaultText);
-                //typeof(T).GetProperty(valueMember)?.SetValue(defaultItem, 0);
-
-                //list.Insert(0, defaultItem);
-                comboBox.DataSource = list;
-                //}
-                //else
-                //{
-                //    comboBox.DataSource = data;
-                //}
-
+                comboBox.DataSource    = data.ToList();
                 comboBox.DisplayMember = displayMember;
-                comboBox.ValueMember = valueMember;
+                comboBox.ValueMember   = valueMember;
 
-                if (comboBox.Items.Cast<Dropdown>().Any(x => x.Value == "Select One"))
-                    comboBox.SelectedText = "Select One";
-                else if (comboBox.Items.Count > 1)
+                if (comboBox.Items.Count > 1)
                     comboBox.SelectedIndex = 1;
-                else if (comboBox.Items.Count <= 1)
+                else if (comboBox.Items.Count == 1)
                     comboBox.SelectedIndex = 0;
             }
         }

@@ -73,10 +73,10 @@ namespace Transformer
             pnlHeader.BackColor = Color.FromArgb(67, 160, 71);
             pnlHeader.Controls.Add(lblTitle);
             pnlHeader.Dock = DockStyle.Top;
-            pnlHeader.Location = new Point(0, 0);
+            pnlHeader.Location = new Point(3, 64);
             pnlHeader.Margin = new Padding(6);
             pnlHeader.Name = "pnlHeader";
-            pnlHeader.Size = new Size(2229, 128);
+            pnlHeader.Size = new Size(2584, 128);
             pnlHeader.TabIndex = 0;
             // 
             // lblTitle
@@ -98,11 +98,11 @@ namespace Transformer
             pnlMain.Controls.Add(pnlUserList);
             pnlMain.Controls.Add(pnlButtons);
             pnlMain.Dock = DockStyle.Fill;
-            pnlMain.Location = new Point(0, 128);
+            pnlMain.Location = new Point(3, 192);
             pnlMain.Margin = new Padding(6);
             pnlMain.Name = "pnlMain";
             pnlMain.Padding = new Padding(37, 43, 37, 43);
-            pnlMain.Size = new Size(2229, 1365);
+            pnlMain.Size = new Size(2584, 1177);
             pnlMain.TabIndex = 1;
             // 
             // pnlUserDetails
@@ -115,10 +115,10 @@ namespace Transformer
             pnlUserDetails.Controls.Add(groupBox2);
             pnlUserDetails.Controls.Add(groupBox1);
             pnlUserDetails.Controls.Add(lblUserDetails);
-            pnlUserDetails.Location = new Point(1151, 43);
+            pnlUserDetails.Location = new Point(1151, 22);
             pnlUserDetails.Margin = new Padding(6);
             pnlUserDetails.Name = "pnlUserDetails";
-            pnlUserDetails.Size = new Size(1038, 1107);
+            pnlUserDetails.Size = new Size(1038, 1052);
             pnlUserDetails.TabIndex = 2;
             // 
             // cmbexistingUser
@@ -412,13 +412,13 @@ namespace Transformer
             txtUsername.Size = new Size(272, 43);
             txtUsername.TabIndex = 6;
             // 
-            // lblMessage
+            // label1
             // 
             label1.AutoSize = true;
             label1.Font = new Font("Segoe UI", 10F, FontStyle.Bold);
             label1.Location = new Point(51, 149);
             label1.Margin = new Padding(6, 0, 6, 0);
-            label1.Name = "lblMessage";
+            label1.Name = "label1";
             label1.Size = new Size(266, 37);
             label1.TabIndex = 4;
             label1.Text = "Conform Password:";
@@ -472,10 +472,10 @@ namespace Transformer
             pnlUserList.BorderStyle = BorderStyle.FixedSingle;
             pnlUserList.Controls.Add(dgvUsers);
             pnlUserList.Controls.Add(lblUserList);
-            pnlUserList.Location = new Point(37, 43);
+            pnlUserList.Location = new Point(37, 22);
             pnlUserList.Margin = new Padding(6);
             pnlUserList.Name = "pnlUserList";
-            pnlUserList.Size = new Size(1075, 1107);
+            pnlUserList.Size = new Size(1075, 1052);
             pnlUserList.TabIndex = 1;
             // 
             // dgvUsers
@@ -517,10 +517,10 @@ namespace Transformer
             pnlButtons.Controls.Add(btnEdit);
             pnlButtons.Controls.Add(btnNew);
             pnlButtons.Dock = DockStyle.Bottom;
-            pnlButtons.Location = new Point(37, 1194);
+            pnlButtons.Location = new Point(37, 1006);
             pnlButtons.Margin = new Padding(6);
             pnlButtons.Name = "pnlButtons";
-            pnlButtons.Size = new Size(2155, 128);
+            pnlButtons.Size = new Size(2510, 128);
             pnlButtons.TabIndex = 0;
             // 
             // btnCancel
@@ -600,17 +600,15 @@ namespace Transformer
             // 
             // UserManagementForm
             // 
-            AutoScaleDimensions = new SizeF(13F, 32F);
-            AutoScaleMode = AutoScaleMode.Font;
-            ClientSize = new Size(2229, 1493);
+            AutoScaleMode = AutoScaleMode.None;
+            ClientSize = new Size(2590, 1372);
             Controls.Add(pnlMain);
             Controls.Add(pnlHeader);
-            FormBorderStyle = FormBorderStyle.FixedSingle;
             Margin = new Padding(6);
-            MaximizeBox = false;
             Name = "UserManagementForm";
             StartPosition = FormStartPosition.CenterScreen;
             Text = "User Management - Transformer Test System";
+            WindowState = FormWindowState.Maximized;
             pnlHeader.ResumeLayout(false);
             pnlHeader.PerformLayout();
             pnlMain.ResumeLayout(false);

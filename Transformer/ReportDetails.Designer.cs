@@ -110,10 +110,10 @@ namespace Transformer
             pnlHeader.BorderStyle = BorderStyle.FixedSingle;
             pnlHeader.Controls.Add(lblTitle);
             pnlHeader.Dock = DockStyle.Top;
-            pnlHeader.Location = new Point(0, 0);
+            pnlHeader.Location = new Point(3, 64);
             pnlHeader.Margin = new Padding(6);
             pnlHeader.Name = "pnlHeader";
-            pnlHeader.Size = new Size(2564, 126);
+            pnlHeader.Size = new Size(2584, 126);
             pnlHeader.TabIndex = 0;
             // 
             // lblTitle
@@ -122,7 +122,7 @@ namespace Transformer
             lblTitle.AutoSize = true;
             lblTitle.Font = new Font("Segoe UI", 16F, FontStyle.Bold);
             lblTitle.ForeColor = Color.White;
-            lblTitle.Location = new Point(1004, 32);
+            lblTitle.Location = new Point(1014, 32);
             lblTitle.Margin = new Padding(6, 0, 6, 0);
             lblTitle.Name = "lblTitle";
             lblTitle.Size = new Size(684, 59);
@@ -134,11 +134,11 @@ namespace Transformer
             pnlMain.BackColor = Color.FromArgb(248, 250, 252);
             pnlMain.Controls.Add(gbReportFormat);
             pnlMain.Dock = DockStyle.Fill;
-            pnlMain.Location = new Point(0, 126);
+            pnlMain.Location = new Point(3, 190);
             pnlMain.Margin = new Padding(6);
             pnlMain.Name = "pnlMain";
             pnlMain.Padding = new Padding(37, 43, 37, 43);
-            pnlMain.Size = new Size(2564, 1367);
+            pnlMain.Size = new Size(2584, 1371);
             pnlMain.TabIndex = 1;
             // 
             // gbReportFormat
@@ -159,7 +159,7 @@ namespace Transformer
             gbReportFormat.Controls.Add(chkReportHeader);
             gbReportFormat.Font = new Font("Segoe UI", 12F, FontStyle.Bold);
             gbReportFormat.ForeColor = Color.FromArgb(30, 41, 59);
-            gbReportFormat.Location = new Point(37, 43);
+            gbReportFormat.Location = new Point(36, 43);
             gbReportFormat.Margin = new Padding(6);
             gbReportFormat.Name = "gbReportFormat";
             gbReportFormat.Padding = new Padding(6);
@@ -175,10 +175,10 @@ namespace Transformer
             btnPrintLogo.FlatStyle = FlatStyle.Flat;
             btnPrintLogo.Font = new Font("Segoe UI", 12F, FontStyle.Bold);
             btnPrintLogo.ForeColor = Color.White;
-            btnPrintLogo.Location = new Point(2284, 981);
+            btnPrintLogo.Location = new Point(2143, 981);
             btnPrintLogo.Margin = new Padding(6);
             btnPrintLogo.Name = "btnPrintLogo";
-            btnPrintLogo.Size = new Size(223, 107);
+            btnPrintLogo.Size = new Size(167, 88);
             btnPrintLogo.TabIndex = 12;
             btnPrintLogo.Text = "🖨️ Print Logo";
             btnPrintLogo.UseVisualStyleBackColor = false;
@@ -190,10 +190,10 @@ namespace Transformer
             btnSave.FlatStyle = FlatStyle.Flat;
             btnSave.Font = new Font("Segoe UI", 12F, FontStyle.Bold);
             btnSave.ForeColor = Color.White;
-            btnSave.Location = new Point(2024, 981);
+            btnSave.Location = new Point(1921, 981);
             btnSave.Margin = new Padding(6);
             btnSave.Name = "btnSave";
-            btnSave.Size = new Size(223, 107);
+            btnSave.Size = new Size(167, 88);
             btnSave.TabIndex = 11;
             btnSave.Text = "💾 Save";
             btnSave.UseVisualStyleBackColor = false;
@@ -205,10 +205,10 @@ namespace Transformer
             btnClose.FlatStyle = FlatStyle.Flat;
             btnClose.Font = new Font("Segoe UI", 12F, FontStyle.Bold);
             btnClose.ForeColor = Color.White;
-            btnClose.Location = new Point(1764, 981);
+            btnClose.Location = new Point(1686, 981);
             btnClose.Margin = new Padding(6);
             btnClose.Name = "btnClose";
-            btnClose.Size = new Size(223, 107);
+            btnClose.Size = new Size(167, 88);
             btnClose.TabIndex = 10;
             btnClose.Text = "❌ Close";
             btnClose.UseVisualStyleBackColor = false;
@@ -476,37 +476,37 @@ namespace Transformer
             gbLogo2.Margin = new Padding(6);
             gbLogo2.Name = "gbLogo2";
             gbLogo2.Padding = new Padding(6);
-            gbLogo2.Size = new Size(557, 427);
+            gbLogo2.Size = new Size(557, 420);
             gbLogo2.TabIndex = 3;
             gbLogo2.TabStop = false;
             gbLogo2.Text = "Logo 2";
             // 
             // lblTop2
             // 
-            lblTop2.AutoSize = true;
+            lblTop2.AutoSize = false;
             lblTop2.Font = new Font("Segoe UI", 7F);
-            lblTop2.Location = new Point(316, 324);
+            lblTop2.Location = new Point(290, 305);
             lblTop2.Margin = new Padding(6, 0, 6, 0);
             lblTop2.Name = "lblTop2";
-            lblTop2.Size = new Size(46, 25);
+            lblTop2.Size = new Size(80, 36);
             lblTop2.TabIndex = 9;
             lblTop2.Text = "Top:";
             // 
             // lblLeft2
             // 
-            lblLeft2.AutoSize = true;
+            lblLeft2.AutoSize = false;
             lblLeft2.Font = new Font("Segoe UI", 7F);
-            lblLeft2.Location = new Point(130, 324);
+            lblLeft2.Location = new Point(130, 305);
             lblLeft2.Margin = new Padding(6, 0, 6, 0);
             lblLeft2.Name = "lblLeft2";
-            lblLeft2.Size = new Size(47, 25);
+            lblLeft2.Size = new Size(80, 36);
             lblLeft2.TabIndex = 8;
             lblLeft2.Text = "Left:";
             // 
             // txtMarginTop2
             // 
             txtMarginTop2.Font = new Font("Segoe UI", 8F);
-            txtMarginTop2.Location = new Point(371, 316);
+            txtMarginTop2.Location = new Point(290, 345);
             txtMarginTop2.Margin = new Padding(6);
             txtMarginTop2.Name = "txtMarginTop2";
             txtMarginTop2.Size = new Size(93, 36);
@@ -515,7 +515,7 @@ namespace Transformer
             // txtMarginLeft2
             // 
             txtMarginLeft2.Font = new Font("Segoe UI", 8F);
-            txtMarginLeft2.Location = new Point(186, 316);
+            txtMarginLeft2.Location = new Point(130, 345);
             txtMarginLeft2.Margin = new Padding(6);
             txtMarginLeft2.Name = "txtMarginLeft2";
             txtMarginLeft2.Size = new Size(93, 36);
@@ -523,12 +523,12 @@ namespace Transformer
             // 
             // lblMargin2
             // 
-            lblMargin2.AutoSize = true;
+            lblMargin2.AutoSize = false;
             lblMargin2.Font = new Font("Segoe UI", 8F);
-            lblMargin2.Location = new Point(37, 320);
+            lblMargin2.Location = new Point(37, 305);
             lblMargin2.Margin = new Padding(6, 0, 6, 0);
             lblMargin2.Name = "lblMargin2";
-            lblMargin2.Size = new Size(87, 30);
+            lblMargin2.Size = new Size(100, 36);
             lblMargin2.TabIndex = 5;
             lblMargin2.Text = "Margin:";
             // 
@@ -609,37 +609,37 @@ namespace Transformer
             gbLogo1.Margin = new Padding(6);
             gbLogo1.Name = "gbLogo1";
             gbLogo1.Padding = new Padding(6);
-            gbLogo1.Size = new Size(557, 427);
+            gbLogo1.Size = new Size(557, 420);
             gbLogo1.TabIndex = 2;
             gbLogo1.TabStop = false;
             gbLogo1.Text = "Logo 1";
             // 
             // lblTop1
             // 
-            lblTop1.AutoSize = true;
+            lblTop1.AutoSize = false;
             lblTop1.Font = new Font("Segoe UI", 7F);
-            lblTop1.Location = new Point(316, 324);
+            lblTop1.Location = new Point(290, 305);
             lblTop1.Margin = new Padding(6, 0, 6, 0);
             lblTop1.Name = "lblTop1";
-            lblTop1.Size = new Size(46, 25);
+            lblTop1.Size = new Size(80, 36);
             lblTop1.TabIndex = 9;
             lblTop1.Text = "Top:";
             // 
             // lblLeft1
             // 
-            lblLeft1.AutoSize = true;
+            lblLeft1.AutoSize = false;
             lblLeft1.Font = new Font("Segoe UI", 7F);
-            lblLeft1.Location = new Point(130, 324);
+            lblLeft1.Location = new Point(130, 305);
             lblLeft1.Margin = new Padding(6, 0, 6, 0);
             lblLeft1.Name = "lblLeft1";
-            lblLeft1.Size = new Size(47, 25);
+            lblLeft1.Size = new Size(80, 36);
             lblLeft1.TabIndex = 8;
             lblLeft1.Text = "Left:";
             // 
             // txtMarginTop1
             // 
             txtMarginTop1.Font = new Font("Segoe UI", 8F);
-            txtMarginTop1.Location = new Point(371, 316);
+            txtMarginTop1.Location = new Point(290, 345);
             txtMarginTop1.Margin = new Padding(6);
             txtMarginTop1.Name = "txtMarginTop1";
             txtMarginTop1.Size = new Size(93, 36);
@@ -648,7 +648,7 @@ namespace Transformer
             // txtMarginLeft1
             // 
             txtMarginLeft1.Font = new Font("Segoe UI", 8F);
-            txtMarginLeft1.Location = new Point(186, 316);
+            txtMarginLeft1.Location = new Point(130, 345);
             txtMarginLeft1.Margin = new Padding(6);
             txtMarginLeft1.Name = "txtMarginLeft1";
             txtMarginLeft1.Size = new Size(93, 36);
@@ -656,12 +656,12 @@ namespace Transformer
             // 
             // lblMargin1
             // 
-            lblMargin1.AutoSize = true;
+            lblMargin1.AutoSize = false;
             lblMargin1.Font = new Font("Segoe UI", 8F);
-            lblMargin1.Location = new Point(37, 320);
+            lblMargin1.Location = new Point(37, 305);
             lblMargin1.Margin = new Padding(6, 0, 6, 0);
             lblMargin1.Name = "lblMargin1";
-            lblMargin1.Size = new Size(87, 30);
+            lblMargin1.Size = new Size(100, 36);
             lblMargin1.TabIndex = 5;
             lblMargin1.Text = "Margin:";
             // 
@@ -1002,7 +1002,7 @@ namespace Transformer
             AutoScaleDimensions = new SizeF(13F, 32F);
             AutoScaleMode = AutoScaleMode.Font;
             BackColor = Color.FromArgb(248, 250, 252);
-            ClientSize = new Size(2564, 1493);
+            ClientSize = new Size(2590, 1564);
             Controls.Add(pnlMain);
             Controls.Add(pnlHeader);
             FormBorderStyle = FormBorderStyle.FixedSingle;

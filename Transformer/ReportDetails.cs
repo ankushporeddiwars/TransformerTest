@@ -19,10 +19,85 @@ namespace Transformer
         public ReportDetails(ReportHeaderService reportHeaderService, ILogger logger)
         {
             InitializeComponent();
-            MaterialSkin.MaterialSkinManager.Instance.AddFormToManage(this);
             _reportHeaderService = reportHeaderService;
             _logger = logger;
+            SetupMaterialDesign();
             SetupForm();
+        }
+
+        private void SetupMaterialDesign()
+        {
+            var manager = MaterialSkin.MaterialSkinManager.Instance;
+            manager.AddFormToManage(this);
+            manager.Theme = MaterialSkin.MaterialSkinManager.Themes.LIGHT;
+            manager.ColorScheme = new MaterialSkin.ColorScheme(
+                MaterialSkin.Primary.Green600, MaterialSkin.Primary.Green700,
+                MaterialSkin.Primary.Green200, MaterialSkin.Accent.Green200,
+                MaterialSkin.TextShade.WHITE
+            );
+            SetFontRecursive(this, 9F);
+        }
+
+        protected override void OnShown(EventArgs e)
+        {
+            base.OnShown(e);
+            // Restore button BackColors overridden by MaterialSkin
+            btnSave.BackColor  = Color.FromArgb(67, 160, 71);
+            btnClose.BackColor = Color.FromArgb(244, 67, 54);
+            foreach (var btn in new Button[] { btnSave, btnClose })
+            {
+                btn.ForeColor  = Color.White;
+                btn.FlatStyle  = FlatStyle.Flat;
+                btn.FlatAppearance.BorderSize = 0;
+                btn.Font       = new Font("Segoe UI", 12F, FontStyle.Bold);
+                btn.UseVisualStyleBackColor = false;
+            }
+            // Lock all AutoSize labels to fixed width to prevent overlap after Bold font applied
+            LockLabelSizes(this);
+            // White background for inputs, black text for labels
+            SetInputBackColorRecursive(this);
+        }
+
+        private static void LockLabelSizes(Control parent)
+        {
+            foreach (Control c in parent.Controls)
+            {
+                if (c is Label lbl && lbl.AutoSize)
+                {
+                    lbl.AutoSize = false;
+                    lbl.Size = new Size(lbl.Width + 30, Math.Max(lbl.Height, 36));
+                }
+                if (c.HasChildren) LockLabelSizes(c);
+            }
+        }
+
+        private static void SetFontRecursive(Control parent, float size)
+        {
+            foreach (Control c in parent.Controls)
+            {
+                if (c is MaterialSkin.Controls.MaterialButton ||
+                    c is MaterialSkin.Controls.MaterialLabel  ||
+                    c is MaterialSkin.Controls.MaterialTextBox)
+                    continue;
+                if (c is Label lbl && lbl.BorderStyle == BorderStyle.FixedSingle)
+                    continue;
+                var savedSize = c.Size;
+                c.Font = new Font(c.Font.FontFamily, size, FontStyle.Bold);
+                c.Size = savedSize;
+                if (c.HasChildren) SetFontRecursive(c, size);
+            }
+        }
+
+        private static void SetInputBackColorRecursive(Control parent)
+        {
+            foreach (Control c in parent.Controls)
+            {
+                if (c is TextBox || c is ComboBox || c is RichTextBox)
+                    c.BackColor = Color.White;
+                else if (c is Label label && label.ForeColor != Color.White)
+                    label.ForeColor = Color.Black;
+                if (c.HasChildren) SetInputBackColorRecursive(c);
+            }
         }
 
         private void SetupForm()

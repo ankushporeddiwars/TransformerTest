@@ -10,12 +10,12 @@ namespace Transformer.Infrastructure.Repositories
 {
     public class MasterDataRepository : IMasterDataRepository
     {
-        private readonly AppDbContext _context;
+        private readonly IDbContextFactory<AppDbContext> _contextFactory;
         private readonly ILogger _logger;
 
-        public MasterDataRepository(AppDbContext context, ILogger logger)
+        public MasterDataRepository(IDbContextFactory<AppDbContext> contextFactory, ILogger logger)
         {
-            _context = context;
+            _contextFactory = contextFactory;
             _logger = logger;
         }
 
@@ -23,7 +23,8 @@ namespace Transformer.Infrastructure.Repositories
         {
             try
             {
-                return await _context.MasterData
+                using var context = _contextFactory.CreateDbContext();
+                return await context.MasterData
                     .Where(x => x.Category == category && x.IsActive)
                     .OrderBy(x => x.SortOrder)
                     .ToListAsync();
@@ -39,7 +40,8 @@ namespace Transformer.Infrastructure.Repositories
         {
             try
             {
-                return await _context.MasterData
+                using var context = _contextFactory.CreateDbContext();
+                return await context.MasterData
                     .Where(x => x.Keyword == keyword && x.IsActive)
                     .OrderBy(x => x.SortOrder)
                     .ToListAsync();
@@ -55,7 +57,8 @@ namespace Transformer.Infrastructure.Repositories
         {
             try
             {
-                return await _context.MasterData
+                using var context = _contextFactory.CreateDbContext();
+                return await context.MasterData
                     .Where(x => x.Id == id)
                     .Select(x => x.Value)
                     .FirstOrDefaultAsync();
@@ -71,8 +74,9 @@ namespace Transformer.Infrastructure.Repositories
         {
             try
             {
-                await _context.MasterData.AddAsync(masterData);
-                await _context.SaveChangesAsync();
+                using var context = _contextFactory.CreateDbContext();
+                await context.MasterData.AddAsync(masterData);
+                await context.SaveChangesAsync();
                 return masterData;
             }
             catch (Exception ex)
@@ -86,8 +90,9 @@ namespace Transformer.Infrastructure.Repositories
         {
             try
             {
-                _context.MasterData.Update(masterData);
-                await _context.SaveChangesAsync();
+                using var context = _contextFactory.CreateDbContext();
+                context.MasterData.Update(masterData);
+                await context.SaveChangesAsync();
             }
             catch (Exception ex)
             {
@@ -100,11 +105,12 @@ namespace Transformer.Infrastructure.Repositories
         {
             try
             {
-                var masterData = await _context.MasterData.FindAsync(id);
+                using var context = _contextFactory.CreateDbContext();
+                var masterData = await context.MasterData.FindAsync(id);
                 if (masterData != null)
                 {
-                    _context.MasterData.Remove(masterData);
-                    await _context.SaveChangesAsync();
+                    context.MasterData.Remove(masterData);
+                    await context.SaveChangesAsync();
                 }
             }
             catch (Exception ex)
@@ -113,11 +119,13 @@ namespace Transformer.Infrastructure.Repositories
                 throw;
             }
         }
+
         public async Task<VectorConnectionDto> GetVectorConnectionsAsync(string vectorName)
         {
             try
             {
-                return await _context.Set<VectorConnectionDto>()
+                using var context = _contextFactory.CreateDbContext();
+                return await context.Set<VectorConnectionDto>()
                     .FromSqlRaw($"SELECT conn1 AS Conn1, conn2 AS Conn2 FROM vwvector WHERE vectorname = '{vectorName}'")
                     .FirstOrDefaultAsync();
             }
