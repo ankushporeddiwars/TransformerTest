@@ -3,6 +3,7 @@ using System.Data;
 using System.Drawing;
 using System.Linq;
 using System.Text;
+using System.Threading.Tasks;
 using System.Windows.Forms;
 using Transformer.Applications.Interfaces;
 using Transformer.Applications.Services;
@@ -26,6 +27,8 @@ namespace Transformer
             _logger = logger;
         }
 
+        private bool _isLoading = true;
+
         private void SetupMaterialDesign()
         {
             var manager = MaterialSkin.MaterialSkinManager.Instance;
@@ -38,17 +41,30 @@ namespace Transformer
             );
         }
 
+        private void SetTextBoxBackColors(Control parent)
+        {
+            foreach (Control ctrl in parent.Controls)
+            {
+                if (ctrl is TextBox tb) tb.BackColor = Color.White;
+                if (ctrl.HasChildren) SetTextBoxBackColors(ctrl);
+            }
+        }
+
         private async void FrmLot_Load(object sender, EventArgs e)
         {
             try
             {
+                SetTextBoxBackColors(this);
                 var lots = await _lotService.GetAllAsync();
                 var existingLots = lots.Where(l => l.MainID == GlobalState.BulkMainID).ToList();
 
-                LblTransNo.Text = existingLots.Sum(l => l.TotalTransformers).ToString();
-                LblTransComp.Text = existingLots.Sum(l => l.CompletedTransformers).ToString();
-                LblTransNo1 = int.Parse(LblTransNo.Text);
-                LblTransComp1 = int.Parse(LblTransComp.Text);
+                int totalTransformers = existingLots.SelectMany(l => l.LotTransformers).Count();
+                int completedTransformers = existingLots.SelectMany(l => l.LotTransformers).Count(lt => lt.IsCompleted);
+
+                LblTransNo.Text = totalTransformers.ToString();
+                LblTransComp.Text = completedTransformers.ToString();
+                LblTransNo1 = totalTransformers;
+                LblTransComp1 = completedTransformers;
 
                 this.TopMost = true;
                 PnlAutoSrNo.Visible = true;
@@ -69,6 +85,7 @@ namespace Transformer
                 var distinctLots = existingLots.Select(l => l.LotName).Distinct().Count();
                 TxtLot.Text = "Lot-" + (distinctLots + 1);
                 TxtLot.Enabled = false;
+                _isLoading = false;
             }
             catch (Exception ex)
             {
@@ -76,6 +93,7 @@ namespace Transformer
                 LblTransComp.Text = "0";
                 LblTransNo1 = 0;
                 LblTransComp1 = 0;
+                _isLoading = false;
             }
         }
 
@@ -101,6 +119,8 @@ namespace Transformer
 
         private void BtnClose_Click(object sender, EventArgs e)
         {
+            DgvTransNos.Rows.Clear();
+            DgvTransNos.Columns.Clear();
             this.Close();
         }
 
@@ -209,6 +229,7 @@ namespace Transformer
                     MessageBox.Show("Data saved Successfully");
                     BtnGenerate.Visible = false;
                     SerialNoSaved = true;
+                    await LoadLotGrid();
                 }
             }
             catch (Exception ex)
@@ -263,7 +284,7 @@ namespace Transformer
                             {
                                 DgvTransNos.Rows[i].Cells[j].Value = "";
                                 DgvTransNos.Rows[i].Cells[j].ReadOnly = true;
-                                DgvTransNos.Rows[i].Cells[j].Style.BackColor = Color.FromArgb(226, 232, 240);
+                                DgvTransNos.Rows[i].Cells[j].Style.BackColor = Color.Gray;
                             }
                         }
                     }
@@ -293,40 +314,7 @@ namespace Transformer
             try
             {
                 if (TabC.SelectedIndex == 1)
-                {
-                    DgvLot.Rows.Clear();
-                    DgvLot.Columns.Clear();
-                    DgvLot.ColumnCount = 11;
-                    DgvLot.Columns[0].HeaderText = "Lot Number";
-
-                    var lots = await _lotService.GetAllAsync();
-                    var mainLots = lots.Where(l => l.MainID == GlobalState.BulkMainID)
-                        .Select(l => new { l.MainID, l.LotName, l.Id }).Distinct().ToList();
-
-                    if (mainLots.Count > 0)
-                    {
-                        foreach (var mainLot in mainLots)
-                        {
-                            var lotTransformers = lots.Where(l => l.Id == mainLot.Id)
-                                .SelectMany(l => l.LotTransformers).ToList();
-
-                            int rowsNeeded = (int)Math.Ceiling(lotTransformers.Count / 10.0);
-
-                            for (int r = 0; r < rowsNeeded; r++)
-                            {
-                                int rowIndex = DgvLot.Rows.Add();
-                                DgvLot.Rows[rowIndex].Cells[0].Value = mainLot.LotName;
-
-                                for (int col = 1; col <= 10; col++)
-                                {
-                                    int transformerIndex = r * 10 + (col - 1);
-                                    if (transformerIndex < lotTransformers.Count)
-                                        DgvLot.Rows[rowIndex].Cells[col].Value = lotTransformers[transformerIndex].SerialNumber;
-                                }
-                            }
-                        }
-                    }
-                }
+                    await LoadLotGrid();
             }
             catch (Exception ex)
             {
@@ -334,12 +322,50 @@ namespace Transformer
             }
         }
 
+        private async Task LoadLotGrid()
+        {
+            try
+            {
+                DgvLot.RowCount = 0;
+                DgvLot.ColumnCount = 10;
+
+                var lots = await _lotService.GetAllAsync();
+                var mainLots = lots.Where(l => l.MainID == GlobalState.BulkMainID)
+                    .Select(l => new { l.LotName, l.Id }).Distinct().ToList();
+
+                foreach (var mainLot in mainLots)
+                {
+                    var lotTransformers = lots
+                        .SelectMany(l => l.LotTransformers)
+                        .Where(lt => lt.LotId == mainLot.Id)
+                        .ToList();
+
+                    int rowsNeeded = lotTransformers.Count == 0 ? 1 : (int)Math.Ceiling(lotTransformers.Count / 10.0);
+                    int startRow = DgvLot.RowCount;
+                    DgvLot.RowCount += rowsNeeded;
+
+                    DgvLot.Rows[startRow].HeaderCell.Value = mainLot.LotName;
+
+                    int row = startRow, col = 0;
+                    foreach (var lt in lotTransformers)
+                    {
+                        DgvLot.Rows[row].Cells[col].Value = lt.SerialNumber;
+                        col++;
+                        if (col == 10) { col = 0; row++; }
+                    }
+                }
+            }
+            catch (Exception ex)
+            {
+                _logger.LogError("FrmLot.LoadLotGrid", ex);
+            }
+        }
+
         private void lblTransNo_TextChanged(object sender, EventArgs e)
         {
             try
             {
-                var count = (int.Parse(LblTransNo.Text) - int.Parse(LblTransComp.Text));
-                TxtNoTrans.Enabled = count > 0 || LblTransNo.Text != LblTransComp.Text;
+                TxtNoTrans.Enabled = LblTransNo.Text != LblTransComp.Text;
             }
             catch { }
         }
@@ -363,7 +389,7 @@ namespace Transformer
                 DgvTransNos.ColumnCount = 10;
                 DgvLot.ColumnCount = 10;
 
-                if (!string.IsNullOrEmpty(TxtNoTrans.Text) && TxtNoTrans.Text == "0")
+                if (!string.IsNullOrEmpty(TxtNoTrans.Text) && TxtNoTrans.Text != "0")
                     DgvTransNos.RowCount = (int)Math.Ceiling(int.Parse(TxtNoTrans.Text) / 10.0);
                 else
                 {
@@ -381,7 +407,7 @@ namespace Transformer
                         {
                             DgvTransNos.Rows[i].Cells[j].Value = "";
                             DgvTransNos.Rows[i].Cells[j].ReadOnly = true;
-                            DgvTransNos.Rows[i].Cells[j].Style.BackColor = Color.FromArgb(226, 232, 240);
+                            DgvTransNos.Rows[i].Cells[j].Style.BackColor = Color.Gray;
                         }
                     }
                 }
@@ -393,6 +419,7 @@ namespace Transformer
         {
             try
             {
+                if (_isLoading) return;
                 if (int.Parse(LblTransNo.Text) != 0 && int.Parse(LblTransComp.Text) != 0)
                 {
                     if (int.Parse(TxtNoTrans.Text) > int.Parse(LblTransNo.Text) - int.Parse(LblTransComp.Text))
@@ -425,7 +452,7 @@ namespace Transformer
                         {
                             DgvTransNos.Rows[i].Cells[j].Value = "";
                             DgvTransNos.Rows[i].Cells[j].ReadOnly = true;
-                            DgvTransNos.Rows[i].Cells[j].Style.BackColor = Color.FromArgb(226, 232, 240);
+                            DgvTransNos.Rows[i].Cells[j].Style.BackColor = Color.Gray;
                         }
                     }
                 }
@@ -444,7 +471,7 @@ namespace Transformer
                 if (lots.SelectMany(l => l.LotTransformers).Any(lt => lt.SerialNumber == cellValue))
                 {
                     MessageBox.Show($"Serial No {cellValue} already exists in DB.");
-                    DgvTransNos.Rows[e.RowIndex].Cells[e.ColumnIndex].Style.BackColor = Color.FromArgb(254, 202, 202);
+                    DgvTransNos.Rows[e.RowIndex].Cells[e.ColumnIndex].Style.BackColor = Color.Red;
                     return;
                 }
 
@@ -465,5 +492,11 @@ namespace Transformer
             }
             catch { }
         }
+
+        private void pnlFooter_Paint(object sender, PaintEventArgs e)
+        {
+
+        }
     }
 }
+

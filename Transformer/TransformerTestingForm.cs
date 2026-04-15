@@ -1251,7 +1251,7 @@ namespace Transformer
 
                 var frmLot = new FrmLot(_lotService, _logger);
                 frmLot.StartPosition = FormStartPosition.CenterScreen;
-                frmLot.Size = (new Size(1000, 500));
+                frmLot.Size = new Size(1495, 1074);
                 frmLot.ShowDialog(this);
             }
             catch (Exception ex)
@@ -3970,5 +3970,7 @@ namespace Transformer
         }
     }
 }
+
+
 
 
