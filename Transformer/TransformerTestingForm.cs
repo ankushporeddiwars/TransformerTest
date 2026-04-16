@@ -1,4 +1,4 @@
-using Transformer.Applications.Services;
+﻿using Transformer.Applications.Services;
 using Transformer.Domain.Entities;
 using System.Data;
 using Transformer.Utility;
@@ -53,6 +53,7 @@ namespace Transformer
         private bool FlagEdit;
         private bool ChngTemplate;
         private bool vect_group;
+        private string _vectorGrp = string.Empty;
         private bool _insulation;
         private bool LVResDisable;
         private bool tapchng;
@@ -160,6 +161,8 @@ namespace Transformer
             lblManufacturer.ForeColor = Color.White;
             lblLotNo.ForeColor = Color.White;
             SetInputBackColorRecursive(this);
+            pnlTestParameter.VisibleChanged += (s, ev) => { if (pnlTestParameter.Visible) SetInputBackColorRecursive(pnlTestParameter); };
+            pnlHvTestParameters.VisibleChanged += (s, ev) => { if (pnlHvTestParameters.Visible) SetInputBackColorRecursive(pnlHvTestParameters); };
         }
 
         private static void SetInputBackColorRecursive(Control parent)
@@ -182,9 +185,12 @@ namespace Transformer
             SetMaterialBtn(btnEditTransformer, Color.FromArgb(33, 150, 243));
             SetMaterialBtn(btnGenerateLot, Color.FromArgb(67, 160, 71));
             SetMaterialBtn(btnPrint, Color.FromArgb(168, 85, 247));
-            // Nav + all other MaterialButtons — green
+            // Nav + all other MaterialButtons â€” green
             foreach (Control c in this.Controls)
                 ApplyMaterialBtnsRecursive(c);
+
+            btnLvStart.Font = new Font("Segoe UI", 20F, FontStyle.Bold);
+            btnHvStart.Font = new Font("Segoe UI", 20F, FontStyle.Bold);
         }
 
         private static void SetMaterialBtn(MaterialSkin.Controls.MaterialButton btn, Color accent)
@@ -276,6 +282,12 @@ namespace Transformer
                         (sp?.GetRequiredService<MasterDataService>() ?? _masterDataService).GetMasterValueById(transformer.Phase));
                     Phase_lV = phaseValue;
                     Phase_hv = phaseValue;
+                }
+                if (transformer.Vector != 0)
+                {
+                    var vectorValue = await DbScopeAsync(sp =>
+                        (sp?.GetRequiredService<MasterDataService>() ?? _masterDataService).GetMasterValueById(transformer.Vector));
+                    _vectorGrp = vectorValue;
                 }
 
                 bool isThreePhase = Phase_hv != "Single";
@@ -711,37 +723,146 @@ namespace Transformer
                     return;
                 }
 
+                for (int i = 0; i < dgvWindingResistance.RowCount; i++)
+                {
+                    double cell2 = double.TryParse(dgvWindingResistance.Rows[i].Cells[1].Value?.ToString(), out var v1) ? v1 : 0;
+                    if (cell2 != 0)
+                    {
+                        double c2 = double.TryParse(dgvWindingResistance.Rows[i].Cells[2].Value?.ToString(), out var v2) ? v2 : 0;
+                        double c3 = double.TryParse(dgvWindingResistance.Rows[i].Cells[3].Value?.ToString(), out var v3) ? v3 : 0;
+                        double c4 = double.TryParse(dgvWindingResistance.Rows[i].Cells[4].Value?.ToString(), out var v4) ? v4 : 0;
+                        double c5 = double.TryParse(dgvWindingResistance.Rows[i].Cells[5].Value?.ToString(), out var v5) ? v5 : 0;
+                        double c6 = double.TryParse(dgvWindingResistance.Rows[i].Cells[6].Value?.ToString(), out var v6) ? v6 : 0;
+                        double c7 = double.TryParse(dgvWindingResistance.Rows[i].Cells[7].Value?.ToString(), out var v7) ? v7 : 0;
+                        //double c8 = double.TryParse(dgvWindingResistance.Rows[i].Cells[8].Value?.ToString(), out var v8) ? v8 : 0;
+                        if (Phase_lV == "Single" && (c2 == 0 || c5 == 0)) { MessageBox.Show("Enter Resistance Values"); return; }
+                        else if (Phase_lV == "Three" && (c2 == 0 || c3 == 0 || c4 == 0 || c5 == 0 || c6 == 0 || c7 == 0)) 
+                        { 
+                            MessageBox.Show("Enter Resistance Values");
+                            return; 
+                        }
+                    }
+                }
+
+                if (MessageBox.Show("Do you want to Save Data?", "Confirm Save", MessageBoxButtons.YesNo, MessageBoxIcon.Question) == DialogResult.No)
+                    return;
+
+                string result = "Pass";
+                for (int i = 0; i < dgvWindingResistance.RowCount; i++)
+                {
+                    for (int j = 2; j <= 6; j++)
+                    {
+                        if (Phase_lV == "Single" && j != 2 && j != 5) continue;
+                        if (!string.IsNullOrEmpty(dgvWindingResistance.Rows[i].Cells[j].Value?.ToString()))
+                            if (dgvWindingResistance.Rows[i].Cells[j].Style.BackColor == Color.Red) 
+                            { 
+                                result = "Fail"; 
+                                break; 
+                            }
+                    }
+                    if (result == "Fail") break;
+                }
+
                 var headers = await _transformerService.GetHeadersForVectorAsync(GlobalState.BulkMainID);
                 var headersList = headers.ToList();
+                var bulkDetail = await _transformerService.GetBulkMainDetailAsync(GlobalState.BulkMainID, _currentSerialNumber);
+
+                double temp = double.TryParse(dgvWindingResistance.Rows[0].Cells[1].Value?.ToString(), out var t0) ? t0 : 0;
+                double hvavg, lvavg;
+                if (Phase_lV == "Single")
+                {
+                    hvavg = double.TryParse(dgvWindingResistance.Rows[0].Cells[2].Value?.ToString(), out var h) ? h : 0;
+                    lvavg = double.TryParse(dgvWindingResistance.Rows[0].Cells[5].Value?.ToString(), out var l) ? l : 0;
+                }
+                else
+                {
+                    double h2 = double.TryParse(dgvWindingResistance.Rows[0].Cells[2].Value?.ToString(), out var a1) ? a1 : 0;
+                    double h3 = double.TryParse(dgvWindingResistance.Rows[0].Cells[3].Value?.ToString(), out var a) ? a : 0;
+                    double h4 = double.TryParse(dgvWindingResistance.Rows[0].Cells[4].Value?.ToString(), out var b) ? b : 0;
+                    double l5 = double.TryParse(dgvWindingResistance.Rows[0].Cells[5].Value?.ToString(), out var c) ? c : 0;
+                    double l6 = double.TryParse(dgvWindingResistance.Rows[0].Cells[6].Value?.ToString(), out var d) ? d : 0;
+                    double l7 = double.TryParse(dgvWindingResistance.Rows[0].Cells[7].Value?.ToString(), out var e2) ? e2 : 0;
+                    //double l8 = double.TryParse(dgvWindingResistance.Rows[0].Cells[8].Value?.ToString(), out var f) ? f : 0;
+                    hvavg = Math.Round((h2 + h3 + h4) / 3, 3);
+                    lvavg = Math.Round((l5 + l6 + l7) / 3, 3);
+                }
+
+                double metalPrim  = bulkDetail?.MetalvalPrim ?? 234.5;
+                double metalSec   = bulkDetail?.MetalvalSec  ?? 234.5;
+                double refTemp    = bulkDetail?.RefTemp       ?? 75.0;
+                string windPhConn = bulkDetail?.WindPhConn   ?? "";
+                string primConn   = bulkDetail?.Prim_Conn    ?? "";
+                string secConn    = bulkDetail?.Sec_Conn     ?? "";
+
+                double hv75 = ((metalPrim + refTemp) / (metalPrim + temp)) * hvavg;
+                if (Phase_lV == "Single")
+                {
+                    if (windPhConn == "phtoph")      hv75 = Math.Round(hv75 / 2, 4);
+                    else if (windPhConn == "phton")  hv75 = Math.Round(hv75, 4);
+                    if (primConn.Equals("Delta", StringComparison.OrdinalIgnoreCase) || primConn.Equals("DELTA", StringComparison.OrdinalIgnoreCase))
+                        hv75 = Math.Round(hv75 * 1.5, 4);
+                }
+                else
+                {
+                    if (primConn == "DELTA")           hv75 = Math.Round(hv75 * 1.5, 4);
+                    else if (primConn == "OPEN DELTA") hv75 = Math.Round(hv75 * 1.5 * 2, 4);
+                    else if (primConn.ToUpper().Contains("STAR"))
+                    {
+                        if (windPhConn == "phtoph")    hv75 = Math.Round(hv75 / 2, 4);
+                        else if (windPhConn == "phton") hv75 = Math.Round(hv75, 4);
+                    }
+                }
+
+                double lv75 = ((metalSec + refTemp) / (metalSec + temp)) * lvavg;
+                if (Phase_lV == "Single")
+                {
+                    if (windPhConn == "phtoph")      lv75 = Math.Round(lv75 / 2, 4);
+                    else if (windPhConn == "phton")  lv75 = Math.Round(lv75, 4);
+                    if (secConn.Equals("Delta", StringComparison.OrdinalIgnoreCase) || secConn.Equals("DELTA", StringComparison.OrdinalIgnoreCase))
+                        lv75 = Math.Round(lv75 * 1.5, 4);
+                }
+                else
+                {
+                    if (secConn == "DELTA")           lv75 = Math.Round(lv75 * 1.5, 4);
+                    else if (secConn == "OPEN DELTA") lv75 = Math.Round(lv75 * 1.5 * 2, 4);
+                    else if (secConn.ToUpper().Contains("STAR"))
+                    {
+                        if (windPhConn == "phtoph")    lv75 = Math.Round(lv75 / 2, 4);
+                        else if (windPhConn == "phton") lv75 = Math.Round(lv75, 4);
+                    }
+                }
 
                 var test = new WindingResistanceTest
                 {
-                    Id = _savedWindingResistanceId,
+                    Id                = _savedWindingResistanceId,
                     TransformerTestId = GlobalState.BulkMainID,
-                    LotId = _currentLotId,
-                    SerialNumber = _currentSerialNumber,
-                    Tap         = int.TryParse(dgvWindingResistance.Rows[0].Cells[0].Value?.ToString(), out var tap) ? tap : 0,
-                    Temperature = int.TryParse(dgvWindingResistance.Rows[0].Cells[1].Value?.ToString(), out var temp) ? temp : 0,
-                    HV_1U = dgvWindingResistance.Rows[0].Cells["HVU"].Value?.ToString(),
-                    HV_1V = dgvWindingResistance.Rows[0].Cells["HVVW"].Value?.ToString(),
-                    HV_1W = dgvWindingResistance.Rows[0].Cells["HVWU"].Value?.ToString(),
-                    LV_1U = dgvWindingResistance.Rows[0].Cells["LVUN"].Value?.ToString(),
-                    LV_1V = dgvWindingResistance.Rows[0].Cells["LVVN"].Value?.ToString(),
-                    LV_1W = dgvWindingResistance.Rows[0].Cells["LVWN"].Value?.ToString(),
-                    ResistanceType = "DC",
-                    hvuphaseinput = headersList.Count > 0 ? headersList[0].Header1 : null,
-                    hvvphaseinput = headersList.Count > 0 ? headersList[0].Header2 : null,
-                    hvwphaseinput = headersList.Count > 0 ? headersList[0].Header3 : null,
-                    lvuphaseinput = headersList.Count > 1 ? headersList[1].Header1 : null,
-                    lvvphaseinput = headersList.Count > 1 ? headersList[1].Header2 : null,
-                    lvwphaseinput = headersList.Count > 1 ? headersList[1].Header3 : null,
-                    Result="Pass"
-                    
+                    LotId             = _currentLotId,
+                    SerialNumber      = _currentSerialNumber,
+                    Tap               = int.TryParse(dgvWindingResistance.Rows[0].Cells[0].Value?.ToString(), out var tap) ? tap : 0,
+                    Temperature       = (int)temp,
+                    HV_1U             = dgvWindingResistance.Rows[0].Cells["HVU"].Value?.ToString(),
+                    HV_1V             = dgvWindingResistance.Rows[0].Cells["HVVW"].Value?.ToString(),
+                    HV_1W             = dgvWindingResistance.Rows[0].Cells["HVWU"].Value?.ToString(),
+                    LV_1U             = dgvWindingResistance.Rows[0].Cells["LVUN"].Value?.ToString(),
+                    LV_1V             = dgvWindingResistance.Rows[0].Cells["LVVN"].Value?.ToString(),
+                    LV_1W             = dgvWindingResistance.Rows[0].Cells["LVWN"].Value?.ToString(),
+                    ResistanceType    = "DC",
+                    hvuphaseinput     = headersList.Count > 0 ? headersList[0].Header1 : null,
+                    hvvphaseinput     = headersList.Count > 0 ? headersList[0].Header2 : null,
+                    hvwphaseinput     = headersList.Count > 0 ? headersList[0].Header3 : null,
+                    lvuphaseinput     = headersList.Count > 1 ? headersList[1].Header1 : null,
+                    lvvphaseinput     = headersList.Count > 1 ? headersList[1].Header2 : null,
+                    lvwphaseinput     = headersList.Count > 1 ? headersList[1].Header3 : null,
+                    hvavg             = hvavg,
+                    lvavg             = lvavg,
+                    hv75              = hv75,
+                    lv75              = lv75,
+                    Result            = result
                 };
 
                 var saved = await _testManager.SaveWindingResistanceAsync(GlobalState.BulkMainID, _currentLotId, _currentSerialNumber, test);
                 _savedWindingResistanceId = saved.Id;
-                MessageBox.Show("Winding Resistance Test saved successfully!", "Success", MessageBoxButtons.OK, MessageBoxIcon.Information);
+                MessageBox.Show("Data Saved Successfully", "Success", MessageBoxButtons.OK, MessageBoxIcon.Information);
             }
             catch (Exception ex)
             {
@@ -750,13 +871,37 @@ namespace Transformer
             }
             finally { _isSaving = false; }
         }
-
         private async Task SaveVoltageRatioTestAsync()
         {
             if (_isSaving) return;
             _isSaving = true;
             try
             {
+                // Build VectorDetected string from VectorGrp
+                string vectorDetectedStr = string.Empty;
+                if (!string.IsNullOrEmpty(_vectorGrp))
+                {
+                    if (_vectorGrp == "Ph0")       vectorDetectedStr = "Substractive Polarily detected.";
+                    else if (_vectorGrp == "Ph6")  vectorDetectedStr = "Additive Polarily detected.";
+                    else                           vectorDetectedStr = $"Vectorgroup {_vectorGrp} Found & Confirmed.";
+                }
+
+                // Determine result from cell back colors
+                string result = "Pass";
+                for (int i = 0; i < dgvVoltageRatio.RowCount; i++)
+                {
+                    int colStart = 1, colEnd = Phase_lV == "Single" ? 1 : 3;
+                    for (int j = colStart; j <= colEnd; j++)
+                    {
+                        if (!string.IsNullOrEmpty(dgvVoltageRatio.Rows[i].Cells[j].Value?.ToString()))
+                            if (dgvVoltageRatio.Rows[i].Cells[j].Style.BackColor == Color.Red) { result = "Fail"; break; }
+                    }
+                    if (result == "Fail") break;
+                }
+
+                if (MessageBox.Show("Do you want to Save Data?", "Confirm Save", MessageBoxButtons.YesNo, MessageBoxIcon.Question) == DialogResult.No)
+                    return;
+
                 var headers = await _transformerService.GetHeadersForVectorAsync(GlobalState.BulkMainID);
                 var headersList = headers.ToList();
 
@@ -765,73 +910,100 @@ namespace Transformer
 
                 var test = new VoltageRatioTest
                 {
-                    Id = _savedVoltageRatioId,
+                    Id                = _savedVoltageRatioId,
                     TransformerTestId = GlobalState.BulkMainID,
-                    LotId = _currentLotId,
-                    SerialNumber = _currentSerialNumber,
-                    TapNumber = Convert.ToInt32(dgvVoltageRatio.Rows[0].Cells[0].Value),
-                    UV = Convert.ToDecimal(dgvVoltageRatio.Rows[0].Cells[1].Value),
-                    VW = Convert.ToDecimal(dgvVoltageRatio.Rows[0].Cells[2].Value),
-                    WU = Convert.ToDecimal(dgvVoltageRatio.Rows[0].Cells[3].Value),
-                    HVVoltage = decimal.TryParse(dgvVoltageRatio.Rows[0].Cells[4].Value?.ToString(), out var hv) ? hv : 0,
-                    LVVoltage = decimal.TryParse(dgvVoltageRatio.Rows[0].Cells[5].Value?.ToString(), out var lv) ? lv : 0,
-                    Ratio = decimal.TryParse(dgvVoltageRatio.Rows[0].Cells[6].Value?.ToString(), out var ratio) ? ratio : 0,
-                    UPhaseInput = headersList.Count > 0 ? headersList[0].Header1 : null,
-                    VPhaseInput = headersList.Count > 0 ? headersList[0].Header2 : null,
-                    WPhaseInput = headersList.Count > 0 ? headersList[0].Header3 : null,
-                    CalRatio = calratio,
-                    accCritData = transformer?.AcceptanceTolerence,
-                    Result = "Pass",
-                    VectorDetected = string.Empty
+                    LotId             = _currentLotId,
+                    SerialNumber      = _currentSerialNumber,
+                    TapNumber         = Convert.ToInt32(dgvVoltageRatio.Rows[0].Cells[0].Value),
+                    UV                = Convert.ToDecimal(dgvVoltageRatio.Rows[0].Cells[1].Value),
+                    VW                = Convert.ToDecimal(dgvVoltageRatio.Rows[0].Cells[2].Value),
+                    WU                = Convert.ToDecimal(dgvVoltageRatio.Rows[0].Cells[3].Value),
+                    HVVoltage         = decimal.TryParse(dgvVoltageRatio.Rows[0].Cells[4].Value?.ToString(), out var hv) ? hv : 0,
+                    LVVoltage         = decimal.TryParse(dgvVoltageRatio.Rows[0].Cells[5].Value?.ToString(), out var lv) ? lv : 0,
+                    Ratio             = decimal.TryParse(dgvVoltageRatio.Rows[0].Cells[6].Value?.ToString(), out var ratio) ? ratio : 0,
+                    UPhaseInput       = headersList.Count > 0 ? headersList[0].Header1 : null,
+                    VPhaseInput       = headersList.Count > 0 ? headersList[0].Header2 : null,
+                    WPhaseInput       = headersList.Count > 0 ? headersList[0].Header3 : null,
+                    CalRatio          = calratio,
+                    accCritData       = transformer?.AcceptanceTolerence,
+                    Result            = result,
+                    VectorDetected    = vectorDetectedStr
                 };
 
                 var saved = await _testManager.SaveVoltageRatioAsync(GlobalState.BulkMainID, _currentLotId, _currentSerialNumber, test);
                 _savedVoltageRatioId = saved.Id;
-                MessageBox.Show("Voltage Ratio Test saved successfully!", "Success", MessageBoxButtons.OK, MessageBoxIcon.Information);
+                MessageBox.Show("Data Saved Successfully", "Success", MessageBoxButtons.OK, MessageBoxIcon.Information);
             }
             catch (Exception ex)
             {
                 _logger.LogError("Error saving Voltage Ratio Test", ex);
+                MessageBox.Show($"Save failed: {ex.Message}", "Error", MessageBoxButtons.OK, MessageBoxIcon.Error);
             }
             finally { _isSaving = false; }
         }
-
         private async Task SaveInsulationTestAsync()
         {
             if (_isSaving) return;
             _isSaving = true;
             try
             {
-                var result = "Pass";
+                // Validate: if IRtime != 0 then HVE/LVE/HVLV must not be 0
+                for (int i = 0; i < dgvInsulationResistance.RowCount; i++)
+                {
+                    double irTime = double.TryParse(dgvInsulationResistance.Rows[i].Cells[0].Value?.ToString(), out var t) ? t : 0;
+                    if (irTime != 0)
+                    {
+                        double hve  = double.TryParse(dgvInsulationResistance.Rows[i].Cells[1].Value?.ToString(), out var h) ? h : 0;
+                        double lve  = double.TryParse(dgvInsulationResistance.Rows[i].Cells[2].Value?.ToString(), out var l) ? l : 0;
+                        double hvlv = double.TryParse(dgvInsulationResistance.Rows[i].Cells[3].Value?.ToString(), out var v) ? v : 0;
+                        if (hve == 0 || lve == 0 || hvlv == 0) { MessageBox.Show("Enter IR Values"); return; }
+                    }
+                }
+
+                if (MessageBox.Show("Do you want to Save Data?", "Confirm Save", MessageBoxButtons.YesNo, MessageBoxIcon.Question) == DialogResult.No)
+                    return;
+
+                // Determine result from cell back colors
+                string result = "Pass";
+                for (int i = 0; i < dgvInsulationResistance.RowCount; i++)
+                {
+                    int colEnd = Phase_lV == "Single" ? 1 : 3;
+                    for (int j = 1; j <= colEnd; j++)
+                    {
+                        if (!string.IsNullOrEmpty(dgvInsulationResistance.Rows[i].Cells[j].Value?.ToString()))
+                            if (dgvInsulationResistance.Rows[i].Cells[j].Style.BackColor == Color.Red) { result = "Fail"; break; }
+                    }
+                    if (result == "Fail") break;
+                }
+
                 var test = new InsulationTest
                 {
-                    Id = _savedInsulationId,
+                    Id                = _savedInsulationId,
                     TransformerTestId = GlobalState.BulkMainID,
-                    LotId = _currentLotId,
-                    SerialNumber = _currentSerialNumber,
-                    InsulationTime = Convert.ToInt32(dgvInsulationResistance.Rows[0].Cells[0].Value),
-                    HVE = Convert.ToDecimal(dgvInsulationResistance.Rows[0].Cells[1].Value),
-                    LVE = Convert.ToDecimal(dgvInsulationResistance.Rows[0].Cells[2].Value),
-                    HVLV = Convert.ToDecimal(dgvInsulationResistance.Rows[0].Cells[3].Value),
-                    Temp = Convert.ToInt32(dgvInsulationResistance.Rows[0].Cells[4].Value),
-                    HV_E_Volt = LblHV_E_Volt.Text,
-                    LV_E_Volt = LblLV_E_Volt.Text,
-                    HV_LV_Volt = LblHV_LV_Volt.Text,
-                    Result = result
+                    LotId             = _currentLotId,
+                    SerialNumber      = _currentSerialNumber,
+                    InsulationTime    = Convert.ToInt32(dgvInsulationResistance.Rows[0].Cells[0].Value),
+                    HVE               = Convert.ToDecimal(dgvInsulationResistance.Rows[0].Cells[1].Value),
+                    LVE               = Convert.ToDecimal(dgvInsulationResistance.Rows[0].Cells[2].Value),
+                    HVLV              = Convert.ToDecimal(dgvInsulationResistance.Rows[0].Cells[3].Value),
+                    Temp              = Convert.ToInt32(dgvInsulationResistance.Rows[0].Cells[4].Value),
+                    HV_E_Volt         = LblHV_E_Volt.Text,
+                    LV_E_Volt         = LblLV_E_Volt.Text,
+                    HV_LV_Volt        = LblHV_LV_Volt.Text,
+                    Result            = result
                 };
 
                 var saved = await _testManager.SaveInsulationAsync(GlobalState.BulkMainID, _currentLotId, _currentSerialNumber, test);
                 _savedInsulationId = saved.Id;
-                MessageBox.Show("Insulation Test saved successfully!", "Success", MessageBoxButtons.OK, MessageBoxIcon.Information);
+                MessageBox.Show("Data Saved Successfully", "Success", MessageBoxButtons.OK, MessageBoxIcon.Information);
             }
             catch (Exception ex)
             {
                 _logger.LogError("Error saving Insulation Test", ex);
+                MessageBox.Show($"Save failed: {ex.Message}", "Error", MessageBoxButtons.OK, MessageBoxIcon.Error);
             }
             finally { _isSaving = false; }
         }
-
-        // Load Methods
         private void ResetSavedTestIds()
         {
             _savedWindingResistanceId = 0;
@@ -854,7 +1026,6 @@ namespace Transformer
             foreach (DataGridViewRow row in dgvInsulationResistance.Rows)
                 foreach (DataGridViewCell cell in row.Cells) cell.Value = null;
         }
-
         private void ClearHVGridRows()
         {
             foreach (DataGridViewRow row in dgvHVWindingResistance.Rows)
@@ -1131,13 +1302,13 @@ namespace Transformer
             {
                 _targetWidth = 0;
                 _isExpanding = false;
-                btnToggleSplitter.Text = "▶";
+                btnToggleSplitter.Text = "â–¶";
             }
             else
             {
                 _targetWidth = 108;
                 _isExpanding = true;
-                btnToggleSplitter.Text = "◀";
+                btnToggleSplitter.Text = "â—€";
             }
             _slideTimer.Start();
         }
@@ -1148,13 +1319,13 @@ namespace Transformer
             {
                 _targetWidth = 0;
                 _isExpanding = false;
-                btnRightSlider.Text = "▶";
+                btnRightSlider.Text = "â–¶";
             }
             else
             {
                 _targetWidth = 108;
                 _isExpanding = true;
-                btnRightSlider.Text = "◀";
+                btnRightSlider.Text = "â—€";
             }
             _slideTimerRight.Start();
         }
@@ -1372,7 +1543,7 @@ namespace Transformer
                 GlobalState._TestNo1 = 0;
                 pnlSelectTest.Visible = false;
                 _insulation = false;
-
+                pnlStartLVTest.Visible = true;
                 // Logical check for insulation test
                 if (!ChkVoltage.Checked && ChkInsulation.Checked)
                 {
@@ -2337,7 +2508,7 @@ namespace Transformer
                     }
 
                     StartTest_1 = true;
-                    pnlStartLVTest.Visible = true;
+                    //pnlStartLVTest.Visible = true;
                     GC.Collect();
 
                     //if (Maindisplayclose)
@@ -2571,7 +2742,7 @@ namespace Transformer
                         }
 
                         StartTest_2 = true;
-                        btnHvStart.Visible = true;
+                        //btnHvStart.Visible = true;
                         //if (Maindisplay1close)
                         //{
                         //    FrmBulkMain.BtnEditCust.Enabled = true;
@@ -2626,7 +2797,7 @@ namespace Transformer
             try
             {
                 pnlHvTestParameters.Visible = true;
-                GrpSelectHV.Visible = true;
+                //GrpSelectHV.Visible = true;
 
                 // Safety check: Ensure an item is selected
                 if (pnlRightSlider.SelectedItems.Count > 0)
@@ -2721,7 +2892,7 @@ namespace Transformer
             {
                 formloaded = false;
                 pnlHvTestParameters.Visible = true;
-                GrpSelectHV.Visible = true;
+               // GrpSelectHV.Visible = true;
 
                 // Check if FocusedItem exists to avoid NullReferenceException
                 if (pnlRightSlider.FocusedItem != null)
@@ -2820,6 +2991,7 @@ namespace Transformer
 
                 GlobalState._TestNo2 = 0;
                 GrpSelectHV.Visible = false;
+                btnHvStart.Visible = true;
             }
             catch (Exception ex)
             {
@@ -3726,7 +3898,7 @@ namespace Transformer
                     if (templateData?.Booster != null)
                     {
                         booster_lv = templateData.Booster == "B";
-                        // VB: IIf(nomnl2 = "", 0, nomnl2) — empty string becomes "0"
+                        // VB: IIf(nomnl2 = "", 0, nomnl2) â€” empty string becomes "0"
                         nomnl2_lv = string.IsNullOrEmpty(templateData.Nomnl2) ? "0" : templateData.Nomnl2;
                     }
                     else
@@ -3943,7 +4115,7 @@ namespace Transformer
                 lblsrno_1.Visible = true;
                 lblsrno_1.Text = SerialNo1;
 
-                if (btnRightSlider.Text == "◀")
+                if (btnRightSlider.Text == "â—€")
                 {
                     BtnRightSlider_Click(sender, e);
                 }

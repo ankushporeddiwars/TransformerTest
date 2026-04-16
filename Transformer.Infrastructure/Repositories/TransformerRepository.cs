@@ -162,7 +162,13 @@ namespace Transformer.Infrastructure.Repositories
                         lblPrim       = t.lblPrim,
                         lblSecondary  = t.lblSecondary,
                         PrimaryFour   = t.PrimaryFour,
-                        SecondaryFour = t.SecondaryFour
+                        SecondaryFour = t.SecondaryFour,
+                        Prim_Conn     = t.PrimaryFour,
+                        Sec_Conn      = t.SecondaryFour,
+                        WindPhConn    = t.ResistanceType,
+                        RefTemp       = t.RefTemprature != null ? (double)t.RefTemprature.Value : 75.0,
+                        MetalvalPrim  = t.WindingMaterial != null ? (t.WindingMaterial == 1 ? 234.5 : 225.0) : 234.5,
+                        MetalvalSec   = t.WindingMaterial != null ? (t.WindingMaterial == 1 ? 234.5 : 225.0) : 234.5
                     })
                     .FirstOrDefaultAsync();
             }

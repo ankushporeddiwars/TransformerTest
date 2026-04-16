@@ -211,7 +211,7 @@ namespace Transformer.Infrastructure.Repositories
                 const string sql = @"
                     SELECT DISTINCT
                         INS.TransformerTestId,
-                        LT.SerialNumber,
+                        INS.SerialNumber,
                         INS.CreatedDate,
                         INS.Temp,
                         INS.LVE,
@@ -223,10 +223,8 @@ namespace Transformer.Infrastructure.Repositories
                         INS.LV_E_Volt,
                         INS.HV_LV_Volt
                     FROM InsulationTests INS
-                    INNER JOIN Lots L             ON L.MainID = INS.TransformerTestId
-                    INNER JOIN LotTransformers LT ON LT.LotId = L.Id
                     WHERE INS.TransformerTestId = @mainid
-                      AND LT.SerialNumber       = @srno";
+                      AND INS.SerialNumber       = @srno";
 
                 return await (await Db()).SqlQueryRaw<InsulationReportDto>(sql,
                         new SqlParameter("@mainid", mainId),
