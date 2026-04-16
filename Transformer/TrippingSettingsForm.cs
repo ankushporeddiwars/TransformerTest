@@ -1,4 +1,5 @@
 using System;
+using System.Drawing;
 using System.Threading.Tasks;
 using System.Windows.Forms;
 using Transformer.Applications.Interfaces;
@@ -18,6 +19,33 @@ namespace Transformer
             MaterialSkin.MaterialSkinManager.Instance.AddFormToManage(this);
             _trippingSettingsService = trippingSettingsService;
             _logger = logger;
+        }
+
+        protected override void OnShown(EventArgs e)
+        {
+            base.OnShown(e);
+            SetInputBackColorRecursive(this);
+            SetFontRecursive(this, 10F);
+        }
+
+        private static void SetFontRecursive(Control parent, float size)
+        {
+            foreach (Control c in parent.Controls)
+            {
+                if (c is not MaterialSkin.Controls.MaterialForm &&
+                    c is not MaterialSkin.Controls.MaterialButton)
+                    c.Font = new System.Drawing.Font(c.Font.FontFamily, size, c.Font.Style);
+                if (c.HasChildren) SetFontRecursive(c, size);
+            }
+        }
+
+        private static void SetInputBackColorRecursive(Control parent)
+        {
+            foreach (Control c in parent.Controls)
+            {
+                if (c is TextBox || c is ComboBox) c.BackColor = Color.White;
+                if (c.HasChildren) SetInputBackColorRecursive(c);
+            }
         }
 
         private async void TrippingSettingsForm_Load(object sender, EventArgs e)
@@ -137,8 +165,8 @@ namespace Transformer
                 else
                     await _trippingSettingsService.UpdateTrippingSettingsAsync(settings);
 
-                MessageBox.Show("Updated Values In Systems");
-                this.Close();
+                MessageBox.Show("Data Saved Successfully!!!");
+                
             }
             catch (Exception ex)
             {
