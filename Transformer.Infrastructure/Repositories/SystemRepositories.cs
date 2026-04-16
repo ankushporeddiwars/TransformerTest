@@ -1,4 +1,4 @@
-using Microsoft.EntityFrameworkCore;
+﻿using Microsoft.EntityFrameworkCore;
 using System.Collections.Generic;
 using System.Linq;
 using System.Threading.Tasks;
@@ -69,18 +69,13 @@ namespace Transformer.Infrastructure.Repositories
         }
 
         public async Task<TrippingSettings> GetByIdAsync(int id)
-        {
-            return await _context.TrippingSettings.FindAsync(id);
-        }
+            => await _context.TrippingSettings.FindAsync(id);
 
         public async Task<IEnumerable<TrippingSettings>> GetAllAsync()
-        {
-            return await _context.TrippingSettings.ToListAsync();
-        }
+            => await _context.TrippingSettings.ToListAsync();
 
         public async Task<TrippingSettings> AddAsync(TrippingSettings trippingSettings)
         {
-            _logger.LogInfo($"Adding new tripping setting: {trippingSettings.TestType}");
             await _context.TrippingSettings.AddAsync(trippingSettings);
             await _context.SaveChangesAsync();
             return trippingSettings;
@@ -88,21 +83,27 @@ namespace Transformer.Infrastructure.Repositories
 
         public async Task UpdateAsync(TrippingSettings trippingSettings)
         {
-            _logger.LogInfo($"Updating tripping setting: {trippingSettings.TestType}");
-            trippingSettings.ModifiedDate = System.DateTime.Now;
             _context.TrippingSettings.Update(trippingSettings);
             await _context.SaveChangesAsync();
         }
 
         public async Task DeleteAsync(int id)
         {
-            _logger.LogInfo($"Deleting tripping setting with ID: {id}");
-            var trippingSettings = await GetByIdAsync(id);
-            if (trippingSettings != null)
+            var entity = await GetByIdAsync(id);
+            if (entity != null)
             {
-                _context.TrippingSettings.Remove(trippingSettings);
+                _context.TrippingSettings.Remove(entity);
                 await _context.SaveChangesAsync();
             }
+        }
+
+        public async Task<TblCTPanel> GetCTPanelAsync()
+            => await _context.TblCTPanels.FirstOrDefaultAsync();
+
+        public async Task UpdateCTPanelAsync(TblCTPanel ctPanel)
+        {
+            _context.TblCTPanels.Update(ctPanel);
+            await _context.SaveChangesAsync();
         }
     }
 

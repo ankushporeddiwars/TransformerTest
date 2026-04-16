@@ -1,6 +1,4 @@
 using System;
-using System.Drawing;
-using System.Linq;
 using System.Threading.Tasks;
 using System.Windows.Forms;
 using Transformer.Applications.Interfaces;
@@ -13,8 +11,6 @@ namespace Transformer
     {
         private readonly TrippingSettingsService _trippingSettingsService;
         private readonly ILogger _logger;
-        private TrippingSettings _currentTrippingSettings;
-        private bool _isEditMode = false;
 
         public TrippingSettingsForm(TrippingSettingsService trippingSettingsService, ILogger logger)
         {
@@ -22,249 +18,171 @@ namespace Transformer
             MaterialSkin.MaterialSkinManager.Instance.AddFormToManage(this);
             _trippingSettingsService = trippingSettingsService;
             _logger = logger;
-            SetupForm();
-        }
-
-        private void SetupForm()
-        {
-            this.Load += TrippingSettingsForm_Load;
-            btnNew.Click += BtnNew_Click;
-            btnEdit.Click += BtnEdit_Click;
-            btnSave.Click += BtnSave_Click;
-            btnDelete.Click += BtnDelete_Click;
-            btnCancel.Click += BtnCancel_Click;
-            dgvTrippingSettings.SelectionChanged += DgvTrippingSettings_SelectionChanged;
-            
-            SetButtonStates(false);
-            LoadTestTypes();
-            LoadUnits();
-        }
-
-        private void LoadTestTypes()
-        {
-            cmbTestType.Items.AddRange(new string[] {
-                "Winding Resistance",
-                "Voltage Ratio",
-                "Insulation Resistance",
-                "No Load Loss",
-                "Load Loss",
-                "Induced Over Voltage",
-                "High Voltage"
-            });
-        }
-
-        private void LoadUnits()
-        {
-            cmbUnit.Items.AddRange(new string[] {
-                "Ω", "mΩ", "kΩ", "MΩ",
-                "V", "kV", "mV",
-                "A", "mA", "kA",
-                "W", "kW", "MW",
-                "%", "Hz", "s"
-            });
         }
 
         private async void TrippingSettingsForm_Load(object sender, EventArgs e)
         {
-            await LoadTrippingSettingsAsync();
-        }
-
-        private async Task LoadTrippingSettingsAsync()
-        {
             try
             {
-                var settings = await _trippingSettingsService.GetAllTrippingSettingsAsync();
-                dgvTrippingSettings.DataSource = settings.ToList();
-                
-                // Configure DataGridView columns
-                if (dgvTrippingSettings.Columns.Count > 0)
+                var ctPanel = await _trippingSettingsService.GetCTPanelAsync();
+                if (ctPanel != null)
                 {
-                    dgvTrippingSettings.Columns["Id"].Visible = false;
-                    dgvTrippingSettings.Columns["CreatedDate"].HeaderText = "Created";
-                    dgvTrippingSettings.Columns["ModifiedDate"].HeaderText = "Modified";
-                    dgvTrippingSettings.Columns["TestType"].HeaderText = "Test Type";
-                    dgvTrippingSettings.Columns["MinValue"].HeaderText = "Min Value";
-                    dgvTrippingSettings.Columns["MaxValue"].HeaderText = "Max Value";
-                    dgvTrippingSettings.Columns["Unit"].HeaderText = "Unit";
-                    dgvTrippingSettings.Columns["IsEnabled"].HeaderText = "Enabled";
-                    dgvTrippingSettings.Columns["Description"].HeaderText = "Description";
+                    ChkNllLeadRes.Checked  = ctPanel.NLLChkTestLeadResist == 1;
+                    TxtNllLeadRes.Text     = ctPanel.NLLTestLeadResist ?? "0";
+                    TxtLeadRes.Checked     = ctPanel.ChkTestLeadResist == 1;
+                    textBox4.Text          = ctPanel.TestLeadResist ?? "0";
+                    TxtReportNo.Text       = ctPanel.ReportNo ?? "";
+                    TxtULRno.Text          = ctPanel.ULRNo ?? "";
+                    txtLocation.Text       = ctPanel.Location ?? "";
+                }
+
+                var trips = await _trippingSettingsService.GetAllTrippingSettingsAsync();
+                var dt = System.Linq.Enumerable.FirstOrDefault(trips);
+                if (dt != null)
+                {
+                    TxtNll_U_Curr.Text   = dt.Nll_U_Curr ?? "";
+                    TxtNll_V_Curr.Text   = dt.Nll_V_Curr ?? "";
+                    TxtNll_W_Curr.Text   = dt.Nll_W_Curr ?? "";
+                    TxtNll_U_Vol.Text    = dt.Nll_U_Vol  ?? "";
+                    TxtNll_V_Vol.Text    = dt.Nll_V_Vol  ?? "";
+                    TxtNll_W_Vol.Text    = dt.Nll_W_Vol  ?? "";
+                    TxtLL_U_Curr.Text    = dt.Ll_U_Curr  ?? "";
+                    TxtLL_V_Curr.Text    = dt.Ll_V_Curr  ?? "";
+                    TxtLL_W_Curr.Text    = dt.LL_W_Curr  ?? "";
+                    TxtLL_U_Vol.Text     = dt.LL_U_Vol   ?? "";
+                    TxtLL_V_Vol.Text     = dt.LL_V_Vol   ?? "";
+                    TxtLL_W_Vol.Text     = dt.LL_W_Vol   ?? "";
+                    txtindvol_cur1.Text  = dt.Iov_U_Curr ?? "0";
+                    txtindvol_cur2.Text  = dt.Iov_V_Curr ?? "0";
+                    txtindvol_cur3.Text  = dt.Iov_W_Curr ?? "0";
+                    TxtIov_U_Vol.Text = dt.Iov_U_Vol ?? "";
+                    TxtIov_V_Vol.Text = dt.Iov_V_Vol ?? "";
+                    TxtIov_W_Vol.Text = dt.Iov_W_Vol ?? "";
+                    txthvkv.Text         = dt.Hvkv        ?? "";
+                    txtlvkv.Text         = dt.Lvkv        ?? "";
+                    txthv_amp.Text       = dt.Hv_Amp      ?? "";
+                    txtlv_amp.Text       = dt.Lv_Amp      ?? "";
+                    txtNLLAvgVolt.Text   = dt.NLLAvgVolt  ?? "0";
+                    txtIOVTAvgVolt.Text  = dt.IOVTAvgVolt ?? "0";
+                    ChkAuto.Checked      = dt.ChkAuto ?? false;
                 }
             }
             catch (Exception ex)
             {
-                _logger.LogError("TrippingSettingsForm: Error loading tripping settings", ex);
+                _logger.LogError("TrippingSettingsForm_Load", ex);
             }
         }
 
-        private void BtnNew_Click(object sender, EventArgs e)
+        private async void btnSave_Click(object sender, EventArgs e)
         {
-            _isEditMode = false;
-            _currentTrippingSettings = new TrippingSettings();
-            ClearForm();
-            SetButtonStates(true);
-            cmbTestType.Focus();
-        }
-
-        private void BtnEdit_Click(object sender, EventArgs e)
-        {
-            if (dgvTrippingSettings.SelectedRows.Count > 0)
-            {
-                _isEditMode = true;
-                var selectedSettings = (TrippingSettings)dgvTrippingSettings.SelectedRows[0].DataBoundItem;
-                _currentTrippingSettings = selectedSettings;
-                PopulateForm(selectedSettings);
-                SetButtonStates(true);
-                cmbTestType.Focus();
-            }
-        }
-
-        private async void BtnSave_Click(object sender, EventArgs e)
-        {
-            if (!ValidateForm()) return;
-
             try
             {
-                _currentTrippingSettings.TestType = cmbTestType.Text;
-                _currentTrippingSettings.MinValue = decimal.Parse(txtMinValue.Text);
-                _currentTrippingSettings.MaxValue = decimal.Parse(txtMaxValue.Text);
-                _currentTrippingSettings.Unit = cmbUnit.Text;
-                _currentTrippingSettings.IsEnabled = chkIsEnabled.Checked;
-                _currentTrippingSettings.Description = txtDescription.Text.Trim();
-
-                if (_isEditMode)
+                if (string.IsNullOrEmpty(TxtReportNo.Text))
                 {
-                    await _trippingSettingsService.UpdateTrippingSettingsAsync(_currentTrippingSettings);
-                    MessageBox.Show("Tripping settings updated successfully!", "Success", MessageBoxButtons.OK, MessageBoxIcon.Information);
+                    MessageBox.Show("Please Enter Report Number.");
+                    TxtReportNo.Focus();
+                    return;
                 }
+
+                // Update TblCTPanel
+                var ctPanel = await _trippingSettingsService.GetCTPanelAsync();
+                if (ctPanel != null)
+                {
+                    ctPanel.NLLChkTestLeadResist = ChkNllLeadRes.Checked ? 1 : 0;
+                    ctPanel.NLLTestLeadResist    = TxtNllLeadRes.Text;
+                    ctPanel.ChkTestLeadResist    = TxtLeadRes.Checked ? 1 : 0;
+                    ctPanel.TestLeadResist       = textBox4.Text;
+                    ctPanel.ReportNo             = TxtReportNo.Text.Replace("'", "''");
+                    ctPanel.ULRNo                = TxtULRno.Text.Replace("'", "''");
+                    ctPanel.Location             = txtLocation.Text.Replace("'", "''");
+                    await _trippingSettingsService.UpdateCTPanelAsync(ctPanel);
+                }
+
+                // Delete existing and insert new trip_settings
+                var existing = System.Linq.Enumerable.FirstOrDefault(
+                    await _trippingSettingsService.GetAllTrippingSettingsAsync());
+
+                var settings = new TrippingSettings
+                {
+                    Id           = existing?.Id ?? 0,
+                    Nll_U_Curr   = TxtNll_U_Curr.Text,
+                    Nll_V_Curr   = TxtNll_V_Curr.Text,
+                    Nll_W_Curr   = TxtNll_W_Curr.Text,
+                    Nll_U_Vol    = TxtNll_U_Vol.Text,
+                    Nll_V_Vol    = TxtNll_V_Vol.Text,
+                    Nll_W_Vol    = TxtNll_W_Vol.Text,
+                    Ll_U_Curr    = TxtLL_U_Curr.Text,
+                    Ll_V_Curr    = TxtLL_V_Curr.Text,
+                    LL_W_Curr    = TxtLL_W_Curr.Text,
+                    LL_U_Vol     = TxtLL_U_Vol.Text,
+                    LL_V_Vol     = TxtLL_V_Vol.Text,
+                    LL_W_Vol     = TxtLL_W_Vol.Text,
+                    Iov_U_Vol = TxtIov_U_Vol.Text,
+                    Iov_V_Vol = TxtIov_V_Vol.Text,
+                    Iov_W_Vol = TxtIov_W_Vol.Text,
+                    Hvkv         = txthvkv.Text,
+                    Lvkv         = txtlvkv.Text,
+                    Hv_Amp       = txthv_amp.Text,
+                    Lv_Amp       = txtlv_amp.Text,
+                    Iov_U_Curr   = txtindvol_cur1.Text,
+                    Iov_V_Curr   = txtindvol_cur2.Text,
+                    Iov_W_Curr   = txtindvol_cur3.Text,
+                    NLLAvgVolt   = txtNLLAvgVolt.Text,
+                    ChkAuto      = ChkAuto.Checked,
+                    IOVTAvgVolt  = txtIOVTAvgVolt.Text
+                };
+
+                if (existing == null)
+                    await _trippingSettingsService.CreateTrippingSettingsAsync(settings);
                 else
-                {
-                    await _trippingSettingsService.CreateTrippingSettingsAsync(_currentTrippingSettings);
-                    MessageBox.Show("Tripping settings created successfully!", "Success", MessageBoxButtons.OK, MessageBoxIcon.Information);
-                }
+                    await _trippingSettingsService.UpdateTrippingSettingsAsync(settings);
 
-                await LoadTrippingSettingsAsync();
-                ClearForm();
-                SetButtonStates(false);
+                MessageBox.Show("Updated Values In Systems");
+                this.Close();
             }
             catch (Exception ex)
             {
-                _logger.LogError("TrippingSettingsForm: Error saving tripping settings", ex);
+                _logger.LogError("TrippingSettingsForm.btnSave_Click", ex);
+                MessageBox.Show($"Save failed: {ex.Message}");
             }
         }
 
-        private async void BtnDelete_Click(object sender, EventArgs e)
+        private void btnCancel_Click(object sender, EventArgs e) => this.Close();
+
+        private void TxtNll_U_Curr_TextChanged(object sender, EventArgs e)
         {
-            if (dgvTrippingSettings.SelectedRows.Count > 0)
-            {
-                var selectedSettings = (TrippingSettings)dgvTrippingSettings.SelectedRows[0].DataBoundItem;
-                
-                var result = MessageBox.Show($"Are you sure you want to delete tripping setting for '{selectedSettings.TestType}'?", 
-                    "Confirm Delete", MessageBoxButtons.YesNo, MessageBoxIcon.Question);
-                
-                if (result == DialogResult.Yes)
-                {
-                    try
-                    {
-                        await _trippingSettingsService.DeleteTrippingSettingsAsync(selectedSettings.Id);
-                        MessageBox.Show("Tripping settings deleted successfully!", "Success", MessageBoxButtons.OK, MessageBoxIcon.Information);
-                        await LoadTrippingSettingsAsync();
-                        ClearForm();
-                    }
-                    catch (Exception ex)
-                    {
-                        _logger.LogError("TrippingSettingsForm: Error deleting tripping settings", ex);
-                    }
-                }
-            }
+            TxtNll_V_Curr.Text = TxtNll_U_Curr.Text;
+            TxtNll_W_Curr.Text = TxtNll_U_Curr.Text;
         }
 
-        private void BtnCancel_Click(object sender, EventArgs e)
+        private void TxtNll_U_Vol_TextChanged(object sender, EventArgs e)
         {
-            ClearForm();
-            SetButtonStates(false);
+            TxtNll_V_Vol.Text = TxtNll_U_Vol.Text;
+            TxtNll_W_Vol.Text = TxtNll_U_Vol.Text;
         }
 
-        private void DgvTrippingSettings_SelectionChanged(object sender, EventArgs e)
+        private void TxtLL_U_Curr_TextChanged(object sender, EventArgs e)
         {
-            btnEdit.Enabled = dgvTrippingSettings.SelectedRows.Count > 0;
-            btnDelete.Enabled = dgvTrippingSettings.SelectedRows.Count > 0;
+            TxtLL_V_Curr.Text = TxtLL_U_Curr.Text;
+            TxtLL_W_Curr.Text = TxtLL_U_Curr.Text;
         }
 
-        private bool ValidateForm()
+        private void TxtLL_U_Vol_TextChanged(object sender, EventArgs e)
         {
-            if (string.IsNullOrWhiteSpace(cmbTestType.Text))
-            {
-                MessageBox.Show("Test Type is required.", "Validation Error", MessageBoxButtons.OK, MessageBoxIcon.Warning);
-                cmbTestType.Focus();
-                return false;
-            }
-
-            if (!decimal.TryParse(txtMinValue.Text, out _))
-            {
-                MessageBox.Show("Min Value must be a valid number.", "Validation Error", MessageBoxButtons.OK, MessageBoxIcon.Warning);
-                txtMinValue.Focus();
-                return false;
-            }
-
-            if (!decimal.TryParse(txtMaxValue.Text, out _))
-            {
-                MessageBox.Show("Max Value must be a valid number.", "Validation Error", MessageBoxButtons.OK, MessageBoxIcon.Warning);
-                txtMaxValue.Focus();
-                return false;
-            }
-
-            if (decimal.Parse(txtMinValue.Text) >= decimal.Parse(txtMaxValue.Text))
-            {
-                MessageBox.Show("Min Value must be less than Max Value.", "Validation Error", MessageBoxButtons.OK, MessageBoxIcon.Warning);
-                txtMinValue.Focus();
-                return false;
-            }
-
-            if (string.IsNullOrWhiteSpace(cmbUnit.Text))
-            {
-                MessageBox.Show("Unit is required.", "Validation Error", MessageBoxButtons.OK, MessageBoxIcon.Warning);
-                cmbUnit.Focus();
-                return false;
-            }
-
-            return true;
+            TxtLL_V_Vol.Text = TxtLL_U_Vol.Text;
+            TxtLL_W_Vol.Text = TxtLL_U_Vol.Text;
         }
 
-        private void ClearForm()
+        private void TxtIov_U_Vol_TextChanged(object sender, EventArgs e)
         {
-            cmbTestType.SelectedIndex = -1;
-            txtMinValue.Clear();
-            txtMaxValue.Clear();
-            cmbUnit.SelectedIndex = -1;
-            chkIsEnabled.Checked = true;
-            txtDescription.Clear();
+            TxtIov_V_Vol.Text = TxtIov_U_Vol.Text;
+            TxtIov_W_Vol.Text = TxtIov_U_Vol.Text;
         }
 
-        private void PopulateForm(TrippingSettings settings)
+        private void txtindvol_cur1_TextChanged(object sender, EventArgs e)
         {
-            cmbTestType.Text = settings.TestType;
-            txtMinValue.Text = settings.MinValue.ToString();
-            txtMaxValue.Text = settings.MaxValue.ToString();
-            cmbUnit.Text = settings.Unit;
-            chkIsEnabled.Checked = settings.IsEnabled;
-            txtDescription.Text = settings.Description;
-        }
-
-        private void SetButtonStates(bool isEditing)
-        {
-            btnNew.Enabled = !isEditing;
-            btnEdit.Enabled = !isEditing && dgvTrippingSettings.SelectedRows.Count > 0;
-            btnSave.Enabled = isEditing;
-            btnCancel.Enabled = isEditing;
-            btnDelete.Enabled = !isEditing && dgvTrippingSettings.SelectedRows.Count > 0;
-            
-            // Enable/disable form controls
-            cmbTestType.Enabled = isEditing;
-            txtMinValue.Enabled = isEditing;
-            txtMaxValue.Enabled = isEditing;
-            cmbUnit.Enabled = isEditing;
-            chkIsEnabled.Enabled = isEditing;
-            txtDescription.Enabled = isEditing;
+            txtindvol_cur2.Text = txtindvol_cur1.Text;
+            txtindvol_cur3.Text = txtindvol_cur1.Text;
         }
     }
 }

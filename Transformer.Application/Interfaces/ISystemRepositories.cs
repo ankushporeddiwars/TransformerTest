@@ -20,6 +20,8 @@ namespace Transformer.Applications.Interfaces
         Task<TrippingSettings> AddAsync(TrippingSettings trippingSettings);
         Task UpdateAsync(TrippingSettings trippingSettings);
         Task DeleteAsync(int id);
+        Task<TblCTPanel> GetCTPanelAsync();
+        Task UpdateCTPanelAsync(TblCTPanel ctPanel);
     }
 
     public interface IInstrumentSettingsRepository

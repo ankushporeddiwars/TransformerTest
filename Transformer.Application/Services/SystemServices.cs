@@ -1,4 +1,4 @@
-using System.Collections.Generic;
+﻿using System.Collections.Generic;
 using System.Threading.Tasks;
 using Transformer.Applications.DTOs;
 using Transformer.Applications.Interfaces;
@@ -104,29 +104,25 @@ namespace Transformer.Applications.Services
         }
 
         public async Task<IEnumerable<TrippingSettings>> GetAllTrippingSettingsAsync()
-        {
-            return await _trippingSettingsRepository.GetAllAsync();
-        }
+            => await _trippingSettingsRepository.GetAllAsync();
 
         public async Task<TrippingSettings> GetTrippingSettingsByIdAsync(int id)
-        {
-            return await _trippingSettingsRepository.GetByIdAsync(id);
-        }
+            => await _trippingSettingsRepository.GetByIdAsync(id);
 
         public async Task<TrippingSettings> CreateTrippingSettingsAsync(TrippingSettings trippingSettings)
-        {
-            return await _trippingSettingsRepository.AddAsync(trippingSettings);
-        }
+            => await _trippingSettingsRepository.AddAsync(trippingSettings);
 
         public async Task UpdateTrippingSettingsAsync(TrippingSettings trippingSettings)
-        {
-            await _trippingSettingsRepository.UpdateAsync(trippingSettings);
-        }
+            => await _trippingSettingsRepository.UpdateAsync(trippingSettings);
 
         public async Task DeleteTrippingSettingsAsync(int id)
-        {
-            await _trippingSettingsRepository.DeleteAsync(id);
-        }
+            => await _trippingSettingsRepository.DeleteAsync(id);
+
+        public async Task<TblCTPanel> GetCTPanelAsync()
+            => await _trippingSettingsRepository.GetCTPanelAsync();
+
+        public async Task UpdateCTPanelAsync(TblCTPanel ctPanel)
+            => await _trippingSettingsRepository.UpdateCTPanelAsync(ctPanel);
     }
 
     public class InstrumentSettingsService

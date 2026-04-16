@@ -41,16 +41,40 @@ namespace Transformer.Infrastructure.Migrations
 
             modelBuilder.Entity("Transformer.Applications.DTOs.BulkMainDetailDto", b =>
                 {
+                    b.Property<double>("MetalvalPrim")
+                        .HasColumnType("float");
+
+                    b.Property<double>("MetalvalSec")
+                        .HasColumnType("float");
+
                     b.Property<string>("Prim_Conn")
                         .HasColumnType("nvarchar(max)");
 
                     b.Property<string>("Prim_not4")
                         .HasColumnType("nvarchar(max)");
 
+                    b.Property<string>("PrimaryFour")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<double>("RefTemp")
+                        .HasColumnType("float");
+
                     b.Property<string>("Sec_Conn")
                         .HasColumnType("nvarchar(max)");
 
                     b.Property<string>("Sec_not4")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<string>("SecondaryFour")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<string>("WindPhConn")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<string>("lblPrim")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<string>("lblSecondary")
                         .HasColumnType("nvarchar(max)");
 
                     b.ToTable((string)null);
@@ -79,14 +103,26 @@ namespace Transformer.Infrastructure.Migrations
 
             modelBuilder.Entity("Transformer.Applications.DTOs.RatedVoltageResult", b =>
                 {
-                    b.Property<decimal>("RatedVolP1")
-                        .HasColumnType("decimal(18,2)");
+                    b.Property<int?>("MainId")
+                        .HasColumnType("int");
 
-                    b.Property<decimal>("RatedVolS1")
-                        .HasColumnType("decimal(18,2)");
+                    b.Property<double?>("RatedVolP1")
+                        .HasColumnType("float");
 
-                    b.Property<decimal>("Ratio")
-                        .HasColumnType("decimal(18,2)");
+                    b.Property<double?>("RatedVolS1")
+                        .HasColumnType("float");
+
+                    b.Property<double?>("Ratio")
+                        .HasColumnType("float");
+
+                    b.Property<int?>("TapNo")
+                        .HasColumnType("int");
+
+                    b.Property<string>("VolVar1Wind")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<double?>("VolVariation")
+                        .HasColumnType("float");
 
                     b.ToTable((string)null);
 
@@ -111,9 +147,8 @@ namespace Transformer.Infrastructure.Migrations
                     b.Property<int>("TapNo")
                         .HasColumnType("int");
 
-                    b.Property<string>("VolVariation")
-                        .IsRequired()
-                        .HasColumnType("nvarchar(max)");
+                    b.Property<double?>("VolVariation")
+                        .HasColumnType("float");
 
                     b.ToTable((string)null);
 
@@ -2367,36 +2402,84 @@ namespace Transformer.Infrastructure.Migrations
 
                     SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("Id"));
 
-                    b.Property<DateTime>("CreatedDate")
-                        .HasColumnType("datetime2");
-
-                    b.Property<string>("Description")
-                        .IsRequired()
-                        .HasColumnType("nvarchar(max)");
-
-                    b.Property<bool>("IsEnabled")
+                    b.Property<bool?>("ChkAuto")
                         .HasColumnType("bit");
 
-                    b.Property<decimal>("MaxValue")
-                        .HasColumnType("decimal(18,2)");
-
-                    b.Property<decimal>("MinValue")
-                        .HasColumnType("decimal(18,2)");
-
-                    b.Property<DateTime?>("ModifiedDate")
-                        .HasColumnType("datetime2");
-
-                    b.Property<string>("TestType")
-                        .IsRequired()
+                    b.Property<string>("Hv_Amp")
                         .HasColumnType("nvarchar(max)");
 
-                    b.Property<string>("Unit")
-                        .IsRequired()
+                    b.Property<string>("Hvkv")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<string>("IOVTAvgVolt")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<string>("Iov_U_Curr")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<string>("Iov_U_Vol")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<string>("Iov_V_Curr")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<string>("Iov_V_Vol")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<string>("Iov_W_Curr")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<string>("Iov_W_Vol")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<string>("LL_U_Vol")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<string>("LL_V_Vol")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<string>("LL_W_Curr")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<string>("LL_W_Vol")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<string>("Ll_U_Curr")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<string>("Ll_V_Curr")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<string>("Lv_Amp")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<string>("Lvkv")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<string>("NLLAvgVolt")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<string>("Nll_U_Curr")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<string>("Nll_U_Vol")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<string>("Nll_V_Curr")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<string>("Nll_V_Vol")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<string>("Nll_W_Curr")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<string>("Nll_W_Vol")
                         .HasColumnType("nvarchar(max)");
 
                     b.HasKey("Id");
 
-                    b.ToTable("TrippingSettings");
+                    b.ToTable("trip_settings");
                 });
 
             modelBuilder.Entity("Transformer.Domain.Entities.TypeMaster", b =>
