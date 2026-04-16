@@ -216,6 +216,15 @@ namespace Transformer
             lblDesignData = new Label();
             chkAutoSerial = new CheckBox();
             lblTitle = new Label();
+            Rdo1 = new RadioButton();
+            Rdo3 = new RadioButton();
+            groupBox5 = new GroupBox();
+            txtlltrip_U = new TextBox();
+            txtlltrip_V = new TextBox();
+            txtlltrip_W = new TextBox();
+            label53 = new Label();
+            label54 = new Label();
+            label55 = new Label();
             pnlMain.SuspendLayout();
             pnlSecond.SuspendLayout();
             groupBox1.SuspendLayout();
@@ -238,6 +247,7 @@ namespace Transformer
             tabNote.SuspendLayout();
             pnlFirst.SuspendLayout();
             ((System.ComponentModel.ISupportInitialize)numTransformers).BeginInit();
+            groupBox5.SuspendLayout();
             SuspendLayout();
             // 
             // pnlMain
@@ -1862,6 +1872,7 @@ namespace Transformer
             // tabLoadLoss
             // 
             tabLoadLoss.BackColor = Color.White;
+            tabLoadLoss.Controls.Add(groupBox5);
             tabLoadLoss.Controls.Add(grbCalculation);
             tabLoadLoss.Controls.Add(label42);
             tabLoadLoss.Controls.Add(label43);
@@ -1887,10 +1898,12 @@ namespace Transformer
             // grbCalculation
             // 
             grbCalculation.BackColor = Color.White;
+            grbCalculation.Controls.Add(Rdo1);
+            grbCalculation.Controls.Add(Rdo3);
             grbCalculation.Controls.Add(radioButton2);
-            grbCalculation.Location = new Point(1188, 103);
+            grbCalculation.Location = new Point(1188, 28);
             grbCalculation.Name = "grbCalculation";
-            grbCalculation.Size = new Size(861, 116);
+            grbCalculation.Size = new Size(861, 226);
             grbCalculation.TabIndex = 37;
             grbCalculation.TabStop = false;
             grbCalculation.Text = "Calculation Method";
@@ -1900,7 +1913,7 @@ namespace Transformer
             radioButton2.AutoSize = true;
             radioButton2.Checked = true;
             radioButton2.Font = new Font("Microsoft Sans Serif", 9F, FontStyle.Bold);
-            radioButton2.Location = new Point(38, 49);
+            radioButton2.Location = new Point(37, 96);
             radioButton2.Name = "radioButton2";
             radioButton2.Size = new Size(797, 33);
             radioButton2.TabIndex = 0;
@@ -2606,6 +2619,110 @@ namespace Transformer
             lblTitle.Size = new Size(100, 23);
             lblTitle.TabIndex = 0;
             // 
+            // Rdo1
+            // 
+            Rdo1.AutoSize = true;
+            Rdo1.Checked = true;
+            Rdo1.Font = new Font("Microsoft Sans Serif", 9F, FontStyle.Bold);
+            Rdo1.Location = new Point(37, 44);
+            Rdo1.Name = "Rdo1";
+            Rdo1.Size = new Size(532, 33);
+            Rdo1.TabIndex = 0;
+            Rdo1.TabStop = true;
+            Rdo1.Text = "Load Loss  && %Z  based on Direct Method";
+            Rdo1.UseVisualStyleBackColor = true;
+            // 
+            // Rdo3
+            // 
+            Rdo3.AutoSize = true;
+            Rdo3.Checked = true;
+            Rdo3.Font = new Font("Microsoft Sans Serif", 9F, FontStyle.Bold);
+            Rdo3.Location = new Point(37, 144);
+            Rdo3.Name = "Rdo3";
+            Rdo3.Size = new Size(489, 33);
+            Rdo3.TabIndex = 0;
+            Rdo3.TabStop = true;
+            Rdo3.Text = "Load Loss && %Z  based on I²R Method";
+            Rdo3.UseVisualStyleBackColor = true;
+            // 
+            // groupBox5
+            // 
+            groupBox5.Controls.Add(label55);
+            groupBox5.Controls.Add(label54);
+            groupBox5.Controls.Add(label53);
+            groupBox5.Controls.Add(txtlltrip_W);
+            groupBox5.Controls.Add(txtlltrip_V);
+            groupBox5.Controls.Add(txtlltrip_U);
+            groupBox5.Location = new Point(1188, 268);
+            groupBox5.Name = "groupBox5";
+            groupBox5.Size = new Size(861, 119);
+            groupBox5.TabIndex = 38;
+            groupBox5.TabStop = false;
+            groupBox5.Text = "Current Trip(%)";
+            // 
+            // txtlltrip_U
+            // 
+            txtlltrip_U.Font = new Font("Microsoft Sans Serif", 9F, FontStyle.Bold);
+            txtlltrip_U.Location = new Point(173, 67);
+            txtlltrip_U.Margin = new Padding(6);
+            txtlltrip_U.Name = "txtlltrip_U";
+            txtlltrip_U.Size = new Size(155, 35);
+            txtlltrip_U.TabIndex = 34;
+            txtlltrip_U.TextAlign = HorizontalAlignment.Center;
+            // 
+            // txtlltrip_V
+            // 
+            txtlltrip_V.Font = new Font("Microsoft Sans Serif", 9F, FontStyle.Bold);
+            txtlltrip_V.Location = new Point(366, 67);
+            txtlltrip_V.Margin = new Padding(6);
+            txtlltrip_V.Name = "txtlltrip_V";
+            txtlltrip_V.Size = new Size(155, 35);
+            txtlltrip_V.TabIndex = 34;
+            txtlltrip_V.TextAlign = HorizontalAlignment.Center;
+            // 
+            // txtlltrip_W
+            // 
+            txtlltrip_W.Font = new Font("Microsoft Sans Serif", 9F, FontStyle.Bold);
+            txtlltrip_W.Location = new Point(578, 67);
+            txtlltrip_W.Margin = new Padding(6);
+            txtlltrip_W.Name = "txtlltrip_W";
+            txtlltrip_W.Size = new Size(155, 35);
+            txtlltrip_W.TabIndex = 34;
+            txtlltrip_W.TextAlign = HorizontalAlignment.Center;
+            // 
+            // label53
+            // 
+            label53.AutoSize = true;
+            label53.Font = new Font("Microsoft Sans Serif", 9F, FontStyle.Bold);
+            label53.Location = new Point(230, 28);
+            label53.Margin = new Padding(6, 0, 6, 0);
+            label53.Name = "label53";
+            label53.Size = new Size(29, 29);
+            label53.TabIndex = 36;
+            label53.Text = "A";
+            // 
+            // label54
+            // 
+            label54.AutoSize = true;
+            label54.Font = new Font("Microsoft Sans Serif", 9F, FontStyle.Bold);
+            label54.Location = new Point(420, 28);
+            label54.Margin = new Padding(6, 0, 6, 0);
+            label54.Name = "label54";
+            label54.Size = new Size(30, 29);
+            label54.TabIndex = 36;
+            label54.Text = "B";
+            // 
+            // label55
+            // 
+            label55.AutoSize = true;
+            label55.Font = new Font("Microsoft Sans Serif", 9F, FontStyle.Bold);
+            label55.Location = new Point(619, 28);
+            label55.Margin = new Padding(6, 0, 6, 0);
+            label55.Name = "label55";
+            label55.Size = new Size(31, 29);
+            label55.TabIndex = 36;
+            label55.Text = "C";
+            // 
             // NewTransformerForm
             // 
             AutoScaleDimensions = new SizeF(13F, 32F);
@@ -2655,6 +2772,8 @@ namespace Transformer
             pnlFirst.ResumeLayout(false);
             pnlFirst.PerformLayout();
             ((System.ComponentModel.ISupportInitialize)numTransformers).EndInit();
+            groupBox5.ResumeLayout(false);
+            groupBox5.PerformLayout();
             ResumeLayout(false);
         }
 
@@ -2863,5 +2982,14 @@ namespace Transformer
         private ComboBox CmbLVtoE;
         private ComboBox CmbHVtoE;
         private CheckBox vector;
+        private RadioButton Rdo1;
+        private RadioButton Rdo3;
+        private GroupBox groupBox5;
+        private TextBox txtlltrip_W;
+        private TextBox txtlltrip_V;
+        private TextBox txtlltrip_U;
+        private Label label53;
+        private Label label55;
+        private Label label54;
     }
 }

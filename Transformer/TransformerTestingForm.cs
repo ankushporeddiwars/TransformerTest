@@ -7,6 +7,8 @@ using Transformer.Infrastructure.Data;
 using Transformer.Applications.DTOs;
 using Microsoft.Extensions.DependencyInjection;
 using Transformer.Infrastructure.Repositories;
+using System.DirectoryServices.ActiveDirectory;
+using System.Windows.Forms;
 
 namespace Transformer
 {
@@ -110,8 +112,18 @@ namespace Transformer
         private decimal u2dt;
         private string calratio;
         private decimal VarTolerance;
-        private const double root3 = 1.7320508075688772;
+        private double root3;
         private const string DecimalPlaces = "0.0000";
+        private double HVratedCurrA;
+        private double LVratedCurrA;
+        private double LVavgResNormaltap;
+        private double currenttrip_U100, currenttrip_V100, currenttrip_W100;
+        private double currenttrip_U50, currenttrip_V50, currenttrip_W50;
+        private double? valmaterial;
+        private int llid;
+        private bool llcompleted = false;
+        private double _topOil;
+        private double _btmOil;
 
         public TransformerTestingForm(TransformerService transformerService,
             MasterDataService masterDataService, TestManager testManager, LotService lotService,
@@ -1046,6 +1058,227 @@ namespace Transformer
             ClearHVGridRows();
         }
 
+        private async Task Load_LLData()
+        {
+            try
+            {
+                llcompleted = false;
+                PanelOn = true;
+                string plcIp = "";
+                //PLCEthernetReadWrite plcload;
+                if (UtilityClass.IsPlcConnected())
+                {
+                    plcIp = UtilityClass.GetConfig("PlcIP");
+
+                }
+                var plcload = new PLCEthernetReadWrite(plcIp, "502");
+                var transformer = await DbScopeAsync(sp =>
+                    (sp?.GetRequiredService<TransformerService>() ?? _transformerService).GetByIdAsync(GlobalState.BulkMainID));
+                if (transformer == null) return;
+
+                // Get normal tap
+                var voltageVariations = await DbScopeAsync(sp =>
+                    (sp?.GetRequiredService<TransformerService>() ?? _transformerService)
+                        .GetVoltageRatioBySerialNoAsync(GlobalState.BulkMainID));
+
+                var tapChangerValue = await DbScopeAsync(sp =>
+                    (sp?.GetRequiredService<MasterDataService>() ?? _masterDataService)
+                        .GetMasterValueById(transformer.TapChanger ?? 0));
+
+                var root = await DbScopeAsync(sp =>
+                    (sp?.GetRequiredService<MasterDataService>() ?? _masterDataService)
+                        .GetMasterValueById(transformer.Root ?? 0));
+
+                if (tapChangerValue == "NONE")
+                    _Tap_Normal = 0;
+                else
+                {
+                    var normalTap = voltageVariations?.FirstOrDefault(v => v.VolVariation == 0);
+                    _Tap_Normal = normalTap?.TapNo ?? 0;
+                }
+
+                // Get winding resistance at normal tap
+                var testData = await _testManager.LoadTestsByCompositeKeyAsync(
+                    GlobalState.BulkMainID, _currentLotId, _currentSerialNumber);
+
+                var windResNormalTap = testData.WindingResistanceTests
+                    ?.FirstOrDefault(w => w.Tap == (int)_Tap_Normal);
+                LVavgResNormaltap = (double)(windResNormalTap?.lvavg ?? 0);
+
+                // Validate winding resistance at current tap exists
+                var windResTapData = testData.WindingResistanceTests
+                    ?.FirstOrDefault(w => w.Tap == (int)GlobalState._TapNo2);
+
+                root3 = Convert.ToDouble(root);
+
+                double hvRatedKv = 0, lvRatedKv = 0;
+                if (DTRatedVolValue != null)
+                {
+                    hvRatedKv = (DTRatedVolValue.RatedVolP1 ?? 0) / 1000.0;
+                    lvRatedKv = (DTRatedVolValue.RatedVolS1 ?? 0) / 1000.0;
+                }
+
+                // Calculate rated currents
+                double primMva = (double)transformer.KVA;
+                double secMva = (double)transformer.SecondaryKVA;
+
+                if (Phase_hv == "Three")
+                {
+                    HVratedCurrA = hvRatedKv > 0 ? primMva / (hvRatedKv * root3) : 0;
+                    LVratedCurrA = lvRatedKv > 0 ? secMva / (lvRatedKv * root3) : 0;
+                }
+                else
+                {
+                    HVratedCurrA = hvRatedKv > 0 ? primMva / hvRatedKv : 0;
+                    LVratedCurrA = lvRatedKv > 0 ? secMva / lvRatedKv : 0;
+                }
+
+
+                // Get trip settings
+                var tripSettings = (await _trippingSettingsService.GetAllTrippingSettingsAsync()).FirstOrDefault();
+                if (tripSettings != null)
+                {
+                    double llU = double.TryParse(tripSettings.Ll_U_Curr, out var u) ? u : 0;
+                    double llV = double.TryParse(tripSettings.Ll_V_Curr, out var v) ? v : 0;
+                    double llW = double.TryParse(tripSettings.LL_W_Curr, out var w) ? w : 0;
+                    currenttrip_U100 = (HVratedCurrA * llU / 100) + HVratedCurrA;
+                    currenttrip_V100 = (HVratedCurrA * llV / 100) + HVratedCurrA;
+                    currenttrip_W100 = (HVratedCurrA * llW / 100) + HVratedCurrA;
+                    currenttrip_U50 = (HVratedCurrA / 2.0 * llU / 100) + HVratedCurrA / 2.0;
+                    currenttrip_V50 = (HVratedCurrA / 2.0 * llV / 100) + HVratedCurrA / 2.0;
+                    currenttrip_W50 = (HVratedCurrA / 2.0 * llW / 100) + HVratedCurrA / 2.0;
+                }
+                //reuired
+                //llid= transformer.ll_calc_method
+                llid = 0; //temporary
+
+                if (windResTapData == null)
+                {
+                    MessageBox.Show("Please Perform Winding Resistance Test");
+                    plcload.WriteWord("40005", 0);
+                    //_discharge_HV = false;
+                    //workcompleted = false;
+                    llcompleted = true;
+                    return;
+                }
+
+                if (transformer.TotalLoss)
+                {
+                    dgvLoadLoss.RowCount = 2;
+                    lbl50.Text = "50%";
+                    lbl100.Text = "100%";
+                    lbl50.Visible = true;
+                    lbl100.Visible = true;
+                }
+                else
+                {
+                    dgvLoadLoss.RowCount = 1;
+                    lbl50.Text = "100%";
+                    lbl100.Text = "";
+                    lbl50.Visible = true;
+                    lbl100.Visible = true;
+                }
+
+                // Get rated voltages at current tap
+                bool isThreePhase = Phase_hv != "Single";
+                DTRatedVolValue = await DbScopeAsync(sp =>
+                    (sp?.GetRequiredService<TransformerService>() ?? _transformerService)
+                        .GetRatedVoltageAsync(GlobalState.BulkMainID, GlobalState._TapNo2, isThreePhase));
+
+
+                // valmaterial (MetalVal primary)
+                var bulkDetail = await _transformerService.GetBulkMainDetailAsync(GlobalState.BulkMainID, _currentSerialNumber);
+                valmaterial = bulkDetail?.MetalvalPrim;
+
+                // Setup dgvLoadLoss rows
+                bool totalLoss = transformer.TotalLoss;
+                int rowCount = totalLoss ? 2 : 1;
+
+                dgvLoadLoss.Rows.Clear();
+                for (int i = 0; i < rowCount; i++) dgvLoadLoss.Rows.Add();
+                dgvLoadLoss.AllowUserToAddRows = false;
+
+                for (int i = 0; i < dgvLoadLoss.RowCount; i++)
+                {
+                    dgvLoadLoss.Rows[i].Cells[0].Value = i + 1;
+                    dgvLoadLoss.Rows[i].Cells[1].Value = _currentSerialNumber;
+                }
+
+                if (Phase_hv == "Single")
+                {
+                    dgvLoadLoss.Columns[8].ReadOnly = true;
+                    dgvLoadLoss.Columns[9].ReadOnly = true;
+                    dgvLoadLoss.Columns[12].ReadOnly = true;
+                    dgvLoadLoss.Columns[13].ReadOnly = true;
+                }
+
+                // Set CTR / PTR
+                if (transformer.CTRatioLoadLoss.HasValue)
+                    txtLoadLossptr.Text = transformer.CTRatioLoadLoss.Value.ToString();
+                if (transformer.PTRatioLoadLoss.HasValue)
+                    txtLoadLossptr.Text = transformer.PTRatioLoadLoss.ToString();
+                if (PanelOn)
+                {
+                    // 1. Read Temperature from PLC
+                    // Note: plc.ReadWord returns a value; we cast and divide by 100.0 to ensure double precision.
+                    double tempTop = Convert.ToDouble(plcload.ReadWord("40026"));
+                    double tempBtm = Convert.ToDouble(plcload.ReadWord("40027"));
+
+                    _topOil = tempTop > 0 ? tempTop / 100.0 : 0;
+                    _btmOil = tempBtm > 0 ? tempBtm / 100.0 : 0;
+
+                    // 2. Update DataGridView Rows
+                    for (int i = 0; i < dgvLoadLoss.Rows.Count; i++)
+                    {
+                        if (_topOil == 0)
+                        {
+                            dgvLoadLoss.Rows[i].Cells[2].Value = _btmOil;
+                        }
+                        else
+                        {
+                            // Calculating Average Oil Temperature:
+                            // Value = (_btmOil + _topOil) / 2
+                            dgvLoadLoss.Rows[i].Cells[2].Value = (_btmOil + _topOil) / 2.0;
+                        }
+                    }
+
+                    // 3. Prepare PLC Data
+                    // Retrieve Primary Rated Voltage variation from DB
+                    // 3. Prepare PLC Data
+                    double primRatedVol5Pct = (double)transformer.PrimaryVoltage * 0.05;
+                    plcload.WriteWord("40031", (int)primRatedVol5Pct);
+                    plcload.WriteWord("40014", (int)(HVratedCurrA * 100.0));
+                    plcload.WriteWord("40005", 4);
+
+                    // 4. Handle LLCT Logic
+                    var ctPanelData = await _trippingSettingsService.GetCTPanelAsync();
+                    string llctValue = ctPanelData?.TestLeadResist ?? "";
+                    int plcValue = llctValue switch
+                    {
+                        "5/5" => 8,
+                        "10/5" => 16,
+                        "20/5" => 32,
+                        "40/5" => 64,
+                        _ => 0
+                    };
+                    plcload.WriteWord("40008", plcValue);
+
+                    // 5. Close PLC connection and cleanup
+                    plcload.modcom.TCPClose();
+                    plcload = null;
+
+                    lblmsg2.Visible = true;
+                    plcload.modcom.TCPClose();
+                    plcload.Dispose();
+                    //Thrdload.Start() This is nothing but Do Loop to fetch data
+                }
+                formloaded = true;
+            }
+            catch (Exception ex)
+            {
+                _logger.LogError("TransformerTestingForm.Load_LLData", ex);
+            }
+        }
         private async Task LoadLVTestDataAsync()
         {
             try
@@ -2712,7 +2945,7 @@ namespace Transformer
         {
             try
             {
-                //var freezeData = await _freezeDataService.GetByMainIdAndSerialAsync(BulkMainID1, SerialNo1);
+                //var freezeData = await _freezeDataService.GetByMainIdAndSerialAsync(GlobalState.BulkMainID, SerialNo1);
 
                 //if (freezeData != null && freezeData.Any())
                 //{
@@ -2787,6 +3020,7 @@ namespace Transformer
                         //btnHvStart.BringToFront();
                     }
                 }
+                await Load_LLData();
             }
             catch (Exception ex)
             {
@@ -3473,6 +3707,7 @@ namespace Transformer
                 // Voltage Decreasing Logic (Independant of trips)
                 lblVoltDecreasing.Msg = "Decreasing Voltage......";
                 lblVoltDecreasing.Visible = _system_Volt_Decreasing;
+
 
             }
             catch (Exception ex)
