@@ -1149,8 +1149,8 @@ namespace Transformer
                     currenttrip_W50 = (HVratedCurrA / 2.0 * llW / 100) + HVratedCurrA / 2.0;
                 }
                 //reuired
-                //llid= transformer.ll_calc_method
-                llid = 0; //temporary
+                llid = (int)transformer.CalculationMethod;
+               // llid = 0; //temporary
 
                 if (windResTapData == null)
                 {
