@@ -102,7 +102,11 @@ namespace Transformer.Domain.Entities
         public int? PTRatio { get; set; }
         public int? CTRatio { get; set; }
 
-        //Load Loss
+        //Load Loss - Calculation Method (1=Direct, 2=I²R, 3=I²R+Direct)
+        public int? CalculationMethod { get; set; }
+        public string? LLTrip_U { get; set; }
+        public string? LLTrip_V { get; set; }
+        public string? LLTrip_W { get; set; }
         public decimal? GuaranteedLoadLoss50 { get; set; }
         public decimal? GuaranteedLoadLoss100 { get; set; }
         public decimal? GuaranteedImpedence { get; set; }

@@ -628,6 +628,10 @@ namespace Transformer
                 transformer.PTRatio = Convert.ToInt32(cmbPTRatio.SelectedValue);
 
                 //Load Loss
+                transformer.CalculationMethod = Rdo1.Checked ? 1 : radioButton2.Checked ? 2 : 3;
+                transformer.LLTrip_U = txtlltrip_U.Text;
+                transformer.LLTrip_V = txtlltrip_V.Text;
+                transformer.LLTrip_W = txtlltrip_W.Text;
                 transformer.GuaranteedLoadLoss50 = Convert.ToDecimal(txtGuaranteedLoadLoss50.Text);
                 transformer.GuaranteedLoadLoss100 = Convert.ToDecimal(txtGuaranteedLoadLoss100.Text);
                 transformer.GuaranteedImpedence = Convert.ToDecimal(txtGuaranteedImpedence.Text);
@@ -795,6 +799,12 @@ namespace Transformer
                     cmbPTRatio.SelectedValue = transformer.PTRatio;
 
                     // Load Loss
+                    Rdo1.Checked         = transformer.CalculationMethod == 1;
+                    radioButton2.Checked = transformer.CalculationMethod == 2;
+                    Rdo3.Checked         = transformer.CalculationMethod == 3;
+                    txtlltrip_U.Text = transformer.LLTrip_U ?? "";
+                    txtlltrip_V.Text = transformer.LLTrip_V ?? "";
+                    txtlltrip_W.Text = transformer.LLTrip_W ?? "";
                     txtGuaranteedLoadLoss50.Text = transformer.GuaranteedLoadLoss50.ToString();
                     txtGuaranteedLoadLoss100.Text = transformer.GuaranteedLoadLoss100.ToString();
                     txtGuaranteedImpedence.Text = transformer.GuaranteedImpedence.ToString();

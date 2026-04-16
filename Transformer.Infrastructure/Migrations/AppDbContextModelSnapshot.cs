@@ -202,6 +202,9 @@ namespace Transformer.Infrastructure.Migrations
                     b.Property<int?>("CTRatioLoadLoss")
                         .HasColumnType("int");
 
+                    b.Property<int?>("CalculationMethod")
+                        .HasColumnType("int");
+
                     b.Property<int>("Cooling")
                         .HasColumnType("int");
 
@@ -255,6 +258,15 @@ namespace Transformer.Infrastructure.Migrations
 
                     b.Property<decimal>("KVA")
                         .HasColumnType("decimal(18,2)");
+
+                    b.Property<string>("LLTrip_U")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<string>("LLTrip_V")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<string>("LLTrip_W")
+                        .HasColumnType("nvarchar(max)");
 
                     b.Property<string>("LV_1U")
                         .HasColumnType("nvarchar(max)");
@@ -2113,6 +2125,9 @@ namespace Transformer.Infrastructure.Migrations
                     b.Property<int?>("CTRatioLoadLoss")
                         .HasColumnType("int");
 
+                    b.Property<int?>("CalculationMethod")
+                        .HasColumnType("int");
+
                     b.Property<int>("Conditions")
                         .HasColumnType("int");
 
@@ -2175,6 +2190,15 @@ namespace Transformer.Infrastructure.Migrations
 
                     b.Property<decimal>("KVA")
                         .HasColumnType("decimal(18,2)");
+
+                    b.Property<string>("LLTrip_U")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<string>("LLTrip_V")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<string>("LLTrip_W")
+                        .HasColumnType("nvarchar(max)");
 
                     b.Property<string>("LV_1U")
                         .HasColumnType("nvarchar(max)");

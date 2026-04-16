@@ -93,6 +93,10 @@ namespace Transformer.Domain.Entities
         public bool NllCT { get; set; }
 
         //Load Loss
+        public int? CalculationMethod { get; set; }
+        public string? LLTrip_U { get; set; }
+        public string? LLTrip_V { get; set; }
+        public string? LLTrip_W { get; set; }
         public decimal? GuaranteedLoadLoss50 { get; set; }
         public decimal? GuaranteedLoadLoss100 { get; set; }
         public decimal? GuaranteedImpedence { get; set; }
