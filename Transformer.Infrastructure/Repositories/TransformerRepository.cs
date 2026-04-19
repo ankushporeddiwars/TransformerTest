@@ -107,7 +107,7 @@ namespace Transformer.Infrastructure.Repositories
             {
                 _logger.LogDebug($"TransformerRepository: GetVoltageRatioBySerialNoAsync SerialNo={serialNo}");
                 return await _context.Set<VoltageVariationResult>()
-                    .FromSqlInterpolated($"SELECT * FROM dbo.voltagevariation({serialNo}) WHERE tapno <> 0")
+                    .FromSqlInterpolated($"SELECT * FROM dbo.voltagevariation({serialNo}) WHERE not tapno = 0")
                     .ToListAsync();
             }
             catch (Exception ex)

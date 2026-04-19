@@ -42,11 +42,13 @@ namespace Transformer.Infrastructure.Data
         public DbSet<TrippingSettings> TrippingSettings { get; set; }
         public DbSet<InstrumentSettings> InstrumentSettings { get; set; }
         public DbSet<TblCTPanel> TblCTPanels { get; set; }
+        public DbSet<TblScanner> TblScanners { get; set; }
         public DbSet<ConnectionMaster> ConnectionMasters { get; set; }
         public DbSet<VectorMaster> VectorMasters { get; set; }
         public DbSet<TypeMaster> TypeMasters { get; set; }
         public DbSet<PhaseMaster> PhaseMasters { get; set; }
-        
+        public DbSet<TblScanner> DScanners { get; set; }
+
         [DbFunction("voltagevariation_count", "dbo")]
         public static int GetVoltageVariationCount(string serialNo)
         {
@@ -125,6 +127,12 @@ namespace Transformer.Infrastructure.Data
                 .HasOne(lt => lt.TransformerTest)
                 .WithMany()
                 .HasForeignKey(lt => lt.TransformerTestId);
+
+            modelBuilder.Entity<TblScanner>()
+                .HasOne(s => s.Instrument)
+                .WithMany(i => i.Scanners)
+                .HasForeignKey(s => s.InstrumentID)
+                .IsRequired(false);
         }
     }
 }

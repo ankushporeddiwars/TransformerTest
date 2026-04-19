@@ -1,4 +1,5 @@
 using System;
+using System.Collections.Generic;
 
 namespace Transformer.Domain.Entities
 {
@@ -19,6 +20,9 @@ namespace Transformer.Domain.Entities
         public string CalibrationDueDate { get; set; }
         public DateTime CreatedDate { get; set; }
         public DateTime? ModifiedDate { get; set; }
+
+        // Navigation
+        public ICollection<TblScanner> Scanners { get; set; } = new List<TblScanner>();
 
         public InstrumentSettings()
         {

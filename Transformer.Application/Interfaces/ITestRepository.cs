@@ -14,7 +14,10 @@ namespace Transformer.Applications.Interfaces
         Task DeleteAsync(int id);
     }
 
-    public interface IWindingResistanceTestRepository : ITestRepository<WindingResistanceTest> { }
+    public interface IWindingResistanceTestRepository : ITestRepository<WindingResistanceTest>
+    {
+        Task<WindingResistanceTest?> GetByTapWithLotAsync(int mainId, int lotId, int tap);
+    }
     public interface IVoltageRatioTestRepository : ITestRepository<VoltageRatioTest> { }
     public interface IInsulationTestRepository : ITestRepository<InsulationTest> { }
     public interface INoLoadLossTestRepository : ITestRepository<NoLoadLossTest> { }

@@ -155,4 +155,53 @@ namespace Transformer.Infrastructure.Repositories
             }
         }
     }
+
+    public class DTScannerRepository : IDTScannerRepository
+    {
+        private readonly AppDbContext _context;
+        private readonly ILogger _logger;
+
+        public DTScannerRepository(AppDbContext context, ILogger logger)
+        {
+            _context = context;
+            _logger = logger;
+        }
+
+        public async Task<TblScanner> GetByIdAsync(int id)
+        {
+            return await _context.DScanners.FindAsync(id);
+        }
+
+        public async Task<IEnumerable<TblScanner>> GetAllAsync()
+        {
+            return await _context.DScanners.ToListAsync();
+        }
+
+        public async Task<TblScanner> AddAsync(TblScanner dTScanner)
+        {
+            _logger.LogInfo($"Adding new DT scanner: {dTScanner.Instrument}");
+            await _context.DScanners.AddAsync(dTScanner);
+            await _context.SaveChangesAsync();
+            return dTScanner;
+        }
+
+        public async Task UpdateAsync(TblScanner dTScanner)
+        {
+            _logger.LogInfo($"Updating DT scanner: {dTScanner.Instrument}");
+            dTScanner.TimeStamp = System.DateTime.Now;
+            _context.DScanners.Update(dTScanner);
+            await _context.SaveChangesAsync();
+        }
+
+        public async Task DeleteAsync(int id)
+        {
+            _logger.LogInfo($"Deleting DT scanner with ID: {id}");
+            var dTScanner = await GetByIdAsync(id);
+            if (dTScanner != null)
+            {
+                _context.DScanners.Remove(dTScanner);
+                await _context.SaveChangesAsync();
+            }
+        }
+    }   
 }

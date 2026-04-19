@@ -23,6 +23,23 @@ namespace Transformer.Infrastructure.Repositories
             try { return await _dbSet.FirstOrDefaultAsync(x => x.TransformerTestId == mainId && x.LotId == lotId && x.SerialNumber == serialNumber); }
             catch (Exception ex) { _logger.LogError($"WindingResistanceTest: GetByCompositeKeyAsync failed", ex); throw; }
         }
+
+        public async Task<WindingResistanceTest?> GetByTapWithLotAsync(int mainId, int lotId, int tap)
+        {
+            try
+            {
+                return await _dbSet
+                    .Join(_context.LotTransformers, w => w.LotId, lt => lt.LotId, (w, lt) => new { w, lt })
+                    .Join(_context.Lots, x => x.lt.LotId, l => l.Id, (x, l) => new { x.w, x.lt, l })
+                    .Where(x => x.w.TransformerTestId == mainId
+                             && x.w.LotId == lotId
+                             && x.w.Tap == tap
+                             && x.l.MainID == mainId)
+                    .Select(x => x.w)
+                    .FirstOrDefaultAsync();
+            }
+            catch (Exception ex) { _logger.LogError($"WindingResistanceTest: GetByTapWithLotAsync failed", ex); throw; }
+        }
     }
 
     public class VoltageRatioTestRepository : TestRepository<VoltageRatioTest>, IVoltageRatioTestRepository

@@ -147,8 +147,8 @@ namespace Transformer.Infrastructure.Migrations
                     b.Property<int>("TapNo")
                         .HasColumnType("int");
 
-                    b.Property<double?>("VolVariation")
-                        .HasColumnType("float");
+                    b.Property<string>("VolVariation")
+                        .HasColumnType("nvarchar(max)");
 
                     b.ToTable((string)null);
 
@@ -1742,6 +1742,86 @@ namespace Transformer.Infrastructure.Migrations
                     b.ToTable("TblCTPanel");
                 });
 
+            modelBuilder.Entity("Transformer.Domain.Entities.TblScanner", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("int");
+
+                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("Id"));
+
+                    b.Property<double?>("Ch1")
+                        .HasColumnType("float");
+
+                    b.Property<double?>("Ch10")
+                        .HasColumnType("float");
+
+                    b.Property<double?>("Ch11")
+                        .HasColumnType("float");
+
+                    b.Property<double?>("Ch12")
+                        .HasColumnType("float");
+
+                    b.Property<double?>("Ch13")
+                        .HasColumnType("float");
+
+                    b.Property<double?>("Ch14")
+                        .HasColumnType("float");
+
+                    b.Property<double?>("Ch15")
+                        .HasColumnType("float");
+
+                    b.Property<double?>("Ch16")
+                        .HasColumnType("float");
+
+                    b.Property<double?>("Ch2")
+                        .HasColumnType("float");
+
+                    b.Property<double?>("Ch3")
+                        .HasColumnType("float");
+
+                    b.Property<double?>("Ch4")
+                        .HasColumnType("float");
+
+                    b.Property<double?>("Ch5")
+                        .HasColumnType("float");
+
+                    b.Property<double?>("Ch6")
+                        .HasColumnType("float");
+
+                    b.Property<double?>("Ch7")
+                        .HasColumnType("float");
+
+                    b.Property<double?>("Ch8")
+                        .HasColumnType("float");
+
+                    b.Property<double?>("Ch9")
+                        .HasColumnType("float");
+
+                    b.Property<string>("Flag")
+                        .HasMaxLength(2)
+                        .HasColumnType("nvarchar(2)");
+
+                    b.Property<int?>("InstrumentID")
+                        .HasColumnType("int");
+
+                    b.Property<string>("PcName")
+                        .HasMaxLength(50)
+                        .HasColumnType("nvarchar(50)");
+
+                    b.Property<DateTime?>("TestDate")
+                        .HasColumnType("datetime2");
+
+                    b.Property<DateTime?>("TimeStamp")
+                        .HasColumnType("datetime2");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("InstrumentID");
+
+                    b.ToTable("scanner");
+                });
+
             modelBuilder.Entity("Transformer.Domain.Entities.TemperatureDetermination", b =>
                 {
                     b.Property<int>("Id")
@@ -2932,6 +3012,15 @@ namespace Transformer.Infrastructure.Migrations
                     b.Navigation("ResistanceMeasurement");
                 });
 
+            modelBuilder.Entity("Transformer.Domain.Entities.TblScanner", b =>
+                {
+                    b.HasOne("Transformer.Domain.Entities.InstrumentSettings", "Instrument")
+                        .WithMany("Scanners")
+                        .HasForeignKey("InstrumentID");
+
+                    b.Navigation("Instrument");
+                });
+
             modelBuilder.Entity("Transformer.Domain.Entities.TemperatureDetermination", b =>
                 {
                     b.HasOne("Transformer.Domain.Entities.TemperatureRiseTest", "TemperatureRiseTest")
@@ -2996,6 +3085,11 @@ namespace Transformer.Infrastructure.Migrations
                         .IsRequired();
 
                     b.Navigation("TransformerTest");
+                });
+
+            modelBuilder.Entity("Transformer.Domain.Entities.InstrumentSettings", b =>
+                {
+                    b.Navigation("Scanners");
                 });
 
             modelBuilder.Entity("Transformer.Domain.Entities.Lot", b =>

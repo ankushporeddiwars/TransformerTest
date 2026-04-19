@@ -18,12 +18,14 @@
 	  <PackageReference Include="MaterialSkin.2" Version="2.3.1" />
 	  <PackageReference Include="Microsoft.SqlServer.Types" Version="170.1000.7" />
 	  <PackageReference Include="ReportViewerCore.WinForms" Version="15.1.33" />
+	  <PackageReference Include="System.Data.SqlClient" Version="4.9.1" />
 	  <PackageReference Include="WinForms.DataVisualization" Version="1.10.0" />
 	  <PackageReference Include="System.Configuration.ConfigurationManager" Version="9.0.0" />
 	  <PackageReference Include="System.IO.Ports" Version="8.0.0" />
   </ItemGroup>
 
   <ItemGroup>
+    <ProjectReference Include="..\..\..\..\@TAT Project V.1.29.03.2022\@TAT Project V.1.29.03.2022\Final Actom TAT\Final Actom TAT\COMMUNICATION\Communication.vbproj" />
     <ProjectReference Include="..\Transformer.Application\Transformer.Applications.csproj" />
     <ProjectReference Include="..\Transformer.Infrastructure\Transformer.Infrastructure.csproj" />
   </ItemGroup>
@@ -31,6 +33,9 @@
   <ItemGroup>
     <Reference Include="ModComTCP">
       <HintPath>bin\Debug\net8.0-windows\ModComTCP.dll</HintPath>
+    </Reference>
+    <Reference Include="TmctlAPINet">
+      <HintPath>C:\Users\Ankush\source\repos\MeterCommunicationDemo\MeterCommunicationDemo\bin\Debug\net8.0-windows\TmctlAPINet.dll</HintPath>
     </Reference>
   </ItemGroup>
 

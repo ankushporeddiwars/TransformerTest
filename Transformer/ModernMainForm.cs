@@ -477,6 +477,7 @@ namespace Transformer
                 sp.GetRequiredService<Transformer.Infrastructure.Data.AppDbContext>(),
                 sp.GetRequiredService<Transformer.Applications.Interfaces.ILogger>(),
                 sp.GetRequiredService<UserManagementService>(),
+                sp.GetRequiredService<DTScannerRepository>(),
                 _serviceProvider.GetRequiredService<IServiceScopeFactory>());
             form.FormClosed += (s, e) => scope.Dispose();
             return form;

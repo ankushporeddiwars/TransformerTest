@@ -49,6 +49,12 @@ namespace Transformer.Applications.Services
             catch (Exception ex) { _logger.LogError($"TransformerTestService: SaveWindingResistanceTestAsync failed for TransformerTestId={test.TransformerTestId}", ex); throw; }
         }
 
+        public async Task<WindingResistanceTest?> GetWindingResistanceByTapWithLotAsync(int mainId, int lotId, int tap)
+        {
+            try { return await _windingResistanceRepo.GetByTapWithLotAsync(mainId, lotId, tap); }
+            catch (Exception ex) { _logger.LogError($"TransformerTestService: GetWindingResistanceByTapWithLotAsync failed", ex); throw; }
+        }
+
         public async Task<IEnumerable<WindingResistanceTest>> GetWindingResistanceTestsAsync(int transformerTestId)
         {
             try { return await _windingResistanceRepo.GetByTransformerTestIdAsync(transformerTestId); }
