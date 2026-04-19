@@ -159,4 +159,29 @@ namespace Transformer.Applications.Services
             await _instrumentSettingsRepository.DeleteAsync(id);
         }
     }
+
+    public class ScannerService
+    {
+        private readonly IDTScannerRepository _DTScannerRepository;
+
+        public ScannerService(IDTScannerRepository DTScannerRepository)
+        {
+            _DTScannerRepository = DTScannerRepository;
+        }
+
+        public async Task<IEnumerable<TblScanner>> GetAllScannersAsync()
+            => await _DTScannerRepository.GetAllAsync();
+
+        public async Task<TblScanner> GetScannerByIdAsync(int id)
+            => await _DTScannerRepository.GetByIdAsync(id);
+
+        public async Task<TblScanner> CreateScannerAsync(TblScanner scanner)
+            => await _DTScannerRepository.AddAsync(scanner);
+
+        public async Task UpdateAsync(TblScanner dTScanner)
+            => await _DTScannerRepository.UpdateAsync(dTScanner);
+
+        public async Task DeleteAsync(int id)
+            => await _DTScannerRepository.DeleteAsync(id);
+    }
 }

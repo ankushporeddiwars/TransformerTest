@@ -58,7 +58,7 @@ public class PLCEthernetReadWrite : IDisposable
         try
         {
             object readValue = new int[5];
-            object readSize = 3;
+            object readSize  = 3;
             short resp = modcom.ReadPLCtcp(ref mbus, ref readValue, ref readSize);
             return ((int[])readValue)[1].ToString();
         }
@@ -67,6 +67,14 @@ public class PLCEthernetReadWrite : IDisposable
             return "0";
         }
     }
+
+    // Returns parsed int (0 on failure) — use for all == comparisons
+    public int ReadWordInt(string mbus)
+        => int.TryParse(ReadWord(mbus), out int v) ? v : 0;
+
+    // Returns parsed double (0.0 on failure) — use for threshold comparisons
+    public double ReadWordDouble(string mbus)
+        => double.TryParse(ReadWord(mbus), out double v) ? v : 0.0;
 
     private void WriteFile(string mbus, string value)
     {

@@ -45,7 +45,7 @@ namespace Transformer
             services.AddScoped<ITrippingSettingsRepository, TrippingSettingsRepository>();
             services.AddScoped<IInstrumentSettingsRepository, InstrumentSettingsRepository>();
             services.AddScoped<IReportServiceRepository, ReportServiceRepository>();
-
+            services.AddScoped<IDTScannerRepository, DTScannerRepository>();
             // Services
             services.AddScoped<AuthService>();
             services.AddScoped<TransformerService>();
@@ -59,7 +59,7 @@ namespace Transformer
             services.AddScoped<TrippingSettingsService>();
             services.AddScoped<InstrumentSettingsService>();
             services.AddScoped<ReportDataService>();
-
+services.AddScoped<ScannerService>();
             var provider = services.BuildServiceProvider();
             Application.SetHighDpiMode(HighDpiMode.PerMonitorV2);
             Application.EnableVisualStyles();

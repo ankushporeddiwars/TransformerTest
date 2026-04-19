@@ -7,6 +7,8 @@
     <UseWindowsForms>true</UseWindowsForms>
     <ImplicitUsings>enable</ImplicitUsings>
     <ApplicationManifest>app.manifest</ApplicationManifest>
+    <!-- Match Communication project x86 platform (required by XAppDLL native DLL) -->
+    <PlatformTarget>x86</PlatformTarget>
   </PropertyGroup>
 
   <ItemGroup>
@@ -25,17 +27,21 @@
   </ItemGroup>
 
   <ItemGroup>
-    <ProjectReference Include="..\..\..\..\@TAT Project V.1.29.03.2022\@TAT Project V.1.29.03.2022\Final Actom TAT\Final Actom TAT\COMMUNICATION\Communication.vbproj" />
     <ProjectReference Include="..\Transformer.Application\Transformer.Applications.csproj" />
     <ProjectReference Include="..\Transformer.Infrastructure\Transformer.Infrastructure.csproj" />
   </ItemGroup>
 
   <ItemGroup>
+    <!-- Communication project — local path reference -->
+    <ProjectReference Include="..\COMMUNICATION\Communication.vbproj" />
+  </ItemGroup>
+
+  <ItemGroup>
     <Reference Include="ModComTCP">
-      <HintPath>bin\Debug\net8.0-windows\ModComTCP.dll</HintPath>
+      <HintPath>..\COMMUNICATION\bin\Debug\net8.0-windows\ModComTCP.dll</HintPath>
     </Reference>
     <Reference Include="TmctlAPINet">
-      <HintPath>C:\Users\Ankush\source\repos\MeterCommunicationDemo\MeterCommunicationDemo\bin\Debug\net8.0-windows\TmctlAPINet.dll</HintPath>
+      <HintPath>..\COMMUNICATION\bin\Debug\net8.0-windows\TmctlAPINet.dll</HintPath>
     </Reference>
   </ItemGroup>
 

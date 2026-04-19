@@ -32,4 +32,13 @@ namespace Transformer.Applications.Interfaces
         Task UpdateAsync(InstrumentSettings instrumentSettings);
         Task DeleteAsync(int id);
     }
+
+    public interface IDTScannerRepository
+    {
+        Task<TblScanner> GetByIdAsync(int id);
+        Task<IEnumerable<TblScanner>> GetAllAsync();
+        Task<TblScanner> AddAsync(TblScanner scanner);
+        Task UpdateAsync(TblScanner scanner);
+        Task DeleteAsync(int id);
+    }
 }

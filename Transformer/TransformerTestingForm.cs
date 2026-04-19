@@ -10,9 +10,9 @@ using Transformer.Infrastructure.Repositories;
 using System.DirectoryServices.ActiveDirectory;
 using System.Windows.Forms;
 using Communication;
-using System.Data.SqlClient;
 using Transformer.Applications.Interfaces;
 using System.Diagnostics.Metrics;
+using Microsoft.Data.SqlClient;
 
 namespace Transformer
 {
@@ -34,7 +34,7 @@ namespace Transformer
         private readonly AppDbContext _context;
         private readonly Applications.Interfaces.ILogger _logger;
         private readonly IServiceScopeFactory _scopeFactory;
-        private readonly IDTScannerRepository _DTScannerRepository;
+        private readonly ScannerService _scannerService;
         private System.Windows.Forms.Button _selectedTestButton;
         private System.Windows.Forms.Timer _slideTimer;
         private System.Windows.Forms.Timer _slideTimerRight;
@@ -141,7 +141,7 @@ namespace Transformer
             MasterDataService masterDataService, TestManager testManager, LotService lotService,
             InstrumentSettingsService instrumentSettingsService, DesignTemplate designDataService,
             TrippingSettingsService trippingSettingsService, AppDbContext context, Applications.Interfaces.ILogger logger, UserManagementService userManagementService,
-            IDTScannerRepository DTScannerRepository, IServiceScopeFactory scopeFactory = null)
+            ScannerService scannerService, IServiceScopeFactory scopeFactory = null)
         {
             InitializeComponent();
             SetupMaterialDesign();
@@ -158,7 +158,7 @@ namespace Transformer
             InitializeSlideAnimation();
             InitializeEvents();
             _userManagementService = userManagementService;
-            _DTScannerRepository = DTScannerRepository;
+            _scannerService = scannerService;
         }
 
         private void SetupMaterialDesign()
@@ -1287,7 +1287,6 @@ namespace Transformer
                     plcload = null;
 
                     lblmsg2.Visible = true;
-                    Thrdload.Start();
                     plcload.modcom.TCPClose();
                     plcload.Dispose();
                     Thrdload = new Thread(() => TimerPLC_Tick());
@@ -4916,462 +4915,450 @@ namespace Transformer
             return ll75;
         }
 
-        private async void TimerPLC_Tick()
+        private void TimerPLC_Tick()
         {
-            int InstrumentId = 1;
-            int intchk, chktime;
-            intchk = 1;
-            chktime = 1;
-
-            Thread.Sleep(500);
-
-            // VB: GoTo line1 replaced with retry loop (GoTo not supported in C#)
-            //int retryCount = 0;
-            //do
-            //{
-            //    // VB: GetDataTable not found in current arch — commented
-            //    // DTMAIN1 = GetDataTable($"select * from vwbulkmain where srno='{SerialNo1}'");
-            //    retryCount++;
-            //}
-            //while (DTMAIN1 == null && retryCount <= 4);
-            ;
-
-            string plcIp = UtilityClass.GetConfig("PlcIP");
-            var plcload = new PLCEthernetReadWrite(plcIp, "502");
-            var con = "ConnectionString";
-
-            SqlConnection connection = new SqlConnection(con); // Placeholder for SQL connection, as con1 is not found in current arch
-            var pa = new PowerAnalyser(connection);
-
-            pa.senddata(Phase_hv == "Single" ? ":INPUT:WIRING P1W3" : ":INPUT:WIRING P3W4");
-            Thread.Sleep(250);
-            pa.senddata(":INPUT:VOLTAGE:AUTO 1");
-            Thread.Sleep(250);
-            pa.senddata(":INPUT:SCALING:VT:ALL " + txtLoadLossptr.Text);
-            Thread.Sleep(250);
-            pa.senddata(":INPUT:SCALING:CT:ALL " + txtLoadLossctr.Text);
-            Thread.Sleep(1000);
-            pa.senddata(":INPUT:SCALING:SFACtor:ALL 1");
-            Thread.Sleep(300);
-
-            var isTotalLoss = transformer.TotalLoss;
-            double currenttrip_U = isTotalLoss ? currenttrip_U50 : currenttrip_U100;
-            double currenttrip_V = isTotalLoss ? currenttrip_V50 : currenttrip_V100;
-            double currenttrip_W = isTotalLoss ? currenttrip_W50 : currenttrip_W100;
-
-
-            do
+            try
             {
-                bool safeToRun = !emer && !dead_switch && !_isolator && !_contactor
-                                 && !_barricade && !_Crane && !_partition && !_system_over_temp;
+                // VB: intchk, chktime — retained for trip counter
+                int chktime = 1;
+                // intchk = 1; // not used after retry loop removal
 
-                bool noFault = !_system_curr && !_system_volt && !_over_load
-                               && !_HVTrip && !_LVTrip && !_mcbcurrent && !_mastercurrent;
+                Thread.Sleep(500);
 
-                if (safeToRun)
+                // VB: GoTo line1 retry loop — replaced; DTMAIN1/GetDataTable not in current arch
+                // int retryCount = 0;
+                // do { DTMAIN1 = GetDataTable($"select * from vwbulkmain where srno='{SerialNo1}'"); retryCount++; }
+                // while (DTMAIN1 == null && retryCount <= 4);
+
+                string plcIp = UtilityClass.GetConfig("PlcIP");
+                var plcload = new PLCEthernetReadWrite(plcIp, "502");
+
+                // SqlConnection using app config connection string
+                var connection = new SqlConnection(UtilityClass.GetConfig("ConnectionString"));
+
+                var pa = new PowerAnalyser(connection);
+
+                // Instrument wiring setup (instid=40 block; case 3 uses CONFIGURE prefix)
+                pa.senddata(Phase_hv == "Single" ? ":INPUT:WIRING P1W3" : ":INPUT:WIRING P3W4");
+                // -- As said By Mahesh Sir on 14-Oct-2019: P3W3 replaced by P3W4
+                Thread.Sleep(250);
+                pa.senddata(":INPUT:VOLTAGE:AUTO 1");   // Added on 19-09-2019
+                Thread.Sleep(250);
+                pa.senddata(":INPUT:SCALING:VT:ALL " + txtLoadLossptr.Text);  // PTR
+                Thread.Sleep(250);
+                pa.senddata(":INPUT:SCALING:CT:ALL " + txtLoadLossctr.Text);  // CTR
+                Thread.Sleep(1000);
+                pa.senddata(":INPUT:SCALING:SFACtor:ALL 1");
+                Thread.Sleep(300);
+
+                // Trip thresholds — based on total_loss flag (VB: Dtmain.Rows(0).Item("total_loss"))
+                bool isTotalLoss = transformer.TotalLoss;
+                double currenttrip_U = isTotalLoss ? currenttrip_U50 : currenttrip_U100;
+                double currenttrip_V = isTotalLoss ? currenttrip_V50 : currenttrip_V100;
+                double currenttrip_W = isTotalLoss ? currenttrip_W50 : currenttrip_W100;
+
+                bool workcompleted = false;
+
+                do
                 {
-                    if (noFault)
+                    bool safeToRun = !emer && !dead_switch && !_isolator && !_contactor
+                                     && !_barricade && !_Crane && !_partition && !_system_over_temp;
+
+                    bool noFault = !_system_curr && !_system_volt && !_over_load
+                                   && !_HVTrip && !_LVTrip && !_mcbcurrent && !_mastercurrent;
+
+                    if (safeToRun)
                     {
-                        if (Convert.ToInt32(plcload.ReadWord("40103")) == 1)
+                        if (noFault)
                         {
-                            if (!llcompleted)
+                            if (Convert.ToDouble(plcload.ReadWord("40103")) == 1)
                             {
-                                if (Convert.ToInt32(plcload.ReadWord("40107")) == 1)
+                                if (!llcompleted)
                                 {
-                                    if (!workcompleted)
+                                    if (Convert.ToDouble(plcload.ReadWord("40107")) == 1)
                                     {
-                                        bool paDataValid = pa?.C1 != "9.91E+37" && pa?.W1 != "9.91E+37"
-                                                        && pa?.V1 != "9.91E+37" && pa?.Frq != "9.91E+37";
-
-                                        double cell7 = Convert.ToDouble(dgvLoadLoss.Rows[index].Cells[7].Value);
-                                        double cell8 = Convert.ToDouble(dgvLoadLoss.Rows[index].Cells[8].Value);
-                                        bool voltageInRange = Math.Abs(cell7 - cell8) > 2;
-
-                                        if (paDataValid)
+                                        if (!workcompleted)
                                         {
-                                            if (voltageInRange)
+                                            bool paDataValid = pa.C1 != "9.91E+37" && pa.W1 != "9.91E+37"
+                                                            && pa.V1 != "9.91E+37" && pa.Frq != "9.91E+37";
+
+                                            double cell7 = Convert.ToDouble(dgvLoadLoss.Rows[index].Cells[7].Value);
+                                            double cell8 = Convert.ToDouble(dgvLoadLoss.Rows[index].Cells[8].Value);
+                                            bool voltageInRange = Math.Abs(cell7 - cell8) > 2;
+
+                                            if (paDataValid && voltageInRange)
                                             {
-                                                // Save_AllTestResultLL("LL", "Pass");
-                                                await SaveHVLoadLossAsync();
+                                                // Save_AllTestResultLL("LL", "Pass"); // Added on 18-Aug-2020
+                                                SaveHVLoadLossAsync();
                                                 plcload.WriteWord("40005", 8);
                                                 Thread.Sleep(500);
-                                                pa.senddata(":INPUT:VOLTAGE:RANGE 600.0E+00");
+                                                pa.senddata(":INPUT:VOLTAGE:RANGE 600.0E+00"); // Added on 9-11-2019
                                                 Thread.Sleep(100);
 
                                                 bool flagrahul = false;
 
-                                                while (Convert.ToInt32(plcload.ReadWord("40105")) == 0) { }
+                                                // VB: Do / Loop Until ReadWord("40105") = 1
+                                                while (Convert.ToDouble(plcload.ReadWord("40105")) == 0) { }
 
-                                                if (Convert.ToInt32(plcload.ReadWord("40105")) == 1)
+                                                if (Convert.ToDouble(plcload.ReadWord("40105")) == 1)
                                                 {
-                                                    pa.senddata(":INPUT:VOLTAGE:RANGE 600.0E+00");
+                                                    pa.senddata(":INPUT:VOLTAGE:RANGE 600.0E+00"); // Added on 22-10-2019
                                                     Thread.Sleep(100);
                                                     pa.senddata(":INPUT:SCALING:SFACtor:ALL 1");
                                                     Thread.Sleep(100);
                                                 }
 
-                                                while (Convert.ToInt32(plcload.ReadWord("40106")) != 1)
+                                                // VB: Do / Loop Until ReadWord("40106") = 1
+                                                while (Convert.ToDouble(plcload.ReadWord("40106")) != 1)
                                                 {
-                                                    if (Convert.ToInt32(plcload.ReadWord("40106")) == 1)
+                                                    if (Convert.ToDouble(plcload.ReadWord("40106")) == 1)
                                                     {
                                                         GlobalState._TestNo2 += 1;
                                                         flagrahul = true;
-
-                                                        if (HTHT.Count != 0 && HTHT.Count > GlobalState._TestNo2)
-                                                        {
-                                                            _discharge_HV = false;
-                                                            workcompleted = false;
-                                                            // LLPageLoadCalled = true; // not found — commented
-                                                        }
-                                                        else
-                                                        {
-                                                            _discharge_HV = false;
-                                                            workcompleted = true;
-                                                            llcompleted = true;
-                                                            plcload.WriteWord("40005", 0);
-                                                            pa?.tmctl?.Finish(0);
-                                                        }
+                                                        AdvanceOrCompleteTest(plcload, pa, ref workcompleted);
                                                     }
                                                 }
 
-                                                if (Convert.ToInt32(plcload.ReadWord("40106")) == 1)
+                                                // VB: If PLCLoad.ReadWord("40106") = 1 / If Not flagrahul
+                                                if (Convert.ToDouble(plcload.ReadWord("40106")) == 1 && !flagrahul)
                                                 {
-                                                    if (!flagrahul)
-                                                    {
-                                                        GlobalState._TestNo2 += 1;
-                                                        if (HTHT.Count != 0 && HTHT.Count > GlobalState._TestNo2)
-                                                        {
-                                                            _discharge_HV = false;
-                                                            workcompleted = false;
-                                                            // LLPageLoadCalled = true; // not found — commented
-                                                        }
-                                                        else
-                                                        {
-                                                            _discharge_HV = false;
-                                                            workcompleted = true;
-                                                            llcompleted = true;
-                                                            plcload.WriteWord("40005", 0);
-                                                            pa?.tmctl?.Finish(0);
-                                                        }
-                                                    }
+                                                    GlobalState._TestNo2 += 1;
+                                                    AdvanceOrCompleteTest(plcload, pa, ref workcompleted);
                                                 }
+                                            }
+                                            else if (!paDataValid || !voltageInRange)
+                                            {
+                                                // goto pa1 — converted to method call
+                                                pa1(ref chktime, plcload, pa, ref currenttrip_U, ref currenttrip_V, ref currenttrip_W, ref workcompleted);
                                             }
                                         }
                                         else
                                         {
-                                            // gotot stament called like method
-                                            pa1(InstrumentId, ref chktime, plcload, pa, ref currenttrip_U, ref currenttrip_V, ref currenttrip_W);
+                                            _discharge_HV = true;
                                         }
                                     }
+                                    else if (Convert.ToDouble(plcload.ReadWord("00326")) == 1)
+                                    {
+                                        // BtnSave_Click — commented out as in original VB
+                                        SaveHVLoadLossAsync();
+                                        GlobalState._TestNo2 += 1;
+                                        pa?.tmctl?.Finish(0);
+                                        pa = null;
+                                        if (HTHT.Count != 0 && HTHT.Count > GlobalState._TestNo2)
+                                        {
+                                            _discharge_HV = false;
+                                            workcompleted = false;
+                                            // LLPageLoadCalled = true; // not found — commented
+                                        }
+                                        else
+                                        {
+                                            // Completed1 = true; // not found — commented
+                                            _discharge_HV = false;
+                                            workcompleted = true;
+                                            llcompleted = true;
+                                            plcload.modcom.TCPClose();
+                                        }
+                                        Thrdload?.Abort();
+                                    }
+                                    else
+                                    {
+                                        // pa1 label — goto converted to method call
+                                        pa1(ref chktime, plcload, pa, ref currenttrip_U, ref currenttrip_V, ref currenttrip_W, ref workcompleted);
+                                    }
                                 }
-                                else
-                                {
-                                    _discharge_HV = true;
-                                }
-                            }
-                            else if (Convert.ToInt32(plcload.ReadWord("00326")) == 1)
-                            {
-                                await SaveHVLoadLossAsync();
-                                GlobalState._TestNo2 += 1;
-                                pa?.tmctl?.Finish(0);
-                                pa = null;
-                                if (HTHT.Count != 0)
-                                {
-                                    _discharge_HV = false;
-                                    workcompleted = true;
-                                    // LLPageLoadCalled = true;
-                                }
-                                else
-                                {
-                                    _discharge_HV = false;
-                                    workcompleted = true;
-                                    llcompleted = true;
-                                    plcload.modcom.TCPClose();
-                                }
-                                Thrdload?.Abort();
                             }
                             else
-                            {//pa1 goto stament convert into method
-                                pa1(InstrumentId, ref chktime, plcload, pa, ref currenttrip_U, ref currenttrip_V, ref currenttrip_W);
+                            {
+                                // PLCLoad.ReadWord("40103") != 1 — test not active, stop
+                                _discharge_HV = false;
+                                // CurrentForm1.Name = ""; // not found — commented
+                                workcompleted = true;
+                                llcompleted = true;
+                                plcload.WriteWord("40005", 8);
+                                plcload.WriteWord("40005", 0);
+                                pa?.tmctl?.Finish(0);
+                                // TimerPLC.Stop(); // not found — commented
+                                _con2 = true;
                             }
                         }
                         else
                         {
+                            // noFault == false — safety/interlock trip
+                            // Save_AllTestResultLL("LL", "Fail"); // Added on 18-Aug-2020 — not found, commented
+                            SaveHVLoadLossAsync();
                             _discharge_HV = false;
-                            // CurrentForm1.Name = ""; // not found — commented
                             workcompleted = true;
                             llcompleted = true;
-                            plcload.WriteWord("40005", 8);
                             plcload.WriteWord("40005", 0);
                             pa?.tmctl?.Finish(0);
-                            //TimerPLC.Stop();
-                            _con2 = true;
+                            // TimerPLC.Stop();              // not found — commented
+                            // frmlvMessageBox.ShowDialog(); // not found — commented
                         }
                     }
                     else
                     {
-                        // Save_AllTestResultLL("LL", "Fail"); 
-                        await SaveHVLoadLossAsync();
+                        // safeToRun == false — emergency/interlock active, abort test
                         _discharge_HV = false;
                         workcompleted = true;
                         llcompleted = true;
                         plcload.WriteWord("40005", 0);
                         pa?.tmctl?.Finish(0);
-                        //TimerPLC.Stop();
-                        //FrmLVMessgaeBox.Show(); 
+                        // TimerPLC.Stop(); // not found — commented
                     }
+                }
+                while (!workcompleted);
+
+                workcompleted = false;
+                pa?.tmctl?.Finish(0);
+
+            }
+            catch (Exception ex)
+            {
+                _logger.LogError("TimerPLC_Tick", ex);
+            }
+        }
+
+        // Extracted helper: advance to next test or mark complete (VB: HTHT.Count > _TestNo2 branch)
+        private void AdvanceOrCompleteTest(PLCEthernetReadWrite plcload, PowerAnalyser pa, ref bool workcompleted)
+        {
+            try
+            {
+                if (HTHT.Count != 0 && HTHT.Count > GlobalState._TestNo2)
+                {
+                    _discharge_HV = false;
+                    workcompleted = false;
+                    // LLPageLoadCalled = true; // not found — commented
                 }
                 else
                 {
-                    // safeToRun == false — emergency/interlock active, abort test
                     _discharge_HV = false;
+                    // CurrentForm1.Name = ""; // not found — commented
                     workcompleted = true;
                     llcompleted = true;
                     plcload.WriteWord("40005", 0);
                     pa?.tmctl?.Finish(0);
-                    //TimerPLC.Stop();
                 }
             }
-            while (!workcompleted);
-            workcompleted = false;
-            pa?.tmctl?.Finish(0);
-        }
-        private void pa1(int InstrumentId, ref int chktime, PLCEthernetReadWrite plcload, PowerAnalyser? pa, ref double currenttrip_U, ref double currenttrip_V, ref double currenttrip_W)
-        {
-            if (pa != null)
+            catch (Exception ex)
             {
+                _logger.LogError("AdvanceOrCompleteTest", ex);
+            }
+        }
+
+        // pa1: VB goto label converted to method — scanner read + PLC write + trip logic
+        private void pa1(ref int chktime, PLCEthernetReadWrite plcload, PowerAnalyser pa,
+                         ref double currenttrip_U, ref double currenttrip_V, ref double currenttrip_W,
+                         ref bool workcompleted)
+        {
+            try
+            {
+                if (pa == null) return;
+
                 pa.GetData_wt230();
                 Thread.Sleep(500);
 
-                var scanner = _DTScannerRepository.GetByIdAsync(InstrumentId).GetAwaiter().GetResult();
+                var scanner = _scannerService.GetScannerByIdAsync(1).GetAwaiter().GetResult();
+                if (scanner == null) return;
 
-                if (scanner != null)
+                bool paRawValid = pa.C1 != "9.91+37" && pa.V1 != "9.91+37" && pa.W1 != "9.91+37";
+                if (!paRawValid) return;
+
+                // Added on 14-Oct-2019: Scaling Factor to Power Analyser
+                if (Convert.ToDouble(plcload.ReadWord("40131")) == 1 && Convert.ToString(_tblPanel.ChkTestLeadResist) == "1")
                 {
-                    bool paRawValid = pa.C1 != "9.91+37" && pa.V1 != "9.91+37" && pa.W1 != "9.91+37";
+                    double Iavg50 = Convert.ToDouble(transformer.HV_TestCurrent) / 2;
+                    double Wavg50 = Phase_hv == "Three"
+                        ? Convert.ToDouble(scanner.Ch12)
+                        : Convert.ToDouble(scanner.Ch9);
+                    double TotalLeadloss = (Phase_hv == "Three" ? 3 : 2)
+                        * Iavg50 * Iavg50
+                        * (Convert.ToDouble(_tblPanel.TestLeadResist) / 1000000);
+                    double PfCorrfactor = (TotalLeadloss / Wavg50) * 100;
+                    string raw = Convert.ToString((100 - PfCorrfactor) / 100);
+                    string ScaleFactor = raw.Length > 5 ? raw.Substring(0, 5) : raw;
+                    Thread.Sleep(200);
+                    pa.senddata(":INPUT:SCALING:SFACtor:ALL " + ScaleFactor);
+                    Thread.Sleep(500);
+                    // Added on 19-07-2021: For Delta Transformer Testing
+                    pa.GetData_wt230();
+                    Thread.Sleep(500);
+                }
 
-                    if (paRawValid)
+                // Populate dgvLoadLoss cells from scanner entity
+                double ScanVal(double? val) => val ?? 0;
+                if (Phase_hv == "Three")
+                {
+                    dgvLoadLoss.Rows[index].Cells[4].Value = ScanVal(scanner.Ch1);
+                    dgvLoadLoss.Rows[index].Cells[5].Value = ScanVal(scanner.Ch2);
+                    dgvLoadLoss.Rows[index].Cells[6].Value = ScanVal(scanner.Ch3);
+                    dgvLoadLoss.Rows[index].Cells[7].Value = ScanVal(scanner.Ch4);  // ch4 = Vavg
+                    dgvLoadLoss.Rows[index].Cells[8].Value = scanner.Ch5;
+                    dgvLoadLoss.Rows[index].Cells[9].Value = scanner.Ch6;
+                    dgvLoadLoss.Rows[index].Cells[10].Value = scanner.Ch7;
+                    dgvLoadLoss.Rows[index].Cells[11].Value = scanner.Ch9;
+                    dgvLoadLoss.Rows[index].Cells[12].Value = scanner.Ch10;
+                    dgvLoadLoss.Rows[index].Cells[13].Value = scanner.Ch11;
+                    dgvLoadLoss.Rows[index].Cells[14].Value = scanner.Ch12;           // ch12 = Wavg
+                    frq = ScanVal(scanner.Ch13);
+                }
+                else
+                {
+                    dgvLoadLoss.Rows[index].Cells[4].Value = ScanVal(scanner.Ch1);
+                    dgvLoadLoss.Rows[index].Cells[5].Value = ScanVal(scanner.Ch2);
+                    dgvLoadLoss.Rows[index].Cells[6].Value = ScanVal(scanner.Ch3);
+                    dgvLoadLoss.Rows[index].Cells[7].Value = ScanVal(scanner.Ch1);  // ch1 = Vavg (single phase)
+                    dgvLoadLoss.Rows[index].Cells[8].Value = scanner.Ch5;
+                    dgvLoadLoss.Rows[index].Cells[9].Value = "";
+                    dgvLoadLoss.Rows[index].Cells[10].Value = "";
+                    dgvLoadLoss.Rows[index].Cells[11].Value = scanner.Ch9;
+                    dgvLoadLoss.Rows[index].Cells[12].Value = "";
+                    dgvLoadLoss.Rows[index].Cells[13].Value = "";
+                    dgvLoadLoss.Rows[index].Cells[14].Value = scanner.Ch9;            // ch9 = Wavg
+                    frq = ScanVal(scanner.Ch13);
+                }
+
+                // DgvLL.CellValueChanged += DgvLL_CellValueChanged; // not found — commented
+
+                if (Convert.ToDouble(plcload.ReadWord("40112")) == 1)
+                {
+                    if (index == 0)
                     {
-                        if (Convert.ToInt32(plcload.ReadWord("40131")) == 1)
-                        {
-                            if (Convert.ToString(_tblPanel.ChkTestLeadResist) == "1")
-                            {
-                                var ratedCurrent = transformer.SecondaryCurrent;
-                                double Iavg50 = Convert.ToDouble(transformer.HV_TestCurrent) / 2;
-                                double Wavg50, TotalLeadloss, PfCorrfactor;
-                                string ScaleFactor;
-                                if (Phase_hv == "Three")
-                                {
-                                    TotalLeadloss = 3 * Iavg50 * Iavg50 * (Convert.ToDouble(_tblPanel.TestLeadResist) / 1000000);
-                                    Wavg50 = Convert.ToDouble(scanner.Ch12);
-                                }
-                                else
-                                {
-                                    TotalLeadloss = 2 * Iavg50 * Iavg50 * (Convert.ToDouble(_tblPanel.TestLeadResist) / 1000000);
-                                    Wavg50 = Convert.ToDouble(scanner.Ch9);
-                                }
-                                PfCorrfactor = (TotalLeadloss / Wavg50) * 100;
-                                string raw = Convert.ToString((100 - PfCorrfactor) / 100);
-                                ScaleFactor = raw.Length > 5 ? raw.Substring(0, 5) : raw;
-                                Thread.Sleep(200);
-                                pa.senddata(":INPUT:SCALING:SFACtor:ALL " + ScaleFactor);
-                                Thread.Sleep(500);
-                                pa.GetData_wt230();
-                                Thread.Sleep(500);
-                            }
-                        }
+                        plcload.WriteWord("40005", 16384);
+                        currenttrip_U = currenttrip_U100;
+                        currenttrip_V = currenttrip_V100;
+                        currenttrip_W = currenttrip_W100;
+                    }
+                    if (transformer.TotalLoss)
+                        index = 1;
+                }
 
-                        if (scanner != null)
-                        {
-                            double ScanVal(double? val) => val ?? 0;
-                            if (Phase_hv == "Three")
-                            {
-                                dgvLoadLoss.Rows[index].Cells[4].Value = ScanVal(scanner.Ch1);
-                                dgvLoadLoss.Rows[index].Cells[5].Value = ScanVal(scanner.Ch2);
-                                dgvLoadLoss.Rows[index].Cells[6].Value = ScanVal(scanner.Ch3);
-                                dgvLoadLoss.Rows[index].Cells[7].Value = ScanVal(scanner.Ch4);
-                                dgvLoadLoss.Rows[index].Cells[8].Value = scanner.Ch5;
-                                dgvLoadLoss.Rows[index].Cells[9].Value = scanner.Ch6;
-                                dgvLoadLoss.Rows[index].Cells[10].Value = scanner.Ch7;
-                                dgvLoadLoss.Rows[index].Cells[11].Value = scanner.Ch9;
-                                dgvLoadLoss.Rows[index].Cells[12].Value = scanner.Ch10;
-                                dgvLoadLoss.Rows[index].Cells[13].Value = scanner.Ch11;
-                                dgvLoadLoss.Rows[index].Cells[14].Value = scanner.Ch12;
-                                frq = ScanVal(scanner.Ch13);
-                            }
-                            else
-                            {
-                                dgvLoadLoss.Rows[index].Cells[4].Value = ScanVal(scanner.Ch1);
-                                dgvLoadLoss.Rows[index].Cells[5].Value = ScanVal(scanner.Ch2);
-                                dgvLoadLoss.Rows[index].Cells[6].Value = ScanVal(scanner.Ch3);
-                                dgvLoadLoss.Rows[index].Cells[7].Value = ScanVal(scanner.Ch1);
-                                dgvLoadLoss.Rows[index].Cells[8].Value = scanner.Ch5;
-                                dgvLoadLoss.Rows[index].Cells[9].Value = "";
-                                dgvLoadLoss.Rows[index].Cells[10].Value = "";
-                                dgvLoadLoss.Rows[index].Cells[11].Value = scanner.Ch9;
-                                dgvLoadLoss.Rows[index].Cells[12].Value = "";
-                                dgvLoadLoss.Rows[index].Cells[13].Value = "";
-                                dgvLoadLoss.Rows[index].Cells[14].Value = scanner.Ch9;
-                                frq = Convert.ToDouble(scanner.Ch13);
-                            }
-                        }
+                // DgvLL.CellValueChanged -= DgvLL_CellValueChanged; // not found — commented
+                // DgvLL_CellValueChanged(DgvLL, new DataGridViewCellEventArgs(4, index)); // not found — commented
 
-                        // DgvLL.CellValueChanged += DgvLL_CellValueChanged; // DgvLL not found — commented
+                // Write PA readings to PLC registers
+                int PlcVal(string raw, double scale) =>
+                    double.TryParse(raw, out double v) && v < 32769 ? (int)(v * scale) : 0;
 
-                        if (Convert.ToInt32(plcload.ReadWord("40112")) == 1)
-                        {
-                            if (index == 0)
-                            {
-                                plcload.WriteWord("40005", 16384);
-                                currenttrip_U = currenttrip_U100;
-                                currenttrip_V = currenttrip_V100;
-                                currenttrip_W = currenttrip_W100;
-                            }
-                            if (transformer.TotalLoss)
-                                index = 1;
-                        }
+                plcload.WriteWord("40071", PlcVal(pa.V1, 10));
+                plcload.WriteWord("40073", PlcVal(pa.V2, 10));
+                plcload.WriteWord("40075", PlcVal(pa.V3, 10));
+                plcload.WriteWord("40083", PlcVal(pa.get_Vavg(), 10));
+                plcload.WriteWord("40077", PlcVal(pa.C1, 100));
+                plcload.WriteWord("40079", PlcVal(pa.C2, 100));
+                plcload.WriteWord("40081", PlcVal(pa.C3, 100));
+                plcload.WriteWord("40085", Phase_hv == "Three"
+                    ? PlcVal(pa.Cavg, 100)   // Three phase
+                    : PlcVal(pa.C1, 100)); // Single phase
 
-                        // DgvLL.CellValueChanged -= DgvLL_CellValueChanged; // not found — commented
-                        // DgvLL_CellValueChanged(DgvLL, new DataGridViewCellEventArgs(4, index)); // not found — commented
+                bool paValidFull = pa.C1 != "9.91E+37" && pa.W1 != "9.91E+37"
+                                && pa.V1 != "9.91E+37" && pa.Frq != "9.91E+37";
 
-                        // pa.V1..V3, Vavg, C1..C3, Cavg — pa not found, commented
-                        plcload.WriteWord("40071", double.Parse(pa.V1) < 32769 ? (int)(double.Parse(pa.V1) * 10) : 0);
-                        plcload.WriteWord("40073", double.Parse(pa.V2) < 32769 ? (int)(double.Parse(pa.V2) * 10) : 0);
-                        plcload.WriteWord("40075", double.Parse(pa.V3) < 32769 ? (int)(double.Parse(pa.V3) * 10) : 0);
-                        plcload.WriteWord("40083", double.Parse(pa.get_Vavg()) < 32769 ? (int)(double.Parse(pa.get_Vavg()) * 10) : 0);
-                        plcload.WriteWord("40077", double.Parse(pa.C1) < 32769 ? (int)(double.Parse(pa.C1) * 100) : 0);
-                        plcload.WriteWord("40079", double.Parse(pa.C2) < 32769 ? (int)(double.Parse(pa.C2) * 100) : 0);
-                        plcload.WriteWord("40081", double.Parse(pa.C3) < 32769 ? (int)(double.Parse(pa.C3) * 100) : 0);
-                        plcload.WriteWord("40085", Phase_hv == "Three"
-                             ? (double.Parse(pa.Cavg) < 32769 ? (int)(double.Parse(pa.Cavg) * 100) : 0)
-                             : (double.Parse(pa.C1) < 32769 ? (int)(double.Parse(pa.C1) * 100) : 0));
+                if (Phase_hv == "Three")
+                {
+                    double paC1 = double.TryParse(pa.C1, out double c1) ? c1 : 0;
+                    double paC2 = double.TryParse(pa.C2, out double c2) ? c2 : 0;
+                    double paC3 = double.TryParse(pa.C3, out double c3) ? c3 : 0;
 
-                        if (Phase_hv == "Three")
-                        {
-                            double paC1 = 0, paC2 = 0, paC3 = 0, paVavg = 0; // TODO: get from pa
-                            bool paOverCurrent = paC1 > currenttrip_U || paC2 > currenttrip_V || paC3 > currenttrip_W;
-                            bool paValidFull = pa.C1 != "9.91E+37" && pa.W1 != "9.91E+37"
-                                              && pa.V1 != "9.91E+37" && pa.Frq != "9.91E+37";
-                            if (paOverCurrent)
-                            {
-                                if (paValidFull)
-                                {
-                                    plcload.WriteWord("40010", 1);
-                                    //vbtrip = true; 
-                                    //_lltrip = true; 
-                                    //overvalue = paVavg;
-                                    string tripPhase = paC1 > currenttrip_U ? "R Phase Over Current Trip"
-                                                       : paC2 > currenttrip_V ? "Y Phase Over Current Trip"
-                                                       : "B Phase Over Current Trip";
-                                    double tripCurrent = paC1 > currenttrip_U ? paC1 : paC2 > currenttrip_V ? paC2 : paC3;
-                                    double primRated = Convert.ToDouble(transformer.PrimaryCurrent);
-                                    double perError = ((tripCurrent - primRated) / primRated) * 100;
-                                    // strsql = $"insert into faultdata...'Current','{tripPhase}','{SerialNo1}','{perError}','Load Loss Test')";
-                                    // UpdateData(strsql);
-                                    // FrmHVMessageBox.Label1.Text = tripPhase;
-                                    // Save_AllTestResultLL("LL", "Fail"); // Added on 18-Aug-2020
-                                    SaveHVLoadLossAsync();  // Added on 18-Aug-2020
-                                                            // FrmHVMessageBox.ShowDialog();
-                                    _discharge_HV = false;
-                                    workcompleted = true;
-                                    llcompleted = true;
-                                    pa?.tmctl?.Finish(0);
-                                    //TimerPLC.Stop();
-                                    chktime += 1;
-                                }
-                                else
-                                {
-                                    plcload.WriteWord("40010", 1);
-                                    // vbtrip = true;
-                                    // _lltrip = true;
-                                    // overvalue = paVavg;
-                                    string tripPhase = paC1 > currenttrip_U ? "R Phase Over Current Trip"
-                                                       : paC2 > currenttrip_V ? "Y Phase Over Current Trip"
-                                                       : "B Phase Over Current Trip";
-                                    double tripCurrent = paC1 < currenttrip_U ? paC1 : paC2 < currenttrip_V ? paC2 : paC3;
-                                    double primRated = Convert.ToDouble(transformer.PrimaryCurrent);
-                                    double perError = ((tripCurrent - primRated) / primRated) * 100;
-                                    // strsql = $"insert into faultdata...'Voltage','{tripPhase}','{SerialNo1}','{perError}','Load Loss Test')";
-                                    // UpdateData(strsql);
-                                    // FrmHVMessageBox.Label1.Text = tripPhase;
-                                    // Save_AllTestResultLL("LL", "Fail"); // Added on 18-Aug-2020
-                                    SaveHVLoadLossAsync();  // Added on 18-Aug-2020
-                                                            // FrmHVMessageBox.ShowDialog();
-                                    _discharge_HV = false;
-                                    workcompleted = true;
-                                    llcompleted = true;
-                                    pa?.tmctl?.Finish(0);
-                                    //TimerPLC.Stop();
-                                    chktime += 1;
-                                }
-                            }
-                        }
-                        else
-                        {
-                            bool paValidFull = pa.C3 != "9.91E+37" && pa.W1 != "9.91E+37"
-                                            && pa.V1 != "9.91E+37" && pa.Frq != "9.91E+37";
-                            if (Convert.ToDouble(pa.C3) < currenttrip_U && Convert.ToDouble(pa.C1) < currenttrip_W)
-                            {
-                                if (!llcompleted)
-                                {
-                                    if (paValidFull)
-                                    {
-                                        if (Math.Abs(Convert.ToDouble(dgvLoadLoss.Rows[index].Cells[7].Value)
-                                                   - Convert.ToDouble(dgvLoadLoss.Rows[index].Cells[8].Value)) > 2)
-                                        {
-                                            _discharge_HV = false;
-                                            workcompleted = true;
-                                            llcompleted = true;
-                                            Thread.Sleep(1000);
-                                            plcload.WriteWord("40005", 8);
-                                            pa.senddata(":INPUT:VOLTAGE:RANGE 600.0E+00"); // Added on 9-11-2019
-                                            Thread.Sleep(100);
-                                        }
-                                        else
-                                        {
-                                            //→ continue loop(goto pa1 equivalent)
-                                            pa1(InstrumentId, ref chktime, plcload, pa, ref currenttrip_U, ref currenttrip_V, ref currenttrip_W);
-                                        }
-                                    }
-                                    else
-                                    {
-                                        // else → continue loop
-                                        pa1(InstrumentId, ref chktime, plcload, pa, ref currenttrip_U, ref currenttrip_V, ref currenttrip_W);
-                                    }
-                                }
-                                else
-                                    _discharge_HV = true;
-                            }
-                            else
-                            {
-                                if (paValidFull)
-                                {
-                                    plcload.WriteWord("40010", 1);
-                                    // vbtrip = true;
-                                    // lltrip = true;
-                                    // overvalue = paVavg;
-                                    double primRated = Convert.ToDouble(transformer.PrimaryCurrent);
-                                    double perError = ((currenttrip_U - primRated) / primRated) * 100;
-                                    // strsql = $"insert into faultdata...'Current','Over Current Trip','{SerialNo1}','{perError}','Load Loss Test')";
-                                    // UpdateData(strsql);
-                                    // FrmHVMessageBox.Label1.Text = "Over Current Trip";
-                                    // Save_AllTestResultLL("LL", "Fail"); // Added on 18-Aug-2020
-                                    SaveHVLoadLossAsync();
-                                    // FrmHVMessageBox.ShowDialog();
-                                    _discharge_HV = false;
-                                    workcompleted = true;
-                                    llcompleted = true;
-                                    pa?.tmctl?.Finish(0);
-                                    //TimerPLC.Stop();
-                                }
-                                else
-                                {
-                                    // else → continue loop
-                                    pa1(InstrumentId, ref chktime, plcload, pa, ref currenttrip_U, ref currenttrip_V, ref currenttrip_W);
-                                }
-                            }
-                        }
+                    bool paOverCurrent = paC1 > currenttrip_U || paC2 > currenttrip_V || paC3 > currenttrip_W;
+
+                    if (paOverCurrent)
+                    {
+                        plcload.WriteWord("40010", 1);
+                        // vbtrip = true; _lltrip = true; overvalue = paVavg; // not found — commented
+
+                        string tripPhase = paC1 > currenttrip_U ? "R Phase Over Current Trip"
+                                         : paC2 > currenttrip_V ? "Y Phase Over Current Trip"
+                                         : "B Phase Over Current Trip";
+
+                        double tripCurrent = paValidFull
+                            ? (paC1 > currenttrip_U ? paC1 : paC2 > currenttrip_V ? paC2 : paC3)  // normal trip
+                            : (paC1 < currenttrip_U ? paC1 : paC2 < currenttrip_V ? paC2 : paC3); // CurrentTrip label (VB Else)
+
+                        string faultType = paValidFull ? "Current" : "Voltage";
+                        double primRated = Convert.ToDouble(transformer.PrimaryCurrent);
+                        double perError = ((tripCurrent - primRated) / primRated) * 100;
+
+                        // strsql = $"insert into faultdata...'{faultType}','{tripPhase}','{SerialNo1}','{perError}','Load Loss Test')";
+                        // UpdateData(strsql);                    // UpdateData not found — commented
+                        // FrmHVMessageBox.Label1.Text = tripPhase; // FrmHVMessageBox not found — commented
+                        // Save_AllTestResultLL("LL", "Fail");    // Added on 18-Aug-2020 — not found, commented
+                        SaveHVLoadLossAsync();                    // Added on 18-Aug-2020
+                                                                  // FrmHVMessageBox.ShowDialog();          // not found — commented
+                        _discharge_HV = false;
+                        // CurrentForm1.Name = ""; // not found — commented
+                        workcompleted = true;
+                        llcompleted = true;
+                        pa?.tmctl?.Finish(0);
+                        // TimerPLC.Stop(); // not found — commented
+                        chktime += 1;
                     }
                 }
+                else
+                {
+                    // Single phase
+                    double paC1 = double.TryParse(pa.C1, out double c1) ? c1 : 0;
+                    double paC3 = double.TryParse(pa.C3, out double c3) ? c3 : 0;
+
+                    if (paC3 < currenttrip_U && paC1 < currenttrip_W)
+                    {
+                        if (!llcompleted)
+                        {
+                            if (paValidFull)
+                            {
+                                double v7 = Convert.ToDouble(dgvLoadLoss.Rows[index].Cells[7].Value);
+                                double v8 = Convert.ToDouble(dgvLoadLoss.Rows[index].Cells[8].Value);
+                                if (Math.Abs(v7 - v8) > 2)
+                                {
+                                    _discharge_HV = false;
+                                    // CurrentForm1.Name = ""; // not found — commented
+                                    workcompleted = true;
+                                    llcompleted = true;
+                                    Thread.Sleep(1000);
+                                    plcload.WriteWord("40005", 8);
+                                    pa.senddata(":INPUT:VOLTAGE:RANGE 600.0E+00"); // Added on 9-11-2019
+                                    Thread.Sleep(100);
+                                }
+                                // else → continue loop (goto pa1 equivalent — next iteration)
+                            }
+                            // else → continue loop
+                        }
+                        else
+                            _discharge_HV = true;
+                    }
+                    else
+                    {
+                        if (paValidFull)
+                        {
+                            plcload.WriteWord("40010", 1);
+                            // vbtrip = true; _lltrip = true; overvalue = paVavg; // not found — commented
+                            double primRated = Convert.ToDouble(transformer.PrimaryCurrent);
+                            double perError = ((currenttrip_U - primRated) / primRated) * 100;
+                            // strsql = $"insert into faultdata...'Current','Over Current Trip','{SerialNo1}','{perError}','Load Loss Test')";
+                            // UpdateData(strsql);                       // not found — commented
+                            // FrmHVMessageBox.Label1.Text = "Over Current Trip"; // not found — commented
+                            // Save_AllTestResultLL("LL", "Fail");       // Added on 18-Aug-2020 — not found, commented
+                            SaveHVLoadLossAsync();                        // Added on 18-Aug-2020
+                                                                          // FrmHVMessageBox.ShowDialog();             // not found — commented
+                            _discharge_HV = false;
+                            // CurrentForm1.Name = ""; // not found — commented
+                            workcompleted = true;
+                            llcompleted = true;
+                            pa?.tmctl?.Finish(0);
+                            // TimerPLC.Stop(); // not found — commented
+                        }
+                        // else → continue loop (goto pa1 equivalent)
+                    }
+                }
+            }
+            catch (Exception ex)
+            {
+                // MessageBox.Show(ex.Message + "\n" + ex.InnerException); // not found — commented
+                // CurrentForm1.Name = ""; // not found — commented
+                _discharge_HV = false;
+                workcompleted = true;
+                llcompleted = true;
+                pa?.tmctl?.Finish(0);
+                // TimerPLC.Stop(); // not found — commented
             }
         }
     }
