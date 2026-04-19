@@ -32,11 +32,9 @@
   </ItemGroup>
 
   <ItemGroup>
-    <!-- Communication project — local path reference -->
-    <ProjectReference Include="..\COMMUNICATION\Communication.vbproj" />
-  </ItemGroup>
-
-  <ItemGroup>
+    <Reference Include="Communication">
+      <HintPath>..\COMMUNICATION\bin\Debug\net8.0-windows\Communication.dll</HintPath>
+    </Reference>
     <Reference Include="ModComTCP">
       <HintPath>..\COMMUNICATION\bin\Debug\net8.0-windows\ModComTCP.dll</HintPath>
     </Reference>

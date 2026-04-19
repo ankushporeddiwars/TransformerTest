@@ -1,0 +1,45 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <PropertyGroup>
+    <OutputType>Library</OutputType>
+    <TargetFramework>net8.0-windows</TargetFramework>
+    <RootNamespace>Communication</RootNamespace>
+    <AssemblyName>Communication</AssemblyName>
+    <UseWindowsForms>true</UseWindowsForms>
+    <Nullable>enable</Nullable>
+    <MyType>Windows</MyType>
+    <OptionExplicit>On</OptionExplicit>
+    <OptionCompare>Binary</OptionCompare>
+    <OptionStrict>Off</OptionStrict>
+    <OptionInfer>On</OptionInfer>
+    <!-- Prevents duplicate AssemblyAttribute errors from AssemblyInfo.vb -->
+    <GenerateAssemblyInfo>false</GenerateAssemblyInfo>
+    <!-- Match x86 architecture of XAppDLL native DLL -->
+    <PlatformTarget>x86</PlatformTarget>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <PackageReference Include="System.IO.Ports" Version="8.0.0" />
+    <PackageReference Include="System.Configuration.ConfigurationManager" Version="8.0.0" />
+    <PackageReference Include="Microsoft.Data.SqlClient" Version="5.2.2" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <Reference Include="Access5KPI">
+      <HintPath>bin\Debug\net8.0-windows\Access5KPI.dll</HintPath>
+    </Reference>
+    <Reference Include="ModComTCP">
+      <HintPath>bin\Debug\net8.0-windows\ModComTCP.dll</HintPath>
+      <Private>true</Private>
+    </Reference>
+    <Reference Include="TmctlAPINet">
+      <HintPath>bin\Debug\net8.0-windows\TmctlAPINet.dll</HintPath>
+      <Private>true</Private>
+    </Reference>
+    <Reference Include="XAppDLL">
+      <HintPath>bin\Debug\net8.0-windows\XAppDLL.dll</HintPath>
+      <Private>true</Private>
+    </Reference>
+  </ItemGroup>
+
+</Project>

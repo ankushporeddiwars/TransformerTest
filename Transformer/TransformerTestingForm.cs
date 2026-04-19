@@ -7,12 +7,8 @@ using Transformer.Infrastructure.Data;
 using Transformer.Applications.DTOs;
 using Microsoft.Extensions.DependencyInjection;
 using Transformer.Infrastructure.Repositories;
-using System.DirectoryServices.ActiveDirectory;
-using System.Windows.Forms;
-using Communication;
-using Transformer.Applications.Interfaces;
-using System.Diagnostics.Metrics;
 using Microsoft.Data.SqlClient;
+using Communication;
 
 namespace Transformer
 {
@@ -1290,7 +1286,6 @@ namespace Transformer
                     plcload.modcom.TCPClose();
                     plcload.Dispose();
                     Thrdload = new Thread(() => TimerPLC_Tick());
-                    Thrdload.Start(); //This is nothing but Do Loop to fetch data
                 }
                 formloaded = true;
             }
@@ -1573,13 +1568,13 @@ namespace Transformer
             {
                 _targetWidth = 0;
                 _isExpanding = false;
-                btnRightSlider.Text = "â–¶";
+                btnRightSlider.Text = "▶";
             }
             else
             {
                 _targetWidth = 108;
                 _isExpanding = true;
-                btnRightSlider.Text = "â—€";
+                btnRightSlider.Text = "◀";
             }
             _slideTimerRight.Start();
         }
@@ -4535,7 +4530,7 @@ namespace Transformer
                     lblsrno_1.Visible = true;
                     lblsrno_1.Text = SerialNo1;
 
-                    if (btnRightSlider.Text == "â—€")
+                    if (btnRightSlider.Text == "◀")
                     {
                         BtnRightSlider_Click(sender, e);
                     }
@@ -4558,6 +4553,8 @@ namespace Transformer
                     // PLC Cleanup
                     plc2.modcom.TCPClose();
                     plc2 = null;
+
+                    Thrdload.Start(); //This is nothing but Do Loop to fetch data
                 }
             }
             catch (Exception ex)
