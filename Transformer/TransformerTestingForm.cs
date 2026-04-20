@@ -5118,19 +5118,19 @@ namespace Transformer
                 // SqlConnection using app config connection string
                 var connection = new SqlConnection(UtilityClass.GetConfig("ConnectionString"));
 
-                var pa = new PowerAnalyser(connection);
+               // var pa = new PowerAnalyser(connection);
 
-                pa.senddata(Phase_hv == "Single" ? ":INPUT:WIRING P1W3" : ":INPUT:WIRING P3W4");
+                //pa.senddata(Phase_hv == "Single" ? ":INPUT:WIRING P1W3" : ":INPUT:WIRING P3W4");
 
-                Thread.Sleep(250);
-                pa.senddata(":INPUT:VOLTAGE:AUTO 1");
-                Thread.Sleep(250);
-                pa.senddata(":INPUT:SCALING:VT:ALL " + txtLoadLossptr.Text);
-                Thread.Sleep(250);
-                pa.senddata(":INPUT:SCALING:CT:ALL " + txtLoadLossctr.Text);
-                Thread.Sleep(1000);
-                pa.senddata(":INPUT:SCALING:SFACtor:ALL 1");
-                Thread.Sleep(300);
+                //Thread.Sleep(250);
+                //pa.senddata(":INPUT:VOLTAGE:AUTO 1");
+                //Thread.Sleep(250);
+                //pa.senddata(":INPUT:SCALING:VT:ALL " + txtLoadLossptr.Text);
+                //Thread.Sleep(250);
+                //pa.senddata(":INPUT:SCALING:CT:ALL " + txtLoadLossctr.Text);
+                //Thread.Sleep(1000);
+                //pa.senddata(":INPUT:SCALING:SFACtor:ALL 1");
+                //Thread.Sleep(300);
 
                 bool isTotalLoss = transformer.TotalLoss;
                 double currenttrip_U = isTotalLoss ? currenttrip_U50 : currenttrip_U100;
@@ -5159,8 +5159,8 @@ namespace Transformer
                                     {
                                         if (!workcompleted)
                                         {
-                                            bool paDataValid = pa.C1 != "9.91E+37" && pa.W1 != "9.91E+37"
-                                                            && pa.V1 != "9.91E+37" && pa.Frq != "9.91E+37";
+                                            bool paDataValid = true;// pa.C1 != "9.91E+37" && pa.W1 != "9.91E+37"
+                                                            //&& pa.V1 != "9.91E+37" && pa.Frq != "9.91E+37";
 
                                             double cell7 = Convert.ToDouble(dgvLoadLoss.Rows[index].Cells[7].Value);
                                             double cell8 = Convert.ToDouble(dgvLoadLoss.Rows[index].Cells[8].Value);
@@ -5168,48 +5168,44 @@ namespace Transformer
 
                                             if (paDataValid && voltageInRange)
                                             {
-                                                // Save_AllTestResultLL("LL", "Pass"); // Added on 18-Aug-2020
+                                                // Save_AllTestResultLL("LL", "Pass"); 
                                                 SaveHVLoadLossAsync();
                                                 plcload.WriteWord("40005", 8);
                                                 Thread.Sleep(500);
-                                                pa.senddata(":INPUT:VOLTAGE:RANGE 600.0E+00"); // Added on 9-11-2019
-                                                Thread.Sleep(100);
+                                               // pa.senddata(":INPUT:VOLTAGE:RANGE 600.0E+00"); 
+                                               // Thread.Sleep(100);
 
                                                 bool flagrahul = false;
 
-                                                // VB: Do / Loop Until ReadWord("40105") = 1
                                                 while (Convert.ToDouble(plcload.ReadWord("40105")) == 0) { }
 
                                                 if (Convert.ToDouble(plcload.ReadWord("40105")) == 1)
                                                 {
-                                                    pa.senddata(":INPUT:VOLTAGE:RANGE 600.0E+00"); // Added on 22-10-2019
-                                                    Thread.Sleep(100);
-                                                    pa.senddata(":INPUT:SCALING:SFACtor:ALL 1");
-                                                    Thread.Sleep(100);
+                                                   // pa.senddata(":INPUT:VOLTAGE:RANGE 600.0E+00"); 
+                                                    //Thread.Sleep(100);
+                                                    //pa.senddata(":INPUT:SCALING:SFACtor:ALL 1");
+                                                    //Thread.Sleep(100);
                                                 }
 
-                                                // VB: Do / Loop Until ReadWord("40106") = 1
                                                 while (Convert.ToDouble(plcload.ReadWord("40106")) != 1)
                                                 {
                                                     if (Convert.ToDouble(plcload.ReadWord("40106")) == 1)
                                                     {
                                                         GlobalState._TestNo2 += 1;
                                                         flagrahul = true;
-                                                        AdvanceOrCompleteTest(plcload, pa, ref workcompleted);
+                                                        AdvanceOrCompleteTest(plcload, null, ref workcompleted);
                                                     }
                                                 }
 
-                                                // VB: If PLCLoad.ReadWord("40106") = 1 / If Not flagrahul
                                                 if (Convert.ToDouble(plcload.ReadWord("40106")) == 1 && !flagrahul)
                                                 {
                                                     GlobalState._TestNo2 += 1;
-                                                    AdvanceOrCompleteTest(plcload, pa, ref workcompleted);
+                                                    AdvanceOrCompleteTest(plcload, null, ref workcompleted);
                                                 }
                                             }
                                             else if (!paDataValid || !voltageInRange)
                                             {
-                                                // goto pa1 — converted to method call
-                                                pa1(ref chktime, plcload, pa, ref currenttrip_U, ref currenttrip_V, ref currenttrip_W, ref workcompleted);
+                                                pa1(ref chktime, plcload, null, ref currenttrip_U, ref currenttrip_V, ref currenttrip_W, ref workcompleted);
                                             }
                                         }
                                         else
@@ -5222,8 +5218,8 @@ namespace Transformer
                                         // BtnSave_Click — commented out as in original VB
                                         SaveHVLoadLossAsync();
                                         GlobalState._TestNo2 += 1;
-                                        pa?.tmctl?.Finish(0);
-                                        pa = null;
+                                        //pa?.tmctl?.Finish(0);
+                                        //pa = null;
                                         if (HTHT.Count != 0 && HTHT.Count > GlobalState._TestNo2)
                                         {
                                             _discharge_HV = false;
@@ -5243,7 +5239,7 @@ namespace Transformer
                                     else
                                     {
                                         // pa1 label — goto converted to method call
-                                        pa1(ref chktime, plcload, pa, ref currenttrip_U, ref currenttrip_V, ref currenttrip_W, ref workcompleted);
+                                        pa1(ref chktime, plcload, null, ref currenttrip_U, ref currenttrip_V, ref currenttrip_W, ref workcompleted);
                                     }
                                 }
                             }
@@ -5256,7 +5252,7 @@ namespace Transformer
                                 llcompleted = true;
                                 plcload.WriteWord("40005", 8);
                                 plcload.WriteWord("40005", 0);
-                                pa?.tmctl?.Finish(0);
+                                //pa?.tmctl?.Finish(0);
                                 // TimerPLC.Stop(); // not found — commented
                                 _con2 = true;
                             }
@@ -5270,7 +5266,7 @@ namespace Transformer
                             workcompleted = true;
                             llcompleted = true;
                             plcload.WriteWord("40005", 0);
-                            pa?.tmctl?.Finish(0);
+                            //pa?.tmctl?.Finish(0);
                             // TimerPLC.Stop();              // not found — commented
                             // frmlvMessageBox.ShowDialog(); // not found — commented
                         }
@@ -5282,14 +5278,14 @@ namespace Transformer
                         workcompleted = true;
                         llcompleted = true;
                         plcload.WriteWord("40005", 0);
-                        pa?.tmctl?.Finish(0);
+                        //pa?.tmctl?.Finish(0);
                         // TimerPLC.Stop(); // not found — commented
                     }
                 }
                 while (!workcompleted);
 
                 workcompleted = false;
-                pa?.tmctl?.Finish(0);
+               // pa?.tmctl?.Finish(0);
 
             }
             catch (Exception ex)
@@ -5315,7 +5311,7 @@ namespace Transformer
                     workcompleted = true;
                     llcompleted = true;
                     plcload.WriteWord("40005", 0);
-                    pa?.tmctl?.Finish(0);
+                    //pa?.tmctl?.Finish(0);
                 }
             }
             catch (Exception ex)
@@ -5535,7 +5531,7 @@ namespace Transformer
                 _discharge_HV = false;
                 workcompleted = true;
                 llcompleted = true;
-                pa?.tmctl?.Finish(0);
+                //pa?.tmctl?.Finish(0);
                 // TimerPLC.Stop(); // not found — commented
             }
         }
