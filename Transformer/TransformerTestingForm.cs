@@ -1308,7 +1308,6 @@ namespace Transformer
                     lblmsg2.Visible = true;
                     plcload.modcom.TCPClose();
                     plcload.Dispose();
-                    Thrdload = new Thread(() => TimerPLC_Tick());
                 }
                 formloaded = true;
             }
@@ -3384,7 +3383,6 @@ namespace Transformer
                         //btnHvStart.BringToFront();
                     }
                 }
-                await Load_LLData();
                 GrpSelectHV.Visible = false;
                 pnlHvTestParameters.Visible = true;
                 pnlHvTestParameters.BringToFront();
@@ -4739,7 +4737,8 @@ namespace Transformer
                     // PLC Cleanup
                     plc2.modcom.TCPClose();
                     plc2 = null;
-
+                    await Load_LLData();
+                    Thrdload = new Thread(() => TimerPLC_Tick());
                     Thrdload.Start(); //This is nothing but Do Loop to fetch data
                 }
             }
@@ -5121,20 +5120,18 @@ namespace Transformer
 
                 var pa = new PowerAnalyser(connection);
 
-                // Instrument wiring setup (instid=40 block; case 3 uses CONFIGURE prefix)
                 pa.senddata(Phase_hv == "Single" ? ":INPUT:WIRING P1W3" : ":INPUT:WIRING P3W4");
-                // -- As said By Mahesh Sir on 14-Oct-2019: P3W3 replaced by P3W4
+
                 Thread.Sleep(250);
-                pa.senddata(":INPUT:VOLTAGE:AUTO 1");   // Added on 19-09-2019
+                pa.senddata(":INPUT:VOLTAGE:AUTO 1");
                 Thread.Sleep(250);
-                pa.senddata(":INPUT:SCALING:VT:ALL " + txtLoadLossptr.Text);  // PTR
+                pa.senddata(":INPUT:SCALING:VT:ALL " + txtLoadLossptr.Text);
                 Thread.Sleep(250);
-                pa.senddata(":INPUT:SCALING:CT:ALL " + txtLoadLossctr.Text);  // CTR
+                pa.senddata(":INPUT:SCALING:CT:ALL " + txtLoadLossctr.Text);
                 Thread.Sleep(1000);
                 pa.senddata(":INPUT:SCALING:SFACtor:ALL 1");
                 Thread.Sleep(300);
 
-                // Trip thresholds — based on total_loss flag (VB: Dtmain.Rows(0).Item("total_loss"))
                 bool isTotalLoss = transformer.TotalLoss;
                 double currenttrip_U = isTotalLoss ? currenttrip_U50 : currenttrip_U100;
                 double currenttrip_V = isTotalLoss ? currenttrip_V50 : currenttrip_V100;
