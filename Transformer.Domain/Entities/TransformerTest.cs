@@ -85,7 +85,7 @@ namespace Transformer.Domain.Entities
 
         //Voltage Ratio
         public string? AcceptanceCriteriavoltageRatio { get; set; }
-        
+        public int VectorSingle { get; set; }
         public bool? VectorVoltageRatio { get; set; }
         //Insulation Resistance
         public int? InsulationTime { get; set; }

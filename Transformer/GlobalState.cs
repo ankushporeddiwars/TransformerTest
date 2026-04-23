@@ -12,5 +12,7 @@ namespace Transformer
         public static double _TapNo2 = 0;
         public static bool RTDMsgDisplay = false;
         public static int RTDMsgDisplayMsg = 0;
+        public static bool VoltagePageLoadCalled=false;
+        public static bool voltagecompleted = false;
     }
 }

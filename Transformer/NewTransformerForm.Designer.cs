@@ -131,6 +131,8 @@ namespace Transformer
             label30 = new Label();
             label29 = new Label();
             tabVoltageRatio = new TabPage();
+            groupBox6 = new GroupBox();
+            CmbVectorSingle = new ComboBox();
             vector = new CheckBox();
             txtAcceptanceCriteria = new TextBox();
             label32 = new Label();
@@ -225,8 +227,6 @@ namespace Transformer
             lblDesignData = new Label();
             chkAutoSerial = new CheckBox();
             lblTitle = new Label();
-            groupBox6 = new GroupBox();
-            CmbVectorSingle = new ComboBox();
             pnlMain.SuspendLayout();
             pnlSecond.SuspendLayout();
             groupBox1.SuspendLayout();
@@ -239,6 +239,7 @@ namespace Transformer
             groupBox2.SuspendLayout();
             grpDesignValue.SuspendLayout();
             tabVoltageRatio.SuspendLayout();
+            groupBox6.SuspendLayout();
             tabInsulationResistance.SuspendLayout();
             tabNoLoadLoss.SuspendLayout();
             tabLoadLoss.SuspendLayout();
@@ -250,7 +251,6 @@ namespace Transformer
             tabNote.SuspendLayout();
             pnlFirst.SuspendLayout();
             ((System.ComponentModel.ISupportInitialize)numTransformers).BeginInit();
-            groupBox6.SuspendLayout();
             SuspendLayout();
             // 
             // pnlMain
@@ -1432,7 +1432,7 @@ namespace Transformer
             cmbLvUnit.FormattingEnabled = true;
             cmbLvUnit.Location = new Point(280, 143);
             cmbLvUnit.Name = "cmbLvUnit";
-            cmbLvUnit.Size = new Size(70, 37);
+            cmbLvUnit.Size = new Size(117, 37);
             cmbLvUnit.TabIndex = 15;
             // 
             // cmbHvUnit
@@ -1442,7 +1442,7 @@ namespace Transformer
             cmbHvUnit.FormattingEnabled = true;
             cmbHvUnit.Location = new Point(280, 95);
             cmbHvUnit.Name = "cmbHvUnit";
-            cmbHvUnit.Size = new Size(70, 37);
+            cmbHvUnit.Size = new Size(117, 37);
             cmbHvUnit.TabIndex = 15;
             // 
             // txtlv1u
@@ -1628,6 +1628,24 @@ namespace Transformer
             tabVoltageRatio.TabIndex = 1;
             tabVoltageRatio.Text = "Voltage Ratio";
             tabVoltageRatio.UseVisualStyleBackColor = true;
+            // 
+            // groupBox6
+            // 
+            groupBox6.Controls.Add(CmbVectorSingle);
+            groupBox6.Location = new Point(547, 137);
+            groupBox6.Name = "groupBox6";
+            groupBox6.Size = new Size(452, 171);
+            groupBox6.TabIndex = 24;
+            groupBox6.TabStop = false;
+            groupBox6.Text = "Single Phase Connection";
+            // 
+            // CmbVectorSingle
+            // 
+            CmbVectorSingle.FormattingEnabled = true;
+            CmbVectorSingle.Location = new Point(72, 76);
+            CmbVectorSingle.Name = "CmbVectorSingle";
+            CmbVectorSingle.Size = new Size(242, 37);
+            CmbVectorSingle.TabIndex = 0;
             // 
             // vector
             // 
@@ -2727,24 +2745,6 @@ namespace Transformer
             lblTitle.Size = new Size(100, 23);
             lblTitle.TabIndex = 0;
             // 
-            // groupBox6
-            // 
-            groupBox6.Controls.Add(CmbVectorSingle);
-            groupBox6.Location = new Point(547, 137);
-            groupBox6.Name = "groupBox6";
-            groupBox6.Size = new Size(452, 171);
-            groupBox6.TabIndex = 24;
-            groupBox6.TabStop = false;
-            groupBox6.Text = "Single Phase Connection";
-            // 
-            // CmbVectorSingle
-            // 
-            CmbVectorSingle.FormattingEnabled = true;
-            CmbVectorSingle.Location = new Point(72, 76);
-            CmbVectorSingle.Name = "CmbVectorSingle";
-            CmbVectorSingle.Size = new Size(242, 37);
-            CmbVectorSingle.TabIndex = 0;
-            // 
             // NewTransformerForm
             // 
             AutoScaleDimensions = new SizeF(13F, 32F);
@@ -2777,6 +2777,7 @@ namespace Transformer
             grpDesignValue.PerformLayout();
             tabVoltageRatio.ResumeLayout(false);
             tabVoltageRatio.PerformLayout();
+            groupBox6.ResumeLayout(false);
             tabInsulationResistance.ResumeLayout(false);
             tabInsulationResistance.PerformLayout();
             tabNoLoadLoss.ResumeLayout(false);
@@ -2796,7 +2797,6 @@ namespace Transformer
             pnlFirst.ResumeLayout(false);
             pnlFirst.PerformLayout();
             ((System.ComponentModel.ISupportInitialize)numTransformers).EndInit();
-            groupBox6.ResumeLayout(false);
             ResumeLayout(false);
         }
 

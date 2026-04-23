@@ -9,6 +9,8 @@ using Microsoft.Extensions.DependencyInjection;
 using Transformer.Infrastructure.Repositories;
 using Microsoft.Data.SqlClient;
 using Communication;
+using static System.Windows.Forms.VisualStyles.VisualStyleElement.StartPanel;
+using System.Reflection;
 
 namespace Transformer
 {
@@ -57,6 +59,7 @@ namespace Transformer
         private bool ChngTemplate;
         private bool vect_group;
         private string _vectorGrp = string.Empty;
+        private string _vectorSingle = string.Empty;
         private bool _insulation;
         private bool LVResDisable;
         private bool tapchng;
@@ -153,6 +156,19 @@ namespace Transformer
         private double CTR = 1;
         private double Root3 = 1;
         private double nll_voltage = 0;
+        private SqlConnection connection;
+        private string windng;
+        private string hvCUrrent = string.Empty;
+        private string lvCUrrent = string.Empty;
+        private string LV_Unit;
+        private string HV_Unit;
+        private string VectorDetected;
+        private bool valuechk;
+        //Instrument Intialization
+        private ResistanceMeter RM;
+        private RatioMeter Ra;
+
+
         // strsql -- VB: used for raw SQL inserts into faultdata; UpdateData not in current project
         // private string strsql = string.Empty;
 
@@ -315,6 +331,10 @@ namespace Transformer
         {
             try
             {
+
+                // SqlConnection using app config connection string
+                connection = new SqlConnection(UtilityClass.GetConfig("ConnectionString"));
+
                 if (GlobalState.BulkMainID == 0) return;
 
                 transformer = await DbScopeAsync(sp =>
@@ -333,6 +353,12 @@ namespace Transformer
                     var vectorValue = await DbScopeAsync(sp =>
                         (sp?.GetRequiredService<MasterDataService>() ?? _masterDataService).GetMasterValueById(transformer.Vector));
                     _vectorGrp = vectorValue;
+                }
+                if (transformer.Vector != 0)
+                {
+                    var vectorValue = await DbScopeAsync(sp =>
+                        (sp?.GetRequiredService<MasterDataService>() ?? _masterDataService).GetMasterValueById(transformer.VectorSingle));
+                    _vectorSingle = vectorValue;
                 }
 
                 bool isThreePhase = Phase_hv != "Single";
@@ -462,7 +488,7 @@ namespace Transformer
 
             // Save button events
             btnSave.Click += async (s, e) => await SaveWindingResistanceTestAsync();
-            button2.Click += async (s, e) => await SaveVoltageRatioTestAsync();
+            btnRatioSave.Click += async (s, e) => await SaveVoltageRatioTestAsync();
             btnSaveIR.Click += async (s, e) => await SaveInsulationTestAsync();
         }
 
@@ -4737,9 +4763,9 @@ namespace Transformer
                     // PLC Cleanup
                     plc2.modcom.TCPClose();
                     plc2 = null;
-                    await Load_LLData();
-                    Thrdload = new Thread(() => TimerPLC_Tick());
-                    Thrdload.Start(); //This is nothing but Do Loop to fetch data
+                    //await Load_LLData();
+                    //Thrdload = new Thread(() => TimerPLC_Tick());
+                    //Thrdload.Start(); //This is nothing but Do Loop to fetch data
                 }
             }
             catch (Exception ex)
@@ -5115,10 +5141,8 @@ namespace Transformer
                 string plcIp = UtilityClass.GetConfig("PlcIP");
                 var plcload = new PLCEthernetReadWrite(plcIp, "502");
 
-                // SqlConnection using app config connection string
-                var connection = new SqlConnection(UtilityClass.GetConfig("ConnectionString"));
 
-               // var pa = new PowerAnalyser(connection);
+                // var pa = new PowerAnalyser(connection);
 
                 //pa.senddata(Phase_hv == "Single" ? ":INPUT:WIRING P1W3" : ":INPUT:WIRING P3W4");
 
@@ -5160,7 +5184,7 @@ namespace Transformer
                                         if (!workcompleted)
                                         {
                                             bool paDataValid = true;// pa.C1 != "9.91E+37" && pa.W1 != "9.91E+37"
-                                                            //&& pa.V1 != "9.91E+37" && pa.Frq != "9.91E+37";
+                                                                    //&& pa.V1 != "9.91E+37" && pa.Frq != "9.91E+37";
 
                                             double cell7 = Convert.ToDouble(dgvLoadLoss.Rows[index].Cells[7].Value);
                                             double cell8 = Convert.ToDouble(dgvLoadLoss.Rows[index].Cells[8].Value);
@@ -5172,8 +5196,8 @@ namespace Transformer
                                                 SaveHVLoadLossAsync();
                                                 plcload.WriteWord("40005", 8);
                                                 Thread.Sleep(500);
-                                               // pa.senddata(":INPUT:VOLTAGE:RANGE 600.0E+00"); 
-                                               // Thread.Sleep(100);
+                                                // pa.senddata(":INPUT:VOLTAGE:RANGE 600.0E+00"); 
+                                                // Thread.Sleep(100);
 
                                                 bool flagrahul = false;
 
@@ -5181,7 +5205,7 @@ namespace Transformer
 
                                                 if (Convert.ToDouble(plcload.ReadWord("40105")) == 1)
                                                 {
-                                                   // pa.senddata(":INPUT:VOLTAGE:RANGE 600.0E+00"); 
+                                                    // pa.senddata(":INPUT:VOLTAGE:RANGE 600.0E+00"); 
                                                     //Thread.Sleep(100);
                                                     //pa.senddata(":INPUT:SCALING:SFACtor:ALL 1");
                                                     //Thread.Sleep(100);
@@ -5285,7 +5309,7 @@ namespace Transformer
                 while (!workcompleted);
 
                 workcompleted = false;
-               // pa?.tmctl?.Finish(0);
+                // pa?.tmctl?.Finish(0);
 
             }
             catch (Exception ex)
@@ -5340,7 +5364,7 @@ namespace Transformer
                 // Added on 14-Oct-2019: Scaling Factor to Power Analyser
                 if (Convert.ToDouble(plcload.ReadWord("40131")) == 1 && Convert.ToString(_tblPanel.ChkTestLeadResist) == "1")
                 {
-                    double Iavg50 = Convert.ToDouble(transformer.HV_TestCurrent) / 2;
+                    double Iavg50 = Convert.ToDouble(transformer.SecondaryCurrent) / 2;
                     double Wavg50 = Phase_hv == "Three"
                         ? Convert.ToDouble(scanner.Ch12)
                         : Convert.ToDouble(scanner.Ch9);
@@ -5527,7 +5551,7 @@ namespace Transformer
             catch (Exception ex)
             {
                 // MessageBox.Show(ex.Message + "\n" + ex.InnerException); // not found — commented
-                // CurrentForm1.Name = ""; // not found — commented
+                // CurrentForm1.Name = ""; // not found — combtnAquiremented
                 _discharge_HV = false;
                 workcompleted = true;
                 llcompleted = true;
@@ -6015,6 +6039,309 @@ namespace Transformer
                         NllCurrentTrip(ref PLCNoload, ref pa); //goto currentTrip;
                     }
                 }
+            }
+        }
+        private async Task btnAquire_Click(object sender, EventArgs e)
+        {
+            try
+            {
+                if (btnAquire.Text == "Aquire")
+                {
+                    if (UtilityClass.IsPlcConnected())
+                    {
+                        string plcIp = UtilityClass.GetConfig("PlcIP");
+                        var plc = new PLCEthernetReadWrite(plcIp, "502");
+                        double top_oil = Convert.ToDouble(plc.ReadWord("40027")) / 100.0;
+                        double bot_oil = Convert.ToDouble(plc.ReadWord("40026")) / 100.0;
+                        plc.modcom.TCPClose();
+
+                        if (top_oil == 0)
+                            dgvWindingResistance.Rows[0].Cells[2].Value = bot_oil.ToString("##0.#0");
+                        else
+                            dgvWindingResistance.Rows[0].Cells[2].Value = ((top_oil + bot_oil) / 2).ToString("##0.#0");
+
+                        double tempVal = double.TryParse(dgvWindingResistance.Rows[index].Cells[2].Value?.ToString(), out var tv) ? tv : 0;
+                        if (tempVal <= 0)
+                        {
+                            MessageBox.Show("Please Take Winding Resistance Test Greater Than Zero Temperature.");
+                            return;
+                        }
+                    }
+                }
+
+                string strcon = UtilityClass.GetConfig("ConnectionString");
+                var con1 = new SqlConnection(strcon);
+
+                // DtBulkMainDet = GetDataTable_lV("select * from vwBulkMain where srno=...");
+
+                var designData = transformer?.TemplateID > 0
+                    ? await DbScopeAsync(sp =>
+                        (sp?.GetRequiredService<DesignTemplate>() ?? _designDataService)
+                            .GetByIdAsync(transformer.TemplateID ?? 0))
+                    : null;
+
+                if (transformer.HV_TestCurrent != 0)
+                {
+                    hvCUrrent = await DbScopeAsync(sp =>
+                       (sp?.GetRequiredService<MasterDataService>() ?? _masterDataService).GetMasterValueById(transformer.HV_TestCurrent));
+                }
+                if (transformer.LV_TestCurrent != 0)
+                {
+                    lvCUrrent = await DbScopeAsync(sp =>
+                       (sp?.GetRequiredService<MasterDataService>() ?? _masterDataService).GetMasterValueById(transformer.LV_TestCurrent));
+                }
+                if (designData != null)
+                {
+                    hvCUrrent = (string.IsNullOrEmpty(hvCUrrent) ? "10mA-2K Ohm" : hvCUrrent);
+                    lvCUrrent = (string.IsNullOrEmpty(lvCUrrent) ? "10mA-2K Ohm" : lvCUrrent);
+                }
+
+                // DtBulkMainDet.Rows.Count -- not available, using Phase_lV directly
+                if (Phase_lV == "Three")
+                {
+                    int colIdx = dgvWindingResistance.CurrentCell?.ColumnIndex ?? -1;
+                    windng = (colIdx == 6 || colIdx == 7 || colIdx == 8) ? "LV" : "HV";
+                }
+                else if (Phase_lV == "Single")
+                {
+                    windng = dgvWindingResistance.CurrentCell?.ColumnIndex == 6 ? "LV" : "HV";
+                }
+
+                string plcIp2 = UtilityClass.GetConfig("PlcIP");
+                var plcresist = new PLCEthernetReadWrite(plcIp2, "502");
+
+                if (btnAquire.Text == "Aquire")
+                {
+                    Application.DoEvents();
+                    btnAquire.Text = "Log";
+                    Thread.Sleep(300);
+
+                    // RM = ResistanceMeter -- con1 used as per original
+                    RM = new ResistanceMeter(con1);
+                    if (RM.Meter_Connected)
+                    {
+                        if (dgvWindingResistance.ColumnCount > 0)
+                        {
+                            if (windng == "HV")
+                                RM.senddata("SET_RANGE", hvCUrrent);
+                            else
+                                RM.senddata("SET_RANGE", lvCUrrent);
+
+                            Thread.Sleep(1000);
+                            // Timer2.Start();
+                            // OnOff -- not found in current project, commented
+                            // OnOff = true;
+                        }
+                    }
+                    else
+                    {
+                        RM.senddata("STOP");
+                        // CurrentForm -- not found in current project, commented
+                        // CurrentForm.Name = "";
+                        Thread.Sleep(1000);
+                        //Timer2.Stop();
+                        RM.MSComm1.Close();
+                        // RM = null;
+                        // windingcompleted = true;
+                        workcompleted = true;
+                        btnAquire.Text = "Aquire";
+                    }
+                }
+                else
+                {
+                    var RM = new ResistanceMeter(con1);
+                    RM.senddata("STOP");
+                    // CurrentForm.Name = "" -- not found, commented
+                    RM.MSComm1.Close();
+                    // Winding_save -- not found in current project, commented
+                    // Winding_save(this, new EventArgs());
+                    //windingcompleted = true;
+                    workcompleted = true;
+                    btnAquire.Text = "Aquire";
+                }
+
+                // CurrentForm.Name = "" -- not found, commented
+                workcompleted = true;
+                //windingcompleted = true;
+            }
+            catch (Exception ex)
+            {
+                MessageBox.Show(ex.Message + " Please Try Again.");
+                // _logger.LogError(ex, "btnAquire_Click");
+            }
+        }
+
+        private void timer2_Tick(object sender, EventArgs e)
+        {
+            if (RM == null) return;
+
+            string OLResVal = "";
+            string StringResistance;
+            double Resistance = 0;
+
+            RM.senddata("READDATA");
+
+            if (windng == "LV")
+            {
+                if (RM.ResistanceCH1 == "OL")
+                {
+                    if (string.IsNullOrEmpty(hvCUrrent))
+                    {
+                        OLResVal = hvCUrrent ?? "10mA-2K Ohm";
+                        string rangePart = OLResVal.Split('-').Length > 1 ? OLResVal.Split('-')[1] : "2K Ohm";
+                        if (rangePart.Contains("K Ohm"))
+                            Resistance = VBVal.Val(rangePart) * 1000;
+                        else if (rangePart.Contains("m Ohm"))
+                            Resistance = VBVal.Val(rangePart) / 1000;
+                        else
+                            Resistance = VBVal.Val(rangePart);
+
+                        if (transformer.LV_Unit != (int)UnitType.Ohms)
+                            Resistance *= 1000;
+                    }
+                    else
+                    {
+                        Resistance = 2000;
+                    }
+
+                }
+                else if (RM.ResistanceCH1.Contains(" kΩ"))
+                {
+                    StringResistance = RM.ResistanceCH1.Substring(0, RM.ResistanceCH1.Length - 3);
+                    Resistance = Convert.ToDouble(StringResistance);
+                    Resistance = transformer.LV_Unit == (int)UnitType.Ohms ? Resistance * 1000 : Resistance * 1000000;
+                }
+                else if (RM.ResistanceCH1.Contains(" mΩ"))
+                {
+                    StringResistance = RM.ResistanceCH1.Substring(0, RM.ResistanceCH1.Length - 3);
+                    Resistance = Convert.ToDouble(StringResistance);
+                    if (transformer.LV_Unit == (int)UnitType.Ohms)
+                        Resistance /= 1000;
+                }
+                else
+                {
+                    StringResistance = RM.ResistanceCH1.Substring(0, RM.ResistanceCH1.Length - 2);
+                    Resistance = Convert.ToDouble(StringResistance);
+                    if (transformer.LV_Unit != (int)UnitType.Ohms)
+                        Resistance /= 1000;
+                }
+            }
+            else // HV
+            {
+                if (RM.ResistanceCH1 == "OL")
+                {
+                    if (string.IsNullOrEmpty(lvCUrrent))
+                    {
+                        OLResVal = lvCUrrent ?? "10mA-2K Ohm";
+                        string rangePart = OLResVal.Split('-').Length > 1 ? OLResVal.Split('-')[1] : "2K Ohm";
+                        if (rangePart.Contains("K Ohm"))
+                            Resistance = VBVal.Val(rangePart) * 1000;
+                        else if (rangePart.Contains("m Ohm"))
+                            Resistance = VBVal.Val(rangePart) / 1000;
+                        else
+                            Resistance = VBVal.Val(rangePart);
+                    }
+                    else
+                    {
+                        Resistance = 2000;
+                    }
+
+                    if (transformer.HV_Unit != (int)UnitType.Ohms)
+                        Resistance *= 1000;
+                }
+                else if (RM.ResistanceCH1.Contains(" kΩ"))
+                {
+                    StringResistance = RM.ResistanceCH1.Substring(0, RM.ResistanceCH1.Length - 3);
+                    Resistance = Convert.ToDouble(StringResistance);
+                    Resistance = transformer.HV_Unit == (int)UnitType.Ohms ? Resistance * 1000 : Resistance * 1000000;
+                }
+                else if (RM.ResistanceCH1.Contains(" mΩ"))
+                {
+                    StringResistance = RM.ResistanceCH1.Substring(0, RM.ResistanceCH1.Length - 3);
+                    Resistance = Convert.ToDouble(StringResistance);
+                    if (transformer.HV_Unit == (int)UnitType.Ohms)
+                        Resistance /= 1000;
+                }
+                else
+                {
+                    StringResistance = RM.ResistanceCH1.Substring(0, RM.ResistanceCH1.Length - 2);
+                    Resistance = Convert.ToDouble(StringResistance);
+                    if (transformer.HV_Unit != (int)UnitType.Ohms)
+                        Resistance /= 1000;
+                }
+            }
+
+            dgvWindingResistance.Rows[index].Cells[dgvWindingResistance.CurrentCell.ColumnIndex].Value = Math.Round(Resistance, 3);
+        }
+
+        private void button1_Click(object sender, EventArgs e)
+        {
+            try
+            {
+                VectorDetected = "";
+                string VectorGrp = Phase_hv == "Single"
+                    ? _vectorSingle ?? ""
+                    : _vectorGrp ?? "";
+
+                bool AutoDetection = vect_group; // FrmBulkMain.ChkVector.Checked -> vect_group (set in btnOk_Click)
+
+                var con1 = new SqlConnection(UtilityClass.GetConfig("ConnectionString"));
+                Ra = new RatioMeter(con1);
+
+                if (Ra.Meter_Connected_ratio)
+                {
+                    button1.Text = "Log";
+                    Ra.senddata1("ACK", VectorGrp, AutoDetection);
+
+                    if (Phase_hv == "Single" && !string.IsNullOrEmpty(Ra.UVoltage) && VBVal.Val(Ra.UVoltage) != 0)
+                    {
+                        VectorDetected = Ra.VectorGroup_msg;
+                        dgvVoltageRatio.Rows[0].Cells[2].Value = Ra.UVoltage;
+                        dgvVoltageRatio.Rows[0].Cells[3].Value = "";
+                        dgvVoltageRatio.Rows[0].Cells[4].Value = "";
+                        valuechk = false;
+                        SaveVoltageRatioTestAsync();
+                        Ra.MSComm1.Close();
+                        Ra = null;
+                        GlobalState.VoltagePageLoadCalled = true;
+                    }
+                    else if (!string.IsNullOrEmpty(Ra.WVoltage) && VBVal.Val(Ra.WVoltage) != 0)
+                    {
+                        VectorDetected = Ra.VectorGroup_msg;
+                        dgvVoltageRatio.Rows[index].Cells[2].Value = Ra.UVoltage;
+                        dgvVoltageRatio.Rows[index].Cells[3].Value = Ra.VVoltage;
+                        dgvVoltageRatio.Rows[index].Cells[4].Value = Ra.WVoltage;
+                        valuechk = false;
+                        SaveVoltageRatioTestAsync();
+                        Ra.MSComm1.Close();
+                        Ra = null;
+                        GlobalState.VoltagePageLoadCalled = true;
+                    }
+                    else
+                    {
+                        // CurrentForm -- not found in current project, comment for manual fix
+                        // CurrentForm.Name = "";
+                        // FrmBulkMain.MyBtnVolRatio.Image -- not found, comment for manual fix
+                        // MyBtnVolRatio.Image = Properties.Resources.RedPng;
+                        Ra.MSComm1.Close();
+                        Ra = null;
+                        GlobalState.voltagecompleted = true;
+                    }
+                }
+                else
+                {
+                    Ra.MSComm1.Close();
+                    Ra.MSComm1 = null;
+                    GlobalState.voltagecompleted = true;
+                    //this.Close();
+                }
+
+                button1.Text = "Aquire";
+            }
+            catch (Exception ex)
+            {
+                MessageBox.Show(ex.Message + " Please Try Again.");
+                _logger.LogError("button1_Click", ex);
             }
         }
     }

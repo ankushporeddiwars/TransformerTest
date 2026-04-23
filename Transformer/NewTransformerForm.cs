@@ -620,7 +620,7 @@ namespace Transformer
                 //Voltage Ratio
                 transformer.AcceptanceCriteriavoltageRatio = txtAcceptanceCriteria.Text;
                 transformer.VectorVoltageRatio = vector.Checked;
-
+                transformer.VectorSingle = Convert.ToInt32(CmbVectorSingle.SelectedValue);
                 //No Load Loss
                 transformer.NoLoadLoass = txtNoLoadLoss.Text;
                 transformer.NoLoadCurrent = txtNoLoadCurrent.Text;
@@ -791,6 +791,7 @@ namespace Transformer
                     // Voltage Ratio
                     txtAcceptanceCriteria.Text = transformer.AcceptanceCriteriavoltageRatio ?? "";
                     vector.Checked = transformer.VectorVoltageRatio.HasValue && transformer.VectorVoltageRatio.Value;
+                    CmbVectorSingle.SelectedValue = transformer.VectorSingle;
 
                     // No Load Loss
                     txtNoLoadLoss.Text = transformer.NoLoadLoass ?? "";

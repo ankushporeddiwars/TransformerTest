@@ -1269,7 +1269,7 @@
             cmblvCurrent.FormattingEnabled = true;
             cmblvCurrent.Location = new Point(1592, 194);
             cmblvCurrent.Name = "cmblvCurrent";
-            cmblvCurrent.Size = new Size(140, 40);
+            cmblvCurrent.Size = new Size(303, 40);
             cmblvCurrent.TabIndex = 15;
             // 
             // cmbhvCurrent
@@ -1279,7 +1279,7 @@
             cmbhvCurrent.FormattingEnabled = true;
             cmbhvCurrent.Location = new Point(1592, 134);
             cmbhvCurrent.Name = "cmbhvCurrent";
-            cmbhvCurrent.Size = new Size(140, 40);
+            cmbhvCurrent.Size = new Size(303, 40);
             cmbhvCurrent.TabIndex = 15;
             // 
             // groupBox2
