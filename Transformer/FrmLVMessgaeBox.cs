@@ -1,4 +1,5 @@
-﻿using System;
+﻿using Communication;
+using System;
 using System.Collections.Generic;
 using System.ComponentModel;
 using System.Data;
@@ -76,7 +77,7 @@ namespace Transformer
                         PLCEthernetReadWrite plc = new PLCEthernetReadWrite(plcIp);
 
                         // Writing 0 to the reset register
-                        plc.WriteWord("40003", 0);
+                        plc.writeword("40003", 0);
 
                         plc.modcom.TCPClose();
                         plc = null;
