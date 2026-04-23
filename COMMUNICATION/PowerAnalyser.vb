@@ -98,7 +98,8 @@ Public Class PowerAnalyser
     Public Sub New(ByVal _con1 As SqlConnection, Optional ByVal USBAddress As Integer = 1)
         Try
             con1 = _con1
-            DTSettings = GetDataTable("select * from auto inner join instrument on auto.instid=instrument.id left outer join setting on setting.srid = AUTO.SRID where pcname='" + Environment.MachineName + "' and instrumenttype='PA'")
+            ''DTSettings = GetDataTable("select * from auto inner join instrument on auto.instid=instrument.id left outer join setting on setting.srid = AUTO.SRID where pcname='" + Environment.MachineName + "' and instrumenttype='PA'")
+            DTSettings = GetDataTable("select * from InstrumentSettings where instrumenttype='Power Analyzer'")
             If DTSettings.Rows.Count > 0 Then
                 Dim FlgPort As Boolean = False
                 'Code commented by rahul
@@ -115,8 +116,8 @@ Public Class PowerAnalyser
                     AddHandler MSComm1.Disposed, AddressOf mscomm1_Disposed
                 End If
                 'Dim DeviceSearch As New Communication.DeviceSearch
-                instrumentid = DTSettings.Rows(0)("instid")
-                Select Case DTSettings.Rows(0)("instid")
+                instrumentid = DTSettings.Rows(0)("Id")
+                Select Case DTSettings.Rows(0)("Id")
                     Case 40
                         Dim newID As Integer
                         Dim ret As Integer
@@ -162,13 +163,13 @@ connect1:
                                 't.Interval = 250
                                 't.Enabled = True
                             Else
-                                If DTSettings.Rows(0)("port") = "RS-232" Then
-                                    MSComm1.PortName = DTSettings.Rows(0)("id")
-                                    MSComm1.BaudRate = DTSettings.Rows(0)("baudrate")
-                                    MSComm1.Parity = DTSettings.Rows(0)("parity")
-                                    MSComm1.DataBits = DTSettings.Rows(0)("databit")
-                                    MSComm1.StopBits = DTSettings.Rows(0)("stopbit")
-                                    MSComm1.Handshake = DTSettings.Rows(0)("con_cable")
+                                If DTSettings.Rows(0)("ConnectionString") = "RS-232" Then
+                                    MSComm1.PortName = DTSettings.Rows(0)("ComPort")
+                                    MSComm1.BaudRate = DTSettings.Rows(0)("BaudRate")
+                                    MSComm1.Parity = DTSettings.Rows(0)("Parity")
+                                    MSComm1.DataBits = DTSettings.Rows(0)("DataBits")
+                                    MSComm1.StopBits = DTSettings.Rows(0)("StopBits")
+                                    MSComm1.Handshake = 0 ''DTSettings.Rows(0)("con_cable")
                                     MSComm1.ReadBufferSize = 512
                                     MSComm1.WriteBufferSize = 512
                                     MSComm1.Encoding = System.Text.Encoding.Default
@@ -188,7 +189,7 @@ connect1:
                         End If
                     Case 2
 connect:
-                        If DTSettings.Rows(0)("port") = "USB" Then
+                        If DTSettings.Rows(0)("ConnectionString") = "USB" Then
                             ret = tmctl.Initialize(3, USBAddress, newID)
                             TestCode = 13
 

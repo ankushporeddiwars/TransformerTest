@@ -555,7 +555,7 @@ Module Module1
     Function funInstID(ByVal instrumenttype As String) As Integer
         Try
             Dim InstId As Integer
-            InstId = GetDataTable("select instid from auto inner join instrument on auto.instid=instrument.id where pcname='" & Environment.MachineName & "' and instrumenttype='" + instrumenttype + "'").Rows(0)(0)
+            InstId = GetDataTable("select Id from InstrumentSettings where instrumenttype='" + instrumenttype + "'").Rows(0)(0)
             Return IIf(IsDBNull(InstId), 0, InstId)
         Catch ex As Exception
 

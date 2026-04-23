@@ -24,29 +24,29 @@ Public Class InsulationTester
         Init()
         con1 = _con1
         meter_connected_IR = True
-        DTSettings = GetDataTable("select * from auto inner join instrument on auto.instid=instrument.id left outer join setting on setting.instrname = auto.instid  and setting.srid = AUTO.SRID  where pcname='" + Environment.MachineName + "' and instrumenttype='IT'")
+        DTSettings = GetDataTable("select * from InstrumentSettings where instrumenttype='Insulation Resistance'")
         instid = DTSettings.Rows(0)("instid")
         Select Case DTSettings.Rows(0)("instid")
             Case 23
-                MSComm1.PortName = DTSettings.Rows(0)("id")
-                MSComm1.BaudRate = DTSettings.Rows(0)("baudrate")
-                MSComm1.Parity = DTSettings.Rows(0)("parity")
-                MSComm1.DataBits = DTSettings.Rows(0)("databit")
-                MSComm1.StopBits = DTSettings.Rows(0)("stopbit")
-                MSComm1.Handshake = DTSettings.Rows(0)("con_cable")
+                MSComm1.PortName = DTSettings.Rows(0)("ComPort")
+                MSComm1.BaudRate = DTSettings.Rows(0)("BaudRate")
+                MSComm1.Parity = DTSettings.Rows(0)("Parity")
+                MSComm1.DataBits = DTSettings.Rows(0)("DataBits")
+                MSComm1.StopBits = DTSettings.Rows(0)("StopBits")
+                MSComm1.Handshake = 0
             Case 22
                 AddHandler MSComm1.DataReceived, AddressOf MSComm1_DataReceived
             Case 32
-                obj5KPI.PortName = DTSettings.Rows(0)("id")
+                obj5KPI.PortName = DTSettings.Rows(0)("ComPort")
                 obj5KPI.Connect()
                 meter_connected_IR = False
             Case 33
-                MSComm1.PortName = DTSettings.Rows(0)("id")
-                MSComm1.BaudRate = DTSettings.Rows(0)("baudrate")
-                MSComm1.Parity = DTSettings.Rows(0)("parity")
-                MSComm1.DataBits = DTSettings.Rows(0)("databit")
-                MSComm1.StopBits = DTSettings.Rows(0)("stopbit")
-                MSComm1.Handshake = DTSettings.Rows(0)("con_cable")
+                MSComm1.PortName = DTSettings.Rows(0)("ComPort")
+                MSComm1.BaudRate = DTSettings.Rows(0)("BaudRate")
+                MSComm1.Parity = DTSettings.Rows(0)("Parity")
+                MSComm1.DataBits = DTSettings.Rows(0)("DataBits")
+                MSComm1.StopBits = DTSettings.Rows(0)("StopBits")
+                MSComm1.Handshake = 0
                 MSComm1.ReadTimeout = 2000
                 AddHandler MSComm1.DataReceived, AddressOf MSComm1_DataReceived
                 tRPM = New Timers.Timer

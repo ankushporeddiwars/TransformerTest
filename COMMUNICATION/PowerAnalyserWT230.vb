@@ -138,7 +138,7 @@ Partial Public Class PowerAnalyser
 
         'jijo code end
 
-        Dim instid As Integer = funInstID("PA")
+        Dim instid As Integer = funInstID("Power Analyzer")
         If instid <> 0 Then
             If GetDataTable("select * from scanner where instrumentid='" & instid & "'").Rows.Count = 0 Then
                 str1 = "insert into scanner ( InstrumentID, TimeStamp,Ch1,Ch2,Ch3,Ch4,Ch5,Ch6,Ch7,Ch8,Ch9,Ch10) values (" & instid & ",getdate()," & voltage1 & "," & voltage2 & "," & voltage3 & " ," & current1 & "," & current2 & "," & current3 & "," & power1 & "," & power2 & "," & power3 & "," & frequency & ")"
@@ -182,7 +182,7 @@ Partial Public Class PowerAnalyser
         power2 = 170
         power3 = 180
         frequency = 190
-        Dim instid As Integer = funInstID("PA")
+        Dim instid As Integer = funInstID("Power Analyzer")
         If instid <> 0 Then
             If GetDataTable("select * from scanner where instrumentid='" & instid & "'").Rows.Count = 0 Then
                 str1 = "insert into scanner ( InstrumentID, TimeStamp,Ch1,Ch2,Ch3,Ch4,Ch5,Ch6,Ch7,Ch8,Ch9,Ch10) values (" & instid & ",getdate()," & voltage1 & "," & voltage2 & "," & voltage3 & " ," & current1 & "," & current2 & "," & current3 & "," & power1 & "," & power2 & "," & power3 & "," & frequency & ")"

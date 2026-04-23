@@ -17,27 +17,27 @@ Public Class ResistanceMeter
     Public WithEvents objXWRM As New XAppDLL.AccessXWRM
     Public Sub New(ByVal _con1 As Microsoft.Data.SqlClient.SqlConnection)
         con1 = _con1
-        Dim DTSettings As DataTable = GetDataTable("select * from auto inner join instrument on auto.instid=instrument.id left outer join setting on setting.srid = AUTO.SRID where pcname='" + Environment.MachineName + "' and instrumenttype='RE'")
+        Dim DTSettings As DataTable = GetDataTable("select * from InstrumentSettings where instrumenttype='Insulation Resistance'")
         instid = DTSettings.Rows(0)("instid")
         Select Case DTSettings.Rows(0)("instid")
             Case 22
                 Init()
-                MSComm1.PortName = DTSettings.Rows(0)("id")
-                MSComm1.BaudRate = DTSettings.Rows(0)("baudrate")
-                MSComm1.Parity = DTSettings.Rows(0)("parity")
-                MSComm1.DataBits = DTSettings.Rows(0)("databit")
-                MSComm1.StopBits = DTSettings.Rows(0)("stopbit")
-                MSComm1.Handshake = DTSettings.Rows(0)("con_cable")
+                MSComm1.PortName = DTSettings.Rows(0)("ComPort")
+                MSComm1.BaudRate = DTSettings.Rows(0)("BaudRate")
+                MSComm1.Parity = DTSettings.Rows(0)("Parity")
+                MSComm1.DataBits = DTSettings.Rows(0)("DataBits")
+                MSComm1.StopBits = DTSettings.Rows(0)("StopBits")
+                MSComm1.Handshake = 0
             Case 29
                 AddHandler MSComm1.DataReceived, AddressOf MSComm1_DataReceived
             Case 30
                 raytechinit()
-                MSComm1.PortName = DTSettings.Rows(0)("id")
-                MSComm1.BaudRate = DTSettings.Rows(0)("baudrate")
-                MSComm1.Parity = DTSettings.Rows(0)("parity")
-                MSComm1.DataBits = DTSettings.Rows(0)("databit")
-                MSComm1.StopBits = DTSettings.Rows(0)("stopbit")
-                MSComm1.Handshake = DTSettings.Rows(0)("con_cable")
+                MSComm1.PortName = DTSettings.Rows(0)("ComPort")
+                MSComm1.BaudRate = DTSettings.Rows(0)("BaudRate")
+                MSComm1.Parity = DTSettings.Rows(0)("Parity")
+                MSComm1.DataBits = DTSettings.Rows(0)("DataBits")
+                MSComm1.StopBits = DTSettings.Rows(0)("StopBits")
+                MSComm1.Handshake = 0
                 AddHandler MSComm1.DataReceived, AddressOf MSComm1_DataReceived
             Case 34
 

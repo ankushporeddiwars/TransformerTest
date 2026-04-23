@@ -109,13 +109,10 @@ namespace Transformer
         private void LoadInstrumentTypes()
         {
             cmbInstrumentType.Items.AddRange(new string[] {
-                "Multimeter",
+                "Winding Resistance",
                 "Power Analyzer",
-                "Oscilloscope",
-                "Function Generator",
-                "LCR Meter",
-                "Insulation Tester",
-                "Transformer Tester"
+                "Ratio meter",
+                "Insulation Resistance"
             });
         }
 
