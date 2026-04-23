@@ -45,15 +45,12 @@ Public Class PLCEthernetReadWrite
     ''' <returns></returns>
     ''' <remarks></remarks>
     Public Sub writeword(ByVal Mbus As String, ByVal Value As Integer)
-        On Error Resume Next
-        'ConnectPLC()
-        '_writefile(Mbus, Value)
-        'modcom.WritePLCtcp(Mbus, Value, 2)
-        'modcom.TCPClose()
+        Dim mbusRef As String = Mbus
+        Dim valObj As Object = Value
+        Dim sizeRef As Short = 2 ' DLL asks for Short
+        Dim ioTypeRef As Short = 0
 
-        'Catch ex As Exception
-
-        'End Try
+        Dim result As Short = modcom.WritePLCtcp(mbusRef, valObj, sizeRef, ioTypeRef)
     End Sub
 #End Region
 #Region "Read Word"

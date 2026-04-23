@@ -503,9 +503,9 @@ namespace Transformer
                 {
                     string plcIp = UtilityClass.GetConfig("PlcIP");
                     var plcload = new PLCEthernetReadWrite(plcIp, "502");
-                    plcload.WriteWord("40010", 0);
+                    plcload.writeword("40010", 0);
                     plcload.modcom.TCPClose();
-                    plcload.Dispose();
+                    //plcload.Dispose();
                 }
                 ChkWinding_CheckedChanged(ChkWinding, new EventArgs());
                 formloaded = true;
@@ -1193,7 +1193,7 @@ namespace Transformer
                 if (windResTapData == null)
                 {
                     MessageBox.Show("Please Perform Winding Resistance Test");
-                    plcload.WriteWord("40005", 0);
+                    plcload.writeword("40005", 0);
                     //_discharge_HV = false;
                     workcompleted = false;
                     llcompleted = true;
@@ -1284,9 +1284,9 @@ namespace Transformer
                     // Retrieve Primary Rated Voltage variation from DB
                     // 3. Prepare PLC Data
                     double primRatedVol5Pct = (double)transformer.PrimaryVoltage * 0.05;
-                    plcload.WriteWord("40031", (int)primRatedVol5Pct);
-                    plcload.WriteWord("40014", (int)(HVratedCurrA * 100.0));
-                    plcload.WriteWord("40005", 4);
+                    plcload.writeword("40031", (int)primRatedVol5Pct);
+                    plcload.writeword("40014", (int)(HVratedCurrA * 100.0));
+                    plcload.writeword("40005", 4);
 
                     // 4. Handle LLCT Logic
                     var ctPanelData = await _trippingSettingsService.GetCTPanelAsync();
@@ -1299,15 +1299,14 @@ namespace Transformer
                         "40/5" => 64,
                         _ => 0
                     };
-                    plcload.WriteWord("40008", plcValue);
+                    plcload.writeword("40008", plcValue);
 
                     // 5. Close PLC connection and cleanup
                     plcload.modcom.TCPClose();
                     plcload = null;
 
                     lblmsg2.Visible = true;
-                    plcload.modcom.TCPClose();
-                    plcload.Dispose();
+                    // plcload.Dispose();
                 }
                 formloaded = true;
             }
@@ -1429,16 +1428,16 @@ namespace Transformer
                             txtptr.Text = transformer.PTRatio.Value.ToString();
 
 
-                        plc.WriteWord("40013", (int)secRatedVol);
+                        plc.writeword("40013", (int)secRatedVol);
 
                         string nllct = transformer.CTRatio?.ToString() ?? "";
                         int plcCtValue = nllct == "5/5" ? 1 : nllct == "10/5" ? 2 : nllct == "20/5" ? 4 : (transformer.CTRatio ?? 0);
-                        plc.WriteWord("40008", plcCtValue);
+                        plc.writeword("40008", plcCtValue);
 
                         lblmsg2.Visible = true;
                         // lblmsg2.Start = true; -- Start property not found on lblmsg2
 
-                        plc.WriteWord("40005", 1);
+                        plc.writeword("40005", 1);
                         plc.modcom.TCPClose();
                         plc = null;
 
@@ -1459,8 +1458,8 @@ namespace Transformer
                         count = 0;
                         if (plc != null)
                         {
-                            plc.WriteWord("40005", 2);
-                            plc.WriteWord("40005", 0);
+                            plc.writeword("40005", 2);
+                            plc.writeword("40005", 0);
                             plc.modcom.TCPClose();
                             plc = null;
                         }
@@ -2530,7 +2529,7 @@ namespace Transformer
             //if (UtilityClass.IsPlcConnected())
             //{
             //    PLCEthernetReadWrite plc_con = new PLCEthernetReadWrite(plcIp);
-            //    plc_con.WriteWord("40061", Phase_hv == "Single" ? 1 : 3);
+            //    plc_con.writeword("40061", Phase_hv == "Single" ? 1 : 3);
             //    plc_con.modcom.TCPClose();
             //    plc_con = null;
             //}
@@ -3094,12 +3093,13 @@ namespace Transformer
                     if (UtilityClass.IsPlcConnected())
                     {
                         var plcIp = UtilityClass.GetConfig("PlcIP");
-                        using (var st1 = new PLCEthernetReadWrite(plcIp))
+                        var st1 = new PLCEthernetReadWrite(plcIp);
+                        if (st1 != null)
                         {
-                            st1.WriteWord("40101", 0);
-                            st1.WriteWord("40102", 0);
-                            st1.WriteWord("40003", 0);
-                            st1.WriteWord("40004", 0);
+                            st1.writeword("40101", 0);
+                            st1.writeword("40102", 0);
+                            st1.writeword("40003", 0);
+                            st1.writeword("40004", 0);
                             st1.modcom.TCPClose();
                         }
                     }
@@ -3329,10 +3329,11 @@ namespace Transformer
                         if (UtilityClass.IsPlcConnected())
                         {
                             var plcIp = UtilityClass.GetConfig("PlcIP");
-                            using (var plcfirst = new PLCEthernetReadWrite(plcIp))
+                            var plcfirst = new PLCEthernetReadWrite(plcIp);
+                            if (plcfirst != null)
                             {
-                                plcfirst.WriteWord("40004", 0);
-                                plcfirst.WriteWord("40005", 0);
+                                plcfirst.writeword("40004", 0);
+                                plcfirst.writeword("40005", 0);
                                 plcfirst.modcom.TCPClose();
                             }
                         }
@@ -3797,9 +3798,10 @@ namespace Transformer
                 if (UtilityClass.IsPlcConnected())
                 {
                     var plcIp = UtilityClass.GetConfig("PlcIP");
-                    using (var deadManSWBypassLV = new PLCEthernetReadWrite(plcIp))
+                    var deadManSWBypassLV = new PLCEthernetReadWrite(plcIp);
+                    if (deadManSWBypassLV != null)
                     {
-                        deadManSWBypassLV.WriteWord("40005", 4096);
+                        deadManSWBypassLV.writeword("40005", 4096);
                         deadManSWBypassLV.modcom.TCPClose();
                     }
                 }
@@ -4673,25 +4675,24 @@ namespace Transformer
                 //If thirdpartyserver Then
                 //    FrmBulkMain.Btntestparameter2.Visible = False
                 //End If
-                string plcIp = string.Empty;
+                var plcIp = UtilityClass.GetConfig("PlcIP");
                 if (UtilityClass.IsPlcConnected())
                 {
-                    plcIp = UtilityClass.GetConfig("PlcIP");
                     var plc_con = new PLCEthernetReadWrite(plcIp, "502");
                     if (Phase_hv == "Single")
                     {
                         if (booster_hv)
                         {
-                            plc_con.WriteWord("40061", 1);
+                            plc_con.writeword("40061", 1);
                         }
                         else
                         {
-                            plc_con.WriteWord("40061", 1);
+                            plc_con.writeword("40061", 1);
                         }
                     }
                     else
                     {
-                        plc_con.WriteWord("40061", 3);
+                        plc_con.writeword("40061", 3);
                     }
                     plc_con.modcom.TCPClose();
                 }
@@ -5118,7 +5119,7 @@ namespace Transformer
                 // SqlConnection using app config connection string
                 var connection = new SqlConnection(UtilityClass.GetConfig("ConnectionString"));
 
-               // var pa = new PowerAnalyser(connection);
+                // var pa = new PowerAnalyser(connection);
 
                 //pa.senddata(Phase_hv == "Single" ? ":INPUT:WIRING P1W3" : ":INPUT:WIRING P3W4");
 
@@ -5160,7 +5161,7 @@ namespace Transformer
                                         if (!workcompleted)
                                         {
                                             bool paDataValid = true;// pa.C1 != "9.91E+37" && pa.W1 != "9.91E+37"
-                                                            //&& pa.V1 != "9.91E+37" && pa.Frq != "9.91E+37";
+                                                                    //&& pa.V1 != "9.91E+37" && pa.Frq != "9.91E+37";
 
                                             double cell7 = Convert.ToDouble(dgvLoadLoss.Rows[index].Cells[7].Value);
                                             double cell8 = Convert.ToDouble(dgvLoadLoss.Rows[index].Cells[8].Value);
@@ -5170,10 +5171,10 @@ namespace Transformer
                                             {
                                                 // Save_AllTestResultLL("LL", "Pass"); 
                                                 SaveHVLoadLossAsync();
-                                                plcload.WriteWord("40005", 8);
+                                                plcload.writeword("40005", 8);
                                                 Thread.Sleep(500);
-                                               // pa.senddata(":INPUT:VOLTAGE:RANGE 600.0E+00"); 
-                                               // Thread.Sleep(100);
+                                                // pa.senddata(":INPUT:VOLTAGE:RANGE 600.0E+00"); 
+                                                // Thread.Sleep(100);
 
                                                 bool flagrahul = false;
 
@@ -5181,7 +5182,7 @@ namespace Transformer
 
                                                 if (Convert.ToDouble(plcload.ReadWord("40105")) == 1)
                                                 {
-                                                   // pa.senddata(":INPUT:VOLTAGE:RANGE 600.0E+00"); 
+                                                    // pa.senddata(":INPUT:VOLTAGE:RANGE 600.0E+00"); 
                                                     //Thread.Sleep(100);
                                                     //pa.senddata(":INPUT:SCALING:SFACtor:ALL 1");
                                                     //Thread.Sleep(100);
@@ -5250,8 +5251,8 @@ namespace Transformer
                                 // CurrentForm1.Name = ""; // not found — commented
                                 workcompleted = true;
                                 llcompleted = true;
-                                plcload.WriteWord("40005", 8);
-                                plcload.WriteWord("40005", 0);
+                                plcload.writeword("40005", 8);
+                                plcload.writeword("40005", 0);
                                 //pa?.tmctl?.Finish(0);
                                 // TimerPLC.Stop(); // not found — commented
                                 _con2 = true;
@@ -5265,7 +5266,7 @@ namespace Transformer
                             _discharge_HV = false;
                             workcompleted = true;
                             llcompleted = true;
-                            plcload.WriteWord("40005", 0);
+                            plcload.writeword("40005", 0);
                             //pa?.tmctl?.Finish(0);
                             // TimerPLC.Stop();              // not found — commented
                             // frmlvMessageBox.ShowDialog(); // not found — commented
@@ -5277,7 +5278,7 @@ namespace Transformer
                         _discharge_HV = false;
                         workcompleted = true;
                         llcompleted = true;
-                        plcload.WriteWord("40005", 0);
+                        plcload.writeword("40005", 0);
                         //pa?.tmctl?.Finish(0);
                         // TimerPLC.Stop(); // not found — commented
                     }
@@ -5285,7 +5286,7 @@ namespace Transformer
                 while (!workcompleted);
 
                 workcompleted = false;
-               // pa?.tmctl?.Finish(0);
+                // pa?.tmctl?.Finish(0);
 
             }
             catch (Exception ex)
@@ -5310,7 +5311,7 @@ namespace Transformer
                     // CurrentForm1.Name = ""; // not found — commented
                     workcompleted = true;
                     llcompleted = true;
-                    plcload.WriteWord("40005", 0);
+                    plcload.writeword("40005", 0);
                     //pa?.tmctl?.Finish(0);
                 }
             }
@@ -5397,7 +5398,7 @@ namespace Transformer
                 {
                     if (index == 0)
                     {
-                        plcload.WriteWord("40005", 16384);
+                        plcload.writeword("40005", 16384);
                         currenttrip_U = currenttrip_U100;
                         currenttrip_V = currenttrip_V100;
                         currenttrip_W = currenttrip_W100;
@@ -5413,14 +5414,14 @@ namespace Transformer
                 int PlcVal(string raw, double scale) =>
                     double.TryParse(raw, out double v) && v < 32769 ? (int)(v * scale) : 0;
 
-                plcload.WriteWord("40071", PlcVal(pa.V1, 10));
-                plcload.WriteWord("40073", PlcVal(pa.V2, 10));
-                plcload.WriteWord("40075", PlcVal(pa.V3, 10));
-                plcload.WriteWord("40083", PlcVal(pa.get_Vavg(), 10));
-                plcload.WriteWord("40077", PlcVal(pa.C1, 100));
-                plcload.WriteWord("40079", PlcVal(pa.C2, 100));
-                plcload.WriteWord("40081", PlcVal(pa.C3, 100));
-                plcload.WriteWord("40085", Phase_hv == "Three"
+                plcload.writeword("40071", PlcVal(pa.V1, 10));
+                plcload.writeword("40073", PlcVal(pa.V2, 10));
+                plcload.writeword("40075", PlcVal(pa.V3, 10));
+                plcload.writeword("40083", PlcVal(pa.get_Vavg(), 10));
+                plcload.writeword("40077", PlcVal(pa.C1, 100));
+                plcload.writeword("40079", PlcVal(pa.C2, 100));
+                plcload.writeword("40081", PlcVal(pa.C3, 100));
+                plcload.writeword("40085", Phase_hv == "Three"
                     ? PlcVal(pa.Cavg, 100)   // Three phase
                     : PlcVal(pa.C1, 100)); // Single phase
 
@@ -5437,7 +5438,7 @@ namespace Transformer
 
                     if (paOverCurrent)
                     {
-                        plcload.WriteWord("40010", 1);
+                        plcload.writeword("40010", 1);
                         // vbtrip = true; _lltrip = true; overvalue = paVavg; // not found — commented
 
                         string tripPhase = paC1 > currenttrip_U ? "R Phase Over Current Trip"
@@ -5488,7 +5489,7 @@ namespace Transformer
                                     workcompleted = true;
                                     llcompleted = true;
                                     Thread.Sleep(1000);
-                                    plcload.WriteWord("40005", 8);
+                                    plcload.writeword("40005", 8);
                                     pa.senddata(":INPUT:VOLTAGE:RANGE 600.0E+00"); // Added on 9-11-2019
                                     Thread.Sleep(100);
                                 }
@@ -5503,7 +5504,7 @@ namespace Transformer
                     {
                         if (paValidFull)
                         {
-                            plcload.WriteWord("40010", 1);
+                            plcload.writeword("40010", 1);
                             // vbtrip = true; _lltrip = true; overvalue = paVavg; // not found — commented
                             double primRated = Convert.ToDouble(transformer.PrimaryCurrent);
                             double perError = ((currenttrip_U - primRated) / primRated) * 100;
@@ -5617,7 +5618,7 @@ namespace Transformer
                                                             Thread.Sleep(500);
                                                             //Save_AllTestResultNLL("NLL", "Pass");
                                                             SaveHVNoLoadLossAsync();
-                                                            PLCNoload.WriteWord("40005", 2);
+                                                            PLCNoload.writeword("40005", 2);
                                                             Thread.Sleep(1000);
                                                             pa.senddata(":INPUT:VOLTAGE:RANGE 600.0E+00");
                                                             Thread.Sleep(100);
@@ -5659,7 +5660,7 @@ namespace Transformer
                                                                         // CurrentForm1.Name = "";
                                                                         Nllthreadcompleted = true;
                                                                         nllcompleted = true;
-                                                                        PLCNoload.WriteWord("40005", 0);
+                                                                        PLCNoload.writeword("40005", 0);
                                                                         if (pa != null) pa.tmctl.Finish(0);
                                                                         PLCNoload.modcom.TCPClose();
                                                                         PLCNoload = null;
@@ -5685,7 +5686,7 @@ namespace Transformer
                                                                     //CurrentForm1.Name = "";
                                                                     Nllthreadcompleted = true;
                                                                     nllcompleted = true;
-                                                                    PLCNoload.WriteWord("40005", 0);
+                                                                    PLCNoload.writeword("40005", 0);
                                                                     if (pa != null) pa.tmctl.Finish(0);
                                                                     PLCNoload.modcom.TCPClose();
                                                                     PLCNoload = null;
@@ -5708,7 +5709,7 @@ namespace Transformer
                                                         {
                                                             if (!nllcompleted)
                                                             {
-                                                                PLCNoload.WriteWord("40005", 2);
+                                                                PLCNoload.writeword("40005", 2);
                                                                 Thread.Sleep(1000);
                                                                 pa.senddata(":INPUT:VOLTAGE:RANGE 600.0E+00");
                                                                 Thread.Sleep(100);
@@ -5778,8 +5779,8 @@ namespace Transformer
                             nllcompleted = true;
                             if (pa != null) pa.tmctl.Finish(0);
                             //TimerPLC.Stop();
-                            PLCNoload.WriteWord("40005", 2);
-                            PLCNoload.WriteWord("40005", 0);
+                            PLCNoload.writeword("40005", 2);
+                            PLCNoload.writeword("40005", 0);
                             _con2 = true;
                         }
                     }
@@ -5793,7 +5794,7 @@ namespace Transformer
                         nllcompleted = true;
                         if (pa != null) pa.tmctl.Finish(0);
                         // TimerPLC.Stop();
-                        PLCNoload.WriteWord("40005", 2);
+                        PLCNoload.writeword("40005", 2);
                         // frmlvMessageBox.ShowDialog();
                     }
                 }
@@ -5803,7 +5804,7 @@ namespace Transformer
                     //CurrentForm1.Name = "";
                     Nllthreadcompleted = true;
                     nllcompleted = true;
-                    PLCNoload.WriteWord("40005", 0);
+                    PLCNoload.writeword("40005", 0);
                     // t1.Stop();
                     if (pa != null) pa.tmctl.Finish(0);
                     //TimerPLC.Stop();
@@ -5819,7 +5820,7 @@ namespace Transformer
                                                                     (pa.V1.ToString() != "9.91E+37" && pa.V2.ToString() != "9.91E+37" && pa.V3.ToString() != "9.91E+37" && pa.Frq.ToString() != "9.91E+37"))
             {
                 _nlltrip = true;
-                PLCNoload.WriteWord("40010", 1);
+                PLCNoload.writeword("40010", 1);
                 vbtrip = true;
                 //if (Phase_hv == "Three")
                 //{
@@ -5862,7 +5863,7 @@ namespace Transformer
                 if (Math.Abs(Convert.ToDouble(dgvNoloadLoss.Rows[index].Cells[9].Value) - Convert.ToDouble(pa.V1)) > 0)
                 {
                     _nlltrip = true;
-                    PLCNoload.WriteWord("40010", 1);
+                    PLCNoload.writeword("40010", 1);
                     vbtrip = true;
                     if (Phase_hv == "Three")
                     {
@@ -5994,15 +5995,15 @@ namespace Transformer
                         }
                     }
 
-                    PLCNoload.WriteWord("40071", (int)(dtScaner.Ch1 < 32769 ? dtScaner.Ch1 * 10 : 0));
-                    PLCNoload.WriteWord("40073", (int)(dtScaner.Ch2 < 32769 ? dtScaner.Ch2 * 10 : 0));
-                    PLCNoload.WriteWord("40075", (int)(dtScaner.Ch3 < 32769 ? dtScaner.Ch3 * 10 : 0));
-                    PLCNoload.WriteWord("40083", (int)(dtScaner.Ch4 < 32769 ? dtScaner.Ch4 * 10 : 0));
-                    PLCNoload.WriteWord("40077", (int)(dtScaner.Ch5 < 32769 ? dtScaner.Ch5 * 100 : 0));
-                    PLCNoload.WriteWord("40079", (int)(dtScaner.Ch6 < 32769 ? dtScaner.Ch6 * 100 : 0));
-                    PLCNoload.WriteWord("40081", (int)(dtScaner.Ch7 < 32769 ? dtScaner.Ch7 * 100 : 0));
-                    PLCNoload.WriteWord("40085", (int)(dtScaner.Ch8 < 32769 ? dtScaner.Ch8 * 100 : 0));
-                    PLCNoload.WriteWord("40087", (int)(dtScaner.Ch14 < 32769 ? dtScaner.Ch14 * 10 : 0));
+                    PLCNoload.writeword("40071", (int)(dtScaner.Ch1 < 32769 ? dtScaner.Ch1 * 10 : 0));
+                    PLCNoload.writeword("40073", (int)(dtScaner.Ch2 < 32769 ? dtScaner.Ch2 * 10 : 0));
+                    PLCNoload.writeword("40075", (int)(dtScaner.Ch3 < 32769 ? dtScaner.Ch3 * 10 : 0));
+                    PLCNoload.writeword("40083", (int)(dtScaner.Ch4 < 32769 ? dtScaner.Ch4 * 10 : 0));
+                    PLCNoload.writeword("40077", (int)(dtScaner.Ch5 < 32769 ? dtScaner.Ch5 * 100 : 0));
+                    PLCNoload.writeword("40079", (int)(dtScaner.Ch6 < 32769 ? dtScaner.Ch6 * 100 : 0));
+                    PLCNoload.writeword("40081", (int)(dtScaner.Ch7 < 32769 ? dtScaner.Ch7 * 100 : 0));
+                    PLCNoload.writeword("40085", (int)(dtScaner.Ch8 < 32769 ? dtScaner.Ch8 * 100 : 0));
+                    PLCNoload.writeword("40087", (int)(dtScaner.Ch14 < 32769 ? dtScaner.Ch14 * 10 : 0));
 
 
 
