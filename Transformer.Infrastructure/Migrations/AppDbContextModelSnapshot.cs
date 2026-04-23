@@ -432,6 +432,9 @@ namespace Transformer.Infrastructure.Migrations
                     b.Property<int>("Vector")
                         .HasColumnType("int");
 
+                    b.Property<int?>("VectorSingle")
+                        .HasColumnType("int");
+
                     b.Property<bool?>("VectorVoltageRatio")
                         .HasColumnType("bit");
 
@@ -2449,6 +2452,9 @@ namespace Transformer.Infrastructure.Migrations
                         .HasColumnType("int");
 
                     b.Property<int>("Vector")
+                        .HasColumnType("int");
+
+                    b.Property<int>("VectorSingle")
                         .HasColumnType("int");
 
                     b.Property<bool?>("VectorVoltageRatio")
