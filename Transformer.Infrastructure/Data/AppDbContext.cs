@@ -51,6 +51,7 @@ namespace Transformer.Infrastructure.Data
         public DbSet<PhaseMaster> PhaseMasters { get; set; }
         public DbSet<TblScanner> DScanners { get; set; }
         public DbSet<MetalMaster> MetalMasters { get; set; }
+        public DbSet<FaultData> FaultData { get; set; }
 
         [DbFunction("voltagevariation_count", "dbo")]
         public static int GetVoltageVariationCount(string serialNo)

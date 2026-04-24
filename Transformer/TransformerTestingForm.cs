@@ -168,6 +168,7 @@ namespace Transformer
         private string VectorDetected;
         private bool valuechk;
         private double _losses;
+        private FaultDataService _faultDataService;
         //Instrument Intialization
         private ResistanceMeter RM;
         private RatioMeter Ra;
@@ -5526,8 +5527,8 @@ namespace Transformer
                         double primRated = Convert.ToDouble(transformer.PrimaryCurrent);
                         double perError = ((tripCurrent - primRated) / primRated) * 100;
 
-                        // strsql = $"insert into faultdata...'{faultType}','{tripPhase}','{SerialNo1}','{perError}','Load Loss Test')";
-                        // UpdateData(strsql);                    // UpdateData not found � commented
+                        var faultSvcLL3 = _scopeFactory?.CreateScope().ServiceProvider.GetRequiredService<FaultDataService>();
+                        faultSvcLL3?.LogFaultAsync(SerialNo1, faultType, tripPhase ?? string.Empty, transformer?.PrimaryCurrent.ToString(), transformer?.PrimaryVoltage.ToString(), tripCurrent.ToString(), perError, "Load Loss Test").GetAwaiter().GetResult();
                         // FrmHVMessageBox.Label1.Text = tripPhase; // FrmHVMessageBox not found � commented
                         SaveLLTestResultAsync("LL", "Fail");
                         SaveHVLoadLossAsync();           
@@ -5581,8 +5582,8 @@ namespace Transformer
                             // vbtrip = true; _lltrip = true; overvalue = paVavg; // not found � commented
                             double primRated = Convert.ToDouble(transformer.PrimaryCurrent);
                             double perError = ((currenttrip_U - primRated) / primRated) * 100;
-                            // strsql = $"insert into faultdata...'Current','Over Current Trip','{SerialNo1}','{perError}','Load Loss Test')";
-                            // UpdateData(strsql);                       // not found � commented
+                            var faultSvcLL1 = _scopeFactory?.CreateScope().ServiceProvider.GetRequiredService<FaultDataService>();
+                            faultSvcLL1?.LogFaultAsync(SerialNo1, "Current", "Over Current Trip", transformer?.PrimaryCurrent.ToString(), transformer?.PrimaryVoltage.ToString(), currenttrip_U.ToString(), perError, "Load Loss Test").GetAwaiter().GetResult();
                             // FrmHVMessageBox.Label1.Text = "Over Current Trip"; // not found � commented
                             SaveLLTestResultAsync("LL", "Fail");
                             SaveHVLoadLossAsync();
@@ -5946,19 +5947,19 @@ namespace Transformer
                         double setValue = C1 > Current_U ? Current_U : (C2 > Current_V ? Current_V : (C3 > Current_W ? Current_W : 0));
                         double overCurrent = C1 > Current_U ? C1 : (C2 > Current_V ? C2 : (C3 > Current_W ? C3 : 0));
                         string tripDesc = C1 > Current_U ? "R Phase Over Currnet Trip" : (C2 > Current_V ? "Y Phase Over Currnet Trip" : (C3 > Current_W ? "B Phase Over Currnet Trip" : "0"));
-                        //strsql = "insert into faultdata (faulttime,rating,designvalue,overvalue,faulttype,faultdesc,srno,per_error,testname) values(getdate(),'" +
-                        //    DTMAIN1.Rows[0]["prim_mva"] + "','" + setValue + "','" + overCurrent + "','Currnet','" + tripDesc + "','" +
-                        //    SerialNo1 + "','" + ((overCurrent - setValue) / setValue) * 100 + "','No Load Loss')";
-                        //UpdateData(strsql);
+                        double nllRating3 = (double)(transformer?.KVA ?? 0);
+                        double nllPerError3 = setValue != 0 ? ((overCurrent - setValue) / setValue) * 100 : 0;
+                        var faultSvc3 = _scopeFactory?.CreateScope().ServiceProvider.GetRequiredService<FaultDataService>();
+                        faultSvc3?.LogFaultAsync(SerialNo1, "Current", tripDesc, nllRating3.ToString(), setValue.ToString(), overCurrent.ToString(), nllPerError3, "No Load Loss").GetAwaiter().GetResult();
                         //FrmHVMessageBox.Label1.Text = tripDesc;
                     }
                     else
                     {
-                        //    strsql = "insert into faultdata (faulttime,rating,designvalue,overvalue,faulttype,faultdesc,srno,per_error,testname) values(getdate(),'" +
-                        //        DTMAIN1.Rows[0]["prim_mva"] + "','" + DTMAIN1.Rows[0]["Sec_ratedVol"] + "','" + Current_U + "','Currnet','Over Currnet Trip','" +
-                        //        SerialNo1 + "','" + ((Current_U - Convert.ToDouble(DTMAIN1.Rows[0]["Sec_ratedcur"])) / Convert.ToDouble(DTMAIN1.Rows[0]["Sec_ratedcur"])) * 100 + "','No Load Loss')";
-                        //    UpdateData(strsql);
-                        //    FrmHVMessageBox.Label1.Text = "Over Currnet Trip";
+                        double nllRating1 = (double)(transformer?.KVA ?? 0);
+                        double secRatedCur1 = (double)(transformer?.SecondaryCurrent ?? 0);
+                        double nllPerError1 = secRatedCur1 != 0 ? ((Current_U - secRatedCur1) / secRatedCur1) * 100 : 0;
+                        var faultSvc1 = _scopeFactory?.CreateScope().ServiceProvider.GetRequiredService<FaultDataService>();
+                        faultSvc1?.LogFaultAsync(SerialNo1, "Current", "Over Current Trip", nllRating1.ToString(), transformer?.SecondaryVoltage.ToString(), Current_U.ToString(), nllPerError1, "No Load Loss").GetAwaiter().GetResult();
                     }
                     SaveNLLTestResultAsync("NLL", "Fail");
                     SaveHVNoLoadLossAsync();

@@ -41,4 +41,14 @@ namespace Transformer.Applications.Interfaces
         Task UpdateAsync(TblScanner scanner);
         Task DeleteAsync(int id);
     }
+
+    public interface IFaultDataRepository
+    {
+        Task<FaultData> GetByIdAsync(int id);
+        Task<IEnumerable<FaultData>> GetAllAsync();
+        Task<IEnumerable<FaultData>> GetBySrnoAsync(string srno);
+        Task<IEnumerable<FaultData>> GetByFaultTypeAsync(string faultType);
+        Task<FaultData> AddAsync(FaultData faultData);
+        Task DeleteAsync(int id);
+    }
 }

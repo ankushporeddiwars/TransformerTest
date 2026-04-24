@@ -205,3 +205,68 @@ namespace Transformer.Infrastructure.Repositories
         }
     }   
 }
+
+namespace Transformer.Infrastructure.Repositories
+{
+    public class FaultDataRepository : IFaultDataRepository
+    {
+        private readonly AppDbContext _context;
+        private readonly ILogger _logger;
+
+        public FaultDataRepository(AppDbContext context, ILogger logger)
+        {
+            _context = context;
+            _logger = logger;
+        }
+
+        public async Task<FaultData> GetByIdAsync(int id)
+        {
+            try { return await _context.FaultData.FindAsync(id); }
+            catch (Exception ex) { _logger.LogError($"FaultDataRepository: GetByIdAsync failed for ID={id}", ex); throw; }
+        }
+
+        public async Task<IEnumerable<FaultData>> GetAllAsync()
+        {
+            try { return await _context.FaultData.OrderByDescending(x => x.FaultTime).ToListAsync(); }
+            catch (Exception ex) { _logger.LogError("FaultDataRepository: GetAllAsync failed", ex); throw; }
+        }
+
+        public async Task<IEnumerable<FaultData>> GetBySrnoAsync(string srno)
+        {
+            try { return await _context.FaultData.Where(x => x.Srno == srno).OrderByDescending(x => x.FaultTime).ToListAsync(); }
+            catch (Exception ex) { _logger.LogError($"FaultDataRepository: GetBySrnoAsync failed for Srno={srno}", ex); throw; }
+        }
+
+        public async Task<IEnumerable<FaultData>> GetByFaultTypeAsync(string faultType)
+        {
+            try { return await _context.FaultData.Where(x => x.FaultType == faultType).OrderByDescending(x => x.FaultTime).ToListAsync(); }
+            catch (Exception ex) { _logger.LogError($"FaultDataRepository: GetByFaultTypeAsync failed for FaultType={faultType}", ex); throw; }
+        }
+
+        public async Task<FaultData> AddAsync(FaultData faultData)
+        {
+            try
+            {
+                faultData.FaultTime = faultData.FaultTime ?? DateTime.Now;
+                await _context.FaultData.AddAsync(faultData);
+                await _context.SaveChangesAsync();
+                return faultData;
+            }
+            catch (Exception ex) { _logger.LogError($"FaultDataRepository: AddAsync failed for Srno={faultData.Srno}", ex); throw; }
+        }
+
+        public async Task DeleteAsync(int id)
+        {
+            try
+            {
+                var entity = await GetByIdAsync(id);
+                if (entity != null)
+                {
+                    _context.FaultData.Remove(entity);
+                    await _context.SaveChangesAsync();
+                }
+            }
+            catch (Exception ex) { _logger.LogError($"FaultDataRepository: DeleteAsync failed for ID={id}", ex); throw; }
+        }
+    }
+}

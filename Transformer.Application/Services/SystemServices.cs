@@ -185,3 +185,70 @@ namespace Transformer.Applications.Services
             => await _DTScannerRepository.DeleteAsync(id);
     }
 }
+
+namespace Transformer.Applications.Services
+{
+    public class FaultDataService
+    {
+        private readonly IFaultDataRepository _repository;
+        private readonly ILogger _logger;
+
+        public FaultDataService(IFaultDataRepository repository, ILogger logger)
+        {
+            _repository = repository;
+            _logger = logger;
+        }
+
+        public async Task<IEnumerable<FaultData>> GetAllAsync()
+        {
+            try { return await _repository.GetAllAsync(); }
+            catch (Exception ex) { _logger.LogError("FaultDataService: GetAllAsync failed", ex); throw; }
+        }
+
+        public async Task<FaultData> GetByIdAsync(int id)
+        {
+            try { return await _repository.GetByIdAsync(id); }
+            catch (Exception ex) { _logger.LogError($"FaultDataService: GetByIdAsync failed for ID={id}", ex); throw; }
+        }
+
+        public async Task<IEnumerable<FaultData>> GetBySrnoAsync(string srno)
+        {
+            try { return await _repository.GetBySrnoAsync(srno); }
+            catch (Exception ex) { _logger.LogError($"FaultDataService: GetBySrnoAsync failed for Srno={srno}", ex); throw; }
+        }
+
+        public async Task<IEnumerable<FaultData>> GetByFaultTypeAsync(string faultType)
+        {
+            try { return await _repository.GetByFaultTypeAsync(faultType); }
+            catch (Exception ex) { _logger.LogError($"FaultDataService: GetByFaultTypeAsync failed for FaultType={faultType}", ex); throw; }
+        }
+
+        public async Task<FaultData> LogFaultAsync(string srno, string faultType, string faultDesc,
+            string rating, string designValue, string overValue, double perError, string testName)
+        {
+            try
+            {
+                var fault = new FaultData
+                {
+                    FaultTime   = DateTime.Now,
+                    Srno        = srno,
+                    FaultType   = faultType,
+                    FaultDesc   = faultDesc,
+                    Rating      = rating,
+                    DesignValue = designValue,
+                    OverValue   = overValue,
+                    PerError    = perError,
+                    TestName    = testName
+                };
+                return await _repository.AddAsync(fault);
+            }
+            catch (Exception ex) { _logger.LogError($"FaultDataService: LogFaultAsync failed for Srno={srno}", ex); throw; }
+        }
+
+        public async Task DeleteAsync(int id)
+        {
+            try { await _repository.DeleteAsync(id); }
+            catch (Exception ex) { _logger.LogError($"FaultDataService: DeleteAsync failed for ID={id}", ex); throw; }
+        }
+    }
+}
