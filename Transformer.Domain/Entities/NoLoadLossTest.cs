@@ -25,6 +25,13 @@ namespace Transformer.Domain.Entities
         public decimal? Frequency { get; set; }
         public string? GuarNoLoadLoss { get; set; }
         public string? GuarNoLoadLossCurr { get; set; }
+        public float? CurrentInput1 { get; set; }
+        public float? CurrentInput2 { get; set; }
+        public float? Volts { get; set; }
+        public float? Current100Phase1 { get; set; }
+        public float? Current100Phase2 { get; set; }
+        public float? Current100Phase3 { get; set; }
+        public string? PCorr { get; set; }
         public DateTime CreatedDate { get; set; }
         public DateTime? ModifiedDate { get; set; }
 

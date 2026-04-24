@@ -1,4 +1,4 @@
-using System;
+﻿using System;
 using System.Collections.Generic;
 using System.Threading.Tasks;
 using Transformer.Applications.Interfaces;
@@ -37,8 +37,30 @@ namespace Transformer.Applications.Services
 
         public async Task<NoLoadLossTest> SaveNoLoadLossAsync(int transformerTestId, int lotId, string serialNumber, NoLoadLossTest test)
         {
-            try { test.TransformerTestId = transformerTestId; test.LotId = lotId; test.SerialNumber = serialNumber; return await _testService.SaveNoLoadLossTestAsync(test); }
-            catch (Exception ex) { _logger.LogError($"TestManager: SaveNoLoadLossAsync failed", ex); throw; }
+            try
+            {
+                test.TransformerTestId = transformerTestId;
+                test.LotId = lotId;
+                test.SerialNumber = serialNumber;
+                return await _testService.SaveNoLoadLossTestAsync(test);
+            }
+            catch (Exception ex)
+            {
+                _logger.LogError($"TestManager: SaveNoLoadLossAsync failed", ex);
+                throw;
+            }
+        }
+        public async Task<IEnumerable<NoLoadLossTest>> GetNoLoadLossTestsAsync(int transformerTestId, int lotId, string serialNumber)
+        {
+            try
+            {
+                return await _testService.GetNoLoadLossTestsAsync(transformerTestId, lotId, serialNumber);
+            }
+            catch (Exception ex)
+            {
+                _logger.LogError($"TestManager: GetNoLoadLossTestsAsync failed for TransformerTestId={transformerTestId}", ex);
+                throw;
+            }
         }
 
         public async Task<LoadLossTest> SaveLoadLossAsync(int transformerTestId, int lotId, string serialNumber, LoadLossTest test)
@@ -103,6 +125,38 @@ namespace Transformer.Applications.Services
             catch (Exception ex) { _logger.LogError($"TestManager: LoadTestsByCompositeKeyAsync failed", ex); throw; }
         }
 
+
+        public async Task<NLLTestResult> SaveNLLTestResultAsync(int mainId, string srno, string lot, string testType, int tapNo, string result, string remark, string conclusion)
+        {
+            try
+            {
+                var nllResult = new NLLTestResult
+                {
+                    MainID     = mainId,
+                    Srno       = srno,
+                    Lot        = lot,
+                    TestType   = testType,
+                    TapNo      = tapNo,
+                    Result     = result,
+                    Remark     = remark,
+                    Conclusion = conclusion
+                };
+                return await _testService.SaveNLLTestResultAsync(nllResult);
+            }
+            catch (Exception ex) { _logger.LogError($"TestManager: SaveNLLTestResultAsync failed for MainID={mainId}", ex); throw; }
+        }
+
+        public async Task<IEnumerable<NLLTestResult>> GetNLLTestResultsByMainIdAsync(int mainId)
+        {
+            try { return await _testService.GetNLLTestResultsByMainIdAsync(mainId); }
+            catch (Exception ex) { _logger.LogError($"TestManager: GetNLLTestResultsByMainIdAsync failed for MainID={mainId}", ex); throw; }
+        }
+
+        public async Task DeleteNLLTestResultAsync(int id)
+        {
+            try { await _testService.DeleteNLLTestResultAsync(id); }
+            catch (Exception ex) { _logger.LogError($"TestManager: DeleteNLLTestResultAsync failed for ID={id}", ex); throw; }
+        }
     }
 
     public class TestData

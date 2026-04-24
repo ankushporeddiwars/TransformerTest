@@ -972,6 +972,29 @@ namespace Transformer.Infrastructure.Migrations
                     b.ToTable("LotTransformers");
                 });
 
+            modelBuilder.Entity("Transformer.Domain.Entities.MetalMaster", b =>
+                {
+                    b.Property<int>("MetalId")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("int")
+                        .HasColumnName("METALID");
+
+                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("MetalId"));
+
+                    b.Property<string>("MetalName")
+                        .HasMaxLength(50)
+                        .HasColumnType("varchar(50)")
+                        .HasColumnName("METALNAME");
+
+                    b.Property<double?>("MetalVal")
+                        .HasColumnType("float")
+                        .HasColumnName("METALVAL");
+
+                    b.HasKey("MetalId");
+
+                    b.ToTable("METALMASTER");
+                });
+
             modelBuilder.Entity("Transformer.Domain.Entities.MasterData", b =>
                 {
                     b.Property<int>("Id")
@@ -1008,6 +1031,43 @@ namespace Transformer.Infrastructure.Migrations
                     b.ToTable("MasterData");
                 });
 
+            modelBuilder.Entity("Transformer.Domain.Entities.NLLTestResult", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("int");
+
+                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("Id"));
+
+                    b.Property<string>("Conclusion")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<string>("Lot")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<int?>("MainID")
+                        .HasColumnType("int");
+
+                    b.Property<string>("Remark")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<string>("Result")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<string>("Srno")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<int?>("TapNo")
+                        .HasColumnType("int");
+
+                    b.Property<string>("TestType")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.HasKey("Id");
+
+                    b.ToTable("NLLTestResult");
+                });
+
             modelBuilder.Entity("Transformer.Domain.Entities.NoLoadLossTest", b =>
                 {
                     b.Property<int>("Id")
@@ -1022,8 +1082,26 @@ namespace Transformer.Infrastructure.Migrations
                     b.Property<DateTime>("CreatedDate")
                         .HasColumnType("datetime2");
 
+                    b.Property<float?>("Current100Phase1")
+                        .HasColumnType("real");
+
+                    b.Property<float?>("Current100Phase2")
+                        .HasColumnType("real");
+
+                    b.Property<float?>("Current100Phase3")
+                        .HasColumnType("real");
+
+                    b.Property<float?>("CurrentInput1")
+                        .HasColumnType("real");
+
+                    b.Property<float?>("CurrentInput2")
+                        .HasColumnType("real");
+
                     b.Property<decimal?>("Frequency")
                         .HasColumnType("decimal(18,2)");
+
+                    b.Property<float?>("Frq")
+                        .HasColumnType("real");
 
                     b.Property<string>("GuarNoLoadLoss")
                         .HasColumnType("nvarchar(max)");
@@ -1052,6 +1130,9 @@ namespace Transformer.Infrastructure.Migrations
                     b.Property<DateTime?>("ModifiedDate")
                         .HasColumnType("datetime2");
 
+                    b.Property<string>("PCorr")
+                        .HasColumnType("nvarchar(max)");
+
                     b.Property<int?>("PTRatio")
                         .HasColumnType("int");
 
@@ -1069,6 +1150,9 @@ namespace Transformer.Infrastructure.Migrations
 
                     b.Property<decimal?>("Vms")
                         .HasColumnType("decimal(18,2)");
+
+                    b.Property<float?>("Volts")
+                        .HasColumnType("real");
 
                     b.Property<decimal?>("W1")
                         .HasColumnType("decimal(18,2)");

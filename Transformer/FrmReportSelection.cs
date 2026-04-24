@@ -122,6 +122,7 @@ namespace Transformer
                 var vrTask      = _reportDataService.GetVoltageRatioReportAsync(_selectedMainId, _selectedSerialNo);
                 var insTask     = _reportDataService.GetInsulationReportAsync(_selectedMainId, _selectedSerialNo);
                 var nllTask     = _reportDataService.GetNoLoadLossReportAsync(_selectedMainId, _selectedSerialNo);
+                var nllListTask = _reportDataService.GetNoLoadLossReportListAsync(_selectedMainId, _selectedSerialNo);
                 var llTask      = _reportDataService.GetLoadLossReportAsync(_selectedMainId, _selectedSerialNo);
                 var llTTask     = _reportDataService.GetLoadLossTransformerAsync(_selectedMainId);
                 var tlrTask     = _reportDataService.GetTotalLossRemarkAsync(_selectedMainId, _selectedSerialNo);
@@ -145,6 +146,7 @@ namespace Transformer
                 _cache.VoltageRatioDto       = vrTask.Result.ToList();
                 _cache.InsulationDto         = insTask.Result.ToList();
                 _cache.NoLoadLossDto         = nllTask.Result.ToList();
+                _cache.NoLoadLossListDto     = nllListTask.Result.ToList();
                 _cache.LoadLossDto           = llTask.Result.ToList();
                 _cache.LoadLossTransformer   = llTTask.Result != null ? new[] { llTTask.Result }.ToList() : new();
                 _cache.TotalLossRemark       = tlrTask.Result.ToList();
@@ -242,6 +244,7 @@ namespace Transformer
                     e.DataSources.Add(new ReportDataSource("DataSet1", _cache.NoLoadLossDto));
                     e.DataSources.Add(new ReportDataSource("DataSet2", _cache.PhaseDto));
                     e.DataSources.Add(new ReportDataSource("TblCTPanel", _cache.PanelDto));
+                    e.DataSources.Add(new ReportDataSource("DataSet3", _cache.NoLoadLossListDto));
                     break;
 
                 //case "RptMagbal":
@@ -303,6 +306,7 @@ namespace Transformer
         public List<Applications.DTOs.VoltageRatioReportDto>       VoltageRatioDto       { get; set; } = new();
         public List<Applications.DTOs.InsulationReportDto>         InsulationDto         { get; set; } = new();
         public List<Applications.DTOs.NoLoadLossReportDto>         NoLoadLossDto         { get; set; } = new();
+        public List<Applications.DTOs.NoLoadLossReportListDto>         NoLoadLossListDto         { get; set; } = new();
         public List<Applications.DTOs.LoadLossReportDto>           LoadLossDto           { get; set; } = new();
         public List<Applications.DTOs.LoadLossTransformerDto>      LoadLossTransformer   { get; set; } = new();
         public List<Applications.DTOs.TotalLossRemarkDto>          TotalLossRemark       { get; set; } = new();

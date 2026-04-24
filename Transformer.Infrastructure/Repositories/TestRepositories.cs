@@ -86,6 +86,12 @@ namespace Transformer.Infrastructure.Repositories
             catch (Exception ex) { _logger.LogError($"NoLoadLossTest: GetByTransformerTestIdAsync failed for ID {transformerTestId}", ex); throw; }
         }
 
+        public override async Task<IEnumerable<NoLoadLossTest>> GetByTransformerTestNLLAsync(int transformerTestId, int lotId, string serialNumber)
+        {
+            try { return await _dbSet.Where(x => x.TransformerTestId == transformerTestId && x.LotId == lotId && x.SerialNumber == serialNumber).ToListAsync(); }
+            catch (Exception ex) { _logger.LogError($"NoLoadLossTest: GetByTransformerTestNLLAsync failed for ID {transformerTestId}", ex); throw; }
+        }
+
         public override async Task<NoLoadLossTest?> GetByCompositeKeyAsync(int mainId, int lotId, string serialNumber)
         {
             try { return await _dbSet.FirstOrDefaultAsync(x => x.TransformerTestId == mainId && x.LotId == lotId && x.SerialNumber == serialNumber); }
@@ -141,6 +147,52 @@ namespace Transformer.Infrastructure.Repositories
         {
             try { return await _dbSet.FirstOrDefaultAsync(x => x.TransformerTestId == mainId && x.LotId == lotId && x.SerialNumber == serialNumber); }
             catch (Exception ex) { _logger.LogError($"HighVoltageTest: GetByCompositeKeyAsync failed", ex); throw; }
+        }
+    }
+
+    public class LLTestResultRepository : TestRepository<LLTestResult>, ILLTestResultRepository
+    {
+        public LLTestResultRepository(AppDbContext context, ILogger logger) : base(context, logger) { }
+
+        public override async Task<IEnumerable<LLTestResult>> GetByTransformerTestIdAsync(int transformerTestId)
+        {
+            try { return await _dbSet.Where(x => x.MainID == transformerTestId).ToListAsync(); }
+            catch (Exception ex) { _logger.LogError($"LLTestResult: GetByTransformerTestIdAsync failed for ID {transformerTestId}", ex); throw; }
+        }
+
+        public override async Task<LLTestResult?> GetByCompositeKeyAsync(int mainId, int lotId, string serialNumber)
+        {
+            try { return await _dbSet.FirstOrDefaultAsync(x => x.MainID == mainId && x.Lot == lotId.ToString() && x.Srno == serialNumber); }
+            catch (Exception ex) { _logger.LogError($"LLTestResult: GetByCompositeKeyAsync failed", ex); throw; }
+        }
+
+        public async Task<IEnumerable<LLTestResult>> GetByMainIdAsync(int mainId)
+        {
+            try { return await _dbSet.Where(x => x.MainID == mainId).ToListAsync(); }
+            catch (Exception ex) { _logger.LogError($"LLTestResult: GetByMainIdAsync failed for MainID {mainId}", ex); throw; }
+        }
+    }
+
+    public class NLLTestResultRepository : TestRepository<NLLTestResult>, INLLTestResultRepository
+    {
+        public NLLTestResultRepository(AppDbContext context, ILogger logger) : base(context, logger) { }
+
+        public override async Task<IEnumerable<NLLTestResult>> GetByTransformerTestIdAsync(int transformerTestId)
+        {
+            try { return await _dbSet.Where(x => x.MainID == transformerTestId).ToListAsync(); }
+            catch (Exception ex) { _logger.LogError($"NLLTestResult: GetByTransformerTestIdAsync failed for ID {transformerTestId}", ex); throw; }
+        }
+
+        public override async Task<NLLTestResult?> GetByCompositeKeyAsync(int mainId, int lotId, string serialNumber)
+        {
+            try { return await _dbSet.FirstOrDefaultAsync(x => x.MainID == mainId && x.Lot == lotId.ToString() && x.Srno == serialNumber); }
+            catch (Exception ex) { _logger.LogError($"NLLTestResult: GetByCompositeKeyAsync failed", ex); throw; }
+        }
+
+        public async Task<IEnumerable<NLLTestResult>> GetByMainIdAsync(int mainId)
+        {
+            try { return await _dbSet.Where(x => x.MainID == mainId).ToListAsync(); }
+            catch (Exception ex) { _logger.LogError($"NLLTestResult: GetByMainIdAsync failed for MainID {mainId}", ex); throw; }
         }
     }
 }

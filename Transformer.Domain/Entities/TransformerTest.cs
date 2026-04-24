@@ -45,7 +45,7 @@ namespace Transformer.Domain.Entities
         public string? SecondaryFour { get; set; }
         public string? SecondaryThree { get; set; }
         public int? Root { get; set; }
-        public int? WindingMaterial { get; set; }
+        public int WindingMaterial { get; set; }
         public decimal KVA { get; set; }
         public decimal PrimaryVoltage { get; set; }
         public decimal PrimaryCurrent { get; set; }

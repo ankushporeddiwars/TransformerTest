@@ -8,6 +8,7 @@ namespace Transformer.Applications.Interfaces
     {
         Task<T> GetByIdAsync(int id);
         Task<IEnumerable<T>> GetByTransformerTestIdAsync(int transformerTestId);
+        Task<IEnumerable<T>> GetByTransformerTestNLLAsync(int transformerTestId, int lotId, string serialNumber);
         Task<T?> GetByCompositeKeyAsync(int mainId, int lotId, string serialNumber);
         Task<T> AddAsync(T entity);
         Task UpdateAsync(T entity);
@@ -24,4 +25,12 @@ namespace Transformer.Applications.Interfaces
     public interface ILoadLossTestRepository : ITestRepository<LoadLossTest> { }
     public interface IInducedOverVoltageTestRepository : ITestRepository<InducedOverVoltageTest> { }
     public interface IHighVoltageTestRepository : ITestRepository<HighVoltageTest> { }
+    public interface ILLTestResultRepository : ITestRepository<LLTestResult>
+    {
+        Task<IEnumerable<LLTestResult>> GetByMainIdAsync(int mainId);
+    }
+    public interface INLLTestResultRepository : ITestRepository<NLLTestResult>
+    {
+        Task<IEnumerable<NLLTestResult>> GetByMainIdAsync(int mainId);
+    }
 }

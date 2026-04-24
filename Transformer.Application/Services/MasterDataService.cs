@@ -67,5 +67,11 @@ namespace Transformer.Applications.Services
             try { return await _repository.GetVectorConnectionsAsync(vectorName); }
             catch (Exception ex) { _logger.LogError($"MasterDataService: GetVectorConnectionsAsync failed for VectorName={vectorName}", ex); throw; }
         }
+
+        public async Task<double> GetMetalValAsync(string winding)
+        {
+            try { return await _repository.GetMetalValByNameAsync(winding); }
+            catch (Exception ex) { _logger.LogError($"MasterDataService: GetMetalValAsync failed for MetalId={winding}", ex); throw; }
+        }
     }
 }

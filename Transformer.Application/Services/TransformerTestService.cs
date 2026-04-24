@@ -1,4 +1,4 @@
-using System.Collections.Generic;
+﻿using System.Collections.Generic;
 using System.Threading.Tasks;
 using Transformer.Applications.Interfaces;
 using Transformer.Domain.Entities;
@@ -15,6 +15,8 @@ namespace Transformer.Applications.Services
         private readonly IInducedOverVoltageTestRepository _inducedOverVoltageRepo;
         private readonly IHighVoltageTestRepository _highVoltageRepo;
         private readonly ITemperatureRiseTestRepository _temperatureRiseRepo;
+        private readonly ILLTestResultRepository _llTestResultRepo;
+        private readonly INLLTestResultRepository _nllTestResultRepo;
         private readonly ILogger _logger;
 
         public TransformerTestService(
@@ -26,6 +28,8 @@ namespace Transformer.Applications.Services
             IInducedOverVoltageTestRepository inducedOverVoltageRepo,
             IHighVoltageTestRepository highVoltageRepo,
             ITemperatureRiseTestRepository temperatureRiseRepo,
+            ILLTestResultRepository llTestResultRepo,
+            INLLTestResultRepository nllTestResultRepo,
             ILogger logger)
         {
             _windingResistanceRepo = windingResistanceRepo;
@@ -36,6 +40,8 @@ namespace Transformer.Applications.Services
             _inducedOverVoltageRepo = inducedOverVoltageRepo;
             _highVoltageRepo = highVoltageRepo;
             _temperatureRiseRepo = temperatureRiseRepo;
+            _llTestResultRepo = llTestResultRepo;
+            _nllTestResultRepo = nllTestResultRepo;
             _logger = logger;
         }
 
@@ -103,10 +109,17 @@ namespace Transformer.Applications.Services
             catch (Exception ex) { _logger.LogError($"TransformerTestService: SaveNoLoadLossTestAsync failed for TransformerTestId={test.TransformerTestId}", ex); throw; }
         }
 
-        public async Task<IEnumerable<NoLoadLossTest>> GetNoLoadLossTestsAsync(int transformerTestId)
+        public async Task<IEnumerable<NoLoadLossTest>> GetNoLoadLossTestsAsync(int transformerTestId, int lotId, string serialNumber)
         {
-            try { return await _noLoadLossRepo.GetByTransformerTestIdAsync(transformerTestId); }
-            catch (Exception ex) { _logger.LogError($"TransformerTestService: GetNoLoadLossTestsAsync failed for ID={transformerTestId}", ex); throw; }
+            try
+            { 
+                return await _noLoadLossRepo.GetByTransformerTestNLLAsync(transformerTestId,lotId, serialNumber);
+            }
+            catch (Exception ex) 
+            {
+                _logger.LogError($"TransformerTestService: GetNoLoadLossTestsAsync failed for ID={transformerTestId}", ex);
+                throw;
+            }
         }
 
         public async Task<LoadLossTest> SaveLoadLossTestAsync(LoadLossTest test)
@@ -230,6 +243,48 @@ namespace Transformer.Applications.Services
         {
             await _temperatureRiseRepo.UpdateReadingAsync(reading);
             return reading;
+        }
+
+        public async Task<LLTestResult> SaveLLTestResultAsync(LLTestResult result)
+        {
+            try
+            {
+                if (result.Id == 0) return await _llTestResultRepo.AddAsync(result);
+                await _llTestResultRepo.UpdateAsync(result); return result;
+            }
+            catch (Exception ex) { _logger.LogError($"TransformerTestService: SaveLLTestResultAsync failed for MainID={result.MainID}", ex); throw; }
+        }
+        public async Task<NLLTestResult> SaveNLLTestResultAsync(NLLTestResult result)
+        {
+            try
+            {
+                if (result.Id == 0) return await _nllTestResultRepo.AddAsync(result);
+                await _nllTestResultRepo.UpdateAsync(result); return result;
+            }
+            catch (Exception ex) { _logger.LogError($"TransformerTestService: SaveNLLTestResultAsync failed for MainID={result.MainID}", ex); throw; }
+        }
+
+        public async Task<IEnumerable<NLLTestResult>> GetNLLTestResultsByMainIdAsync(int mainId)
+        {
+            try { return await _nllTestResultRepo.GetByMainIdAsync(mainId); }
+            catch (Exception ex) { _logger.LogError($"TransformerTestService: GetNLLTestResultsByMainIdAsync failed for MainID={mainId}", ex); throw; }
+        }
+
+        public async Task DeleteNLLTestResultAsync(int id)
+        {
+            try { await _nllTestResultRepo.DeleteAsync(id); }
+            catch (Exception ex) { _logger.LogError($"TransformerTestService: DeleteNLLTestResultAsync failed for ID={id}", ex); throw; }
+        }
+        public async Task<IEnumerable<LLTestResult>> GetLLTestResultsByMainIdAsync(int mainId)
+        {
+            try { return await _llTestResultRepo.GetByMainIdAsync(mainId); }
+            catch (Exception ex) { _logger.LogError($"TransformerTestService: GetLLTestResultsByMainIdAsync failed for MainID={mainId}", ex); throw; }
+        }
+
+        public async Task DeleteLLTestResultAsync(int id)
+        {
+            try { await _llTestResultRepo.DeleteAsync(id); }
+            catch (Exception ex) { _logger.LogError($"TransformerTestService: DeleteLLTestResultAsync failed for ID={id}", ex); throw; }
         }
     }
 }

@@ -70,6 +70,7 @@
             Controls.Add(pictureBox1);
             Controls.Add(lblMessage);
             Name = "FrmLVMessgaeBox";
+            StartPosition = FormStartPosition.CenterScreen;
             Text = "MessgaeBox";
             Load += FrmLVMessgaeBox_Load;
             ((System.ComponentModel.ISupportInitialize)pictureBox1).EndInit();

@@ -12,5 +12,6 @@ namespace Transformer.Applications.Interfaces
         Task UpdateAsync(MasterData masterData);
         Task DeleteAsync(int id);
         Task<VectorConnectionDto> GetVectorConnectionsAsync(string vectorName);
+        Task<double> GetMetalValByNameAsync(string winding);
     }
 }

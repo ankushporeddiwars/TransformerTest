@@ -260,7 +260,17 @@ namespace Transformer.Infrastructure.Repositories
                         NLL.CTRatio,
                         NLL.PTRatio,
                         T.NoLoadLoass,
-                        NLL.VMean
+                        NLL.VMean,
+                        NLL.GuarNoLoadLoss,	
+	                    NLL.GuarNoLoadLossCurr,	
+	                    NLL.Current100Phase1,
+	                    NLL.Current100Phase2,	
+	                    NLL.Current100Phase3,
+	                    NLL.CurrentInput1,
+	                    NLL.CurrentInput2,
+	                    NLL.Frq,
+	                    NLL.PCorr,
+	                    NLL.Volts
                     FROM NoLoadLossTests AS NLL
                     INNER JOIN TransformerTests   AS T    ON T.Id = NLL.TransformerTestId
                     INNER JOIN Lots               AS l    ON NLL.TransformerTestId = l.MainID
@@ -278,7 +288,29 @@ namespace Transformer.Infrastructure.Repositories
             }
             catch (Exception ex) { _logger.LogError("GetNoLoadLossReportAsync failed", ex); throw; }
         }
+        public async Task<IEnumerable<NoLoadLossReportListDto>> GetNoLoadLossReportListAsync(int mainId, string srNo)
+        {
+            try
+            {
+                const string sql = @"
+                    SELECT        
+                    Result, 
+                    Remark,
+                    Conclusion,
+                    TapNo, 
+                    TestType
+                    FROM            
+                    NLLTestResult
+                    WHERE NLL.MainID = @mainid
+                      AND NLL.Srno      = @srno  AND (TestType = 'NLL')";
 
+                return await (await Db()).SqlQueryRaw<NoLoadLossReportListDto>(sql,
+                        new SqlParameter("@mainid", mainId),
+                        new SqlParameter("@srno", srNo))
+                    .ToListAsync();
+            }
+            catch (Exception ex) { _logger.LogError("GetNoLoadLossReportListAsync failed", ex); throw; }
+        }
         public async Task<IEnumerable<LoadLossReportDto>> GetLoadLossReportAsync(int mainId, string srNo)
         {
             try

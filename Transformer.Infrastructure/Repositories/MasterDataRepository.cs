@@ -135,5 +135,20 @@ namespace Transformer.Infrastructure.Repositories
                 throw;
             }
         }
+
+        public async Task<double> GetMetalValByNameAsync(string winding)
+        {
+            try
+            {
+                using var context = _contextFactory.CreateDbContext();
+                var metal = await context.MetalMasters.FindAsync(winding);
+                return metal?.MetalVal ?? 234.5;
+            }
+            catch (Exception ex)
+            {
+                _logger.LogError($"MasterDataRepository: GetMetalValByNameAsync failed for MetalId={winding}", ex);
+                throw;
+            }
+        }
     }
 }
