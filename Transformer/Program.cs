@@ -46,6 +46,9 @@ namespace Transformer
             services.AddScoped<IInstrumentSettingsRepository, InstrumentSettingsRepository>();
             services.AddScoped<IReportServiceRepository, ReportServiceRepository>();
             services.AddScoped<IDTScannerRepository, DTScannerRepository>();
+            services.AddScoped<ILLTestResultRepository, LLTestResultRepository>();
+            services.AddScoped<INLLTestResultRepository, NLLTestResultRepository>();
+            services.AddScoped<IFaultDataRepository, FaultDataRepository>();
             // Services
             services.AddScoped<AuthService>();
             services.AddScoped<TransformerService>();
