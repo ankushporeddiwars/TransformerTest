@@ -302,7 +302,7 @@ namespace Transformer
 
         private void PopulateFormFields(TransformerTest transformer)
         {
-            txtTemprature.Text          = transformer.RefTemprature?.ToString() ?? "";
+            txtTemprature.Text          = transformer.RefTemprature.ToString() ?? "";
             txtNoLoadLossPTR.Text        = transformer.PTRatio?.ToString()       ?? "";
             txtNoLoadLossCTR.Text        = transformer.CTRatio?.ToString()       ?? "";
             txtNoLoadLossFrequency.Text  = transformer.Frequency.ToString();

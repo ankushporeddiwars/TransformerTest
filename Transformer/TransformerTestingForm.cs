@@ -381,7 +381,7 @@ namespace Transformer
                 {
                     var Temprature = await DbScopeAsync(sp =>
                         (sp?.GetRequiredService<MasterDataService>() ?? _masterDataService).GetMasterValueById(transformer.RefTemprature));
-                    _RefTemprature = Temprature;
+                    _RefTemprature = Convert.ToDouble(Temprature);
                 }
                 bool isThreePhase = Phase_hv != "Single";
                 DTRatedVolValue = await DbScopeAsync(sp =>
@@ -1717,13 +1717,13 @@ namespace Transformer
                     row.Cells[7].Value = noLoadTest.W2;
                     row.Cells[8].Value = noLoadTest.W3;
                     row.Cells[9].Value = noLoadTest.Losses;
-                    if (dgvNoloadLoss.Columns.Contains("CurrentInput1")) row.Cells["CurrentInput1"].Value = noLoadTest.CurrentInput1;
-                    if (dgvNoloadLoss.Columns.Contains("CurrentInput2")) row.Cells["CurrentInput2"].Value = noLoadTest.CurrentInput2;
-                    if (dgvNoloadLoss.Columns.Contains("Volts")) row.Cells["Volts"].Value = noLoadTest.Volts;
-                    if (dgvNoloadLoss.Columns.Contains("Current100Phase1")) row.Cells["Current100Phase1"].Value = noLoadTest.Current100Phase1;
-                    if (dgvNoloadLoss.Columns.Contains("Current100Phase2")) row.Cells["Current100Phase2"].Value = noLoadTest.Current100Phase2;
-                    if (dgvNoloadLoss.Columns.Contains("Current100Phase3")) row.Cells["Current100Phase3"].Value = noLoadTest.Current100Phase3;
-                    if (dgvNoloadLoss.Columns.Contains("PCorr")) row.Cells["PCorr"].Value = noLoadTest.PCorr;
+                    row.Cells[10].Value = noLoadTest.CurrentInput1;
+                    row.Cells[11].Value = noLoadTest.CurrentInput2;
+                    row.Cells[12].Value = noLoadTest.Volts;
+                    row.Cells[13].Value = noLoadTest.Current100Phase1;
+                    row.Cells[14].Value = noLoadTest.Current100Phase2;
+                    row.Cells[15].Value = noLoadTest.Current100Phase3;
+                    row.Cells[16].Value = noLoadTest.PCorr;
                 }
             }
 
@@ -4732,7 +4732,6 @@ namespace Transformer
                 GlobalState._TestNo2 = 0;
                 if (Part2 == false)
                 {
-                    System.Threading.Thread.Sleep(450);
                     cmbHVsrno.Enabled = false;
                     Part2 = true;
                 }
@@ -4816,15 +4815,17 @@ namespace Transformer
 
         private async Task StartHVTests()
         {
-            await Load_LLData();
-
-            _llCts = new CancellationTokenSource();
-            await Task.Run(() => TimerPLC_Tick(_llCts.Token), _llCts.Token);
 
             await Load_NLLData();
 
             _nllCts = new CancellationTokenSource();
             await Task.Run(() => TimerPLC_TickNLL(_nllCts.Token), _nllCts.Token);
+
+            await Load_LLData();
+
+            _llCts = new CancellationTokenSource();
+            await Task.Run(() => TimerPLC_Tick(_llCts.Token), _llCts.Token);
+
 
 
         }
@@ -5196,19 +5197,19 @@ namespace Transformer
                 var plcload = new PLCEthernetReadWrite(plcIp, "502");
 
 
-                // var pa = new PowerAnalyser(connection);
+                var pa = new PowerAnalyser(connection);
 
-                //pa.senddata(Phase_hv == "Single" ? ":INPUT:WIRING P1W3" : ":INPUT:WIRING P3W4");
+                pa.senddata(Phase_hv == "Single" ? ":INPUT:WIRING P1W3" : ":INPUT:WIRING P3W4");
 
-                //Thread.Sleep(250);
-                //pa.senddata(":INPUT:VOLTAGE:AUTO 1");
-                //Thread.Sleep(250);
-                //pa.senddata(":INPUT:SCALING:VT:ALL " + txtLoadLossptr.Text);
-                //Thread.Sleep(250);
-                //pa.senddata(":INPUT:SCALING:CT:ALL " + txtLoadLossctr.Text);
-                //Thread.Sleep(1000);
-                //pa.senddata(":INPUT:SCALING:SFACtor:ALL 1");
-                //Thread.Sleep(300);
+                Thread.Sleep(250);
+                pa.senddata(":INPUT:VOLTAGE:AUTO 1");
+                Thread.Sleep(250);
+                pa.senddata(":INPUT:SCALING:VT:ALL " + txtLoadLossptr.Text);
+                Thread.Sleep(250);
+                pa.senddata(":INPUT:SCALING:CT:ALL " + txtLoadLossctr.Text);
+                Thread.Sleep(1000);
+                pa.senddata(":INPUT:SCALING:SFACtor:ALL 1");
+                Thread.Sleep(300);
 
                 bool isTotalLoss = transformer.TotalLoss;
                 double currenttrip_U = isTotalLoss ? currenttrip_U50 : currenttrip_U100;
@@ -5237,8 +5238,8 @@ namespace Transformer
                                     {
                                         if (!workcompleted)
                                         {
-                                            bool paDataValid = true;// pa.C1 != "9.91E+37" && pa.W1 != "9.91E+37"
-                                                                    //&& pa.V1 != "9.91E+37" && pa.Frq != "9.91E+37";
+                                            bool paDataValid = pa.C1 != "9.91E+37" && pa.W1 != "9.91E+37"
+                                                                    && pa.V1 != "9.91E+37" && pa.Frq != "9.91E+37";
 
                                             double cell7 = Convert.ToDouble(dgvLoadLoss.Rows[index].Cells[7].Value);
                                             double cell8 = Convert.ToDouble(dgvLoadLoss.Rows[index].Cells[8].Value);
@@ -5250,8 +5251,8 @@ namespace Transformer
                                                 SaveHVLoadLossAsync();
                                                 plcload.writeword("40005", 8);
                                                 Thread.Sleep(500);
-                                                // pa.senddata(":INPUT:VOLTAGE:RANGE 600.0E+00"); 
-                                                // Thread.Sleep(100);
+                                                pa.senddata(":INPUT:VOLTAGE:RANGE 600.0E+00");
+                                                Thread.Sleep(100);
 
                                                 bool flagrahul = false;
 
@@ -5259,10 +5260,10 @@ namespace Transformer
 
                                                 if (Convert.ToDouble(plcload.ReadWord("40105")) == 1)
                                                 {
-                                                    // pa.senddata(":INPUT:VOLTAGE:RANGE 600.0E+00"); 
-                                                    //Thread.Sleep(100);
-                                                    //pa.senddata(":INPUT:SCALING:SFACtor:ALL 1");
-                                                    //Thread.Sleep(100);
+                                                    pa.senddata(":INPUT:VOLTAGE:RANGE 600.0E+00");
+                                                    Thread.Sleep(100);
+                                                    pa.senddata(":INPUT:SCALING:SFACtor:ALL 1");
+                                                    Thread.Sleep(100);
                                                 }
 
                                                 while (Convert.ToDouble(plcload.ReadWord("40106")) != 1)
@@ -5294,8 +5295,8 @@ namespace Transformer
                                     else if (Convert.ToDouble(plcload.ReadWord("00326")) == 1)
                                     {
                                         GlobalState._TestNo2 += 1;
-                                        //pa?.tmctl?.Finish(0);
-                                        //pa = null;
+                                        pa?.tmctl?.Finish(0);
+                                        pa = null;
                                         if (HTHT.Count != 0 && HTHT.Count > GlobalState._TestNo2)
                                         {
                                             _discharge_HV = false;
@@ -5321,14 +5322,14 @@ namespace Transformer
                             }
                             else
                             {
-                                // PLCLoad.ReadWord("40103") != 1 � test not active, stop
+                                //PLCLoad.ReadWord("40103") != 1 � test not active, stop
                                 _discharge_HV = false;
                                 // CurrentForm1.Name = ""; // not found � commented
                                 workcompleted = true;
                                 llcompleted = true;
                                 plcload.writeword("40005", 8);
                                 plcload.writeword("40005", 0);
-                                //pa?.tmctl?.Finish(0);
+                                pa?.tmctl?.Finish(0);
                                 // TimerPLC.Stop(); // not found � commented
                                 _con2 = true;
                             }
@@ -5342,26 +5343,26 @@ namespace Transformer
                             workcompleted = true;
                             llcompleted = true;
                             plcload.writeword("40005", 0);
-                            //pa?.tmctl?.Finish(0);
+                            pa?.tmctl?.Finish(0);
                             // TimerPLC.Stop();              // not found � commented
-                            // frmlvMessageBox.ShowDialog(); // not found � commented
+                            //FrmLVMessgaeBox.ShowDialog(); // not found � commented
                         }
                     }
                     else
                     {
-                        // safeToRun == false � emergency/interlock active, abort test
+                        safeToRun = false; //� emergency/interlock active, abort test
                         _discharge_HV = false;
                         workcompleted = true;
                         llcompleted = true;
                         plcload.writeword("40005", 0);
-                        //pa?.tmctl?.Finish(0);
+                        pa?.tmctl?.Finish(0);
                         // TimerPLC.Stop(); // not found � commented
                     }
                 }
                 while (!workcompleted);
 
                 workcompleted = false;
-                // pa?.tmctl?.Finish(0);
+                pa?.tmctl?.Finish(0);
 
             }
             catch (Exception ex)
@@ -5387,7 +5388,7 @@ namespace Transformer
                     workcompleted = true;
                     llcompleted = true;
                     plcload.writeword("40005", 0);
-                    //pa?.tmctl?.Finish(0);
+                    pa?.tmctl?.Finish(0);
                 }
             }
             catch (Exception ex)
@@ -5413,7 +5414,6 @@ namespace Transformer
                 bool paRawValid = pa.C1 != "9.91+37" && pa.V1 != "9.91+37" && pa.W1 != "9.91+37";
                 if (!paRawValid) return;
 
-                // Added on 14-Oct-2019: Scaling Factor to Power Analyser
                 if (Convert.ToDouble(plcload.ReadWord("40131")) == 1 && Convert.ToString(_tblPanel.ChkTestLeadResist) == "1")
                 {
                     double Iavg50 = Convert.ToDouble(transformer.SecondaryCurrent) / 2;
@@ -5455,18 +5455,18 @@ namespace Transformer
                     dgvLoadLoss.Rows[index].Cells[4].Value = ScanVal(scanner.Ch1);
                     dgvLoadLoss.Rows[index].Cells[5].Value = ScanVal(scanner.Ch2);
                     dgvLoadLoss.Rows[index].Cells[6].Value = ScanVal(scanner.Ch3);
-                    dgvLoadLoss.Rows[index].Cells[7].Value = ScanVal(scanner.Ch1);  
+                    dgvLoadLoss.Rows[index].Cells[7].Value = ScanVal(scanner.Ch1);
                     dgvLoadLoss.Rows[index].Cells[8].Value = scanner.Ch5;
                     dgvLoadLoss.Rows[index].Cells[9].Value = "";
                     dgvLoadLoss.Rows[index].Cells[10].Value = "";
                     dgvLoadLoss.Rows[index].Cells[11].Value = scanner.Ch9;
                     dgvLoadLoss.Rows[index].Cells[12].Value = "";
                     dgvLoadLoss.Rows[index].Cells[13].Value = "";
-                    dgvLoadLoss.Rows[index].Cells[14].Value = scanner.Ch9; 
+                    dgvLoadLoss.Rows[index].Cells[14].Value = scanner.Ch9;
                     frq = ScanVal(scanner.Ch13);
                 }
 
-                dgvLoadLoss.CellValueChanged += dgvLoadLoss_CellValueChanged; 
+                dgvLoadLoss.CellValueChanged += dgvLoadLoss_CellValueChanged;
 
                 if (Convert.ToDouble(plcload.ReadWord("40112")) == 1)
                 {
@@ -5513,7 +5513,7 @@ namespace Transformer
                     if (paOverCurrent)
                     {
                         plcload.writeword("40010", 1);
-                        // vbtrip = true; _lltrip = true; overvalue = paVavg; // not found � commented
+                         //vbtrip = true; _lltrip = true; overvalue = paVavg; // not found � commented
 
                         string tripPhase = paC1 > currenttrip_U ? "R Phase Over Current Trip"
                                          : paC2 > currenttrip_V ? "Y Phase Over Current Trip"
@@ -5531,8 +5531,8 @@ namespace Transformer
                         faultSvcLL3?.LogFaultAsync(SerialNo1, faultType, tripPhase ?? string.Empty, transformer?.PrimaryCurrent.ToString(), transformer?.PrimaryVoltage.ToString(), tripCurrent.ToString(), perError, "Load Loss Test").GetAwaiter().GetResult();
                         // FrmHVMessageBox.Label1.Text = tripPhase; // FrmHVMessageBox not found � commented
                         SaveLLTestResultAsync("LL", "Fail");
-                        SaveHVLoadLossAsync();           
-                                                       
+                        SaveHVLoadLossAsync();
+
                         _discharge_HV = false;
                         // CurrentForm1.Name = ""; // not found � commented
                         workcompleted = true;
@@ -5587,7 +5587,7 @@ namespace Transformer
                             // FrmHVMessageBox.Label1.Text = "Over Current Trip"; // not found � commented
                             SaveLLTestResultAsync("LL", "Fail");
                             SaveHVLoadLossAsync();
-                                                                      
+
                             _discharge_HV = false;
                             // CurrentForm1.Name = ""; // not found � commented
                             workcompleted = true;
@@ -5613,13 +5613,12 @@ namespace Transformer
 
         private void TimerPLC_TickNLL(CancellationToken ct)
         {
-            Thread.Sleep(500);
             string strcon = UtilityClass.GetConfig("ConnectionString");
             int noloadcount = 0;
-            Thread.Sleep(500);
 
             PLCEthernetReadWrite PLCNoload = null;
-            dgvNoloadLoss.Rows[index].Cells[7].Value = "";
+            index = 0;
+            dgvNoloadLoss.Rows[index].Cells[5].Value = "";
 
             string plcIp = UtilityClass.GetConfig("PlcIP");
             PLCNoload = new PLCEthernetReadWrite(plcIp, "502");
@@ -5647,9 +5646,9 @@ namespace Transformer
                     {
                         if (Convert.ToDouble(PLCNoload.ReadWord("40103")) == 1)
                         {
-                            if (dgvNoloadLoss.Rows[index].Cells[7] != null)
+                            if (dgvNoloadLoss.Rows[index].Cells[5] != null)
                             {
-                                if (!Convert.IsDBNull(dgvNoloadLoss.Rows[index].Cells[7].Value))
+                                if (!Convert.IsDBNull(dgvNoloadLoss.Rows[index].Cells[5].Value))
                                 {
                                     if (Convert.ToDouble(PLCNoload.ReadWord("40104")) == 1)
                                     {
@@ -5777,7 +5776,7 @@ namespace Transformer
                                                         _discharge_HV = true;
                                                     }
 
-                                                    if (rated_power + 3 < Convert.ToDouble(dgvNoloadLoss.Rows[index].Cells[7].Value))
+                                                    if (rated_power + 3 < Convert.ToDouble(dgvNoloadLoss.Rows[index].Cells[5].Value))
                                                     {
                                                         if (noloadcount >= 40)
                                                         {
@@ -6012,25 +6011,25 @@ namespace Transformer
                             pa.V3 = DBNull.Value.Equals(dtScaner.Ch3) ? "0" : Convert.ToString(dtScaner.Ch3);
 
                             // --ch4 as Vavg
-                            dgvNoloadLoss.Rows[index].Cells[7].Value = DBNull.Value.Equals(dtScaner.Ch4) ? 0 : Convert.ToDouble(dtScaner.Ch4);
+                            dgvNoloadLoss.Rows[index].Cells[5].Value = DBNull.Value.Equals(dtScaner.Ch4) ? 0 : Convert.ToDouble(dtScaner.Ch4);
                             //  pa.Vavg = DBNull.Value.Equals(dtScaner.Ch4) ? 0 : Convert.ToDouble(dtScaner.Ch4);
-                            dgvNoloadLoss.Rows[index].Cells[8].Value = dtScaner.Ch14;
-                            dgvNoloadLoss.Rows[index].Cells[9].Value = dtScaner.Ch5;
+                            dgvNoloadLoss.Rows[index].Cells[0].Value = dtScaner.Ch14;
+                            dgvNoloadLoss.Rows[index].Cells[1].Value = dtScaner.Ch5;
                             pa.C1 = DBNull.Value.Equals(dtScaner.Ch5) ? "0" : Convert.ToString(dtScaner.Ch5);
-                            dgvNoloadLoss.Rows[index].Cells[10].Value = dtScaner.Ch6;
+                            dgvNoloadLoss.Rows[index].Cells[2].Value = dtScaner.Ch6;
                             pa.C2 = DBNull.Value.Equals(dtScaner.Ch6) ? "0" : Convert.ToString(dtScaner.Ch6);
-                            dgvNoloadLoss.Rows[index].Cells[11].Value = dtScaner.Ch7;
+                            dgvNoloadLoss.Rows[index].Cells[3].Value = dtScaner.Ch7;
                             pa.C3 = DBNull.Value.Equals(dtScaner.Ch7) ? "0" : Convert.ToString(dtScaner.Ch7);
                             // --ch8 as Cavg
-                            dgvNoloadLoss.Rows[index].Cells[12].Value = dtScaner.Ch8;
+                            dgvNoloadLoss.Rows[index].Cells[4].Value = dtScaner.Ch8;
                             pa.Cavg = DBNull.Value.Equals(dtScaner.Ch8) ? "0" : Convert.ToString(dtScaner.Ch8);
-                            dgvNoloadLoss.Rows[index].Cells[13].Value = dtScaner.Ch9;
+                            dgvNoloadLoss.Rows[index].Cells[5].Value = dtScaner.Ch9;
                             pa.W1 = DBNull.Value.Equals(dtScaner.Ch9) ? "0" : Convert.ToString(dtScaner.Ch9);
-                            dgvNoloadLoss.Rows[index].Cells[14].Value = dtScaner.Ch10;
+                            dgvNoloadLoss.Rows[index].Cells[6].Value = dtScaner.Ch10;
                             pa.W2 = DBNull.Value.Equals(dtScaner.Ch10) ? "0" : Convert.ToString(dtScaner.Ch10);
-                            dgvNoloadLoss.Rows[index].Cells[15].Value = dtScaner.Ch11;
+                            dgvNoloadLoss.Rows[index].Cells[7].Value = dtScaner.Ch11;
                             pa.W3 = DBNull.Value.Equals(dtScaner.Ch11) ? "0" : Convert.ToString(dtScaner.Ch11);
-                            dgvNoloadLoss.Rows[index].Cells[16].Value = dtScaner.Ch12;
+                            dgvNoloadLoss.Rows[index].Cells[8].Value = dtScaner.Ch12;
                             pa.Wavg = DBNull.Value.Equals(dtScaner.Ch12) ? "0" : Convert.ToString(dtScaner.Ch12);
                             frq = Convert.ToDouble(dtScaner.Ch13);
                         }
@@ -6531,7 +6530,7 @@ namespace Transformer
                     double i2r = double.TryParse(dgvLoadLoss.Rows[row].Cells[4].Value?.ToString(), out var i) ? i : 0;
                     dgvLoadLoss.Rows[row].Cells[5].Value = ((metalVal + _RefTemprature) / (metalVal + temp) * i2r).ToString("###.0");
 
-                     dgvLoadLoss.Rows[row].Cells[6].Value = _losses + temp;
+                    dgvLoadLoss.Rows[row].Cells[6].Value = _losses + temp;
                 }
             }
             catch (Exception ex)

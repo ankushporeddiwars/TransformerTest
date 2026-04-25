@@ -53,7 +53,7 @@ namespace Transformer.Domain.Entities
         public decimal SecondaryVoltage { get; set; }
         public decimal SecondaryCurrent { get; set; }
         public string? TempRise { get; set; }
-        public int? RefTemprature { get; set; }
+        public int RefTemprature { get; set; }
         public string? TemperatureWinding { get; set; }
         public string? OilQuantity { get; set; }
         public int? TemplateID { get; set; }
