@@ -177,6 +177,13 @@ namespace Transformer.Infrastructure.Repositories
             return await _context.DScanners.ToListAsync();
         }
 
+        public async Task<TblScanner> GetLatestAsync()
+        {
+            return await _context.DScanners
+                .OrderByDescending(x => x.Id)
+                .FirstOrDefaultAsync();
+        }
+
         public async Task<TblScanner> AddAsync(TblScanner dTScanner)
         {
             _logger.LogInfo($"Adding new DT scanner: {dTScanner.Instrument}");

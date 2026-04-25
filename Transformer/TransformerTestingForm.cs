@@ -5408,7 +5408,7 @@ namespace Transformer
                 pa.GetData_wt230();
                 Thread.Sleep(500);
 
-                var scanner = _scannerService.GetScannerByIdAsync(1).GetAwaiter().GetResult();
+                var scanner = _scannerService.GetLatestScannerAsync().GetAwaiter().GetResult();
                 if (scanner == null) return;
 
                 bool paRawValid = pa.C1 != "9.91+37" && pa.V1 != "9.91+37" && pa.W1 != "9.91+37";
@@ -5998,7 +5998,7 @@ namespace Transformer
                     pa.GetData_wt230(Root3);
                 }
                 Thread.Sleep(550);
-                var dtScaner = _scannerService.GetScannerByIdAsync(1).GetAwaiter().GetResult();
+                var dtScaner = _scannerService.GetLatestScannerAsync().GetAwaiter().GetResult();
                 if (dtScaner != null)
                 {
                     if (Phase_hv == "Three")

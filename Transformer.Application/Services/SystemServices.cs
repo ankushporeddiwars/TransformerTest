@@ -172,6 +172,9 @@ namespace Transformer.Applications.Services
         public async Task<IEnumerable<TblScanner>> GetAllScannersAsync()
             => await _DTScannerRepository.GetAllAsync();
 
+        public async Task<TblScanner> GetLatestScannerAsync()
+            => await _DTScannerRepository.GetLatestAsync();
+
         public async Task<TblScanner> GetScannerByIdAsync(int id)
             => await _DTScannerRepository.GetByIdAsync(id);
 

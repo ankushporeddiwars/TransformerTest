@@ -37,6 +37,7 @@ namespace Transformer.Applications.Interfaces
     {
         Task<TblScanner> GetByIdAsync(int id);
         Task<IEnumerable<TblScanner>> GetAllAsync();
+        Task<TblScanner> GetLatestAsync();
         Task<TblScanner> AddAsync(TblScanner scanner);
         Task UpdateAsync(TblScanner scanner);
         Task DeleteAsync(int id);
