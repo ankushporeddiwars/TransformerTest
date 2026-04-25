@@ -20,10 +20,10 @@ namespace Transformer
             var services = new ServiceCollection();
 
             services.AddDbContext<AppDbContext>(options =>
-                options.UseSqlServer("Server=HP;Database=TransformerDB;User Id=sa;Password=Ankush1993;TrustServerCertificate=True;MultipleActiveResultSets=True"));
+                options.UseSqlServer("Server=LAPTOP-2IAGU8PH\\SQLEXPRESS;Database=TransformerDB;User Id=sa;Password=Mahesh@2026;TrustServerCertificate=True;MultipleActiveResultSets=True"));
 
             services.AddDbContextFactory<AppDbContext>(options =>
-                options.UseSqlServer("Server=HP;Database=TransformerDB;User Id=sa;Password=Ankush1993;TrustServerCertificate=True;MultipleActiveResultSets=True"));
+                options.UseSqlServer("Server=LAPTOP-2IAGU8PH\\SQLEXPRESS;Database=TransformerDB;User Id=sa;Password=Mahesh@2026;TrustServerCertificate=True;MultipleActiveResultSets=True"));
 
             services.AddSingleton<ILogger, FileLogger>();
 

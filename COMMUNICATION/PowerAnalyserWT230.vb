@@ -233,7 +233,7 @@ Partial Public Class PowerAnalyser
         value = New StringBuilder(20000)
 
         '--Get Data--
-        If instrumentid = 40 Then
+        If instrumentid = 1 Then
             msg = ":NUMERIC:NORMAL:VALUE?"
             ret = tmctl.Send(0, msg)
         ElseIf instrumentid = 3 Then
@@ -257,7 +257,7 @@ Partial Public Class PowerAnalyser
             Try
                 tmctl.Finish(0)
                 Select Case DTSettings.Rows(0)("instid")
-                    Case 40
+                    Case 1
                         Dim newID As Integer
                         Dim ret As Integer
                         Dim encode As StringBuilder
@@ -313,10 +313,10 @@ Partial Public Class PowerAnalyser
                         ret = tmctl.Initialize(2, DTSettings.Rows(0)("id").substring(3, 1) & ",3,0,2", newID)
                         'End If
                     End If
-                Case 40
+                Case 1
                     If strvalue.Length > 9 Then
                         If Not strvalue(0) = "9.91E+37" Then
-                            strsql1 = "delete from scanner where instrumentid='40';"
+                            strsql1 = "delete from scanner where instrumentid='1';"
                             Dim V1 As Double = Math.Round((CDbl(strvalue(0).Split("E").GetValue(0) * (10 ^ strvalue(0).Split("E").GetValue(1)))) * 1.732, 3)
                             Dim V2 As Double = Math.Round((CDbl(strvalue(1).Split("E").GetValue(0) * (10 ^ strvalue(1).Split("E").GetValue(1)))) * 1.732, 3)
                             Dim V3 As Double = Math.Round((CDbl(strvalue(2).Split("E").GetValue(0) * (10 ^ strvalue(2).Split("E").GetValue(1)))) * 1.732, 3)
@@ -335,9 +335,9 @@ Partial Public Class PowerAnalyser
                             Dim Vmean As Double = Math.Round((CDbl((CDbl(strvalue(10)) + CDbl(strvalue(11)) + CDbl(strvalue(12))) / 3) * 1.732), 3)
 
                             If strvalue(9).Contains("INF") Then
-                                strsql1 += "insert into scanner (InstrumentID,TimeStamp,ch1,ch2,ch3,ch4,ch5,ch6,ch7,ch8,ch9,ch10,ch11,ch12,ch13,ch14) values(40,getdate(),'" & V1 & "','" & V2 & "','" & V3 & "','" & Vrms & "','" & I1 & "','" & I2 & "','" & I3 & "','" & Iavg & "','" & W1 & "','" & W2 & "','" & W3 & "','" & Wavg & "','0','" & Vmean & "')"
+                                strsql1 += "insert into scanner (InstrumentID,TimeStamp,ch1,ch2,ch3,ch4,ch5,ch6,ch7,ch8,ch9,ch10,ch11,ch12,ch13,ch14) values(1,getdate(),'" & V1 & "','" & V2 & "','" & V3 & "','" & Vrms & "','" & I1 & "','" & I2 & "','" & I3 & "','" & Iavg & "','" & W1 & "','" & W2 & "','" & W3 & "','" & Wavg & "','0','" & Vmean & "')"
                             Else
-                                strsql1 += "insert into scanner (InstrumentID,TimeStamp,ch1,ch2,ch3,ch4,ch5,ch6,ch7,ch8,ch9,ch10,ch11,ch12,ch13,ch14) values(40,getdate(),'" & V1 & "','" & V2 & "','" & V3 & "','" & Vrms & "','" & I1 & "','" & I2 & "','" & I3 & "','" & Iavg & "','" & W1 & "','" & W2 & "','" & W3 & "','" & Wavg & "','" & CDbl(strvalue(9)) & "','" & Vmean & "')"
+                                strsql1 += "insert into scanner (InstrumentID,TimeStamp,ch1,ch2,ch3,ch4,ch5,ch6,ch7,ch8,ch9,ch10,ch11,ch12,ch13,ch14) values(1,getdate(),'" & V1 & "','" & V2 & "','" & V3 & "','" & Vrms & "','" & I1 & "','" & I2 & "','" & I3 & "','" & Iavg & "','" & W1 & "','" & W2 & "','" & W3 & "','" & Wavg & "','" & CDbl(strvalue(9)) & "','" & Vmean & "')"
                             End If
                             UpdateData(strsql1)
                         End If
@@ -447,7 +447,7 @@ Partial Public Class PowerAnalyser
                     If IsNumeric(strvalue(3)) Then
                         If instrumentid = 3 Then
                             pa_vavg = Val(strvalue(3))
-                        ElseIf instrumentid = 40 Then
+                        ElseIf instrumentid = 1 Then
                             pa_vavg = Val((Val(strvalue(0)) + Val(strvalue(1)) + Val(strvalue(2))) / 3) * Root3
                         End If
 
@@ -473,7 +473,7 @@ Partial Public Class PowerAnalyser
                 If strvalue.Length > 4 Then
                     If instrumentid = 3 Then
                         pa_c1 = (Val(strvalue(4)))
-                    ElseIf instrumentid = 40 Then
+                    ElseIf instrumentid = 1 Then
                         pa_c1 = (Val(strvalue(3)))
                     End If
                 End If
@@ -496,7 +496,7 @@ Partial Public Class PowerAnalyser
                 If strvalue.Length > 5 Then
                     If instrumentid = 3 Then
                         pa_c2 = (Val(strvalue(5)))
-                    ElseIf instrumentid = 40 Then
+                    ElseIf instrumentid = 1 Then
                         pa_c2 = (Val(strvalue(4)))
                     End If
                 End If
@@ -519,7 +519,7 @@ Partial Public Class PowerAnalyser
                 If strvalue.Length > 6 Then
                     If instrumentid = 3 Then
                         pa_c3 = (Val(strvalue(6)))
-                    ElseIf instrumentid = 40 Then
+                    ElseIf instrumentid = 1 Then
                         pa_c3 = (Val(strvalue(5)))
                     End If
                 End If
@@ -542,7 +542,7 @@ Partial Public Class PowerAnalyser
                 If strvalue.Length > 7 Then
                     If instrumentid = 3 Then
                         pa_cavg = Val(strvalue(7))
-                    ElseIf instrumentid = 40 Then
+                    ElseIf instrumentid = 1 Then
                         pa_cavg = (Val(strvalue(3)) + Val(strvalue(4)) + Val(strvalue(5))) / 3
                     End If
                 End If
@@ -565,7 +565,7 @@ Partial Public Class PowerAnalyser
                 If strvalue.Length > 8 Then
                     If instrumentid = 3 Then
                         pa_w1 = Val(strvalue(8))
-                    ElseIf instrumentid = 40 Then
+                    ElseIf instrumentid = 1 Then
                         pa_w1 = Val(strvalue(6))
                     End If
                 End If
@@ -588,7 +588,7 @@ Partial Public Class PowerAnalyser
                 If strvalue.Length > 9 Then
                     If instrumentid = 3 Then
                         pa_w2 = Val(strvalue(9))
-                    ElseIf instrumentid = 40 Then
+                    ElseIf instrumentid = 1 Then
                         pa_w2 = Val(strvalue(7))
                     End If
                 End If
@@ -611,7 +611,7 @@ Partial Public Class PowerAnalyser
                 If strvalue.Length > 10 Then
                     If instrumentid = 3 Then
                         pa_w3 = Val(strvalue(10))
-                    ElseIf instrumentid = 40 Then
+                    ElseIf instrumentid = 1 Then
                         pa_w3 = Val(strvalue(8))
                     End If
                 End If
@@ -634,7 +634,7 @@ Partial Public Class PowerAnalyser
                 If strvalue.Length > 11 Then
                     If instrumentid = 3 Then
                         pa_wavg = Val(strvalue(11))
-                    ElseIf instrumentid = 40 Then
+                    ElseIf instrumentid = 1 Then
                         pa_wavg = Val(strvalue(6)) + Val(strvalue(7)) + Val(strvalue(8))
                     End If
                 End If
@@ -658,7 +658,7 @@ Partial Public Class PowerAnalyser
                     If strvalue.Length > 28 Then
                         Return Val(strvalue(28))
                     End If
-                ElseIf instrumentid = 40 Then
+                ElseIf instrumentid = 1 Then
                     If strvalue.Length > 9 Then
                         Return Val(strvalue(9))
                     End If
