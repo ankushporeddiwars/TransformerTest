@@ -361,3 +361,9 @@ MigrationBackup/
 
 # Fody - auto-generated XML schema
 FodyWeavers.xsd
+
+# Temporary PowerShell helper scripts (auto-generated, not needed in source control)
+*.ps1
+
+# Generated migration SQL scripts
+migration_*.sql

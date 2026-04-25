@@ -54,6 +54,20 @@
   </ItemGroup>
 
   <ItemGroup>
+    <!-- Native instrument DLLs required by tmctl.dll (x86) -->
+    <!-- Copy these from the Yokogawa/NI driver install directories -->
+    <None Include="tmctl.dll">
+      <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
+    </None>
+    <None Include="YKMUSB.dll" Condition="Exists('YKMUSB.dll')">
+      <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
+    </None>
+    <None Include="GPIB-32.DLL" Condition="Exists('GPIB-32.DLL')">
+      <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
+    </None>
+  </ItemGroup>
+
+  <ItemGroup>
     <Compile Update="ModernMainForm.cs" />
     <Compile Update="ModernMainForm.Designer.cs">
       <DependentUpon>ModernMainForm.cs</DependentUpon>

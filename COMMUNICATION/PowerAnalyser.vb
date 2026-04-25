@@ -10,7 +10,7 @@ Imports System.Configuration
 
 Public Class PowerAnalyser
     Public TestCode As String = "13"
-    Public tmctl As New TMCTL
+    Public tmctl As TMCTL
     Dim newID As Long
     Dim usbaddress As String = "1"
     Dim ret As Integer
@@ -21,7 +21,7 @@ Public Class PowerAnalyser
     Dim comm_mode As String = "488.2"
     Public t As New System.Windows.Forms.Timer
     Public MSComm1 As New SerialPort("Com1", 9600, Parity.None, 8, StopBits.One)
-    Public TmctlDev As New TMCTL
+    Public TmctlDev As TMCTL
     Dim instrumentid As Integer
     Dim app As New AppSettingsReader()
     ''' <summary>
@@ -97,6 +97,15 @@ Public Class PowerAnalyser
     Dim DTSettings As DataTable
     Public Sub New(ByVal _con1 As SqlConnection, Optional ByVal USBAddress As Integer = 1)
         Try
+            Try
+                tmctl = New TMCTL()
+                TmctlDev = New TMCTL()
+            Catch dllEx As DllNotFoundException
+                ' tmctl.dll or its dependencies (YKMUSB.dll / GPIB-32.DLL) not installed
+                ' App continues without Power Analyser instrument support
+                tmctl = Nothing
+                TmctlDev = Nothing
+            End Try
             con1 = _con1
             ''DTSettings = GetDataTable("select * from auto inner join instrument on auto.instid=instrument.id left outer join setting on setting.srid = AUTO.SRID where pcname='" + Environment.MachineName + "' and instrumenttype='PA'")
             DTSettings = GetDataTable("select * from InstrumentSettings where instrumenttype='Power Analyzer'")
@@ -118,7 +127,7 @@ Public Class PowerAnalyser
                 'Dim DeviceSearch As New Communication.DeviceSearch
                 instrumentid = DTSettings.Rows(0)("Id")
                 Select Case DTSettings.Rows(0)("Id")
-                    Case 40
+                    Case 1
                         Dim newID As Integer
                         Dim ret As Integer
                         Dim encode As StringBuilder
