@@ -235,6 +235,14 @@ namespace Transformer
             SetInputBackColorRecursive(this);
             pnlTestParameter.VisibleChanged += (s, ev) => { if (pnlTestParameter.Visible) SetInputBackColorRecursive(pnlTestParameter); };
             pnlHvTestParameters.VisibleChanged += (s, ev) => { if (pnlHvTestParameters.Visible) SetInputBackColorRecursive(pnlHvTestParameters); };
+            // Set splitter to 40% left / 60% right and keep ratio on resize
+            splitContainer.SplitterDistance = (int)(splitContainer.Width * 0.40);
+            splitContainer.SplitterMoved += (s, ev) => { }; // allow manual drag
+            this.Resize += (s, ev) =>
+            {
+                if (splitContainer.Width > 0)
+                    splitContainer.SplitterDistance = (int)(splitContainer.Width * 0.40);
+            };
         }
 
         private static void SetInputBackColorRecursive(Control parent)
