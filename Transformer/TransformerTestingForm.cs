@@ -462,9 +462,9 @@ namespace Transformer
                 manufacturers = await _transformerService.GetAllAsync();
                 var manufacturerList = manufacturers.ToList();
                 manufacturerList.Insert(0, new TransformerTest { Id = 0, Make = "Select One" });
-                cmbManufacturer.DataSource = manufacturerList;
                 cmbManufacturer.DisplayMember = "Make";
                 cmbManufacturer.ValueMember = "Id";
+                cmbManufacturer.DataSource = manufacturerList;
                 GlobalState.BulkMainID = Convert.ToInt32(cmbManufacturer.SelectedValue);
             }
             catch (Exception ex)
@@ -525,11 +525,11 @@ namespace Transformer
                 UtilityClass.BindComboBox<Dropdown>(cmbTime, (IList<Dropdown>)await MDS().GetDropdownValuesAsync("Time"), "Value", "Id");
                 UtilityClass.BindComboBox<Dropdown>(cmbHvCurrent, (IList<Dropdown>)await MDS().GetDropdownValuesAsync("HVCurrent"), "Value", "Id");
                 UtilityClass.BindComboBox<Dropdown>(cmbLvCurrent, (IList<Dropdown>)await MDS().GetDropdownValuesAsync("HVCurrent"), "Value", "Id");
-                UtilityClass.BindComboBox<Dropdown>(cmbctRatio, (IList<Dropdown>)await MDS().GetDropdownValuesAsync("CTLoadLoss"), "Value", "Id");
+                UtilityClass.BindComboBox<Dropdown>(cmbctRatio, (IList<Dropdown>)await MDS().GetDropdownValuesAsync("CT"), "Value", "Id");
                 UtilityClass.BindComboBox<Dropdown>(cmbptRatio, (IList<Dropdown>)await MDS().GetDropdownValuesAsync("PT"), "Value", "Id");
-                UtilityClass.BindComboBox<Dropdown>(cmbctRatioLoadLoss, (IList<Dropdown>)await MDS().GetDropdownValuesAsync("CT"), "Value", "Id");
+                UtilityClass.BindComboBox<Dropdown>(cmbctRatioLoadLoss, (IList<Dropdown>)await MDS().GetDropdownValuesAsync("CTLoadLoss"), "Value", "Id");
                 UtilityClass.BindComboBox<Dropdown>(cmbptRatioLoadLoss, (IList<Dropdown>)await MDS().GetDropdownValuesAsync("PT"), "Value", "Id");
-                UtilityClass.BindComboBox<Dropdown>(cmbctRatioInduced, (IList<Dropdown>)await MDS().GetDropdownValuesAsync("CTLoadLoss"), "Value", "Id");
+                UtilityClass.BindComboBox<Dropdown>(cmbctRatioInduced, (IList<Dropdown>)await MDS().GetDropdownValuesAsync("CT"), "Value", "Id");
                 UtilityClass.BindComboBox<Dropdown>(cmbptRatioInduced, (IList<Dropdown>)await MDS().GetDropdownValuesAsync("PT"), "Value", "Id");
                 UtilityClass.BindComboBox<Dropdown>(cmbTimeSourceTest, (IList<Dropdown>)await MDS().GetDropdownValuesAsync("Time"), "Value", "Id");
                 UtilityClass.BindComboBox<Dropdown>(cmb_prim_e, (IList<Dropdown>)await MDS().GetDropdownValuesAsync("IR"), "Value", "Id");
@@ -583,10 +583,8 @@ namespace Transformer
                 lblTrip1.Msg = "Emergency Stopped";
                 lblTrip2.Msg = "Emergency Stopped";
 
-                timer1.Enabled = true;
-                // thd = new System.Threading.Thread(Timer1_Tick1);
-                // thd.Start();
-                backgroundWorker1.RunWorkerAsync();
+                //timer1.Enabled = true;
+                // backgroundWorker1.RunWorkerAsync();
 
                 cmbTime.Text = "60";
                 _tblPanel = await _trippingSettingsService.GetCTPanelAsync();
@@ -3889,13 +3887,13 @@ namespace Transformer
                 {
                     transformer.NoLoadLoass = txtGuarNoLoadLoss.Text;
                     transformer.NoLoadCurrent = txtGuarNoLoadLossCurr.Text;
-                    transformer.CTRatio = GetSelectedId(cmbctRatio);
-                    transformer.PTRatio = GetSelectedId(cmbptRatio);
+                    transformer.CTRatio = chkctpt.Checked ? GetSelectedId(cmbctRatio) : 0;
+                    transformer.PTRatio = chkctpt.Checked ? GetSelectedId(cmbptRatio) : 0;
                     transformer.GuaranteedLoadLoss100 = decimal.Parse(txtLoadLossGuar.Text);
-                    transformer.CTRatioLoadLoss = GetSelectedId(cmbctRatioLoadLoss);
-                    transformer.PTRatioLoadLoss = GetSelectedId(cmbptRatioLoadLoss);
-                    transformer.CTRatioIOVT = GetSelectedId(cmbctRatioInduced);
-                    transformer.PTRatioIOVT = GetSelectedId(cmbptRatioInduced);
+                    transformer.CTRatioLoadLoss = chkctptLoadLoss.Checked ? GetSelectedId(cmbctRatioLoadLoss) : 0;
+                    transformer.PTRatioLoadLoss = chkctptLoadLoss.Checked ? GetSelectedId(cmbptRatioLoadLoss) : 0;
+                    transformer.CTRatioIOVT = chkctptInduced.Checked ? GetSelectedId(cmbctRatioInduced) : null;
+                    transformer.PTRatioIOVT = chkctptInduced.Checked ? GetSelectedId(cmbptRatioInduced) : null;
                     transformer.FrqIOVT = decimal.Parse(txtInducedFreq.Text);
                     transformer.Time = decimal.Parse(txtInducedTime.Text);
                     transformer.TimeVoltageTest = GetSelectedId(cmbTimeSourceTest);
@@ -4479,55 +4477,57 @@ namespace Transformer
                 SerialNo1 = cmbHVsrno.Text;
 
                 // VB: If Not SerialNo1 = "" Then / If Not txthv_templatename.Text = "" Then
-                if (!string.IsNullOrEmpty(SerialNo1) && !string.IsNullOrEmpty(txthv_templatename.Text))
+                if (!string.IsNullOrEmpty(SerialNo1))
                 {
-                    // VB: If nomnl2_hv = "0" Or nomnl2_hv = "" Then  (outer nested if)
-                    if (nomnl2_hv == "0" || nomnl2_hv == "")
+                    if (!string.IsNullOrEmpty(txthv_templatename.Text))
                     {
-                        // VB: tap_changer from bulkmain (TransformerTest.TapChanger -> master value)
-                        var tapChangerValue = transformer.TapChanger.HasValue && transformer.TapChanger.Value != 0
-                            ? await DbScopeAsync(sp => (sp?.GetRequiredService<MasterDataService>() ?? _masterDataService).GetMasterValueById(transformer.TapChanger.Value))
-                            : "NONE";
-
-                        if (tapChangerValue != "NONE")
+                        // VB: If nomnl2_hv = "0" Or nomnl2_hv = "" Then  (outer nested if)
+                        if (nomnl2_hv == "0" || nomnl2_hv == "")
                         {
-                            label114.Visible = true;
-                            CmbTapHV.Visible = true;
-                            CmbTapHV.Items.Clear();
+                            // VB: tap_changer from bulkmain (TransformerTest.TapChanger -> master value)
+                            var tapChangerValue = transformer.TapChanger.HasValue && transformer.TapChanger.Value != 0
+                                ? await DbScopeAsync(sp => (sp?.GetRequiredService<MasterDataService>() ?? _masterDataService).GetMasterValueById(transformer.TapChanger.Value))
+                                : "NONE";
 
-                            var tapData = await DbScopeAsync(sp => (sp?.GetRequiredService<TransformerService>() ?? _transformerService).GetVoltageRatioBySerialNoAsync(GlobalState.BulkMainID));
-                            var tapList = tapData.ToList();
-                            for (int i = 0; i < tapList.Count; i++)
+                            if (tapChangerValue != "NONE")
                             {
-                                if (Convert.ToInt32(tapList[i].VolVariation) == 0)
+                                label114.Visible = true;
+                                CmbTapHV.Visible = true;
+                                CmbTapHV.Items.Clear();
+
+                                var tapData = await DbScopeAsync(sp => (sp?.GetRequiredService<TransformerService>() ?? _transformerService).GetVoltageRatioBySerialNoAsync(GlobalState.BulkMainID));
+                                var tapList = tapData.ToList();
+                                for (int i = 0; i < tapList.Count; i++)
                                 {
-                                    index_select2 = i;
-                                    CmbTapHV.Items.Add($"{tapList[i].TapNo} (NOR)");
+                                    if (Convert.ToInt32(tapList[i].VolVariation) == 0)
+                                    {
+                                        index_select2 = i;
+                                        CmbTapHV.Items.Add($"{tapList[i].TapNo} (NOR)");
+                                    }
+                                    else
+                                    {
+                                        CmbTapHV.Items.Add(tapList[i].TapNo.ToString());
+                                    }
                                 }
-                                else
-                                {
-                                    CmbTapHV.Items.Add(tapList[i].TapNo.ToString());
-                                }
+                                if (CmbTapHV.Items.Count > 0)
+                                    CmbTapHV.SelectedIndex = index_select2;
                             }
-                            if (CmbTapHV.Items.Count > 0)
-                                CmbTapHV.SelectedIndex = index_select2;
+                            else
+                            {
+                                // VB: Label30.Visible = False / CmbTapHV.Visible = False / _TapNo2 = 0
+                                label114.Visible = false;
+                                CmbTapHV.Visible = false;
+                                GlobalState._TapNo2 = 0;
+                            }
                         }
                         else
                         {
-                            // VB: Label30.Visible = False / CmbTapHV.Visible = False / _TapNo2 = 0
+                            // VB: Else (nomnl2 not "0"/"") -> Label30.Visible = False / CmbTapHV.Visible = False / _TapNo2 = 0
                             label114.Visible = false;
                             CmbTapHV.Visible = false;
                             GlobalState._TapNo2 = 0;
                         }
                     }
-                    else
-                    {
-                        // VB: Else (nomnl2 not "0"/"") -> Label30.Visible = False / CmbTapHV.Visible = False / _TapNo2 = 0
-                        label114.Visible = false;
-                        CmbTapHV.Visible = false;
-                        GlobalState._TapNo2 = 0;
-                    }
-
                     btnSelectTestHv.Visible = true;
                     fil_Test_paramter(txthv_templatename.Text, "HV");
                     btnTestingParameter2_Click(btnTestingParameter2, EventArgs.Empty);
@@ -5513,7 +5513,7 @@ namespace Transformer
                     if (paOverCurrent)
                     {
                         plcload.writeword("40010", 1);
-                         //vbtrip = true; _lltrip = true; overvalue = paVavg; // not found � commented
+                        //vbtrip = true; _lltrip = true; overvalue = paVavg; // not found � commented
 
                         string tripPhase = paC1 > currenttrip_U ? "R Phase Over Current Trip"
                                          : paC2 > currenttrip_V ? "Y Phase Over Current Trip"

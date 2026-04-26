@@ -28,7 +28,7 @@ namespace Transformer
             txtDataBits = new TextBox();
             cmbBaudRate = new ComboBox();
             cmbComPort = new ComboBox();
-            txtConnectionString = new TextBox();
+            cmbConnectionString = new ComboBox();
             cmbInstrumentType = new ComboBox();
             txtInstrumentName = new TextBox();
             lblCalibrationDue = new Label();
@@ -79,9 +79,9 @@ namespace Transformer
             lblTitle.Location = new Point(37, 32);
             lblTitle.Margin = new Padding(6, 0, 6, 0);
             lblTitle.Name = "lblTitle";
-            lblTitle.Size = new Size(498, 59);
+            lblTitle.Size = new Size(426, 59);
             lblTitle.TabIndex = 0;
-            lblTitle.Text = "🔧 Instrument Settings";
+            lblTitle.Text = "Instrument Settings";
             // 
             // pnlMain
             // 
@@ -110,7 +110,7 @@ namespace Transformer
             pnlInstrumentDetails.Controls.Add(txtDataBits);
             pnlInstrumentDetails.Controls.Add(cmbBaudRate);
             pnlInstrumentDetails.Controls.Add(cmbComPort);
-            pnlInstrumentDetails.Controls.Add(txtConnectionString);
+            pnlInstrumentDetails.Controls.Add(cmbConnectionString);
             pnlInstrumentDetails.Controls.Add(cmbInstrumentType);
             pnlInstrumentDetails.Controls.Add(txtInstrumentName);
             pnlInstrumentDetails.Controls.Add(lblCalibrationDue);
@@ -231,15 +231,18 @@ namespace Transformer
             cmbComPort.Size = new Size(368, 45);
             cmbComPort.TabIndex = 15;
             // 
-            // txtConnectionString
+            // cmbConnectionString
             // 
-            txtConnectionString.BorderStyle = BorderStyle.FixedSingle;
-            txtConnectionString.Font = new Font("Segoe UI", 10F);
-            txtConnectionString.Location = new Point(334, 234);
-            txtConnectionString.Margin = new Padding(6);
-            txtConnectionString.Name = "txtConnectionString";
-            txtConnectionString.Size = new Size(647, 43);
-            txtConnectionString.TabIndex = 14;
+            cmbConnectionString.DropDownStyle = ComboBoxStyle.DropDownList;
+            cmbConnectionString.Font = new Font("Segoe UI", 10F);
+            cmbConnectionString.FormattingEnabled = true;
+            cmbConnectionString.Items.AddRange(new object[] { "RS-232", "USB" });
+            cmbConnectionString.Location = new Point(334, 234);
+            cmbConnectionString.Margin = new Padding(6);
+            cmbConnectionString.Name = "cmbConnectionString";
+            cmbConnectionString.Size = new Size(647, 45);
+            cmbConnectionString.TabIndex = 14;
+            cmbConnectionString.SelectedIndexChanged += cmbConnectionString_SelectedIndexChanged;
             // 
             // cmbInstrumentType
             // 
@@ -473,7 +476,7 @@ namespace Transformer
             btnCancel.Name = "btnCancel";
             btnCancel.Size = new Size(223, 85);
             btnCancel.TabIndex = 4;
-            btnCancel.Text = "❌ Cancel";
+            btnCancel.Text = "? Cancel";
             btnCancel.UseVisualStyleBackColor = false;
             // 
             // btnDelete
@@ -488,7 +491,7 @@ namespace Transformer
             btnDelete.Name = "btnDelete";
             btnDelete.Size = new Size(223, 85);
             btnDelete.TabIndex = 3;
-            btnDelete.Text = "🗑️ Delete";
+            btnDelete.Text = "??? Delete";
             btnDelete.UseVisualStyleBackColor = false;
             // 
             // btnSave
@@ -503,7 +506,7 @@ namespace Transformer
             btnSave.Name = "btnSave";
             btnSave.Size = new Size(223, 85);
             btnSave.TabIndex = 2;
-            btnSave.Text = "💾 Save";
+            btnSave.Text = "?? Save";
             btnSave.UseVisualStyleBackColor = false;
             // 
             // btnEdit
@@ -518,7 +521,7 @@ namespace Transformer
             btnEdit.Name = "btnEdit";
             btnEdit.Size = new Size(223, 85);
             btnEdit.TabIndex = 1;
-            btnEdit.Text = "✏️ Edit";
+            btnEdit.Text = "?? Edit";
             btnEdit.UseVisualStyleBackColor = false;
             // 
             // btnNew
@@ -533,7 +536,7 @@ namespace Transformer
             btnNew.Name = "btnNew";
             btnNew.Size = new Size(223, 85);
             btnNew.TabIndex = 0;
-            btnNew.Text = "➕ New";
+            btnNew.Text = "? New";
             btnNew.UseVisualStyleBackColor = false;
             // 
             // InstrumentSettingsForm
@@ -582,7 +585,7 @@ namespace Transformer
         private Label lblCalibrationDue;
         private TextBox txtInstrumentName;
         private ComboBox cmbInstrumentType;
-        private TextBox txtConnectionString;
+        private ComboBox cmbConnectionString;
         private ComboBox cmbComPort;
         private ComboBox cmbBaudRate;
         private TextBox txtDataBits;

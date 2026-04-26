@@ -326,7 +326,7 @@ namespace Transformer
 
                 BindComboBox<Dropdown>(
                     cmbCTRatio,
-                   (IList<Dropdown>)await _masterDataService.GetDropdownValuesAsync("CTLoadLoss"),
+                   (IList<Dropdown>)await _masterDataService.GetDropdownValuesAsync("CT"),
                     "Value",
                     "Id"
                 );
@@ -362,7 +362,7 @@ namespace Transformer
 
                 BindComboBox<Dropdown>(
                     cmbCTRatioLoadLoss,
-                    (IList<Dropdown>)await _masterDataService.GetDropdownValuesAsync("CT"),
+                    (IList<Dropdown>)await _masterDataService.GetDropdownValuesAsync("CTLoadLoss"),
                     "Value",
                     "Id"
                 );
