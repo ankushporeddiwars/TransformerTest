@@ -157,6 +157,58 @@ namespace Transformer.Applications.Services
             try { await _testService.DeleteNLLTestResultAsync(id); }
             catch (Exception ex) { _logger.LogError($"TestManager: DeleteNLLTestResultAsync failed for ID={id}", ex); throw; }
         }
+
+        public async Task<IOVTTestResult> SaveIOVTTestResultAsync(int mainId, string srno, string lot, string testType, int tapNo, string result, string remark, string conclusion)
+        {
+            try
+            {
+                var iovtResult = new IOVTTestResult
+                {
+                    MainID     = mainId,
+                    Srno       = srno,
+                    Lot        = lot,
+                    TestType   = testType,
+                    TapNo      = tapNo,
+                    Result     = result,
+                    Remark     = remark,
+                    Conclusion = conclusion
+                };
+                return await _testService.SaveIOVTTestResultAsync(iovtResult);
+            }
+            catch (Exception ex) { _logger.LogError($"TestManager: SaveIOVTTestResultAsync failed for MainID={mainId}", ex); throw; }
+        }
+
+        public async Task<IEnumerable<IOVTTestResult>> GetIOVTTestResultsByMainIdAsync(int mainId)
+        {
+            try { return await _testService.GetIOVTTestResultsByMainIdAsync(mainId); }
+            catch (Exception ex) { _logger.LogError($"TestManager: GetIOVTTestResultsByMainIdAsync failed for MainID={mainId}", ex); throw; }
+        }
+
+        public async Task DeleteIOVTTestResultAsync(int id)
+        {
+            try { await _testService.DeleteIOVTTestResultAsync(id); }
+            catch (Exception ex) { _logger.LogError($"TestManager: DeleteIOVTTestResultAsync failed for ID={id}", ex); throw; }
+        }
+
+        public async Task<HVTestResult> SaveHVTestResultAsync(int mainId, string srno, string lot, string testType, string tapNo, string result, string remark, string conclusion)
+        {
+            try
+            {
+                var hvResult = new HVTestResult
+                {
+                    TransformerTestID = mainId,
+                    Srno              = srno,
+                    Lot               = lot,
+                    TestType          = testType,
+                    TapNo             = tapNo,
+                    Result            = result,
+                    Remark            = remark,
+                    Conclusion        = conclusion
+                };
+                return await _testService.SaveHVTestResultAsync(hvResult);
+            }
+            catch (Exception ex) { _logger.LogError($"TestManager: SaveHVTestResultAsync failed for MainID={mainId}", ex); throw; }
+        }
     }
 
     public class TestData

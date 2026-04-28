@@ -34,6 +34,7 @@ namespace Transformer.Infrastructure.Data
         public DbSet<HighVoltageTest> HighVoltageTests { get; set; }
         public DbSet<NLLTestResult> NLLTestResults { get; set; }
         public DbSet<LLTestResult> LLTestResults { get; set; }
+        public DbSet<IOVTTestResult> IOVTTestResults { get; set; }
         public DbSet<HVTestResult> HVTestResult { get; set; }
         public DbSet<TemperatureRiseTest> TemperatureRiseTests { get; set; }
         public DbSet<TemperatureRiseTestReading> TemperatureRiseTestReadings { get; set; }

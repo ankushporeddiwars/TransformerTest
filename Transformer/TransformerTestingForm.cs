@@ -138,6 +138,9 @@ namespace Transformer
         private TblCTPanel _tblPanel;
         private CancellationTokenSource _llCts;
         private CancellationTokenSource _nllCts;
+        private CancellationTokenSource _iovt;
+        private CancellationTokenSource _hv;
+        private System.Windows.Forms.Timer TimerPLC_IOVT = new System.Windows.Forms.Timer();
         private double frq;
         private double secRatedVol;
         private double voltagetrip_U;
@@ -2391,17 +2394,41 @@ namespace Transformer
             _isSaving = true;
             try
             {
+                // Mirror VB: Save_AllTestResultHV("HV", IIf(pass_fail, "Pass", "Fail"))
+                string result = pass_fail ? "Pass" : "Fail";
+                string remark = result == "Pass"
+                    ? string.Empty
+                    : "Voltage is not stood as specified in the standard.";
+                string conclusion = result == "Pass"
+                    ? string.Empty
+                    : "The sample tested does not comply with the requirements of the clause 10 of IS 2026 (Part-3) 2018 for the test conducted.";
+
+                // Mirror VB: if Fail and _HVTrip, clear Separate2
+                if (!pass_fail && _HVTrip)
+                    HVSeparate2Text = string.Empty;
+
+                await _testManager.SaveHVTestResultAsync(
+                    GlobalState.BulkMainID,
+                    _currentSerialNumber,
+                    _currentLotId.ToString(),
+                    "HV",
+                    GlobalState._TapNo2.ToString(),
+                    result,
+                    remark,
+                    conclusion);
+
+                // Save HighVoltageTest with the separate descriptions
                 var test = new HighVoltageTest
                 {
                     Id = _savedHighVoltageId,
                     TransformerTestId = GlobalState.BulkMainID,
                     LotId = _currentLotId,
                     SerialNumber = _currentSerialNumber,
-                    TestType = "AC",
-                    TestDuration = 60,
-                    Passed = true,
-                    Remarks = TxtHV.Text,
-                    LVRemarks = TxtLV.Text
+                    TestType = "HV",
+                    TestDuration = (int)HVTestTime,
+                    Passed = pass_fail,
+                    Remarks = HVSeparate1Text,
+                    LVRemarks = HVSeparate2Text
                 };
                 var saved = await _testManager.SaveHighVoltageAsync(GlobalState.BulkMainID, _currentLotId, _currentSerialNumber, test);
                 _savedHighVoltageId = saved.Id;
@@ -4822,23 +4849,6 @@ namespace Transformer
             }
         }
 
-        private async Task StartHVTests()
-        {
-
-            await Load_NLLData();
-
-            _nllCts = new CancellationTokenSource();
-            await Task.Run(() => TimerPLC_TickNLL(_nllCts.Token), _nllCts.Token);
-
-            await Load_LLData();
-
-            _llCts = new CancellationTokenSource();
-            await Task.Run(() => TimerPLC_Tick(_llCts.Token), _llCts.Token);
-
-
-
-        }
-
         /// <summary>
         /// Translated from VB CalcPMTAT() � Power Analyzer based Load Loss calculation.
         /// Controls/tables not present in current project are commented out.
@@ -6606,92 +6616,94 @@ namespace Transformer
                 return num / den;
             return double.TryParse(ratioText, out double val) ? val : 1;
         }
-    // ── LV side: enable/disable test panels based on checkbox state ──────────
-    private void ApplyLVCheckboxPanelState()
-    {
-        panel1.Enabled = ChkWinding.Checked;
-        panel2.Enabled = ChkVoltage.Checked;
-        panel4.Enabled = ChkInsulation.Checked;
-    }
-
-    // ── HV side: enable/disable test panels based on checkbox state ──────────
-    private void ApplyHVCheckboxPanelState()
-    {
-        panel5.Enabled = chkNoLoadLoss.Checked;
-        panel6.Enabled = chkll.Checked;
-        panel7.Enabled = chkiov.Checked;
-        panel8.Enabled = ChkHV.Checked;
-    }
-
-    // ── LV checkbox changed handlers ─────────────────────────────────────────
-    private void ChkWinding_PanelChanged(object sender, EventArgs e)   => ApplyLVCheckboxPanelState();
-    private void ChkVoltage_PanelChanged(object sender, EventArgs e)   => ApplyLVCheckboxPanelState();
-    private void ChkInsulation_PanelChanged(object sender, EventArgs e) => ApplyLVCheckboxPanelState();
-
-    // ── HV checkbox changed handlers ─────────────────────────────────────────
-    private void chkNoLoadLoss_PanelChanged(object sender, EventArgs e) => ApplyHVCheckboxPanelState();
-    private void chkll_PanelChanged(object sender, EventArgs e)        => ApplyHVCheckboxPanelState();
-    private void chkiov_PanelChanged(object sender, EventArgs e)        => ApplyHVCheckboxPanelState();
-    private void ChkHV_PanelChanged(object sender, EventArgs e)         => ApplyHVCheckboxPanelState();
-
-    // ── HV test sequence respecting checkbox selections ───────────────────────
-    private async Task StartHVTestsWithCheckboxFilter()
-    {
-        try
+        // ── LV side: enable/disable test panels based on checkbox state ──────────
+        private void ApplyLVCheckboxPanelState()
         {
-            // No Load Loss
-            if (chkNoLoadLoss.Checked)
-            {
-                await Load_NLLData();
-                _nllCts = new CancellationTokenSource();
-                await Task.Run(() => TimerPLC_TickNLL(_nllCts.Token), _nllCts.Token);
-            }
+            panel1.Enabled = ChkWinding.Checked;
+            panel2.Enabled = ChkVoltage.Checked;
+            panel4.Enabled = ChkInsulation.Checked;
+        }
 
-            // Load Loss
-            if (chkll.Checked)
-            {
-                await Load_LLData();
-                _llCts = new CancellationTokenSource();
-                await Task.Run(() => TimerPLC_Tick(_llCts.Token), _llCts.Token);
-            }
+        // ── HV side: enable/disable test panels based on checkbox state ──────────
+        private void ApplyHVCheckboxPanelState()
+        {
+            panel5.Enabled = chkNoLoadLoss.Checked;
+            panel6.Enabled = chkll.Checked;
+            panel7.Enabled = chkiov.Checked;
+            panel8.Enabled = ChkHV.Checked;
+        }
 
-            // IOV — manual save, just enable the panel
-            if (chkiov.Checked)
-            {
-                panel7.Enabled = true;
-                panel7.BringToFront();
-            }
+        // ── LV checkbox changed handlers ─────────────────────────────────────────
+        private void ChkWinding_PanelChanged(object sender, EventArgs e) => ApplyLVCheckboxPanelState();
+        private void ChkVoltage_PanelChanged(object sender, EventArgs e) => ApplyLVCheckboxPanelState();
+        private void ChkInsulation_PanelChanged(object sender, EventArgs e) => ApplyLVCheckboxPanelState();
 
-            // HV Test — manual save, just enable the panel
-            if (ChkHV.Checked)
+        // ── HV checkbox changed handlers ─────────────────────────────────────────
+        private void chkNoLoadLoss_PanelChanged(object sender, EventArgs e) => ApplyHVCheckboxPanelState();
+        private void chkll_PanelChanged(object sender, EventArgs e) => ApplyHVCheckboxPanelState();
+        private void chkiov_PanelChanged(object sender, EventArgs e) => ApplyHVCheckboxPanelState();
+        private void ChkHV_PanelChanged(object sender, EventArgs e) => ApplyHVCheckboxPanelState();
+
+        // ── HV test sequence respecting checkbox selections ───────────────────────
+        private async Task StartHVTestsWithCheckboxFilter()
+        {
+            try
             {
-                panel8.Enabled = true;
-                panel8.BringToFront();
+                // No Load Loss
+                if (chkNoLoadLoss.Checked)
+                {
+                    await Load_NLLData();
+                    _nllCts = new CancellationTokenSource();
+                    await Task.Run(() => TimerPLC_TickNLL(_nllCts.Token), _nllCts.Token);
+                }
+
+                // Load Loss
+                if (chkll.Checked)
+                {
+                    await Load_LLData();
+                    _llCts = new CancellationTokenSource();
+                    await Task.Run(() => TimerPLC_Tick(_llCts.Token), _llCts.Token);
+                }
+
+                // IOV — manual save, just enable the panel
+                if (chkiov.Checked)
+                {
+                    await Load_IOVTData();
+                    _iovt = new CancellationTokenSource();
+                    await Task.Run(() => TimerPLC_IOVT_Tick(_iovt.Token), _iovt.Token);
+                }
+
+                // HV Test — manual save, just enable the panel
+                if (ChkHV.Checked)
+                {
+                    await LoadHVAsync();
+                    _hv = new CancellationTokenSource();
+                    await Task.Run(() => TimerHV(_hv.Token), _hv.Token);
+                }
+            }
+            catch (Exception ex)
+            {
+                _logger.LogError("StartHVTestsWithCheckboxFilter failed", ex);
             }
         }
-        catch (Exception ex)
+
+        // ── Wire all checkbox panel events (call once from InitializeEvents) ──────
+        private void InitializeCheckboxPanelEvents()
         {
-            _logger.LogError("StartHVTestsWithCheckboxFilter failed", ex);
+            // LV side
+            ChkWinding.CheckedChanged += ChkWinding_PanelChanged;
+            ChkVoltage.CheckedChanged += ChkVoltage_PanelChanged;
+            ChkInsulation.CheckedChanged += ChkInsulation_PanelChanged;
+
+            // HV side
+            chkNoLoadLoss.CheckedChanged += chkNoLoadLoss_PanelChanged;
+            chkll.CheckedChanged += chkll_PanelChanged;
+            chkiov.CheckedChanged += chkiov_PanelChanged;
+            ChkHV.CheckedChanged += ChkHV_PanelChanged;
+
+            // Apply initial state
+            ApplyLVCheckboxPanelState();
+            ApplyHVCheckboxPanelState();
         }
-    }
-
-    // ── Wire all checkbox panel events (call once from InitializeEvents) ──────
-    private void InitializeCheckboxPanelEvents()
-    {
-        // LV side
-        ChkWinding.CheckedChanged    += ChkWinding_PanelChanged;
-        ChkVoltage.CheckedChanged    += ChkVoltage_PanelChanged;
-        ChkInsulation.CheckedChanged += ChkInsulation_PanelChanged;
-
-        // HV side
-        chkNoLoadLoss.CheckedChanged += chkNoLoadLoss_PanelChanged;
-        chkll.CheckedChanged        += chkll_PanelChanged;
-        chkiov.CheckedChanged        += chkiov_PanelChanged;
-        ChkHV.CheckedChanged         += ChkHV_PanelChanged;
-
-        // Apply initial state
-        ApplyLVCheckboxPanelState();
-        ApplyHVCheckboxPanelState();
-    }
     }
 }

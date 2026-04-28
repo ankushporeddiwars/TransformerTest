@@ -17,6 +17,8 @@ namespace Transformer.Applications.Services
         private readonly ITemperatureRiseTestRepository _temperatureRiseRepo;
         private readonly ILLTestResultRepository _llTestResultRepo;
         private readonly INLLTestResultRepository _nllTestResultRepo;
+        private readonly IIOVTTestResultRepository _iovtTestResultRepo;
+        private readonly IHVTestResultRepository _hvTestResultRepo;
         private readonly ILogger _logger;
 
         public TransformerTestService(
@@ -30,6 +32,8 @@ namespace Transformer.Applications.Services
             ITemperatureRiseTestRepository temperatureRiseRepo,
             ILLTestResultRepository llTestResultRepo,
             INLLTestResultRepository nllTestResultRepo,
+            IIOVTTestResultRepository iovtTestResultRepo,
+            IHVTestResultRepository hvTestResultRepo,
             ILogger logger)
         {
             _windingResistanceRepo = windingResistanceRepo;
@@ -42,6 +46,8 @@ namespace Transformer.Applications.Services
             _temperatureRiseRepo = temperatureRiseRepo;
             _llTestResultRepo = llTestResultRepo;
             _nllTestResultRepo = nllTestResultRepo;
+            _iovtTestResultRepo = iovtTestResultRepo;
+            _hvTestResultRepo = hvTestResultRepo;
             _logger = logger;
         }
 
@@ -285,6 +291,38 @@ namespace Transformer.Applications.Services
         {
             try { await _llTestResultRepo.DeleteAsync(id); }
             catch (Exception ex) { _logger.LogError($"TransformerTestService: DeleteLLTestResultAsync failed for ID={id}", ex); throw; }
+        }
+
+        public async Task<IOVTTestResult> SaveIOVTTestResultAsync(IOVTTestResult result)
+        {
+            try
+            {
+                if (result.Id == 0) return await _iovtTestResultRepo.AddAsync(result);
+                await _iovtTestResultRepo.UpdateAsync(result); return result;
+            }
+            catch (Exception ex) { _logger.LogError($"TransformerTestService: SaveIOVTTestResultAsync failed for MainID={result.MainID}", ex); throw; }
+        }
+
+        public async Task<IEnumerable<IOVTTestResult>> GetIOVTTestResultsByMainIdAsync(int mainId)
+        {
+            try { return await _iovtTestResultRepo.GetByMainIdAsync(mainId); }
+            catch (Exception ex) { _logger.LogError($"TransformerTestService: GetIOVTTestResultsByMainIdAsync failed for MainID={mainId}", ex); throw; }
+        }
+
+        public async Task DeleteIOVTTestResultAsync(int id)
+        {
+            try { await _iovtTestResultRepo.DeleteAsync(id); }
+            catch (Exception ex) { _logger.LogError($"TransformerTestService: DeleteIOVTTestResultAsync failed for ID={id}", ex); throw; }
+        }
+
+        public async Task<HVTestResult> SaveHVTestResultAsync(HVTestResult result)
+        {
+            try
+            {
+                await _hvTestResultRepo.DeleteByCompositeKeyAsync(result.TransformerTestID, result.Srno, result.Lot, result.TapNo, result.TestType);
+                return await _hvTestResultRepo.AddAsync(result);
+            }
+            catch (Exception ex) { _logger.LogError($"TransformerTestService: SaveHVTestResultAsync failed for MainID={result.TransformerTestID}", ex); throw; }
         }
     }
 }
