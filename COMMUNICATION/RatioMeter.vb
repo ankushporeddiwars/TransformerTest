@@ -69,51 +69,7 @@ Public Class RatioMeter
             Dim DTSettings As DataTable = GetDataTable("select * from InstrumentSettings where instrumenttype='Ratio meter'")
             instid = DTSettings.Rows(0)("Id")
             Select Case DTSettings.Rows(0)("Id")
-                Case 23
-                    InitRatio()
-                    MSComm1.PortName = DTSettings.Rows(0)("ComPort")
-                    MSComm1.BaudRate = DTSettings.Rows(0)("BaudRate")
-                    MSComm1.Parity = DTSettings.Rows(0)("Parity")
-                    MSComm1.DataBits = DTSettings.Rows(0)("DataBits")
-                    MSComm1.StopBits = DTSettings.Rows(0)("StopBits")
-                    MSComm1.Handshake = 0
-                Case 28
-                    InitRatio()
-                    MSComm1.PortName = DTSettings.Rows(0)("ComPort")
-                    MSComm1.BaudRate = DTSettings.Rows(0)("BaudRate")
-                    MSComm1.Parity = DTSettings.Rows(0)("Parity")
-                    MSComm1.DataBits = DTSettings.Rows(0)("DataBits")
-                    MSComm1.StopBits = DTSettings.Rows(0)("StopBits")
-                    MSComm1.Handshake = 0
-                    AddHandler MSComm1.DataReceived, AddressOf MSComm1_DataReceived
-                Case 33
-                    AddHandler MSComm1.DataReceived, AddressOf MSComm1_DataReceived
-                Case 31
-                    '[ initraytech()
-                    MSComm1.PortName = DTSettings.Rows(0)("ComPort")
-                    MSComm1.BaudRate = DTSettings.Rows(0)("BaudRate")
-                    MSComm1.Parity = DTSettings.Rows(0)("Parity")
-                    MSComm1.DataBits = DTSettings.Rows(0)("DataBits")
-                    MSComm1.StopBits = DTSettings.Rows(0)("StopBits")
-                    MSComm1.Handshake = 0
-                    MSComm1.DtrEnable = True
-                    MSComm1.RtsEnable = True
-                    AddHandler MSComm1.DataReceived, AddressOf MSComm1_DataReceived
-                Case 35
-                    If DTSettings.Rows(0)("port") = "RS-232" Then
-
-                        MSComm1.PortName = DTSettings.Rows(0)("ComPort")
-                        MSComm1.BaudRate = DTSettings.Rows(0)("BaudRate")
-                        MSComm1.Parity = DTSettings.Rows(0)("Parity")
-                        MSComm1.DataBits = DTSettings.Rows(0)("DataBits")
-                        MSComm1.StopBits = DTSettings.Rows(0)("StopBits")
-                        MSComm1.Handshake = 0
-                        MSComm1.RtsEnable = False
-                        MSComm1.Open()
-                    Else
-                        MsgBox("Please Check instrument settings")
-                    End If
-                Case 47
+                Case 4
                     MSComm1.PortName = DTSettings.Rows(0)("ComPort")
                     MSComm1.BaudRate = DTSettings.Rows(0)("BaudRate")
                     MSComm1.Parity = DTSettings.Rows(0)("Parity")

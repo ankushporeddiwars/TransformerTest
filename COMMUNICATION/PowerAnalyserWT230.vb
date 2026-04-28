@@ -256,7 +256,7 @@ Partial Public Class PowerAnalyser
         Else
             Try
                 tmctl.Finish(0)
-                Select Case DTSettings.Rows(0)("instid")
+                Select Case DTSettings.Rows(0)("Id")
                     Case 1
                         Dim newID As Integer
                         Dim ret As Integer
