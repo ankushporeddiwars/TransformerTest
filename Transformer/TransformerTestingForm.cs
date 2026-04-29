@@ -3496,9 +3496,7 @@ namespace Transformer
                         //btnHvStart.BringToFront();
                     }
                 }
-                GrpSelectHV.Visible = false;
-                pnlHvTestParameters.Visible = true;
-                pnlHvTestParameters.BringToFront();
+                GrpSelectHV.Visible = true;
             }
             catch (Exception ex)
             {
@@ -3694,9 +3692,12 @@ namespace Transformer
                         HTHT.Add(cnt.TabIndex, htauto[cnt.TabIndex]);
                 }
 
+                fil_Test_paramter(txthv_templatename.Text, "HV");
+
                 GlobalState._TestNo2 = 0;
                 GrpSelectHV.Visible = false;
                 pnlHvTestParameters.Visible = true;
+                pnlHvTestParameters.BringToFront();
 
             }
             catch (Exception ex)

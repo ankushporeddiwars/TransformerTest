@@ -318,22 +318,6 @@ namespace Transformer
             txtptr = new TextBox();
             panel6 = new Panel();
             dgvLoadLoss = new DataGridView();
-            dataGridViewTextBoxColumn5 = new DataGridViewTextBoxColumn();
-            dataGridViewTextBoxColumn8 = new DataGridViewTextBoxColumn();
-            dataGridViewTextBoxColumn9 = new DataGridViewTextBoxColumn();
-            dataGridViewTextBoxColumn10 = new DataGridViewTextBoxColumn();
-            dataGridViewTextBoxColumn11 = new DataGridViewTextBoxColumn();
-            dataGridViewTextBoxColumn13 = new DataGridViewTextBoxColumn();
-            dataGridViewTextBoxColumn14 = new DataGridViewTextBoxColumn();
-            dataGridViewTextBoxColumn20 = new DataGridViewTextBoxColumn();
-            dataGridViewTextBoxColumn29 = new DataGridViewTextBoxColumn();
-            Column4 = new DataGridViewTextBoxColumn();
-            Column5 = new DataGridViewTextBoxColumn();
-            Column6 = new DataGridViewTextBoxColumn();
-            Column7 = new DataGridViewTextBoxColumn();
-            Column8 = new DataGridViewTextBoxColumn();
-            Column9 = new DataGridViewTextBoxColumn();
-            Column10 = new DataGridViewTextBoxColumn();
             label123 = new Label();
             label122 = new Label();
             label58 = new Label();
@@ -436,6 +420,22 @@ namespace Transformer
             timer1 = new System.Windows.Forms.Timer(components);
             backgroundWorker1 = new System.ComponentModel.BackgroundWorker();
             timer2 = new System.Windows.Forms.Timer(components);
+            dataGridViewTextBoxColumn5 = new DataGridViewTextBoxColumn();
+            dataGridViewTextBoxColumn8 = new DataGridViewTextBoxColumn();
+            dataGridViewTextBoxColumn9 = new DataGridViewTextBoxColumn();
+            dataGridViewTextBoxColumn10 = new DataGridViewTextBoxColumn();
+            dataGridViewTextBoxColumn11 = new DataGridViewTextBoxColumn();
+            dataGridViewTextBoxColumn13 = new DataGridViewTextBoxColumn();
+            dataGridViewTextBoxColumn14 = new DataGridViewTextBoxColumn();
+            dataGridViewTextBoxColumn20 = new DataGridViewTextBoxColumn();
+            dataGridViewTextBoxColumn29 = new DataGridViewTextBoxColumn();
+            Column4 = new DataGridViewTextBoxColumn();
+            Column5 = new DataGridViewTextBoxColumn();
+            Column6 = new DataGridViewTextBoxColumn();
+            Column7 = new DataGridViewTextBoxColumn();
+            Column8 = new DataGridViewTextBoxColumn();
+            Column9 = new DataGridViewTextBoxColumn();
+            Column10 = new DataGridViewTextBoxColumn();
             pnlHeader.SuspendLayout();
             panel11.SuspendLayout();
             panel9.SuspendLayout();
@@ -2490,10 +2490,10 @@ namespace Transformer
             pnlRight.BorderStyle = BorderStyle.FixedSingle;
             pnlRight.Controls.Add(btnTestingParameter2);
             pnlRight.Controls.Add(btnSelectTestHv);
+            pnlRight.Controls.Add(btnHvStart);
+            pnlRight.Controls.Add(GrpSelectHV);
             pnlRight.Controls.Add(pnlHV);
             pnlRight.Controls.Add(pnlHvTestParameters);
-            pnlRight.Controls.Add(GrpSelectHV);
-            pnlRight.Controls.Add(btnHvStart);
             pnlRight.Dock = DockStyle.Fill;
             pnlRight.Location = new Point(200, 0);
             pnlRight.Margin = new Padding(5);
@@ -3603,7 +3603,7 @@ namespace Transformer
             // label101
             // 
             label101.Font = new Font("Microsoft Sans Serif", 9F, FontStyle.Bold);
-            label101.Location = new Point(564, 32);
+            label101.Location = new Point(584, 17);
             label101.Name = "label101";
             label101.Size = new Size(64, 38);
             label101.TabIndex = 56;
@@ -3614,7 +3614,7 @@ namespace Transformer
             // label90
             // 
             label90.Font = new Font("Microsoft Sans Serif", 9F, FontStyle.Bold, GraphicsUnit.Point, 0);
-            label90.Location = new Point(345, 32);
+            label90.Location = new Point(365, 17);
             label90.Name = "label90";
             label90.Size = new Size(222, 38);
             label90.TabIndex = 1;
@@ -3647,9 +3647,9 @@ namespace Transformer
             // 
             label85.Font = new Font("Microsoft Sans Serif", 9F, FontStyle.Bold);
             label85.ForeColor = Color.Black;
-            label85.Location = new Point(851, 32);
+            label85.Location = new Point(871, 17);
             label85.Name = "label85";
-            label85.Size = new Size(68, 38);
+            label85.Size = new Size(86, 38);
             label85.TabIndex = 32;
             label85.Tag = "fixed-font";
             label85.Text = "CTR";
@@ -3827,7 +3827,7 @@ namespace Transformer
             // 
             lblDataBits.Font = new Font("Microsoft Sans Serif", 9F, FontStyle.Bold);
             lblDataBits.ForeColor = Color.Black;
-            lblDataBits.Location = new Point(641, 32);
+            lblDataBits.Location = new Point(661, 17);
             lblDataBits.Margin = new Padding(6, 0, 6, 0);
             lblDataBits.Name = "lblDataBits";
             lblDataBits.Size = new Size(86, 38);
@@ -3839,7 +3839,7 @@ namespace Transformer
             // txtctr
             // 
             txtctr.Font = new Font("Segoe UI", 9F);
-            txtctr.Location = new Point(924, 35);
+            txtctr.Location = new Point(963, 17);
             txtctr.Name = "txtctr";
             txtctr.Size = new Size(109, 39);
             txtctr.TabIndex = 31;
@@ -3850,7 +3850,7 @@ namespace Transformer
             // 
             txtptr.BorderStyle = BorderStyle.FixedSingle;
             txtptr.Font = new Font("Segoe UI", 9F);
-            txtptr.Location = new Point(727, 35);
+            txtptr.Location = new Point(747, 17);
             txtptr.Name = "txtptr";
             txtptr.Size = new Size(109, 39);
             txtptr.TabIndex = 31;
@@ -3884,9 +3884,9 @@ namespace Transformer
             panel6.Controls.Add(TxtRating);
             panel6.Controls.Add(txtLoadLossTap);
             panel6.Controls.Add(txtLoadLossptr);
-            panel6.Location = new Point(1, 539);
+            panel6.Location = new Point(1, 533);
             panel6.Name = "panel6";
-            panel6.Size = new Size(1190, 266);
+            panel6.Size = new Size(1190, 272);
             panel6.TabIndex = 31;
             // 
             // dgvLoadLoss
@@ -3916,7 +3916,7 @@ namespace Transformer
             dgvLoadLoss.DefaultCellStyle = dataGridViewCellStyle30;
             dgvLoadLoss.EditMode = DataGridViewEditMode.EditOnEnter;
             dgvLoadLoss.GridColor = SystemColors.ControlDark;
-            dgvLoadLoss.Location = new Point(84, 159);
+            dgvLoadLoss.Location = new Point(84, 181);
             dgvLoadLoss.Name = "dgvLoadLoss";
             dataGridViewCellStyle31.Alignment = DataGridViewContentAlignment.MiddleLeft;
             dataGridViewCellStyle31.Font = new Font("Microsoft Sans Serif", 8.25F);
@@ -3934,136 +3934,19 @@ namespace Transformer
             dgvLoadLoss.RowTemplate.Height = 22;
             dgvLoadLoss.ScrollBars = ScrollBars.None;
             dgvLoadLoss.SelectionMode = DataGridViewSelectionMode.CellSelect;
-            dgvLoadLoss.Size = new Size(968, 99);
+            dgvLoadLoss.Size = new Size(968, 75);
             dgvLoadLoss.TabIndex = 58;
             dgvLoadLoss.CellEndEdit += dgvLoadLoss_CellEndEdit;
             dgvLoadLoss.CellValueChanged += dgvLoadLoss_CellValueChanged;
             // 
-            // dataGridViewTextBoxColumn5
-            // 
-            dataGridViewTextBoxColumn5.AutoSizeMode = DataGridViewAutoSizeColumnMode.None;
-            dataGridViewTextBoxColumn5.HeaderText = "Temp";
-            dataGridViewTextBoxColumn5.MinimumWidth = 10;
-            dataGridViewTextBoxColumn5.Name = "dataGridViewTextBoxColumn5";
-            dataGridViewTextBoxColumn5.Width = 80;
-            // 
-            // dataGridViewTextBoxColumn8
-            // 
-            dataGridViewTextBoxColumn8.AutoSizeMode = DataGridViewAutoSizeColumnMode.None;
-            dataGridViewTextBoxColumn8.HeaderText = "V";
-            dataGridViewTextBoxColumn8.MinimumWidth = 10;
-            dataGridViewTextBoxColumn8.Name = "dataGridViewTextBoxColumn8";
-            dataGridViewTextBoxColumn8.Width = 90;
-            // 
-            // dataGridViewTextBoxColumn9
-            // 
-            dataGridViewTextBoxColumn9.AutoSizeMode = DataGridViewAutoSizeColumnMode.None;
-            dataGridViewTextBoxColumn9.HeaderText = "I1";
-            dataGridViewTextBoxColumn9.MinimumWidth = 10;
-            dataGridViewTextBoxColumn9.Name = "dataGridViewTextBoxColumn9";
-            dataGridViewTextBoxColumn9.Width = 90;
-            // 
-            // dataGridViewTextBoxColumn10
-            // 
-            dataGridViewTextBoxColumn10.AutoSizeMode = DataGridViewAutoSizeColumnMode.None;
-            dataGridViewTextBoxColumn10.HeaderText = "I2";
-            dataGridViewTextBoxColumn10.MinimumWidth = 10;
-            dataGridViewTextBoxColumn10.Name = "dataGridViewTextBoxColumn10";
-            dataGridViewTextBoxColumn10.Width = 90;
-            // 
-            // dataGridViewTextBoxColumn11
-            // 
-            dataGridViewTextBoxColumn11.AutoSizeMode = DataGridViewAutoSizeColumnMode.None;
-            dataGridViewTextBoxColumn11.HeaderText = "I3";
-            dataGridViewTextBoxColumn11.MinimumWidth = 10;
-            dataGridViewTextBoxColumn11.Name = "dataGridViewTextBoxColumn11";
-            dataGridViewTextBoxColumn11.Width = 90;
-            // 
-            // dataGridViewTextBoxColumn13
-            // 
-            dataGridViewTextBoxColumn13.AutoSizeMode = DataGridViewAutoSizeColumnMode.None;
-            dataGridViewTextBoxColumn13.HeaderText = "W1";
-            dataGridViewTextBoxColumn13.MinimumWidth = 10;
-            dataGridViewTextBoxColumn13.Name = "dataGridViewTextBoxColumn13";
-            dataGridViewTextBoxColumn13.Width = 90;
-            // 
-            // dataGridViewTextBoxColumn14
-            // 
-            dataGridViewTextBoxColumn14.HeaderText = "W2";
-            dataGridViewTextBoxColumn14.MinimumWidth = 10;
-            dataGridViewTextBoxColumn14.Name = "dataGridViewTextBoxColumn14";
-            dataGridViewTextBoxColumn14.Width = 200;
-            // 
-            // dataGridViewTextBoxColumn20
-            // 
-            dataGridViewTextBoxColumn20.HeaderText = "W3";
-            dataGridViewTextBoxColumn20.MinimumWidth = 10;
-            dataGridViewTextBoxColumn20.Name = "dataGridViewTextBoxColumn20";
-            dataGridViewTextBoxColumn20.Width = 200;
-            // 
-            // dataGridViewTextBoxColumn29
-            // 
-            dataGridViewTextBoxColumn29.HeaderText = "W Amb";
-            dataGridViewTextBoxColumn29.MinimumWidth = 10;
-            dataGridViewTextBoxColumn29.Name = "dataGridViewTextBoxColumn29";
-            dataGridViewTextBoxColumn29.Width = 200;
-            // 
-            // Column4
-            // 
-            Column4.HeaderText = "Column4";
-            Column4.MinimumWidth = 10;
-            Column4.Name = "Column4";
-            Column4.Width = 200;
-            // 
-            // Column5
-            // 
-            Column5.HeaderText = "Column5";
-            Column5.MinimumWidth = 10;
-            Column5.Name = "Column5";
-            Column5.Width = 200;
-            // 
-            // Column6
-            // 
-            Column6.HeaderText = "Column6";
-            Column6.MinimumWidth = 10;
-            Column6.Name = "Column6";
-            Column6.Width = 200;
-            // 
-            // Column7
-            // 
-            Column7.HeaderText = "Column7";
-            Column7.MinimumWidth = 10;
-            Column7.Name = "Column7";
-            Column7.Width = 200;
-            // 
-            // Column8
-            // 
-            Column8.HeaderText = "Column8";
-            Column8.MinimumWidth = 10;
-            Column8.Name = "Column8";
-            Column8.Width = 200;
-            // 
-            // Column9
-            // 
-            Column9.HeaderText = "Column9";
-            Column9.MinimumWidth = 10;
-            Column9.Name = "Column9";
-            Column9.Width = 200;
-            // 
-            // Column10
-            // 
-            Column10.HeaderText = "Column10";
-            Column10.MinimumWidth = 10;
-            Column10.Name = "Column10";
-            Column10.Width = 200;
-            // 
             // label123
             // 
+            label123.AutoSize = true;
             label123.Font = new Font("Microsoft Sans Serif", 9F, FontStyle.Bold);
             label123.ForeColor = Color.Black;
-            label123.Location = new Point(614, 26);
+            label123.Location = new Point(614, 52);
             label123.Name = "label123";
-            label123.Size = new Size(99, 38);
+            label123.Size = new Size(97, 29);
             label123.TabIndex = 43;
             label123.Tag = "fixed-font";
             label123.Text = "Volt [V]";
@@ -4071,11 +3954,12 @@ namespace Transformer
             // 
             // label122
             // 
+            label122.AutoSize = true;
             label122.Font = new Font("Microsoft Sans Serif", 9F, FontStyle.Bold);
             label122.ForeColor = Color.Black;
-            label122.Location = new Point(405, 26);
+            label122.Location = new Point(327, 52);
             label122.Name = "label122";
-            label122.Size = new Size(88, 38);
+            label122.Size = new Size(160, 29);
             label122.TabIndex = 43;
             label122.Tag = "fixed-font";
             label122.Text = "Rating [KVA]";
@@ -4083,11 +3967,12 @@ namespace Transformer
             // 
             // label58
             // 
+            label58.AutoSize = true;
             label58.Font = new Font("Microsoft Sans Serif", 9F, FontStyle.Bold);
             label58.ForeColor = Color.Black;
-            label58.Location = new Point(265, 26);
+            label58.Location = new Point(117, 50);
             label58.Name = "label58";
-            label58.Size = new Size(62, 38);
+            label58.Size = new Size(107, 29);
             label58.TabIndex = 43;
             label58.Tag = "fixed-font";
             label58.Text = "Tap No.";
@@ -4097,7 +3982,7 @@ namespace Transformer
             // 
             label59.BorderStyle = BorderStyle.FixedSingle;
             label59.Font = new Font("Segoe UI", 9F, FontStyle.Bold);
-            label59.Location = new Point(942, 125);
+            label59.Location = new Point(942, 147);
             label59.Name = "label59";
             label59.Size = new Size(110, 33);
             label59.TabIndex = 51;
@@ -4107,7 +3992,7 @@ namespace Transformer
             // 
             label60.BorderStyle = BorderStyle.FixedSingle;
             label60.Font = new Font("Segoe UI", 9F, FontStyle.Bold);
-            label60.Location = new Point(833, 125);
+            label60.Location = new Point(833, 147);
             label60.Name = "label60";
             label60.Size = new Size(110, 33);
             label60.TabIndex = 50;
@@ -4116,11 +4001,12 @@ namespace Transformer
             // 
             // label61
             // 
+            label61.AutoSize = true;
             label61.Font = new Font("Microsoft Sans Serif", 9F, FontStyle.Bold);
             label61.ForeColor = Color.Black;
-            label61.Location = new Point(962, 26);
+            label61.Location = new Point(988, 52);
             label61.Name = "label61";
-            label61.Size = new Size(67, 38);
+            label61.Size = new Size(66, 29);
             label61.TabIndex = 49;
             label61.Text = "CTR";
             // 
@@ -4128,9 +4014,9 @@ namespace Transformer
             // 
             lbl100.BorderStyle = BorderStyle.FixedSingle;
             lbl100.Font = new Font("Segoe UI", 9F, FontStyle.Bold);
-            lbl100.Location = new Point(5, 214);
+            lbl100.Location = new Point(5, 223);
             lbl100.Name = "lbl100";
-            lbl100.Size = new Size(80, 44);
+            lbl100.Size = new Size(80, 33);
             lbl100.TabIndex = 44;
             lbl100.Text = "100%";
             // 
@@ -4138,9 +4024,9 @@ namespace Transformer
             // 
             lbl50.BorderStyle = BorderStyle.FixedSingle;
             lbl50.Font = new Font("Segoe UI", 9F, FontStyle.Bold);
-            lbl50.Location = new Point(6, 159);
+            lbl50.Location = new Point(6, 181);
             lbl50.Name = "lbl50";
-            lbl50.Size = new Size(79, 55);
+            lbl50.Size = new Size(79, 42);
             lbl50.TabIndex = 44;
             lbl50.Text = "50%";
             // 
@@ -4148,7 +4034,7 @@ namespace Transformer
             // 
             label97.BorderStyle = BorderStyle.FixedSingle;
             label97.Font = new Font("Segoe UI", 9F, FontStyle.Bold);
-            label97.Location = new Point(6, 69);
+            label97.Location = new Point(6, 91);
             label97.Name = "label97";
             label97.Size = new Size(79, 89);
             label97.TabIndex = 44;
@@ -4159,7 +4045,7 @@ namespace Transformer
             // 
             label65.BorderStyle = BorderStyle.FixedSingle;
             label65.Font = new Font("Segoe UI", 9F, FontStyle.Bold);
-            label65.Location = new Point(84, 69);
+            label65.Location = new Point(84, 91);
             label65.Name = "label65";
             label65.Size = new Size(91, 89);
             label65.TabIndex = 44;
@@ -4167,11 +4053,12 @@ namespace Transformer
             // 
             // label63
             // 
+            label63.AutoSize = true;
             label63.Font = new Font("Microsoft Sans Serif", 9F, FontStyle.Bold);
             label63.ForeColor = Color.Black;
-            label63.Location = new Point(803, 26);
+            label63.Location = new Point(814, 52);
             label63.Name = "label63";
-            label63.Size = new Size(66, 38);
+            label63.Size = new Size(65, 29);
             label63.TabIndex = 44;
             label63.Tag = "fixed-font";
             label63.Text = "PTR";
@@ -4179,7 +4066,7 @@ namespace Transformer
             // 
             // txtLoadLossctr
             // 
-            txtLoadLossctr.Location = new Point(1037, 26);
+            txtLoadLossctr.Location = new Point(1062, 45);
             txtLoadLossctr.Name = "txtLoadLossctr";
             txtLoadLossctr.Size = new Size(115, 39);
             txtLoadLossctr.TabIndex = 48;
@@ -4194,7 +4081,7 @@ namespace Transformer
             label64.Controls.Add(label67);
             label64.Controls.Add(txtLoadLossFreq);
             label64.Font = new Font("Segoe UI", 9F, FontStyle.Bold);
-            label64.Location = new Point(173, 69);
+            label64.Location = new Point(173, 91);
             label64.Name = "label64";
             label64.Size = new Size(879, 56);
             label64.TabIndex = 45;
@@ -4237,7 +4124,7 @@ namespace Transformer
             // 
             label68.BorderStyle = BorderStyle.FixedSingle;
             label68.Font = new Font("Segoe UI", 9F, FontStyle.Bold);
-            label68.Location = new Point(723, 125);
+            label68.Location = new Point(723, 147);
             label68.Name = "label68";
             label68.Size = new Size(110, 33);
             label68.TabIndex = 41;
@@ -4248,7 +4135,7 @@ namespace Transformer
             // 
             label91.BorderStyle = BorderStyle.FixedSingle;
             label91.Font = new Font("Segoe UI", 9F, FontStyle.Bold);
-            label91.Location = new Point(613, 125);
+            label91.Location = new Point(613, 147);
             label91.Name = "label91";
             label91.Size = new Size(110, 33);
             label91.TabIndex = 40;
@@ -4259,7 +4146,7 @@ namespace Transformer
             // 
             label93.BorderStyle = BorderStyle.FixedSingle;
             label93.Font = new Font("Segoe UI", 9F, FontStyle.Bold);
-            label93.Location = new Point(505, 125);
+            label93.Location = new Point(505, 147);
             label93.Name = "label93";
             label93.Size = new Size(110, 33);
             label93.TabIndex = 38;
@@ -4270,7 +4157,7 @@ namespace Transformer
             // 
             label94.BorderStyle = BorderStyle.FixedSingle;
             label94.Font = new Font("Segoe UI", 9F, FontStyle.Bold);
-            label94.Location = new Point(395, 125);
+            label94.Location = new Point(395, 147);
             label94.Name = "label94";
             label94.Size = new Size(110, 33);
             label94.TabIndex = 37;
@@ -4281,7 +4168,7 @@ namespace Transformer
             // 
             label95.BorderStyle = BorderStyle.FixedSingle;
             label95.Font = new Font("Segoe UI", 9F, FontStyle.Bold);
-            label95.Location = new Point(285, 125);
+            label95.Location = new Point(285, 147);
             label95.Name = "label95";
             label95.Size = new Size(110, 33);
             label95.TabIndex = 36;
@@ -4292,7 +4179,7 @@ namespace Transformer
             // 
             label96.BorderStyle = BorderStyle.FixedSingle;
             label96.Font = new Font("Segoe UI", 9F, FontStyle.Bold);
-            label96.Location = new Point(175, 125);
+            label96.Location = new Point(175, 147);
             label96.Name = "label96";
             label96.Size = new Size(110, 33);
             label96.TabIndex = 42;
@@ -4304,7 +4191,7 @@ namespace Transformer
             label62.Font = new Font("Arial Black", 11F, FontStyle.Bold);
             label62.Location = new Point(9, 4);
             label62.Name = "label62";
-            label62.Size = new Size(273, 45);
+            label62.Size = new Size(273, 39);
             label62.TabIndex = 31;
             label62.Text = "Load Loss Test";
             // 
@@ -4312,7 +4199,7 @@ namespace Transformer
             // 
             TxtVoltage.BorderStyle = BorderStyle.FixedSingle;
             TxtVoltage.Font = new Font("Segoe UI", 9F);
-            TxtVoltage.Location = new Point(714, 26);
+            TxtVoltage.Location = new Point(717, 45);
             TxtVoltage.Name = "TxtVoltage";
             TxtVoltage.Size = new Size(85, 39);
             TxtVoltage.TabIndex = 31;
@@ -4324,7 +4211,7 @@ namespace Transformer
             // 
             TxtRating.BorderStyle = BorderStyle.FixedSingle;
             TxtRating.Font = new Font("Segoe UI", 9F);
-            TxtRating.Location = new Point(495, 26);
+            TxtRating.Location = new Point(495, 45);
             TxtRating.Name = "TxtRating";
             TxtRating.Size = new Size(114, 39);
             TxtRating.TabIndex = 31;
@@ -4336,9 +4223,9 @@ namespace Transformer
             // 
             txtLoadLossTap.BorderStyle = BorderStyle.FixedSingle;
             txtLoadLossTap.Font = new Font("Segoe UI", 9F);
-            txtLoadLossTap.Location = new Point(327, 26);
+            txtLoadLossTap.Location = new Point(231, 45);
             txtLoadLossTap.Name = "txtLoadLossTap";
-            txtLoadLossTap.Size = new Size(73, 39);
+            txtLoadLossTap.Size = new Size(88, 39);
             txtLoadLossTap.TabIndex = 31;
             txtLoadLossTap.Tag = "fixed-font";
             txtLoadLossTap.TextAlign = HorizontalAlignment.Center;
@@ -4346,7 +4233,7 @@ namespace Transformer
             // txtLoadLossptr
             // 
             txtLoadLossptr.Font = new Font("Segoe UI", 9F);
-            txtLoadLossptr.Location = new Point(866, 26);
+            txtLoadLossptr.Location = new Point(885, 45);
             txtLoadLossptr.Name = "txtLoadLossptr";
             txtLoadLossptr.Size = new Size(97, 39);
             txtLoadLossptr.TabIndex = 47;
@@ -4554,11 +4441,12 @@ namespace Transformer
             // 
             // label69
             // 
+            label69.AutoSize = true;
             label69.Font = new Font("Microsoft Sans Serif", 9F, FontStyle.Bold);
             label69.ForeColor = Color.Black;
-            label69.Location = new Point(912, 41);
+            label69.Location = new Point(911, 41);
             label69.Name = "label69";
-            label69.Size = new Size(97, 38);
+            label69.Size = new Size(66, 29);
             label69.TabIndex = 53;
             label69.Tag = "fixed-font";
             label69.Text = "CTR";
@@ -4566,11 +4454,12 @@ namespace Transformer
             // 
             // label70
             // 
+            label70.AutoSize = true;
             label70.Font = new Font("Microsoft Sans Serif", 9F, FontStyle.Bold);
             label70.ForeColor = Color.Black;
             label70.Location = new Point(694, 41);
             label70.Name = "label70";
-            label70.Size = new Size(97, 38);
+            label70.Size = new Size(65, 29);
             label70.TabIndex = 50;
             label70.Tag = "fixed-font";
             label70.Text = "PTR";
@@ -4579,7 +4468,7 @@ namespace Transformer
             // txtinducedctr
             // 
             txtinducedctr.Font = new Font("Segoe UI", 9F);
-            txtinducedctr.Location = new Point(999, 41);
+            txtinducedctr.Location = new Point(987, 35);
             txtinducedctr.Name = "txtinducedctr";
             txtinducedctr.Size = new Size(115, 39);
             txtinducedctr.TabIndex = 52;
@@ -4590,7 +4479,7 @@ namespace Transformer
             // 
             txtinducedptr.AcceptsReturn = true;
             txtinducedptr.Font = new Font("Segoe UI", 9F);
-            txtinducedptr.Location = new Point(777, 41);
+            txtinducedptr.Location = new Point(771, 35);
             txtinducedptr.Name = "txtinducedptr";
             txtinducedptr.Size = new Size(115, 39);
             txtinducedptr.TabIndex = 51;
@@ -4608,11 +4497,12 @@ namespace Transformer
             // 
             // lblA3
             // 
+            lblA3.AutoSize = true;
             lblA3.Font = new Font("Microsoft Sans Serif", 9F, FontStyle.Bold);
             lblA3.ForeColor = Color.Black;
-            lblA3.Location = new Point(521, 41);
+            lblA3.Location = new Point(510, 46);
             lblA3.Name = "lblA3";
-            lblA3.Size = new Size(97, 38);
+            lblA3.Size = new Size(72, 29);
             lblA3.TabIndex = 55;
             lblA3.Tag = "fixed-font";
             lblA3.Text = "A3 = ";
@@ -4620,11 +4510,12 @@ namespace Transformer
             // 
             // lblA2
             // 
+            lblA2.AutoSize = true;
             lblA2.Font = new Font("Microsoft Sans Serif", 9F, FontStyle.Bold);
             lblA2.ForeColor = Color.Black;
-            lblA2.Location = new Point(373, 41);
+            lblA2.Location = new Point(369, 46);
             lblA2.Name = "lblA2";
-            lblA2.Size = new Size(97, 38);
+            lblA2.Size = new Size(72, 29);
             lblA2.TabIndex = 55;
             lblA2.Tag = "fixed-font";
             lblA2.Text = "A2 = ";
@@ -4632,11 +4523,12 @@ namespace Transformer
             // 
             // lblA1
             // 
+            lblA1.AutoSize = true;
             lblA1.Font = new Font("Microsoft Sans Serif", 9F, FontStyle.Bold);
             lblA1.ForeColor = Color.Black;
-            lblA1.Location = new Point(228, 41);
+            lblA1.Location = new Point(228, 46);
             lblA1.Name = "lblA1";
-            lblA1.Size = new Size(97, 38);
+            lblA1.Size = new Size(72, 29);
             lblA1.TabIndex = 55;
             lblA1.Tag = "fixed-font";
             lblA1.Text = "A1 = ";
@@ -4644,10 +4536,11 @@ namespace Transformer
             // 
             // lbl_iov_curr3
             // 
+            lbl_iov_curr3.AutoSize = true;
             lbl_iov_curr3.Font = new Font("Microsoft Sans Serif", 9F, FontStyle.Bold);
-            lbl_iov_curr3.Location = new Point(607, 41);
+            lbl_iov_curr3.Location = new Point(603, 46);
             lbl_iov_curr3.Name = "lbl_iov_curr3";
-            lbl_iov_curr3.Size = new Size(97, 38);
+            lbl_iov_curr3.Size = new Size(27, 29);
             lbl_iov_curr3.TabIndex = 55;
             lbl_iov_curr3.Tag = "fixed-font";
             lbl_iov_curr3.Text = "2";
@@ -4655,10 +4548,11 @@ namespace Transformer
             // 
             // lbl_iov_curr2
             // 
+            lbl_iov_curr2.AutoSize = true;
             lbl_iov_curr2.Font = new Font("Microsoft Sans Serif", 9F, FontStyle.Bold);
-            lbl_iov_curr2.Location = new Point(461, 41);
+            lbl_iov_curr2.Location = new Point(462, 46);
             lbl_iov_curr2.Name = "lbl_iov_curr2";
-            lbl_iov_curr2.Size = new Size(97, 38);
+            lbl_iov_curr2.Size = new Size(27, 29);
             lbl_iov_curr2.TabIndex = 55;
             lbl_iov_curr2.Tag = "fixed-font";
             lbl_iov_curr2.Text = "2";
@@ -4666,11 +4560,12 @@ namespace Transformer
             // 
             // lbl_iov_curr1
             // 
+            lbl_iov_curr1.AutoSize = true;
             lbl_iov_curr1.Font = new Font("Microsoft Sans Serif", 9F, FontStyle.Bold);
             lbl_iov_curr1.ForeColor = Color.Black;
-            lbl_iov_curr1.Location = new Point(312, 41);
+            lbl_iov_curr1.Location = new Point(321, 46);
             lbl_iov_curr1.Name = "lbl_iov_curr1";
-            lbl_iov_curr1.Size = new Size(97, 38);
+            lbl_iov_curr1.Size = new Size(27, 29);
             lbl_iov_curr1.TabIndex = 55;
             lbl_iov_curr1.Tag = "fixed-font";
             lbl_iov_curr1.Text = "2";
@@ -5137,6 +5032,131 @@ namespace Transformer
             // 
             timer2.Tick += timer2_Tick;
             // 
+            // dataGridViewTextBoxColumn5
+            // 
+            dataGridViewTextBoxColumn5.AutoSizeMode = DataGridViewAutoSizeColumnMode.None;
+            dataGridViewTextBoxColumn5.HeaderText = "Temp";
+            dataGridViewTextBoxColumn5.MinimumWidth = 10;
+            dataGridViewTextBoxColumn5.Name = "dataGridViewTextBoxColumn5";
+            dataGridViewTextBoxColumn5.Width = 80;
+            // 
+            // dataGridViewTextBoxColumn8
+            // 
+            dataGridViewTextBoxColumn8.AutoSizeMode = DataGridViewAutoSizeColumnMode.None;
+            dataGridViewTextBoxColumn8.HeaderText = "V";
+            dataGridViewTextBoxColumn8.MinimumWidth = 10;
+            dataGridViewTextBoxColumn8.Name = "dataGridViewTextBoxColumn8";
+            dataGridViewTextBoxColumn8.Width = 90;
+            // 
+            // dataGridViewTextBoxColumn9
+            // 
+            dataGridViewTextBoxColumn9.AutoSizeMode = DataGridViewAutoSizeColumnMode.None;
+            dataGridViewTextBoxColumn9.HeaderText = "I1";
+            dataGridViewTextBoxColumn9.MinimumWidth = 10;
+            dataGridViewTextBoxColumn9.Name = "dataGridViewTextBoxColumn9";
+            dataGridViewTextBoxColumn9.Width = 90;
+            // 
+            // dataGridViewTextBoxColumn10
+            // 
+            dataGridViewTextBoxColumn10.AutoSizeMode = DataGridViewAutoSizeColumnMode.None;
+            dataGridViewTextBoxColumn10.HeaderText = "I2";
+            dataGridViewTextBoxColumn10.MinimumWidth = 10;
+            dataGridViewTextBoxColumn10.Name = "dataGridViewTextBoxColumn10";
+            dataGridViewTextBoxColumn10.Width = 90;
+            // 
+            // dataGridViewTextBoxColumn11
+            // 
+            dataGridViewTextBoxColumn11.AutoSizeMode = DataGridViewAutoSizeColumnMode.None;
+            dataGridViewTextBoxColumn11.HeaderText = "I3";
+            dataGridViewTextBoxColumn11.MinimumWidth = 10;
+            dataGridViewTextBoxColumn11.Name = "dataGridViewTextBoxColumn11";
+            dataGridViewTextBoxColumn11.Width = 90;
+            // 
+            // dataGridViewTextBoxColumn13
+            // 
+            dataGridViewTextBoxColumn13.AutoSizeMode = DataGridViewAutoSizeColumnMode.None;
+            dataGridViewTextBoxColumn13.HeaderText = "W1";
+            dataGridViewTextBoxColumn13.MinimumWidth = 10;
+            dataGridViewTextBoxColumn13.Name = "dataGridViewTextBoxColumn13";
+            dataGridViewTextBoxColumn13.Width = 90;
+            // 
+            // dataGridViewTextBoxColumn14
+            // 
+            dataGridViewTextBoxColumn14.HeaderText = "W2";
+            dataGridViewTextBoxColumn14.MinimumWidth = 10;
+            dataGridViewTextBoxColumn14.Name = "dataGridViewTextBoxColumn14";
+            dataGridViewTextBoxColumn14.Width = 200;
+            // 
+            // dataGridViewTextBoxColumn20
+            // 
+            dataGridViewTextBoxColumn20.HeaderText = "W3";
+            dataGridViewTextBoxColumn20.MinimumWidth = 10;
+            dataGridViewTextBoxColumn20.Name = "dataGridViewTextBoxColumn20";
+            dataGridViewTextBoxColumn20.Width = 200;
+            // 
+            // dataGridViewTextBoxColumn29
+            // 
+            dataGridViewTextBoxColumn29.HeaderText = "W Amb";
+            dataGridViewTextBoxColumn29.MinimumWidth = 10;
+            dataGridViewTextBoxColumn29.Name = "dataGridViewTextBoxColumn29";
+            dataGridViewTextBoxColumn29.Width = 200;
+            // 
+            // Column4
+            // 
+            Column4.HeaderText = "Column4";
+            Column4.MinimumWidth = 10;
+            Column4.Name = "Column4";
+            Column4.Visible = false;
+            Column4.Width = 200;
+            // 
+            // Column5
+            // 
+            Column5.HeaderText = "Column5";
+            Column5.MinimumWidth = 10;
+            Column5.Name = "Column5";
+            Column5.Visible = false;
+            Column5.Width = 200;
+            // 
+            // Column6
+            // 
+            Column6.HeaderText = "Column6";
+            Column6.MinimumWidth = 10;
+            Column6.Name = "Column6";
+            Column6.Visible = false;
+            Column6.Width = 200;
+            // 
+            // Column7
+            // 
+            Column7.HeaderText = "Column7";
+            Column7.MinimumWidth = 10;
+            Column7.Name = "Column7";
+            Column7.Visible = false;
+            Column7.Width = 200;
+            // 
+            // Column8
+            // 
+            Column8.HeaderText = "Column8";
+            Column8.MinimumWidth = 10;
+            Column8.Name = "Column8";
+            Column8.Visible = false;
+            Column8.Width = 200;
+            // 
+            // Column9
+            // 
+            Column9.HeaderText = "Column9";
+            Column9.MinimumWidth = 10;
+            Column9.Name = "Column9";
+            Column9.Visible = false;
+            Column9.Width = 200;
+            // 
+            // Column10
+            // 
+            Column10.HeaderText = "Column10";
+            Column10.MinimumWidth = 10;
+            Column10.Name = "Column10";
+            Column10.Visible = false;
+            Column10.Width = 200;
+            // 
             // TransformerTestingForm
             // 
             AutoScaleDimensions = new SizeF(13F, 32F);
@@ -5597,22 +5617,6 @@ namespace Transformer
         private Panel panel13;
         private Label TestLabel;
         private Label lblmsg2;
-        private DataGridViewTextBoxColumn dataGridViewTextBoxColumn5;
-        private DataGridViewTextBoxColumn dataGridViewTextBoxColumn8;
-        private DataGridViewTextBoxColumn dataGridViewTextBoxColumn9;
-        private DataGridViewTextBoxColumn dataGridViewTextBoxColumn10;
-        private DataGridViewTextBoxColumn dataGridViewTextBoxColumn11;
-        private DataGridViewTextBoxColumn dataGridViewTextBoxColumn13;
-        private DataGridViewTextBoxColumn dataGridViewTextBoxColumn14;
-        private DataGridViewTextBoxColumn dataGridViewTextBoxColumn20;
-        private DataGridViewTextBoxColumn dataGridViewTextBoxColumn29;
-        private DataGridViewTextBoxColumn Column4;
-        private DataGridViewTextBoxColumn Column5;
-        private DataGridViewTextBoxColumn Column6;
-        private DataGridViewTextBoxColumn Column7;
-        private DataGridViewTextBoxColumn Column8;
-        private DataGridViewTextBoxColumn Column9;
-        private DataGridViewTextBoxColumn Column10;
         private System.Windows.Forms.Timer timer2;
         private DataGridViewTextBoxColumn dataGridViewTextBoxColumn6;
         private DataGridViewTextBoxColumn dataGridViewTextBoxColumn7;
@@ -5629,6 +5633,22 @@ namespace Transformer
         private DataGridViewTextBoxColumn Column13;
         private DataGridViewTextBoxColumn Column14;
         private DataGridViewTextBoxColumn Column15;
+        private DataGridViewTextBoxColumn dataGridViewTextBoxColumn5;
+        private DataGridViewTextBoxColumn dataGridViewTextBoxColumn8;
+        private DataGridViewTextBoxColumn dataGridViewTextBoxColumn9;
+        private DataGridViewTextBoxColumn dataGridViewTextBoxColumn10;
+        private DataGridViewTextBoxColumn dataGridViewTextBoxColumn11;
+        private DataGridViewTextBoxColumn dataGridViewTextBoxColumn13;
+        private DataGridViewTextBoxColumn dataGridViewTextBoxColumn14;
+        private DataGridViewTextBoxColumn dataGridViewTextBoxColumn20;
+        private DataGridViewTextBoxColumn dataGridViewTextBoxColumn29;
+        private DataGridViewTextBoxColumn Column4;
+        private DataGridViewTextBoxColumn Column5;
+        private DataGridViewTextBoxColumn Column6;
+        private DataGridViewTextBoxColumn Column7;
+        private DataGridViewTextBoxColumn Column8;
+        private DataGridViewTextBoxColumn Column9;
+        private DataGridViewTextBoxColumn Column10;
     }
 }
 
