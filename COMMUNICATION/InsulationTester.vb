@@ -194,7 +194,7 @@ Public Class InsulationTester
     Public Sub senddata(ByVal msg As String, Optional ByVal par1 As String = "", Optional ByVal par2 As String = "", Optional ByVal par3 As String = "")
         Try
             Select Case DTSettings.Rows(0)("Id")
-                Case 33
+                Case 3
                     If msg = "START" Then
                         MSComm1.Write("~RUN;CUSTOM;" & par1 & vbCrLf)
                         Threading.Thread.Sleep(1000)

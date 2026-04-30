@@ -11,6 +11,7 @@ using Microsoft.Data.SqlClient;
 using Communication;
 using static System.Windows.Forms.VisualStyles.VisualStyleElement.StartPanel;
 using System.Reflection;
+using System.Drawing;
 
 namespace Transformer
 {
@@ -139,6 +140,16 @@ namespace Transformer
         private CancellationTokenSource _iovt;
         private CancellationTokenSource _hv;
         private System.Windows.Forms.Timer TimerPLC_IOVT = new System.Windows.Forms.Timer();
+        private System.Windows.Forms.Timer timer3 = new System.Windows.Forms.Timer();
+        private System.Windows.Forms.Timer timerDischarge = new System.Windows.Forms.Timer();
+        // Insulation meter fields
+        private int MeterTime = 0;
+        private string MT_metrelstring = string.Empty;
+        private string buff1 = string.Empty;
+        private double Volt1 = 0;
+        private string _iunit = string.Empty;
+        private bool insulationcomplted = false;
+        private int dgvindex1 = 0;
         private double frq;
         private double secRatedVol;
         private double voltagetrip_U;
@@ -171,8 +182,10 @@ namespace Transformer
         //Instrument Intialization
         private ResistanceMeter RM;
         private RatioMeter Ra;
+        private InsulationTester IT;
         private FrmHVMessageBox hvmsgBox;
         private FrmLVMessgaeBox msgbox;
+        private int tcount;
         // strsql -- VB: used for raw SQL inserts into faultdata; UpdateData not in current project
         // private string strsql = string.Empty;
 
@@ -184,11 +197,36 @@ namespace Transformer
         {
             InitializeComponent();
             SetupMaterialDesign();
-            lblTrip1 = lblTrip1 ?? new LabelMsg { Visible = false, Msg = "Emergency Stopped" };
-            lblTrip2 = lblTrip2 ?? new LabelMsg { Visible = false, Msg = "Emergency Stopped" };
-            lblconnect1 = lblconnect1 ?? new LabelMsg();
-            lblconnect2 = lblconnect2 ?? new LabelMsg();
-            lblVoltDecreasing = lblVoltDecreasing ?? new LabelMsg();
+            lblTrip1 = lblTrip1 ?? new LabelMsg { Visible = false, Msg = "Emergency Stopped", AutoSize = true };
+            lblTrip2 = lblTrip2 ?? new LabelMsg { Visible = false, Msg = "Emergency Stopped", AutoSize = true };
+            lblconnect1 = lblconnect1 ?? new LabelMsg { Visible = false, AutoSize = true };
+            lblconnect2 = lblconnect2 ?? new LabelMsg { Visible = false, AutoSize = true };
+            lblVoltDecreasing = lblVoltDecreasing ?? new LabelMsg { Visible = false, AutoSize = true };
+            LblVG = LblVG ?? new LabelMsg { Visible = false, AutoSize = true };
+
+            pnlLeft.Controls.Add(lblTrip1);
+            lblTrip1.Location = new Point(10, 20);
+            lblTrip1.BringToFront();
+
+            pnlRight.Controls.Add(lblTrip2);
+            lblTrip2.Location = new Point(10, 20);
+            lblTrip2.BringToFront();
+
+            pnlLeft.Controls.Add(lblconnect1);
+            lblconnect1.Location = new Point(10, 60);
+            lblconnect1.BringToFront();
+
+            pnlRight.Controls.Add(lblconnect2);
+            lblconnect2.Location = new Point(10, 60);
+            lblconnect2.BringToFront();
+
+            pnlRight.Controls.Add(lblVoltDecreasing);
+            lblVoltDecreasing.Location = new Point(10, 100);
+            lblVoltDecreasing.BringToFront();
+
+            pnlLeft.Controls.Add(LblVG);
+            LblVG.Location = new Point(10, 140);
+            LblVG.BringToFront();
 
             _transformerService = transformerService;
             _masterDataService = masterDataService;
@@ -326,6 +364,24 @@ namespace Transformer
             _slideTimer.Tick += SlideTimer_Tick;
             _slideTimerRight = new System.Windows.Forms.Timer { Interval = 10 };
             _slideTimerRight.Tick += SlideTimerRight_Tick;
+            timer3.Interval = 1000;
+            timer3.Tick += Timer3_Tick;
+            timerDischarge.Tick += TimerDischarge_Tick;
+        }
+
+        private void TimerDischarge_Tick(object? sender, EventArgs e)
+        {
+            lblTime.Visible = true;
+
+            if (tcount >= 1)
+            {
+                lblTime.Text = "Discharging ...";
+                lblTime.Visible = false;
+                timerDischarge.Stop();
+                tcount = 0;
+            }
+
+            tcount++;
         }
 
         protected override void OnLoad(EventArgs e)
@@ -6243,8 +6299,7 @@ namespace Transformer
                     RM.senddata("STOP");
                     // CurrentForm.Name = "" -- not found, commented
                     RM.MSComm1.Close();
-                    // Winding_save -- not found in current project, commented
-                    // Winding_save(this, new EventArgs());
+                    SaveWindingResistanceTestAsync();
                     //windingcompleted = true;
                     workcompleted = true;
                     btnAquire.Text = "Aquire";
@@ -6725,6 +6780,161 @@ namespace Transformer
             // Apply initial state
             ApplyLVCheckboxPanelState();
             ApplyHVCheckboxPanelState();
+        }
+        private void Timer3_Tick(object sender, EventArgs e)
+        {
+            try
+            {
+                if (MeterTime >= 59)
+                {
+                    timer3.Stop();
+                    //string str = MSComm1.ReadLine(); // Required by Ankush but not in use
+                    IT.senddata("STOP");
+                    System.Threading.Thread.Sleep(1000);
+                    IT.senddata("READOFF");
+                    buff1 = MT_metrelstring.Split(' ')[0];
+                    Volt1 = VBVal.Val(buff1);
+                    // Label8.Text = MT_metrelstring;
+                    // MSComm1.Close();
+
+                    if (MT_metrelstring.Contains(" T#"))
+                        _iunit = "TeraOhms";
+                    else if (MT_metrelstring.Contains(" G#"))
+                        _iunit = "GigaOhms";
+                    else if (MT_metrelstring.Contains(" M#"))
+                        _iunit = "MegaOhms";
+                    else if (MT_metrelstring.Contains(" K#"))
+                        _iunit = "KiloOhms";
+                    else
+                        _iunit = "GigaOhms";
+
+                    if (_iunit == "TeraOhms") Volt1 = Volt1 * 1000000;
+                    else if (_iunit == "GigaOhms") Volt1 = Volt1 * 1000;
+                    else if (_iunit == "MegaOhms") Volt1 = Volt1;
+                    else if (_iunit == "KiloOhms") Volt1 = Volt1 / 1000;
+
+                    if (dgvInsulationResistance.Rows.Count > dgvindex1 && dgvInsulationResistance.CurrentCell != null)
+                        dgvInsulationResistance.Rows[dgvindex1].Cells[dgvInsulationResistance.CurrentCell.ColumnIndex].Value = Volt1;
+
+                    insulationcomplted = true;
+                    System.Threading.Thread.Sleep(2000);
+                    SaveInsulationTestAsync();
+                    lblTime.Visible = true;
+                    lblTime.Text = "Discharging ...";
+                    timerDischarge.Start();
+                    btnAquireIR.Text = "Aquire";
+                    backgroundWorker1.CancelAsync();
+                }
+                else
+                {
+                    // MT_metrelstring = MSComm1.ReadLine();
+                    // string str = MT_metrelstring.Split(';')[2];
+                    // MeterTime = int.Parse(str.Split(':')[1]);
+                    // Label8.Text = MT_metrelstring;
+                    // buff1 = MT_metrelstring.Split(' ')[0];
+                    // Volt1 = VBVal.Val(buff1);
+                    if (dgvInsulationResistance.Rows.Count > 0 && dgvInsulationResistance.CurrentCell != null)
+                        dgvInsulationResistance.Rows[0].Cells[dgvInsulationResistance.CurrentCell.ColumnIndex].Value = Volt1;
+                }
+
+                if (UtilityClass.IsPlcConnected())
+                {
+                    var plc = new PLCEthernetReadWrite(UtilityClass.GetConfig("PlcIP"));
+                    double top_oil = Convert.ToDouble(plc.ReadWord("40027")) / 100;
+                    double bot_oil = Convert.ToDouble(plc.ReadWord("40026")) / 100;
+                    plc.modcom.TCPClose();
+
+                    string tempVal = top_oil == 0
+                        ? ((double)bot_oil).ToString("##0.#0")
+                        : (((double)(top_oil + bot_oil)) / 2).ToString("##0.#0");
+
+                    if (dgvInsulationResistance.Rows.Count > dgvindex1)
+                        dgvInsulationResistance.Rows[dgvindex1].Cells["dataGridViewTextBoxColumn39"].Value = tempVal;
+                }
+            }
+            catch { }
+        }
+
+        private async void btnAquireIR_Click(object sender, EventArgs e)
+        {
+            if (btnAquireIR.Text == "Aquire")
+            {
+                MeterTime = 0;
+                MT_metrelstring = string.Empty;
+                int instid = 0;
+                btnAquireIR.Text = "Log";
+                lblTime.Visible = false;
+                tcount = 1;
+                // loopcount = 0;
+                dgvindex1 = dgvInsulationResistance.CurrentCell?.RowIndex ?? 0;
+
+                try
+                {
+                    var plcinsulation = new PLCEthernetReadWrite(UtilityClass.GetConfig("PlcIP"));
+
+                    var instrumentSettings = await _instrumentSettingsService.GetAllInstrumentSettingsAsync();
+                    var dtSettings = instrumentSettings?.FirstOrDefault(x => x.IsEnabled && x.InstrumentType == "Insulation Resistance");
+
+                    if (dtSettings != null)
+                    {
+                        instid = dtSettings.Id;
+                        if (instid == 3)
+                        {
+                            IT = new InsulationTester(connection);
+                        }
+                    }
+
+                    // ITnothing = false;
+                    await Task.Delay(1000);
+
+                    if (instid == 3) // METREL
+                    {
+                        int colIndex = dgvInsulationResistance.CurrentCell?.ColumnIndex ?? -1;
+                        if (colIndex == 1) // HV/E column
+                        {
+                            string cmb1 = LblHV_E_Volt.Text;
+                            string voltCode = cmb1 == "250" ? "1" : cmb1 == "500" ? "2" : cmb1 == "1000" ? "3" : cmb1 == "2500" ? "4" : "5";
+                            IT.senddata("START", voltCode);
+                        }
+                        else if (colIndex == 2) // LV/E column
+                        {
+                            string cmb2 = LblLV_E_Volt.Text;
+                            string voltCode = cmb2 == "250" ? "1" : cmb2 == "500" ? "2" : cmb2 == "1000" ? "3" : cmb2 == "2500" ? "4" : "5";
+                            IT.senddata("START", voltCode);
+                        }
+                        else if (colIndex == 3) // HV/LV column
+                        {
+                            string cmb3 = LblHV_LV_Volt.Text;
+                            string voltCode = cmb3 == "250" ? "1" : cmb3 == "500" ? "2" : cmb3 == "1000" ? "3" : cmb3 == "2500" ? "4" : "5";
+                            IT.senddata("START", voltCode);
+                        }
+
+                    }
+                    IT.senddata("READDATA");
+                    timer3.Start();
+                }
+                catch (Exception ex)
+                {
+                    _logger.LogError("btnAquireIR_Click", ex);
+                }
+            }
+            else
+            {
+                // if (ITnothing == false)
+                // {
+                //     insulationcomplted = true;
+                //     lblmsgSaving.Visible = true;
+                //     lblmsgSaving.BringToFront();
+                //     lblmsgSaving.Text = "Data Saving....";
+                //     await Task.Delay(2000);
+                //     Insulation_Save(this, new EventArgs());
+                //     lblTime.Visible = true;
+                //     lblTime.Text = "Discharging ...";
+                //     timer1.Start();
+                //     backgroundWorker1.CancelAsync();
+                // }
+                // btnAquireIR.Text = "Aquire";
+            }
         }
     }
 }
