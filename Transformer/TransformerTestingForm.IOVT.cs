@@ -14,8 +14,6 @@ namespace Transformer
         //private PLCEthernetReadWrite _iovtPlc;
         private bool   IOVTLoad               = false;
         private bool   IOVTLoadStarted        = false;
-        private bool   _indvoltrip_vol        = false;
-        private bool   _indvoltrip_cur        = false;
         private double IOV_Voltage            = 0;
         private double IOV_Frq                = 0;
         private double IOV_Curr1              = 0;
@@ -184,7 +182,7 @@ namespace Transformer
                         && !_Crane && !_partition && !_system_over_temp)
                     {
                         if (!_system_curr && !_system_volt && !_over_load
-                            && !_HVTrip && !_LVTrip && !_mcbcurrent && !_mastercurrent)
+                            && !GlobalState._HVTrip && !GlobalState._LVTrip && !_mcbcurrent && !_mastercurrent)
                         {
                             if (PLCIov.ReadWord("40103") == "1")
                             {
@@ -334,8 +332,8 @@ namespace Transformer
         {
             PLCIov.writeword("40005", 32);
             PLCIov.writeword("40010", 1);
-            vbtrip          = true;
-            _indvoltrip_vol = true;
+            GlobalState.vbtrip          = true;
+            GlobalState._indvoltrip_vol = true;
             pass_fail       = false;
             pa.senddata(":INPUT:VOLTAGE:RANGE 600.0E+00");
             Thread.Sleep(100);
@@ -365,8 +363,8 @@ namespace Transformer
             double currTripRatedCurr = (LVratedCurrA / 2) * 0.02;
             PLCIov.writeword("40010", 1);
             PLCIov.writeword("40005", 32);
-            vbtrip          = true;
-            _indvoltrip_cur = true;
+            GlobalState.vbtrip          = true;
+            GlobalState._indvoltrip_cur = true;
             pass_fail       = false;
             pa.senddata(":INPUT:VOLTAGE:RANGE 600.0E+00");
             Thread.Sleep(100);
@@ -404,8 +402,8 @@ namespace Transformer
             PLCIov.writeword("40010", 1);
             pa.senddata(":INPUT:VOLTAGE:RANGE 600.0E+00");
             Thread.Sleep(100);
-            vbtrip          = true;
-            _indvoltrip_vol = true;
+            GlobalState.vbtrip          = true;
+            GlobalState._indvoltrip_vol = true;
             pass_fail       = false;
 
             double secRatedVol = Convert.ToDouble(transformer?.SecondaryVoltage ?? 0);
@@ -432,8 +430,8 @@ namespace Transformer
         {
             PLCIov.writeword("40010", 1);
             PLCIov.writeword("40005", 32);
-            vbtrip          = true;
-            _indvoltrip_cur = true;
+            GlobalState.vbtrip          = true;
+            GlobalState._indvoltrip_cur = true;
             pass_fail       = false;
             pa.senddata(":INPUT:VOLTAGE:RANGE 600.0E+00");
             Thread.Sleep(100);

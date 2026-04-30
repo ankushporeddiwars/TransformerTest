@@ -16,5 +16,13 @@ namespace Transformer
         public static bool voltagecompleted = false;
         public static bool IOVTPageLoadCalled = false;
         public static bool IOVComplted = false;
+        public static bool hvmsgtrue = false;
+        public static bool _HVTrip = false;
+        public static bool _LVTrip = false;
+        public static bool _nlltrip = false;
+        public static bool vbtrip = false;
+        public static bool _indvoltrip_vol = false;
+        public static bool _indvoltrip_cur = false;
+        public static bool _lltrip = false;
     }
 }

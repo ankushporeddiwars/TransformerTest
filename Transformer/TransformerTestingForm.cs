@@ -100,8 +100,6 @@ namespace Transformer
         private bool _isolator = false;
         private bool _partition = false;
         private bool _mastercurrent = false;
-        private bool _HVTrip = false;
-        private bool _LVTrip = false;
         private bool _mcbcurrent = false;
         private int Teststarted = 0;
         private object _lvpartno;
@@ -152,8 +150,6 @@ namespace Transformer
         private double Current_W;
         private double rated_power;
         private bool nllcompleted;
-        private bool _nlltrip = false;
-        private bool vbtrip = false;
         private double overvalue = 0;
         private bool Nllthreadcompleted = false;
         private bool NLLPageLoadCalled = false;
@@ -175,8 +171,8 @@ namespace Transformer
         //Instrument Intialization
         private ResistanceMeter RM;
         private RatioMeter Ra;
-
-
+        private FrmHVMessageBox hvmsgBox;
+        private FrmLVMessgaeBox msgbox;
         // strsql -- VB: used for raw SQL inserts into faultdata; UpdateData not in current project
         // private string strsql = string.Empty;
 
@@ -339,6 +335,17 @@ namespace Transformer
             this.MaximumSize = Screen.GetWorkingArea(this).Size;
             this.MinimumSize = new Size(1280, 720);
             _ = InitializeFormAsync();
+            hvmsgBox = Application.OpenForms.OfType<FrmHVMessageBox>().FirstOrDefault();
+            if (hvmsgBox == null)
+            {
+                hvmsgBox = new FrmHVMessageBox();
+            }
+
+            msgbox = Application.OpenForms.OfType<FrmLVMessgaeBox>().FirstOrDefault();
+            if (msgbox == null)
+            {
+                msgbox = new FrmLVMessgaeBox();
+            }
         }
 
         private async Task InitializeFormAsync()
@@ -2404,7 +2411,7 @@ namespace Transformer
                     : "The sample tested does not comply with the requirements of the clause 10 of IS 2026 (Part-3) 2018 for the test conducted.";
 
                 // Mirror VB: if Fail and _HVTrip, clear Separate2
-                if (!pass_fail && _HVTrip)
+                if (!pass_fail && GlobalState._HVTrip)
                     HVSeparate2Text = string.Empty;
 
                 await _testManager.SaveHVTestResultAsync(
@@ -4142,9 +4149,9 @@ namespace Transformer
                 else if (_isolator) { errorMsg = $"Isolator Switch No. {_isolator_no} Faulty"; }
                 else if (_barricade) { errorMsg = "Barricades Open"; }
                 else if (_mastercurrent) { errorMsg = "Master Over Current Trip"; }
-                else if (_mcbcurrent || _HVTrip || _LVTrip)
+                else if (_mcbcurrent || GlobalState._HVTrip || GlobalState._LVTrip)
                 {
-                    errorMsg = _LVTrip ? "LV Over Current Trip" : "HV Over Current Trip";
+                    errorMsg = GlobalState._LVTrip ? "LV Over Current Trip" : "HV Over Current Trip";
                 }
                 else
                 {
@@ -4161,15 +4168,10 @@ namespace Transformer
                 {
                     this.Enabled = !shouldDisable;
 
-                    var msgBox = Application.OpenForms.OfType<FrmLVMessgaeBox>().FirstOrDefault();
-                    if (msgBox == null)
-                    {
-                        msgBox = new FrmLVMessgaeBox();
-                    }
-                    msgBox.lblMessage.Text = errorMsg;
-                    if (!msgBox.Visible)
-                        msgBox.Show(this);
-                    msgBox.BringToFront();
+                    msgbox.lblMessage.Text = errorMsg;
+                    if (!msgbox.Visible)
+                        msgbox.Show(this);
+                    msgbox.BringToFront();
                 }
 
                 // Voltage Decreasing Logic (Independant of trips)
@@ -4381,19 +4383,19 @@ namespace Transformer
                     {
                         if (Curr_Windng == "HV")
                         {
-                            _HVTrip = true;
-                            _LVTrip = false;
+                            GlobalState._HVTrip = true;
+                            GlobalState._LVTrip = false;
                         }
                         else if (Curr_Windng == "LV")
                         {
-                            _HVTrip = false;
-                            _LVTrip = true;
+                            GlobalState._HVTrip = false;
+                            GlobalState._LVTrip = true;
                         }
                     }
                     else
                     {
-                        _HVTrip = false;
-                        _LVTrip = false;
+                        GlobalState._HVTrip = false;
+                        GlobalState._LVTrip = false;
                         _mcbcurrent = false;
                     }
 
@@ -5244,7 +5246,7 @@ namespace Transformer
                                      && !_barricade && !_Crane && !_partition && !_system_over_temp;
 
                     bool noFault = !_system_curr && !_system_volt && !_over_load
-                                   && !_HVTrip && !_LVTrip && !_mcbcurrent && !_mastercurrent;
+                                   && !GlobalState._HVTrip && !GlobalState._LVTrip && !_mcbcurrent && !_mastercurrent;
 
                     if (safeToRun)
                     {
@@ -5365,7 +5367,8 @@ namespace Transformer
                             plcload.writeword("40005", 0);
                             pa?.tmctl?.Finish(0);
                             // TimerPLC.Stop();              // not found � commented
-                            //FrmLVMessgaeBox.ShowDialog(); // not found � commented
+                            if (msgbox != null && msgbox.Visible)
+                                msgbox.Close();
                         }
                     }
                     else
@@ -5533,7 +5536,9 @@ namespace Transformer
                     if (paOverCurrent)
                     {
                         plcload.writeword("40010", 1);
-                        //vbtrip = true; _lltrip = true; overvalue = paVavg; // not found � commented
+                        GlobalState.vbtrip = true;
+                        GlobalState._lltrip = true;
+                        overvalue = Convert.ToDouble(pa.get_Vavg());
 
                         string tripPhase = paC1 > currenttrip_U ? "R Phase Over Current Trip"
                                          : paC2 > currenttrip_V ? "Y Phase Over Current Trip"
@@ -5549,7 +5554,8 @@ namespace Transformer
 
                         var faultSvcLL3 = _scopeFactory?.CreateScope().ServiceProvider.GetRequiredService<FaultDataService>();
                         faultSvcLL3?.LogFaultAsync(SerialNo1, faultType, tripPhase ?? string.Empty, transformer?.PrimaryCurrent.ToString(), transformer?.PrimaryVoltage.ToString(), tripCurrent.ToString(), perError, "Load Loss Test").GetAwaiter().GetResult();
-                        // FrmHVMessageBox.Label1.Text = tripPhase; // FrmHVMessageBox not found � commented
+
+                        hvmsgBox.Label1.Text = tripPhase; // FrmHVMessageBox not found � commented
                         SaveLLTestResultAsync("LL", "Fail");
                         SaveHVLoadLossAsync();
 
@@ -5599,12 +5605,14 @@ namespace Transformer
                         if (paValidFull)
                         {
                             plcload.writeword("40010", 1);
-                            // vbtrip = true; _lltrip = true; overvalue = paVavg; // not found � commented
+                            GlobalState.vbtrip = true;
+                            GlobalState._lltrip = true;
+                            overvalue = Convert.ToDouble(pa.get_Vavg());
                             double primRated = Convert.ToDouble(transformer.PrimaryCurrent);
                             double perError = ((currenttrip_U - primRated) / primRated) * 100;
                             var faultSvcLL1 = _scopeFactory?.CreateScope().ServiceProvider.GetRequiredService<FaultDataService>();
                             faultSvcLL1?.LogFaultAsync(SerialNo1, "Current", "Over Current Trip", transformer?.PrimaryCurrent.ToString(), transformer?.PrimaryVoltage.ToString(), currenttrip_U.ToString(), perError, "Load Loss Test").GetAwaiter().GetResult();
-                            // FrmHVMessageBox.Label1.Text = "Over Current Trip"; // not found � commented
+                            hvmsgBox.Label1.Text = "Over Current Trip"; // not found � commented
                             SaveLLTestResultAsync("LL", "Fail");
                             SaveHVLoadLossAsync();
 
@@ -5662,7 +5670,7 @@ namespace Transformer
             {
                 if (!emer && !dead_switch && !_isolator && !_contactor && !_barricade && !_Crane && !_partition && !_system_over_temp)
                 {
-                    if (!_system_curr && !_system_volt && !_over_load && !_HVTrip && !_LVTrip && !_mcbcurrent && !_mastercurrent)
+                    if (!_system_curr && !_system_volt && !_over_load && !GlobalState._HVTrip && !GlobalState._LVTrip && !_mcbcurrent && !_mastercurrent)
                     {
                         if (Convert.ToDouble(PLCNoload.ReadWord("40103")) == 1)
                         {
@@ -5888,7 +5896,11 @@ namespace Transformer
                         if (pa != null) pa.tmctl.Finish(0);
                         // TimerPLC.Stop();
                         PLCNoload.writeword("40005", 2);
-                        // frmlvMessageBox.ShowDialog();
+                        if (!msgbox.Visible)
+                        {
+                            msgbox.Show(this);
+                            msgbox.BringToFront();
+                        }
                     }
                 }
                 else
@@ -5912,9 +5924,9 @@ namespace Transformer
             if ((Phase_hv == "Single" && pa.V1.ToString() != "9.91E+37") &&
                                                                     (pa.V1.ToString() != "9.91E+37" && pa.V2.ToString() != "9.91E+37" && pa.V3.ToString() != "9.91E+37" && pa.Frq.ToString() != "9.91E+37"))
             {
-                _nlltrip = true;
+                GlobalState._nlltrip = true;
                 PLCNoload.writeword("40010", 1);
-                vbtrip = true;
+                GlobalState.vbtrip = true;
                 //if (Phase_hv == "Three")
                 //{
                 //    strsql = "insert into faultdata (faulttime,rating,designvalue,overvalue,faulttype,faultdesc,srno,per_error,testname) values(getdate(),'" +
@@ -5928,10 +5940,14 @@ namespace Transformer
                 //        SerialNo1 + "','" + ((voltagetrip_U - Convert.ToDouble(DTMAIN1.Rows[0]["Sec_ratedVol"])) / Convert.ToDouble(DTMAIN1.Rows[0]["Sec_ratedVol"])) * 100 + "','No Load Loss')";
                 //}
                 //UpdateData(strsql);
-                //FrmHVMessageBox.Label1.Text = "Over Voltage Trip";
+                hvmsgBox.Label1.Text = "Over Voltage Trip";
                 SaveNLLTestResultAsync("NLL", "Fail");
                 SaveHVNoLoadLossAsync();
-                //FrmHVMessageBox.ShowDialog();
+                if (!hvmsgBox.Visible)
+                {
+                    hvmsgBox.Show(this);
+                    hvmsgBox.BringToFront();
+                }
                 _discharge_HV = false;
                 Nllthreadcompleted = true;
                 nllcompleted = true;
@@ -5955,9 +5971,9 @@ namespace Transformer
             {
                 if (Math.Abs(Convert.ToDouble(dgvNoloadLoss.Rows[index].Cells[9].Value) - Convert.ToDouble(pa.V1)) > 0)
                 {
-                    _nlltrip = true;
+                    GlobalState._nlltrip = true;
                     PLCNoload.writeword("40010", 1);
-                    vbtrip = true;
+                    GlobalState.vbtrip = true;
                     if (Phase_hv == "Three")
                     {
                         var C1 = Convert.ToDouble(pa.C1);
@@ -5970,7 +5986,7 @@ namespace Transformer
                         double nllPerError3 = setValue != 0 ? ((overCurrent - setValue) / setValue) * 100 : 0;
                         var faultSvc3 = _scopeFactory?.CreateScope().ServiceProvider.GetRequiredService<FaultDataService>();
                         faultSvc3?.LogFaultAsync(SerialNo1, "Current", tripDesc, nllRating3.ToString(), setValue.ToString(), overCurrent.ToString(), nllPerError3, "No Load Loss").GetAwaiter().GetResult();
-                        //FrmHVMessageBox.Label1.Text = tripDesc;
+                        hvmsgBox.Label1.Text = tripDesc;
                     }
                     else
                     {
@@ -5982,7 +5998,11 @@ namespace Transformer
                     }
                     SaveNLLTestResultAsync("NLL", "Fail");
                     SaveHVNoLoadLossAsync();
-                    //FrmHVMessageBox.ShowDialog();
+                    if (!hvmsgBox.Visible)
+                    {
+                        hvmsgBox.Show(this);
+                        hvmsgBox.BringToFront();
+                    }
                     _discharge_HV = false;
                     //CurrentForm1.Name = "";
                     Nllthreadcompleted = true;

@@ -13,7 +13,7 @@ using Transformer.Utility;
 
 namespace Transformer
 {
-    public partial class FrmLVMessgaeBox : Form
+    public partial class FrmLVMessgaeBox : MaterialSkin.Controls.MaterialForm
     {
         public FrmLVMessgaeBox()
         {
@@ -45,6 +45,7 @@ namespace Transformer
 
         private void btnReset_Click(object sender, EventArgs e)
         {
+
             try
             {
                 // C# uses == for string comparison
@@ -92,7 +93,7 @@ namespace Transformer
             catch (Exception ex)
             {
                 // Added by Rohini on 18-4-2019
-               // Module1.WriteLog(ex, "frmlvMessageBox");
+                // Module1.WriteLog(ex, "frmlvMessageBox");
             }
         }
     }

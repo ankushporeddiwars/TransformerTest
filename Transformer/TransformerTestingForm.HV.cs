@@ -137,12 +137,12 @@ namespace Transformer
                     {
                         if (Curr_Windng == "HV")
                         {
-                            _HVTrip   = true;
+                            GlobalState._HVTrip   = true;
                             pass_fail = false;
                         }
                         else if (Curr_Windng == "LV")
                         {
-                            _LVTrip   = true;
+                            GlobalState._LVTrip   = true;
                             pass_fail = false;
                         }
 
@@ -158,7 +158,7 @@ namespace Transformer
                         && !_Crane && !_partition && !_system_over_temp)
                     {
                         if (!_system_curr && !_system_volt && !_over_load
-                            && !_HVTrip && !_LVTrip && !_mcbcurrent && !_mastercurrent)
+                            && !GlobalState._HVTrip && !GlobalState._LVTrip && !_mcbcurrent && !_mastercurrent)
                         {
                             if (PLCHv.ReadWord("40103") == "1")
                             {
