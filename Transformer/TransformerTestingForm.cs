@@ -49,8 +49,6 @@ namespace Transformer
         private bool PanelOn = false;
         private bool StartTest_1 = false;
         private bool StartTest_2 = false;
-        private string SerialNo;
-        private string SerialNo1;
         private IEnumerable<TransformerTest> manufacturers;
         private int index_select1;
         private int index_select2;
@@ -470,7 +468,7 @@ namespace Transformer
 
                     var bulkDetail = await DbScopeAsync(sp =>
                         (sp?.GetRequiredService<TransformerService>() ?? _transformerService)
-                            .GetBulkMainDetailAsync(GlobalState.BulkMainID, SerialNo));
+                            .GetBulkMainDetailAsync(GlobalState.BulkMainID, GlobalState.SerialNo));
 
                     if (bulkDetail != null)
                     {
@@ -1236,7 +1234,7 @@ namespace Transformer
                 // Get normal tap
                 var voltageVariations = await DbScopeAsync(sp =>
                     (sp?.GetRequiredService<TransformerService>() ?? _transformerService)
-                        .GetVoltageRatioBySerialNoAsync(GlobalState.BulkMainID));
+                        .GetVoltageRatioBySerialNoAsync(GlobalState.SerialNo));
 
                 var tapChangerValue = await DbScopeAsync(sp =>
                     (sp?.GetRequiredService<MasterDataService>() ?? _masterDataService)
@@ -1453,7 +1451,7 @@ namespace Transformer
             recheck:
                 var voltageVariations = await DbScopeAsync(sp =>
                     (sp?.GetRequiredService<TransformerService>() ?? _transformerService)
-                        .GetVoltageRatioBySerialNoAsync(GlobalState.BulkMainID));
+                        .GetVoltageRatioBySerialNoAsync(GlobalState.SerialNo));
 
                 var tapChangerMasterValue = transformer?.TapChanger.HasValue == true
                     ? await DbScopeAsync(sp =>
@@ -3306,7 +3304,7 @@ namespace Transformer
                     BtnToggleSplitter_Click(btnToggleSplitter, new EventArgs());
 
                     _isexist = false;
-                    _tempsrno1 = SerialNo; // FrmBulkMain.cmbHVsrno.Text (Commented on 8-April-2021)
+                    _tempsrno1 = GlobalState.SerialNo; // FrmBulkMain.cmbHVsrno.Text (Commented on 8-April-2021)
 
                     // Re-fill the ComboBox and restore the selected serial number
                     //ComboFill(FrmBulkMain.cmbHVsrno, "select MainDETID,srno from BulkMainDET where test_flag=1", "srno", "maindetid");
@@ -3426,8 +3424,8 @@ namespace Transformer
                 formloaded = false;
                 pnlTestParameter.Visible = true;
                 MainID = (int)cmbManufacturer.SelectedValue;
-                SerialNo = pnlLeftSlider.FocusedItem.Text;
-                Txt_Trafosrno.Text = SerialNo;
+                GlobalState.SerialNo = pnlLeftSlider.FocusedItem.Text;
+                Txt_Trafosrno.Text = GlobalState.SerialNo;
 
                 // Set composite key context and reload grids for this serial
                 _savedWindingResistanceId = 0;
@@ -3438,10 +3436,10 @@ namespace Transformer
                 _savedInducedOverVoltageId = 0;
                 _savedHighVoltageId = 0;
                 _currentLotId = Convert.ToInt32(cmbLotNo.SelectedValue);
-                _currentSerialNumber = SerialNo;
+                _currentSerialNumber = GlobalState.SerialNo;
 
                 foreach (ListViewItem L in pnlLeftSlider.Items)
-                    L.ImageIndex = (L.Text == SerialNo) ? 1 : 0;
+                    L.ImageIndex = (L.Text == GlobalState.SerialNo) ? 1 : 0;
 
                 // TemplateMaster (DesignDataEntity) -> populate Cmbpartno
                 var templates = (await _designDataService.GetAllAsync()).ToList();
@@ -3450,7 +3448,7 @@ namespace Transformer
                 Cmbpartno.ValueMember = "Id";
                 formloaded = true;
                 Txt_Trafosrno.Text = pnlLeftSlider.SelectedItems[0].Text;
-                var templateName = await _designDataService.GetTemplateNameBySerialNoAsync(SerialNo);
+                var templateName = await _designDataService.GetTemplateNameBySerialNoAsync(GlobalState.SerialNo);
                 if (!string.IsNullOrEmpty(templateName))
                 {
                     Cmbpartno.Text = templateName;
@@ -3502,7 +3500,7 @@ namespace Transformer
                 // 2. PLC Operation
                 if (PanelOn)
                 {
-                    if (!string.IsNullOrEmpty(SerialNo1))
+                    if (!string.IsNullOrEmpty(GlobalState.SerialNo1))
                     {
                         if (UtilityClass.IsPlcConnected())
                         {
@@ -3553,7 +3551,7 @@ namespace Transformer
                         }
                         else
                         {
-                            cmbHVsrno.Text = SerialNo1;
+                            cmbHVsrno.Text = GlobalState.SerialNo1;
                         }
 
                         //_formopen = true;
@@ -3576,7 +3574,7 @@ namespace Transformer
                 // Safety check: Ensure an item is selected
                 if (pnlRightSlider.SelectedItems.Count > 0)
                 {
-                    SerialNo1 = pnlRightSlider.SelectedItems[0].Text;
+                    GlobalState.SerialNo1 = pnlRightSlider.SelectedItems[0].Text;
 
                     // Update ListView2 Image Indexes
                     foreach (ListViewItem L in pnlRightSlider.Items)
@@ -3587,15 +3585,15 @@ namespace Transformer
                         }
                         else
                         {
-                            L.ImageIndex = (L.Text == SerialNo1) ? 1 : 2;
+                            L.ImageIndex = (L.Text == GlobalState.SerialNo1) ? 1 : 2;
                         }
                     }
 
                     // Logic to clear ListView1 if the same Serial Number is found
-                    if (SerialNo1 == SerialNo)
+                    if (GlobalState.SerialNo1 == GlobalState.SerialNo)
                     {
                         pnlLeftSlider.SelectedItems.Clear();
-                        SerialNo = "";
+                        GlobalState.SerialNo = "";
                         foreach (ListViewItem L in pnlLeftSlider.Items)
                         {
                             L.ImageIndex = 3;
@@ -3604,7 +3602,7 @@ namespace Transformer
                 }
 
                 // Process Tap Changer Logic
-                if (!string.IsNullOrEmpty(SerialNo1))
+                if (!string.IsNullOrEmpty(GlobalState.SerialNo1))
                 {
                     var tapChangerId = manufacturers.FirstOrDefault(m => m.Id == GlobalState.BulkMainID)?.TapChanger;
                     if (tapChangerId.HasValue) // Ensure tapChangerId is not null  
@@ -3620,7 +3618,7 @@ namespace Transformer
                             // Fetch tap details via DB function voltagevariation
                             int serialNo = GlobalState.BulkMainID;
                             List<VoltageVariationResult> tapData;
-                            tapData = (await DbScopeAsync(sp => (sp?.GetRequiredService<TransformerService>() ?? _transformerService).GetVoltageRatioBySerialNoAsync(serialNo))).ToList();
+                            tapData = (await DbScopeAsync(sp => (sp?.GetRequiredService<TransformerService>() ?? _transformerService).GetVoltageRatioBySerialNoAsync(GlobalState.SerialNo))).ToList();
                             // Loop through results using index to set index_select2
                             for (int i = 0; i < tapData.Count; i++)
                             {
@@ -3670,9 +3668,9 @@ namespace Transformer
                 if (pnlRightSlider.FocusedItem != null)
                 {
                     // Equivalent to: SerialNo1 = ListView2.FocusedItem.Text
-                    SerialNo1 = pnlRightSlider.FocusedItem.Text;
-                    cmbHVsrno.Text = SerialNo1;
-                    _currentSerialNumber = SerialNo1;
+                    GlobalState.SerialNo1 = pnlRightSlider.FocusedItem.Text;
+                    cmbHVsrno.Text = GlobalState.SerialNo1;
+                    _currentSerialNumber = GlobalState.SerialNo1;
                     // Manually trigger the SelectedIndexChanged event
                     cmbHVsrno_SelectedIndexChanged(cmbHVsrno, EventArgs.Empty);
 
@@ -4489,7 +4487,7 @@ namespace Transformer
             try
             {
                 var lotTransformers = await _lotService.GetLotTransformersAsync(GlobalState.BulkMainID);
-                var lotTransformer = lotTransformers.FirstOrDefault(lt => lt.SerialNumber == SerialNo1);
+                var lotTransformer = lotTransformers.FirstOrDefault(lt => lt.SerialNumber == GlobalState.SerialNo1);
 
                 if (lotTransformer == null)
                 {
@@ -4499,7 +4497,7 @@ namespace Transformer
 
                 // Check if freeze data exists
                 //var freezeDataExists = await _context.Database
-                //    .SqlQuery<int>($"SELECT COUNT(*) FROM FreezeData WHERE MainID = {GlobalState.BulkMainID} AND SrNo = '{SerialNo1}'")
+                //    .SqlQuery<int>($"SELECT COUNT(*) FROM FreezeData WHERE MainID = {GlobalState.BulkMainID} AND SrNo = '{GlobalState.SerialNo1}'")
                 //    .FirstOrDefaultAsync() > 0;
 
                 //if (freezeDataExists)
@@ -4510,13 +4508,13 @@ namespace Transformer
 
                 // Check if test flag exists
                 var testFlagExists = await _context.Database
-                    .SqlQuery<int>($"SELECT COUNT(*) FROM vwalltestdata1 WHERE srno = '{SerialNo1}' AND test_flag = 1")
+                    .SqlQuery<int>($"SELECT COUNT(*) FROM vwalltestdata1 WHERE srno = '{GlobalState.SerialNo1}' AND test_flag = 1")
                     .FirstOrDefaultAsync() > 0;
 
                 if (testFlagExists)
                 {
                     await _context.Database.ExecuteSqlRawAsync(
-                        $"UPDATE bulkmaindet SET test_flag = '0' WHERE srno = '{SerialNo1}' AND lot = '{cmbLotNo.Text}'");
+                        $"UPDATE bulkmaindet SET test_flag = '0' WHERE srno = '{GlobalState.SerialNo1}' AND lot = '{cmbLotNo.Text}'");
                 }
 
                 pnlHvTestParameters.Visible = false;
@@ -4570,10 +4568,10 @@ namespace Transformer
                 txthv_templatename.Enabled = false;
                 txthv_templatename.Text = templateData?.TemplateName ?? "";
 
-                SerialNo1 = cmbHVsrno.Text;
+                GlobalState.SerialNo1 = cmbHVsrno.Text;
 
-                // VB: If Not SerialNo1 = "" Then / If Not txthv_templatename.Text = "" Then
-                if (!string.IsNullOrEmpty(SerialNo1))
+                // VB: If Not GlobalState.SerialNo1 = "" Then / If Not txthv_templatename.Text = "" Then
+                if (!string.IsNullOrEmpty(GlobalState.SerialNo1))
                 {
                     if (!string.IsNullOrEmpty(txthv_templatename.Text))
                     {
@@ -4591,7 +4589,7 @@ namespace Transformer
                                 CmbTapHV.Visible = true;
                                 CmbTapHV.Items.Clear();
 
-                                var tapData = await DbScopeAsync(sp => (sp?.GetRequiredService<TransformerService>() ?? _transformerService).GetVoltageRatioBySerialNoAsync(GlobalState.BulkMainID));
+                                var tapData = await DbScopeAsync(sp => (sp?.GetRequiredService<TransformerService>() ?? _transformerService).GetVoltageRatioBySerialNoAsync(GlobalState.SerialNo));
                                 var tapList = tapData.ToList();
                                 for (int i = 0; i < tapList.Count; i++)
                                 {
@@ -4651,8 +4649,8 @@ namespace Transformer
                     maintimecompleted = false;
 
                     // VB: _tempsrno1 = SerialNo (save previous before overwrite)
-                    _tempsrno1 = SerialNo;
-                    SerialNo = Txt_Trafosrno.Text;
+                    _tempsrno1 = GlobalState.SerialNo;
+                    GlobalState.SerialNo = Txt_Trafosrno.Text;
 
                     // VB: select booster,nomnl2 from TemplateMaster where TemplateName=Cmbpartno.Text
                     // TemplateMaster -> _designDataService (DesignTemplate)
@@ -4672,8 +4670,8 @@ namespace Transformer
                         nomnl2_lv = "0";
                     }
 
-                    // VB: If Not SerialNo = "" Then
-                    if (!string.IsNullOrEmpty(SerialNo))
+                    // VB: If Not GlobalState.SerialNo = "" Then
+                    if (!string.IsNullOrEmpty(GlobalState.SerialNo))
                     {
                         // VB: If Not Cmbpartno.Text = "Select One" Then (already guarded at top)
                         // VB: If nomnl2_lv = "0" Or nomnl2_lv = "" Then
@@ -4692,7 +4690,7 @@ namespace Transformer
                                 cmbTapLV.Visible = true;
                                 cmbTapLV.Items.Clear();
 
-                                var tapData2 = await DbScopeAsync(sp => (sp?.GetRequiredService<TransformerService>() ?? _transformerService).GetVoltageRatioBySerialNoAsync(GlobalState.BulkMainID));
+                                var tapData2 = await DbScopeAsync(sp => (sp?.GetRequiredService<TransformerService>() ?? _transformerService).GetVoltageRatioBySerialNoAsync(GlobalState.SerialNo));
                                 List<VoltageVariationResult> tapData;
                                 tapData = tapData2.ToList();
                                 for (int i = 0; i < tapData.Count; i++)
@@ -4859,7 +4857,7 @@ namespace Transformer
                     plc_con.modcom.TCPClose();
                 }
                 //plc_con = Nothing
-                if (SerialNo1.Length > 0)
+                if (GlobalState.SerialNo1.Length > 0)
                 {
                     //_Dttripsettings = GetDataTable("Select * from trip_settings");
 
@@ -4875,7 +4873,7 @@ namespace Transformer
                     btnTestingParameter2.Visible = false;
                     label120.Visible = true;
                     lblsrno_1.Visible = true;
-                    lblsrno_1.Text = SerialNo1;
+                    lblsrno_1.Text = GlobalState.SerialNo1;
 
                     if (btnRightSlider.Text == "?")
                     {
@@ -5269,7 +5267,7 @@ namespace Transformer
 
                 // VB: GoTo line1 retry loop � replaced; DTMAIN1/GetDataTable not in current arch
                 // int retryCount = 0;
-                // do { DTMAIN1 = GetDataTable($"select * from vwbulkmain where srno='{SerialNo1}'"); retryCount++; }
+                // do { DTMAIN1 = GetDataTable($"select * from vwbulkmain where srno='{GlobalState.SerialNo1}'"); retryCount++; }
                 // while (DTMAIN1 == null && retryCount <= 4);
 
                 string plcIp = UtilityClass.GetConfig("PlcIP");
@@ -5610,7 +5608,7 @@ namespace Transformer
                         double perError = ((tripCurrent - primRated) / primRated) * 100;
 
                         var faultSvcLL3 = _scopeFactory?.CreateScope().ServiceProvider.GetRequiredService<FaultDataService>();
-                        faultSvcLL3?.LogFaultAsync(SerialNo1, faultType, tripPhase ?? string.Empty, transformer?.PrimaryCurrent.ToString(), transformer?.PrimaryVoltage.ToString(), tripCurrent.ToString(), perError, "Load Loss Test").GetAwaiter().GetResult();
+                        faultSvcLL3?.LogFaultAsync(GlobalState.SerialNo1, faultType, tripPhase ?? string.Empty, transformer?.PrimaryCurrent.ToString(), transformer?.PrimaryVoltage.ToString(), tripCurrent.ToString(), perError, "Load Loss Test").GetAwaiter().GetResult();
 
                         hvmsgBox.Label1.Text = tripPhase; // FrmHVMessageBox not found � commented
                         SaveLLTestResultAsync("LL", "Fail");
@@ -5668,7 +5666,7 @@ namespace Transformer
                             double primRated = Convert.ToDouble(transformer.PrimaryCurrent);
                             double perError = ((currenttrip_U - primRated) / primRated) * 100;
                             var faultSvcLL1 = _scopeFactory?.CreateScope().ServiceProvider.GetRequiredService<FaultDataService>();
-                            faultSvcLL1?.LogFaultAsync(SerialNo1, "Current", "Over Current Trip", transformer?.PrimaryCurrent.ToString(), transformer?.PrimaryVoltage.ToString(), currenttrip_U.ToString(), perError, "Load Loss Test").GetAwaiter().GetResult();
+                            faultSvcLL1?.LogFaultAsync(GlobalState.SerialNo1, "Current", "Over Current Trip", transformer?.PrimaryCurrent.ToString(), transformer?.PrimaryVoltage.ToString(), currenttrip_U.ToString(), perError, "Load Loss Test").GetAwaiter().GetResult();
                             hvmsgBox.Label1.Text = "Over Current Trip"; // not found � commented
                             SaveLLTestResultAsync("LL", "Fail");
                             SaveHVLoadLossAsync();
@@ -5988,13 +5986,13 @@ namespace Transformer
                 //{
                 //    strsql = "insert into faultdata (faulttime,rating,designvalue,overvalue,faulttype,faultdesc,srno,per_error,testname) values(getdate(),'" +
                 //        DTMAIN1.Rows[0]["prim_mva"] + "','" + voltagetrip_AvgVolt + "','" + pa.Vavg + "','Voltage','Over Voltage Trip','" +
-                //        SerialNo1 + "','" + ((Convert.ToDouble(pa.Vavg) - voltagetrip_AvgVolt) / voltagetrip_AvgVolt) * 100 + "','No Load Loss')";
+                //        GlobalState.SerialNo1 + "','" + ((Convert.ToDouble(pa.Vavg) - voltagetrip_AvgVolt) / voltagetrip_AvgVolt) * 100 + "','No Load Loss')";
                 //}
                 //else
                 //{
                 //    strsql = "insert into faultdata (faulttime,rating,designvalue,overvalue,faulttype,faultdesc,srno,per_error,testname) values(getdate(),'" +
                 //        DTMAIN1.Rows[0]["prim_mva"] + "','" + DTMAIN1.Rows[0]["Sec_ratedVol"] + "','" + voltagetrip_U + "','Voltage','Over Voltage Trip','" +
-                //        SerialNo1 + "','" + ((voltagetrip_U - Convert.ToDouble(DTMAIN1.Rows[0]["Sec_ratedVol"])) / Convert.ToDouble(DTMAIN1.Rows[0]["Sec_ratedVol"])) * 100 + "','No Load Loss')";
+                //        GlobalState.SerialNo1 + "','" + ((voltagetrip_U - Convert.ToDouble(DTMAIN1.Rows[0]["Sec_ratedVol"])) / Convert.ToDouble(DTMAIN1.Rows[0]["Sec_ratedVol"])) * 100 + "','No Load Loss')";
                 //}
                 //UpdateData(strsql);
                 hvmsgBox.Label1.Text = "Over Voltage Trip";
@@ -6042,7 +6040,7 @@ namespace Transformer
                         double nllRating3 = (double)(transformer?.KVA ?? 0);
                         double nllPerError3 = setValue != 0 ? ((overCurrent - setValue) / setValue) * 100 : 0;
                         var faultSvc3 = _scopeFactory?.CreateScope().ServiceProvider.GetRequiredService<FaultDataService>();
-                        faultSvc3?.LogFaultAsync(SerialNo1, "Current", tripDesc, nllRating3.ToString(), setValue.ToString(), overCurrent.ToString(), nllPerError3, "No Load Loss").GetAwaiter().GetResult();
+                        faultSvc3?.LogFaultAsync(GlobalState.SerialNo1, "Current", tripDesc, nllRating3.ToString(), setValue.ToString(), overCurrent.ToString(), nllPerError3, "No Load Loss").GetAwaiter().GetResult();
                         hvmsgBox.Label1.Text = tripDesc;
                     }
                     else
@@ -6051,7 +6049,7 @@ namespace Transformer
                         double secRatedCur1 = (double)(transformer?.SecondaryCurrent ?? 0);
                         double nllPerError1 = secRatedCur1 != 0 ? ((Current_U - secRatedCur1) / secRatedCur1) * 100 : 0;
                         var faultSvc1 = _scopeFactory?.CreateScope().ServiceProvider.GetRequiredService<FaultDataService>();
-                        faultSvc1?.LogFaultAsync(SerialNo1, "Current", "Over Current Trip", nllRating1.ToString(), transformer?.SecondaryVoltage.ToString(), Current_U.ToString(), nllPerError1, "No Load Loss").GetAwaiter().GetResult();
+                        faultSvc1?.LogFaultAsync(GlobalState.SerialNo1, "Current", "Over Current Trip", nllRating1.ToString(), transformer?.SecondaryVoltage.ToString(), Current_U.ToString(), nllPerError1, "No Load Loss").GetAwaiter().GetResult();
                     }
                     SaveNLLTestResultAsync("NLL", "Fail");
                     SaveHVNoLoadLossAsync();
@@ -6500,7 +6498,7 @@ namespace Transformer
                 var llResult = new LLTestResult
                 {
                     MainID = GlobalState.BulkMainID,
-                    Srno = SerialNo1,
+                    Srno = GlobalState.SerialNo1,
                     Lot = cmbLotNo.Text,
                     TestType = testType,
                     TapNo = (int)GlobalState._TapNo2,
@@ -6526,7 +6524,7 @@ namespace Transformer
                 var nllResult = new NLLTestResult
                 {
                     MainID = GlobalState.BulkMainID,
-                    Srno = SerialNo1,
+                    Srno = GlobalState.SerialNo1,
                     Lot = cmbLotNo.Text,
                     TestType = testType,
                     TapNo = (int)GlobalState._TapNo2,
@@ -6783,13 +6781,15 @@ namespace Transformer
                     _logger)
                 {
                     BulkMainID = GlobalState.BulkMainID,
-                    SerialNo1  = _currentSerialNumber,
                     LotNo      = _currentLotId.ToString()
                 };
 
                 // ShowDialog blocks this form without reloading it;
                 // background form stays in its current state when FrmOtherDetailsNew closes
                 frm.ShowDialog(this);
+
+                // Re-apply font fix after dialog closes in case MaterialSkin re-applied its theme
+                //SetFontRecursive(this, 10F);
             }
             catch (Exception ex)
             {

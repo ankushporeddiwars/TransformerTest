@@ -24,5 +24,7 @@ namespace Transformer
         public static bool _indvoltrip_vol = false;
         public static bool _indvoltrip_cur = false;
         public static bool _lltrip = false;
+        public static string SerialNo;
+        public static string SerialNo1;
     }
 }

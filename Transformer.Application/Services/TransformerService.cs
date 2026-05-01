@@ -47,7 +47,7 @@ namespace Transformer.Applications.Services
             catch (Exception ex) { _logger.LogError($"TransformerService: DeleteAsync failed for ID={id}", ex); throw; }
         }
 
-        public async Task<IEnumerable<VoltageVariationResult>> GetVoltageRatioBySerialNoAsync(int serialNo)
+        public async Task<IEnumerable<VoltageVariationResult>> GetVoltageRatioBySerialNoAsync(string serialNo)
         {
             try { return await _transformerRepo.GetVoltageRatioBySerialNoAsync(serialNo); }
             catch (Exception ex) { _logger.LogError($"TransformerService: GetVoltageRatioBySerialNoAsync failed for SerialNo={serialNo}", ex); throw; }

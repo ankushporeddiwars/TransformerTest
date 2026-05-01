@@ -341,7 +341,7 @@ namespace Transformer
             double perErr = voltagetrip1_AvgVolt_IOVT != 0
                 ? ((uAvg - voltagetrip1_AvgVolt_IOVT) / voltagetrip1_AvgVolt_IOVT) * 100 : 0;
 
-            await _faultDataService.LogFaultAsync(SerialNo1, "Voltage", "Over Voltage Trip",
+            await _faultDataService.LogFaultAsync(GlobalState.SerialNo1, "Voltage", "Over Voltage Trip",
                 transformer?.KVA.ToString() ?? "", voltagetrip1_AvgVolt_IOVT.ToString(),
                 $"{uAvg:F2}", perErr, "Induced Over Voltage Test");
 
@@ -379,7 +379,7 @@ namespace Transformer
             double perErr = currTripRatedCurr != 0
                 ? ((tripCurr - currTripRatedCurr) / currTripRatedCurr) * 100 : 0;
 
-            await _faultDataService.LogFaultAsync(SerialNo1, "Current", tripPhase,
+            await _faultDataService.LogFaultAsync(GlobalState.SerialNo1, "Current", tripPhase,
                 transformer?.KVA.ToString() ?? "", tripLimit.ToString(),
                 tripCurr.ToString(), perErr, "Induced Over Voltage Test");
 
@@ -409,7 +409,7 @@ namespace Transformer
             double secRatedVol = Convert.ToDouble(transformer?.SecondaryVoltage ?? 0);
             double perErr = secRatedVol != 0 ? ((voltagetrip1_U - secRatedVol) / secRatedVol) * 100 : 0;
 
-            await _faultDataService.LogFaultAsync(SerialNo1, "Voltage", "Over Voltage Trip",
+            await _faultDataService.LogFaultAsync(GlobalState.SerialNo1, "Voltage", "Over Voltage Trip",
                 transformer?.KVA.ToString() ?? "", (secRatedVol * 2).ToString(),
                 voltagetrip1_U.ToString(), perErr, "Induced Over Voltage Test");
 
@@ -439,7 +439,7 @@ namespace Transformer
             double secRatedCur = LVratedCurrA;
             double perErr = secRatedCur != 0 ? ((voltagetrip2_U - secRatedCur) / secRatedCur) * 100 : 0;
 
-            await _faultDataService.LogFaultAsync(SerialNo1, "Current", "Over Current Trip",
+            await _faultDataService.LogFaultAsync(GlobalState.SerialNo1, "Current", "Over Current Trip",
                 transformer?.KVA.ToString() ?? "", secRatedCur.ToString(),
                 voltagetrip2_U.ToString(), perErr, "Induced Over Voltage Test");
 

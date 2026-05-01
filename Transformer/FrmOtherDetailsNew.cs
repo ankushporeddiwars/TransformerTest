@@ -12,6 +12,7 @@ using Microsoft.VisualBasic;
 using Image = System.Drawing.Image;
 using static System.Windows.Forms.AxHost;
 using System.Data;
+using Font = System.Drawing.Font;
 
 namespace Transformer
 {
@@ -33,7 +34,6 @@ namespace Transformer
 
         // Set by caller before showing the form
         public int BulkMainID { get; set; }
-        public string SerialNo1 { get; set; } = string.Empty;
         public string LotNo { get; set; } = string.Empty;
 
         public FrmOtherDetailsNew(UserManagementService userManagementService,
@@ -59,15 +59,34 @@ namespace Transformer
 
         private void SetupMaterialDesign()
         {
-            var manager = MaterialSkinManager.Instance;
-            manager.AddFormToManage(this);
-            manager.Theme = MaterialSkinManager.Themes.LIGHT;
-            manager.ColorScheme = new ColorScheme(
-                Primary.Green600, Primary.Green700,
-                Primary.Green200, Accent.Green200,
-                TextShade.WHITE);
+            var manager = MaterialSkin.MaterialSkinManager.Instance;
+            // Do NOT call AddFormToManage \u2014 registering with the singleton MaterialSkinManager causes it to
+            // re-apply its theme to ALL managed forms (including TransformerTestingForm) when this dialog
+            // closes, which resets ComboBox fonts on the parent form.
+            // Theme and ColorScheme are already set by TransformerTestingForm on the singleton MaterialSkinManager.
+            // Setting them here would broadcast a theme-changed event to all managed forms, changing their fonts.
+            SetFontRecursive(this, 10F);
         }
-
+        private static void SetFontRecursive(Control parent, float size)
+        {
+            foreach (Control c in parent.Controls)
+            {
+                if (c is MaterialSkin.Controls.MaterialButton ||
+                    c is MaterialSkin.Controls.MaterialLabel ||
+                    c is MaterialSkin.Controls.MaterialTextBox)
+                    continue;
+                // Skip grid-header labels - their font is managed by setLVGridColumns/setHVGridColumns
+                if (c is Label headerLbl && headerLbl.BorderStyle == BorderStyle.FixedSingle)
+                    continue;
+                // Skip controls explicitly tagged to preserve their designer font
+                if (c.Tag is string tag && tag == "fixed-font")
+                    continue;
+                var savedSize = c.Size;
+                c.Font = new Font(c.Font.FontFamily, size, c.Font.Style);
+                c.Size = savedSize;
+                if (c.HasChildren) SetFontRecursive(c, size);
+            }
+        }
         private async void FrmOtherDetailsNew_Load(object sender, EventArgs e)
         {
             try
@@ -83,7 +102,7 @@ namespace Transformer
                 BtnBackSample.Visible = false;
 
                 // VB: LblSrno.Text = "Testing Serial Number : " & SerialNo1
-                LblSrno.Text = $"Testing Serial Number : {SerialNo1}";
+                LblSrno.Text = $"Testing Serial Number : {GlobalState.SerialNo1}";
 
                 // VB: Me.MdiParent / Width / Height -- MDI not in current architecture; skip
 
@@ -113,7 +132,7 @@ namespace Transformer
                 var bulkMain = await _transformerService.GetByIdAsync(BulkMainID);
 
                 // Load existing torder_TAT record
-                var tat = await _orderTATRepo.GetByKeyAsync(BulkMainID, SerialNo1, LotNo);
+                var tat = await _orderTATRepo.GetByKeyAsync(BulkMainID, GlobalState.SerialNo1, LotNo);
 
                 if (tat != null)
                 {
@@ -350,6 +369,39 @@ namespace Transformer
         {
             base.OnShown(e);
             SetInputBackColorRecursive(this);
+            ApplyMaterialButtonStyle();
+        }
+
+        private void ApplyMaterialButtonStyle()
+        {
+            // Green for Save/Print/Back/New/Next
+            var green  = Color.FromArgb(67, 160, 71);
+            // Red for Delete/Close
+            var red    = Color.FromArgb(244, 67, 54);
+            // Blue for Freeze/Send
+            var blue   = Color.FromArgb(33, 150, 243);
+
+            var btnColors = new (MaterialSkin.Controls.MaterialButton btn, Color color)[]
+            {
+                (BtnSaveOrder,   green), (BtnSaveSample,  green), (BtnSaveImage,  green),
+                (BtnPrint,       green), (BtnBackSample,  green), (BtnBackImage,  green),
+                (BtnNewImage,    green), (BtnNextImage,   green),
+                (BtnAddSDetail,  green), (BtnAddTestDetail, green),
+                (BtnCloseOrder,  red),   (BtnCloseSample, red),   (BtnCloseImage, red),
+                (BtnDeleteOrder, red),   (BtnDeleteSample,red),   (BtnDeleteImage,red),
+                (BtnDelSDetail,  red),   (BtnDelTestDetail, red),
+                (BtnFreeze,      blue),  (BtnSendToAPI,   blue),
+            };
+
+            foreach (var (btn, color) in btnColors)
+            {
+                btn.Type             = MaterialSkin.Controls.MaterialButton.MaterialButtonType.Contained;
+                btn.HighEmphasis     = true;
+                btn.UseAccentColor   = false;
+                btn.NoAccentTextColor = color;
+                btn.ForeColor        = Color.White;
+                btn.Font             = new Font("Segoe UI", 9F, FontStyle.Bold);
+            }
         }
 
         private static void SetInputBackColorRecursive(Control parent)
@@ -383,12 +435,12 @@ namespace Transformer
                 System.Windows.Forms.Application.DoEvents();
 
                 // Delete existing record then insert (mirrors VB delete+insert pattern)
-                await _orderTATRepo.DeleteByKeyAsync(BulkMainID, SerialNo1, LotNo);
+                await _orderTATRepo.DeleteByKeyAsync(BulkMainID, GlobalState.SerialNo1, LotNo);
 
                 var record = new TOrderTAT
                 {
                     MainID = BulkMainID,
-                    Srno = SerialNo1,
+                    Srno = GlobalState.SerialNo1,
                     Lot = LotNo,
                     WoId = txtReportNo.Text.Trim(),
                     SampleCode = TxtSampleCode.Text.Trim(),
@@ -462,7 +514,7 @@ namespace Transformer
                 var parameters = new[]
                 {
                     new Microsoft.Reporting.WinForms.ReportParameter("MainID",  BulkMainID.ToString()),
-                    new Microsoft.Reporting.WinForms.ReportParameter("SrNo",    SerialNo1),
+                    new Microsoft.Reporting.WinForms.ReportParameter("SrNo",    GlobalState.SerialNo1),
                 };
 
                 var preview = new ReportPreviewForm(reportPath, Enumerable.Empty<Microsoft.Reporting.WinForms.ReportDataSource>(), parameters);
@@ -496,10 +548,10 @@ namespace Transformer
                     return;
 
                 // VB: double delete was a copy-paste bug -- single DeleteByKeyAsync covers it
-                var existing = await _orderTATRepo.GetByKeyAsync(BulkMainID, SerialNo1, LotNo);
+                var existing = await _orderTATRepo.GetByKeyAsync(BulkMainID, GlobalState.SerialNo1, LotNo);
                 if (existing != null)
                 {
-                    await _orderTATRepo.DeleteByKeyAsync(BulkMainID, SerialNo1, LotNo);
+                    await _orderTATRepo.DeleteByKeyAsync(BulkMainID, GlobalState.SerialNo1, LotNo);
                     MessageBox.Show("Record deleted successfully.", "TTP",
                         MessageBoxButtons.OK, MessageBoxIcon.Information);
                 }
@@ -525,7 +577,7 @@ namespace Transformer
             try
             {
                 // Validate: torder_TAT record must exist before saving sample details
-                var tat = await _orderTATRepo.GetByKeyAsync(BulkMainID, SerialNo1, LotNo);
+                var tat = await _orderTATRepo.GetByKeyAsync(BulkMainID, GlobalState.SerialNo1, LotNo);
                 if (tat == null)
                 {
                     MessageBox.Show("Please save order details first.");
@@ -556,7 +608,7 @@ namespace Transformer
                 }
 
                 // Delete + re-insert OrderSampleDetail_TAT
-                await _sampleDetailRepo.DeleteByKeyAsync(BulkMainID, SerialNo1, LotNo);
+                await _sampleDetailRepo.DeleteByKeyAsync(BulkMainID, GlobalState.SerialNo1, LotNo);
                 var sampleRows = new List<OrderSampleDetailTAT>();
                 for (int i = 0; i < DgvSampleDetail.RowCount; i++)
                 {
@@ -566,7 +618,7 @@ namespace Transformer
                         sampleRows.Add(new OrderSampleDetailTAT
                         {
                             MainID = BulkMainID,
-                            Srno = SerialNo1,
+                            Srno = GlobalState.SerialNo1,
                             Lot = LotNo,
                             SampleSrno = Convert.ToInt32(DgvSampleDetail.Rows[i].Cells[0].Value ?? i + 1),
                             SampleDetails = cellVal,
@@ -578,7 +630,7 @@ namespace Transformer
                     await _sampleDetailRepo.AddRangeAsync(sampleRows);
 
                 // Delete + re-insert OrderTestDetail_TAT
-                await _testDetailRepo.DeleteByKeyAsync(BulkMainID, SerialNo1, LotNo);
+                await _testDetailRepo.DeleteByKeyAsync(BulkMainID, GlobalState.SerialNo1, LotNo);
                 var testRows = new List<OrderTestDetailTAT>();
                 for (int i = 0; i < DgvTestDetail.RowCount; i++)
                 {
@@ -590,7 +642,7 @@ namespace Transformer
                         testRows.Add(new OrderTestDetailTAT
                         {
                             MainID = BulkMainID,
-                            Srno = SerialNo1,
+                            Srno = GlobalState.SerialNo1,
                             Lot = LotNo,
                             TestSrno = Convert.ToInt32(DgvTestDetail.Rows[i].Cells[0].Value ?? i + 1),
                             TestDetails = cellVal,
@@ -639,14 +691,14 @@ namespace Transformer
 
                 var existingSample = await Task.Run(async () =>
                 {
-                    await _sampleDetailRepo.DeleteByKeyAsync(BulkMainID, SerialNo1, LotNo);
+                    await _sampleDetailRepo.DeleteByKeyAsync(BulkMainID, GlobalState.SerialNo1, LotNo);
                     return true;
                 });
                 sampleDeleted = existingSample;
 
                 var existingTest = await Task.Run(async () =>
                 {
-                    await _testDetailRepo.DeleteByKeyAsync(BulkMainID, SerialNo1, LotNo);
+                    await _testDetailRepo.DeleteByKeyAsync(BulkMainID, GlobalState.SerialNo1, LotNo);
                     return true;
                 });
                 testDeleted = existingTest;
@@ -750,7 +802,7 @@ namespace Transformer
                 var entity = new AllTestUploadImageTAT
                 {
                     MainID = BulkMainID,
-                    SrNo = SerialNo1,
+                    SrNo = GlobalState.SerialNo1,
                     Lot = LotNo,
                     TestName = "DiagramUpload",
                     FileName = TxtImageName.Text.Trim(),
@@ -782,7 +834,7 @@ namespace Transformer
         {
             try
             {
-                var images = await _uploadImageRepo.GetAllByKeyAsync(BulkMainID, SerialNo1, LotNo);
+                var images = await _uploadImageRepo.GetAllByKeyAsync(BulkMainID, GlobalState.SerialNo1, LotNo);
                 DgvImageUploaded.Rows.Clear();
                 int i = 1;
                 foreach (var img in images)
@@ -808,7 +860,7 @@ namespace Transformer
                 PtxImage.Image.Dispose();
                 PtxImage.Image = null;
 
-                await _uploadImageRepo.DeleteByKeyAsync(BulkMainID, SerialNo1, LotNo, TxtImageName.Text.Trim());
+                await _uploadImageRepo.DeleteByKeyAsync(BulkMainID, GlobalState.SerialNo1, LotNo, TxtImageName.Text.Trim());
 
                 TxtImageName.Text = string.Empty;
                 _imageBytes = null;
@@ -832,7 +884,7 @@ namespace Transformer
             {
                 // Lazy-load image list from DB (VB: DtTemp)
                 if (_cachedImages == null)
-                    _cachedImages = (await _uploadImageRepo.GetAllByKeyAsync(BulkMainID, SerialNo1, LotNo)).ToList();
+                    _cachedImages = (await _uploadImageRepo.GetAllByKeyAsync(BulkMainID, GlobalState.SerialNo1, LotNo)).ToList();
 
                 if (_cachedImages.Count == 0)
                     return;
@@ -950,3 +1002,4 @@ namespace Transformer
         }
     }
 }
+

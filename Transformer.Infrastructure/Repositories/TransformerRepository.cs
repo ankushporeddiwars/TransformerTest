@@ -101,7 +101,7 @@ namespace Transformer.Infrastructure.Repositories
             }
         }
 
-        public async Task<IEnumerable<VoltageVariationResult>> GetVoltageRatioBySerialNoAsync(int serialNo)
+        public async Task<IEnumerable<VoltageVariationResult>> GetVoltageRatioBySerialNoAsync(string serialNo)
         {
             try
             {
