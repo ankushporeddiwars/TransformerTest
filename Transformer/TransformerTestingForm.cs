@@ -12,6 +12,7 @@ using Communication;
 using static System.Windows.Forms.VisualStyles.VisualStyleElement.StartPanel;
 using System.Reflection;
 using System.Drawing;
+using Transformer.Applications.Interfaces;
 
 namespace Transformer
 {
@@ -6764,6 +6765,39 @@ namespace Transformer
         }
 
         // ── Wire all checkbox panel events (call once from InitializeEvents) ──────
+        private void BtnOtherDetails_Click(object sender, EventArgs e)
+        {
+            try
+            {
+                using var scope = _scopeFactory.CreateScope();
+                var sp = scope.ServiceProvider;
+
+                var frm = new FrmOtherDetailsNew(
+                    sp.GetRequiredService<UserManagementService>(),
+                    sp.GetRequiredService<ITOrderTATRepository>(),
+                    sp.GetRequiredService<TrippingSettingsService>(),
+                    sp.GetRequiredService<TransformerService>(),
+                    sp.GetRequiredService<IOrderSampleDetailTATRepository>(),
+                    sp.GetRequiredService<IOrderTestDetailTATRepository>(),
+                    sp.GetRequiredService<IAllTestUploadImageTATRepository>(),
+                    _logger)
+                {
+                    BulkMainID = GlobalState.BulkMainID,
+                    SerialNo1  = _currentSerialNumber,
+                    LotNo      = _currentLotId.ToString()
+                };
+
+                // ShowDialog blocks this form without reloading it;
+                // background form stays in its current state when FrmOtherDetailsNew closes
+                frm.ShowDialog(this);
+            }
+            catch (Exception ex)
+            {
+                _logger.LogError("TransformerTestingForm: BtnOtherDetails_Click failed", ex);
+                MessageBox.Show(ex.Message, "Error", MessageBoxButtons.OK, MessageBoxIcon.Error);
+            }
+        }
+
         private void InitializeCheckboxPanelEvents()
         {
             // LV side

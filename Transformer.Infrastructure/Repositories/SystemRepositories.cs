@@ -277,3 +277,208 @@ namespace Transformer.Infrastructure.Repositories
         }
     }
 }
+
+namespace Transformer.Infrastructure.Repositories
+{
+    public class TOrderTATRepository : ITOrderTATRepository
+    {
+        private readonly AppDbContext _context;
+        private readonly ILogger _logger;
+
+        public TOrderTATRepository(AppDbContext context, ILogger logger)
+        {
+            _context = context;
+            _logger = logger;
+        }
+
+        public async Task<TOrderTAT?> GetByKeyAsync(int mainId, string srno, string lot)
+        {
+            try
+            {
+                return await _context.TOrderTATs
+                    .FirstOrDefaultAsync(x => x.MainID == mainId && x.Srno == srno && x.Lot == lot);
+            }
+            catch (Exception ex) { _logger.LogError($"TOrderTATRepository: GetByKeyAsync failed", ex); throw; }
+        }
+
+        public async Task<TOrderTAT> AddAsync(TOrderTAT entity)
+        {
+            try
+            {
+                await _context.TOrderTATs.AddAsync(entity);
+                await _context.SaveChangesAsync();
+                return entity;
+            }
+            catch (Exception ex) { _logger.LogError($"TOrderTATRepository: AddAsync failed", ex); throw; }
+        }
+
+        public async Task UpdateAsync(TOrderTAT entity)
+        {
+            try
+            {
+                _context.TOrderTATs.Update(entity);
+                await _context.SaveChangesAsync();
+            }
+            catch (Exception ex) { _logger.LogError($"TOrderTATRepository: UpdateAsync failed", ex); throw; }
+        }
+
+        public async Task DeleteByKeyAsync(int mainId, string srno, string lot)
+        {
+            try
+            {
+                var existing = await GetByKeyAsync(mainId, srno, lot);
+                if (existing != null)
+                {
+                    _context.TOrderTATs.Remove(existing);
+                    await _context.SaveChangesAsync();
+                }
+            }
+            catch (Exception ex) { _logger.LogError($"TOrderTATRepository: DeleteByKeyAsync failed", ex); throw; }
+        }
+    }
+}
+
+namespace Transformer.Infrastructure.Repositories
+{
+    public class OrderSampleDetailTATRepository : IOrderSampleDetailTATRepository
+    {
+        private readonly AppDbContext _context;
+        private readonly ILogger _logger;
+
+        public OrderSampleDetailTATRepository(AppDbContext context, ILogger logger)
+        {
+            _context = context;
+            _logger  = logger;
+        }
+
+        public async Task DeleteByKeyAsync(int mainId, string srno, string lot)
+        {
+            try
+            {
+                var rows = _context.OrderSampleDetails
+                    .Where(x => x.MainID == mainId && x.Srno == srno && x.Lot == lot);
+                _context.OrderSampleDetails.RemoveRange(rows);
+                await _context.SaveChangesAsync();
+            }
+            catch (Exception ex) { _logger.LogError("OrderSampleDetailTATRepository: DeleteByKeyAsync failed", ex); throw; }
+        }
+
+        public async Task AddRangeAsync(IEnumerable<OrderSampleDetailTAT> entities)
+        {
+            try
+            {
+                await _context.OrderSampleDetails.AddRangeAsync(entities);
+                await _context.SaveChangesAsync();
+            }
+            catch (Exception ex) { _logger.LogError("OrderSampleDetailTATRepository: AddRangeAsync failed", ex); throw; }
+        }
+    }
+
+    public class OrderTestDetailTATRepository : IOrderTestDetailTATRepository
+    {
+        private readonly AppDbContext _context;
+        private readonly ILogger _logger;
+
+        public OrderTestDetailTATRepository(AppDbContext context, ILogger logger)
+        {
+            _context = context;
+            _logger  = logger;
+        }
+
+        public async Task DeleteByKeyAsync(int mainId, string srno, string lot)
+        {
+            try
+            {
+                var rows = _context.OrderTestDetails
+                    .Where(x => x.MainID == mainId && x.Srno == srno && x.Lot == lot);
+                _context.OrderTestDetails.RemoveRange(rows);
+                await _context.SaveChangesAsync();
+            }
+            catch (Exception ex) { _logger.LogError("OrderTestDetailTATRepository: DeleteByKeyAsync failed", ex); throw; }
+        }
+
+        public async Task AddRangeAsync(IEnumerable<OrderTestDetailTAT> entities)
+        {
+            try
+            {
+                await _context.OrderTestDetails.AddRangeAsync(entities);
+                await _context.SaveChangesAsync();
+            }
+            catch (Exception ex) { _logger.LogError("OrderTestDetailTATRepository: AddRangeAsync failed", ex); throw; }
+        }
+    }
+}
+
+namespace Transformer.Infrastructure.Repositories
+{
+    public class AllTestUploadImageTATRepository : IAllTestUploadImageTATRepository
+    {
+        private readonly AppDbContext _context;
+        private readonly ILogger _logger;
+
+        public AllTestUploadImageTATRepository(AppDbContext context, ILogger logger)
+        {
+            _context = context;
+            _logger  = logger;
+        }
+
+        public async Task<AllTestUploadImageTAT?> GetByKeyAsync(int mainId, string srno, string lot, string fileName)
+        {
+            try
+            {
+                return await _context.AllTestUploadImages
+                    .FirstOrDefaultAsync(x => x.MainID == mainId && x.SrNo == srno
+                                           && x.Lot == lot && x.FileName == fileName);
+            }
+            catch (Exception ex) { _logger.LogError("AllTestUploadImageTATRepository: GetByKeyAsync failed", ex); throw; }
+        }
+
+        public async Task<IEnumerable<AllTestUploadImageTAT>> GetAllByKeyAsync(int mainId, string srno, string lot)
+        {
+            try
+            {
+                return await _context.AllTestUploadImages
+                    .Where(x => x.MainID == mainId && x.SrNo == srno && x.Lot == lot)
+                    .ToListAsync();
+            }
+            catch (Exception ex) { _logger.LogError("AllTestUploadImageTATRepository: GetAllByKeyAsync failed", ex); throw; }
+        }
+
+        public async Task DeleteByKeyAsync(int mainId, string srno, string lot, string fileName)
+        {
+            try
+            {
+                var rows = _context.AllTestUploadImages
+                    .Where(x => x.MainID == mainId && x.SrNo == srno
+                             && x.Lot == lot && x.FileName == fileName);
+                _context.AllTestUploadImages.RemoveRange(rows);
+                await _context.SaveChangesAsync();
+            }
+            catch (Exception ex) { _logger.LogError("AllTestUploadImageTATRepository: DeleteByKeyAsync failed", ex); throw; }
+        }
+
+        public async Task<AllTestUploadImageTAT> UpsertAsync(AllTestUploadImageTAT entity)
+        {
+            try
+            {
+                var existing = await GetByKeyAsync(
+                    entity.MainID ?? 0, entity.SrNo ?? "", entity.Lot ?? "", entity.FileName ?? "");
+
+                if (existing != null)
+                {
+                    existing.UploadedImage = entity.UploadedImage;
+                    existing.TestName      = entity.TestName;
+                    _context.AllTestUploadImages.Update(existing);
+                }
+                else
+                {
+                    await _context.AllTestUploadImages.AddAsync(entity);
+                }
+
+                await _context.SaveChangesAsync();
+                return existing ?? entity;
+            }
+            catch (Exception ex) { _logger.LogError("AllTestUploadImageTATRepository: UpsertAsync failed", ex); throw; }
+        }
+    }
+}

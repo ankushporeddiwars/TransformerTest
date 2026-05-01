@@ -52,4 +52,32 @@ namespace Transformer.Applications.Interfaces
         Task<FaultData> AddAsync(FaultData faultData);
         Task DeleteAsync(int id);
     }
+
+    public interface ITOrderTATRepository
+    {
+        Task<TOrderTAT?> GetByKeyAsync(int mainId, string srno, string lot);
+        Task<TOrderTAT> AddAsync(TOrderTAT entity);
+        Task UpdateAsync(TOrderTAT entity);
+        Task DeleteByKeyAsync(int mainId, string srno, string lot);
+    }
+
+    public interface IOrderSampleDetailTATRepository
+    {
+        Task DeleteByKeyAsync(int mainId, string srno, string lot);
+        Task AddRangeAsync(IEnumerable<OrderSampleDetailTAT> entities);
+    }
+
+    public interface IOrderTestDetailTATRepository
+    {
+        Task DeleteByKeyAsync(int mainId, string srno, string lot);
+        Task AddRangeAsync(IEnumerable<OrderTestDetailTAT> entities);
+    }
+
+    public interface IAllTestUploadImageTATRepository
+    {
+        Task<AllTestUploadImageTAT?> GetByKeyAsync(int mainId, string srno, string lot, string fileName);
+        Task DeleteByKeyAsync(int mainId, string srno, string lot, string fileName);
+        Task<AllTestUploadImageTAT> UpsertAsync(AllTestUploadImageTAT entity);
+        Task<IEnumerable<AllTestUploadImageTAT>> GetAllByKeyAsync(int mainId, string srno, string lot);
+    }
 }

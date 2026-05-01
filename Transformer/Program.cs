@@ -51,6 +51,10 @@ namespace Transformer
             services.AddScoped<IIOVTTestResultRepository, IOVTTestResultRepository>();
             services.AddScoped<IHVTestResultRepository, HVTestResultRepository>();
             services.AddScoped<IFaultDataRepository, FaultDataRepository>();
+            services.AddScoped<ITOrderTATRepository, TOrderTATRepository>();
+            services.AddScoped<IOrderSampleDetailTATRepository, OrderSampleDetailTATRepository>();
+            services.AddScoped<IOrderTestDetailTATRepository, OrderTestDetailTATRepository>();
+            services.AddScoped<IAllTestUploadImageTATRepository, AllTestUploadImageTATRepository>();
             // Services
             services.AddScoped<AuthService>();
             services.AddScoped<TransformerService>();
@@ -64,7 +68,8 @@ namespace Transformer
             services.AddScoped<TrippingSettingsService>();
             services.AddScoped<InstrumentSettingsService>();
             services.AddScoped<ReportDataService>();
-services.AddScoped<ScannerService>();
+            services.AddScoped<ScannerService>();
+            services.AddScoped<FaultDataService>();
             var provider = services.BuildServiceProvider();
             Application.SetHighDpiMode(HighDpiMode.PerMonitorV2);
             Application.EnableVisualStyles();
