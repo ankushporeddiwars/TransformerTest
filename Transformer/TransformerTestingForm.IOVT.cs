@@ -171,7 +171,9 @@ namespace Transformer
 
                 // Instrument setup
                 var instrumentSettings = await _instrumentSettingsService.GetAllInstrumentSettingsAsync();
-                var paInstrument = instrumentSettings.FirstOrDefault(x => x.IsEnabled && x.InstrumentType == "PA");
+                var paInstrument = instrumentSettings.FirstOrDefault(x => x.IsEnabled && x.InstrumentType == "Power Analyzer");
+                PTR = 10;
+                CTR = 2;
                 if (paInstrument != null)
                 {
                     switch (paInstrument.InstrumentType)
@@ -249,10 +251,13 @@ namespace Transformer
                                 }
                                 else
                                 {
-                                    PLCIov.writeword("40071", (int)(Convert.ToDouble(pa.V1) < 32769 ? Convert.ToDouble(pa.V1) * 10 : 0));
-                                    PLCIov.writeword("40073", (int)(Convert.ToDouble(pa.V2) < 32769 ? Convert.ToDouble(pa.V2) * 10 : 0));
-                                    PLCIov.writeword("40075", (int)(Convert.ToDouble(pa.V3) < 32769 ? Convert.ToDouble(pa.V3) * 10 : 0));
-                                    PLCIov.writeword("40083", (int)(Convert.ToDouble(pa.get_Vavg) < 32769 ? Convert.ToDouble(pa.get_Vavg) * 10 : 0));
+                                    PLCIov.writeword("40071", (int)(Convert.ToDouble(pa.V1)   < 32769 ? Convert.ToDouble(pa.V1)   * 10 : 0));
+                                    PLCIov.writeword("40073", (int)(Convert.ToDouble(pa.V2)   < 32769 ? Convert.ToDouble(pa.V2)   * 10 : 0));
+                                    PLCIov.writeword("40075", (int)(Convert.ToDouble(pa.V3)   < 32769 ? Convert.ToDouble(pa.V3)   * 10 : 0));
+                                    string rawVavg = pa.get_Vavg(1.732);
+                                    double vAvgVal = string.IsNullOrEmpty(rawVavg) ? 0 : Convert.ToDouble(rawVavg);
+                                    int finalValue = (vAvgVal < 32769) ? (int)(vAvgVal * 10) : 0;
+                                    PLCIov.writeword("40083", finalValue);
                                     PLCIov.writeword("40077", (int)(IOV_Curr1 < 32769 ? IOV_Curr1 * 100 : 0));
                                     PLCIov.writeword("40079", (int)(IOV_Curr2 < 32769 ? IOV_Curr2 * 100 : 0));
                                     PLCIov.writeword("40081", (int)(IOV_curr3 < 32769 ? IOV_curr3 * 100 : 0));
