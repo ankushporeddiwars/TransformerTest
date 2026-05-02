@@ -2143,13 +2143,13 @@ namespace Transformer
                     W2 = decimal.TryParse(dgvNoloadLoss.Rows[0].Cells[7].Value?.ToString(), out var w2) ? w2 : 0,
                     W3 = decimal.TryParse(dgvNoloadLoss.Rows[0].Cells[8].Value?.ToString(), out var w3) ? w3 : 0,
                     Losses = decimal.TryParse(dgvNoloadLoss.Rows[0].Cells[9].Value?.ToString(), out var losses) ? losses : 0,
-                    CurrentInput1 = float.TryParse(dgvNoloadLoss.Rows[0].Cells["CurrentInput1"].Value?.ToString(), out var ci1) ? ci1 : null,
-                    CurrentInput2 = float.TryParse(dgvNoloadLoss.Rows[0].Cells["CurrentInput2"].Value?.ToString(), out var ci2) ? ci2 : null,
-                    Volts = float.TryParse(dgvNoloadLoss.Rows[0].Cells["Volts"].Value?.ToString(), out var vlt) ? vlt : null,
-                    Current100Phase1 = float.TryParse(dgvNoloadLoss.Rows[0].Cells["Current100Phase1"].Value?.ToString(), out var cp1) ? cp1 : null,
-                    Current100Phase2 = float.TryParse(dgvNoloadLoss.Rows[0].Cells["Current100Phase2"].Value?.ToString(), out var cp2) ? cp2 : null,
-                    Current100Phase3 = float.TryParse(dgvNoloadLoss.Rows[0].Cells["Current100Phase3"].Value?.ToString(), out var cp3) ? cp3 : null,
-                    PCorr = dgvNoloadLoss.Rows[0].Cells["PCorr"].Value?.ToString(),
+                    CurrentInput1 = float.TryParse(dgvNoloadLoss.Rows[0].Cells[10].Value?.ToString(), out var ci1) ? ci1 : null,
+                    CurrentInput2 = float.TryParse(dgvNoloadLoss.Rows[0].Cells[11].Value?.ToString(), out var ci2) ? ci2 : null,
+                    Volts = float.TryParse(dgvNoloadLoss.Rows[0].Cells[12].Value?.ToString(), out var vlt) ? vlt : null,
+                    Current100Phase1 = float.TryParse(dgvNoloadLoss.Rows[0].Cells[13].Value?.ToString(), out var cp1) ? cp1 : null,
+                    Current100Phase2 = float.TryParse(dgvNoloadLoss.Rows[0].Cells[14].Value?.ToString(), out var cp2) ? cp2 : null,
+                    Current100Phase3 = float.TryParse(dgvNoloadLoss.Rows[0].Cells[14].Value?.ToString(), out var cp3) ? cp3 : null,
+                    PCorr = dgvNoloadLoss.Rows[0].Cells[14].Value?.ToString(),
                 };
                 var saved = await _testManager.SaveNoLoadLossAsync(GlobalState.BulkMainID, _currentLotId, _currentSerialNumber, test);
                 _savedNoLoadLossId = saved.Id;
@@ -5513,7 +5513,7 @@ namespace Transformer
                     if (paOverCurrent)
                     {
                         plcload.writeword("40010", 1);
-                         //vbtrip = true; _lltrip = true; overvalue = paVavg; // not found � commented
+                        //vbtrip = true; _lltrip = true; overvalue = paVavg; // not found � commented
 
                         string tripPhase = paC1 > currenttrip_U ? "R Phase Over Current Trip"
                                          : paC2 > currenttrip_V ? "Y Phase Over Current Trip"
@@ -5915,6 +5915,7 @@ namespace Transformer
                 _discharge_HV = false;
                 Nllthreadcompleted = true;
                 nllcompleted = true;
+                PLCNoload.writeword("40005", 2);
                 overvalue = Convert.ToDouble(pa.get_Vavg());
                 if (pa != null) pa.tmctl.Finish(0);
                 PLCNoload.modcom.TCPClose();
@@ -6003,7 +6004,7 @@ namespace Transformer
                 {
                     if (Phase_hv == "Three")
                     {
-                        if (pa.C1.ToString() != "9.91E+37" && pa.W1.ToString() != "9.91E+37" && pa.V1.ToString() != "9.91E+37" && pa.Frq.ToString() != "9.91E+37")
+                        if (pa.C1.ToString() != "9.91E+37" && pa.W1.ToString() != "9.91E+37" && pa.V1.ToString() != "9.91E+37" && pa?.Frq is string frqValue && frqValue != "9.91E+37")
                         {
                             nll_voltage = DBNull.Value.Equals(dtScaner.Ch4) ? 0 : Convert.ToDouble(dtScaner.Ch4);
                             pa.V1 = DBNull.Value.Equals(dtScaner.Ch1) ? "0" : Convert.ToString(dtScaner.Ch1);
@@ -6080,7 +6081,7 @@ namespace Transformer
 
 
 
-                    if (nll_voltage > voltagetrip_AvgVolt)
+                    if (nll_voltage > (voltagetrip_AvgVolt + 10))
                     {
                         NLLVoltageTrip(ref PLCNoload, ref pa);//goto VoltageTrip;
                     }
