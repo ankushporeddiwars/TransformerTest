@@ -35,6 +35,7 @@ namespace Transformer.Utility
         WTI3_18,
         WTI4_19,
         WTI5_20,
+        Vrms_21,
         WTI6_21,
         ct1_22,
         ct2_23,

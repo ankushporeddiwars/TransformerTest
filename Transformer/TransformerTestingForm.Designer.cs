@@ -208,6 +208,46 @@ namespace Transformer
             imageList2 = new ImageList(components);
             btnRightSlider = new MaterialSkin.Controls.MaterialButton();
             pnlRight = new Panel();
+            pnlHvTestParameters = new Panel();
+            groupBox4 = new GroupBox();
+            label113 = new Label();
+            label112 = new Label();
+            label111 = new Label();
+            cmbTimeSourceTest = new ComboBox();
+            txtSourcelv = new TextBox();
+            txtSourcehv = new TextBox();
+            btnShifttoLv = new MaterialSkin.Controls.MaterialButton();
+            BtnOtherDetails = new MaterialSkin.Controls.MaterialButton();
+            btnOKhv = new MaterialSkin.Controls.MaterialButton();
+            groupBox1 = new GroupBox();
+            chkctptInduced = new CheckBox();
+            label83 = new Label();
+            label102 = new Label();
+            cmbptRatioInduced = new ComboBox();
+            label81 = new Label();
+            txtInducedFreq = new TextBox();
+            txtInducedTime = new TextBox();
+            cmbctRatioInduced = new ComboBox();
+            label82 = new Label();
+            groupBox2 = new GroupBox();
+            chkctptLoadLoss = new CheckBox();
+            label103 = new Label();
+            cmbptRatioLoadLoss = new ComboBox();
+            cmbctRatioLoadLoss = new ComboBox();
+            txtLoadLossGuar = new TextBox();
+            label105 = new Label();
+            label104 = new Label();
+            groupBox3 = new GroupBox();
+            chkctpt = new CheckBox();
+            cmbptRatio = new ComboBox();
+            cmbctRatio = new ComboBox();
+            label106 = new Label();
+            txtGuarNoLoadLossCurr = new TextBox();
+            txtGuarNoLoadLoss = new TextBox();
+            label107 = new Label();
+            label108 = new Label();
+            label109 = new Label();
+            label110 = new Label();
             btnTestingParameter2 = new MaterialSkin.Controls.MaterialButton();
             btnSelectTestHv = new MaterialSkin.Controls.MaterialButton();
             btnHvStart = new MaterialSkin.Controls.MaterialButton();
@@ -392,46 +432,6 @@ namespace Transformer
             lbl_iov_curr2 = new Label();
             lbl_iov_curr1 = new Label();
             label120 = new Label();
-            pnlHvTestParameters = new Panel();
-            groupBox4 = new GroupBox();
-            label113 = new Label();
-            label112 = new Label();
-            label111 = new Label();
-            cmbTimeSourceTest = new ComboBox();
-            txtSourcelv = new TextBox();
-            txtSourcehv = new TextBox();
-            btnShifttoLv = new MaterialSkin.Controls.MaterialButton();
-            BtnOtherDetails = new MaterialSkin.Controls.MaterialButton();
-            btnOKhv = new MaterialSkin.Controls.MaterialButton();
-            groupBox1 = new GroupBox();
-            chkctptInduced = new CheckBox();
-            label83 = new Label();
-            label102 = new Label();
-            cmbptRatioInduced = new ComboBox();
-            label81 = new Label();
-            txtInducedFreq = new TextBox();
-            txtInducedTime = new TextBox();
-            cmbctRatioInduced = new ComboBox();
-            label82 = new Label();
-            groupBox2 = new GroupBox();
-            chkctptLoadLoss = new CheckBox();
-            label103 = new Label();
-            cmbptRatioLoadLoss = new ComboBox();
-            cmbctRatioLoadLoss = new ComboBox();
-            txtLoadLossGuar = new TextBox();
-            label105 = new Label();
-            label104 = new Label();
-            groupBox3 = new GroupBox();
-            chkctpt = new CheckBox();
-            cmbptRatio = new ComboBox();
-            cmbctRatio = new ComboBox();
-            label106 = new Label();
-            txtGuarNoLoadLossCurr = new TextBox();
-            txtGuarNoLoadLoss = new TextBox();
-            label107 = new Label();
-            label108 = new Label();
-            label109 = new Label();
-            label110 = new Label();
             pnlRightSlider = new ListView();
             imageList1 = new ImageList(components);
             timer1 = new System.Windows.Forms.Timer(components);
@@ -463,6 +463,11 @@ namespace Transformer
             pnlSelectTest.SuspendLayout();
             PnlSelectTest1.SuspendLayout();
             pnlRight.SuspendLayout();
+            pnlHvTestParameters.SuspendLayout();
+            groupBox4.SuspendLayout();
+            groupBox1.SuspendLayout();
+            groupBox2.SuspendLayout();
+            groupBox3.SuspendLayout();
             GrpSelectHV.SuspendLayout();
             PnlHvSelectedTest2.SuspendLayout();
             pnlHV.SuspendLayout();
@@ -479,11 +484,6 @@ namespace Transformer
             label64.SuspendLayout();
             panel8.SuspendLayout();
             panel7.SuspendLayout();
-            pnlHvTestParameters.SuspendLayout();
-            groupBox4.SuspendLayout();
-            groupBox1.SuspendLayout();
-            groupBox2.SuspendLayout();
-            groupBox3.SuspendLayout();
             SuspendLayout();
             // 
             // pnlHeader
@@ -2502,12 +2502,12 @@ namespace Transformer
             // pnlRight
             // 
             pnlRight.BorderStyle = BorderStyle.FixedSingle;
-            pnlRight.Controls.Add(pnlHvTestParameters);
             pnlRight.Controls.Add(btnTestingParameter2);
             pnlRight.Controls.Add(btnSelectTestHv);
             pnlRight.Controls.Add(btnHvStart);
-            pnlRight.Controls.Add(GrpSelectHV);
             pnlRight.Controls.Add(pnlHV);
+            pnlRight.Controls.Add(pnlHvTestParameters);
+            pnlRight.Controls.Add(GrpSelectHV);
             pnlRight.Dock = DockStyle.Fill;
             pnlRight.Location = new Point(200, 0);
             pnlRight.Margin = new Padding(5);
@@ -2515,6 +2515,426 @@ namespace Transformer
             pnlRight.Padding = new Padding(16);
             pnlRight.Size = new Size(1328, 1356);
             pnlRight.TabIndex = 0;
+            // 
+            // pnlHvTestParameters
+            // 
+            pnlHvTestParameters.BorderStyle = BorderStyle.FixedSingle;
+            pnlHvTestParameters.Controls.Add(groupBox4);
+            pnlHvTestParameters.Controls.Add(btnShifttoLv);
+            pnlHvTestParameters.Controls.Add(BtnOtherDetails);
+            pnlHvTestParameters.Controls.Add(btnOKhv);
+            pnlHvTestParameters.Controls.Add(groupBox1);
+            pnlHvTestParameters.Controls.Add(groupBox2);
+            pnlHvTestParameters.Controls.Add(groupBox3);
+            pnlHvTestParameters.Controls.Add(label110);
+            pnlHvTestParameters.Location = new Point(116, 175);
+            pnlHvTestParameters.Name = "pnlHvTestParameters";
+            pnlHvTestParameters.Size = new Size(880, 739);
+            pnlHvTestParameters.TabIndex = 42;
+            pnlHvTestParameters.Visible = false;
+            // 
+            // groupBox4
+            // 
+            groupBox4.Controls.Add(label113);
+            groupBox4.Controls.Add(label112);
+            groupBox4.Controls.Add(label111);
+            groupBox4.Controls.Add(cmbTimeSourceTest);
+            groupBox4.Controls.Add(txtSourcelv);
+            groupBox4.Controls.Add(txtSourcehv);
+            groupBox4.Font = new Font("Segoe UI", 9F, FontStyle.Bold);
+            groupBox4.Location = new Point(13, 539);
+            groupBox4.Name = "groupBox4";
+            groupBox4.Size = new Size(798, 98);
+            groupBox4.TabIndex = 4;
+            groupBox4.TabStop = false;
+            groupBox4.Text = "Seperate Source Test";
+            // 
+            // label113
+            // 
+            label113.AutoSize = true;
+            label113.Location = new Point(555, 52);
+            label113.Name = "label113";
+            label113.Size = new Size(91, 32);
+            label113.TabIndex = 0;
+            label113.Text = "Lv (Kv)";
+            // 
+            // label112
+            // 
+            label112.AutoSize = true;
+            label112.Location = new Point(332, 52);
+            label112.Name = "label112";
+            label112.Size = new Size(98, 32);
+            label112.TabIndex = 0;
+            label112.Text = "Hv (Kv)";
+            // 
+            // label111
+            // 
+            label111.AutoSize = true;
+            label111.Location = new Point(10, 52);
+            label111.Name = "label111";
+            label111.Size = new Size(140, 32);
+            label111.TabIndex = 0;
+            label111.Text = "Time (Sec.)";
+            // 
+            // cmbTimeSourceTest
+            // 
+            cmbTimeSourceTest.FormattingEnabled = true;
+            cmbTimeSourceTest.Location = new Point(162, 48);
+            cmbTimeSourceTest.Name = "cmbTimeSourceTest";
+            cmbTimeSourceTest.Size = new Size(139, 40);
+            cmbTimeSourceTest.TabIndex = 2;
+            // 
+            // txtSourcelv
+            // 
+            txtSourcelv.Location = new Point(655, 48);
+            txtSourcelv.Name = "txtSourcelv";
+            txtSourcelv.Size = new Size(106, 39);
+            txtSourcelv.TabIndex = 1;
+            // 
+            // txtSourcehv
+            // 
+            txtSourcehv.Location = new Point(432, 48);
+            txtSourcehv.Name = "txtSourcehv";
+            txtSourcehv.Size = new Size(106, 39);
+            txtSourcehv.TabIndex = 1;
+            // 
+            // btnShifttoLv
+            // 
+            btnShifttoLv.AutoSizeMode = AutoSizeMode.GrowAndShrink;
+            btnShifttoLv.Density = MaterialSkin.Controls.MaterialButton.MaterialButtonDensity.Default;
+            btnShifttoLv.Depth = 0;
+            btnShifttoLv.Font = new Font("Segoe UI", 9F, FontStyle.Bold);
+            btnShifttoLv.ForeColor = Color.White;
+            btnShifttoLv.HighEmphasis = true;
+            btnShifttoLv.Icon = null;
+            btnShifttoLv.Location = new Point(227, 654);
+            btnShifttoLv.Margin = new Padding(5);
+            btnShifttoLv.MouseState = MaterialSkin.MouseState.HOVER;
+            btnShifttoLv.Name = "btnShifttoLv";
+            btnShifttoLv.NoAccentTextColor = Color.Empty;
+            btnShifttoLv.Size = new Size(106, 36);
+            btnShifttoLv.TabIndex = 3;
+            btnShifttoLv.Text = "Shift To LV";
+            btnShifttoLv.Type = MaterialSkin.Controls.MaterialButton.MaterialButtonType.Contained;
+            btnShifttoLv.UseAccentColor = false;
+            btnShifttoLv.Click += btnShifttoLv_Click;
+            // 
+            // BtnOtherDetails
+            // 
+            BtnOtherDetails.AutoSizeMode = AutoSizeMode.GrowAndShrink;
+            BtnOtherDetails.Density = MaterialSkin.Controls.MaterialButton.MaterialButtonDensity.Default;
+            BtnOtherDetails.Depth = 0;
+            BtnOtherDetails.Font = new Font("Segoe UI", 9F, FontStyle.Bold);
+            BtnOtherDetails.ForeColor = Color.White;
+            BtnOtherDetails.HighEmphasis = true;
+            BtnOtherDetails.Icon = null;
+            BtnOtherDetails.Location = new Point(428, 654);
+            BtnOtherDetails.Margin = new Padding(5);
+            BtnOtherDetails.MouseState = MaterialSkin.MouseState.HOVER;
+            BtnOtherDetails.Name = "BtnOtherDetails";
+            BtnOtherDetails.NoAccentTextColor = Color.Empty;
+            BtnOtherDetails.Size = new Size(130, 36);
+            BtnOtherDetails.TabIndex = 3;
+            BtnOtherDetails.Text = "Other Details";
+            BtnOtherDetails.Type = MaterialSkin.Controls.MaterialButton.MaterialButtonType.Contained;
+            BtnOtherDetails.UseAccentColor = false;
+            BtnOtherDetails.Click += BtnOtherDetails_Click;
+            // 
+            // btnOKhv
+            // 
+            btnOKhv.AutoSizeMode = AutoSizeMode.GrowAndShrink;
+            btnOKhv.Density = MaterialSkin.Controls.MaterialButton.MaterialButtonDensity.Default;
+            btnOKhv.Depth = 0;
+            btnOKhv.Font = new Font("Segoe UI", 9F, FontStyle.Bold);
+            btnOKhv.ForeColor = Color.White;
+            btnOKhv.HighEmphasis = true;
+            btnOKhv.Icon = null;
+            btnOKhv.Location = new Point(349, 654);
+            btnOKhv.Margin = new Padding(5);
+            btnOKhv.MouseState = MaterialSkin.MouseState.HOVER;
+            btnOKhv.Name = "btnOKhv";
+            btnOKhv.NoAccentTextColor = Color.Empty;
+            btnOKhv.Size = new Size(64, 36);
+            btnOKhv.TabIndex = 3;
+            btnOKhv.Text = "OK";
+            btnOKhv.Type = MaterialSkin.Controls.MaterialButton.MaterialButtonType.Contained;
+            btnOKhv.UseAccentColor = false;
+            btnOKhv.Click += btnOKhv_Click;
+            // 
+            // groupBox1
+            // 
+            groupBox1.Controls.Add(chkctptInduced);
+            groupBox1.Controls.Add(label83);
+            groupBox1.Controls.Add(label102);
+            groupBox1.Controls.Add(cmbptRatioInduced);
+            groupBox1.Controls.Add(label81);
+            groupBox1.Controls.Add(txtInducedFreq);
+            groupBox1.Controls.Add(txtInducedTime);
+            groupBox1.Controls.Add(cmbctRatioInduced);
+            groupBox1.Controls.Add(label82);
+            groupBox1.Font = new Font("Segoe UI", 9F, FontStyle.Bold);
+            groupBox1.Location = new Point(13, 370);
+            groupBox1.Name = "groupBox1";
+            groupBox1.Size = new Size(798, 157);
+            groupBox1.TabIndex = 1;
+            groupBox1.TabStop = false;
+            groupBox1.Text = "Induced Over Voltage Test";
+            // 
+            // chkctptInduced
+            // 
+            chkctptInduced.AutoSize = true;
+            chkctptInduced.Location = new Point(461, 48);
+            chkctptInduced.Name = "chkctptInduced";
+            chkctptInduced.Size = new Size(28, 27);
+            chkctptInduced.TabIndex = 3;
+            chkctptInduced.CheckedChanged += chkctptInduced_CheckedChanged;
+            // 
+            // label83
+            // 
+            label83.AutoSize = true;
+            label83.Location = new Point(21, 46);
+            label83.Name = "label83";
+            label83.Size = new Size(126, 32);
+            label83.TabIndex = 0;
+            label83.Text = "Freq. (Hz)";
+            // 
+            // label102
+            // 
+            label102.AutoSize = true;
+            label102.Location = new Point(21, 98);
+            label102.Name = "label102";
+            label102.Size = new Size(140, 32);
+            label102.TabIndex = 0;
+            label102.Text = "Time (Sec.)";
+            // 
+            // cmbptRatioInduced
+            // 
+            cmbptRatioInduced.FormattingEnabled = true;
+            cmbptRatioInduced.Location = new Point(630, 93);
+            cmbptRatioInduced.Name = "cmbptRatioInduced";
+            cmbptRatioInduced.Size = new Size(139, 40);
+            cmbptRatioInduced.TabIndex = 2;
+            // 
+            // label81
+            // 
+            label81.AutoSize = true;
+            label81.Location = new Point(502, 44);
+            label81.Name = "label81";
+            label81.Size = new Size(110, 32);
+            label81.TabIndex = 0;
+            label81.Text = "CT Ratio";
+            // 
+            // txtInducedFreq
+            // 
+            txtInducedFreq.Location = new Point(180, 46);
+            txtInducedFreq.Name = "txtInducedFreq";
+            txtInducedFreq.Size = new Size(140, 39);
+            txtInducedFreq.TabIndex = 1;
+            txtInducedFreq.TextChanged += txtInducedFreq_TextChanged;
+            // 
+            // txtInducedTime
+            // 
+            txtInducedTime.Location = new Point(180, 98);
+            txtInducedTime.Name = "txtInducedTime";
+            txtInducedTime.Size = new Size(140, 39);
+            txtInducedTime.TabIndex = 1;
+            // 
+            // cmbctRatioInduced
+            // 
+            cmbctRatioInduced.FormattingEnabled = true;
+            cmbctRatioInduced.Location = new Point(630, 45);
+            cmbctRatioInduced.Name = "cmbctRatioInduced";
+            cmbctRatioInduced.Size = new Size(139, 40);
+            cmbctRatioInduced.TabIndex = 2;
+            // 
+            // label82
+            // 
+            label82.AutoSize = true;
+            label82.Location = new Point(502, 90);
+            label82.Name = "label82";
+            label82.Size = new Size(110, 32);
+            label82.TabIndex = 0;
+            label82.Text = "PT Ratio";
+            // 
+            // groupBox2
+            // 
+            groupBox2.Controls.Add(chkctptLoadLoss);
+            groupBox2.Controls.Add(label103);
+            groupBox2.Controls.Add(cmbptRatioLoadLoss);
+            groupBox2.Controls.Add(cmbctRatioLoadLoss);
+            groupBox2.Controls.Add(txtLoadLossGuar);
+            groupBox2.Controls.Add(label105);
+            groupBox2.Controls.Add(label104);
+            groupBox2.Font = new Font("Segoe UI", 9F, FontStyle.Bold);
+            groupBox2.Location = new Point(13, 220);
+            groupBox2.Name = "groupBox2";
+            groupBox2.Size = new Size(798, 135);
+            groupBox2.TabIndex = 1;
+            groupBox2.TabStop = false;
+            groupBox2.Text = "Load Loss Test";
+            // 
+            // chkctptLoadLoss
+            // 
+            chkctptLoadLoss.AutoSize = true;
+            chkctptLoadLoss.Location = new Point(455, 33);
+            chkctptLoadLoss.Name = "chkctptLoadLoss";
+            chkctptLoadLoss.Size = new Size(28, 27);
+            chkctptLoadLoss.TabIndex = 3;
+            chkctptLoadLoss.CheckedChanged += chkctptLoadLoss_CheckedChanged;
+            // 
+            // label103
+            // 
+            label103.AutoSize = true;
+            label103.Location = new Point(10, 69);
+            label103.Name = "label103";
+            label103.Size = new Size(241, 32);
+            label103.TabIndex = 3;
+            label103.Text = "Guar. Load Loss (W)";
+            // 
+            // cmbptRatioLoadLoss
+            // 
+            cmbptRatioLoadLoss.FormattingEnabled = true;
+            cmbptRatioLoadLoss.Location = new Point(624, 78);
+            cmbptRatioLoadLoss.Name = "cmbptRatioLoadLoss";
+            cmbptRatioLoadLoss.Size = new Size(139, 40);
+            cmbptRatioLoadLoss.TabIndex = 2;
+            // 
+            // cmbctRatioLoadLoss
+            // 
+            cmbctRatioLoadLoss.FormattingEnabled = true;
+            cmbctRatioLoadLoss.Location = new Point(624, 30);
+            cmbctRatioLoadLoss.Name = "cmbctRatioLoadLoss";
+            cmbctRatioLoadLoss.Size = new Size(139, 40);
+            cmbctRatioLoadLoss.TabIndex = 2;
+            // 
+            // txtLoadLossGuar
+            // 
+            txtLoadLossGuar.Location = new Point(294, 68);
+            txtLoadLossGuar.Name = "txtLoadLossGuar";
+            txtLoadLossGuar.Size = new Size(140, 39);
+            txtLoadLossGuar.TabIndex = 1;
+            // 
+            // label105
+            // 
+            label105.AutoSize = true;
+            label105.Location = new Point(496, 75);
+            label105.Name = "label105";
+            label105.Size = new Size(110, 32);
+            label105.TabIndex = 0;
+            label105.Text = "PT Ratio";
+            // 
+            // label104
+            // 
+            label104.AutoSize = true;
+            label104.Location = new Point(496, 29);
+            label104.Name = "label104";
+            label104.Size = new Size(110, 32);
+            label104.TabIndex = 0;
+            label104.Text = "CT Ratio";
+            // 
+            // groupBox3
+            // 
+            groupBox3.Controls.Add(chkctpt);
+            groupBox3.Controls.Add(cmbptRatio);
+            groupBox3.Controls.Add(cmbctRatio);
+            groupBox3.Controls.Add(label106);
+            groupBox3.Controls.Add(txtGuarNoLoadLossCurr);
+            groupBox3.Controls.Add(txtGuarNoLoadLoss);
+            groupBox3.Controls.Add(label107);
+            groupBox3.Controls.Add(label108);
+            groupBox3.Controls.Add(label109);
+            groupBox3.Font = new Font("Segoe UI", 9F, FontStyle.Bold);
+            groupBox3.Location = new Point(13, 65);
+            groupBox3.Name = "groupBox3";
+            groupBox3.Size = new Size(798, 146);
+            groupBox3.TabIndex = 1;
+            groupBox3.TabStop = false;
+            groupBox3.Text = "No Load Loss Test";
+            // 
+            // chkctpt
+            // 
+            chkctpt.AutoSize = true;
+            chkctpt.Location = new Point(455, 50);
+            chkctpt.Name = "chkctpt";
+            chkctpt.Size = new Size(28, 27);
+            chkctpt.TabIndex = 3;
+            chkctpt.CheckedChanged += chkctpt_CheckedChanged;
+            // 
+            // cmbptRatio
+            // 
+            cmbptRatio.FormattingEnabled = true;
+            cmbptRatio.Location = new Point(624, 86);
+            cmbptRatio.Name = "cmbptRatio";
+            cmbptRatio.Size = new Size(139, 40);
+            cmbptRatio.TabIndex = 2;
+            // 
+            // cmbctRatio
+            // 
+            cmbctRatio.FormattingEnabled = true;
+            cmbctRatio.Location = new Point(624, 39);
+            cmbctRatio.Name = "cmbctRatio";
+            cmbctRatio.Size = new Size(139, 40);
+            cmbctRatio.TabIndex = 2;
+            // 
+            // label106
+            // 
+            label106.AutoSize = true;
+            label106.Location = new Point(496, 92);
+            label106.Name = "label106";
+            label106.Size = new Size(110, 32);
+            label106.TabIndex = 0;
+            label106.Text = "PT Ratio";
+            // 
+            // txtGuarNoLoadLossCurr
+            // 
+            txtGuarNoLoadLossCurr.Location = new Point(298, 89);
+            txtGuarNoLoadLossCurr.Name = "txtGuarNoLoadLossCurr";
+            txtGuarNoLoadLossCurr.Size = new Size(140, 39);
+            txtGuarNoLoadLossCurr.TabIndex = 1;
+            // 
+            // txtGuarNoLoadLoss
+            // 
+            txtGuarNoLoadLoss.Location = new Point(298, 46);
+            txtGuarNoLoadLoss.Name = "txtGuarNoLoadLoss";
+            txtGuarNoLoadLoss.Size = new Size(140, 39);
+            txtGuarNoLoadLoss.TabIndex = 1;
+            // 
+            // label107
+            // 
+            label107.AutoSize = true;
+            label107.Location = new Point(10, 92);
+            label107.Name = "label107";
+            label107.Size = new Size(280, 32);
+            label107.TabIndex = 0;
+            label107.Text = "Guar. No Load Curr (%)";
+            // 
+            // label108
+            // 
+            label108.AutoSize = true;
+            label108.Location = new Point(496, 46);
+            label108.Name = "label108";
+            label108.Size = new Size(110, 32);
+            label108.TabIndex = 0;
+            label108.Text = "CT Ratio";
+            // 
+            // label109
+            // 
+            label109.AutoSize = true;
+            label109.Location = new Point(10, 46);
+            label109.Name = "label109";
+            label109.Size = new Size(282, 32);
+            label109.TabIndex = 0;
+            label109.Text = "Guar. No Load Loss (W)";
+            // 
+            // label110
+            // 
+            label110.AutoSize = true;
+            label110.Font = new Font("Segoe UI", 9F, FontStyle.Bold);
+            label110.Location = new Point(20, 17);
+            label110.Name = "label110";
+            label110.Size = new Size(231, 32);
+            label110.TabIndex = 0;
+            label110.Text = "Testing Parameters";
             // 
             // btnTestingParameter2
             // 
@@ -4720,426 +5140,6 @@ namespace Transformer
             label120.TabIndex = 49;
             label120.Text = "Sr. No. :";
             // 
-            // pnlHvTestParameters
-            // 
-            pnlHvTestParameters.BorderStyle = BorderStyle.FixedSingle;
-            pnlHvTestParameters.Controls.Add(groupBox4);
-            pnlHvTestParameters.Controls.Add(btnShifttoLv);
-            pnlHvTestParameters.Controls.Add(BtnOtherDetails);
-            pnlHvTestParameters.Controls.Add(btnOKhv);
-            pnlHvTestParameters.Controls.Add(groupBox1);
-            pnlHvTestParameters.Controls.Add(groupBox2);
-            pnlHvTestParameters.Controls.Add(groupBox3);
-            pnlHvTestParameters.Controls.Add(label110);
-            pnlHvTestParameters.Location = new Point(116, 175);
-            pnlHvTestParameters.Name = "pnlHvTestParameters";
-            pnlHvTestParameters.Size = new Size(880, 739);
-            pnlHvTestParameters.TabIndex = 42;
-            pnlHvTestParameters.Visible = false;
-            // 
-            // groupBox4
-            // 
-            groupBox4.Controls.Add(label113);
-            groupBox4.Controls.Add(label112);
-            groupBox4.Controls.Add(label111);
-            groupBox4.Controls.Add(cmbTimeSourceTest);
-            groupBox4.Controls.Add(txtSourcelv);
-            groupBox4.Controls.Add(txtSourcehv);
-            groupBox4.Font = new Font("Segoe UI", 9F, FontStyle.Bold);
-            groupBox4.Location = new Point(13, 539);
-            groupBox4.Name = "groupBox4";
-            groupBox4.Size = new Size(798, 98);
-            groupBox4.TabIndex = 4;
-            groupBox4.TabStop = false;
-            groupBox4.Text = "Seperate Source Test";
-            // 
-            // label113
-            // 
-            label113.AutoSize = true;
-            label113.Location = new Point(555, 52);
-            label113.Name = "label113";
-            label113.Size = new Size(91, 32);
-            label113.TabIndex = 0;
-            label113.Text = "Lv (Kv)";
-            // 
-            // label112
-            // 
-            label112.AutoSize = true;
-            label112.Location = new Point(332, 52);
-            label112.Name = "label112";
-            label112.Size = new Size(98, 32);
-            label112.TabIndex = 0;
-            label112.Text = "Hv (Kv)";
-            // 
-            // label111
-            // 
-            label111.AutoSize = true;
-            label111.Location = new Point(10, 52);
-            label111.Name = "label111";
-            label111.Size = new Size(140, 32);
-            label111.TabIndex = 0;
-            label111.Text = "Time (Sec.)";
-            // 
-            // cmbTimeSourceTest
-            // 
-            cmbTimeSourceTest.FormattingEnabled = true;
-            cmbTimeSourceTest.Location = new Point(162, 48);
-            cmbTimeSourceTest.Name = "cmbTimeSourceTest";
-            cmbTimeSourceTest.Size = new Size(139, 40);
-            cmbTimeSourceTest.TabIndex = 2;
-            // 
-            // txtSourcelv
-            // 
-            txtSourcelv.Location = new Point(655, 48);
-            txtSourcelv.Name = "txtSourcelv";
-            txtSourcelv.Size = new Size(106, 39);
-            txtSourcelv.TabIndex = 1;
-            // 
-            // txtSourcehv
-            // 
-            txtSourcehv.Location = new Point(432, 48);
-            txtSourcehv.Name = "txtSourcehv";
-            txtSourcehv.Size = new Size(106, 39);
-            txtSourcehv.TabIndex = 1;
-            // 
-            // btnShifttoLv
-            // 
-            btnShifttoLv.AutoSizeMode = AutoSizeMode.GrowAndShrink;
-            btnShifttoLv.Density = MaterialSkin.Controls.MaterialButton.MaterialButtonDensity.Default;
-            btnShifttoLv.Depth = 0;
-            btnShifttoLv.Font = new Font("Segoe UI", 9F, FontStyle.Bold);
-            btnShifttoLv.ForeColor = Color.White;
-            btnShifttoLv.HighEmphasis = true;
-            btnShifttoLv.Icon = null;
-            btnShifttoLv.Location = new Point(227, 654);
-            btnShifttoLv.Margin = new Padding(5);
-            btnShifttoLv.MouseState = MaterialSkin.MouseState.HOVER;
-            btnShifttoLv.Name = "btnShifttoLv";
-            btnShifttoLv.NoAccentTextColor = Color.Empty;
-            btnShifttoLv.Size = new Size(106, 36);
-            btnShifttoLv.TabIndex = 3;
-            btnShifttoLv.Text = "Shift To LV";
-            btnShifttoLv.Type = MaterialSkin.Controls.MaterialButton.MaterialButtonType.Contained;
-            btnShifttoLv.UseAccentColor = false;
-            btnShifttoLv.Click += btnShifttoLv_Click;
-            // 
-            // BtnOtherDetails
-            // 
-            BtnOtherDetails.AutoSizeMode = AutoSizeMode.GrowAndShrink;
-            BtnOtherDetails.Density = MaterialSkin.Controls.MaterialButton.MaterialButtonDensity.Default;
-            BtnOtherDetails.Depth = 0;
-            BtnOtherDetails.Font = new Font("Segoe UI", 9F, FontStyle.Bold);
-            BtnOtherDetails.ForeColor = Color.White;
-            BtnOtherDetails.HighEmphasis = true;
-            BtnOtherDetails.Icon = null;
-            BtnOtherDetails.Location = new Point(428, 654);
-            BtnOtherDetails.Margin = new Padding(5);
-            BtnOtherDetails.MouseState = MaterialSkin.MouseState.HOVER;
-            BtnOtherDetails.Name = "BtnOtherDetails";
-            BtnOtherDetails.NoAccentTextColor = Color.Empty;
-            BtnOtherDetails.Size = new Size(130, 36);
-            BtnOtherDetails.TabIndex = 3;
-            BtnOtherDetails.Text = "Other Details";
-            BtnOtherDetails.Type = MaterialSkin.Controls.MaterialButton.MaterialButtonType.Contained;
-            BtnOtherDetails.UseAccentColor = false;
-            BtnOtherDetails.Click += BtnOtherDetails_Click;
-            // 
-            // btnOKhv
-            // 
-            btnOKhv.AutoSizeMode = AutoSizeMode.GrowAndShrink;
-            btnOKhv.Density = MaterialSkin.Controls.MaterialButton.MaterialButtonDensity.Default;
-            btnOKhv.Depth = 0;
-            btnOKhv.Font = new Font("Segoe UI", 9F, FontStyle.Bold);
-            btnOKhv.ForeColor = Color.White;
-            btnOKhv.HighEmphasis = true;
-            btnOKhv.Icon = null;
-            btnOKhv.Location = new Point(349, 654);
-            btnOKhv.Margin = new Padding(5);
-            btnOKhv.MouseState = MaterialSkin.MouseState.HOVER;
-            btnOKhv.Name = "btnOKhv";
-            btnOKhv.NoAccentTextColor = Color.Empty;
-            btnOKhv.Size = new Size(64, 36);
-            btnOKhv.TabIndex = 3;
-            btnOKhv.Text = "OK";
-            btnOKhv.Type = MaterialSkin.Controls.MaterialButton.MaterialButtonType.Contained;
-            btnOKhv.UseAccentColor = false;
-            btnOKhv.Click += btnOKhv_Click;
-            // 
-            // groupBox1
-            // 
-            groupBox1.Controls.Add(chkctptInduced);
-            groupBox1.Controls.Add(label83);
-            groupBox1.Controls.Add(label102);
-            groupBox1.Controls.Add(cmbptRatioInduced);
-            groupBox1.Controls.Add(label81);
-            groupBox1.Controls.Add(txtInducedFreq);
-            groupBox1.Controls.Add(txtInducedTime);
-            groupBox1.Controls.Add(cmbctRatioInduced);
-            groupBox1.Controls.Add(label82);
-            groupBox1.Font = new Font("Segoe UI", 9F, FontStyle.Bold);
-            groupBox1.Location = new Point(13, 370);
-            groupBox1.Name = "groupBox1";
-            groupBox1.Size = new Size(798, 157);
-            groupBox1.TabIndex = 1;
-            groupBox1.TabStop = false;
-            groupBox1.Text = "Induced Over Voltage Test";
-            // 
-            // chkctptInduced
-            // 
-            chkctptInduced.AutoSize = true;
-            chkctptInduced.Location = new Point(461, 48);
-            chkctptInduced.Name = "chkctptInduced";
-            chkctptInduced.Size = new Size(28, 27);
-            chkctptInduced.TabIndex = 3;
-            chkctptInduced.CheckedChanged += chkctptInduced_CheckedChanged;
-            // 
-            // label83
-            // 
-            label83.AutoSize = true;
-            label83.Location = new Point(21, 46);
-            label83.Name = "label83";
-            label83.Size = new Size(126, 32);
-            label83.TabIndex = 0;
-            label83.Text = "Freq. (Hz)";
-            // 
-            // label102
-            // 
-            label102.AutoSize = true;
-            label102.Location = new Point(21, 98);
-            label102.Name = "label102";
-            label102.Size = new Size(140, 32);
-            label102.TabIndex = 0;
-            label102.Text = "Time (Sec.)";
-            // 
-            // cmbptRatioInduced
-            // 
-            cmbptRatioInduced.FormattingEnabled = true;
-            cmbptRatioInduced.Location = new Point(630, 93);
-            cmbptRatioInduced.Name = "cmbptRatioInduced";
-            cmbptRatioInduced.Size = new Size(139, 40);
-            cmbptRatioInduced.TabIndex = 2;
-            // 
-            // label81
-            // 
-            label81.AutoSize = true;
-            label81.Location = new Point(502, 44);
-            label81.Name = "label81";
-            label81.Size = new Size(110, 32);
-            label81.TabIndex = 0;
-            label81.Text = "CT Ratio";
-            // 
-            // txtInducedFreq
-            // 
-            txtInducedFreq.Location = new Point(180, 46);
-            txtInducedFreq.Name = "txtInducedFreq";
-            txtInducedFreq.Size = new Size(140, 39);
-            txtInducedFreq.TabIndex = 1;
-            txtInducedFreq.TextChanged += txtInducedFreq_TextChanged;
-            // 
-            // txtInducedTime
-            // 
-            txtInducedTime.Location = new Point(180, 98);
-            txtInducedTime.Name = "txtInducedTime";
-            txtInducedTime.Size = new Size(140, 39);
-            txtInducedTime.TabIndex = 1;
-            // 
-            // cmbctRatioInduced
-            // 
-            cmbctRatioInduced.FormattingEnabled = true;
-            cmbctRatioInduced.Location = new Point(630, 45);
-            cmbctRatioInduced.Name = "cmbctRatioInduced";
-            cmbctRatioInduced.Size = new Size(139, 40);
-            cmbctRatioInduced.TabIndex = 2;
-            // 
-            // label82
-            // 
-            label82.AutoSize = true;
-            label82.Location = new Point(502, 90);
-            label82.Name = "label82";
-            label82.Size = new Size(110, 32);
-            label82.TabIndex = 0;
-            label82.Text = "PT Ratio";
-            // 
-            // groupBox2
-            // 
-            groupBox2.Controls.Add(chkctptLoadLoss);
-            groupBox2.Controls.Add(label103);
-            groupBox2.Controls.Add(cmbptRatioLoadLoss);
-            groupBox2.Controls.Add(cmbctRatioLoadLoss);
-            groupBox2.Controls.Add(txtLoadLossGuar);
-            groupBox2.Controls.Add(label105);
-            groupBox2.Controls.Add(label104);
-            groupBox2.Font = new Font("Segoe UI", 9F, FontStyle.Bold);
-            groupBox2.Location = new Point(13, 220);
-            groupBox2.Name = "groupBox2";
-            groupBox2.Size = new Size(798, 135);
-            groupBox2.TabIndex = 1;
-            groupBox2.TabStop = false;
-            groupBox2.Text = "Load Loss Test";
-            // 
-            // chkctptLoadLoss
-            // 
-            chkctptLoadLoss.AutoSize = true;
-            chkctptLoadLoss.Location = new Point(455, 33);
-            chkctptLoadLoss.Name = "chkctptLoadLoss";
-            chkctptLoadLoss.Size = new Size(28, 27);
-            chkctptLoadLoss.TabIndex = 3;
-            chkctptLoadLoss.CheckedChanged += chkctptLoadLoss_CheckedChanged;
-            // 
-            // label103
-            // 
-            label103.AutoSize = true;
-            label103.Location = new Point(10, 69);
-            label103.Name = "label103";
-            label103.Size = new Size(241, 32);
-            label103.TabIndex = 3;
-            label103.Text = "Guar. Load Loss (W)";
-            // 
-            // cmbptRatioLoadLoss
-            // 
-            cmbptRatioLoadLoss.FormattingEnabled = true;
-            cmbptRatioLoadLoss.Location = new Point(624, 78);
-            cmbptRatioLoadLoss.Name = "cmbptRatioLoadLoss";
-            cmbptRatioLoadLoss.Size = new Size(139, 40);
-            cmbptRatioLoadLoss.TabIndex = 2;
-            // 
-            // cmbctRatioLoadLoss
-            // 
-            cmbctRatioLoadLoss.FormattingEnabled = true;
-            cmbctRatioLoadLoss.Location = new Point(624, 30);
-            cmbctRatioLoadLoss.Name = "cmbctRatioLoadLoss";
-            cmbctRatioLoadLoss.Size = new Size(139, 40);
-            cmbctRatioLoadLoss.TabIndex = 2;
-            // 
-            // txtLoadLossGuar
-            // 
-            txtLoadLossGuar.Location = new Point(294, 68);
-            txtLoadLossGuar.Name = "txtLoadLossGuar";
-            txtLoadLossGuar.Size = new Size(140, 39);
-            txtLoadLossGuar.TabIndex = 1;
-            // 
-            // label105
-            // 
-            label105.AutoSize = true;
-            label105.Location = new Point(496, 75);
-            label105.Name = "label105";
-            label105.Size = new Size(110, 32);
-            label105.TabIndex = 0;
-            label105.Text = "PT Ratio";
-            // 
-            // label104
-            // 
-            label104.AutoSize = true;
-            label104.Location = new Point(496, 29);
-            label104.Name = "label104";
-            label104.Size = new Size(110, 32);
-            label104.TabIndex = 0;
-            label104.Text = "CT Ratio";
-            // 
-            // groupBox3
-            // 
-            groupBox3.Controls.Add(chkctpt);
-            groupBox3.Controls.Add(cmbptRatio);
-            groupBox3.Controls.Add(cmbctRatio);
-            groupBox3.Controls.Add(label106);
-            groupBox3.Controls.Add(txtGuarNoLoadLossCurr);
-            groupBox3.Controls.Add(txtGuarNoLoadLoss);
-            groupBox3.Controls.Add(label107);
-            groupBox3.Controls.Add(label108);
-            groupBox3.Controls.Add(label109);
-            groupBox3.Font = new Font("Segoe UI", 9F, FontStyle.Bold);
-            groupBox3.Location = new Point(13, 65);
-            groupBox3.Name = "groupBox3";
-            groupBox3.Size = new Size(798, 146);
-            groupBox3.TabIndex = 1;
-            groupBox3.TabStop = false;
-            groupBox3.Text = "No Load Loss Test";
-            // 
-            // chkctpt
-            // 
-            chkctpt.AutoSize = true;
-            chkctpt.Location = new Point(455, 50);
-            chkctpt.Name = "chkctpt";
-            chkctpt.Size = new Size(28, 27);
-            chkctpt.TabIndex = 3;
-            chkctpt.CheckedChanged += chkctpt_CheckedChanged;
-            // 
-            // cmbptRatio
-            // 
-            cmbptRatio.FormattingEnabled = true;
-            cmbptRatio.Location = new Point(624, 86);
-            cmbptRatio.Name = "cmbptRatio";
-            cmbptRatio.Size = new Size(139, 40);
-            cmbptRatio.TabIndex = 2;
-            // 
-            // cmbctRatio
-            // 
-            cmbctRatio.FormattingEnabled = true;
-            cmbctRatio.Location = new Point(624, 39);
-            cmbctRatio.Name = "cmbctRatio";
-            cmbctRatio.Size = new Size(139, 40);
-            cmbctRatio.TabIndex = 2;
-            // 
-            // label106
-            // 
-            label106.AutoSize = true;
-            label106.Location = new Point(496, 92);
-            label106.Name = "label106";
-            label106.Size = new Size(110, 32);
-            label106.TabIndex = 0;
-            label106.Text = "PT Ratio";
-            // 
-            // txtGuarNoLoadLossCurr
-            // 
-            txtGuarNoLoadLossCurr.Location = new Point(298, 89);
-            txtGuarNoLoadLossCurr.Name = "txtGuarNoLoadLossCurr";
-            txtGuarNoLoadLossCurr.Size = new Size(140, 39);
-            txtGuarNoLoadLossCurr.TabIndex = 1;
-            // 
-            // txtGuarNoLoadLoss
-            // 
-            txtGuarNoLoadLoss.Location = new Point(298, 46);
-            txtGuarNoLoadLoss.Name = "txtGuarNoLoadLoss";
-            txtGuarNoLoadLoss.Size = new Size(140, 39);
-            txtGuarNoLoadLoss.TabIndex = 1;
-            // 
-            // label107
-            // 
-            label107.AutoSize = true;
-            label107.Location = new Point(10, 92);
-            label107.Name = "label107";
-            label107.Size = new Size(280, 32);
-            label107.TabIndex = 0;
-            label107.Text = "Guar. No Load Curr (%)";
-            // 
-            // label108
-            // 
-            label108.AutoSize = true;
-            label108.Location = new Point(496, 46);
-            label108.Name = "label108";
-            label108.Size = new Size(110, 32);
-            label108.TabIndex = 0;
-            label108.Text = "CT Ratio";
-            // 
-            // label109
-            // 
-            label109.AutoSize = true;
-            label109.Location = new Point(10, 46);
-            label109.Name = "label109";
-            label109.Size = new Size(282, 32);
-            label109.TabIndex = 0;
-            label109.Text = "Guar. No Load Loss (W)";
-            // 
-            // label110
-            // 
-            label110.AutoSize = true;
-            label110.Font = new Font("Segoe UI", 9F, FontStyle.Bold);
-            label110.Location = new Point(20, 17);
-            label110.Name = "label110";
-            label110.Size = new Size(231, 32);
-            label110.TabIndex = 0;
-            label110.Text = "Testing Parameters";
-            // 
             // pnlRightSlider
             // 
             pnlRightSlider.BorderStyle = BorderStyle.FixedSingle;
@@ -5233,6 +5233,16 @@ namespace Transformer
             PnlSelectTest1.PerformLayout();
             pnlRight.ResumeLayout(false);
             pnlRight.PerformLayout();
+            pnlHvTestParameters.ResumeLayout(false);
+            pnlHvTestParameters.PerformLayout();
+            groupBox4.ResumeLayout(false);
+            groupBox4.PerformLayout();
+            groupBox1.ResumeLayout(false);
+            groupBox1.PerformLayout();
+            groupBox2.ResumeLayout(false);
+            groupBox2.PerformLayout();
+            groupBox3.ResumeLayout(false);
+            groupBox3.PerformLayout();
             GrpSelectHV.ResumeLayout(false);
             GrpSelectHV.PerformLayout();
             PnlHvSelectedTest2.ResumeLayout(false);
@@ -5258,16 +5268,6 @@ namespace Transformer
             panel8.PerformLayout();
             panel7.ResumeLayout(false);
             panel7.PerformLayout();
-            pnlHvTestParameters.ResumeLayout(false);
-            pnlHvTestParameters.PerformLayout();
-            groupBox4.ResumeLayout(false);
-            groupBox4.PerformLayout();
-            groupBox1.ResumeLayout(false);
-            groupBox1.PerformLayout();
-            groupBox2.ResumeLayout(false);
-            groupBox2.PerformLayout();
-            groupBox3.ResumeLayout(false);
-            groupBox3.PerformLayout();
             ResumeLayout(false);
         }
 

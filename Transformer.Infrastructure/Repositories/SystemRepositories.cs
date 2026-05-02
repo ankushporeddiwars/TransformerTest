@@ -482,3 +482,36 @@ namespace Transformer.Infrastructure.Repositories
         }
     }
 }
+
+namespace Transformer.Infrastructure.Repositories
+{
+    public class TblChanelRepository : ITblChanelRepository
+    {
+        private readonly AppDbContext _context;
+        private readonly ILogger _logger;
+
+        public TblChanelRepository(AppDbContext context, ILogger logger)
+        {
+            _context = context;
+            _logger  = logger;
+        }
+
+        public async Task<TblChanel?> GetByTestAsync(string? test)
+        {
+            try
+            {
+                if (string.IsNullOrEmpty(test))
+                    return await _context.TblChanels
+                        .FirstOrDefaultAsync(x => x.Test == null || x.Test == string.Empty);
+
+                return await _context.TblChanels
+                    .FirstOrDefaultAsync(x => x.Test == test);
+            }
+            catch (Exception ex)
+            {
+                _logger.LogError($"TblChanelRepository: GetByTestAsync failed for test={test}", ex);
+                throw;
+            }
+        }
+    }
+}

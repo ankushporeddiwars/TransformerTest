@@ -22,8 +22,10 @@ namespace Transformer
                 var transformerRepository = serviceProvider.GetRequiredService<TransformerRepository>();
                 var tempratureRiseTestRepository = serviceProvider.GetRequiredService<TemperatureRiseTestRepository>();
                 var masterDataService = serviceProvider.GetRequiredService<MasterDataService>();
+                var instrumentSettingsService = serviceProvider.GetRequiredService<InstrumentSettingsService>();
+                var chanelRepository = serviceProvider.GetRequiredService<ITblChanelRepository>();
 
-                using var form = new TemperatureRiseTestForm(tempratureRiseTestRepository, transformerRepository, masterDataService, logger);
+                using var form = new TemperatureRiseTestForm(tempratureRiseTestRepository, transformerRepository, masterDataService, instrumentSettingsService, chanelRepository, logger);
                 form.ShowDialog();
             }
             catch (Exception ex)

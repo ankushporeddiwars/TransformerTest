@@ -57,6 +57,7 @@ namespace Transformer.Infrastructure.Data
         public DbSet<OrderSampleDetailTAT> OrderSampleDetails { get; set; }
         public DbSet<OrderTestDetailTAT> OrderTestDetails { get; set; }
         public DbSet<AllTestUploadImageTAT> AllTestUploadImages { get; set; }
+        public DbSet<TblChanel> TblChanels { get; set; }
 
         [DbFunction("voltagevariation_count", "dbo")]
         public static int GetVoltageVariationCount(string serialNo)

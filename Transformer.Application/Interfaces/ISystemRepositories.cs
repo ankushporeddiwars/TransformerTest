@@ -80,4 +80,9 @@ namespace Transformer.Applications.Interfaces
         Task<AllTestUploadImageTAT> UpsertAsync(AllTestUploadImageTAT entity);
         Task<IEnumerable<AllTestUploadImageTAT>> GetAllByKeyAsync(int mainId, string srno, string lot);
     }
+
+    public interface ITblChanelRepository
+    {
+        Task<TblChanel?> GetByTestAsync(string? test);
+    }
 }

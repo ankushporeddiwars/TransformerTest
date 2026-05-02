@@ -11,7 +11,7 @@ namespace Transformer
     public partial class TransformerTestingForm
     {
         // ── IOVT-specific state fields ────────────────────────────────────────
-        //private PLCEthernetReadWrite _iovtPlc;
+        //private IOVComplted _iovtPlc;
         private bool   IOVTLoad               = false;
         private bool   IOVTLoadStarted        = false;
         private double IOV_Voltage            = 0;
