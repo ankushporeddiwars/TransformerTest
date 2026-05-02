@@ -12,30 +12,40 @@ namespace Transformer
     {
         // ── IOVT-specific state fields ────────────────────────────────────────
         //private IOVComplted _iovtPlc;
-        private bool   IOVTLoad               = false;
-        private bool   IOVTLoadStarted        = false;
-        private double IOV_Voltage            = 0;
-        private double IOV_Frq                = 0;
-        private double IOV_Curr1              = 0;
-        private double IOV_Curr2              = 0;
-        private double IOV_curr3              = 0;
-        private double IOVTTestTime           = 0;
-        private double voltagetrip1_U         = 0;
-        private double voltagetrip1_V         = 0;
-        private double voltagetrip1_W         = 0;
+        private bool IOVTLoad = false;
+        private double IOVTTestSetTime = 0;          // VB: IOVTTestSetTime from bulkmain.IOVTTime
+        private int k = 0;          // VB: k counter used in IOVComplted block
+        private int h1 = 0;          // VB: h1 used after IOVTPageLoadCalled
+        private string CurrentTest1 = string.Empty; // VB: CurrentTest1 ("a8"=IOVT, "a9"=HV)
+        private bool CurrentData1 = false;      // VB: CurrentData1 (set when test data ready)
+        private bool IOVTLoadStarted = false;
+        private double IOV_Voltage = 0;
+        private double IOV_Frq = 0;
+        private double IOV_Curr1 = 0;
+        private double IOV_Curr2 = 0;
+        private double IOV_curr3 = 0;
+        private double IOVTTestTime = 0;
+        private double voltagetrip1_U = 0;
+        private double voltagetrip1_V = 0;
+        private double voltagetrip1_W = 0;
         private double voltagetrip1_AvgVolt_IOVT = 0;
-        private double voltagetrip2_U         = 0;
-        private double voltagetrip2_V         = 0;
-        private double voltagetrip2_W         = 0;
-        private int    chktime                = 0;
-        private bool   loopcontinous          = false;
-        private bool   test_complte1          = false;
-        private bool   test_started1          = false;
-        private bool   timestart              = true;
-        private bool   pass_fail              = false;
-        private string varstring              = string.Empty;
+        private double voltagetrip2_U = 0;
+        private double voltagetrip2_V = 0;
+        private double voltagetrip2_W = 0;
+        private int chktime = 0;
+        private bool loopcontinous = false;
+        private bool test_complte1 = false;
+        private bool test_started1 = false;
+        private bool timestart = true;
+        private bool pass_fail = false;
+        private string varstring = string.Empty;
         private PowerAnalyser pa;
         // procwatch1 -- System.Diagnostics.Process not in current architecture
+
+        // ── StopWatch instance (VB: StopWatch1 in FrmBulkIOVSSVW) ─────────────
+        // Ptimer, Label48, PnlIOVT are VB designer controls not present in current arch.
+        // Countdown logic is handled via StopWatch class; UI controls skipped.
+        private readonly StopWatch _stopWatch1 = new StopWatch();
 
         // ── Called after Load Loss completes to initialise and start IOVT ────
         public async Task Load_IOVTData()
@@ -46,16 +56,18 @@ namespace Transformer
                 var con1 = new SqlConnection(strcon);
                 pa = new PowerAnalyser(con1);
 
-                
-                IOVTLoad               = false;
-                IOVTLoadStarted        = false;
-                pass_fail              = false;
-                IOVTTestTime           = 0;
-                GlobalState.IOVComplted        = false;
+
+                IOVTLoad = false;
+                IOVTLoadStarted = false;
+                pass_fail = false;
+                IOVTTestTime = 0;
+                GlobalState.IOVComplted = false;
                 GlobalState.IOVTPageLoadCalled = false;
-                loopcontinous  = false;
-                test_complte1  = false;
-                timestart      = true;
+                loopcontinous = false;
+                test_complte1 = false;
+                timestart = true;
+                CurrentTest1 = "a8";   // VB: CurrentTest1 = "a8" for IOVT
+                CurrentData1 = false;
 
                 var bulkDetail = await _transformerService.GetBulkMainDetailAsync(GlobalState.BulkMainID, _currentSerialNumber);
 
@@ -76,7 +88,7 @@ namespace Transformer
                 IOVTTestTime = Convert.ToDouble(transformer?.Time ?? 0);
 
                 // TxtIndVol -- build default induced voltage description (vwbulkseperate.induceddesc not in current architecture)
-                string iovtFreq  = transformer?.FrqIOVT.ToString() ?? "";
+                string iovtFreq = transformer?.FrqIOVT.ToString() ?? "";
                 int winDescG1 = transformer.WindingPrimary;
                 int winDescG2 = transformer.WindingSecondary;
                 txtInducedVoltage.Text = $"{secRatedVol * 2} volts at {iovtFreq} HZ was applied on {winDescG1} side, keeping {winDescG2} side open for {IOVTTestTime} seconds. Transformer Withstood the test.";
@@ -85,16 +97,16 @@ namespace Transformer
                 var tripSettings = (await _trippingSettingsService.GetAllTrippingSettingsAsync()).FirstOrDefault();
                 if (tripSettings != null)
                 {
-                    double iovUVol = double.TryParse(tripSettings.Iov_U_Vol,   out var uv)  ? uv  : 0;
-                    double iovVVol = double.TryParse(tripSettings.Iov_V_Vol,   out var vv)  ? vv  : 0;
-                    double iovWVol = double.TryParse(tripSettings.Iov_W_Vol,   out var wv)  ? wv  : 0;
-                    double iovAvg  = double.TryParse(tripSettings.IOVTAvgVolt, out var avg) ? avg : 0;
+                    double iovUVol = double.TryParse(tripSettings.Iov_U_Vol, out var uv) ? uv : 0;
+                    double iovVVol = double.TryParse(tripSettings.Iov_V_Vol, out var vv) ? vv : 0;
+                    double iovWVol = double.TryParse(tripSettings.Iov_W_Vol, out var wv) ? wv : 0;
+                    double iovAvg = double.TryParse(tripSettings.IOVTAvgVolt, out var avg) ? avg : 0;
 
                     // VB: ((trip% * SecRatedVol) / 100 + SecRatedVol) * 2
-                    voltagetrip1_U            = (((iovUVol * secRatedVol) / 100) + secRatedVol) * 2;
-                    voltagetrip1_V            = (((iovVVol * secRatedVol) / 100) + secRatedVol) * 2;
-                    voltagetrip1_W            = (((iovWVol * secRatedVol) / 100) + secRatedVol) * 2;
-                    voltagetrip1_AvgVolt_IOVT = (((iovAvg  * secRatedVol) / 100) + secRatedVol) * 2;
+                    voltagetrip1_U = (((iovUVol * secRatedVol) / 100) + secRatedVol) * 2;
+                    voltagetrip1_V = (((iovVVol * secRatedVol) / 100) + secRatedVol) * 2;
+                    voltagetrip1_W = (((iovWVol * secRatedVol) / 100) + secRatedVol) * 2;
+                    voltagetrip1_AvgVolt_IOVT = (((iovAvg * secRatedVol) / 100) + secRatedVol) * 2;
 
                     // VB: voltagetrip2 taken directly from trip settings (raw amp value)
                     voltagetrip2_U = double.TryParse(tripSettings.Iov_U_Curr, out var uc) ? uc : 0;
@@ -115,6 +127,8 @@ namespace Transformer
                     // FrmBulkMain.MyBtnIOVT.Image = Blink3; -- not in current architecture
                     TimerPLC_IOVT.Interval = 500;
                     TimerPLC_IOVT.Start();
+                    // Start the parallel watch timer (VB: FrmBulkIOVSSVW second timer)
+                    _timerIOVTWatch.Start();
                 }
             }
             catch (Exception ex)
@@ -194,7 +208,7 @@ namespace Transformer
 
                                 pa.GetData_wt230();
                                 IOV_Voltage = Phase_hv == "Three" ? Convert.ToDouble(pa.get_Vavg(Root3)) : Convert.ToDouble(pa.V1);
-                                IOV_Frq     = Convert.ToDouble(pa.Frq);
+                                IOV_Frq = Convert.ToDouble(pa.Frq);
                                 if (double.TryParse(pa.C1?.ToString(), out double c1) && c1 != 0) IOV_Curr1 = c1;
                                 if (double.TryParse(pa.C2?.ToString(), out double c2) && c2 != 0) IOV_Curr2 = c2;
                                 if (double.TryParse(pa.C3?.ToString(), out double c3) && c3 != 0) IOV_curr3 = c3;
@@ -221,7 +235,7 @@ namespace Transformer
                                     pa.tmctl.Finish(0);
                                     PLCIov.writeword("40005", 0);
 
-                                    timestart     = true;
+                                    timestart = true;
                                     test_complte1 = false;
                                     loopcontinous = true;
 
@@ -235,9 +249,9 @@ namespace Transformer
                                 }
                                 else
                                 {
-                                    PLCIov.writeword("40071", (int)(Convert.ToDouble(pa.V1)   < 32769 ? Convert.ToDouble(pa.V1)   * 10 : 0));
-                                    PLCIov.writeword("40073", (int)(Convert.ToDouble(pa.V2)   < 32769 ? Convert.ToDouble(pa.V2)   * 10 : 0));
-                                    PLCIov.writeword("40075", (int)(Convert.ToDouble(pa.V3)   < 32769 ? Convert.ToDouble(pa.V3)   * 10 : 0));
+                                    PLCIov.writeword("40071", (int)(Convert.ToDouble(pa.V1) < 32769 ? Convert.ToDouble(pa.V1) * 10 : 0));
+                                    PLCIov.writeword("40073", (int)(Convert.ToDouble(pa.V2) < 32769 ? Convert.ToDouble(pa.V2) * 10 : 0));
+                                    PLCIov.writeword("40075", (int)(Convert.ToDouble(pa.V3) < 32769 ? Convert.ToDouble(pa.V3) * 10 : 0));
                                     PLCIov.writeword("40083", (int)(Convert.ToDouble(pa.get_Vavg) < 32769 ? Convert.ToDouble(pa.get_Vavg) * 10 : 0));
                                     PLCIov.writeword("40077", (int)(IOV_Curr1 < 32769 ? IOV_Curr1 * 100 : 0));
                                     PLCIov.writeword("40079", (int)(IOV_Curr2 < 32769 ? IOV_Curr2 * 100 : 0));
@@ -286,11 +300,11 @@ namespace Transformer
                             {
                                 PLCIov.writeword("40005", 32);
                                 PLCIov.writeword("40005", 0);
-                                timestart             = true;
-                                test_complte1         = false;
-                                loopcontinous         = true;
+                                timestart = true;
+                                test_complte1 = false;
+                                loopcontinous = true;
                                 GlobalState.IOVComplted = true;
-                                _con2                 = true;
+                                _con2 = true;
                                 pa.tmctl.Finish(0);
                             }
                         }
@@ -300,9 +314,9 @@ namespace Transformer
                             await Save_AllTestResultIOVT("IOVT", "Fail");
                             await SaveHVInducedOverVoltageAsync();
                             PLCIov.writeword("40005", 0);
-                            timestart             = true;
-                            test_complte1         = false;
-                            loopcontinous         = true;
+                            timestart = true;
+                            test_complte1 = false;
+                            loopcontinous = true;
                             GlobalState.IOVComplted = true;
                             pa.tmctl.Finish(0);
                         }
@@ -310,9 +324,9 @@ namespace Transformer
                     else
                     {
                         PLCIov.writeword("40005", 0);
-                        timestart             = true;
-                        test_complte1         = false;
-                        loopcontinous         = true;
+                        timestart = true;
+                        test_complte1 = false;
+                        loopcontinous = true;
                         GlobalState.IOVComplted = true;
                         pa.tmctl.Finish(0);
                     }
@@ -332,9 +346,9 @@ namespace Transformer
         {
             PLCIov.writeword("40005", 32);
             PLCIov.writeword("40010", 1);
-            GlobalState.vbtrip          = true;
+            GlobalState.vbtrip = true;
             GlobalState._indvoltrip_vol = true;
-            pass_fail       = false;
+            pass_fail = false;
             pa.senddata(":INPUT:VOLTAGE:RANGE 600.0E+00");
             Thread.Sleep(100);
 
@@ -351,9 +365,9 @@ namespace Transformer
             MessageBox.Show("Over Voltage Trip", "Trip", MessageBoxButtons.OK, MessageBoxIcon.Warning);
             pa.tmctl.Finish(0);
             TimerPLC_IOVT.Stop();
-            timestart             = true;
-            test_complte1         = false;
-            loopcontinous         = true;
+            timestart = true;
+            test_complte1 = false;
+            loopcontinous = true;
             GlobalState.IOVComplted = true;
             chktime++;
         }
@@ -363,16 +377,16 @@ namespace Transformer
             double currTripRatedCurr = (LVratedCurrA / 2) * 0.02;
             PLCIov.writeword("40010", 1);
             PLCIov.writeword("40005", 32);
-            GlobalState.vbtrip          = true;
+            GlobalState.vbtrip = true;
             GlobalState._indvoltrip_cur = true;
-            pass_fail       = false;
+            pass_fail = false;
             pa.senddata(":INPUT:VOLTAGE:RANGE 600.0E+00");
             Thread.Sleep(100);
 
             string tripPhase = IOV_Curr1 > voltagetrip2_U ? "R Phase Over Current Trip"
                              : IOV_Curr2 > voltagetrip2_V ? "Y Phase Over Current Trip"
                              : "B Phase Over Current Trip";
-            double tripCurr  = IOV_Curr1 > voltagetrip2_U ? IOV_Curr1
+            double tripCurr = IOV_Curr1 > voltagetrip2_U ? IOV_Curr1
                              : IOV_Curr2 > voltagetrip2_V ? IOV_Curr2 : IOV_curr3;
             double tripLimit = IOV_Curr1 > voltagetrip2_U ? voltagetrip2_U
                              : IOV_Curr2 > voltagetrip2_V ? voltagetrip2_V : voltagetrip2_W;
@@ -387,9 +401,9 @@ namespace Transformer
             await SaveHVInducedOverVoltageAsync();
 
             MessageBox.Show(tripPhase, "Trip", MessageBoxButtons.OK, MessageBoxIcon.Warning);
-            timestart             = true;
-            test_complte1         = false;
-            loopcontinous         = true;
+            timestart = true;
+            test_complte1 = false;
+            loopcontinous = true;
             GlobalState.IOVComplted = true;
             pa.tmctl.Finish(0);
             TimerPLC_IOVT.Stop();
@@ -402,9 +416,9 @@ namespace Transformer
             PLCIov.writeword("40010", 1);
             pa.senddata(":INPUT:VOLTAGE:RANGE 600.0E+00");
             Thread.Sleep(100);
-            GlobalState.vbtrip          = true;
+            GlobalState.vbtrip = true;
             GlobalState._indvoltrip_vol = true;
-            pass_fail       = false;
+            pass_fail = false;
 
             double secRatedVol = Convert.ToDouble(transformer?.SecondaryVoltage ?? 0);
             double perErr = secRatedVol != 0 ? ((voltagetrip1_U - secRatedVol) / secRatedVol) * 100 : 0;
@@ -417,9 +431,9 @@ namespace Transformer
             await SaveHVInducedOverVoltageAsync();
 
             MessageBox.Show("Over Voltage Trip", "Trip", MessageBoxButtons.OK, MessageBoxIcon.Warning);
-            timestart             = true;
-            test_complte1         = false;
-            loopcontinous         = true;
+            timestart = true;
+            test_complte1 = false;
+            loopcontinous = true;
             GlobalState.IOVComplted = true;
             pa.tmctl.Finish(0);
             TimerPLC_IOVT.Stop();
@@ -430,9 +444,9 @@ namespace Transformer
         {
             PLCIov.writeword("40010", 1);
             PLCIov.writeword("40005", 32);
-            GlobalState.vbtrip          = true;
+            GlobalState.vbtrip = true;
             GlobalState._indvoltrip_cur = true;
-            pass_fail       = false;
+            pass_fail = false;
             pa.senddata(":INPUT:VOLTAGE:RANGE 600.0E+00");
             Thread.Sleep(100);
 
@@ -447,13 +461,137 @@ namespace Transformer
             await SaveHVInducedOverVoltageAsync();
 
             MessageBox.Show("Over Current Trip", "Trip", MessageBoxButtons.OK, MessageBoxIcon.Warning);
-            timestart             = true;
-            test_complte1         = false;
-            loopcontinous         = true;
+            timestart = true;
+            test_complte1 = false;
+            loopcontinous = true;
             GlobalState.IOVComplted = true;
             pa.tmctl.Finish(0);
             TimerPLC_IOVT.Stop();
             chktime++;
+        }
+
+        // ── Parallel IOVT watch timer tick (VB: FrmBulkIOVSSVW second timer) ──────
+        // Runs at 500 ms in parallel with TimerPLC_IOVT, polling the flag fields
+        // set by the PLC loop (test_started1, StopWatch completion, IOVComplted,
+        // IOVTPageLoadCalled) — mirrors the VB two-timer parallel execution model.
+        private async void TimerIOVTWatch_Tick(object sender, EventArgs e)
+        {
+            await HandleIOVTStopWatchLogic();
+        }
+
+        // ── IOVT StopWatch + IOVComplted + IOVTPageLoadCalled logic ─────────
+        // VB source: FrmBulkIOVSSVW.TimerPLC_Tick (merged — single-form architecture).
+        // Polled by _timerIOVTWatch running in parallel with TimerPLC_IOVT.
+        private async Task HandleIOVTStopWatchLogic()
+        {
+            try
+            {
+                // VB: If test_started1 Then
+                if (test_started1)
+                {
+                    test_started1 = false;
+
+                    // VB: Ptimer.BringToFront() / Label48.BringToFront() / StopWatch1.BringToFront()
+                    // Ptimer, Label48 not in current designer — skipped
+                    Ptimer.BringToFront();
+                    Ptimer.Visible = true;
+
+                    IOVTTestSetTime = Convert.ToDouble(transformer?.Time ?? 0);
+
+                    _stopWatch1.SetTime = (int)IOVTTestSetTime;
+                    _stopWatch1.CurrentTest = CurrentTest1;
+
+                    _stopWatch1.OnTick = (testKey, remaining) =>
+                    {
+                        //if (testKey == "a8")
+                        IOVTTestTime = IOVTTestSetTime - remaining;
+                    };
+
+                    _stopWatch1.Running = true;
+                }
+
+                if (_stopWatch1.IsCompleted)
+                {
+                    Ptimer.Visible = false;
+
+                    _stopWatch1.Running = false;
+                    test_complte1 = true;
+                    _stopWatch1.IsCompleted = false;
+                }
+
+                if (lblTrip2 != null) lblTrip2.Visible = false;
+
+                if (splitContainer?.Panel2 != null)
+                    splitContainer.Panel2.AutoScrollPosition = new System.Drawing.Point(0, 500);
+
+                // VB: If k = 1 Then IOVHV()
+                // IOVHV() not found in current architecture — commented
+                // if (k == 1) IOVHV();
+
+                // VB: If IOVComplted Then
+                if (GlobalState.IOVComplted)
+                {
+                    test_started1 = false;
+                    test_complte1 = false;
+
+                    // VB: If k = 1 Then TxtIndVol.Text = varstring
+                    if (k == 1)
+                    {
+                        txtInducedVoltage.Text = varstring;
+                    }
+
+                    // VB: If k = 10 Then (cleanup block)
+                    if (k == 10)
+                    {
+                        GlobalState.IOVComplted = false;
+                        IOV_Curr1 = 0;
+                        IOV_Curr2 = 0;
+                        IOV_curr3 = 0;
+                        TimerPLC_IOVT.Stop();
+                        _timerIOVTWatch.Stop();
+
+                        label120.Visible = false;
+                        lblsrno_1.Visible = false;
+
+                        cmbHVsrno.Enabled = true;
+                        cmbHVsrno.Enabled = true;
+
+                        lblmsg2.Visible = false;
+
+                        // VB: If Not _con2 Then Values_Chk()
+                        // Values_Chk() not found in current architecture — commented
+                        // if (!_con2) Values_Chk();
+
+                        k = 0;
+                    }
+                    k += 1;
+                }
+
+                // VB: If IOVTPageLoadCalled Then
+                if (GlobalState.IOVTPageLoadCalled)
+                {
+                    //lblmsg2.Start = false;
+                    lblmsg2.Visible = false;
+
+                    GlobalState.IOVTPageLoadCalled = false;
+                    // Stop the parallel watch timer — next test will restart it
+                    _timerIOVTWatch.Stop();
+
+                    // VB: If HTHT.Keys(_TestNo2) = "11" Then _testName = "IOV"
+                    //     ElseIf HTHT.Keys(_TestNo2) = "12" Then _testName = "HV"
+                    if (HTHT.Count > GlobalState._TestNo2)
+                    {
+                        string nextKey = HTHT.Keys[GlobalState._TestNo2].ToString();
+                        if (nextKey == "11") _testName = "IOV";
+                        else if (nextKey == "12") _testName = "HV";
+                    }
+                    h1 = 1;
+                }
+            }
+            catch (Exception ex)
+            {
+                _logger.LogError("TransformerTestingForm.HandleIOVTStopWatchLogic", ex);
+            }
         }
 
         // ── Save IOVT result ──────────────────────────────────────────────────
@@ -461,23 +599,23 @@ namespace Transformer
         {
             try
             {
-                string remark     = string.Empty;
+                string remark = string.Empty;
                 string conclusion = string.Empty;
 
                 if (result != "Pass")
                 {
-                    remark     = "Test Voltage is not withstood as specified in the standard.";
+                    remark = "Test Voltage is not withstood as specified in the standard.";
                     conclusion = "The sample tested does not comply with the requirements of the clause 11.2 of IS 2026 (Part-3) 2018 for the test conducted.";
                 }
 
                 await _testManager.SaveIOVTTestResultAsync(
-                    mainId:     GlobalState.BulkMainID,
-                    srno:       _currentSerialNumber,
-                    lot:        _currentLotId.ToString(),
-                    testType:   testType,
-                    tapNo:      (int)GlobalState._TapNo2,
-                    result:     result,
-                    remark:     remark,
+                    mainId: GlobalState.BulkMainID,
+                    srno: _currentSerialNumber,
+                    lot: _currentLotId.ToString(),
+                    testType: testType,
+                    tapNo: (int)GlobalState._TapNo2,
+                    result: result,
+                    remark: remark,
                     conclusion: conclusion);
             }
             catch (Exception ex)

@@ -140,6 +140,7 @@ namespace Transformer
         private CancellationTokenSource _hv;
         private System.Windows.Forms.Timer TimerPLC_IOVT = new System.Windows.Forms.Timer();
         private System.Windows.Forms.Timer timer3 = new System.Windows.Forms.Timer();
+        private System.Windows.Forms.Timer _timerIOVTWatch = new System.Windows.Forms.Timer(); // VB: FrmBulkIOVSSVW second timer polling flags in parallel
         private System.Windows.Forms.Timer timerDischarge = new System.Windows.Forms.Timer();
         // Insulation meter fields
         private int MeterTime = 0;
@@ -366,6 +367,9 @@ namespace Transformer
             timer3.Interval = 1000;
             timer3.Tick += Timer3_Tick;
             timerDischarge.Tick += TimerDischarge_Tick;
+            // VB: FrmBulkIOVSSVW second timer — polls IOVT flags in parallel with TimerPLC_IOVT
+            _timerIOVTWatch.Interval = 500;
+            _timerIOVTWatch.Tick += TimerIOVTWatch_Tick;
         }
 
         private void TimerDischarge_Tick(object? sender, EventArgs e)
