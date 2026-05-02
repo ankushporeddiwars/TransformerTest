@@ -77,6 +77,12 @@ namespace Transformer.Infrastructure.Migrations
                     b.Property<string>("lblSecondary")
                         .HasColumnType("nvarchar(max)");
 
+                    b.Property<string>("win_descg1")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<string>("win_descg2")
+                        .HasColumnType("nvarchar(max)");
+
                     b.ToTable((string)null);
 
                     b.ToView(null, (string)null);
@@ -153,6 +159,37 @@ namespace Transformer.Infrastructure.Migrations
                     b.ToTable((string)null);
 
                     b.ToView(null, (string)null);
+                });
+
+            modelBuilder.Entity("Transformer.Domain.Entities.AllTestUploadImageTAT", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("int");
+
+                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("Id"));
+
+                    b.Property<string>("FileName")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<string>("Lot")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<int?>("MainID")
+                        .HasColumnType("int");
+
+                    b.Property<string>("SrNo")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<string>("TestName")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<byte[]>("UploadedImage")
+                        .HasColumnType("varbinary(max)");
+
+                    b.HasKey("Id");
+
+                    b.ToTable("AllTest_UploadImage_TAT");
                 });
 
             modelBuilder.Entity("Transformer.Domain.Entities.ConnectionMaster", b =>
@@ -479,6 +516,63 @@ namespace Transformer.Infrastructure.Migrations
                     b.ToTable("DesignDataEntities");
                 });
 
+            modelBuilder.Entity("Transformer.Domain.Entities.FaultData", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("int")
+                        .HasColumnName("id");
+
+                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("Id"));
+
+                    b.Property<string>("DesignValue")
+                        .HasMaxLength(50)
+                        .HasColumnType("nvarchar(50)")
+                        .HasColumnName("designvalue");
+
+                    b.Property<string>("FaultDesc")
+                        .HasMaxLength(500)
+                        .HasColumnType("nvarchar(500)")
+                        .HasColumnName("faultdesc");
+
+                    b.Property<DateTime?>("FaultTime")
+                        .HasColumnType("datetime2")
+                        .HasColumnName("faulttime");
+
+                    b.Property<string>("FaultType")
+                        .HasMaxLength(20)
+                        .HasColumnType("nvarchar(20)")
+                        .HasColumnName("faulttype");
+
+                    b.Property<string>("OverValue")
+                        .HasMaxLength(50)
+                        .HasColumnType("nvarchar(50)")
+                        .HasColumnName("overvalue");
+
+                    b.Property<double?>("PerError")
+                        .HasColumnType("float")
+                        .HasColumnName("per_error");
+
+                    b.Property<string>("Rating")
+                        .HasMaxLength(50)
+                        .HasColumnType("nvarchar(50)")
+                        .HasColumnName("rating");
+
+                    b.Property<string>("Srno")
+                        .HasMaxLength(100)
+                        .HasColumnType("nvarchar(100)")
+                        .HasColumnName("srno");
+
+                    b.Property<string>("TestName")
+                        .HasMaxLength(250)
+                        .HasColumnType("nvarchar(250)")
+                        .HasColumnName("testname");
+
+                    b.HasKey("Id");
+
+                    b.ToTable("FaultData");
+                });
+
             modelBuilder.Entity("Transformer.Domain.Entities.HVTestResult", b =>
                 {
                     b.Property<int>("ID")
@@ -577,6 +671,43 @@ namespace Transformer.Infrastructure.Migrations
                     b.HasIndex("TransformerTestId");
 
                     b.ToTable("HighVoltageTests");
+                });
+
+            modelBuilder.Entity("Transformer.Domain.Entities.IOVTTestResult", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("int");
+
+                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("Id"));
+
+                    b.Property<string>("Conclusion")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<string>("Lot")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<int?>("MainID")
+                        .HasColumnType("int");
+
+                    b.Property<string>("Remark")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<string>("Result")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<string>("Srno")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<int?>("TapNo")
+                        .HasColumnType("int");
+
+                    b.Property<string>("TestType")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.HasKey("Id");
+
+                    b.ToTable("IOVTTestResult");
                 });
 
             modelBuilder.Entity("Transformer.Domain.Entities.InducedOverVoltageTest", b =>
@@ -766,6 +897,43 @@ namespace Transformer.Infrastructure.Migrations
                     b.HasIndex("TransformerTestId");
 
                     b.ToTable("InsulationTests");
+                });
+
+            modelBuilder.Entity("Transformer.Domain.Entities.LLTestResult", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("int");
+
+                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("Id"));
+
+                    b.Property<string>("Conclusion")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<string>("Lot")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<int?>("MainID")
+                        .HasColumnType("int");
+
+                    b.Property<string>("Remark")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<string>("Result")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<string>("Srno")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<int?>("TapNo")
+                        .HasColumnType("int");
+
+                    b.Property<string>("TestType")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.HasKey("Id");
+
+                    b.ToTable("LLTestResult");
                 });
 
             modelBuilder.Entity("Transformer.Domain.Entities.LoadLossTest", b =>
@@ -972,29 +1140,6 @@ namespace Transformer.Infrastructure.Migrations
                     b.ToTable("LotTransformers");
                 });
 
-            modelBuilder.Entity("Transformer.Domain.Entities.MetalMaster", b =>
-                {
-                    b.Property<int>("MetalId")
-                        .ValueGeneratedOnAdd()
-                        .HasColumnType("int")
-                        .HasColumnName("METALID");
-
-                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("MetalId"));
-
-                    b.Property<string>("MetalName")
-                        .HasMaxLength(50)
-                        .HasColumnType("varchar(50)")
-                        .HasColumnName("METALNAME");
-
-                    b.Property<double?>("MetalVal")
-                        .HasColumnType("float")
-                        .HasColumnName("METALVAL");
-
-                    b.HasKey("MetalId");
-
-                    b.ToTable("METALMASTER");
-                });
-
             modelBuilder.Entity("Transformer.Domain.Entities.MasterData", b =>
                 {
                     b.Property<int>("Id")
@@ -1029,6 +1174,29 @@ namespace Transformer.Infrastructure.Migrations
                     b.HasKey("Id");
 
                     b.ToTable("MasterData");
+                });
+
+            modelBuilder.Entity("Transformer.Domain.Entities.MetalMaster", b =>
+                {
+                    b.Property<int>("MetalId")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("int")
+                        .HasColumnName("METALID");
+
+                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("MetalId"));
+
+                    b.Property<string>("MetalName")
+                        .HasMaxLength(50)
+                        .HasColumnType("nvarchar(50)")
+                        .HasColumnName("METALNAME");
+
+                    b.Property<double?>("MetalVal")
+                        .HasColumnType("float")
+                        .HasColumnName("METALVAL");
+
+                    b.HasKey("MetalId");
+
+                    b.ToTable("METALMASTER");
                 });
 
             modelBuilder.Entity("Transformer.Domain.Entities.NLLTestResult", b =>
@@ -1100,9 +1268,6 @@ namespace Transformer.Infrastructure.Migrations
                     b.Property<decimal?>("Frequency")
                         .HasColumnType("decimal(18,2)");
 
-                    b.Property<float?>("Frq")
-                        .HasColumnType("real");
-
                     b.Property<string>("GuarNoLoadLoss")
                         .HasColumnType("nvarchar(max)");
 
@@ -1168,6 +1333,71 @@ namespace Transformer.Infrastructure.Migrations
                     b.HasIndex("TransformerTestId");
 
                     b.ToTable("NoLoadLossTests");
+                });
+
+            modelBuilder.Entity("Transformer.Domain.Entities.OrderSampleDetailTAT", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("int");
+
+                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("Id"));
+
+                    b.Property<string>("Lot")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<int?>("MainID")
+                        .HasColumnType("int");
+
+                    b.Property<string>("SampleDetails")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<string>("SampleSpec")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<int?>("SampleSrno")
+                        .HasColumnType("int");
+
+                    b.Property<string>("Srno")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.HasKey("Id");
+
+                    b.ToTable("OrderSampleDetail_TAT");
+                });
+
+            modelBuilder.Entity("Transformer.Domain.Entities.OrderTestDetailTAT", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("int");
+
+                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("Id"));
+
+                    b.Property<string>("Lot")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<int?>("MainID")
+                        .HasColumnType("int");
+
+                    b.Property<bool?>("Showdata")
+                        .HasColumnType("bit");
+
+                    b.Property<string>("Srno")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<string>("TestDetails")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<string>("TestSpec")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<int?>("TestSrno")
+                        .HasColumnType("int");
+
+                    b.HasKey("Id");
+
+                    b.ToTable("OrderTestDetail_TAT");
                 });
 
             modelBuilder.Entity("Transformer.Domain.Entities.PhaseMaster", b =>
@@ -1484,6 +1714,112 @@ namespace Transformer.Infrastructure.Migrations
                     b.HasIndex("ResistanceMeasurementId");
 
                     b.ToTable("ResistanceMeasurementReadings");
+                });
+
+            modelBuilder.Entity("Transformer.Domain.Entities.TOrderTAT", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("int");
+
+                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("Id"));
+
+                    b.Property<string>("ApprovedBy")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<string>("ApprovedByDesg")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<string>("CustAddr")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<DateTime?>("FromTestDate")
+                        .HasColumnType("datetime2");
+
+                    b.Property<string>("HeadOfLab")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<string>("HeadOfLabDesg")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<string>("Lot")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<int?>("MainID")
+                        .HasColumnType("int");
+
+                    b.Property<string>("Note1")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<string>("Note2")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<string>("Note3")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<string>("Note4")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<string>("SampleCode")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<string>("SampleRemark")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<string>("Srno")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<string>("TestedBy")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<string>("TestedByDesg")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<DateTime?>("ToTestDate")
+                        .HasColumnType("datetime2");
+
+                    b.Property<string>("WitnessBy")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<string>("WitnessByDesg")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<string>("WitnessDesg1")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<string>("WitnessDesg2")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<string>("WitnessDesg3")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<string>("WitnessDesg4")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<string>("WitnessName1")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<string>("WitnessName2")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<string>("WitnessName3")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<string>("WitnessName4")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<string>("WoId")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<DateTime?>("WoIdate")
+                        .HasColumnType("datetime2");
+
+                    b.Property<DateTime?>("WoIssueDate")
+                        .HasColumnType("datetime2");
+
+                    b.HasKey("Id");
+
+                    b.ToTable("torder_TAT");
                 });
 
             modelBuilder.Entity("Transformer.Domain.Entities.TblCTPanel", b =>
@@ -2445,7 +2781,7 @@ namespace Transformer.Infrastructure.Migrations
                     b.Property<int>("Rating")
                         .HasColumnType("int");
 
-                    b.Property<int?>("RefTemprature")
+                    b.Property<int>("RefTemprature")
                         .HasColumnType("int");
 
                     b.Property<int>("ReferenceStandard")
@@ -2559,7 +2895,7 @@ namespace Transformer.Infrastructure.Migrations
                     b.Property<int?>("Winding")
                         .HasColumnType("int");
 
-                    b.Property<int?>("WindingMaterial")
+                    b.Property<int>("WindingMaterial")
                         .HasColumnType("int");
 
                     b.Property<int>("WindingPrimary")

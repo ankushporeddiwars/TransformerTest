@@ -195,4 +195,67 @@ namespace Transformer.Infrastructure.Repositories
             catch (Exception ex) { _logger.LogError($"NLLTestResult: GetByMainIdAsync failed for MainID {mainId}", ex); throw; }
         }
     }
+
+    public class IOVTTestResultRepository : TestRepository<IOVTTestResult>, IIOVTTestResultRepository
+    {
+        public IOVTTestResultRepository(AppDbContext context, ILogger logger) : base(context, logger) { }
+
+        public override async Task<IEnumerable<IOVTTestResult>> GetByTransformerTestIdAsync(int transformerTestId)
+        {
+            try { return await _dbSet.Where(x => x.MainID == transformerTestId).ToListAsync(); }
+            catch (Exception ex) { _logger.LogError($"IOVTTestResult: GetByTransformerTestIdAsync failed for ID {transformerTestId}", ex); throw; }
+        }
+
+        public override async Task<IOVTTestResult?> GetByCompositeKeyAsync(int mainId, int lotId, string serialNumber)
+        {
+            try { return await _dbSet.FirstOrDefaultAsync(x => x.MainID == mainId && x.Lot == lotId.ToString() && x.Srno == serialNumber); }
+            catch (Exception ex) { _logger.LogError($"IOVTTestResult: GetByCompositeKeyAsync failed", ex); throw; }
+        }
+
+        public async Task<IEnumerable<IOVTTestResult>> GetByMainIdAsync(int mainId)
+        {
+            try { return await _dbSet.Where(x => x.MainID == mainId).ToListAsync(); }
+            catch (Exception ex) { _logger.LogError($"IOVTTestResult: GetByMainIdAsync failed for MainID {mainId}", ex); throw; }
+        }
+    }
+
+    public class HVTestResultRepository : TestRepository<HVTestResult>, IHVTestResultRepository
+    {
+        public HVTestResultRepository(AppDbContext context, ILogger logger) : base(context, logger) { }
+
+        public override async Task<IEnumerable<HVTestResult>> GetByTransformerTestIdAsync(int transformerTestId)
+        {
+            try { return await _dbSet.Where(x => x.TransformerTestID == transformerTestId).ToListAsync(); }
+            catch (Exception ex) { _logger.LogError($"HVTestResult: GetByTransformerTestIdAsync failed for ID {transformerTestId}", ex); throw; }
+        }
+
+        public override async Task<HVTestResult?> GetByCompositeKeyAsync(int mainId, int lotId, string serialNumber)
+        {
+            try { return await _dbSet.FirstOrDefaultAsync(x => x.TransformerTestID == mainId && x.Lot == lotId.ToString() && x.Srno == serialNumber); }
+            catch (Exception ex) { _logger.LogError($"HVTestResult: GetByCompositeKeyAsync failed", ex); throw; }
+        }
+
+        public async Task<IEnumerable<HVTestResult>> GetByMainIdAsync(int mainId)
+        {
+            try { return await _dbSet.Where(x => x.TransformerTestID == mainId).ToListAsync(); }
+            catch (Exception ex) { _logger.LogError($"HVTestResult: GetByMainIdAsync failed for MainID {mainId}", ex); throw; }
+        }
+
+        public async Task DeleteByCompositeKeyAsync(int mainId, string srno, string lot, string tapNo, string testType)
+        {
+            try
+            {
+                var existing = await _dbSet
+                    .Where(x => x.TransformerTestID == mainId && x.Srno == srno && x.Lot == lot
+                             && x.TapNo == tapNo && x.TestType == testType)
+                    .ToListAsync();
+                if (existing.Any())
+                {
+                    _dbSet.RemoveRange(existing);
+                    await _context.SaveChangesAsync();
+                }
+            }
+            catch (Exception ex) { _logger.LogError($"HVTestResult: DeleteByCompositeKeyAsync failed", ex); throw; }
+        }
+    }
 }

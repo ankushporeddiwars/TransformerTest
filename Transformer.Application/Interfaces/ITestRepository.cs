@@ -33,4 +33,13 @@ namespace Transformer.Applications.Interfaces
     {
         Task<IEnumerable<NLLTestResult>> GetByMainIdAsync(int mainId);
     }
+    public interface IIOVTTestResultRepository : ITestRepository<IOVTTestResult>
+    {
+        Task<IEnumerable<IOVTTestResult>> GetByMainIdAsync(int mainId);
+    }
+    public interface IHVTestResultRepository : ITestRepository<HVTestResult>
+    {
+        Task<IEnumerable<HVTestResult>> GetByMainIdAsync(int mainId);
+        Task DeleteByCompositeKeyAsync(int mainId, string srno, string lot, string tapNo, string testType);
+    }
 }

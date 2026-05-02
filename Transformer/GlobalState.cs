@@ -12,7 +12,19 @@ namespace Transformer
         public static double _TapNo2 = 0;
         public static bool RTDMsgDisplay = false;
         public static int RTDMsgDisplayMsg = 0;
-        public static bool VoltagePageLoadCalled=false;
+        public static bool VoltagePageLoadCalled = false;
         public static bool voltagecompleted = false;
+        public static bool IOVTPageLoadCalled = false;
+        public static bool IOVComplted = false;
+        public static bool hvmsgtrue = false;
+        public static bool _HVTrip = false;
+        public static bool _LVTrip = false;
+        public static bool _nlltrip = false;
+        public static bool vbtrip = false;
+        public static bool _indvoltrip_vol = false;
+        public static bool _indvoltrip_cur = false;
+        public static bool _lltrip = false;
+        public static string SerialNo;
+        public static string SerialNo1;
     }
 }

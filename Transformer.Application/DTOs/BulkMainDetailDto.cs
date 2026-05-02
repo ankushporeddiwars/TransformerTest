@@ -14,5 +14,7 @@ namespace Transformer.Applications.DTOs
         public double  MetalvalSec   { get; set; }
         public string? WindPhConn    { get; set; }
         public double  RefTemp       { get; set; }
+        public string? win_descg1    { get; set; }
+        public string? win_descg2    { get; set; }
     }
 }

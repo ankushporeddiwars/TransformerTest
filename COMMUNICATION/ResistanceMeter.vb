@@ -18,29 +18,9 @@ Public Class ResistanceMeter
     Public Sub New(ByVal _con1 As Microsoft.Data.SqlClient.SqlConnection)
         con1 = _con1
         Dim DTSettings As DataTable = GetDataTable("select * from InstrumentSettings where instrumenttype='Insulation Resistance'")
-        instid = DTSettings.Rows(0)("instid")
-        Select Case DTSettings.Rows(0)("instid")
-            Case 22
-                Init()
-                MSComm1.PortName = DTSettings.Rows(0)("ComPort")
-                MSComm1.BaudRate = DTSettings.Rows(0)("BaudRate")
-                MSComm1.Parity = DTSettings.Rows(0)("Parity")
-                MSComm1.DataBits = DTSettings.Rows(0)("DataBits")
-                MSComm1.StopBits = DTSettings.Rows(0)("StopBits")
-                MSComm1.Handshake = 0
-            Case 29
-                AddHandler MSComm1.DataReceived, AddressOf MSComm1_DataReceived
-            Case 30
-                raytechinit()
-                MSComm1.PortName = DTSettings.Rows(0)("ComPort")
-                MSComm1.BaudRate = DTSettings.Rows(0)("BaudRate")
-                MSComm1.Parity = DTSettings.Rows(0)("Parity")
-                MSComm1.DataBits = DTSettings.Rows(0)("DataBits")
-                MSComm1.StopBits = DTSettings.Rows(0)("StopBits")
-                MSComm1.Handshake = 0
-                AddHandler MSComm1.DataReceived, AddressOf MSComm1_DataReceived
-            Case 34
-
+        instid = DTSettings.Rows(0)("Id")
+        Select Case DTSettings.Rows(0)("Id")
+            Case 2
                 objXWRM.ConnectPortName = DTSettings.Rows(0)("id")
                 objXWRM.ConnectCon()
 

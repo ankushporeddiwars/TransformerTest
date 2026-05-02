@@ -11,6 +11,8 @@ using Microsoft.Data.SqlClient;
 using Communication;
 using static System.Windows.Forms.VisualStyles.VisualStyleElement.StartPanel;
 using System.Reflection;
+using System.Drawing;
+using Transformer.Applications.Interfaces;
 
 namespace Transformer
 {
@@ -47,8 +49,6 @@ namespace Transformer
         private bool PanelOn = false;
         private bool StartTest_1 = false;
         private bool StartTest_2 = false;
-        private string SerialNo;
-        private string SerialNo1;
         private IEnumerable<TransformerTest> manufacturers;
         private int index_select1;
         private int index_select2;
@@ -100,8 +100,6 @@ namespace Transformer
         private bool _isolator = false;
         private bool _partition = false;
         private bool _mastercurrent = false;
-        private bool _HVTrip = false;
-        private bool _LVTrip = false;
         private bool _mcbcurrent = false;
         private int Teststarted = 0;
         private object _lvpartno;
@@ -138,6 +136,19 @@ namespace Transformer
         private TblCTPanel _tblPanel;
         private CancellationTokenSource _llCts;
         private CancellationTokenSource _nllCts;
+        private CancellationTokenSource _iovt;
+        private CancellationTokenSource _hv;
+        private System.Windows.Forms.Timer TimerPLC_IOVT = new System.Windows.Forms.Timer();
+        private System.Windows.Forms.Timer timer3 = new System.Windows.Forms.Timer();
+        private System.Windows.Forms.Timer timerDischarge = new System.Windows.Forms.Timer();
+        // Insulation meter fields
+        private int MeterTime = 0;
+        private string MT_metrelstring = string.Empty;
+        private string buff1 = string.Empty;
+        private double Volt1 = 0;
+        private string _iunit = string.Empty;
+        private bool insulationcomplted = false;
+        private int dgvindex1 = 0;
         private double frq;
         private double secRatedVol;
         private double voltagetrip_U;
@@ -149,8 +160,6 @@ namespace Transformer
         private double Current_W;
         private double rated_power;
         private bool nllcompleted;
-        private bool _nlltrip = false;
-        private bool vbtrip = false;
         private double overvalue = 0;
         private bool Nllthreadcompleted = false;
         private bool NLLPageLoadCalled = false;
@@ -172,8 +181,10 @@ namespace Transformer
         //Instrument Intialization
         private ResistanceMeter RM;
         private RatioMeter Ra;
-
-
+        private InsulationTester IT;
+        private FrmHVMessageBox hvmsgBox;
+        private FrmLVMessgaeBox msgbox;
+        private int tcount;
         // strsql -- VB: used for raw SQL inserts into faultdata; UpdateData not in current project
         // private string strsql = string.Empty;
 
@@ -185,11 +196,36 @@ namespace Transformer
         {
             InitializeComponent();
             SetupMaterialDesign();
-            lblTrip1 = lblTrip1 ?? new LabelMsg { Visible = false, Msg = "Emergency Stopped" };
-            lblTrip2 = lblTrip2 ?? new LabelMsg { Visible = false, Msg = "Emergency Stopped" };
-            lblconnect1 = lblconnect1 ?? new LabelMsg();
-            lblconnect2 = lblconnect2 ?? new LabelMsg();
-            lblVoltDecreasing = lblVoltDecreasing ?? new LabelMsg();
+            lblTrip1 = lblTrip1 ?? new LabelMsg { Visible = false, Msg = "Emergency Stopped", AutoSize = true };
+            lblTrip2 = lblTrip2 ?? new LabelMsg { Visible = false, Msg = "Emergency Stopped", AutoSize = true };
+            lblconnect1 = lblconnect1 ?? new LabelMsg { Visible = false, AutoSize = true };
+            lblconnect2 = lblconnect2 ?? new LabelMsg { Visible = false, AutoSize = true };
+            lblVoltDecreasing = lblVoltDecreasing ?? new LabelMsg { Visible = false, AutoSize = true };
+            LblVG = LblVG ?? new LabelMsg { Visible = false, AutoSize = true };
+
+            pnlLeft.Controls.Add(lblTrip1);
+            lblTrip1.Location = new Point(10, 20);
+            lblTrip1.BringToFront();
+
+            pnlRight.Controls.Add(lblTrip2);
+            lblTrip2.Location = new Point(10, 20);
+            lblTrip2.BringToFront();
+
+            pnlLeft.Controls.Add(lblconnect1);
+            lblconnect1.Location = new Point(10, 60);
+            lblconnect1.BringToFront();
+
+            pnlRight.Controls.Add(lblconnect2);
+            lblconnect2.Location = new Point(10, 60);
+            lblconnect2.BringToFront();
+
+            pnlRight.Controls.Add(lblVoltDecreasing);
+            lblVoltDecreasing.Location = new Point(10, 100);
+            lblVoltDecreasing.BringToFront();
+
+            pnlLeft.Controls.Add(LblVG);
+            LblVG.Location = new Point(10, 140);
+            LblVG.BringToFront();
 
             _transformerService = transformerService;
             _masterDataService = masterDataService;
@@ -235,6 +271,14 @@ namespace Transformer
             SetInputBackColorRecursive(this);
             pnlTestParameter.VisibleChanged += (s, ev) => { if (pnlTestParameter.Visible) SetInputBackColorRecursive(pnlTestParameter); };
             pnlHvTestParameters.VisibleChanged += (s, ev) => { if (pnlHvTestParameters.Visible) SetInputBackColorRecursive(pnlHvTestParameters); };
+            // Set splitter to 40% left / 60% right and keep ratio on resize
+            splitContainer.SplitterDistance = (int)(splitContainer.Width * 0.40);
+            splitContainer.SplitterMoved += (s, ev) => { }; // allow manual drag
+            this.Resize += (s, ev) =>
+            {
+                if (splitContainer.Width > 0)
+                    splitContainer.SplitterDistance = (int)(splitContainer.Width * 0.40);
+            };
         }
 
         private static void SetInputBackColorRecursive(Control parent)
@@ -319,6 +363,24 @@ namespace Transformer
             _slideTimer.Tick += SlideTimer_Tick;
             _slideTimerRight = new System.Windows.Forms.Timer { Interval = 10 };
             _slideTimerRight.Tick += SlideTimerRight_Tick;
+            timer3.Interval = 1000;
+            timer3.Tick += Timer3_Tick;
+            timerDischarge.Tick += TimerDischarge_Tick;
+        }
+
+        private void TimerDischarge_Tick(object? sender, EventArgs e)
+        {
+            lblTime.Visible = true;
+
+            if (tcount >= 1)
+            {
+                lblTime.Text = "Discharging ...";
+                lblTime.Visible = false;
+                timerDischarge.Stop();
+                tcount = 0;
+            }
+
+            tcount++;
         }
 
         protected override void OnLoad(EventArgs e)
@@ -328,6 +390,17 @@ namespace Transformer
             this.MaximumSize = Screen.GetWorkingArea(this).Size;
             this.MinimumSize = new Size(1280, 720);
             _ = InitializeFormAsync();
+            hvmsgBox = Application.OpenForms.OfType<FrmHVMessageBox>().FirstOrDefault();
+            if (hvmsgBox == null)
+            {
+                hvmsgBox = new FrmHVMessageBox();
+            }
+
+            msgbox = Application.OpenForms.OfType<FrmLVMessgaeBox>().FirstOrDefault();
+            if (msgbox == null)
+            {
+                msgbox = new FrmLVMessgaeBox();
+            }
         }
 
         private async Task InitializeFormAsync()
@@ -395,7 +468,7 @@ namespace Transformer
 
                     var bulkDetail = await DbScopeAsync(sp =>
                         (sp?.GetRequiredService<TransformerService>() ?? _transformerService)
-                            .GetBulkMainDetailAsync(GlobalState.BulkMainID, SerialNo));
+                            .GetBulkMainDetailAsync(GlobalState.BulkMainID, GlobalState.SerialNo));
 
                     if (bulkDetail != null)
                     {
@@ -462,9 +535,9 @@ namespace Transformer
                 manufacturers = await _transformerService.GetAllAsync();
                 var manufacturerList = manufacturers.ToList();
                 manufacturerList.Insert(0, new TransformerTest { Id = 0, Make = "Select One" });
-                cmbManufacturer.DataSource = manufacturerList;
                 cmbManufacturer.DisplayMember = "Make";
                 cmbManufacturer.ValueMember = "Id";
+                cmbManufacturer.DataSource = manufacturerList;
                 GlobalState.BulkMainID = Convert.ToInt32(cmbManufacturer.SelectedValue);
             }
             catch (Exception ex)
@@ -512,6 +585,7 @@ namespace Transformer
             btnSave.Click += async (s, e) => await SaveWindingResistanceTestAsync();
             btnRatioSave.Click += async (s, e) => await SaveVoltageRatioTestAsync();
             btnSaveIR.Click += async (s, e) => await SaveInsulationTestAsync();
+            InitializeCheckboxPanelEvents();
         }
 
         private async Task LoadDefaultDataAsync()
@@ -525,11 +599,11 @@ namespace Transformer
                 UtilityClass.BindComboBox<Dropdown>(cmbTime, (IList<Dropdown>)await MDS().GetDropdownValuesAsync("Time"), "Value", "Id");
                 UtilityClass.BindComboBox<Dropdown>(cmbHvCurrent, (IList<Dropdown>)await MDS().GetDropdownValuesAsync("HVCurrent"), "Value", "Id");
                 UtilityClass.BindComboBox<Dropdown>(cmbLvCurrent, (IList<Dropdown>)await MDS().GetDropdownValuesAsync("HVCurrent"), "Value", "Id");
-                UtilityClass.BindComboBox<Dropdown>(cmbctRatio, (IList<Dropdown>)await MDS().GetDropdownValuesAsync("CTLoadLoss"), "Value", "Id");
+                UtilityClass.BindComboBox<Dropdown>(cmbctRatio, (IList<Dropdown>)await MDS().GetDropdownValuesAsync("CT"), "Value", "Id");
                 UtilityClass.BindComboBox<Dropdown>(cmbptRatio, (IList<Dropdown>)await MDS().GetDropdownValuesAsync("PT"), "Value", "Id");
-                UtilityClass.BindComboBox<Dropdown>(cmbctRatioLoadLoss, (IList<Dropdown>)await MDS().GetDropdownValuesAsync("CT"), "Value", "Id");
+                UtilityClass.BindComboBox<Dropdown>(cmbctRatioLoadLoss, (IList<Dropdown>)await MDS().GetDropdownValuesAsync("CTLoadLoss"), "Value", "Id");
                 UtilityClass.BindComboBox<Dropdown>(cmbptRatioLoadLoss, (IList<Dropdown>)await MDS().GetDropdownValuesAsync("PT"), "Value", "Id");
-                UtilityClass.BindComboBox<Dropdown>(cmbctRatioInduced, (IList<Dropdown>)await MDS().GetDropdownValuesAsync("CTLoadLoss"), "Value", "Id");
+                UtilityClass.BindComboBox<Dropdown>(cmbctRatioInduced, (IList<Dropdown>)await MDS().GetDropdownValuesAsync("CT"), "Value", "Id");
                 UtilityClass.BindComboBox<Dropdown>(cmbptRatioInduced, (IList<Dropdown>)await MDS().GetDropdownValuesAsync("PT"), "Value", "Id");
                 UtilityClass.BindComboBox<Dropdown>(cmbTimeSourceTest, (IList<Dropdown>)await MDS().GetDropdownValuesAsync("Time"), "Value", "Id");
                 UtilityClass.BindComboBox<Dropdown>(cmb_prim_e, (IList<Dropdown>)await MDS().GetDropdownValuesAsync("IR"), "Value", "Id");
@@ -583,10 +657,8 @@ namespace Transformer
                 lblTrip1.Msg = "Emergency Stopped";
                 lblTrip2.Msg = "Emergency Stopped";
 
-                timer1.Enabled = true;
-                // thd = new System.Threading.Thread(Timer1_Tick1);
-                // thd.Start();
-                backgroundWorker1.RunWorkerAsync();
+                //timer1.Enabled = true;
+                // backgroundWorker1.RunWorkerAsync();
 
                 cmbTime.Text = "60";
                 _tblPanel = await _trippingSettingsService.GetCTPanelAsync();
@@ -1162,7 +1234,7 @@ namespace Transformer
                 // Get normal tap
                 var voltageVariations = await DbScopeAsync(sp =>
                     (sp?.GetRequiredService<TransformerService>() ?? _transformerService)
-                        .GetVoltageRatioBySerialNoAsync(GlobalState.BulkMainID));
+                        .GetVoltageRatioBySerialNoAsync(GlobalState.SerialNo));
 
                 var tapChangerValue = await DbScopeAsync(sp =>
                     (sp?.GetRequiredService<MasterDataService>() ?? _masterDataService)
@@ -1379,7 +1451,7 @@ namespace Transformer
             recheck:
                 var voltageVariations = await DbScopeAsync(sp =>
                     (sp?.GetRequiredService<TransformerService>() ?? _transformerService)
-                        .GetVoltageRatioBySerialNoAsync(GlobalState.BulkMainID));
+                        .GetVoltageRatioBySerialNoAsync(GlobalState.SerialNo));
 
                 var tapChangerMasterValue = transformer?.TapChanger.HasValue == true
                     ? await DbScopeAsync(sp =>
@@ -2384,17 +2456,41 @@ namespace Transformer
             _isSaving = true;
             try
             {
+                // Mirror VB: Save_AllTestResultHV("HV", IIf(pass_fail, "Pass", "Fail"))
+                string result = pass_fail ? "Pass" : "Fail";
+                string remark = result == "Pass"
+                    ? string.Empty
+                    : "Voltage is not stood as specified in the standard.";
+                string conclusion = result == "Pass"
+                    ? string.Empty
+                    : "The sample tested does not comply with the requirements of the clause 10 of IS 2026 (Part-3) 2018 for the test conducted.";
+
+                // Mirror VB: if Fail and _HVTrip, clear Separate2
+                if (!pass_fail && GlobalState._HVTrip)
+                    HVSeparate2Text = string.Empty;
+
+                await _testManager.SaveHVTestResultAsync(
+                    GlobalState.BulkMainID,
+                    _currentSerialNumber,
+                    _currentLotId.ToString(),
+                    "HV",
+                    GlobalState._TapNo2.ToString(),
+                    result,
+                    remark,
+                    conclusion);
+
+                // Save HighVoltageTest with the separate descriptions
                 var test = new HighVoltageTest
                 {
                     Id = _savedHighVoltageId,
                     TransformerTestId = GlobalState.BulkMainID,
                     LotId = _currentLotId,
                     SerialNumber = _currentSerialNumber,
-                    TestType = "AC",
-                    TestDuration = 60,
-                    Passed = true,
-                    Remarks = TxtHV.Text,
-                    LVRemarks = TxtLV.Text
+                    TestType = "HV",
+                    TestDuration = (int)HVTestTime,
+                    Passed = pass_fail,
+                    Remarks = HVSeparate1Text,
+                    LVRemarks = HVSeparate2Text
                 };
                 var saved = await _testManager.SaveHighVoltageAsync(GlobalState.BulkMainID, _currentLotId, _currentSerialNumber, test);
                 _savedHighVoltageId = saved.Id;
@@ -3208,7 +3304,7 @@ namespace Transformer
                     BtnToggleSplitter_Click(btnToggleSplitter, new EventArgs());
 
                     _isexist = false;
-                    _tempsrno1 = SerialNo; // FrmBulkMain.cmbHVsrno.Text (Commented on 8-April-2021)
+                    _tempsrno1 = GlobalState.SerialNo; // FrmBulkMain.cmbHVsrno.Text (Commented on 8-April-2021)
 
                     // Re-fill the ComboBox and restore the selected serial number
                     //ComboFill(FrmBulkMain.cmbHVsrno, "select MainDETID,srno from BulkMainDET where test_flag=1", "srno", "maindetid");
@@ -3328,8 +3424,8 @@ namespace Transformer
                 formloaded = false;
                 pnlTestParameter.Visible = true;
                 MainID = (int)cmbManufacturer.SelectedValue;
-                SerialNo = pnlLeftSlider.FocusedItem.Text;
-                Txt_Trafosrno.Text = SerialNo;
+                GlobalState.SerialNo = pnlLeftSlider.FocusedItem.Text;
+                Txt_Trafosrno.Text = GlobalState.SerialNo;
 
                 // Set composite key context and reload grids for this serial
                 _savedWindingResistanceId = 0;
@@ -3340,10 +3436,10 @@ namespace Transformer
                 _savedInducedOverVoltageId = 0;
                 _savedHighVoltageId = 0;
                 _currentLotId = Convert.ToInt32(cmbLotNo.SelectedValue);
-                _currentSerialNumber = SerialNo;
+                _currentSerialNumber = GlobalState.SerialNo;
 
                 foreach (ListViewItem L in pnlLeftSlider.Items)
-                    L.ImageIndex = (L.Text == SerialNo) ? 1 : 0;
+                    L.ImageIndex = (L.Text == GlobalState.SerialNo) ? 1 : 0;
 
                 // TemplateMaster (DesignDataEntity) -> populate Cmbpartno
                 var templates = (await _designDataService.GetAllAsync()).ToList();
@@ -3352,7 +3448,7 @@ namespace Transformer
                 Cmbpartno.ValueMember = "Id";
                 formloaded = true;
                 Txt_Trafosrno.Text = pnlLeftSlider.SelectedItems[0].Text;
-                var templateName = await _designDataService.GetTemplateNameBySerialNoAsync(SerialNo);
+                var templateName = await _designDataService.GetTemplateNameBySerialNoAsync(GlobalState.SerialNo);
                 if (!string.IsNullOrEmpty(templateName))
                 {
                     Cmbpartno.Text = templateName;
@@ -3404,7 +3500,7 @@ namespace Transformer
                 // 2. PLC Operation
                 if (PanelOn)
                 {
-                    if (!string.IsNullOrEmpty(SerialNo1))
+                    if (!string.IsNullOrEmpty(GlobalState.SerialNo1))
                     {
                         if (UtilityClass.IsPlcConnected())
                         {
@@ -3455,16 +3551,14 @@ namespace Transformer
                         }
                         else
                         {
-                            cmbHVsrno.Text = SerialNo1;
+                            cmbHVsrno.Text = GlobalState.SerialNo1;
                         }
 
                         //_formopen = true;
                         //btnHvStart.BringToFront();
                     }
                 }
-                GrpSelectHV.Visible = false;
-                pnlHvTestParameters.Visible = true;
-                pnlHvTestParameters.BringToFront();
+                GrpSelectHV.Visible = true;
             }
             catch (Exception ex)
             {
@@ -3480,7 +3574,7 @@ namespace Transformer
                 // Safety check: Ensure an item is selected
                 if (pnlRightSlider.SelectedItems.Count > 0)
                 {
-                    SerialNo1 = pnlRightSlider.SelectedItems[0].Text;
+                    GlobalState.SerialNo1 = pnlRightSlider.SelectedItems[0].Text;
 
                     // Update ListView2 Image Indexes
                     foreach (ListViewItem L in pnlRightSlider.Items)
@@ -3491,15 +3585,15 @@ namespace Transformer
                         }
                         else
                         {
-                            L.ImageIndex = (L.Text == SerialNo1) ? 1 : 2;
+                            L.ImageIndex = (L.Text == GlobalState.SerialNo1) ? 1 : 2;
                         }
                     }
 
                     // Logic to clear ListView1 if the same Serial Number is found
-                    if (SerialNo1 == SerialNo)
+                    if (GlobalState.SerialNo1 == GlobalState.SerialNo)
                     {
                         pnlLeftSlider.SelectedItems.Clear();
-                        SerialNo = "";
+                        GlobalState.SerialNo = "";
                         foreach (ListViewItem L in pnlLeftSlider.Items)
                         {
                             L.ImageIndex = 3;
@@ -3508,7 +3602,7 @@ namespace Transformer
                 }
 
                 // Process Tap Changer Logic
-                if (!string.IsNullOrEmpty(SerialNo1))
+                if (!string.IsNullOrEmpty(GlobalState.SerialNo1))
                 {
                     var tapChangerId = manufacturers.FirstOrDefault(m => m.Id == GlobalState.BulkMainID)?.TapChanger;
                     if (tapChangerId.HasValue) // Ensure tapChangerId is not null  
@@ -3524,7 +3618,7 @@ namespace Transformer
                             // Fetch tap details via DB function voltagevariation
                             int serialNo = GlobalState.BulkMainID;
                             List<VoltageVariationResult> tapData;
-                            tapData = (await DbScopeAsync(sp => (sp?.GetRequiredService<TransformerService>() ?? _transformerService).GetVoltageRatioBySerialNoAsync(serialNo))).ToList();
+                            tapData = (await DbScopeAsync(sp => (sp?.GetRequiredService<TransformerService>() ?? _transformerService).GetVoltageRatioBySerialNoAsync(GlobalState.SerialNo))).ToList();
                             // Loop through results using index to set index_select2
                             for (int i = 0; i < tapData.Count; i++)
                             {
@@ -3574,9 +3668,9 @@ namespace Transformer
                 if (pnlRightSlider.FocusedItem != null)
                 {
                     // Equivalent to: SerialNo1 = ListView2.FocusedItem.Text
-                    SerialNo1 = pnlRightSlider.FocusedItem.Text;
-                    cmbHVsrno.Text = SerialNo1;
-                    _currentSerialNumber = SerialNo1;
+                    GlobalState.SerialNo1 = pnlRightSlider.FocusedItem.Text;
+                    cmbHVsrno.Text = GlobalState.SerialNo1;
+                    _currentSerialNumber = GlobalState.SerialNo1;
                     // Manually trigger the SelectedIndexChanged event
                     cmbHVsrno_SelectedIndexChanged(cmbHVsrno, EventArgs.Empty);
 
@@ -3660,9 +3754,12 @@ namespace Transformer
                         HTHT.Add(cnt.TabIndex, htauto[cnt.TabIndex]);
                 }
 
+                fil_Test_paramter(txthv_templatename.Text, "HV");
+
                 GlobalState._TestNo2 = 0;
                 GrpSelectHV.Visible = false;
                 pnlHvTestParameters.Visible = true;
+                pnlHvTestParameters.BringToFront();
 
             }
             catch (Exception ex)
@@ -3889,13 +3986,13 @@ namespace Transformer
                 {
                     transformer.NoLoadLoass = txtGuarNoLoadLoss.Text;
                     transformer.NoLoadCurrent = txtGuarNoLoadLossCurr.Text;
-                    transformer.CTRatio = GetSelectedId(cmbctRatio);
-                    transformer.PTRatio = GetSelectedId(cmbptRatio);
+                    transformer.CTRatio = chkctpt.Checked ? GetSelectedId(cmbctRatio) : 0;
+                    transformer.PTRatio = chkctpt.Checked ? GetSelectedId(cmbptRatio) : 0;
                     transformer.GuaranteedLoadLoss100 = decimal.Parse(txtLoadLossGuar.Text);
-                    transformer.CTRatioLoadLoss = GetSelectedId(cmbctRatioLoadLoss);
-                    transformer.PTRatioLoadLoss = GetSelectedId(cmbptRatioLoadLoss);
-                    transformer.CTRatioIOVT = GetSelectedId(cmbctRatioInduced);
-                    transformer.PTRatioIOVT = GetSelectedId(cmbptRatioInduced);
+                    transformer.CTRatioLoadLoss = chkctptLoadLoss.Checked ? GetSelectedId(cmbctRatioLoadLoss) : 0;
+                    transformer.PTRatioLoadLoss = chkctptLoadLoss.Checked ? GetSelectedId(cmbptRatioLoadLoss) : 0;
+                    transformer.CTRatioIOVT = chkctptInduced.Checked ? GetSelectedId(cmbctRatioInduced) : null;
+                    transformer.PTRatioIOVT = chkctptInduced.Checked ? GetSelectedId(cmbptRatioInduced) : null;
                     transformer.FrqIOVT = decimal.Parse(txtInducedFreq.Text);
                     transformer.Time = decimal.Parse(txtInducedTime.Text);
                     transformer.TimeVoltageTest = GetSelectedId(cmbTimeSourceTest);
@@ -4107,9 +4204,9 @@ namespace Transformer
                 else if (_isolator) { errorMsg = $"Isolator Switch No. {_isolator_no} Faulty"; }
                 else if (_barricade) { errorMsg = "Barricades Open"; }
                 else if (_mastercurrent) { errorMsg = "Master Over Current Trip"; }
-                else if (_mcbcurrent || _HVTrip || _LVTrip)
+                else if (_mcbcurrent || GlobalState._HVTrip || GlobalState._LVTrip)
                 {
-                    errorMsg = _LVTrip ? "LV Over Current Trip" : "HV Over Current Trip";
+                    errorMsg = GlobalState._LVTrip ? "LV Over Current Trip" : "HV Over Current Trip";
                 }
                 else
                 {
@@ -4126,15 +4223,10 @@ namespace Transformer
                 {
                     this.Enabled = !shouldDisable;
 
-                    var msgBox = Application.OpenForms.OfType<FrmLVMessgaeBox>().FirstOrDefault();
-                    if (msgBox == null)
-                    {
-                        msgBox = new FrmLVMessgaeBox();
-                    }
-                    msgBox.lblMessage.Text = errorMsg;
-                    if (!msgBox.Visible)
-                        msgBox.Show(this);
-                    msgBox.BringToFront();
+                    msgbox.lblMessage.Text = errorMsg;
+                    if (!msgbox.Visible)
+                        msgbox.Show(this);
+                    msgbox.BringToFront();
                 }
 
                 // Voltage Decreasing Logic (Independant of trips)
@@ -4346,19 +4438,19 @@ namespace Transformer
                     {
                         if (Curr_Windng == "HV")
                         {
-                            _HVTrip = true;
-                            _LVTrip = false;
+                            GlobalState._HVTrip = true;
+                            GlobalState._LVTrip = false;
                         }
                         else if (Curr_Windng == "LV")
                         {
-                            _HVTrip = false;
-                            _LVTrip = true;
+                            GlobalState._HVTrip = false;
+                            GlobalState._LVTrip = true;
                         }
                     }
                     else
                     {
-                        _HVTrip = false;
-                        _LVTrip = false;
+                        GlobalState._HVTrip = false;
+                        GlobalState._LVTrip = false;
                         _mcbcurrent = false;
                     }
 
@@ -4395,7 +4487,7 @@ namespace Transformer
             try
             {
                 var lotTransformers = await _lotService.GetLotTransformersAsync(GlobalState.BulkMainID);
-                var lotTransformer = lotTransformers.FirstOrDefault(lt => lt.SerialNumber == SerialNo1);
+                var lotTransformer = lotTransformers.FirstOrDefault(lt => lt.SerialNumber == GlobalState.SerialNo1);
 
                 if (lotTransformer == null)
                 {
@@ -4405,7 +4497,7 @@ namespace Transformer
 
                 // Check if freeze data exists
                 //var freezeDataExists = await _context.Database
-                //    .SqlQuery<int>($"SELECT COUNT(*) FROM FreezeData WHERE MainID = {GlobalState.BulkMainID} AND SrNo = '{SerialNo1}'")
+                //    .SqlQuery<int>($"SELECT COUNT(*) FROM FreezeData WHERE MainID = {GlobalState.BulkMainID} AND SrNo = '{GlobalState.SerialNo1}'")
                 //    .FirstOrDefaultAsync() > 0;
 
                 //if (freezeDataExists)
@@ -4416,13 +4508,13 @@ namespace Transformer
 
                 // Check if test flag exists
                 var testFlagExists = await _context.Database
-                    .SqlQuery<int>($"SELECT COUNT(*) FROM vwalltestdata1 WHERE srno = '{SerialNo1}' AND test_flag = 1")
+                    .SqlQuery<int>($"SELECT COUNT(*) FROM vwalltestdata1 WHERE srno = '{GlobalState.SerialNo1}' AND test_flag = 1")
                     .FirstOrDefaultAsync() > 0;
 
                 if (testFlagExists)
                 {
                     await _context.Database.ExecuteSqlRawAsync(
-                        $"UPDATE bulkmaindet SET test_flag = '0' WHERE srno = '{SerialNo1}' AND lot = '{cmbLotNo.Text}'");
+                        $"UPDATE bulkmaindet SET test_flag = '0' WHERE srno = '{GlobalState.SerialNo1}' AND lot = '{cmbLotNo.Text}'");
                 }
 
                 pnlHvTestParameters.Visible = false;
@@ -4476,58 +4568,60 @@ namespace Transformer
                 txthv_templatename.Enabled = false;
                 txthv_templatename.Text = templateData?.TemplateName ?? "";
 
-                SerialNo1 = cmbHVsrno.Text;
+                GlobalState.SerialNo1 = cmbHVsrno.Text;
 
-                // VB: If Not SerialNo1 = "" Then / If Not txthv_templatename.Text = "" Then
-                if (!string.IsNullOrEmpty(SerialNo1) && !string.IsNullOrEmpty(txthv_templatename.Text))
+                // VB: If Not GlobalState.SerialNo1 = "" Then / If Not txthv_templatename.Text = "" Then
+                if (!string.IsNullOrEmpty(GlobalState.SerialNo1))
                 {
-                    // VB: If nomnl2_hv = "0" Or nomnl2_hv = "" Then  (outer nested if)
-                    if (nomnl2_hv == "0" || nomnl2_hv == "")
+                    if (!string.IsNullOrEmpty(txthv_templatename.Text))
                     {
-                        // VB: tap_changer from bulkmain (TransformerTest.TapChanger -> master value)
-                        var tapChangerValue = transformer.TapChanger.HasValue && transformer.TapChanger.Value != 0
-                            ? await DbScopeAsync(sp => (sp?.GetRequiredService<MasterDataService>() ?? _masterDataService).GetMasterValueById(transformer.TapChanger.Value))
-                            : "NONE";
-
-                        if (tapChangerValue != "NONE")
+                        // VB: If nomnl2_hv = "0" Or nomnl2_hv = "" Then  (outer nested if)
+                        if (nomnl2_hv == "0" || nomnl2_hv == "")
                         {
-                            label114.Visible = true;
-                            CmbTapHV.Visible = true;
-                            CmbTapHV.Items.Clear();
+                            // VB: tap_changer from bulkmain (TransformerTest.TapChanger -> master value)
+                            var tapChangerValue = transformer.TapChanger.HasValue && transformer.TapChanger.Value != 0
+                                ? await DbScopeAsync(sp => (sp?.GetRequiredService<MasterDataService>() ?? _masterDataService).GetMasterValueById(transformer.TapChanger.Value))
+                                : "NONE";
 
-                            var tapData = await DbScopeAsync(sp => (sp?.GetRequiredService<TransformerService>() ?? _transformerService).GetVoltageRatioBySerialNoAsync(GlobalState.BulkMainID));
-                            var tapList = tapData.ToList();
-                            for (int i = 0; i < tapList.Count; i++)
+                            if (tapChangerValue != "NONE")
                             {
-                                if (Convert.ToInt32(tapList[i].VolVariation) == 0)
+                                label114.Visible = true;
+                                CmbTapHV.Visible = true;
+                                CmbTapHV.Items.Clear();
+
+                                var tapData = await DbScopeAsync(sp => (sp?.GetRequiredService<TransformerService>() ?? _transformerService).GetVoltageRatioBySerialNoAsync(GlobalState.SerialNo));
+                                var tapList = tapData.ToList();
+                                for (int i = 0; i < tapList.Count; i++)
                                 {
-                                    index_select2 = i;
-                                    CmbTapHV.Items.Add($"{tapList[i].TapNo} (NOR)");
+                                    if (Convert.ToInt32(tapList[i].VolVariation) == 0)
+                                    {
+                                        index_select2 = i;
+                                        CmbTapHV.Items.Add($"{tapList[i].TapNo} (NOR)");
+                                    }
+                                    else
+                                    {
+                                        CmbTapHV.Items.Add(tapList[i].TapNo.ToString());
+                                    }
                                 }
-                                else
-                                {
-                                    CmbTapHV.Items.Add(tapList[i].TapNo.ToString());
-                                }
+                                if (CmbTapHV.Items.Count > 0)
+                                    CmbTapHV.SelectedIndex = index_select2;
                             }
-                            if (CmbTapHV.Items.Count > 0)
-                                CmbTapHV.SelectedIndex = index_select2;
+                            else
+                            {
+                                // VB: Label30.Visible = False / CmbTapHV.Visible = False / _TapNo2 = 0
+                                label114.Visible = false;
+                                CmbTapHV.Visible = false;
+                                GlobalState._TapNo2 = 0;
+                            }
                         }
                         else
                         {
-                            // VB: Label30.Visible = False / CmbTapHV.Visible = False / _TapNo2 = 0
+                            // VB: Else (nomnl2 not "0"/"") -> Label30.Visible = False / CmbTapHV.Visible = False / _TapNo2 = 0
                             label114.Visible = false;
                             CmbTapHV.Visible = false;
                             GlobalState._TapNo2 = 0;
                         }
                     }
-                    else
-                    {
-                        // VB: Else (nomnl2 not "0"/"") -> Label30.Visible = False / CmbTapHV.Visible = False / _TapNo2 = 0
-                        label114.Visible = false;
-                        CmbTapHV.Visible = false;
-                        GlobalState._TapNo2 = 0;
-                    }
-
                     btnSelectTestHv.Visible = true;
                     fil_Test_paramter(txthv_templatename.Text, "HV");
                     btnTestingParameter2_Click(btnTestingParameter2, EventArgs.Empty);
@@ -4555,8 +4649,8 @@ namespace Transformer
                     maintimecompleted = false;
 
                     // VB: _tempsrno1 = SerialNo (save previous before overwrite)
-                    _tempsrno1 = SerialNo;
-                    SerialNo = Txt_Trafosrno.Text;
+                    _tempsrno1 = GlobalState.SerialNo;
+                    GlobalState.SerialNo = Txt_Trafosrno.Text;
 
                     // VB: select booster,nomnl2 from TemplateMaster where TemplateName=Cmbpartno.Text
                     // TemplateMaster -> _designDataService (DesignTemplate)
@@ -4576,8 +4670,8 @@ namespace Transformer
                         nomnl2_lv = "0";
                     }
 
-                    // VB: If Not SerialNo = "" Then
-                    if (!string.IsNullOrEmpty(SerialNo))
+                    // VB: If Not GlobalState.SerialNo = "" Then
+                    if (!string.IsNullOrEmpty(GlobalState.SerialNo))
                     {
                         // VB: If Not Cmbpartno.Text = "Select One" Then (already guarded at top)
                         // VB: If nomnl2_lv = "0" Or nomnl2_lv = "" Then
@@ -4596,7 +4690,7 @@ namespace Transformer
                                 cmbTapLV.Visible = true;
                                 cmbTapLV.Items.Clear();
 
-                                var tapData2 = await DbScopeAsync(sp => (sp?.GetRequiredService<TransformerService>() ?? _transformerService).GetVoltageRatioBySerialNoAsync(GlobalState.BulkMainID));
+                                var tapData2 = await DbScopeAsync(sp => (sp?.GetRequiredService<TransformerService>() ?? _transformerService).GetVoltageRatioBySerialNoAsync(GlobalState.SerialNo));
                                 List<VoltageVariationResult> tapData;
                                 tapData = tapData2.ToList();
                                 for (int i = 0; i < tapData.Count; i++)
@@ -4763,7 +4857,7 @@ namespace Transformer
                     plc_con.modcom.TCPClose();
                 }
                 //plc_con = Nothing
-                if (SerialNo1.Length > 0)
+                if (GlobalState.SerialNo1.Length > 0)
                 {
                     //_Dttripsettings = GetDataTable("Select * from trip_settings");
 
@@ -4779,7 +4873,7 @@ namespace Transformer
                     btnTestingParameter2.Visible = false;
                     label120.Visible = true;
                     lblsrno_1.Visible = true;
-                    lblsrno_1.Text = SerialNo1;
+                    lblsrno_1.Text = GlobalState.SerialNo1;
 
                     if (btnRightSlider.Text == "?")
                     {
@@ -4804,30 +4898,13 @@ namespace Transformer
                     // PLC Cleanup
                     plc2.modcom.TCPClose();
                     plc2 = null;
-                    await StartHVTests();
+                    await StartHVTestsWithCheckboxFilter();
                 }
             }
             catch (Exception ex)
             {
                 _logger.LogError("Error in btnHvStart_Click", ex);
             }
-        }
-
-        private async Task StartHVTests()
-        {
-
-            await Load_NLLData();
-
-            _nllCts = new CancellationTokenSource();
-            await Task.Run(() => TimerPLC_TickNLL(_nllCts.Token), _nllCts.Token);
-
-            await Load_LLData();
-
-            _llCts = new CancellationTokenSource();
-            await Task.Run(() => TimerPLC_Tick(_llCts.Token), _llCts.Token);
-
-
-
         }
 
         /// <summary>
@@ -5190,7 +5267,7 @@ namespace Transformer
 
                 // VB: GoTo line1 retry loop � replaced; DTMAIN1/GetDataTable not in current arch
                 // int retryCount = 0;
-                // do { DTMAIN1 = GetDataTable($"select * from vwbulkmain where srno='{SerialNo1}'"); retryCount++; }
+                // do { DTMAIN1 = GetDataTable($"select * from vwbulkmain where srno='{GlobalState.SerialNo1}'"); retryCount++; }
                 // while (DTMAIN1 == null && retryCount <= 4);
 
                 string plcIp = UtilityClass.GetConfig("PlcIP");
@@ -5224,7 +5301,7 @@ namespace Transformer
                                      && !_barricade && !_Crane && !_partition && !_system_over_temp;
 
                     bool noFault = !_system_curr && !_system_volt && !_over_load
-                                   && !_HVTrip && !_LVTrip && !_mcbcurrent && !_mastercurrent;
+                                   && !GlobalState._HVTrip && !GlobalState._LVTrip && !_mcbcurrent && !_mastercurrent;
 
                     if (safeToRun)
                     {
@@ -5345,7 +5422,8 @@ namespace Transformer
                             plcload.writeword("40005", 0);
                             pa?.tmctl?.Finish(0);
                             // TimerPLC.Stop();              // not found � commented
-                            //FrmLVMessgaeBox.ShowDialog(); // not found � commented
+                            if (msgbox != null && msgbox.Visible)
+                                msgbox.Close();
                         }
                     }
                     else
@@ -5513,7 +5591,9 @@ namespace Transformer
                     if (paOverCurrent)
                     {
                         plcload.writeword("40010", 1);
-                        //vbtrip = true; _lltrip = true; overvalue = paVavg; // not found � commented
+                        GlobalState.vbtrip = true;
+                        GlobalState._lltrip = true;
+                        overvalue = Convert.ToDouble(pa.get_Vavg());
 
                         string tripPhase = paC1 > currenttrip_U ? "R Phase Over Current Trip"
                                          : paC2 > currenttrip_V ? "Y Phase Over Current Trip"
@@ -5528,8 +5608,9 @@ namespace Transformer
                         double perError = ((tripCurrent - primRated) / primRated) * 100;
 
                         var faultSvcLL3 = _scopeFactory?.CreateScope().ServiceProvider.GetRequiredService<FaultDataService>();
-                        faultSvcLL3?.LogFaultAsync(SerialNo1, faultType, tripPhase ?? string.Empty, transformer?.PrimaryCurrent.ToString(), transformer?.PrimaryVoltage.ToString(), tripCurrent.ToString(), perError, "Load Loss Test").GetAwaiter().GetResult();
-                        // FrmHVMessageBox.Label1.Text = tripPhase; // FrmHVMessageBox not found � commented
+                        faultSvcLL3?.LogFaultAsync(GlobalState.SerialNo1, faultType, tripPhase ?? string.Empty, transformer?.PrimaryCurrent.ToString(), transformer?.PrimaryVoltage.ToString(), tripCurrent.ToString(), perError, "Load Loss Test").GetAwaiter().GetResult();
+
+                        hvmsgBox.Label1.Text = tripPhase; // FrmHVMessageBox not found � commented
                         SaveLLTestResultAsync("LL", "Fail");
                         SaveHVLoadLossAsync();
 
@@ -5579,12 +5660,14 @@ namespace Transformer
                         if (paValidFull)
                         {
                             plcload.writeword("40010", 1);
-                            // vbtrip = true; _lltrip = true; overvalue = paVavg; // not found � commented
+                            GlobalState.vbtrip = true;
+                            GlobalState._lltrip = true;
+                            overvalue = Convert.ToDouble(pa.get_Vavg());
                             double primRated = Convert.ToDouble(transformer.PrimaryCurrent);
                             double perError = ((currenttrip_U - primRated) / primRated) * 100;
                             var faultSvcLL1 = _scopeFactory?.CreateScope().ServiceProvider.GetRequiredService<FaultDataService>();
-                            faultSvcLL1?.LogFaultAsync(SerialNo1, "Current", "Over Current Trip", transformer?.PrimaryCurrent.ToString(), transformer?.PrimaryVoltage.ToString(), currenttrip_U.ToString(), perError, "Load Loss Test").GetAwaiter().GetResult();
-                            // FrmHVMessageBox.Label1.Text = "Over Current Trip"; // not found � commented
+                            faultSvcLL1?.LogFaultAsync(GlobalState.SerialNo1, "Current", "Over Current Trip", transformer?.PrimaryCurrent.ToString(), transformer?.PrimaryVoltage.ToString(), currenttrip_U.ToString(), perError, "Load Loss Test").GetAwaiter().GetResult();
+                            hvmsgBox.Label1.Text = "Over Current Trip"; // not found � commented
                             SaveLLTestResultAsync("LL", "Fail");
                             SaveHVLoadLossAsync();
 
@@ -5642,7 +5725,7 @@ namespace Transformer
             {
                 if (!emer && !dead_switch && !_isolator && !_contactor && !_barricade && !_Crane && !_partition && !_system_over_temp)
                 {
-                    if (!_system_curr && !_system_volt && !_over_load && !_HVTrip && !_LVTrip && !_mcbcurrent && !_mastercurrent)
+                    if (!_system_curr && !_system_volt && !_over_load && !GlobalState._HVTrip && !GlobalState._LVTrip && !_mcbcurrent && !_mastercurrent)
                     {
                         if (Convert.ToDouble(PLCNoload.ReadWord("40103")) == 1)
                         {
@@ -5868,7 +5951,11 @@ namespace Transformer
                         if (pa != null) pa.tmctl.Finish(0);
                         // TimerPLC.Stop();
                         PLCNoload.writeword("40005", 2);
-                        // frmlvMessageBox.ShowDialog();
+                        if (!msgbox.Visible)
+                        {
+                            msgbox.Show(this);
+                            msgbox.BringToFront();
+                        }
                     }
                 }
                 else
@@ -5892,26 +5979,30 @@ namespace Transformer
             if ((Phase_hv == "Single" && pa.V1.ToString() != "9.91E+37") &&
                                                                     (pa.V1.ToString() != "9.91E+37" && pa.V2.ToString() != "9.91E+37" && pa.V3.ToString() != "9.91E+37" && pa.Frq.ToString() != "9.91E+37"))
             {
-                _nlltrip = true;
+                GlobalState._nlltrip = true;
                 PLCNoload.writeword("40010", 1);
-                vbtrip = true;
+                GlobalState.vbtrip = true;
                 //if (Phase_hv == "Three")
                 //{
                 //    strsql = "insert into faultdata (faulttime,rating,designvalue,overvalue,faulttype,faultdesc,srno,per_error,testname) values(getdate(),'" +
                 //        DTMAIN1.Rows[0]["prim_mva"] + "','" + voltagetrip_AvgVolt + "','" + pa.Vavg + "','Voltage','Over Voltage Trip','" +
-                //        SerialNo1 + "','" + ((Convert.ToDouble(pa.Vavg) - voltagetrip_AvgVolt) / voltagetrip_AvgVolt) * 100 + "','No Load Loss')";
+                //        GlobalState.SerialNo1 + "','" + ((Convert.ToDouble(pa.Vavg) - voltagetrip_AvgVolt) / voltagetrip_AvgVolt) * 100 + "','No Load Loss')";
                 //}
                 //else
                 //{
                 //    strsql = "insert into faultdata (faulttime,rating,designvalue,overvalue,faulttype,faultdesc,srno,per_error,testname) values(getdate(),'" +
                 //        DTMAIN1.Rows[0]["prim_mva"] + "','" + DTMAIN1.Rows[0]["Sec_ratedVol"] + "','" + voltagetrip_U + "','Voltage','Over Voltage Trip','" +
-                //        SerialNo1 + "','" + ((voltagetrip_U - Convert.ToDouble(DTMAIN1.Rows[0]["Sec_ratedVol"])) / Convert.ToDouble(DTMAIN1.Rows[0]["Sec_ratedVol"])) * 100 + "','No Load Loss')";
+                //        GlobalState.SerialNo1 + "','" + ((voltagetrip_U - Convert.ToDouble(DTMAIN1.Rows[0]["Sec_ratedVol"])) / Convert.ToDouble(DTMAIN1.Rows[0]["Sec_ratedVol"])) * 100 + "','No Load Loss')";
                 //}
                 //UpdateData(strsql);
-                //FrmHVMessageBox.Label1.Text = "Over Voltage Trip";
+                hvmsgBox.Label1.Text = "Over Voltage Trip";
                 SaveNLLTestResultAsync("NLL", "Fail");
                 SaveHVNoLoadLossAsync();
-                //FrmHVMessageBox.ShowDialog();
+                if (!hvmsgBox.Visible)
+                {
+                    hvmsgBox.Show(this);
+                    hvmsgBox.BringToFront();
+                }
                 _discharge_HV = false;
                 Nllthreadcompleted = true;
                 nllcompleted = true;
@@ -5936,9 +6027,9 @@ namespace Transformer
             {
                 if (Math.Abs(Convert.ToDouble(dgvNoloadLoss.Rows[index].Cells[9].Value) - Convert.ToDouble(pa.V1)) > 0)
                 {
-                    _nlltrip = true;
+                    GlobalState._nlltrip = true;
                     PLCNoload.writeword("40010", 1);
-                    vbtrip = true;
+                    GlobalState.vbtrip = true;
                     if (Phase_hv == "Three")
                     {
                         var C1 = Convert.ToDouble(pa.C1);
@@ -5950,8 +6041,8 @@ namespace Transformer
                         double nllRating3 = (double)(transformer?.KVA ?? 0);
                         double nllPerError3 = setValue != 0 ? ((overCurrent - setValue) / setValue) * 100 : 0;
                         var faultSvc3 = _scopeFactory?.CreateScope().ServiceProvider.GetRequiredService<FaultDataService>();
-                        faultSvc3?.LogFaultAsync(SerialNo1, "Current", tripDesc, nllRating3.ToString(), setValue.ToString(), overCurrent.ToString(), nllPerError3, "No Load Loss").GetAwaiter().GetResult();
-                        //FrmHVMessageBox.Label1.Text = tripDesc;
+                        faultSvc3?.LogFaultAsync(GlobalState.SerialNo1, "Current", tripDesc, nllRating3.ToString(), setValue.ToString(), overCurrent.ToString(), nllPerError3, "No Load Loss").GetAwaiter().GetResult();
+                        hvmsgBox.Label1.Text = tripDesc;
                     }
                     else
                     {
@@ -5959,11 +6050,15 @@ namespace Transformer
                         double secRatedCur1 = (double)(transformer?.SecondaryCurrent ?? 0);
                         double nllPerError1 = secRatedCur1 != 0 ? ((Current_U - secRatedCur1) / secRatedCur1) * 100 : 0;
                         var faultSvc1 = _scopeFactory?.CreateScope().ServiceProvider.GetRequiredService<FaultDataService>();
-                        faultSvc1?.LogFaultAsync(SerialNo1, "Current", "Over Current Trip", nllRating1.ToString(), transformer?.SecondaryVoltage.ToString(), Current_U.ToString(), nllPerError1, "No Load Loss").GetAwaiter().GetResult();
+                        faultSvc1?.LogFaultAsync(GlobalState.SerialNo1, "Current", "Over Current Trip", nllRating1.ToString(), transformer?.SecondaryVoltage.ToString(), Current_U.ToString(), nllPerError1, "No Load Loss").GetAwaiter().GetResult();
                     }
                     SaveNLLTestResultAsync("NLL", "Fail");
                     SaveHVNoLoadLossAsync();
-                    //FrmHVMessageBox.ShowDialog();
+                    if (!hvmsgBox.Visible)
+                    {
+                        hvmsgBox.Show(this);
+                        hvmsgBox.BringToFront();
+                    }
                     _discharge_HV = false;
                     //CurrentForm1.Name = "";
                     Nllthreadcompleted = true;
@@ -6204,8 +6299,7 @@ namespace Transformer
                     RM.senddata("STOP");
                     // CurrentForm.Name = "" -- not found, commented
                     RM.MSComm1.Close();
-                    // Winding_save -- not found in current project, commented
-                    // Winding_save(this, new EventArgs());
+                    SaveWindingResistanceTestAsync();
                     //windingcompleted = true;
                     workcompleted = true;
                     btnAquire.Text = "Aquire";
@@ -6405,7 +6499,7 @@ namespace Transformer
                 var llResult = new LLTestResult
                 {
                     MainID = GlobalState.BulkMainID,
-                    Srno = SerialNo1,
+                    Srno = GlobalState.SerialNo1,
                     Lot = cmbLotNo.Text,
                     TestType = testType,
                     TapNo = (int)GlobalState._TapNo2,
@@ -6431,7 +6525,7 @@ namespace Transformer
                 var nllResult = new NLLTestResult
                 {
                     MainID = GlobalState.BulkMainID,
-                    Srno = SerialNo1,
+                    Srno = GlobalState.SerialNo1,
                     Lot = cmbLotNo.Text,
                     TestType = testType,
                     TapNo = (int)GlobalState._TapNo2,
@@ -6598,6 +6692,284 @@ namespace Transformer
                 return num / den;
             return double.TryParse(ratioText, out double val) ? val : 1;
         }
+        // ── LV side: enable/disable test panels based on checkbox state ──────────
+        private void ApplyLVCheckboxPanelState()
+        {
+            panel1.Enabled = ChkWinding.Checked;
+            panel2.Enabled = ChkVoltage.Checked;
+            panel4.Enabled = ChkInsulation.Checked;
+        }
+
+        // ── HV side: enable/disable test panels based on checkbox state ──────────
+        private void ApplyHVCheckboxPanelState()
+        {
+            panel5.Enabled = chkNoLoadLoss.Checked;
+            panel6.Enabled = chkll.Checked;
+            panel7.Enabled = chkiov.Checked;
+            panel8.Enabled = ChkHV.Checked;
+        }
+
+        // ── LV checkbox changed handlers ─────────────────────────────────────────
+        private void ChkWinding_PanelChanged(object sender, EventArgs e) => ApplyLVCheckboxPanelState();
+        private void ChkVoltage_PanelChanged(object sender, EventArgs e) => ApplyLVCheckboxPanelState();
+        private void ChkInsulation_PanelChanged(object sender, EventArgs e) => ApplyLVCheckboxPanelState();
+
+        // ── HV checkbox changed handlers ─────────────────────────────────────────
+        private void chkNoLoadLoss_PanelChanged(object sender, EventArgs e) => ApplyHVCheckboxPanelState();
+        private void chkll_PanelChanged(object sender, EventArgs e) => ApplyHVCheckboxPanelState();
+        private void chkiov_PanelChanged(object sender, EventArgs e) => ApplyHVCheckboxPanelState();
+        private void ChkHV_PanelChanged(object sender, EventArgs e) => ApplyHVCheckboxPanelState();
+
+        // ── HV test sequence respecting checkbox selections ───────────────────────
+        private async Task StartHVTestsWithCheckboxFilter()
+        {
+            try
+            {
+                // No Load Loss
+                if (chkNoLoadLoss.Checked)
+                {
+                    await Load_NLLData();
+                    _nllCts = new CancellationTokenSource();
+                    await Task.Run(() => TimerPLC_TickNLL(_nllCts.Token), _nllCts.Token);
+                }
+
+                // Load Loss
+                if (chkll.Checked)
+                {
+                    await Load_LLData();
+                    _llCts = new CancellationTokenSource();
+                    await Task.Run(() => TimerPLC_Tick(_llCts.Token), _llCts.Token);
+                }
+
+                // IOV — manual save, just enable the panel
+                if (chkiov.Checked)
+                {
+                    await Load_IOVTData();
+                    _iovt = new CancellationTokenSource();
+                    await Task.Run(() => TimerPLC_IOVT_Tick(_iovt.Token), _iovt.Token);
+                }
+
+                // HV Test — manual save, just enable the panel
+                if (ChkHV.Checked)
+                {
+                    await LoadHVAsync();
+                    _hv = new CancellationTokenSource();
+                    await Task.Run(() => TimerHV(_hv.Token), _hv.Token);
+                }
+            }
+            catch (Exception ex)
+            {
+                _logger.LogError("StartHVTestsWithCheckboxFilter failed", ex);
+            }
+        }
+
+        // ── Wire all checkbox panel events (call once from InitializeEvents) ──────
+        private void BtnOtherDetails_Click(object sender, EventArgs e)
+        {
+            try
+            {
+                using var scope = _scopeFactory.CreateScope();
+                var sp = scope.ServiceProvider;
+
+                var frm = new FrmOtherDetailsNew(
+                    sp.GetRequiredService<UserManagementService>(),
+                    sp.GetRequiredService<ITOrderTATRepository>(),
+                    sp.GetRequiredService<TrippingSettingsService>(),
+                    sp.GetRequiredService<TransformerService>(),
+                    sp.GetRequiredService<IOrderSampleDetailTATRepository>(),
+                    sp.GetRequiredService<IOrderTestDetailTATRepository>(),
+                    sp.GetRequiredService<IAllTestUploadImageTATRepository>(),
+                    _logger)
+                {
+                    BulkMainID = GlobalState.BulkMainID,
+                    LotNo      = _currentLotId.ToString()
+                };
+
+                // ShowDialog blocks this form without reloading it;
+                // background form stays in its current state when FrmOtherDetailsNew closes
+                frm.ShowDialog(this);
+
+                // Re-apply font fix after dialog closes in case MaterialSkin re-applied its theme
+                //SetFontRecursive(this, 10F);
+            }
+            catch (Exception ex)
+            {
+                _logger.LogError("TransformerTestingForm: BtnOtherDetails_Click failed", ex);
+                MessageBox.Show(ex.Message, "Error", MessageBoxButtons.OK, MessageBoxIcon.Error);
+            }
+        }
+
+        private void InitializeCheckboxPanelEvents()
+        {
+            // LV side
+            ChkWinding.CheckedChanged += ChkWinding_PanelChanged;
+            ChkVoltage.CheckedChanged += ChkVoltage_PanelChanged;
+            ChkInsulation.CheckedChanged += ChkInsulation_PanelChanged;
+
+            // HV side
+            chkNoLoadLoss.CheckedChanged += chkNoLoadLoss_PanelChanged;
+            chkll.CheckedChanged += chkll_PanelChanged;
+            chkiov.CheckedChanged += chkiov_PanelChanged;
+            ChkHV.CheckedChanged += ChkHV_PanelChanged;
+
+            // Apply initial state
+            ApplyLVCheckboxPanelState();
+            ApplyHVCheckboxPanelState();
+        }
+        private void Timer3_Tick(object sender, EventArgs e)
+        {
+            try
+            {
+                if (MeterTime >= 59)
+                {
+                    timer3.Stop();
+                    //string str = MSComm1.ReadLine(); // Required by Ankush but not in use
+                    IT.senddata("STOP");
+                    System.Threading.Thread.Sleep(1000);
+                    IT.senddata("READOFF");
+                    buff1 = MT_metrelstring.Split(' ')[0];
+                    Volt1 = VBVal.Val(buff1);
+                    // Label8.Text = MT_metrelstring;
+                    // MSComm1.Close();
+
+                    if (MT_metrelstring.Contains(" T#"))
+                        _iunit = "TeraOhms";
+                    else if (MT_metrelstring.Contains(" G#"))
+                        _iunit = "GigaOhms";
+                    else if (MT_metrelstring.Contains(" M#"))
+                        _iunit = "MegaOhms";
+                    else if (MT_metrelstring.Contains(" K#"))
+                        _iunit = "KiloOhms";
+                    else
+                        _iunit = "GigaOhms";
+
+                    if (_iunit == "TeraOhms") Volt1 = Volt1 * 1000000;
+                    else if (_iunit == "GigaOhms") Volt1 = Volt1 * 1000;
+                    else if (_iunit == "MegaOhms") Volt1 = Volt1;
+                    else if (_iunit == "KiloOhms") Volt1 = Volt1 / 1000;
+
+                    if (dgvInsulationResistance.Rows.Count > dgvindex1 && dgvInsulationResistance.CurrentCell != null)
+                        dgvInsulationResistance.Rows[dgvindex1].Cells[dgvInsulationResistance.CurrentCell.ColumnIndex].Value = Volt1;
+
+                    insulationcomplted = true;
+                    System.Threading.Thread.Sleep(2000);
+                    SaveInsulationTestAsync();
+                    lblTime.Visible = true;
+                    lblTime.Text = "Discharging ...";
+                    timerDischarge.Start();
+                    btnAquireIR.Text = "Aquire";
+                    backgroundWorker1.CancelAsync();
+                }
+                else
+                {
+                    // MT_metrelstring = MSComm1.ReadLine();
+                    // string str = MT_metrelstring.Split(';')[2];
+                    // MeterTime = int.Parse(str.Split(':')[1]);
+                    // Label8.Text = MT_metrelstring;
+                    // buff1 = MT_metrelstring.Split(' ')[0];
+                    // Volt1 = VBVal.Val(buff1);
+                    if (dgvInsulationResistance.Rows.Count > 0 && dgvInsulationResistance.CurrentCell != null)
+                        dgvInsulationResistance.Rows[0].Cells[dgvInsulationResistance.CurrentCell.ColumnIndex].Value = Volt1;
+                }
+
+                if (UtilityClass.IsPlcConnected())
+                {
+                    var plc = new PLCEthernetReadWrite(UtilityClass.GetConfig("PlcIP"));
+                    double top_oil = Convert.ToDouble(plc.ReadWord("40027")) / 100;
+                    double bot_oil = Convert.ToDouble(plc.ReadWord("40026")) / 100;
+                    plc.modcom.TCPClose();
+
+                    string tempVal = top_oil == 0
+                        ? ((double)bot_oil).ToString("##0.#0")
+                        : (((double)(top_oil + bot_oil)) / 2).ToString("##0.#0");
+
+                    if (dgvInsulationResistance.Rows.Count > dgvindex1)
+                        dgvInsulationResistance.Rows[dgvindex1].Cells["dataGridViewTextBoxColumn39"].Value = tempVal;
+                }
+            }
+            catch { }
+        }
+
+        private async void btnAquireIR_Click(object sender, EventArgs e)
+        {
+            if (btnAquireIR.Text == "Aquire")
+            {
+                MeterTime = 0;
+                MT_metrelstring = string.Empty;
+                int instid = 0;
+                btnAquireIR.Text = "Log";
+                lblTime.Visible = false;
+                tcount = 1;
+                // loopcount = 0;
+                dgvindex1 = dgvInsulationResistance.CurrentCell?.RowIndex ?? 0;
+
+                try
+                {
+                    var plcinsulation = new PLCEthernetReadWrite(UtilityClass.GetConfig("PlcIP"));
+
+                    var instrumentSettings = await _instrumentSettingsService.GetAllInstrumentSettingsAsync();
+                    var dtSettings = instrumentSettings?.FirstOrDefault(x => x.IsEnabled && x.InstrumentType == "Insulation Resistance");
+
+                    if (dtSettings != null)
+                    {
+                        instid = dtSettings.Id;
+                        if (instid == 3)
+                        {
+                            IT = new InsulationTester(connection);
+                        }
+                    }
+
+                    // ITnothing = false;
+                    await Task.Delay(1000);
+
+                    if (instid == 3) // METREL
+                    {
+                        int colIndex = dgvInsulationResistance.CurrentCell?.ColumnIndex ?? -1;
+                        if (colIndex == 1) // HV/E column
+                        {
+                            string cmb1 = LblHV_E_Volt.Text;
+                            string voltCode = cmb1 == "250" ? "1" : cmb1 == "500" ? "2" : cmb1 == "1000" ? "3" : cmb1 == "2500" ? "4" : "5";
+                            IT.senddata("START", voltCode);
+                        }
+                        else if (colIndex == 2) // LV/E column
+                        {
+                            string cmb2 = LblLV_E_Volt.Text;
+                            string voltCode = cmb2 == "250" ? "1" : cmb2 == "500" ? "2" : cmb2 == "1000" ? "3" : cmb2 == "2500" ? "4" : "5";
+                            IT.senddata("START", voltCode);
+                        }
+                        else if (colIndex == 3) // HV/LV column
+                        {
+                            string cmb3 = LblHV_LV_Volt.Text;
+                            string voltCode = cmb3 == "250" ? "1" : cmb3 == "500" ? "2" : cmb3 == "1000" ? "3" : cmb3 == "2500" ? "4" : "5";
+                            IT.senddata("START", voltCode);
+                        }
+
+                    }
+                    IT.senddata("READDATA");
+                    timer3.Start();
+                }
+                catch (Exception ex)
+                {
+                    _logger.LogError("btnAquireIR_Click", ex);
+                }
+            }
+            else
+            {
+                // if (ITnothing == false)
+                // {
+                //     insulationcomplted = true;
+                //     lblmsgSaving.Visible = true;
+                //     lblmsgSaving.BringToFront();
+                //     lblmsgSaving.Text = "Data Saving....";
+                //     await Task.Delay(2000);
+                //     Insulation_Save(this, new EventArgs());
+                //     lblTime.Visible = true;
+                //     lblTime.Text = "Discharging ...";
+                //     timer1.Start();
+                //     backgroundWorker1.CancelAsync();
+                // }
+                // btnAquireIR.Text = "Aquire";
+            }
+        }
     }
 }
-

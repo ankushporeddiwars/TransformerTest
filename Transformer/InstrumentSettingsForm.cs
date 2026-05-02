@@ -42,17 +42,17 @@ namespace Transformer
         {
             base.OnShown(e);
             // Restore button BackColors overridden by MaterialSkin
-            btnNew.BackColor    = Color.FromArgb(168, 85, 247);
-            btnEdit.BackColor   = Color.FromArgb(59, 130, 246);
-            btnSave.BackColor   = Color.FromArgb(67, 160, 71);
+            btnNew.BackColor = Color.FromArgb(168, 85, 247);
+            btnEdit.BackColor = Color.FromArgb(59, 130, 246);
+            btnSave.BackColor = Color.FromArgb(67, 160, 71);
             btnDelete.BackColor = Color.FromArgb(244, 67, 54);
             btnCancel.BackColor = Color.FromArgb(107, 114, 128);
             foreach (var btn in new[] { btnNew, btnEdit, btnSave, btnDelete, btnCancel })
             {
-                btn.ForeColor  = Color.White;
-                btn.FlatStyle  = FlatStyle.Flat;
+                btn.ForeColor = Color.White;
+                btn.FlatStyle = FlatStyle.Flat;
                 btn.FlatAppearance.BorderSize = 0;
-                btn.Font       = new Font("Segoe UI", 10F, FontStyle.Bold);
+                btn.Font = new Font("Segoe UI", 10F, FontStyle.Bold);
                 btn.UseVisualStyleBackColor = false;
             }
             // White background for inputs, black text for labels
@@ -64,7 +64,7 @@ namespace Transformer
             foreach (Control c in parent.Controls)
             {
                 if (c is MaterialSkin.Controls.MaterialButton ||
-                    c is MaterialSkin.Controls.MaterialLabel  ||
+                    c is MaterialSkin.Controls.MaterialLabel ||
                     c is MaterialSkin.Controls.MaterialTextBox)
                     continue;
                 if (c is Label lbl && lbl.BorderStyle == BorderStyle.FixedSingle)
@@ -97,7 +97,7 @@ namespace Transformer
             btnDelete.Click += BtnDelete_Click;
             btnCancel.Click += BtnCancel_Click;
             dgvInstrumentSettings.SelectionChanged += DgvInstrumentSettings_SelectionChanged;
-            
+
             SetButtonStates(false);
             LoadInstrumentTypes();
             LoadComPorts();
@@ -155,7 +155,7 @@ namespace Transformer
             {
                 var settings = await _instrumentSettingsService.GetAllInstrumentSettingsAsync();
                 dgvInstrumentSettings.DataSource = settings.ToList();
-                
+
                 // Configure DataGridView columns
                 if (dgvInstrumentSettings.Columns.Count > 0)
                 {
@@ -206,7 +206,7 @@ namespace Transformer
             {
                 _currentInstrumentSettings.InstrumentName = txtInstrumentName.Text.Trim();
                 _currentInstrumentSettings.InstrumentType = cmbInstrumentType.Text;
-                _currentInstrumentSettings.ConnectionString = txtConnectionString.Text.Trim();
+                _currentInstrumentSettings.ConnectionString = cmbConnectionString.Text;
                 _currentInstrumentSettings.ComPort = cmbComPort.Text;
                 _currentInstrumentSettings.BaudRate = int.Parse(cmbBaudRate.Text);
                 _currentInstrumentSettings.DataBits = int.Parse(txtDataBits.Text);
@@ -243,10 +243,10 @@ namespace Transformer
             if (dgvInstrumentSettings.SelectedRows.Count > 0)
             {
                 var selectedSettings = (InstrumentSettings)dgvInstrumentSettings.SelectedRows[0].DataBoundItem;
-                
-                var result = MessageBox.Show($"Are you sure you want to delete instrument '{selectedSettings.InstrumentName}'?", 
+
+                var result = MessageBox.Show($"Are you sure you want to delete instrument '{selectedSettings.InstrumentName}'?",
                     "Confirm Delete", MessageBoxButtons.YesNo, MessageBoxIcon.Question);
-                
+
                 if (result == DialogResult.Yes)
                 {
                     try
@@ -313,7 +313,7 @@ namespace Transformer
         {
             txtInstrumentName.Clear();
             cmbInstrumentType.SelectedIndex = -1;
-            txtConnectionString.Clear();
+            cmbConnectionString.SelectedIndex = -1;
             cmbComPort.SelectedIndex = -1;
             cmbBaudRate.SelectedIndex = 0; // Default to 9600
             txtDataBits.Text = "8";
@@ -329,7 +329,7 @@ namespace Transformer
         {
             txtInstrumentName.Text = settings.InstrumentName;
             cmbInstrumentType.Text = settings.InstrumentType;
-            txtConnectionString.Text = settings.ConnectionString;
+            cmbConnectionString.Text = settings.ConnectionString;
             cmbComPort.Text = settings.ComPort;
             cmbBaudRate.Text = settings.BaudRate.ToString();
             txtDataBits.Text = settings.DataBits.ToString();
@@ -337,10 +337,10 @@ namespace Transformer
             cmbStopBits.Text = settings.StopBits;
             txtTimeout.Text = settings.Timeout.ToString();
             chkIsEnabled.Checked = settings.IsEnabled;
-            
+
             if (DateTime.TryParse(settings.CalibrationDate, out DateTime calDate))
                 dtpCalibrationDate.Value = calDate;
-            
+
             if (DateTime.TryParse(settings.CalibrationDueDate, out DateTime calDueDate))
                 dtpCalibrationDue.Value = calDueDate;
         }
@@ -352,11 +352,11 @@ namespace Transformer
             btnSave.Enabled = isEditing;
             btnCancel.Enabled = isEditing;
             btnDelete.Enabled = !isEditing && dgvInstrumentSettings.SelectedRows.Count > 0;
-            
+
             // Enable/disable form controls
             txtInstrumentName.Enabled = isEditing;
             cmbInstrumentType.Enabled = isEditing;
-            txtConnectionString.Enabled = isEditing;
+            cmbConnectionString.Enabled = isEditing;
             cmbComPort.Enabled = isEditing;
             cmbBaudRate.Enabled = isEditing;
             txtDataBits.Enabled = isEditing;
@@ -366,6 +366,22 @@ namespace Transformer
             chkIsEnabled.Enabled = isEditing;
             dtpCalibrationDate.Enabled = isEditing;
             dtpCalibrationDue.Enabled = isEditing;
+        }
+
+        private void cmbConnectionString_SelectedIndexChanged(object sender, EventArgs e)
+        {
+            if (cmbConnectionString.Text == "USB") 
+            {
+                cmbComPort.Items.Add(1);
+            }
+            else
+            {
+                if(cmbComPort.Items.Contains(1))
+                {
+                    cmbComPort.Items.Remove(1);
+                }
+            }
+            
         }
     }
 }

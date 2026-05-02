@@ -30,14 +30,14 @@
         {
             lblMessage = new Label();
             pictureBox1 = new PictureBox();
-            btnReset = new Button();
+            btnReset = new MaterialSkin.Controls.MaterialButton();
             ((System.ComponentModel.ISupportInitialize)pictureBox1).BeginInit();
             SuspendLayout();
             // 
             // lblMessage
             // 
             lblMessage.BorderStyle = BorderStyle.FixedSingle;
-            lblMessage.Location = new Point(128, 33);
+            lblMessage.Location = new Point(128, 84);
             lblMessage.Name = "lblMessage";
             lblMessage.Size = new Size(560, 89);
             lblMessage.TabIndex = 0;
@@ -45,7 +45,7 @@
             // pictureBox1
             // 
             pictureBox1.ErrorImage = Properties.Resources.Close1;
-            pictureBox1.Location = new Point(17, 33);
+            pictureBox1.Location = new Point(17, 84);
             pictureBox1.Name = "pictureBox1";
             pictureBox1.Size = new Size(102, 89);
             pictureBox1.TabIndex = 1;
@@ -53,11 +53,21 @@
             // 
             // btnReset
             // 
-            btnReset.Location = new Point(238, 186);
+            btnReset.AutoSizeMode = AutoSizeMode.GrowAndShrink;
+            btnReset.Density = MaterialSkin.Controls.MaterialButton.MaterialButtonDensity.Default;
+            btnReset.Depth = 0;
+            btnReset.HighEmphasis = true;
+            btnReset.Icon = null;
+            btnReset.Location = new Point(293, 223);
+            btnReset.Margin = new Padding(4, 6, 4, 6);
+            btnReset.MouseState = MaterialSkin.MouseState.HOVER;
             btnReset.Name = "btnReset";
-            btnReset.Size = new Size(219, 58);
-            btnReset.TabIndex = 2;
-            btnReset.Text = "Ok";
+            btnReset.NoAccentTextColor = Color.Empty;
+            btnReset.Size = new Size(64, 36);
+            btnReset.TabIndex = 3;
+            btnReset.Text = "OK";
+            btnReset.Type = MaterialSkin.Controls.MaterialButton.MaterialButtonType.Contained;
+            btnReset.UseAccentColor = false;
             btnReset.UseVisualStyleBackColor = true;
             btnReset.Click += btnReset_Click;
             // 
@@ -65,7 +75,7 @@
             // 
             AutoScaleDimensions = new SizeF(13F, 32F);
             AutoScaleMode = AutoScaleMode.Font;
-            ClientSize = new Size(722, 294);
+            ClientSize = new Size(722, 300);
             Controls.Add(btnReset);
             Controls.Add(pictureBox1);
             Controls.Add(lblMessage);
@@ -75,12 +85,13 @@
             Load += FrmLVMessgaeBox_Load;
             ((System.ComponentModel.ISupportInitialize)pictureBox1).EndInit();
             ResumeLayout(false);
+            PerformLayout();
         }
 
         #endregion
 
         public Label lblMessage;
         public PictureBox pictureBox1;
-        public Button btnReset;
+        private MaterialSkin.Controls.MaterialButton btnReset;
     }
 }

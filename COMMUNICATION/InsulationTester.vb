@@ -25,22 +25,9 @@ Public Class InsulationTester
         con1 = _con1
         meter_connected_IR = True
         DTSettings = GetDataTable("select * from InstrumentSettings where instrumenttype='Insulation Resistance'")
-        instid = DTSettings.Rows(0)("instid")
-        Select Case DTSettings.Rows(0)("instid")
-            Case 23
-                MSComm1.PortName = DTSettings.Rows(0)("ComPort")
-                MSComm1.BaudRate = DTSettings.Rows(0)("BaudRate")
-                MSComm1.Parity = DTSettings.Rows(0)("Parity")
-                MSComm1.DataBits = DTSettings.Rows(0)("DataBits")
-                MSComm1.StopBits = DTSettings.Rows(0)("StopBits")
-                MSComm1.Handshake = 0
-            Case 22
-                AddHandler MSComm1.DataReceived, AddressOf MSComm1_DataReceived
-            Case 32
-                obj5KPI.PortName = DTSettings.Rows(0)("ComPort")
-                obj5KPI.Connect()
-                meter_connected_IR = False
-            Case 33
+        instid = DTSettings.Rows(0)("Id")
+        Select Case DTSettings.Rows(0)("Id")
+            Case 3
                 MSComm1.PortName = DTSettings.Rows(0)("ComPort")
                 MSComm1.BaudRate = DTSettings.Rows(0)("BaudRate")
                 MSComm1.Parity = DTSettings.Rows(0)("Parity")
@@ -206,37 +193,8 @@ Public Class InsulationTester
     End Sub
     Public Sub senddata(ByVal msg As String, Optional ByVal par1 As String = "", Optional ByVal par2 As String = "", Optional ByVal par3 As String = "")
         Try
-            Select Case DTSettings.Rows(0)("instid")
-                Case 23
-
-                    MSComm1.Write(HT(msg))
-                    If msg = "READDATA" Then
-                        Threading.Thread.Sleep(150)
-                        data1 = MSComm1.ReadExisting
-                    End If
-                Case 32
-                    Select Case msg
-                        Case "START"
-                            Threading.Thread.Sleep(1600)
-                            obj5KPI.TestOn()
-                        Case "STOP"
-                            obj5KPI.TestOff()
-                        Case "READDATA"
-                            data2 = obj5KPI.GetReading
-                        Case "TESTSTART"
-                            dtt = obj5KPI.GetReading
-                            If dtt(0) = Nothing Then
-                                r = False
-                            Else
-                                r = True
-                            End If
-                        Case Else
-                            If InStr(msg, "IR") > 0 Then
-                                obj5KPI.HVValue = Val(msg.Substring(2, msg.Length - 2))
-                                obj5KPI.SetHV()
-                            End If
-                    End Select
-                Case 33
+            Select Case DTSettings.Rows(0)("Id")
+                Case 3
                     If msg = "START" Then
                         MSComm1.Write("~RUN;CUSTOM;" & par1 & vbCrLf)
                         Threading.Thread.Sleep(1000)

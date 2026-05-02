@@ -34,6 +34,7 @@ namespace Transformer.Infrastructure.Data
         public DbSet<HighVoltageTest> HighVoltageTests { get; set; }
         public DbSet<NLLTestResult> NLLTestResults { get; set; }
         public DbSet<LLTestResult> LLTestResults { get; set; }
+        public DbSet<IOVTTestResult> IOVTTestResults { get; set; }
         public DbSet<HVTestResult> HVTestResult { get; set; }
         public DbSet<TemperatureRiseTest> TemperatureRiseTests { get; set; }
         public DbSet<TemperatureRiseTestReading> TemperatureRiseTestReadings { get; set; }
@@ -52,6 +53,10 @@ namespace Transformer.Infrastructure.Data
         public DbSet<TblScanner> DScanners { get; set; }
         public DbSet<MetalMaster> MetalMasters { get; set; }
         public DbSet<FaultData> FaultData { get; set; }
+        public DbSet<TOrderTAT> TOrderTATs { get; set; }
+        public DbSet<OrderSampleDetailTAT> OrderSampleDetails { get; set; }
+        public DbSet<OrderTestDetailTAT> OrderTestDetails { get; set; }
+        public DbSet<AllTestUploadImageTAT> AllTestUploadImages { get; set; }
 
         [DbFunction("voltagevariation_count", "dbo")]
         public static int GetVoltageVariationCount(string serialNo)
