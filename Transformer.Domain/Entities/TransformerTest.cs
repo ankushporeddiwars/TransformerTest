@@ -111,8 +111,8 @@ namespace Transformer.Domain.Entities
         public decimal? GuaranteedLoadLoss100 { get; set; }
         public decimal? GuaranteedImpedence { get; set; }
         public decimal? TolerenceImpedence { get; set; }
-        public int? PTRatioLoadLoss { get; set; }
-        public int? CTRatioLoadLoss { get; set; }
+        public int PTRatioLoadLoss { get; set; }
+        public int CTRatioLoadLoss { get; set; }
         public bool TotalLossCheckBox100 { get; set; }
         public bool TotalLossCheckBox75 { get; set; }
 
