@@ -16,6 +16,7 @@ namespace Transformer
         public static bool voltagecompleted = false;
         public static bool IOVTPageLoadCalled = false;
         public static bool IOVComplted = false;
+        public static bool HVCompleted = false;
         public static bool hvmsgtrue = false;
         public static bool _HVTrip = false;
         public static bool _LVTrip = false;
@@ -26,5 +27,6 @@ namespace Transformer
         public static bool _lltrip = false;
         public static string SerialNo;
         public static string SerialNo1;
+        public static string UpdatedReportNo { get; set; } = string.Empty;
     }
 }

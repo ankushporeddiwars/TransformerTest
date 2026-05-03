@@ -55,6 +55,7 @@ namespace Transformer
             services.AddScoped<IOrderSampleDetailTATRepository, OrderSampleDetailTATRepository>();
             services.AddScoped<IOrderTestDetailTATRepository, OrderTestDetailTATRepository>();
             services.AddScoped<IAllTestUploadImageTATRepository, AllTestUploadImageTATRepository>();
+            services.AddScoped<ITblChanelRepository, TblChanelRepository>();
             // Services
             services.AddScoped<AuthService>();
             services.AddScoped<TransformerService>();

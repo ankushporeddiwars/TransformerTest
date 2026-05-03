@@ -15,6 +15,7 @@ namespace Transformer
         private bool IOVTLoad = false;
         private double IOVTTestSetTime = 0;          // VB: IOVTTestSetTime from bulkmain.IOVTTime
         private int k = 0;          // VB: k counter used in IOVComplted block
+        private int kHV = 0;
         private int h1 = 0;          // VB: h1 used after IOVTPageLoadCalled
         private string CurrentTest1 = string.Empty; // VB: CurrentTest1 ("a8"=IOVT, "a9"=HV)
         private bool CurrentData1 = false;      // VB: CurrentData1 (set when test data ready)
@@ -114,20 +115,17 @@ namespace Transformer
                     voltagetrip2_W = double.TryParse(tripSettings.Iov_W_Curr, out var wc) ? wc : 0;
                 }
 
-                // PTR / CTR via PtrCtr helper -- VB: TxtCTR.Text = IovtCT, PTR = PtrCtr(TxtPTR.Text)
-                string iovtCT = transformer?.CTRatioIOVT?.ToString() ?? "";
-                string iovtPT = transformer?.PTRatioIOVT?.ToString() ?? "";
+                string iovtCT = CTIOVT.ToString() ?? "";
+                string iovtPT = PTIOVT.ToString() ?? "";
                 CTR = PtrCtr(iovtCT);
                 PTR = PtrCtr(iovtPT);
 
                 if (PanelOn)
                 {
                     lblmsg2.Visible = true;
-                    // lblmsg2.Start = true; -- Start property not found on lblmsg2
-                    // FrmBulkMain.MyBtnIOVT.Image = Blink3; -- not in current architecture
+                    lblmsg2.Start = true;
                     TimerPLC_IOVT.Interval = 500;
                     TimerPLC_IOVT.Start();
-                    // Start the parallel watch timer (VB: FrmBulkIOVSSVW second timer)
                     _timerIOVTWatch.Start();
                 }
             }
@@ -251,9 +249,9 @@ namespace Transformer
                                 }
                                 else
                                 {
-                                    PLCIov.writeword("40071", (int)(Convert.ToDouble(pa.V1)   < 32769 ? Convert.ToDouble(pa.V1)   * 10 : 0));
-                                    PLCIov.writeword("40073", (int)(Convert.ToDouble(pa.V2)   < 32769 ? Convert.ToDouble(pa.V2)   * 10 : 0));
-                                    PLCIov.writeword("40075", (int)(Convert.ToDouble(pa.V3)   < 32769 ? Convert.ToDouble(pa.V3)   * 10 : 0));
+                                    PLCIov.writeword("40071", (int)(Convert.ToDouble(pa.V1) < 32769 ? Convert.ToDouble(pa.V1) * 10 : 0));
+                                    PLCIov.writeword("40073", (int)(Convert.ToDouble(pa.V2) < 32769 ? Convert.ToDouble(pa.V2) * 10 : 0));
+                                    PLCIov.writeword("40075", (int)(Convert.ToDouble(pa.V3) < 32769 ? Convert.ToDouble(pa.V3) * 10 : 0));
                                     string rawVavg = pa.get_Vavg(1.732);
                                     double vAvgVal = string.IsNullOrEmpty(rawVavg) ? 0 : Convert.ToDouble(rawVavg);
                                     int finalValue = (vAvgVal < 32769) ? (int)(vAvgVal * 10) : 0;
@@ -473,130 +471,6 @@ namespace Transformer
             pa.tmctl.Finish(0);
             TimerPLC_IOVT.Stop();
             chktime++;
-        }
-
-        // ── Parallel IOVT watch timer tick (VB: FrmBulkIOVSSVW second timer) ──────
-        // Runs at 500 ms in parallel with TimerPLC_IOVT, polling the flag fields
-        // set by the PLC loop (test_started1, StopWatch completion, IOVComplted,
-        // IOVTPageLoadCalled) — mirrors the VB two-timer parallel execution model.
-        private async void TimerIOVTWatch_Tick(object sender, EventArgs e)
-        {
-            await HandleIOVTStopWatchLogic();
-        }
-
-        // ── IOVT StopWatch + IOVComplted + IOVTPageLoadCalled logic ─────────
-        // VB source: FrmBulkIOVSSVW.TimerPLC_Tick (merged — single-form architecture).
-        // Polled by _timerIOVTWatch running in parallel with TimerPLC_IOVT.
-        private async Task HandleIOVTStopWatchLogic()
-        {
-            try
-            {
-                // VB: If test_started1 Then
-                if (test_started1)
-                {
-                    test_started1 = false;
-
-                    // VB: Ptimer.BringToFront() / Label48.BringToFront() / StopWatch1.BringToFront()
-                    // Ptimer, Label48 not in current designer — skipped
-                    Ptimer.BringToFront();
-                    Ptimer.Visible = true;
-
-                    IOVTTestSetTime = Convert.ToDouble(transformer?.Time ?? 0);
-
-                    _stopWatch1.SetTime = (int)IOVTTestSetTime;
-                    _stopWatch1.CurrentTest = CurrentTest1;
-
-                    _stopWatch1.OnTick = (testKey, remaining) =>
-                    {
-                        //if (testKey == "a8")
-                        IOVTTestTime = IOVTTestSetTime - remaining;
-                    };
-
-                    _stopWatch1.Running = true;
-                }
-
-                if (_stopWatch1.IsCompleted)
-                {
-                    Ptimer.Visible = false;
-
-                    _stopWatch1.Running = false;
-                    test_complte1 = true;
-                    _stopWatch1.IsCompleted = false;
-                }
-
-                if (lblTrip2 != null) lblTrip2.Visible = false;
-
-                if (splitContainer?.Panel2 != null)
-                    splitContainer.Panel2.AutoScrollPosition = new System.Drawing.Point(0, 500);
-
-                // VB: If k = 1 Then IOVHV()
-                // IOVHV() not found in current architecture — commented
-                // if (k == 1) IOVHV();
-
-                // VB: If IOVComplted Then
-                if (GlobalState.IOVComplted)
-                {
-                    test_started1 = false;
-                    test_complte1 = false;
-
-                    // VB: If k = 1 Then TxtIndVol.Text = varstring
-                    if (k == 1)
-                    {
-                        txtInducedVoltage.Text = varstring;
-                    }
-
-                    // VB: If k = 10 Then (cleanup block)
-                    if (k == 10)
-                    {
-                        GlobalState.IOVComplted = false;
-                        IOV_Curr1 = 0;
-                        IOV_Curr2 = 0;
-                        IOV_curr3 = 0;
-                        TimerPLC_IOVT.Stop();
-                        _timerIOVTWatch.Stop();
-
-                        label120.Visible = false;
-                        lblsrno_1.Visible = false;
-
-                        cmbHVsrno.Enabled = true;
-                        cmbHVsrno.Enabled = true;
-
-                        lblmsg2.Visible = false;
-
-                        // VB: If Not _con2 Then Values_Chk()
-                        // Values_Chk() not found in current architecture — commented
-                        // if (!_con2) Values_Chk();
-
-                        k = 0;
-                    }
-                    k += 1;
-                }
-
-                // VB: If IOVTPageLoadCalled Then
-                if (GlobalState.IOVTPageLoadCalled)
-                {
-                    //lblmsg2.Start = false;
-                    lblmsg2.Visible = false;
-
-                    GlobalState.IOVTPageLoadCalled = false;
-                    // Stop the parallel watch timer — next test will restart it
-                    _timerIOVTWatch.Stop();
-
-                    // VB: If HTHT.Keys(_TestNo2) = "11" Then _testName = "IOV"
-                    //     ElseIf HTHT.Keys(_TestNo2) = "12" Then _testName = "HV"
-                    if (HTHT.Count > GlobalState._TestNo2)
-                    {
-                        string nextKey = HTHT.Keys[GlobalState._TestNo2].ToString();
-                        if (nextKey == "11") _testName = "IOV";
-                        else if (nextKey == "12") _testName = "HV";
-                    }
-                    h1 = 1;
-                }
-            }
-            catch (Exception ex)
-            {
-                _logger.LogError("TransformerTestingForm.HandleIOVTStopWatchLogic", ex);
-            }
         }
 
         // ── Save IOVT result ──────────────────────────────────────────────────

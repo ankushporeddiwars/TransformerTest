@@ -9,11 +9,13 @@ namespace Transformer.Applications.Services
     public class TestManager
     {
         private readonly TransformerTestService _testService;
+        private readonly ITOrderTATRepository _tatRepo;
         private readonly ILogger _logger;
 
-        public TestManager(TransformerTestService testService, ILogger logger)
+        public TestManager(TransformerTestService testService, ITOrderTATRepository tatRepo, ILogger logger)
         {
             _testService = testService;
+            _tatRepo = tatRepo;
             _logger = logger;
         }
 
@@ -188,6 +190,21 @@ namespace Transformer.Applications.Services
         {
             try { await _testService.DeleteIOVTTestResultAsync(id); }
             catch (Exception ex) { _logger.LogError($"TestManager: DeleteIOVTTestResultAsync failed for ID={id}", ex); throw; }
+        }
+
+        public async Task UpdateTATEndDateAsync(int mainId, string srno, string lot, string reportNo)
+        {
+            try
+            {
+                var tat = await _tatRepo.GetByKeyAsync(mainId, srno, lot);
+                if (tat != null)
+                {
+                    tat.ToTestDate = DateTime.Now;
+                    tat.WoId = reportNo;
+                    await _tatRepo.UpdateAsync(tat);
+                }
+            }
+            catch (Exception ex) { _logger.LogError($"TestManager: UpdateTATEndDateAsync failed for MainID={mainId}", ex); throw; }
         }
 
         public async Task<HVTestResult> SaveHVTestResultAsync(int mainId, string srno, string lot, string testType, string tapNo, string result, string remark, string conclusion)

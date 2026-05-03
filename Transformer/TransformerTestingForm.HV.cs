@@ -1,74 +1,57 @@
-using Communication;
+﻿using Communication;
 using Microsoft.Extensions.DependencyInjection;
 using System.Threading;
 using Transformer.Applications.Services;
+using Transformer.Domain.Entities;
 using Transformer.Utility;
 
 namespace Transformer
 {
     public partial class TransformerTestingForm
     {
-        // ── HV-specific state fields ──────────────────────────────────────────
-        private bool   HVCompleted      = false;
-        private bool   HV_save_complete = false;
-        private double HVLV_Voltage     = 0;
-        private double HVLV_leakage     = 0;
-        private double HVTestTime       = 0;
-        // TxtSeparate1 / TxtSeparate2 -- dynamic TextBox references in VB; mapped to string fields here
-        private string HVSeparate1Text  = string.Empty;
-        private string HVSeparate2Text  = string.Empty;
-        // VB: hvtrip / lvtrip voltage trip thresholds
-        private double _hvTripVoltage   = 0;
-        private double _lvTripVoltage   = 0;
-        // VB: Hv_amp / LV_amp current trip thresholds
-        private double _hvAmp           = 0;
-        private double _lvAmp           = 0;
+        private bool HV_save_complete = false;
+        private double HVLV_Voltage = 0;
+        private double HVLV_leakage = 0;
+        private double HVTestTime = 0;
+        private double HVTestSetTime = 0;  
+        private string HVSeparate1Text = string.Empty;
+        private string HVSeparate2Text = string.Empty;
+        private double _hvTripVoltage = 0;
+        private double _lvTripVoltage = 0;
+        private double _hvAmp = 0;
+        private double _lvAmp = 0;
         private async Task LoadHVAsync()
         {
             try
             {
-                pass_fail   = false;
-                HVTestTime  = 0;
-
-                // VB: FrmBulkMain.SplitContainer2.Panel2.AutoScrollPosition = New Point(0, 50)
-                // -- UI scroll not applicable in current architecture
-
-                // VB: FrmBulkIOVSSVW.TimerPLC.Enabled = False / Stop
-                // -- IOVT timer stop not applicable; IOVT uses CancellationToken in current architecture
-
-                // VB: CurrentTest1 = "a9"
-                // -- CurrentTest1 not in current architecture
-
+                pass_fail = false;
+                HVTestTime = 0;
+                CurrentTest1 = "a9";
                 Curr_Windng = "HV";
 
-                // VB: dtbulkmain = GetDataTable("select * from vwbulkmain where srno='...'")
                 var bulkDetail = await DbScopeAsync(sp =>
                     (sp?.GetRequiredService<TransformerService>() ?? _transformerService)
                         .GetBulkMainDetailAsync(GlobalState.BulkMainID, _currentSerialNumber));
-
-                // VB: dtseperate = GetDataTable("select * from vwbulkseperate where MainID='...'")
-                // VB: DtpTestDate.Value = IIf(IsDBNull(dtseperate.Rows(0)("startdate")), Today, ...)
-                // -- DtpTestDate not in current architecture; date is set at save time
+                var tripSettings = (await _trippingSettingsService.GetAllTrippingSettingsAsync()).FirstOrDefault();
 
                 HVSeparate1Text = string.Empty;
                 HVSeparate2Text = string.Empty;
 
-                // VB: lv1 = 0
-                // -- lv1 not in current architecture
+                var hvkv = (double)(transformer?.HV_IOVT ?? 0);
+                var lvkv = (double)(transformer?.LV_IOVT ?? 0);
+                var tripHv = Convert.ToDouble(tripSettings.Hvkv);
+                var tripLv = Convert.ToDouble(tripSettings.Hvkv);
 
-                // VB: hvtrip = (hvkv * (trip_settings.hvkv / 100)) + hvkv
-                // VB: lvtrip = (lvkv * (trip_settings.lvkv / 100)) + lvkv
-                var tripSettings = (await _trippingSettingsService.GetAllTrippingSettingsAsync()).FirstOrDefault();
-                double hvKv = (double)(transformer?.HV_IOVT ?? 0);
-                double lvKv = (double)(transformer?.LV_IOVT ?? 0);
+                var hvtrip = (hvkv * (tripHv / 100)) + hvkv;
+                var lvtrip = (lvkv * (tripLv / 100)) + lvkv;
 
                 if (tripSettings != null)
                 {
                     double hvKvPct = double.TryParse(tripSettings.Hvkv, out var hk) ? hk : 0;
                     double lvKvPct = double.TryParse(tripSettings.Lvkv, out var lk) ? lk : 0;
-                    _hvTripVoltage = (hvKv * (hvKvPct / 100)) + hvKv;
-                    _lvTripVoltage = (lvKv * (lvKvPct / 100)) + lvKv;
-                    // VB: Hv_amp / LV_amp
+                    _hvTripVoltage = (hvkv * (hvKvPct / 100)) + hvkv;
+                    _lvTripVoltage = (lvkv * (lvKvPct / 100)) + lvkv;
+
                     _hvAmp = double.TryParse(tripSettings.Hv_Amp, out var ha) ? ha : 0;
                     _lvAmp = double.TryParse(tripSettings.Lv_Amp, out var la) ? la : 0;
                 }
@@ -78,25 +61,18 @@ namespace Transformer
                     string plcIp = UtilityClass.GetConfig("PlcIP");
                     var plc = new PLCEthernetReadWrite(plcIp, "502");
 
-                    // VB: plc.writeword("40015", IIf(lvkv = "2.5", 3, lvkv))
-                    int lvKvWord = lvKv == 2.5 ? 3 : (int)lvKv;
+                    int lvKvWord = lvkv == 2.5 ? 3 : (int)lvkv;
                     plc.writeword("40015", lvKvWord);
 
-                    // VB: plc.writeword("40016", IIf(hvkv = "2.5", 3, hvkv))
-                    int hvKvWord = hvKv == 2.5 ? 3 : (int)hvKv;
+                    int hvKvWord = hvkv == 2.5 ? 3 : (int)hvkv;
                     plc.writeword("40016", hvKvWord);
 
                     plc.writeword("40009", 2);
 
-                    // VB: FrmBulkMain.lblmsg2.Start = True / Visible = True
+                    lblmsg2.Start = true;
                     lblmsg2.Visible = true;
 
-                    // VB: FrmBulkMain.MyBtnHV.Image = Blink3  -- UI blink not applicable
-
-                    // VB: ThrdHV.Start() -- launch HV test loop
-                   
-                    // VB: CurrentData1 = 1  -- not in current architecture
-
+                    _timerIOVTWatch.Start();
                     plc.modcom.TCPClose();
                 }
             }
@@ -106,27 +82,24 @@ namespace Transformer
             }
         }
 
-        // ── HV test loop (converted from VB TimerHV) ─────────────────────────
         private async Task TimerHV(CancellationToken ct)
         {
             try
             {
                 chktime = 0;
 
-                // vwbulkmain data -- use already-loaded transformer + bulkDetail
                 var bulkDetail = await _transformerService.GetBulkMainDetailAsync(
                     GlobalState.BulkMainID, _currentSerialNumber);
 
                 string winDescG1 = bulkDetail?.win_descg1 ?? string.Empty;
                 string winDescG2 = bulkDetail?.win_descg2 ?? string.Empty;
 
-                // hvkv / lvkv / hvtime from transformer entity
-                string hvKv   = transformer?.HV_IOVT?.ToString()       ?? string.Empty;
-                string lvKv   = transformer?.LV_IOVT?.ToString()       ?? string.Empty;
-                HVTestTime    = Convert.ToDouble(transformer?.TimeVoltageTest ?? 0);
+                string hvKv = transformer?.HV_IOVT?.ToString() ?? string.Empty;
+                string lvKv = transformer?.LV_IOVT?.ToString() ?? string.Empty;
+                HVTestTime = Convert.ToDouble(transformer?.TimeVoltageTest ?? 0);
 
-                string plcIp  = UtilityClass.GetConfig("PlcIP");
-                var PLCHv     = new PLCEthernetReadWrite(plcIp, "502");
+                string plcIp = UtilityClass.GetConfig("PlcIP");
+                var PLCHv = new PLCEthernetReadWrite(plcIp, "502");
 
                 workcompleted = false;
 
@@ -137,12 +110,12 @@ namespace Transformer
                     {
                         if (Curr_Windng == "HV")
                         {
-                            GlobalState._HVTrip   = true;
+                            GlobalState._HVTrip = true;
                             pass_fail = false;
                         }
                         else if (Curr_Windng == "LV")
                         {
-                            GlobalState._LVTrip   = true;
+                            GlobalState._LVTrip = true;
                             pass_fail = false;
                         }
 
@@ -173,7 +146,7 @@ namespace Transformer
                                         if (PLCHv.ReadWord("40109") == "1")
                                         {
                                             test_started1 = true;
-                                            timestart     = false;
+                                            timestart = false;
                                         }
                                     }
                                     else
@@ -192,7 +165,7 @@ namespace Transformer
                                         if (PLCHv.ReadWord("40110") == "1")
                                         {
                                             test_started1 = true;
-                                            timestart     = false;
+                                            timestart = false;
                                         }
                                     }
                                     else
@@ -218,11 +191,11 @@ namespace Transformer
                                             Thread.Sleep(100);
 
                                         // procwatch1 = Nothing -- not in current architecture
-                                        Curr_Windng  = "LV";
+                                        Curr_Windng = "LV";
                                         HVLV_Voltage = 0;
                                         HVLV_leakage = 0;
                                         PLCHv.writeword("40009", 8);
-                                        timestart     = true;
+                                        timestart = true;
                                         test_complte1 = false;
                                     }
                                     else if (Curr_Windng == "LV")
@@ -244,10 +217,10 @@ namespace Transformer
                                         PLCHv.modcom.TCPClose();
 
                                         // CurrentForm1.Name = "" -- not in current architecture
-                                        timestart     = true;
+                                        timestart = true;
                                         test_complte1 = false;
                                         workcompleted = true;
-                                        HVCompleted   = true;
+                                        GlobalState.HVCompleted = true;
                                         // procwatch1 = Nothing -- not in current architecture
                                     }
                                 }
@@ -259,11 +232,11 @@ namespace Transformer
                                 PLCHv.writeword("40009", 32);
                                 PLCHv.writeword("40009", 0);
                                 PLCHv.modcom.TCPClose();
-                                _con2         = true;
-                                timestart     = true;
+                                _con2 = true;
+                                timestart = true;
                                 test_complte1 = false;
                                 workcompleted = true;
-                                HVCompleted   = true;
+                                GlobalState.HVCompleted = true;
                             }
                         }
                         else
@@ -273,10 +246,10 @@ namespace Transformer
                             await SaveHVHighVoltageAsync();
                             PLCHv.writeword("40009", 0);
                             PLCHv.modcom.TCPClose();
-                            timestart     = true;
+                            timestart = true;
                             test_complte1 = false;
                             workcompleted = true;
-                            HVCompleted   = true;
+                            GlobalState.HVCompleted = true;
                         }
                     }
                     else
@@ -284,10 +257,10 @@ namespace Transformer
                         // Emergency / dead-switch
                         PLCHv.writeword("40009", 0);
                         PLCHv.modcom.TCPClose();
-                        timestart     = true;
+                        timestart = true;
                         test_complte1 = false;
                         workcompleted = true;
-                        HVCompleted   = true;
+                        GlobalState.HVCompleted = true;
                     }
 
                 } while (!workcompleted);
@@ -298,6 +271,67 @@ namespace Transformer
             {
                 _logger.LogError("TransformerTestingForm.TimerHV", ex);
             }
+        }
+
+        private async Task SaveHVHighVoltageAsync()
+        {
+            if (_isSaving) return;
+            _isSaving = true;
+            try
+            {
+                // Mirror VB: Save_AllTestResultHV("HV", IIf(pass_fail, "Pass", "Fail"))
+                string result = pass_fail ? "Pass" : "Fail";
+                string remark = result == "Pass"
+                    ? string.Empty
+                    : "Voltage is not stood as specified in the standard.";
+                string conclusion = result == "Pass"
+                    ? string.Empty
+                    : "The sample tested does not comply with the requirements of the clause 10 of IS 2026 (Part-3) 2018 for the test conducted.";
+
+                // Mirror VB: if Fail and _HVTrip, clear Separate2
+                if (!pass_fail && GlobalState._HVTrip)
+                    HVSeparate2Text = string.Empty;
+
+                await _testManager.SaveHVTestResultAsync(
+                    GlobalState.BulkMainID,
+                    _currentSerialNumber,
+                    _currentLotId.ToString(),
+                    "HV",
+                    GlobalState._TapNo2.ToString(),
+                    result,
+                    remark,
+                    conclusion);
+
+                // Save HighVoltageTest -- upsert: Id==0 inserts (HV winding), Id>0 updates (LV winding)
+                var test = new HighVoltageTest
+                {
+                    Id = _savedHighVoltageId,
+                    TransformerTestId = GlobalState.BulkMainID,
+                    LotId = _currentLotId,
+                    SerialNumber = _currentSerialNumber,
+                    TestType = Curr_Windng,
+                    TestVoltage = (decimal)HVLV_Voltage,
+                    TestDuration = (int)HVTestTime,
+                    Passed = pass_fail,
+                    Remarks = HVSeparate1Text,
+                    LVRemarks = HVSeparate2Text
+                };
+                var saved = await _testManager.SaveHighVoltageAsync(GlobalState.BulkMainID, _currentLotId, _currentSerialNumber, test);
+                _savedHighVoltageId = saved.Id;
+
+                // Mirror VB: update bulkmaindet enddate + torder_TAT (Added 5-April-2021)
+                await _lotService.SetTestCompletedAsync(_currentSerialNumber, _currentLotId.ToString());
+                await _testManager.UpdateTATEndDateAsync(
+                    GlobalState.BulkMainID,
+                    _currentSerialNumber,
+                    _currentLotId.ToString(),
+                    GlobalState.UpdatedReportNo);
+
+                HV_save_complete = true;
+                HVTestTime = 0;
+            }
+            catch (Exception ex) { _logger.LogError("Error saving HV High Voltage", ex); }
+            finally { _isSaving = false; }
         }
     }
 }

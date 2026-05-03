@@ -13,6 +13,7 @@ using static System.Windows.Forms.VisualStyles.VisualStyleElement.StartPanel;
 using System.Reflection;
 using System.Drawing;
 using Transformer.Applications.Interfaces;
+using System.Windows.Forms;
 
 namespace Transformer
 {
@@ -47,6 +48,8 @@ namespace Transformer
         private string Phase_lV;
         private string PTRatioLL;
         private string CTRatioLL;
+        private string PTIOVT;
+        private string CTIOVT;
         private string Phase_hv;
         private bool PanelOn = false;
         private bool StartTest_1 = false;
@@ -452,6 +455,20 @@ namespace Transformer
                         (sp?.GetRequiredService<MasterDataService>() ?? _masterDataService).GetMasterValueById(transformer.CTRatioLoadLoss));
                     CTRatioLL = CTRatio;
                 }
+                if (transformer.PTRatioIOVT != 0)
+                {
+                    var PTRatio = await DbScopeAsync(sp =>
+                        (sp?.GetRequiredService<MasterDataService>() ?? _masterDataService).GetMasterValueById(transformer.PTRatioIOVT));
+                    PTIOVT = PTRatio;
+                }
+
+                if (transformer.CTRatioIOVT != 0)
+                {
+                    var CTRatio = await DbScopeAsync(sp =>
+                        (sp?.GetRequiredService<MasterDataService>() ?? _masterDataService).GetMasterValueById(transformer.CTRatioIOVT));
+                    CTIOVT = CTRatio;
+                }
+
                 if (transformer.Vector != 0)
                 {
                     var vectorValue = await DbScopeAsync(sp =>
@@ -2471,55 +2488,6 @@ namespace Transformer
             finally { _isSaving = false; }
         }
 
-        private async Task SaveHVHighVoltageAsync()
-        {
-            if (_isSaving) return;
-            _isSaving = true;
-            try
-            {
-                // Mirror VB: Save_AllTestResultHV("HV", IIf(pass_fail, "Pass", "Fail"))
-                string result = pass_fail ? "Pass" : "Fail";
-                string remark = result == "Pass"
-                    ? string.Empty
-                    : "Voltage is not stood as specified in the standard.";
-                string conclusion = result == "Pass"
-                    ? string.Empty
-                    : "The sample tested does not comply with the requirements of the clause 10 of IS 2026 (Part-3) 2018 for the test conducted.";
-
-                // Mirror VB: if Fail and _HVTrip, clear Separate2
-                if (!pass_fail && GlobalState._HVTrip)
-                    HVSeparate2Text = string.Empty;
-
-                await _testManager.SaveHVTestResultAsync(
-                    GlobalState.BulkMainID,
-                    _currentSerialNumber,
-                    _currentLotId.ToString(),
-                    "HV",
-                    GlobalState._TapNo2.ToString(),
-                    result,
-                    remark,
-                    conclusion);
-
-                // Save HighVoltageTest with the separate descriptions
-                var test = new HighVoltageTest
-                {
-                    Id = _savedHighVoltageId,
-                    TransformerTestId = GlobalState.BulkMainID,
-                    LotId = _currentLotId,
-                    SerialNumber = _currentSerialNumber,
-                    TestType = "HV",
-                    TestDuration = (int)HVTestTime,
-                    Passed = pass_fail,
-                    Remarks = HVSeparate1Text,
-                    LVRemarks = HVSeparate2Text
-                };
-                var saved = await _testManager.SaveHighVoltageAsync(GlobalState.BulkMainID, _currentLotId, _currentSerialNumber, test);
-                _savedHighVoltageId = saved.Id;
-            }
-            catch (Exception ex) { _logger.LogError("Error saving HV High Voltage", ex); }
-            finally { _isSaving = false; }
-        }
-
         private async void btnSaveHV_Click(object sender, EventArgs e)
         {
             try
@@ -4012,8 +3980,8 @@ namespace Transformer
                     transformer.GuaranteedLoadLoss100 = decimal.Parse(txtLoadLossGuar.Text);
                     transformer.CTRatioLoadLoss = chkctptLoadLoss.Checked ? GetSelectedId(cmbctRatioLoadLoss) : 0;
                     transformer.PTRatioLoadLoss = chkctptLoadLoss.Checked ? GetSelectedId(cmbptRatioLoadLoss) : 0;
-                    transformer.CTRatioIOVT = chkctptInduced.Checked ? GetSelectedId(cmbctRatioInduced) : null;
-                    transformer.PTRatioIOVT = chkctptInduced.Checked ? GetSelectedId(cmbptRatioInduced) : null;
+                    transformer.CTRatioIOVT = chkctptInduced.Checked ? GetSelectedId(cmbctRatioInduced) : 0;
+                    transformer.PTRatioIOVT = chkctptInduced.Checked ? GetSelectedId(cmbptRatioInduced) : 0;
                     transformer.FrqIOVT = decimal.Parse(txtInducedFreq.Text);
                     transformer.Time = decimal.Parse(txtInducedTime.Text);
                     transformer.TimeVoltageTest = GetSelectedId(cmbTimeSourceTest);
@@ -7029,5 +6997,204 @@ namespace Transformer
                 // btnAquireIR.Text = "Aquire";
             }
         }
+
+        private async void TimerIOVTWatch_Tick(object sender, EventArgs e)
+        {
+            await HandleIOVTStopWatchLogic();
+        }
+        private async Task HandleIOVTStopWatchLogic()
+        {
+            try
+            {
+                switch (CurrentTest1)
+                {
+                    case "a8":
+                        if (test_started1)
+                        {
+                            test_started1 = false;
+                            Ptimer.BringToFront();
+                            Ptimer.Visible = true;
+                            IOVTTestSetTime = Convert.ToDouble(transformer?.Time ?? 0);
+                            _stopWatch1.SetTime = (int)IOVTTestSetTime;
+                            _stopWatch1.CurrentTest = CurrentTest1;
+                            _stopWatch1.OnTick = (testKey, remaining) =>
+                            {
+                                if (testKey == "a8")
+                                    IOVTTestTime = IOVTTestSetTime - remaining;
+                            };
+                            _stopWatch1.Running = true;
+                        }
+
+                        if (_stopWatch1.IsCompleted)
+                        {
+                            Ptimer.Visible = false;
+
+                            _stopWatch1.Running = false;
+                            test_complte1 = true;
+                            _stopWatch1.IsCompleted = false;
+                        }
+
+                        if (lblTrip2 != null) lblTrip2.Visible = false;
+
+                        if (splitContainer?.Panel2 != null)
+                            splitContainer.Panel2.AutoScrollPosition = new System.Drawing.Point(0, 500);
+
+                        if (k == 1) IOVHV();
+
+                        // VB: If IOVComplted Then
+                        if (GlobalState.IOVComplted)
+                        {
+                            test_started1 = false;
+                            test_complte1 = false;
+
+                            if (k == 1)
+                            {
+                                txtInducedVoltage.Text = varstring;
+                            }
+                            if (k == 10)
+                            {
+                                GlobalState.IOVComplted = false;
+                                IOV_Curr1 = 0;
+                                IOV_Curr2 = 0;
+                                IOV_curr3 = 0;
+                                TimerPLC_IOVT.Stop();
+                                _timerIOVTWatch.Stop();
+
+                                label120.Visible = false;
+                                lblsrno_1.Visible = false;
+
+                                cmbHVsrno.Enabled = true;
+                                cmbHVsrno.Enabled = true;
+
+                                lblmsg2.Visible = false;
+                                k = 0;
+                            }
+                            k += 1;
+                        }
+
+                        if (GlobalState.IOVTPageLoadCalled)
+                        {
+                            lblmsg2.Start = false;
+                            lblmsg2.Visible = false;
+
+                            GlobalState.IOVTPageLoadCalled = false;
+                            _timerIOVTWatch.Stop();
+
+                            // VB: If HTHT.Keys(_TestNo2) = "11" Then _testName = "IOV"
+                            //     ElseIf HTHT.Keys(_TestNo2) = "12" Then _testName = "HV"
+                            if (HTHT.Count > GlobalState._TestNo2)
+                            {
+                                string nextKey = HTHT.Keys[GlobalState._TestNo2].ToString();
+                                if (nextKey == "11") _testName = "IOV";
+                                else if (nextKey == "12") _testName = "HV";
+                            }
+                            h1 = 1;
+                        }
+                        break;
+                    case "a9":
+                        if (test_started1)
+                        {
+                            test_started1 = false;
+                            Ptimer.BringToFront();
+                            Ptimer.Visible = true;
+                            HVTestSetTime = Convert.ToDouble(transformer?.TimeVoltageTest ?? 0);
+                            _stopWatch1.SetTime = (int)HVTestSetTime;
+                            _stopWatch1.CurrentTest = CurrentTest1;
+                            _stopWatch1.OnTick = (testKey, remaining) =>
+                            {
+                                HVTestTime = HVTestSetTime - remaining;
+                            };
+                            _stopWatch1.Running = true;
+                        }
+                        if (_stopWatch1.IsCompleted)
+                        {
+                            Ptimer.Visible = false;
+
+                            _stopWatch1.Running = false;
+                            test_complte1 = true;
+                            _stopWatch1.IsCompleted = false;
+                        }
+                        IOVHV();
+                        if (GlobalState.HVCompleted)
+                        {
+                            test_started1 = false;
+                            test_complte1 = false;
+
+                            if (kHV == 1)
+                            {
+                                TxtHV.Text = HVSeparate1Text;
+                                TxtLV.Text = HVSeparate2Text;
+                            }
+                            if (kHV == 6)
+                            {
+                                HVLV_Voltage = 0;
+                                HVLV_leakage = 0;
+                                GlobalState.HVCompleted = false;
+                                _timerIOVTWatch.Stop();
+                                label120.Visible = false;
+                                lblsrno_1.Visible = false;
+                                lblmsg2.Start = false;
+                                lblmsg2.Visible = false;
+                                kHV = 0;
+                            }
+                            kHV += 1;
+                        }
+                        break;
+                }
+            }
+            catch (Exception ex)
+            {
+                _logger.LogError("TransformerTestingForm.HandleIOVTStopWatchLogic", ex);
+            }
+        }
+
+
+        private void IOVHV()
+        {
+            try
+            {
+                lblLVVolt.Visible = true;
+                lblLVCurr.Visible = true;
+
+                label36.Visible = true;
+                label37.Visible = true;
+
+                lblLV.Visible = true;
+                TxtLV.Visible = true;
+
+                if (_testName == "IOV")
+                {
+                    txtInducedVoltage.Text = varstring;
+                    lbl_iov_curr1.Text = IOV_Curr1.ToString("0.000");
+                    lbl_iov_curr2.Text = IOV_Curr2.ToString("0.000");
+                    lbl_iov_curr3.Text = IOV_curr3.ToString("0.000");
+                }
+                else if (_testName == "HV")
+                {
+                    if (Curr_Windng == "HV")
+                    {
+                        label71.Text = HVLV_Voltage.ToString();
+                        label72.Text = HVLV_leakage.ToString();
+
+                        label36.Visible = false;
+                        label37.Visible = false;
+
+                        h1 = 0;
+                    }
+                    else if (Curr_Windng == "LV")
+                    {
+                        label36.Text = HVLV_Voltage.ToString();
+                        label37.Text = HVLV_leakage.ToString();
+                    }
+                    TxtHV.Text = HVSeparate1Text;
+                    TxtLV.Text = HVSeparate2Text;
+                }
+            }
+            catch (Exception ex)
+            {
+                _logger.LogError("TransformerTestingForm.IOVHV", ex);
+            }
+        }
+
     }
 }

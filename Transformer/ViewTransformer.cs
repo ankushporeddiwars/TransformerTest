@@ -306,8 +306,8 @@ namespace Transformer
             txtNoLoadLossPTR.Text        = transformer.PTRatio?.ToString()       ?? "";
             txtNoLoadLossCTR.Text        = transformer.CTRatio?.ToString()       ?? "";
             txtNoLoadLossFrequency.Text  = transformer.Frequency.ToString();
-            txtInducedPTR.Text           = transformer.PTRatioIOVT?.ToString()   ?? "";
-            txtInducedCTR.Text           = transformer.CTRatioIOVT?.ToString()   ?? "";
+            txtInducedPTR.Text           = transformer.PTRatioIOVT.ToString();
+            txtInducedCTR.Text           = transformer.CTRatioIOVT.ToString();
             txtInducedOverVoltage.Text   = transformer.Notes                     ?? "";
             txtHvVoltage.Text            = transformer.HV_IOVT?.ToString()       ?? "";
             txtLVVoltage.Text            = transformer.LV_IOVT?.ToString()       ?? "";
