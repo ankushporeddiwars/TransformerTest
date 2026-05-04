@@ -13,7 +13,9 @@ namespace Transformer
         private double HVLV_Voltage = 0;
         private double HVLV_leakage = 0;
         private double HVTestTime = 0;
-        private double HVTestSetTime = 0;  
+        private double HVTestSetTime = 0;
+        private readonly StopWatch _stopWatchHV = new StopWatch();
+        private System.Windows.Forms.Timer _timerHVWatch = new System.Windows.Forms.Timer();
         private string HVSeparate1Text = string.Empty;
         private string HVSeparate2Text = string.Empty;
         private double _hvTripVoltage = 0;
@@ -71,6 +73,19 @@ namespace Transformer
 
                     lblmsg2.Start = true;
                     lblmsg2.Visible = true;
+
+                    // Add HV StopWatch to pnlHV so it renders on UI
+                    if (_stopWatchHV.Parent == null)
+                    {
+                        _stopWatchHV.Size     = new System.Drawing.Size(160, 50);
+                        _stopWatchHV.Location = new System.Drawing.Point(
+                            (pnlHV.Width  - 160) / 2,
+                            (pnlHV.Height - 50)  / 2);
+                        _stopWatchHV.Text    = "00:00:000";
+                        _stopWatchHV.Visible = false;
+                        pnlHV.Controls.Add(_stopWatchHV);
+                        _stopWatchHV.BringToFront();
+                    }
 
                     _timerIOVTWatch.Start();
                     plc.modcom.TCPClose();

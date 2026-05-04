@@ -7107,14 +7107,17 @@ namespace Transformer
                             {
                                 HVTestTime = HVTestSetTime - remaining;
                             };
+                            _stopWatch1.Visible = true;
+                            _stopWatch1.BringToFront();
                             _stopWatch1.Running = true;
                         }
                         if (_stopWatch1.IsCompleted)
                         {
                             Ptimer.Visible = false;
 
-                            _stopWatch1.Running = false;
-                            test_complte1 = true;
+                            _stopWatch1.Running  = false;
+                            _stopWatch1.Visible  = false;
+                            test_complte1        = true;
                             _stopWatch1.IsCompleted = false;
                         }
                         IOVHV();
