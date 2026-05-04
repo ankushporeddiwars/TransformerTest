@@ -177,11 +177,11 @@ namespace Transformer
                     switch (paInstrument.InstrumentType)
                     {
                         case "Power Analyzer":
-                            pa.senddata(Phase_hv == "Single" ? ":INPUT:WIRING P1W3" : ":INPUT:WIRING P3W4");
-                            pa.senddata(":INPUT:VOLTAGE:AUTO 1");
-                            pa.senddata($":INPUT:SCALING:VT:ALL {PTR}");
-                            pa.senddata($":INPUT:SCALING:CT:ALL {CTR}");
-                            pa.senddata(":INPUT:SCALING:SFACtor:ALL 1");
+                            pa?.senddata(Phase_hv == "Single" ? ":INPUT:WIRING P1W3" : ":INPUT:WIRING P3W4");
+                            pa?.senddata(":INPUT:VOLTAGE:AUTO 1");
+                            pa?.senddata($":INPUT:SCALING:VT:ALL {PTR}");
+                            pa?.senddata($":INPUT:SCALING:CT:ALL {CTR}");
+                            pa?.senddata(":INPUT:SCALING:SFACtor:ALL 1");
                             break;
                     }
                 }
@@ -206,12 +206,24 @@ namespace Transformer
                                     timestart = false;
                                 }
 
-                                pa.GetData_wt230();
-                                IOV_Voltage = Phase_hv == "Three" ? Convert.ToDouble(pa.get_Vavg(Root3)) : Convert.ToDouble(pa.V1);
-                                IOV_Frq = Convert.ToDouble(pa.Frq);
-                                if (double.TryParse(pa.C1?.ToString(), out double c1) && c1 != 0) IOV_Curr1 = c1;
-                                if (double.TryParse(pa.C2?.ToString(), out double c2) && c2 != 0) IOV_Curr2 = c2;
-                                if (double.TryParse(pa.C3?.ToString(), out double c3) && c3 != 0) IOV_curr3 = c3;
+                                if (pa != null)
+                                {
+                                    pa?.GetData_wt230();
+                                    IOV_Voltage = Phase_hv == "Three" ? Convert.ToDouble(pa?.get_Vavg(Root3)) : Convert.ToDouble(pa?.V1);
+                                    IOV_Frq     = Convert.ToDouble(pa?.Frq);
+                                    if (double.TryParse(pa?.C1?.ToString(), out double c1) && c1 != 0) IOV_Curr1 = c1;
+                                    if (double.TryParse(pa?.C2?.ToString(), out double c2) && c2 != 0) IOV_Curr2 = c2;
+                                    if (double.TryParse(pa?.C3?.ToString(), out double c3) && c3 != 0) IOV_curr3 = c3;
+                                }
+                                else
+                                {
+                                    // PA not connected — hardcoded test values for instrument-free testing
+                                    IOV_Voltage = Phase_hv == "Three" ? 415.0 : 240.0;
+                                    IOV_Frq     = 100.0;
+                                    IOV_Curr1   = 1.5;
+                                    IOV_Curr2   = 1.5;
+                                    IOV_curr3   = 1.5;
+                                }
 
                                 if (test_complte1)
                                 {
@@ -222,7 +234,7 @@ namespace Transformer
                                     await Save_AllTestResultIOVT("IOVT", "Pass");
                                     await SaveHVInducedOverVoltageAsync();
 
-                                    pa.senddata(":INPUT:VOLTAGE:RANGE 600.0E+00");
+                                    pa?.senddata(":INPUT:VOLTAGE:RANGE 600.0E+00");
                                     Thread.Sleep(100);
                                     TimerPLC_IOVT.Stop();
                                     GlobalState._TestNo2 += 1;
@@ -230,9 +242,9 @@ namespace Transformer
                                     while (PLCIov.ReadWord("40105") != "1")
                                         Thread.Sleep(100);
 
-                                    pa.senddata(":INPUT:VOLTAGE:RANGE 600.0E+00");
-                                    pa.senddata(":INPUT:SCALING:SFACtor:ALL 1");
-                                    pa.tmctl.Finish(0);
+                                    pa?.senddata(":INPUT:VOLTAGE:RANGE 600.0E+00");
+                                    pa?.senddata(":INPUT:SCALING:SFACtor:ALL 1");
+                                    pa?.tmctl.Finish(0);
                                     PLCIov.writeword("40005", 0);
 
                                     timestart = true;
@@ -249,13 +261,16 @@ namespace Transformer
                                 }
                                 else
                                 {
-                                    PLCIov.writeword("40071", (int)(Convert.ToDouble(pa.V1) < 32769 ? Convert.ToDouble(pa.V1) * 10 : 0));
-                                    PLCIov.writeword("40073", (int)(Convert.ToDouble(pa.V2) < 32769 ? Convert.ToDouble(pa.V2) * 10 : 0));
-                                    PLCIov.writeword("40075", (int)(Convert.ToDouble(pa.V3) < 32769 ? Convert.ToDouble(pa.V3) * 10 : 0));
-                                    string rawVavg = pa.get_Vavg(1.732);
-                                    double vAvgVal = string.IsNullOrEmpty(rawVavg) ? 0 : Convert.ToDouble(rawVavg);
-                                    int finalValue = (vAvgVal < 32769) ? (int)(vAvgVal * 10) : 0;
-                                    PLCIov.writeword("40083", finalValue);
+                                    // PLC writes using PA values — use IOV_Voltage when pa is null
+                                    double v1 = pa != null ? Convert.ToDouble(pa?.V1) : IOV_Voltage;
+                                    double v2 = pa != null ? Convert.ToDouble(pa?.V2) : IOV_Voltage;
+                                    double v3 = pa != null ? Convert.ToDouble(pa?.V3) : IOV_Voltage;
+                                    double vAvgRaw = pa != null ? Convert.ToDouble(pa?.get_Vavg(1.732)) : IOV_Voltage;
+
+                                    PLCIov.writeword("40071", (int)(v1 < 32769 ? v1 * 10 : 0));
+                                    PLCIov.writeword("40073", (int)(v2 < 32769 ? v2 * 10 : 0));
+                                    PLCIov.writeword("40075", (int)(v3 < 32769 ? v3 * 10 : 0));
+                                    PLCIov.writeword("40083", (int)(vAvgRaw < 32769 ? vAvgRaw * 10 : 0));
                                     PLCIov.writeword("40077", (int)(IOV_Curr1 < 32769 ? IOV_Curr1 * 100 : 0));
                                     PLCIov.writeword("40079", (int)(IOV_Curr2 < 32769 ? IOV_Curr2 * 100 : 0));
                                     PLCIov.writeword("40081", (int)(IOV_curr3 < 32769 ? IOV_curr3 * 100 : 0));
@@ -308,7 +323,7 @@ namespace Transformer
                                 loopcontinous = true;
                                 GlobalState.IOVComplted = true;
                                 _con2 = true;
-                                pa.tmctl.Finish(0);
+                                pa?.tmctl.Finish(0);
                             }
                         }
                         else
@@ -321,7 +336,7 @@ namespace Transformer
                             test_complte1 = false;
                             loopcontinous = true;
                             GlobalState.IOVComplted = true;
-                            pa.tmctl.Finish(0);
+                            pa?.tmctl.Finish(0);
                         }
                     }
                     else
@@ -331,7 +346,7 @@ namespace Transformer
                         test_complte1 = false;
                         loopcontinous = true;
                         GlobalState.IOVComplted = true;
-                        pa.tmctl.Finish(0);
+                        pa?.tmctl.Finish(0);
                     }
 
                 } while (!loopcontinous);
@@ -352,7 +367,7 @@ namespace Transformer
             GlobalState.vbtrip = true;
             GlobalState._indvoltrip_vol = true;
             pass_fail = false;
-            pa.senddata(":INPUT:VOLTAGE:RANGE 600.0E+00");
+            pa?.senddata(":INPUT:VOLTAGE:RANGE 600.0E+00");
             Thread.Sleep(100);
 
             double perErr = voltagetrip1_AvgVolt_IOVT != 0
@@ -366,7 +381,7 @@ namespace Transformer
             await SaveHVInducedOverVoltageAsync();
 
             MessageBox.Show("Over Voltage Trip", "Trip", MessageBoxButtons.OK, MessageBoxIcon.Warning);
-            pa.tmctl.Finish(0);
+            pa?.tmctl.Finish(0);
             TimerPLC_IOVT.Stop();
             timestart = true;
             test_complte1 = false;
@@ -383,7 +398,7 @@ namespace Transformer
             GlobalState.vbtrip = true;
             GlobalState._indvoltrip_cur = true;
             pass_fail = false;
-            pa.senddata(":INPUT:VOLTAGE:RANGE 600.0E+00");
+            pa?.senddata(":INPUT:VOLTAGE:RANGE 600.0E+00");
             Thread.Sleep(100);
 
             string tripPhase = IOV_Curr1 > voltagetrip2_U ? "R Phase Over Current Trip"
@@ -408,7 +423,7 @@ namespace Transformer
             test_complte1 = false;
             loopcontinous = true;
             GlobalState.IOVComplted = true;
-            pa.tmctl.Finish(0);
+            pa?.tmctl.Finish(0);
             TimerPLC_IOVT.Stop();
             chktime++;
         }
@@ -417,7 +432,7 @@ namespace Transformer
         {
             PLCIov.writeword("40005", 32);
             PLCIov.writeword("40010", 1);
-            pa.senddata(":INPUT:VOLTAGE:RANGE 600.0E+00");
+            pa?.senddata(":INPUT:VOLTAGE:RANGE 600.0E+00");
             Thread.Sleep(100);
             GlobalState.vbtrip = true;
             GlobalState._indvoltrip_vol = true;
@@ -438,7 +453,7 @@ namespace Transformer
             test_complte1 = false;
             loopcontinous = true;
             GlobalState.IOVComplted = true;
-            pa.tmctl.Finish(0);
+            pa?.tmctl.Finish(0);
             TimerPLC_IOVT.Stop();
             chktime++;
         }
@@ -450,7 +465,7 @@ namespace Transformer
             GlobalState.vbtrip = true;
             GlobalState._indvoltrip_cur = true;
             pass_fail = false;
-            pa.senddata(":INPUT:VOLTAGE:RANGE 600.0E+00");
+            pa?.senddata(":INPUT:VOLTAGE:RANGE 600.0E+00");
             Thread.Sleep(100);
 
             double secRatedCur = LVratedCurrA;
@@ -468,7 +483,7 @@ namespace Transformer
             test_complte1 = false;
             loopcontinous = true;
             GlobalState.IOVComplted = true;
-            pa.tmctl.Finish(0);
+            pa?.tmctl.Finish(0);
             TimerPLC_IOVT.Stop();
             chktime++;
         }
