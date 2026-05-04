@@ -124,6 +124,20 @@ namespace Transformer
                 {
                     lblmsg2.Visible = true;
                     lblmsg2.Start = true;
+
+                    // Add StopWatch to pnlHV so it renders on UI
+                    if (_stopWatch1.Parent == null)
+                    {
+                        _stopWatch1.Size     = new System.Drawing.Size(160, 50);
+                        _stopWatch1.Location = new System.Drawing.Point(
+                            (pnlHV.Width  - 160) / 2,
+                            (pnlHV.Height - 50)  / 2);
+                        _stopWatch1.Text    = "00:00:000";
+                        _stopWatch1.Visible = false;
+                        pnlHV.Controls.Add(_stopWatch1);
+                        _stopWatch1.BringToFront();
+                    }
+
                     TimerPLC_IOVT.Interval = 500;
                     TimerPLC_IOVT.Start();
                     _timerIOVTWatch.Start();
