@@ -573,6 +573,43 @@ namespace Transformer.Infrastructure.Migrations
                     b.ToTable("FaultData");
                 });
 
+            modelBuilder.Entity("Transformer.Domain.Entities.FreezeData", b =>
+                {
+                    b.Property<int>("AutoReportNo")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("int")
+                        .HasColumnName("autoreportno");
+
+                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("AutoReportNo"));
+
+                    b.Property<string>("Lot")
+                        .HasMaxLength(50)
+                        .HasColumnType("nvarchar(50)")
+                        .HasColumnName("lot");
+
+                    b.Property<int>("MainId")
+                        .HasColumnType("int")
+                        .HasColumnName("mainid");
+
+                    b.Property<string>("ReportNo")
+                        .HasMaxLength(50)
+                        .HasColumnType("nvarchar(50)")
+                        .HasColumnName("reportno");
+
+                    b.Property<string>("SrNo")
+                        .HasMaxLength(50)
+                        .HasColumnType("nvarchar(50)")
+                        .HasColumnName("srno");
+
+                    b.Property<DateTime?>("TestDate")
+                        .HasColumnType("date")
+                        .HasColumnName("testdate");
+
+                    b.HasKey("AutoReportNo");
+
+                    b.ToTable("FreezeData");
+                });
+
             modelBuilder.Entity("Transformer.Domain.Entities.HVTestResult", b =>
                 {
                     b.Property<int>("ID")
@@ -2165,6 +2202,67 @@ namespace Transformer.Infrastructure.Migrations
                     b.ToTable("TblCTPanel");
                 });
 
+            modelBuilder.Entity("Transformer.Domain.Entities.TblChanel", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("int");
+
+                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("Id"));
+
+                    b.Property<string>("CH1")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<string>("CH10")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<string>("CH11")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<string>("CH12")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<string>("CH13")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<string>("CH14")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<string>("CH15")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<string>("CH2")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<string>("CH3")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<string>("CH4")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<string>("CH5")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<string>("CH6")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<string>("CH7")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<string>("CH8")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<string>("CH9")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<string>("Test")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.HasKey("Id");
+
+                    b.ToTable("chanel");
+                });
+
             modelBuilder.Entity("Transformer.Domain.Entities.TblScanner", b =>
                 {
                     b.Property<int>("Id")
@@ -2622,10 +2720,10 @@ namespace Transformer.Infrastructure.Migrations
                     b.Property<int?>("CTRatio")
                         .HasColumnType("int");
 
-                    b.Property<int?>("CTRatioIOVT")
+                    b.Property<int>("CTRatioIOVT")
                         .HasColumnType("int");
 
-                    b.Property<int?>("CTRatioLoadLoss")
+                    b.Property<int>("CTRatioLoadLoss")
                         .HasColumnType("int");
 
                     b.Property<int?>("CalculationMethod")
@@ -2748,10 +2846,10 @@ namespace Transformer.Infrastructure.Migrations
                     b.Property<int?>("PTRatio")
                         .HasColumnType("int");
 
-                    b.Property<int?>("PTRatioIOVT")
+                    b.Property<int>("PTRatioIOVT")
                         .HasColumnType("int");
 
-                    b.Property<int?>("PTRatioLoadLoss")
+                    b.Property<int>("PTRatioLoadLoss")
                         .HasColumnType("int");
 
                     b.Property<int>("Phase")
