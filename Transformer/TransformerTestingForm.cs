@@ -3689,45 +3689,58 @@ namespace Transformer
             }
         }
 
-        private void btnEditTransformer_Click_1(object sender, EventArgs e)
+        private async void btnEditTransformer_Click_1(object sender, EventArgs e)
         {
             try
             {
-                // C# uses != for "Not Equals" and && for "And"
-                if (cmbManufacturer.Text != "Select One" && !string.IsNullOrEmpty(cmbManufacturer.Text))
+                if (GlobalState.BulkMainID == 0)
                 {
-                    // Extracts the ID from "Customer Name (123)"
-                    // Split by '(' then take the second part [1], then remove ')'
-                    string[] parts = cmbManufacturer.Text.Split('(');
-
-                    if (parts.Length > 1)
-                    {
-                        MainIDForEdit = parts[1].Replace(")", "").Trim();
-                    }
-
-                    FlagEdit = true;
-
-                    // In C#, you typically need an instance of the form
-                    // If FrmBulkNewEntry is already open or a static reference, use that.
-                    // Otherwise, create/show it:
-                    NewTransformerForm frmEntry = new NewTransformerForm(_transformerService, _masterDataService, _designDataService, "New Transformer - Entry", _userManagementService, _logger);
-                    frmEntry.Show();
-
-                    frmEntry.txtPONo.Text = MainIDForEdit;
-
-                    // Note: In FrmBulkNewEntry.cs, ensure 'BtnEdit_Click' is changed 
-                    // from 'private' to 'public' to allow this external call.
-                    frmEntry.btnEdit_Click(frmEntry, EventArgs.Empty);
-
-                    ChngTemplate = false;
+                    MessageBox.Show("Please select a Customer first.", "Validation",
+                        MessageBoxButtons.OK, MessageBoxIcon.Warning);
+                    return;
                 }
-                else
+
+                // Build the form with all required services
+                var frmEdit = new NewTransformerForm(
+                    _transformerService,
+                    _masterDataService,
+                    _designDataService,
+                    "Edit Transformer",
+                    _userManagementService,
+                    _logger);
+
+                // Fit to working area (same as TransformerTestingForm)
+                var workArea = Screen.GetWorkingArea(this);
+                frmEdit.StartPosition = FormStartPosition.Manual;
+                frmEdit.Size          = workArea.Size;
+                frmEdit.Location      = workArea.Location;
+                frmEdit.WindowState   = FormWindowState.Maximized;
+
+                // Load existing transformer data before showing
+                frmEdit.Load += async (s, ev) =>
                 {
-                    MessageBox.Show("Please Select Customer");
-                }
+                    await frmEdit.LoadTransformerAsync(GlobalState.BulkMainID);
+                };
+
+                // When edit form closes, bring TransformerTestingForm back to front
+                frmEdit.FormClosed += (s, ev) =>
+                {
+                    this.Enabled = true;
+                    this.WindowState = FormWindowState.Maximized;
+                    SetFontRecursive(this, 10F);
+                    this.BringToFront();
+                    this.Activate();
+                };
+
+                // Disable this form while edit is open (keeps it in background, same mode)
+                this.Enabled = false;
+                frmEdit.Show();
             }
             catch (Exception ex)
             {
+                this.Enabled = true;
+                _logger.LogError("TransformerTestingForm.btnEditTransformer_Click_1", ex);
+                MessageBox.Show(ex.Message, "Error", MessageBoxButtons.OK, MessageBoxIcon.Error);
             }
         }
 

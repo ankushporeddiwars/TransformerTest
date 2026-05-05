@@ -47,34 +47,33 @@ namespace Transformer
                 Primary.Green200, Accent.Green200,
                 TextShade.WHITE
             );
-
             // ── TITLE BAR BUTTONS ──
             // Use regular Buttons so BackColor is respected (MaterialButton ignores it).
-            int btnH  = 30;
-            int btnW  = 90;
+            int btnH = 30;
+            int btnW = 90;
             int btnY0 = 27;  // aligns top edge with the title text
-            int gap   = 6;
+            int gap = 6;
 
             Button MakeTitleBtn(string text, Color back) => new Button
             {
-                Text                     = text,
-                Size                     = new Size(btnW, btnH),
-                BackColor                = back,
-                ForeColor                = Color.White,
-                FlatStyle                = FlatStyle.Flat,
-                Font                     = new Font("Segoe UI", 9F, FontStyle.Bold),
-                Cursor                   = Cursors.Hand,
-                Anchor                   = AnchorStyles.Top | AnchorStyles.Right,
-                UseVisualStyleBackColor  = false,
-                FlatAppearance           = { BorderSize = 0, MouseOverBackColor = Color.Transparent }
+                Text = text,
+                Size = new Size(btnW, btnH),
+                BackColor = back,
+                ForeColor = Color.White,
+                FlatStyle = FlatStyle.Flat,
+                Font = new Font("Segoe UI", 9F, FontStyle.Bold),
+                Cursor = Cursors.Hand,
+                Anchor = AnchorStyles.Top | AnchorStyles.Right,
+                UseVisualStyleBackColor = false,
+                FlatAppearance = { BorderSize = 0, MouseOverBackColor = Color.Transparent }
             };
 
-            var hSave  = MakeTitleBtn("💾 Save",  Color.FromArgb(67, 160, 71));    // Primary.Green600 - matches btnSubmit
-            var hNext  = MakeTitleBtn("▶ Next",   Color.FromArgb(33, 150, 243));   // MaterialSkin default blue
-            var hClose = MakeTitleBtn("✖ Close",  Color.FromArgb(244, 67, 54));    // MaterialSkin default red
+            var hSave = MakeTitleBtn("💾 Save", Color.FromArgb(67, 160, 71));    // Primary.Green600 - matches btnSubmit
+            var hNext = MakeTitleBtn("▶ Next", Color.FromArgb(33, 150, 243));   // MaterialSkin default blue
+            var hClose = MakeTitleBtn("✖ Close", Color.FromArgb(244, 67, 54));    // MaterialSkin default red
 
-            hSave.Click  += (s, e) => btnSave_Click(s, e);
-            hNext.Click  += (s, e) => btnNext_Click(s, e);
+            hSave.Click += (s, e) => btnSave_Click(s, e);
+            hNext.Click += (s, e) => btnNext_Click(s, e);
             hClose.Click += (s, e) => Close();
 
             // System buttons (minimize + close) occupy ~100px on the right
@@ -95,30 +94,30 @@ namespace Transformer
 
             // ── BOTTOM BUTTONS ──
             int btnWb = 120, btnHb = 44;
-            materialButton1.Text       = "Save";
-            materialButton1.Size       = new Size(btnWb, btnHb);
+            materialButton1.Text = "Save";
+            materialButton1.Size = new Size(btnWb, btnHb);
             materialButton1.MouseState = MaterialSkin.MouseState.HOVER;
-            materialButton1.Visible    = true;
+            materialButton1.Visible = true;
 
-            btnNext.Size       = new Size(btnWb, btnHb);
+            btnNext.Size = new Size(btnWb, btnHb);
             btnNext.MouseState = MaterialSkin.MouseState.HOVER;
-            btnNext.Visible    = true;
+            btnNext.Visible = true;
 
-            btnClose.Size       = new Size(btnWb, btnHb);
+            btnClose.Size = new Size(btnWb, btnHb);
             btnClose.MouseState = MaterialSkin.MouseState.HOVER;
-            btnClose.Visible    = true;
+            btnClose.Visible = true;
 
             // Re-stack content panels
-            pnlFirst.Location  = new Point(pnlFirst.Location.X,  6);
-            pnlSecond.Location = new Point(pnlSecond.Location.X, pnlFirst.Bottom  + 6);
-            pnlThird.Location  = new Point(pnlThird.Location.X,  pnlSecond.Bottom + 6);
+            pnlFirst.Location = new Point(pnlFirst.Location.X, 6);
+            pnlSecond.Location = new Point(pnlSecond.Location.X, pnlFirst.Bottom + 6);
+            pnlThird.Location = new Point(pnlThird.Location.X, pnlSecond.Bottom + 6);
 
             int btnY = pnlThird.Bottom + 16;
 
             void LayoutBottomBtns()
             {
                 int right = pnlMain.Width - gap;
-                int y     = btnY;
+                int y = btnY;
                 foreach (var b in new Control[] { btnClose, btnNext, materialButton1 })
                 {
                     right -= b.Width;
@@ -127,12 +126,12 @@ namespace Transformer
                 }
             }
 
-            pnlMain.Dock   = DockStyle.Fill;
+            pnlMain.Dock = DockStyle.Fill;
             pnlMain.Height = btnY + btnHb + 16;
             LayoutBottomBtns();
             pnlMain.Resize += (s, e) => LayoutBottomBtns();
 
-            SetFontRecursive(pnlMain, 10F);
+            SetFontRecursive(this, 10F);
         }
 
         private static void SetFontRecursive(Control parent, float size)
@@ -140,11 +139,13 @@ namespace Transformer
             foreach (Control c in parent.Controls)
             {
                 if (c is MaterialSkin.Controls.MaterialButton ||
-                    c is MaterialSkin.Controls.MaterialLabel  ||
+                    c is MaterialSkin.Controls.MaterialLabel ||
                     c is MaterialSkin.Controls.MaterialTextBox)
                     continue;
-
-                // Preserve Bold/Italic style, only change size
+                if (c is Label headerLbl && headerLbl.BorderStyle == BorderStyle.FixedSingle)
+                    continue;
+                if (c.Tag is string tag && tag == "fixed-font")
+                    continue;
                 var savedSize = c.Size;
                 c.Font = new Font(c.Font.FontFamily, size, c.Font.Style);
                 c.Size = savedSize;
@@ -654,7 +655,7 @@ namespace Transformer
                 transformer.Notes = txtNotes.Text;
 
                 //Labels
-                transformer.lblPrim      = lblPrim.Text;
+                transformer.lblPrim = lblPrim.Text;
                 transformer.lblSecondary = lblSecondary.Text;
 
                 #endregion
@@ -700,137 +701,138 @@ namespace Transformer
         {
             try
             {
-                var transformer = await _designDataService.GetByIdAsync(id);
-                if (transformer != null)
-                {
-                    //_currentTransformerId = transformer;
+                // Load from TransformerService (full entity) not DesignTemplate
+                var transformer = await _transformerService.GetByIdAsync(id);
+                if (transformer == null) return;
 
-                    // Section 1
-                    // txtManufacturer.Text = transformer.Make ?? "";
-                    // txtPONo.Text = transformer.PoNumber ?? "";
-                    //if (transformer.PODate != null)
-                    //    dtpPODate.Value = transformer.PODate.ToDateTime(TimeOnly.MinValue);
-                    //if (transformer.TestDate != null)
-                    //    dtpTestDate.Value = transformer.TestDate.ToDateTime(TimeOnly.MinValue);
+                _currentTransformerId = transformer.Id;
 
-                    //numTransformers.Value = transformer.TransfomerQty;
-                    //chkAutoSerial.Checked = transformer.SerialNumber == true ? true : false;
-                    //cmbDesignData.Text = transformer.DesignData;
-                    //cmbCondition.SelectedValue = transformer.Conditions;
-                    //cmbReviewedBy.SelectedValue = transformer.ReviewedBy;
-                    //chkEfficiencyReg.Checked = transformer.Efficiency == true ? true : false;
-                    //chkTotalLoss.Checked = transformer.TotalLoss == true ? true : false;
+                // Section 1 — Order / Customer details
+                txtManufacturer.Text = transformer.Make ?? "";
+                txtPONo.Text = transformer.PoNumber ?? "";
+                if (transformer.PODate != default) dtpPODate.Value = transformer.PODate.ToDateTime(TimeOnly.MinValue);
+                if (transformer.TestDate != default) dtpTestDate.Value = transformer.TestDate.ToDateTime(TimeOnly.MinValue);
+                numTransformers.Value = transformer.TransfomerQty > 0 ? transformer.TransfomerQty : 1;
+                chkAutoSerial.Checked = transformer.SerialNumber;
+                cmbDesignData.Text = transformer.DesignData ?? "";
+                if (transformer.Conditions != 0) cmbCondition.SelectedValue = transformer.Conditions;
+                if (transformer.ReviewedBy != 0) cmbReviewedBy.SelectedValue = transformer.ReviewedBy;
+                if (transformer.TestedBy != 0) cmbTestedBy.SelectedValue = transformer.TestedBy;
+                txtWitness1.Text = transformer.Witness1 ?? "";
+                chkEfficiencyReg.Checked = transformer.Efficiency;
+                chkTotalLoss.Checked = transformer.TotalLoss;
 
-                    // Section 2
-                    cmbTransformerType.SelectedValue = transformer.Type;
-                    cmbRefStandard.SelectedValue = transformer.ReferenceStandard;
-                    txtJobRating.Text = transformer.Rating.ToString();
-                    txtStarRating.Text = transformer.StarRating ?? "";
-                    cmbFrequency.SelectedValue = (int)transformer.Frequency;
-                    cmbPhase.SelectedValue = transformer.Phase;
-                    cmbWinding.SelectedValue = transformer.Winding;
-                    cmbVectorGroup.SelectedValue = transformer.Vector;
-                    cmbCoolingType.SelectedValue = transformer.Cooling;
+                // Section 2
+                cmbTransformerType.SelectedValue = transformer.Type;
+                cmbRefStandard.SelectedValue = transformer.ReferenceStandard;
+                txtJobRating.Text = transformer.Rating.ToString();
+                txtStarRating.Text = transformer.StarRating ?? "";
+                cmbFrequency.SelectedValue = (int)transformer.Frequency;
+                cmbPhase.SelectedValue = transformer.Phase;
+                cmbWinding.SelectedValue = transformer.Winding;
+                cmbVectorGroup.SelectedValue = transformer.Vector;
+                cmbCoolingType.SelectedValue = transformer.Cooling;
 
-                    cmbwindingPrimary.SelectedValue = transformer.WindingPrimary;
-                    txtPrimaryOne.Text = transformer.PrimaryOne?.ToString() ?? "1U";
-                    txtPrimaryTwo.Text = transformer.PrimaryTwo?.ToString() ?? "1V";
-                    txtPrimaryThree.Text = transformer.PrimaryThree?.ToString() ?? "1W";
-                    txtPrimaryFour.Text = transformer.PrimaryFour?.ToString() ?? "-";
+                cmbwindingPrimary.SelectedValue = transformer.WindingPrimary;
+                txtPrimaryOne.Text = transformer.PrimaryOne?.ToString() ?? "1U";
+                txtPrimaryTwo.Text = transformer.PrimaryTwo?.ToString() ?? "1V";
+                txtPrimaryThree.Text = transformer.PrimaryThree?.ToString() ?? "1W";
+                txtPrimaryFour.Text = transformer.PrimaryFour?.ToString() ?? "-";
 
-                    cmbwindingSecondary.SelectedValue = transformer.WindingSecondary;
-                    txtSecondaryOne.Text = transformer.SecondaryOne?.ToString() ?? "2U";
-                    txtSecondaryTwo.Text = transformer.SecondaryTwo?.ToString() ?? "2V";
-                    txtSecondaryThree.Text = transformer.SecondaryThree?.ToString() ?? "2W";
-                    txtSecondaryFour.Text = transformer.SecondaryFour?.ToString() ?? "2N";
+                cmbwindingSecondary.SelectedValue = transformer.WindingSecondary;
+                txtSecondaryOne.Text = transformer.SecondaryOne?.ToString() ?? "2U";
+                txtSecondaryTwo.Text = transformer.SecondaryTwo?.ToString() ?? "2V";
+                txtSecondaryThree.Text = transformer.SecondaryThree?.ToString() ?? "2W";
+                txtSecondaryFour.Text = transformer.SecondaryFour?.ToString() ?? "2N";
 
-                    txtPrimaryKVA.Text = transformer.KVA.ToString();
-                    txtPrimaryVoltage.Text = transformer.PrimaryVoltage.ToString();
-                    txtPrimaryCurrent.Text = transformer.PrimaryCurrent.ToString();
+                txtPrimaryKVA.Text = transformer.KVA.ToString();
+                txtPrimaryVoltage.Text = transformer.PrimaryVoltage.ToString();
+                txtPrimaryCurrent.Text = transformer.PrimaryCurrent.ToString();
 
-                    txtSecondaryKVA.Text = transformer.SecondaryKVA.ToString();
-                    txtSecondaryVoltage.Text = transformer.SecondaryVoltage.ToString();
-                    txtSecondaryCurrent.Text = transformer.SecondaryCurrent.ToString();
+                txtSecondaryKVA.Text = transformer.SecondaryKVA.ToString();
+                txtSecondaryVoltage.Text = transformer.SecondaryVoltage.ToString();
+                txtSecondaryCurrent.Text = transformer.SecondaryCurrent.ToString();
 
-                    // Section 3 - Winding Resistance
-                    txthv1u.Text = transformer.HV_1U?.ToString() ?? "";
-                    txthv1v.Text = transformer.HV_1V?.ToString() ?? "";
-                    txthv1w.Text = transformer.HV_1W?.ToString() ?? "";
-                    cmbHvUnit.SelectedValue = transformer.HV_Unit;
-                    txtlv1u.Text = transformer.LV_1U?.ToString() ?? "";
-                    txtlv1v.Text = transformer.LV_1V?.ToString() ?? "";
-                    txtlv1w.Text = transformer.LV_1W?.ToString() ?? "";
-                    cmbLvUnit.SelectedValue = transformer.LV_Unit;
-                    txtAcceptanceLimitTolerence.Text = transformer.AcceptanceTolerence?.ToString() ?? "";
-                    cmbhvCurrent.SelectedValue = transformer.HV_TestCurrent;
-                    cmblvCurrent.SelectedValue = transformer.LV_TestCurrent;
-                    rdbPh.Checked = transformer.ResistanceType == "Ph-Ph";
-                    rdbPhn.Checked = transformer.ResistanceType == "Ph-N";
+                // Section 3 - Winding Resistance
+                txthv1u.Text = transformer.HV_1U?.ToString() ?? "";
+                txthv1v.Text = transformer.HV_1V?.ToString() ?? "";
+                txthv1w.Text = transformer.HV_1W?.ToString() ?? "";
+                cmbHvUnit.SelectedValue = transformer.HV_Unit;
+                txtlv1u.Text = transformer.LV_1U?.ToString() ?? "";
+                txtlv1v.Text = transformer.LV_1V?.ToString() ?? "";
+                txtlv1w.Text = transformer.LV_1W?.ToString() ?? "";
+                cmbLvUnit.SelectedValue = transformer.LV_Unit;
+                txtAcceptanceLimitTolerence.Text = transformer.AcceptanceTolerence?.ToString() ?? "";
+                cmbhvCurrent.SelectedValue = transformer.HV_TestCurrent;
+                cmblvCurrent.SelectedValue = transformer.LV_TestCurrent;
+                rdbPh.Checked = transformer.ResistanceType == "Ph-Ph";
+                rdbPhn.Checked = transformer.ResistanceType == "Ph-N";
 
-                    cmbRoot.SelectedValue = transformer.Root;
-                    cmbWindingMaterial.SelectedValue = transformer.WindingMaterial;
-                    txtTempRise.Text = transformer.TempRise ?? "";
-                    txtWinding.Text = transformer.TemperatureWinding ?? "";
-                    cmbRefTemp.SelectedValue = transformer.RefTemprature;
+                cmbRoot.SelectedValue = transformer.Root;
+                cmbWindingMaterial.SelectedValue = transformer.WindingMaterial;
+                txtTempRise.Text = transformer.TempRise ?? "";
+                txtWinding.Text = transformer.TemperatureWinding ?? "";
+                cmbRefTemp.SelectedValue = transformer.RefTemprature;
 
-                    txtOilQty.Text = transformer.OilQuantity ?? "";
-                    cmbTapChanger.SelectedValue = transformer.TapChanger;
-                    cmbTapProvided.SelectedValue = transformer.TapProvided;
-                    cmbWindingVariation.SelectedValue = transformer.WindingVariation;
-                    txtVoltage.Text = transformer.Voltage ?? "";
-                    txtVoltageto.Text = transformer.VoltageTo ?? "";
-                    txtVoltageIn.Text = transformer.VoltageIn ?? "";
-                    txtVoltageSteps.Text = transformer.VoltageSteps ?? "";
+                txtOilQty.Text = transformer.OilQuantity ?? "";
+                cmbTapChanger.SelectedValue = transformer.TapChanger;
+                cmbTapProvided.SelectedValue = transformer.TapProvided;
+                cmbWindingVariation.SelectedValue = transformer.WindingVariation;
+                txtVoltage.Text = transformer.Voltage ?? "";
+                txtVoltageto.Text = transformer.VoltageTo ?? "";
+                txtVoltageIn.Text = transformer.VoltageIn ?? "";
+                txtVoltageSteps.Text = transformer.VoltageSteps ?? "";
 
-                    // Insulation Resistance
-                    cmbTime.SelectedValue = transformer.InsulationTime;
-                    CmbHVtoE.SelectedValue = transformer.HvtoE;
-                    CmbLVtoE.SelectedValue = transformer.LVtoE;
-                    CmbHVtoLV.SelectedValue = transformer.HVtoLV;
+                // Insulation Resistance
+                cmbTime.SelectedValue = transformer.InsulationTime;
+                CmbHVtoE.SelectedValue = transformer.HvtoE;
+                CmbLVtoE.SelectedValue = transformer.LVtoE;
+                CmbHVtoLV.SelectedValue = transformer.HVtoLV;
 
-                    // Voltage Ratio
-                    txtAcceptanceCriteria.Text = transformer.AcceptanceCriteriavoltageRatio ?? "";
-                    vector.Checked = transformer.VectorVoltageRatio.HasValue && transformer.VectorVoltageRatio.Value;
-                    CmbVectorSingle.SelectedValue = transformer.VectorSingle;
+                // Voltage Ratio
+                txtAcceptanceCriteria.Text = transformer.AcceptanceCriteriavoltageRatio ?? "";
+                vector.Checked = transformer.VectorVoltageRatio.HasValue && transformer.VectorVoltageRatio.Value;
+                CmbVectorSingle.SelectedValue = transformer.VectorSingle;
 
-                    // No Load Loss
-                    txtNoLoadLoss.Text = transformer.NoLoadLoass ?? "";
-                    txtNoLoadCurrent.Text = transformer.NoLoadCurrent ?? "";
-                    cmbCTRatio.SelectedValue = transformer.CTRatio;
-                    cmbPTRatio.SelectedValue = transformer.PTRatio;
+                // No Load Loss
+                txtNoLoadLoss.Text = transformer.NoLoadLoass ?? "";
+                txtNoLoadCurrent.Text = transformer.NoLoadCurrent ?? "";
+                cmbCTRatio.SelectedValue = transformer.CTRatio;
+                cmbPTRatio.SelectedValue = transformer.PTRatio;
 
-                    // Load Loss
-                    Rdo1.Checked         = transformer.CalculationMethod == 1;
-                    radioButton2.Checked = transformer.CalculationMethod == 2;
-                    Rdo3.Checked         = transformer.CalculationMethod == 3;
-                    txtlltrip_U.Text = transformer.LLTrip_U ?? "";
-                    txtlltrip_V.Text = transformer.LLTrip_V ?? "";
-                    txtlltrip_W.Text = transformer.LLTrip_W ?? "";
-                    txtGuaranteedLoadLoss50.Text = transformer.GuaranteedLoadLoss50.ToString();
-                    txtGuaranteedLoadLoss100.Text = transformer.GuaranteedLoadLoss100.ToString();
-                    txtGuaranteedImpedence.Text = transformer.GuaranteedImpedence.ToString();
-                    txtTolerenceImpedence.Text = transformer.TolerenceImpedence.ToString();
-                    cmbCTRatioLoadLoss.SelectedValue = transformer.CTRatioLoadLoss;
-                    cmbPTRatioLoadLoss.SelectedValue = transformer.PTRatioLoadLoss;
-                    chkTotalLoss100.Checked = transformer.TotalLossCheckBox100;
-                    chkTotalLoss75.Checked = transformer.TotalLossCheckBox75;
+                // Load Loss
+                Rdo1.Checked = transformer.CalculationMethod == 1;
+                radioButton2.Checked = transformer.CalculationMethod == 2;
+                Rdo3.Checked = transformer.CalculationMethod == 3;
+                txtlltrip_U.Text = transformer.LLTrip_U ?? "";
+                txtlltrip_V.Text = transformer.LLTrip_V ?? "";
+                txtlltrip_W.Text = transformer.LLTrip_W ?? "";
+                txtGuaranteedLoadLoss50.Text = transformer.GuaranteedLoadLoss50.ToString();
+                txtGuaranteedLoadLoss100.Text = transformer.GuaranteedLoadLoss100.ToString();
+                txtGuaranteedImpedence.Text = transformer.GuaranteedImpedence.ToString();
+                txtTolerenceImpedence.Text = transformer.TolerenceImpedence.ToString();
+                cmbCTRatioLoadLoss.SelectedValue = transformer.CTRatioLoadLoss;
+                cmbPTRatioLoadLoss.SelectedValue = transformer.PTRatioLoadLoss;
+                chkTotalLoss100.Checked = transformer.TotalLossCheckBox100;
+                chkTotalLoss75.Checked = transformer.TotalLossCheckBox75;
 
-                    // IOVT
-                    txtFreqiovt.Text = transformer.FrqIOVT.ToString();
-                    txtTimeiovt.Text = transformer.Time.ToString();
-                    cmbCtRatioiovt.SelectedValue = transformer.CTRatioIOVT;
-                    cmbPtRatioiovt.SelectedValue = transformer.PTRatioIOVT;
-                    cmbTimeiovt.SelectedValue = transformer.TimeVoltageTest;
-                    txtHviovt.Text = transformer.HV_IOVT.ToString();
-                    txtLviovt.Text = transformer.LV_IOVT.ToString();
+                // IOVT
+                txtFreqiovt.Text = transformer.FrqIOVT.ToString();
+                txtTimeiovt.Text = transformer.Time.ToString();
+                cmbCtRatioiovt.SelectedValue = transformer.CTRatioIOVT;
+                cmbPtRatioiovt.SelectedValue = transformer.PTRatioIOVT;
+                cmbTimeiovt.SelectedValue = transformer.TimeVoltageTest;
+                txtHviovt.Text = transformer.HV_IOVT.ToString();
+                txtLviovt.Text = transformer.LV_IOVT.ToString();
 
-                    // Notes
-                    txtNotes.Text = transformer.Notes ?? "";
+                // Notes
+                txtNotes.Text = transformer.Notes ?? "";
 
-                    // Labels
-                    lblPrim.Text      = transformer.lblPrim      ?? "-";
-                    lblSecondary.Text = transformer.lblSecondary ?? "-";
-                }
+                // Labels
+                lblPrim.Text = transformer.lblPrim ?? "-";
+                lblSecondary.Text = transformer.lblSecondary ?? "-";
+
+                txtManufacturer.Enabled = false;
             }
             catch (Exception ex)
             {
@@ -917,14 +919,14 @@ namespace Transformer
             var vectorName = (cmbVectorGroup.SelectedItem as Dropdown)?.Value;
             if (string.IsNullOrEmpty(vectorName) || vectorName == "Select One")
             {
-                lblPrim.Text      = "-";
+                lblPrim.Text = "-";
                 lblSecondary.Text = "-";
                 return;
             }
             try
             {
                 var result = await _masterDataService.GetVectorConnectionsAsync(vectorName);
-                lblPrim.Text      = result?.Conn1 ?? "-";
+                lblPrim.Text = result?.Conn1 ?? "-";
                 lblSecondary.Text = result?.Conn2 ?? "-";
             }
             catch (Exception ex)
