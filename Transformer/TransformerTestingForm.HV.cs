@@ -10,8 +10,8 @@ namespace Transformer
     public partial class TransformerTestingForm
     {
         private bool HV_save_complete = false;
-        private double HVLV_Voltage = 0;
-        private double HVLV_leakage = 0;
+        public double HVLV_Voltage = 0;
+        public double HVLV_leakage = 0;
         private double HVTestTime = 0;
         private double HVTestSetTime = 0;
         private readonly StopWatch _stopWatchHV = new StopWatch();

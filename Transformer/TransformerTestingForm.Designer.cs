@@ -355,6 +355,8 @@ namespace Transformer
             txtLoadLossTap = new TextBox();
             txtLoadLossptr = new TextBox();
             panel8 = new Panel();
+            label72 = new Label();
+            label71 = new Label();
             label37 = new Label();
             label36 = new Label();
             lblLVCurr = new Label();
@@ -436,8 +438,6 @@ namespace Transformer
             timer1 = new System.Windows.Forms.Timer(components);
             backgroundWorker1 = new System.ComponentModel.BackgroundWorker();
             timer2 = new System.Windows.Forms.Timer(components);
-            label71 = new Label();
-            label72 = new Label();
             pnlHeader.SuspendLayout();
             panel11.SuspendLayout();
             panel9.SuspendLayout();
@@ -2723,6 +2723,7 @@ namespace Transformer
             stopWatch1.Size = new Size(491, 105);
             stopWatch1.TabIndex = 0;
             stopWatch1.Text = "00:00.000";
+            stopWatch1.TextAlign = ContentAlignment.MiddleCenter;
             stopWatch1.Value = new DateTime(0L);
             // 
             // label149
@@ -4299,6 +4300,24 @@ namespace Transformer
             panel8.Size = new Size(1183, 294);
             panel8.TabIndex = 36;
             // 
+            // label72
+            // 
+            label72.AutoSize = true;
+            label72.Location = new Point(1009, 43);
+            label72.Name = "label72";
+            label72.Size = new Size(0, 32);
+            label72.TabIndex = 58;
+            label72.Visible = false;
+            // 
+            // label71
+            // 
+            label71.AutoSize = true;
+            label71.Location = new Point(1014, 8);
+            label71.Name = "label71";
+            label71.Size = new Size(0, 32);
+            label71.TabIndex = 57;
+            label71.Visible = false;
+            // 
             // label37
             // 
             label37.AutoSize = true;
@@ -5172,24 +5191,6 @@ namespace Transformer
             // timer2
             // 
             timer2.Tick += timer2_Tick;
-            // 
-            // label71
-            // 
-            label71.AutoSize = true;
-            label71.Location = new Point(1014, 8);
-            label71.Name = "label71";
-            label71.Size = new Size(0, 32);
-            label71.TabIndex = 57;
-            label71.Visible = false;
-            // 
-            // label72
-            // 
-            label72.AutoSize = true;
-            label72.Location = new Point(1009, 43);
-            label72.Name = "label72";
-            label72.Size = new Size(0, 32);
-            label72.TabIndex = 58;
-            label72.Visible = false;
             // 
             // TransformerTestingForm
             // 

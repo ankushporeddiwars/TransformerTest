@@ -7013,8 +7013,8 @@ namespace Transformer
                         if (test_started1)
                         {
                             test_started1 = false;
-                            Ptimer.BringToFront();
-                            Ptimer.Visible = true;
+                            //Ptimer.BringToFront();
+                            //Ptimer.Visible = true;
                             IOVTTestSetTime = Convert.ToDouble(transformer?.Time ?? 0);
                             _stopWatch1.SetTime = (int)IOVTTestSetTime;
                             _stopWatch1.CurrentTest = CurrentTest1;
@@ -7030,11 +7030,11 @@ namespace Transformer
 
                         if (_stopWatch1.IsCompleted)
                         {
-                            Ptimer.Visible = false;
+                            //Ptimer.Visible = false;
 
-                            _stopWatch1.Running  = false;
-                            _stopWatch1.Visible  = false;
-                            test_complte1        = true;
+                            _stopWatch1.Running = false;
+                            _stopWatch1.Visible = false;
+                            test_complte1 = true;
                             _stopWatch1.IsCompleted = false;
                         }
 
@@ -7053,7 +7053,8 @@ namespace Transformer
 
                             if (k == 1)
                             {
-                                txtInducedVoltage.Text = varstring;
+                                if (InvokeRequired) BeginInvoke(() => txtInducedVoltage.Text = varstring);
+                                else txtInducedVoltage.Text = varstring;
                             }
                             if (k == 10)
                             {
@@ -7099,8 +7100,8 @@ namespace Transformer
                         if (test_started1)
                         {
                             test_started1 = false;
-                            Ptimer.BringToFront();
-                            Ptimer.Visible = true;
+                            //Ptimer.BringToFront();
+                            //Ptimer.Visible = true;
                             HVTestSetTime = Convert.ToDouble(transformer?.TimeVoltageTest ?? 0);
                             _stopWatch1.SetTime = (int)HVTestSetTime;
                             _stopWatch1.CurrentTest = CurrentTest1;
@@ -7114,11 +7115,11 @@ namespace Transformer
                         }
                         if (_stopWatch1.IsCompleted)
                         {
-                            Ptimer.Visible = false;
+                            //Ptimer.Visible = false;
 
-                            _stopWatch1.Running  = false;
-                            _stopWatch1.Visible  = false;
-                            test_complte1        = true;
+                            _stopWatch1.Running = false;
+                            _stopWatch1.Visible = false;
+                            test_complte1 = true;
                             _stopWatch1.IsCompleted = false;
                         }
                         IOVHV();
@@ -7129,8 +7130,11 @@ namespace Transformer
 
                             if (kHV == 1)
                             {
-                                TxtHV.Text = HVSeparate1Text;
-                                TxtLV.Text = HVSeparate2Text;
+                                // Thread-safe UI update — may be called from background TimerHV task
+                                if (InvokeRequired)
+                                    BeginInvoke(() => { TxtHV.Text = HVSeparate1Text; TxtLV.Text = HVSeparate2Text; });
+                                else
+                                { TxtHV.Text = HVSeparate1Text; TxtLV.Text = HVSeparate2Text; }
                             }
                             if (kHV == 6)
                             {
@@ -7160,41 +7164,42 @@ namespace Transformer
         {
             try
             {
-                lblLVVolt.Visible = true;
-                lblLVCurr.Visible = true;
+                void SetUI(Action a)
+                {
+                    if (InvokeRequired) BeginInvoke(a);
+                    else a();
+                }
 
-                label36.Visible = true;
-                label37.Visible = true;
-
-                lblLV.Visible = true;
-                TxtLV.Visible = true;
+                // VB: lblLVVolt / lblLVCurr / Label41 / Label39 / lblLV -- not in current designer; skipped
+                SetUI(() => TxtLV.Visible = true);
 
                 if (_testName == "IOV")
                 {
-                    txtInducedVoltage.Text = varstring;
-                    lbl_iov_curr1.Text = IOV_Curr1.ToString("0.000");
-                    lbl_iov_curr2.Text = IOV_Curr2.ToString("0.000");
-                    lbl_iov_curr3.Text = IOV_curr3.ToString("0.000");
+                    SetUI(() => txtInducedVoltage.Text = varstring);
+                    SetUI(() => lbl_iov_curr1.Text = IOV_Curr1.ToString("0.000"));
+                    SetUI(() => lbl_iov_curr2.Text = IOV_Curr2.ToString("0.000"));
+                    SetUI(() => lbl_iov_curr3.Text = IOV_curr3.ToString("0.000"));
                 }
                 else if (_testName == "HV")
                 {
                     if (Curr_Windng == "HV")
                     {
-                        label71.Text = HVLV_Voltage.ToString();
-                        label72.Text = HVLV_leakage.ToString();
-
-                        label36.Visible = false;
-                        label37.Visible = false;
-
+                        label71.Text = Convert.ToString(HVLV_Voltage);
+                        label72.Text = Convert.ToString(HVLV_leakage); //-- not in current designer; skipped
                         h1 = 0;
                     }
                     else if (Curr_Windng == "LV")
                     {
-                        label36.Text = HVLV_Voltage.ToString();
-                        label37.Text = HVLV_leakage.ToString();
+                        label36.Text = Convert.ToString(HVLV_Voltage);
+                        label37.Text = Convert.ToString(HVLV_leakage); //-- not in current designer; skipped
                     }
-                    TxtHV.Text = HVSeparate1Text;
-                    TxtLV.Text = HVSeparate2Text;
+
+                    // frmbulkseperate merged -- use HVSeparate1Text / HVSeparate2Text
+                    SetUI(() =>
+                    {
+                        TxtHV.Text = HVSeparate1Text;
+                        TxtLV.Text = HVSeparate2Text;
+                    });
                 }
             }
             catch (Exception ex)
