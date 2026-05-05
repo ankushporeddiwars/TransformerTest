@@ -3638,7 +3638,37 @@ namespace Transformer.Infrastructure.Migrations
                     b.Navigation("TemperatureDeterminations");
 
                     b.Navigation("TestReadings");
+    
+            modelBuilder.Entity("Transformer.Domain.Entities.GenerateULRno", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("int")
+                        .HasAnnotation("SqlServer:Identity", "1, 1");
+
+                    b.Property<string>("ULRno")
+                        .HasMaxLength(50)
+                        .HasColumnType("nvarchar(50)");
+
+                    b.Property<int>("Mainid")
+                        .HasColumnType("int");
+
+                    b.Property<string>("Srno")
+                        .HasMaxLength(50)
+                        .HasColumnType("varchar(50)");
+
+                    b.Property<string>("Lot")
+                        .HasMaxLength(50)
+                        .HasColumnType("nvarchar(50)");
+
+                    b.Property<DateOnly?>("Testdate")
+                        .HasColumnType("date");
+
+                    b.HasKey("Id");
+
+                    b.ToTable("GenerateULRno");
                 });
+            });
 #pragma warning restore 612, 618
         }
     }

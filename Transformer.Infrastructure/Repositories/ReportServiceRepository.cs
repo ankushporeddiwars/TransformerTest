@@ -562,5 +562,76 @@ namespace Transformer.Infrastructure.Repositories
             }
             catch (Exception ex) { _logger.LogError("GetTATReportDataSet3Async failed", ex); throw; }
         }
+
+        // ── Single Report New queries ─────────────────────────────────────────
+
+        public async Task<CTpanelPrintDto?> GetCTPanelPrintAsync()
+        {
+            try
+            {
+                const string sql = @"
+                    SELECT PageNoStart, PageNoTotal, PrintType
+                    FROM   TblCTPanel";
+
+                return await (await Db()).SqlQueryRaw<CTpanelPrintDto>(sql)
+                    .FirstOrDefaultAsync();
+            }
+            catch (Exception ex) { _logger.LogError("GetCTPanelPrintAsync failed", ex); throw; }
+        }
+
+        public async Task<IEnumerable<TOrderTATReportDto>> GetTOrderTATReportAsync(int mainId, string srNo)
+        {
+            try
+            {
+                const string sql = @"
+                    SELECT approvedby, approvedbydesg, testedby, testedbydesg,
+                           witnessby, witnessbydesg, WoId, SampleCode, ToTestDate
+                    FROM   torder_TAT
+                    WHERE  MainID = @mainid
+                      AND  srno   = @srno";
+
+                return await (await Db()).SqlQueryRaw<TOrderTATReportDto>(sql,
+                        new SqlParameter("@mainid", mainId),
+                        new SqlParameter("@srno",   srNo))
+                    .ToListAsync();
+            }
+            catch (Exception ex) { _logger.LogError("GetTOrderTATReportAsync failed", ex); throw; }
+        }
+
+        public async Task<IEnumerable<FreezeDataReportDto>> GetFreezeDataReportAsync(int mainId, string srNo)
+        {
+            try
+            {
+                const string sql = @"
+                    SELECT reportno, mainid, srno
+                    FROM   FreezeData
+                    WHERE  mainid = @mainid
+                      AND  srno   = @srno";
+
+                return await (await Db()).SqlQueryRaw<FreezeDataReportDto>(sql,
+                        new SqlParameter("@mainid", mainId),
+                        new SqlParameter("@srno",   srNo))
+                    .ToListAsync();
+            }
+            catch (Exception ex) { _logger.LogError("GetFreezeDataReportAsync failed", ex); throw; }
+        }
+
+        public async Task<IEnumerable<GenerateULRnoDto>> GetGenerateULRnoAsync(int mainId, string srNo)
+        {
+            try
+            {
+                const string sql = @"
+                    SELECT ULRno
+                    FROM   GenerateULRNo
+                    WHERE  mainid = @mainid
+                      AND  srno   = @srno";
+
+                return await (await Db()).SqlQueryRaw<GenerateULRnoDto>(sql,
+                        new SqlParameter("@mainid", mainId),
+                        new SqlParameter("@srno",   srNo))
+                    .ToListAsync();
+            }
+            catch (Exception ex) { _logger.LogError("GetGenerateULRnoAsync failed", ex); throw; }
+        }
     }
 }

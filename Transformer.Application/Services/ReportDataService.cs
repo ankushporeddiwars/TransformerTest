@@ -137,5 +137,31 @@ namespace Transformer.Applications.Services
             try { return await _repository.GetTATReportDataSet3Async(); }
             catch (Exception ex) { _logger.LogError("ReportDataService: GetTATReportDataSet3Async failed", ex); throw; }
         }
+
+        // ── Single Report New methods ───────────────────────────────────────────────
+
+        public async Task<CTpanelPrintDto?> GetCTPanelPrintAsync()
+        {
+            try { return await _repository.GetCTPanelPrintAsync(); }
+            catch (Exception ex) { _logger.LogError("ReportDataService: GetCTPanelPrintAsync failed", ex); throw; }
+        }
+
+        public async Task<IEnumerable<TOrderTATReportDto>> GetTOrderTATReportAsync(int mainId, string srNo)
+        {
+            try { return await _repository.GetTOrderTATReportAsync(mainId, srNo); }
+            catch (Exception ex) { _logger.LogError($"ReportDataService: GetTOrderTATReportAsync failed for MainId={mainId}, SrNo={srNo}", ex); throw; }
+        }
+
+        public async Task<IEnumerable<FreezeDataReportDto>> GetFreezeDataReportAsync(int mainId, string srNo)
+        {
+            try { return await _repository.GetFreezeDataReportAsync(mainId, srNo); }
+            catch (Exception ex) { _logger.LogError($"ReportDataService: GetFreezeDataReportAsync failed for MainId={mainId}, SrNo={srNo}", ex); throw; }
+        }
+
+        public async Task<IEnumerable<GenerateULRnoDto>> GetGenerateULRnoAsync(int mainId, string srNo)
+        {
+            try { return await _repository.GetGenerateULRnoAsync(mainId, srNo); }
+            catch (Exception ex) { _logger.LogError($"ReportDataService: GetGenerateULRnoAsync failed for MainId={mainId}, SrNo={srNo}", ex); throw; }
+        }
     }
 }

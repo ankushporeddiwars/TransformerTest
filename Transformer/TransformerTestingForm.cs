@@ -6805,6 +6805,7 @@ namespace Transformer
                     sp.GetRequiredService<IOrderSampleDetailTATRepository>(),
                     sp.GetRequiredService<IOrderTestDetailTATRepository>(),
                     sp.GetRequiredService<IAllTestUploadImageTATRepository>(),
+                    sp.GetRequiredService<ReportDataService>(),
                     _logger)
                 {
                     BulkMainID = GlobalState.BulkMainID,

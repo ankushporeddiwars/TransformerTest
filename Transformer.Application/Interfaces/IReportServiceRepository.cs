@@ -25,5 +25,11 @@ namespace Transformer.Applications.Interfaces
         Task<IEnumerable<TATReportDataSet1Dto>>          GetTATReportDataSet1Async(int mainId);
         Task<IEnumerable<TATReportDataSet2Dto>>          GetTATReportDataSet2Async(int mainId, string srNo);
         Task<IEnumerable<ReportHeaderDto>>               GetTATReportDataSet3Async();
+
+        // Single Report New queries
+        Task<CTpanelPrintDto?>                            GetCTPanelPrintAsync();
+        Task<IEnumerable<TOrderTATReportDto>>             GetTOrderTATReportAsync(int mainId, string srNo);
+        Task<IEnumerable<FreezeDataReportDto>>            GetFreezeDataReportAsync(int mainId, string srNo);
+        Task<IEnumerable<GenerateULRnoDto>>               GetGenerateULRnoAsync(int mainId, string srNo);
     }
 }

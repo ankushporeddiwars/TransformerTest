@@ -59,6 +59,7 @@ namespace Transformer.Infrastructure.Data
         public DbSet<AllTestUploadImageTAT> AllTestUploadImages { get; set; }
         public DbSet<TblChanel> TblChanels { get; set; }
         public DbSet<FreezeData> FreezeData { get; set; }
+        public DbSet<GenerateULRno> GenerateULRnos { get; set; }
 
         [DbFunction("voltagevariation_count", "dbo")]
         public static int GetVoltageVariationCount(string serialNo)

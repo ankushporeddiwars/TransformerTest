@@ -25,6 +25,7 @@ namespace Transformer
         private readonly IOrderSampleDetailTATRepository _sampleDetailRepo;
         private readonly IOrderTestDetailTATRepository _testDetailRepo;
         private readonly IAllTestUploadImageTATRepository _uploadImageRepo;
+        private readonly ReportDataService _reportDataService;
         private readonly ILogger _logger;
         private bool _formLoaded = false;
         private byte[]? _imageBytes = null;
@@ -43,6 +44,7 @@ namespace Transformer
                                   IOrderSampleDetailTATRepository sampleDetailRepo,
                                   IOrderTestDetailTATRepository testDetailRepo,
                                   IAllTestUploadImageTATRepository uploadImageRepo,
+                                  ReportDataService reportDataService,
                                   ILogger logger)
         {
             InitializeComponent();
@@ -54,6 +56,7 @@ namespace Transformer
             _sampleDetailRepo = sampleDetailRepo;
             _testDetailRepo = testDetailRepo;
             _uploadImageRepo = uploadImageRepo;
+            _reportDataService = reportDataService;
             _logger = logger;
         }
 
@@ -498,26 +501,54 @@ namespace Transformer
         {
             try
             {
-                // VB: UpdateData("UPDATE TblCTPanel SET ChkShowResult=1, PageNoStart=1, PageNoTotal='0', PrintType='With Image'")
+                // Update CTPanel print settings
                 var ctPanel = await _trippingSettingsService.GetCTPanelAsync();
                 if (ctPanel != null)
                 {
                     ctPanel.ChkShowResult = 1;
-                    ctPanel.PageNoStart = "1";
-                    ctPanel.PageNoTotal = "0";
-                    ctPanel.PrintType = "With Image";
+                    ctPanel.PageNoStart   = "1";
+                    ctPanel.PageNoTotal   = "0";
+                    ctPanel.PrintType     = "With Image";
                     await _trippingSettingsService.UpdateCTPanelAsync(ctPanel);
                 }
 
-                // VB: CustMainID = BulkMainID1 / SrNo = SerialNo1 / ReportName = "SingleReport" / FrmRDLCReport.Show()
-                string reportPath = Path.Combine(System.Windows.Forms.Application.StartupPath, "Reports", "SingleReport.rdlc");
-                var parameters = new[]
+                string reportPath = Path.Combine(System.Windows.Forms.Application.StartupPath, "Reports", "SingleReportNew.rdl");
+
+                if (!File.Exists(reportPath))
                 {
-                    new Microsoft.Reporting.WinForms.ReportParameter("MainID",  BulkMainID.ToString()),
-                    new Microsoft.Reporting.WinForms.ReportParameter("SrNo",    GlobalState.SerialNo1),
+                    MessageBox.Show($"Report not found: {reportPath}", "Report Error",
+                        MessageBoxButtons.OK, MessageBoxIcon.Warning);
+                    return;
+                }
+
+                // Load TAT datasets used by SingleReportNew
+                var tatDs1 = (await _reportDataService.GetTATReportDataSet1Async(BulkMainID)).ToList();
+                var tatDs2 = (await _reportDataService.GetTATReportDataSet2Async(BulkMainID, GlobalState.SerialNo1)).ToList();
+                var tatDs3 = (await _reportDataService.GetTATReportDataSet3Async()).ToList();
+
+                var tatDs4 = (await _reportDataService.GetCTPanelPrintAsync());
+                var tatDs5 = (await _reportDataService.GetTOrderTATReportAsync(BulkMainID, GlobalState.SerialNo1)).ToList();
+                var tatDs6 = (await _reportDataService.GetFreezeDataReportAsync(BulkMainID, GlobalState.SerialNo1)).ToList();
+                var tatDs7 = (await _reportDataService.GetGenerateULRnoAsync(BulkMainID, GlobalState.SerialNo1)).ToList();
+
+                var dataSources = new List<Microsoft.Reporting.WinForms.ReportDataSource>
+                {
+                    new Microsoft.Reporting.WinForms.ReportDataSource("DataSet1", tatDs1),
+                    new Microsoft.Reporting.WinForms.ReportDataSource("DataSet2", tatDs2),
+                    new Microsoft.Reporting.WinForms.ReportDataSource("DataSet3", tatDs3),
+                    new Microsoft.Reporting.WinForms.ReportDataSource("DataSet4", tatDs4),
+                    new Microsoft.Reporting.WinForms.ReportDataSource("DataSet5", tatDs5),
+                    new Microsoft.Reporting.WinForms.ReportDataSource("DataSet6", tatDs6),
+                    new Microsoft.Reporting.WinForms.ReportDataSource("DataSet7", tatDs7)
                 };
 
-                var preview = new ReportPreviewForm(reportPath, Enumerable.Empty<Microsoft.Reporting.WinForms.ReportDataSource>(), parameters);
+                var parameters = new List<Microsoft.Reporting.WinForms.ReportParameter>
+                {
+                    new("mainid", BulkMainID.ToString()),
+                    new("srno",   GlobalState.SerialNo1)
+                };
+
+                var preview = new ReportPreviewForm(reportPath, dataSources, parameters);
                 preview.Show(this);
             }
             catch (Exception ex)
