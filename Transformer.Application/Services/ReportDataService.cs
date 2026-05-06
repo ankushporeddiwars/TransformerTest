@@ -163,5 +163,29 @@ namespace Transformer.Applications.Services
             try { return await _repository.GetGenerateULRnoAsync(mainId, srNo); }
             catch (Exception ex) { _logger.LogError($"ReportDataService: GetGenerateULRnoAsync failed for MainId={mainId}, SrNo={srNo}", ex); throw; }
         }
+
+        public async Task<IEnumerable<TOrderTATFullDto>> GetTOrderTATFullAsync(int mainId, string srNo)
+        {
+            try { return await _repository.GetTOrderTATFullAsync(mainId, srNo); }
+            catch (Exception ex) { _logger.LogError($"ReportDataService: GetTOrderTATFullAsync failed for MainId={mainId}, SrNo={srNo}", ex); throw; }
+        }
+
+        public async Task<IEnumerable<OrderSampleDetailTATDto>> GetOrderSampleDetailTATAsync(int mainId, string srNo)
+        {
+            try { return await _repository.GetOrderSampleDetailTATAsync(mainId, srNo); }
+            catch (Exception ex) { _logger.LogError($"ReportDataService: GetOrderSampleDetailTATAsync failed for MainId={mainId}, SrNo={srNo}", ex); throw; }
+        }
+
+        public async Task<IEnumerable<OrderTestDetailTATDto>> GetOrderTestDetailTATAsync(int mainId, string srNo)
+        {
+            try { return await _repository.GetOrderTestDetailTATAsync(mainId, srNo); }
+            catch (Exception ex) { _logger.LogError($"ReportDataService: GetOrderTestDetailTATAsync failed for MainId={mainId}, SrNo={srNo}", ex); throw; }
+        }
+
+        public async Task<IEnumerable<SampleRemarkDto>> GetSampleRemarkAsync(int mainId, string srNo)
+        {
+            try { return await _repository.GetSampleRemarkAsync(mainId, srNo); }
+            catch (Exception ex) { _logger.LogError($"ReportDataService: GetSampleRemarkAsync failed for MainId={mainId}, SrNo={srNo}", ex); throw; }
+        }
     }
 }

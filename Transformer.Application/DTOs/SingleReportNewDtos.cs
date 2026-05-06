@@ -24,6 +24,40 @@ namespace Transformer.Applications.DTOs
         public DateTime? ToTestDate     { get; set; }
     }
 
+    // Full TAT order join query
+    public class TOrderTATFullDto
+    {
+        public DateTime? FromTestDate   { get; set; }
+        public DateTime? ToTestDate     { get; set; }
+        public DateTime? WoIdate        { get; set; }
+        public string?   CustAddr       { get; set; }
+        public string?   Note1          { get; set; }
+        public string?   Note2          { get; set; }
+        public string?   Note3          { get; set; }
+        public string?   Note4          { get; set; }
+        public string?   WoId           { get; set; }
+        public string?   Make           { get; set; }
+        public int?      ReferenceStandard { get; set; }
+        public int?      Rating         { get; set; }
+        public string?   Srno           { get; set; }
+        public string?   DateFormat     { get; set; }
+        public string?   HeadOfLab      { get; set; }
+        public string?   HeadOfLabDesg  { get; set; }
+        public string?   HOL            { get; set; }
+        public bool?     ShowCol4       { get; set; }
+        public string?   WitnessedBy    { get; set; }
+        public bool?     ShowWitnessedBy { get; set; }
+        public string?   WitnessName1   { get; set; }
+        public string?   WitnessDesg1   { get; set; }
+        public string?   WitnessName2   { get; set; }
+        public string?   WitnessDesg2   { get; set; }
+        public string?   WitnessName3   { get; set; }
+        public string?   WitnessDesg3   { get; set; }
+        public string?   WitnessName4   { get; set; }
+        public string?   WitnessDesg4   { get; set; }
+        public DateTime? WoIssueDate    { get; set; }
+    }
+
     // Query 3: SELECT reportno, mainid, srno FROM FreezeData
     //          WHERE mainid=@mainid AND srno=@srno
     public class FreezeDataReportDto
@@ -38,5 +72,37 @@ namespace Transformer.Applications.DTOs
     public class GenerateULRnoDto
     {
         public string? ULRno { get; set; }
+    }
+
+    // SELECT MainID, srno, lot, SampleSrno, SampleDetails, SampleSpec
+    // FROM OrderSampleDetail_TAT WHERE MainID=@mainid AND srno=@srno AND SampleSpec <> ''
+    public class OrderSampleDetailTATDto
+    {
+        public int     MainID        { get; set; }
+        public string? Srno          { get; set; }
+        public string? Lot           { get; set; }
+        public int?    SampleSrno    { get; set; }
+        public string? SampleDetails { get; set; }
+        public string? SampleSpec    { get; set; }
+    }
+
+    // SELECT MainID, srno, lot, TestSrno, TestDetails, TestSpec, Showdata
+    // FROM OrderTestDetail_TAT WHERE MainID=@mainid AND srno=@srno AND Showdata='True'
+    public class OrderTestDetailTATDto
+    {
+        public int     MainID      { get; set; }
+        public string? Srno        { get; set; }
+        public string? Lot         { get; set; }
+        public int?    TestSrno    { get; set; }
+        public string? TestDetails { get; set; }
+        public string? TestSpec    { get; set; }
+        public string? Showdata    { get; set; }
+    }
+
+    // SELECT ISNULL(SampleRemark, '') AS Expr1
+    // FROM torder_TAT WHERE MainID=@mainid AND srno=@srno
+    public class SampleRemarkDto
+    {
+        public string? Expr1 { get; set; }
     }
 }

@@ -300,7 +300,7 @@ namespace Transformer.Infrastructure.Repositories
                     TapNo, 
                     TestType
                     FROM            
-                    NLLTestResult
+                    NLLTestResult NLL
                     WHERE NLL.MainID = @mainid
                       AND NLL.Srno      = @srno  AND (TestType = 'NLL')";
 
@@ -632,6 +632,99 @@ namespace Transformer.Infrastructure.Repositories
                     .ToListAsync();
             }
             catch (Exception ex) { _logger.LogError("GetGenerateULRnoAsync failed", ex); throw; }
+        }
+
+        public async Task<IEnumerable<TOrderTATFullDto>> GetTOrderTATFullAsync(int mainId, string srNo)
+        {
+            try
+            {
+                const string sql = @"
+                    SELECT
+                        torder_TAT.FromTestDate, torder_TAT.ToTestDate,
+                        torder_TAT.WoIdate, torder_TAT.custaddr,
+                        torder_TAT.note1, torder_TAT.note2,
+                        torder_TAT.note3, torder_TAT.note4,
+                        torder_TAT.WoId,
+                        T.Make,
+                        T.ReferenceStandard,
+                        T.Rating, torder_TAT.srno,
+                        TblCTPanel.DateFormat,
+                        torder_TAT.headoflab,
+                        torder_TAT.headoflabdesg,
+                        H.HOL,
+                        H.ShowCol4, H.WitnessedBy,
+                        H.ShowWitnessedBy, torder_TAT.WitnessName1,
+                        torder_TAT.WitnessDesg1, torder_TAT.WitnessName2, torder_TAT.WitnessDesg2,
+                        torder_TAT.WitnessName3, torder_TAT.WitnessDesg3, torder_TAT.WitnessName4, torder_TAT.WitnessDesg4,
+                        torder_TAT.WoIssueDate
+                    FROM torder_TAT
+                    INNER JOIN TransformerTests T ON torder_TAT.MainID = T.Id
+                    CROSS JOIN TblCTPanel
+                    CROSS JOIN ReportHeaders H
+                    WHERE (torder_TAT.MainID = @mainid) AND (torder_TAT.srno = @srno)";
+
+                return await (await Db()).SqlQueryRaw<TOrderTATFullDto>(sql,
+                        new SqlParameter("@mainid", mainId),
+                        new SqlParameter("@srno",   srNo))
+                    .ToListAsync();
+            }
+            catch (Exception ex) { _logger.LogError("GetTOrderTATFullAsync failed", ex); throw; }
+        }
+
+        public async Task<IEnumerable<OrderSampleDetailTATDto>> GetOrderSampleDetailTATAsync(int mainId, string srNo)
+        {
+            try
+            {
+                const string sql = @"
+                    SELECT MainID, srno, lot, SampleSrno, SampleDetails, SampleSpec
+                    FROM   OrderSampleDetail_TAT
+                    WHERE  MainID = @mainid
+                      AND  srno   = @srno
+                      AND  SampleSpec <> ''";
+
+                return await (await Db()).SqlQueryRaw<OrderSampleDetailTATDto>(sql,
+                        new SqlParameter("@mainid", mainId),
+                        new SqlParameter("@srno",   srNo))
+                    .ToListAsync();
+            }
+            catch (Exception ex) { _logger.LogError("GetOrderSampleDetailTATAsync failed", ex); throw; }
+        }
+
+        public async Task<IEnumerable<OrderTestDetailTATDto>> GetOrderTestDetailTATAsync(int mainId, string srNo)
+        {
+            try
+            {
+                const string sql = @"
+                    SELECT MainID, srno, lot, TestSrno, TestDetails, TestSpec, Showdata
+                    FROM   OrderTestDetail_TAT
+                    WHERE  MainID   = @mainid
+                      AND  srno     = @srno
+                      AND  Showdata = 'True'";
+
+                return await (await Db()).SqlQueryRaw<OrderTestDetailTATDto>(sql,
+                        new SqlParameter("@mainid", mainId),
+                        new SqlParameter("@srno",   srNo))
+                    .ToListAsync();
+            }
+            catch (Exception ex) { _logger.LogError("GetOrderTestDetailTATAsync failed", ex); throw; }
+        }
+
+        public async Task<IEnumerable<SampleRemarkDto>> GetSampleRemarkAsync(int mainId, string srNo)
+        {
+            try
+            {
+                const string sql = @"
+                    SELECT ISNULL(SampleRemark, '') AS Expr1
+                    FROM   torder_TAT
+                    WHERE  MainID = @mainid
+                      AND  srno   = @srno";
+
+                return await (await Db()).SqlQueryRaw<SampleRemarkDto>(sql,
+                        new SqlParameter("@mainid", mainId),
+                        new SqlParameter("@srno",   srNo))
+                    .ToListAsync();
+            }
+            catch (Exception ex) { _logger.LogError("GetSampleRemarkAsync failed", ex); throw; }
         }
     }
 }

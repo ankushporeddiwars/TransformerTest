@@ -14,6 +14,7 @@ using System.Reflection;
 using System.Drawing;
 using Transformer.Applications.Interfaces;
 using System.Windows.Forms;
+using System;
 
 namespace Transformer
 {
@@ -6819,7 +6820,8 @@ namespace Transformer
                     sp.GetRequiredService<IOrderTestDetailTATRepository>(),
                     sp.GetRequiredService<IAllTestUploadImageTATRepository>(),
                     sp.GetRequiredService<ReportDataService>(),
-                    _logger)
+                _logger,
+                    _scopeFactory)
                 {
                     BulkMainID = GlobalState.BulkMainID,
                     LotNo = _currentLotId.ToString()

@@ -31,5 +31,9 @@ namespace Transformer.Applications.Interfaces
         Task<IEnumerable<TOrderTATReportDto>>             GetTOrderTATReportAsync(int mainId, string srNo);
         Task<IEnumerable<FreezeDataReportDto>>            GetFreezeDataReportAsync(int mainId, string srNo);
         Task<IEnumerable<GenerateULRnoDto>>               GetGenerateULRnoAsync(int mainId, string srNo);
+        Task<IEnumerable<TOrderTATFullDto>>               GetTOrderTATFullAsync(int mainId, string srNo);
+        Task<IEnumerable<OrderSampleDetailTATDto>>        GetOrderSampleDetailTATAsync(int mainId, string srNo);
+        Task<IEnumerable<OrderTestDetailTATDto>>          GetOrderTestDetailTATAsync(int mainId, string srNo);
+        Task<IEnumerable<SampleRemarkDto>>                GetSampleRemarkAsync(int mainId, string srNo);
     }
 }

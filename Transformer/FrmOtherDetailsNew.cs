@@ -13,6 +13,9 @@ using Image = System.Drawing.Image;
 using static System.Windows.Forms.AxHost;
 using System.Data;
 using Font = System.Drawing.Font;
+using System.Threading.Tasks;
+using Microsoft.Reporting.WinForms;
+using Microsoft.Extensions.DependencyInjection;
 
 namespace Transformer
 {
@@ -32,10 +35,11 @@ namespace Transformer
         private List<AllTestUploadImageTAT>? _cachedImages = null;
         private int _imageIndex = 0;
         private bool _imageIsZero = false;
-
+        private SubReportDataCache? _cache;
         // Set by caller before showing the form
         public int BulkMainID { get; set; }
         public string LotNo { get; set; } = string.Empty;
+        private readonly IServiceScopeFactory _scopeFactory;
 
         public FrmOtherDetailsNew(UserManagementService userManagementService,
                                   ITOrderTATRepository orderTATRepo,
@@ -45,7 +49,8 @@ namespace Transformer
                                   IOrderTestDetailTATRepository testDetailRepo,
                                   IAllTestUploadImageTATRepository uploadImageRepo,
                                   ReportDataService reportDataService,
-                                  ILogger logger)
+                                  ILogger logger,
+                                  IServiceScopeFactory scopeFactory = null)
         {
             InitializeComponent();
             SetupMaterialDesign();
@@ -58,6 +63,7 @@ namespace Transformer
             _uploadImageRepo = uploadImageRepo;
             _reportDataService = reportDataService;
             _logger = logger;
+            _scopeFactory = scopeFactory;
         }
 
         private void SetupMaterialDesign()
@@ -378,11 +384,11 @@ namespace Transformer
         private void ApplyMaterialButtonStyle()
         {
             // Green for Save/Print/Back/New/Next
-            var green  = Color.FromArgb(67, 160, 71);
+            var green = Color.FromArgb(67, 160, 71);
             // Red for Delete/Close
-            var red    = Color.FromArgb(244, 67, 54);
+            var red = Color.FromArgb(244, 67, 54);
             // Blue for Freeze/Send
-            var blue   = Color.FromArgb(33, 150, 243);
+            var blue = Color.FromArgb(33, 150, 243);
 
             var btnColors = new (MaterialSkin.Controls.MaterialButton btn, Color color)[]
             {
@@ -398,12 +404,12 @@ namespace Transformer
 
             foreach (var (btn, color) in btnColors)
             {
-                btn.Type             = MaterialSkin.Controls.MaterialButton.MaterialButtonType.Contained;
-                btn.HighEmphasis     = true;
-                btn.UseAccentColor   = false;
+                btn.Type = MaterialSkin.Controls.MaterialButton.MaterialButtonType.Contained;
+                btn.HighEmphasis = true;
+                btn.UseAccentColor = false;
                 btn.NoAccentTextColor = color;
-                btn.ForeColor        = Color.White;
-                btn.Font             = new Font("Segoe UI", 9F, FontStyle.Bold);
+                btn.ForeColor = Color.White;
+                btn.Font = new Font("Segoe UI", 9F, FontStyle.Bold);
             }
         }
 
@@ -506,9 +512,9 @@ namespace Transformer
                 if (ctPanel != null)
                 {
                     ctPanel.ChkShowResult = 1;
-                    ctPanel.PageNoStart   = "1";
-                    ctPanel.PageNoTotal   = "0";
-                    ctPanel.PrintType     = "With Image";
+                    ctPanel.PageNoStart = "1";
+                    ctPanel.PageNoTotal = "0";
+                    ctPanel.PrintType = "With Image";
                     await _trippingSettingsService.UpdateCTPanelAsync(ctPanel);
                 }
 
@@ -521,41 +527,123 @@ namespace Transformer
                     return;
                 }
 
-                // Load TAT datasets used by SingleReportNew
-                var tatDs1 = (await _reportDataService.GetTATReportDataSet1Async(BulkMainID)).ToList();
-                var tatDs2 = (await _reportDataService.GetTATReportDataSet2Async(BulkMainID, GlobalState.SerialNo1)).ToList();
-                var tatDs3 = (await _reportDataService.GetTATReportDataSet3Async()).ToList();
 
-                var tatDs4 = (await _reportDataService.GetCTPanelPrintAsync());
-                var tatDs5 = (await _reportDataService.GetTOrderTATReportAsync(BulkMainID, GlobalState.SerialNo1)).ToList();
-                var tatDs6 = (await _reportDataService.GetFreezeDataReportAsync(BulkMainID, GlobalState.SerialNo1)).ToList();
-                var tatDs7 = (await _reportDataService.GetGenerateULRnoAsync(BulkMainID, GlobalState.SerialNo1)).ToList();
+                var ciTask = _reportDataService.GetCustomerInfoAsync(BulkMainID, GlobalState.SerialNo1);
+                var rhTask = _reportDataService.GetReportHeadersAsync();
+                var wrTask = _reportDataService.GetWindingResistanceReportAsync(BulkMainID, GlobalState.SerialNo1);
+                var phaseTask = _reportDataService.GetWindingResistancePhaseAsync(BulkMainID);
+                var panelTask = _reportDataService.GetWindingResistancePanelAsync();
+                var vrTask = _reportDataService.GetVoltageRatioReportAsync(BulkMainID, GlobalState.SerialNo1);
+                var insTask = _reportDataService.GetInsulationReportAsync(BulkMainID, GlobalState.SerialNo1);
+                var nllTask = _reportDataService.GetNoLoadLossReportAsync(BulkMainID, GlobalState.SerialNo1);
+                var nllListTask = _reportDataService.GetNoLoadLossReportListAsync(BulkMainID, GlobalState.SerialNo1);
+                var llTask = _reportDataService.GetLoadLossReportAsync(BulkMainID, GlobalState.SerialNo1);
+                var llTTask = _reportDataService.GetLoadLossTransformerAsync(BulkMainID);
+                var tlrTask = _reportDataService.GetTotalLossRemarkAsync(BulkMainID, GlobalState.SerialNo1);
+                var ceTask = _reportDataService.GetCalEffLoadLossAsync(BulkMainID, GlobalState.SerialNo1);
+                var cerTask = _reportDataService.GetCalEffRegulationAsync(BulkMainID, GlobalState.SerialNo1);
+                var hvTask = _reportDataService.GetHighVoltageReportAsync(BulkMainID, GlobalState.SerialNo1);
+                var hvRTask = _reportDataService.GetHVTestResultAsync(BulkMainID, GlobalState.SerialNo1);
+                var iovTask = _reportDataService.GetInducedOverVoltageReportAsync(BulkMainID, GlobalState.SerialNo1);
+                var rptVec2Task = _reportDataService.GetRptVecDataSet2Async(BulkMainID);
+                var tatDs1Task = _reportDataService.GetTATReportDataSet1Async(BulkMainID);
+                var tatDs2Task = _reportDataService.GetTATReportDataSet2Async(BulkMainID, GlobalState.SerialNo1);
+                var tatDs3Task = _reportDataService.GetTATReportDataSet3Async();
+                var tatDs4 = _reportDataService.GetCTPanelPrintAsync();
+                var tatDs5 = _reportDataService.GetTOrderTATReportAsync(BulkMainID, GlobalState.SerialNo1);
+                var tatDs6 = _reportDataService.GetFreezeDataReportAsync(BulkMainID, GlobalState.SerialNo1);
+                var tatDs7 = _reportDataService.GetGenerateULRnoAsync(BulkMainID, GlobalState.SerialNo1);
+                var orderSet1 = _reportDataService.GetTOrderTATFullAsync(BulkMainID, GlobalState.SerialNo1);
+                var sampleDetailTask = _reportDataService.GetOrderSampleDetailTATAsync(BulkMainID, GlobalState.SerialNo1);
+                var testDetailTask   = _reportDataService.GetOrderTestDetailTATAsync(BulkMainID, GlobalState.SerialNo1);
+                var sampleRemarkTask = _reportDataService.GetSampleRemarkAsync(BulkMainID, GlobalState.SerialNo1);
 
-                var dataSources = new List<Microsoft.Reporting.WinForms.ReportDataSource>
+
+                await Task.WhenAll(ciTask, rhTask, wrTask, phaseTask, panelTask, vrTask, insTask,
+                                   nllTask, llTask, llTTask, tlrTask, ceTask, cerTask, hvTask,
+                                   hvRTask, iovTask, rptVec2Task, tatDs1Task, tatDs2Task, tatDs3Task, tatDs4, tatDs5, tatDs6, tatDs7, orderSet1
+                                   , sampleDetailTask, testDetailTask, sampleRemarkTask);
+
+                _cache = await LoadSubReportDataAsync(BulkMainID, GlobalState.SerialNo1);
+                _cache.CustomerInfoDto = ciTask.Result.ToList();
+                _cache.ReportHeaders = rhTask.Result.ToList();
+                _cache.VoltageRatioDto = vrTask.Result.ToList();
+                _cache.InsulationDto = insTask.Result.ToList();
+                _cache.NoLoadLossDto = nllTask.Result.ToList();
+                _cache.NoLoadLossListDto = nllListTask.Result.ToList();
+                _cache.LoadLossDto = llTask.Result.ToList();
+                _cache.LoadLossTransformer = llTTask.Result != null ? new[] { llTTask.Result }.ToList() : new();
+                _cache.TotalLossRemark = tlrTask.Result.ToList();
+                _cache.CalEffLoadLoss = ceTask.Result.ToList();
+                _cache.CalEffRegulation = cerTask.Result.ToList();
+                _cache.HighVoltageDto = hvTask.Result.ToList();
+                _cache.HVTestResult = hvRTask.Result.ToList();
+                _cache.InducedOverVoltageDto = iovTask.Result.ToList();
+                _cache.WindingResistanceDto = wrTask.Result.ToList();
+                _cache.RptVecDataSet2 = rptVec2Task.Result != null ? new[] { rptVec2Task.Result }.ToList() : new();
+                _cache.PanelDto = panelTask.Result != null ? new[] { panelTask.Result }.ToList() : new();
+                _cache.TATDataSet1 = tatDs1Task.Result.ToList();
+                _cache.TATDataSet2 = tatDs2Task.Result.ToList();
+                _cache.TATDataSet3 = tatDs3Task.Result.ToList();
+                _cache.TATDataSet4 = tatDs4.Result != null ? new[] { tatDs4.Result }.ToList() : new();
+                _cache.TATDataSet5 = tatDs5.Result.ToList();
+                _cache.TATDataSet6 = tatDs6.Result.ToList();
+                _cache.TATDataSet7 = tatDs7.Result.ToList();
+                _cache.Order = orderSet1.Result.ToList();
+                _cache.OrderSampleDetail = sampleDetailTask.Result.ToList();
+                _cache.OrderTestDetail = testDetailTask.Result.ToList();
+                _cache.SampleRemark = sampleRemarkTask.Result.ToList();
+
+                _cache.PhaseDto = phaseTask.Result != null ? new[] { phaseTask.Result }.ToList() : new();
+                var phaseList = phaseTask.Result != null ? new[] { phaseTask.Result }.ToList() : new();
+                var panelList = panelTask.Result != null ? new[] { panelTask.Result }.ToList() : new();
+
+                var dataSources = new List<ReportDataSource>
                 {
-                    new Microsoft.Reporting.WinForms.ReportDataSource("DataSet1", tatDs1),
-                    new Microsoft.Reporting.WinForms.ReportDataSource("DataSet2", tatDs2),
-                    new Microsoft.Reporting.WinForms.ReportDataSource("DataSet3", tatDs3),
-                    new Microsoft.Reporting.WinForms.ReportDataSource("DataSet4", tatDs4),
-                    new Microsoft.Reporting.WinForms.ReportDataSource("DataSet5", tatDs5),
-                    new Microsoft.Reporting.WinForms.ReportDataSource("DataSet6", tatDs6),
-                    new Microsoft.Reporting.WinForms.ReportDataSource("DataSet7", tatDs7)
+                    new ReportDataSource("DataSet1", _cache.TATDataSet1),
+                    new ReportDataSource("DataSet2", _cache.TATDataSet2),
+                    new ReportDataSource("DataSet3", _cache.TATDataSet3),
+                    new ReportDataSource("DataSet4", _cache.TATDataSet4),
+                    new ReportDataSource("DataSet5", _cache.TATDataSet5),
+                    new ReportDataSource("DataSet6", _cache.TATDataSet6),
+                    new ReportDataSource("DataSet7", _cache.TATDataSet7)
                 };
 
-                var parameters = new List<Microsoft.Reporting.WinForms.ReportParameter>
+                var parameters = new List<ReportParameter>
                 {
                     new("mainid", BulkMainID.ToString()),
                     new("srno",   GlobalState.SerialNo1)
                 };
 
                 var preview = new ReportPreviewForm(reportPath, dataSources, parameters);
-                preview.Show(this);
+                preview.LocalReport.SubreportProcessing += OnSubreportProcessing;
+
+
+                preview.Show();
             }
             catch (Exception ex)
             {
                 _logger.LogError("FrmOtherDetailsNew: BtnPrint_Click failed", ex);
                 MessageBox.Show(ex.Message, "Print Error", MessageBoxButtons.OK, MessageBoxIcon.Error);
             }
+        }
+        private async Task<SubReportDataCache> LoadSubReportDataAsync(int mainId, string srNo)
+        {
+            using var scope = _scopeFactory.CreateScope();
+            var testManager = scope.ServiceProvider.GetRequiredService<TestManager>();
+
+            var testData = await testManager.LoadTestsByCompositeKeyAsync(mainId, 0, srNo);
+
+            return new SubReportDataCache
+            {
+                WindingResistance = testData.WindingResistanceTests?.ToList() ?? new(),
+                VoltageRatio = testData.VoltageRatioTests?.ToList() ?? new(),
+                Insulation = testData.InsulationTests?.ToList() ?? new(),
+                NoLoadLoss = testData.NoLoadLossTests?.ToList() ?? new(),
+                LoadLoss = testData.LoadLossTests?.ToList() ?? new(),
+                InducedOverVoltage = testData.InducedOverVoltageTests?.ToList() ?? new(),
+                HighVoltage = testData.HighVoltageTests?.ToList() ?? new(),
+            };
         }
 
         private void BtnFreeze_Click(object sender, EventArgs e)
@@ -1030,6 +1118,85 @@ namespace Transformer
                     DgvTestDetail.Rows[i].Cells[0].Value = i + 1;
             }
             catch (Exception ex) { _logger.LogError("BtnDelTestDetail_Click", ex); }
+        }
+        private void OnSubreportProcessing(object sender, SubreportProcessingEventArgs e)
+        {
+            if (_cache == null) return;
+
+            string name = Path.GetFileNameWithoutExtension(e.ReportPath);
+            switch (name)
+            {
+                case "Order":
+                    e.DataSources.Add(new ReportDataSource("DataSet1", _cache.Order));
+                    e.DataSources.Add(new ReportDataSource("DataSet2", _cache.TATDataSet6));
+                    break;
+                case "Order_SampleDetails":
+                    e.DataSources.Add(new ReportDataSource("DataSet1", _cache.OrderSampleDetail));
+                    e.DataSources.Add(new ReportDataSource("DataSet2", _cache.OrderTestDetail));
+                    e.DataSources.Add(new ReportDataSource("DataSet3", _cache.SampleRemark));
+                    break;
+                case "RptLL":
+                    e.DataSources.Add(new ReportDataSource("DataSet1", _cache.LoadLossDto));
+                    e.DataSources.Add(new ReportDataSource("DataSet2", _cache.LoadLossTransformer));
+                    break;
+
+                case "RptSeperate":
+                    e.DataSources.Add(new ReportDataSource("DataSet1", _cache.HighVoltageDto));
+                    e.DataSources.Add(new ReportDataSource("DataSet2", _cache.HVTestResult));
+                    e.DataSources.Add(new ReportDataSource("TblCTPanel", _cache.PanelDto));
+                    break;
+
+                case "RptCaleffregulation":
+                    e.DataSources.Add(new ReportDataSource("DataSet1", _cache.CalEffLoadLoss));
+                    e.DataSources.Add(new ReportDataSource("DataSet2", _cache.CalEffRegulation));
+                    break;
+
+                case "RptTotalLossRemark":
+                    e.DataSources.Add(new ReportDataSource("DataSet1", _cache.TotalLossRemark));
+                    e.DataSources.Add(new ReportDataSource("TblCTPanel", _cache.PanelDto));
+                    break;
+
+                case "Customerinfo":
+                    e.DataSources.Add(new ReportDataSource("DataSet1", _cache.CustomerInfoDto));
+                    e.DataSources.Add(new ReportDataSource("DataSet2", _cache.ReportHeaders));
+                    break;
+
+                case "MWR":
+                    e.DataSources.Add(new ReportDataSource("DataSet1", _cache.WindingResistance));
+                    e.DataSources.Add(new ReportDataSource("DataSet2", _cache.PhaseDto));
+                    e.DataSources.Add(new ReportDataSource("TblCTPanel", _cache.PanelDto));
+                    break;
+
+                case "RptInducedSeperate":
+                    e.DataSources.Add(new ReportDataSource("DataSet1", _cache.InducedOverVoltageDto));
+                    e.DataSources.Add(new ReportDataSource("TblCTPanel", _cache.PanelDto));
+                    break;
+
+                case "RptInsu":
+                    e.DataSources.Add(new ReportDataSource("DataSet1", _cache.InsulationDto));
+                    e.DataSources.Add(new ReportDataSource("TblCTPanel", _cache.PanelDto));
+                    break;
+
+                case "RptNL":
+                case "RptNoLoadLoss":
+                    e.DataSources.Add(new ReportDataSource("DataSet1", _cache.NoLoadLossDto));
+                    e.DataSources.Add(new ReportDataSource("DataSet2", _cache.PhaseDto));
+                    e.DataSources.Add(new ReportDataSource("TblCTPanel", _cache.PanelDto));
+                    e.DataSources.Add(new ReportDataSource("DataSet3", _cache.NoLoadLossListDto));
+                    break;
+
+                //case "RptMagbal":
+                case "RptVec":
+                    //case "RptVectorSingle":
+                    e.DataSources.Add(new ReportDataSource("DataSet1", _cache.VoltageRatioDto));
+                    e.DataSources.Add(new ReportDataSource("DataSet2", _cache.RptVecDataSet2));
+                    e.DataSources.Add(new ReportDataSource("TblCTPanel", _cache.PanelDto));
+                    break;
+
+                default:
+                    _logger.LogWarning($"Unknown sub-report requested: {name}");
+                    break;
+            }
         }
     }
 }
