@@ -388,6 +388,7 @@ namespace Transformer
             label43 = new Label();
             Cmbch1 = new ComboBox();
             label39 = new Label();
+            openFileDialog1 = new OpenFileDialog();
             grpMain.SuspendLayout();
             SSTab1.SuspendLayout();
             _SSTab1_TabPage0.SuspendLayout();
@@ -1254,6 +1255,7 @@ namespace Transformer
             BtnDelRow1.TabIndex = 0;
             BtnDelRow1.Text = "Del Row";
             BtnDelRow1.UseVisualStyleBackColor = true;
+            BtnDelRow1.Click += BtnDelRow1_Click;
             // 
             // BtnAddRow1
             // 
@@ -1284,6 +1286,7 @@ namespace Transformer
             BtnDownRated.TabIndex = 2;
             BtnDownRated.Text = "DownRated";
             BtnDownRated.UseVisualStyleBackColor = true;
+            BtnDownRated.Click += BtnDownRated_Click;
             // 
             // BtnBrowse1
             // 
@@ -1294,6 +1297,7 @@ namespace Transformer
             BtnBrowse1.TabIndex = 3;
             BtnBrowse1.Text = "Browse";
             BtnBrowse1.UseVisualStyleBackColor = true;
+            BtnBrowse1.Click += BtnBrowse1_Click;
             // 
             // BtnDiagram
             // 
@@ -1304,6 +1308,7 @@ namespace Transformer
             BtnDiagram.TabIndex = 3;
             BtnDiagram.Text = "Diagram";
             BtnDiagram.UseVisualStyleBackColor = true;
+            BtnDiagram.Click += BtnDiagram_Click;
             // 
             // BtnProcedure
             // 
@@ -1314,6 +1319,7 @@ namespace Transformer
             BtnProcedure.TabIndex = 3;
             BtnProcedure.Text = "Procedure";
             BtnProcedure.UseVisualStyleBackColor = true;
+            BtnProcedure.Click += BtnProcedure_Click;
             // 
             // BtnOverload
             // 
@@ -1355,6 +1361,7 @@ namespace Transformer
             BtnShutDown.Text = "Shut Down";
             BtnShutDown.UseVisualStyleBackColor = true;
             BtnShutDown.Visible = false;
+            BtnShutDown.Click += BtnShutDown_Click;
             // 
             // panel4
             // 
@@ -4014,6 +4021,10 @@ namespace Transformer
             label39.TabIndex = 0;
             label39.Text = "T1";
             // 
+            // openFileDialog1
+            // 
+            openFileDialog1.FileName = "openFileDialog1";
+            // 
             // TemperatureRiseTestForm
             // 
             AutoScaleDimensions = new SizeF(13F, 32F);
@@ -4436,5 +4447,6 @@ namespace Transformer
         private Button BtnPrintHotLoss;
         private TextBox Text17;
         private Button BtnShutDown;
+        private OpenFileDialog openFileDialog1;
     }
 }
