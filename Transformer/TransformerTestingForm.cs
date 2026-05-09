@@ -2234,33 +2234,57 @@ namespace Transformer
             _isSaving = true;
             try
             {
+                string ptrText = "", ctrText = "", tapNoText = "", freqText = "";
+                string[] nllCells = new string[15];
+                if (InvokeRequired)
+                {
+                    this.Invoke((Action)(() =>
+                    {
+                        ptrText   = txtptr.Text;
+                        ctrText   = txtctr.Text;
+                        tapNoText = txtTapNo.Text;
+                        freqText  = txtFrequency.Text;
+                        for (int i = 0; i < 15; i++)
+                            nllCells[i] = dgvNoloadLoss.Rows[0].Cells[i].Value?.ToString() ?? "";
+                    }));
+                }
+                else
+                {
+                    ptrText   = txtptr.Text;
+                    ctrText   = txtctr.Text;
+                    tapNoText = txtTapNo.Text;
+                    freqText  = txtFrequency.Text;
+                    for (int i = 0; i < 15; i++)
+                        nllCells[i] = dgvNoloadLoss.Rows[0].Cells[i].Value?.ToString() ?? "";
+                }
+
                 var test = new NoLoadLossTest
                 {
                     Id = _savedNoLoadLossId,
                     TransformerTestId = GlobalState.BulkMainID,
                     LotId = _currentLotId,
                     SerialNumber = _currentSerialNumber,
-                    PTRatio = int.TryParse(txtptr.Text, out var ptr) ? ptr : null,
-                    CTRatio = int.TryParse(txtctr.Text, out var ctr) ? ctr : null,
-                    TapNo = int.TryParse(txtTapNo.Text, out var tapNo) ? tapNo : null,
-                    Frequency = decimal.TryParse(txtFrequency.Text, out var freq) ? freq : null,
-                    Vms = decimal.TryParse(dgvNoloadLoss.Rows[0].Cells[0].Value?.ToString(), out var vms) ? vms : 0,
-                    VMean = decimal.TryParse(dgvNoloadLoss.Rows[0].Cells[1].Value?.ToString(), out var vmean) ? vmean : 0,
-                    I1 = decimal.TryParse(dgvNoloadLoss.Rows[0].Cells[2].Value?.ToString(), out var i1) ? i1 : 0,
-                    I2 = decimal.TryParse(dgvNoloadLoss.Rows[0].Cells[3].Value?.ToString(), out var i2) ? i2 : 0,
-                    I3 = decimal.TryParse(dgvNoloadLoss.Rows[0].Cells[4].Value?.ToString(), out var i3) ? i3 : 0,
-                    IAvg = decimal.TryParse(dgvNoloadLoss.Rows[0].Cells[5].Value?.ToString(), out var iavg) ? iavg : 0,
-                    W1 = decimal.TryParse(dgvNoloadLoss.Rows[0].Cells[6].Value?.ToString(), out var w1) ? w1 : 0,
-                    W2 = decimal.TryParse(dgvNoloadLoss.Rows[0].Cells[7].Value?.ToString(), out var w2) ? w2 : 0,
-                    W3 = decimal.TryParse(dgvNoloadLoss.Rows[0].Cells[8].Value?.ToString(), out var w3) ? w3 : 0,
-                    Losses = decimal.TryParse(dgvNoloadLoss.Rows[0].Cells[9].Value?.ToString(), out var losses) ? losses : 0,
-                    CurrentInput1 = float.TryParse(dgvNoloadLoss.Rows[0].Cells[10].Value?.ToString(), out var ci1) ? ci1 : null,
-                    CurrentInput2 = float.TryParse(dgvNoloadLoss.Rows[0].Cells[11].Value?.ToString(), out var ci2) ? ci2 : null,
-                    Volts = float.TryParse(dgvNoloadLoss.Rows[0].Cells[12].Value?.ToString(), out var vlt) ? vlt : null,
-                    Current100Phase1 = float.TryParse(dgvNoloadLoss.Rows[0].Cells[13].Value?.ToString(), out var cp1) ? cp1 : null,
-                    Current100Phase2 = float.TryParse(dgvNoloadLoss.Rows[0].Cells[14].Value?.ToString(), out var cp2) ? cp2 : null,
-                    Current100Phase3 = float.TryParse(dgvNoloadLoss.Rows[0].Cells[14].Value?.ToString(), out var cp3) ? cp3 : null,
-                    PCorr = dgvNoloadLoss.Rows[0].Cells[14].Value?.ToString(),
+                    PTRatio = int.TryParse(ptrText, out var ptr) ? ptr : null,
+                    CTRatio = int.TryParse(ctrText, out var ctr) ? ctr : null,
+                    TapNo = int.TryParse(tapNoText, out var tapNo) ? tapNo : null,
+                    Frequency = decimal.TryParse(freqText, out var freq) ? freq : null,
+                    Vms = decimal.TryParse(nllCells[0], out var vms) ? vms : 0,
+                    VMean = decimal.TryParse(nllCells[1], out var vmean) ? vmean : 0,
+                    I1 = decimal.TryParse(nllCells[2], out var i1) ? i1 : 0,
+                    I2 = decimal.TryParse(nllCells[3], out var i2) ? i2 : 0,
+                    I3 = decimal.TryParse(nllCells[4], out var i3) ? i3 : 0,
+                    IAvg = decimal.TryParse(nllCells[5], out var iavg) ? iavg : 0,
+                    W1 = decimal.TryParse(nllCells[6], out var w1) ? w1 : 0,
+                    W2 = decimal.TryParse(nllCells[7], out var w2) ? w2 : 0,
+                    W3 = decimal.TryParse(nllCells[8], out var w3) ? w3 : 0,
+                    Losses = decimal.TryParse(nllCells[9], out var losses) ? losses : 0,
+                    CurrentInput1 = float.TryParse(nllCells[10], out var ci1) ? ci1 : null,
+                    CurrentInput2 = float.TryParse(nllCells[11], out var ci2) ? ci2 : null,
+                    Volts = float.TryParse(nllCells[12], out var vlt) ? vlt : null,
+                    Current100Phase1 = float.TryParse(nllCells[13], out var cp1) ? cp1 : null,
+                    Current100Phase2 = float.TryParse(nllCells[14], out var cp2) ? cp2 : null,
+                    Current100Phase3 = float.TryParse(nllCells[14], out var cp3) ? cp3 : null,
+                    PCorr = nllCells[14],
                 };
                 var saved = await _testManager.SaveNoLoadLossAsync(GlobalState.BulkMainID, _currentLotId, _currentSerialNumber, test);
                 _savedNoLoadLossId = saved.Id;
@@ -2278,6 +2302,40 @@ namespace Transformer
                 // VB: If PanelLoadOn = True Then
                 if (!PanelOn) return;
 
+                // Snapshot all UI values on the UI thread before any await
+                int llRowCount = 0;
+                string llPtrText = "", llCtrText = "";
+                List<string[]> llRowData = new List<string[]>();
+                if (InvokeRequired)
+                {
+                    this.Invoke((Action)(() =>
+                    {
+                        llRowCount = dgvLoadLoss.Rows.Count;
+                        llPtrText  = txtLoadLossptr.Text;
+                        llCtrText  = txtLoadLossctr.Text;
+                        for (int i = 0; i < llRowCount; i++)
+                        {
+                            var cells = new string[14];
+                            for (int j = 0; j < 14; j++)
+                                cells[j] = dgvLoadLoss.Rows[i].Cells[j].Value?.ToString() ?? "";
+                            llRowData.Add(cells);
+                        }
+                    }));
+                }
+                else
+                {
+                    llRowCount = dgvLoadLoss.Rows.Count;
+                    llPtrText  = txtLoadLossptr.Text;
+                    llCtrText  = txtLoadLossctr.Text;
+                    for (int i = 0; i < llRowCount; i++)
+                    {
+                        var cells = new string[14];
+                        for (int j = 0; j < 14; j++)
+                            cells[j] = dgvLoadLoss.Rows[i].Cells[j].Value?.ToString() ?? "";
+                        llRowData.Add(cells);
+                    }
+                }
+
                 var transformer = await DbScopeAsync(sp =>
                     (sp?.GetRequiredService<TransformerService>() ?? _transformerService).GetByIdAsync(GlobalState.BulkMainID));
                 if (transformer == null) return;
@@ -2291,7 +2349,7 @@ namespace Transformer
                 // VB: thirdpartyserver branch � both branches had identical SQL, so one path is used.
                 // VB: strsql = "Delete from bulkload where mainid=..." � handled by SaveLoadLossAsync (upsert by Id)
 
-                for (int k = 0; k < dgvLoadLoss.Rows.Count; k++)
+                for (int k = 0; k < llRowCount; k++)
                 {
                     // VB: PanelLoadOn = False (per-row reset, kept as comment � PanelOn is form-level)
                     DGVLLRowNO = k;
@@ -2300,14 +2358,15 @@ namespace Transformer
                     double varZamb = 0, varRamb = 0, varx = 0, varR75 = 0, varZ75 = 0;
                     double I2RHV = 0, I2RLV = 0, TotalI2R = 0, I2RRef = 0, Strayamb = 0, Strayref = 0;
 
-                    double temp = double.TryParse(dgvLoadLoss.Rows[k].Cells[2].Value?.ToString(), out var t) ? t : 0;
-                    double w1val = double.TryParse(dgvLoadLoss.Rows[k].Cells[5].Value?.ToString(), out var w1p) ? w1p : 0;
-                    double w2val = double.TryParse(dgvLoadLoss.Rows[k].Cells[6].Value?.ToString(), out var w2p) ? w2p : 0;
-                    double w3val = double.TryParse(dgvLoadLoss.Rows[k].Cells[7].Value?.ToString(), out var w3p) ? w3p : 0;
-                    double cell14 = double.TryParse(dgvLoadLoss.Rows[k].Cells[8].Value?.ToString(), out var c14) ? c14 : 0;  // LoadLoss (W)
-                    double cell15 = double.TryParse(dgvLoadLoss.Rows[k].Cells[9].Value?.ToString(), out var c15) ? c15 : 0;  // I2R ref
-                    double cell7 = double.TryParse(dgvLoadLoss.Rows[k].Cells[4].Value?.ToString(), out var c7) ? c7 : 0;  // Voltage
-                    double cell10 = double.TryParse(dgvLoadLoss.Rows[k].Cells[3].Value?.ToString(), out var c10) ? c10 : 0;  // Freq
+                    var row = llRowData[k];
+                    double temp   = double.TryParse(row[2], out var t)   ? t   : 0;
+                    double w1val  = double.TryParse(row[5], out var w1p) ? w1p : 0;
+                    double w2val  = double.TryParse(row[6], out var w2p) ? w2p : 0;
+                    double w3val  = double.TryParse(row[7], out var w3p) ? w3p : 0;
+                    double cell14 = double.TryParse(row[8], out var c14) ? c14 : 0;  // LoadLoss (W)
+                    double cell15 = double.TryParse(row[9], out var c15) ? c15 : 0;  // I2R ref
+                    double cell7  = double.TryParse(row[4], out var c7)  ? c7  : 0;  // Voltage
+                    double cell10 = double.TryParse(row[3], out var c10) ? c10 : 0;  // Freq
                     double frq = cell10;
 
                     double metalVal = (double)(bulkDetail?.MetalvalPrim ?? 234.5);
@@ -2424,29 +2483,29 @@ namespace Transformer
                         TransformerTestId = GlobalState.BulkMainID,
                         LotId = _currentLotId,
                         SerialNumber = _currentSerialNumber,
-                        PTRatio = int.TryParse(txtLoadLossptr.Text, out var ptr) ? ptr : null,
-                        CTRatio = int.TryParse(txtLoadLossctr.Text, out var ctr) ? ctr : null,
+                        PTRatio = int.TryParse(llPtrText, out var ptr) ? ptr : null,
+                        CTRatio = int.TryParse(llCtrText, out var ctr) ? ctr : null,
                         Tap = (int)GlobalState._TapNo2,
                         Freq = (int)frq,
                         Temprature = (decimal)temp,
-                        V = decimal.TryParse(dgvLoadLoss.Rows[k].Cells[7].Value?.ToString(), out var v) ? v : 0,
-                        I1 = decimal.TryParse(dgvLoadLoss.Rows[k].Cells[4].Value?.ToString(), out var i1) ? i1 : null,
-                        I2 = decimal.TryParse(dgvLoadLoss.Rows[k].Cells[5].Value?.ToString(), out var i2) ? i2 : null,
-                        I3 = decimal.TryParse(dgvLoadLoss.Rows[k].Cells[6].Value?.ToString(), out var i3) ? (decimal)i3 : 0m,
+                        V = decimal.TryParse(row[7], out var v) ? v : 0,
+                        I1 = decimal.TryParse(row[4], out var i1) ? i1 : null,
+                        I2 = decimal.TryParse(row[5], out var i2) ? i2 : null,
+                        I3 = decimal.TryParse(row[6], out var i3) ? (decimal)i3 : 0m,
                         W1 = (decimal)w1val,
                         W2 = (decimal)w2val,
                         W3 = (decimal)w3val,
                         LoadLossAt100 = (decimal)cell14,
                         LL1At75 = (decimal)ll75Final,
-                        TLAt100 = decimal.TryParse(dgvLoadLoss.Rows[k].Cells[10].Value?.ToString(), out var tl100) ? tl100 : null,
+                        TLAt100 = decimal.TryParse(row[10], out var tl100) ? tl100 : null,
                         Zamb = (decimal)varZamb,
                         Ramb = (decimal)varRamb,
                         Xamb = (decimal)varx,
                         R75 = (decimal)varR75,
                         Z75 = (decimal)varZ75,
-                        Voltage1 = decimal.TryParse(dgvLoadLoss.Rows[k].Cells[11].Value?.ToString(), out var vol1) ? vol1 : null,
-                        Voltage2 = decimal.TryParse(dgvLoadLoss.Rows[k].Cells[12].Value?.ToString(), out var vol2) ? vol2 : null,
-                        Voltage3 = decimal.TryParse(dgvLoadLoss.Rows[k].Cells[13].Value?.ToString(), out var vol3) ? vol3 : null,
+                        Voltage1 = decimal.TryParse(row[11], out var vol1) ? vol1 : null,
+                        Voltage2 = decimal.TryParse(row[12], out var vol2) ? vol2 : null,
+                        Voltage3 = decimal.TryParse(row[13], out var vol3) ? vol3 : null,
                         Percentage50_100 = k,
                         Rating = (decimal)primMva,
                         RatedVolt = (decimal)primRatedVol,
@@ -2470,17 +2529,38 @@ namespace Transformer
             _isSaving = true;
             try
             {
+                string freqText = "", timeText = "", ctrText = "", ptrText = "", voltageText = "";
+                if (InvokeRequired)
+                {
+                    this.Invoke((Action)(() =>
+                    {
+                        freqText = txtInducedFreq.Text;
+                        timeText = txtInducedTime.Text;
+                        ctrText = txtinducedctr.Text;
+                        ptrText = txtinducedptr.Text;
+                        voltageText = txtInducedVoltage.Text;
+                    }));
+                }
+                else
+                {
+                    freqText = txtInducedFreq.Text;
+                    timeText = txtInducedTime.Text;
+                    ctrText = txtinducedctr.Text;
+                    ptrText = txtinducedptr.Text;
+                    voltageText = txtInducedVoltage.Text;
+                }
+
                 var test = new InducedOverVoltageTest
                 {
                     Id = _savedInducedOverVoltageId,
                     TransformerTestId = GlobalState.BulkMainID,
                     LotId = _currentLotId,
                     SerialNumber = _currentSerialNumber,
-                    Frequency = decimal.TryParse(txtInducedFreq.Text, out var freq) ? freq : null,
-                    Time = decimal.TryParse(txtInducedTime.Text, out var time) ? time : null,
-                    CTRatio = int.TryParse(txtinducedctr.Text, out var ctr) ? ctr : null,
-                    PTRatio = int.TryParse(txtinducedptr.Text, out var ptr) ? ptr : null,
-                    AppliedVoltage = txtInducedVoltage.Text
+                    Frequency = decimal.TryParse(freqText, out var freq) ? freq : null,
+                    Time = decimal.TryParse(timeText, out var time) ? time : null,
+                    CTRatio = int.TryParse(ctrText, out var ctr) ? ctr : null,
+                    PTRatio = int.TryParse(ptrText, out var ptr) ? ptr : null,
+                    AppliedVoltage = voltageText
                 };
                 var saved = await _testManager.SaveInducedOverVoltageAsync(GlobalState.BulkMainID, _currentLotId, _currentSerialNumber, test);
                 _savedInducedOverVoltageId = saved.Id;
