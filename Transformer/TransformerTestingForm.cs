@@ -2470,17 +2470,38 @@ namespace Transformer
             _isSaving = true;
             try
             {
+                string freqText = "", timeText = "", ctrText = "", ptrText = "", voltageText = "";
+                if (InvokeRequired)
+                {
+                    this.Invoke((Action)(() =>
+                    {
+                        freqText = txtInducedFreq.Text;
+                        timeText = txtInducedTime.Text;
+                        ctrText = txtinducedctr.Text;
+                        ptrText = txtinducedptr.Text;
+                        voltageText = txtInducedVoltage.Text;
+                    }));
+                }
+                else
+                {
+                    freqText = txtInducedFreq.Text;
+                    timeText = txtInducedTime.Text;
+                    ctrText = txtinducedctr.Text;
+                    ptrText = txtinducedptr.Text;
+                    voltageText = txtInducedVoltage.Text;
+                }
+
                 var test = new InducedOverVoltageTest
                 {
                     Id = _savedInducedOverVoltageId,
                     TransformerTestId = GlobalState.BulkMainID,
                     LotId = _currentLotId,
                     SerialNumber = _currentSerialNumber,
-                    Frequency = decimal.TryParse(txtInducedFreq.Text, out var freq) ? freq : null,
-                    Time = decimal.TryParse(txtInducedTime.Text, out var time) ? time : null,
-                    CTRatio = int.TryParse(txtinducedctr.Text, out var ctr) ? ctr : null,
-                    PTRatio = int.TryParse(txtinducedptr.Text, out var ptr) ? ptr : null,
-                    AppliedVoltage = txtInducedVoltage.Text
+                    Frequency = decimal.TryParse(freqText, out var freq) ? freq : null,
+                    Time = decimal.TryParse(timeText, out var time) ? time : null,
+                    CTRatio = int.TryParse(ctrText, out var ctr) ? ctr : null,
+                    PTRatio = int.TryParse(ptrText, out var ptr) ? ptr : null,
+                    AppliedVoltage = voltageText
                 };
                 var saved = await _testManager.SaveInducedOverVoltageAsync(GlobalState.BulkMainID, _currentLotId, _currentSerialNumber, test);
                 _savedInducedOverVoltageId = saved.Id;
