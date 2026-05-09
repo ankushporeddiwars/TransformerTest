@@ -1,4 +1,4 @@
-<Project Sdk="Microsoft.NET.Sdk">
+﻿<Project Sdk="Microsoft.NET.Sdk">
 
   <PropertyGroup>
     <OutputType>Library</OutputType>
@@ -30,7 +30,6 @@
     </Reference>
     <Reference Include="ModComTCP">
       <HintPath>bin\Debug\net8.0-windows\ModComTCP.dll</HintPath>
-      <Private>true</Private>
     </Reference>
     <Reference Include="TmctlAPINet">
       <HintPath>bin\Debug\net8.0-windows\TmctlAPINet.dll</HintPath>

@@ -37,18 +37,6 @@
   </ItemGroup>
 
   <ItemGroup>
-    <Reference Include="Communication">
-      <HintPath>..\COMMUNICATION\bin\Debug\net8.0-windows\Communication.dll</HintPath>
-    </Reference>
-    <Reference Include="ModComTCP">
-      <HintPath>..\COMMUNICATION\bin\Debug\net8.0-windows\ModComTCP.dll</HintPath>
-    </Reference>
-    <Reference Include="TmctlAPINet">
-      <HintPath>..\COMMUNICATION\bin\Debug\net8.0-windows\TmctlAPINet.dll</HintPath>
-    </Reference>
-  </ItemGroup>
-
-  <ItemGroup>
     <None Update="Resources\**\*">
       <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
     </None>
@@ -100,6 +88,18 @@
     <!-- Exclude partial-class resx files that collide with TransformerTestingForm.resx -->
     <EmbeddedResource Remove="TransformerTestingForm.HV.resx" />
     <EmbeddedResource Remove="TransformerTestingForm.IOVT.resx" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <Reference Include="Communication">
+      <HintPath>..\COMMUNICATION\bin\Debug\net8.0-windows\Communication.dll</HintPath>
+    </Reference>
+    <Reference Include="ModComTCP">
+      <HintPath>bin\Debug\net8.0-windows\ModComTCP.dll</HintPath>
+    </Reference>
+    <Reference Include="TmctlAPINet">
+      <HintPath>bin\Debug\net8.0-windows\TmctlAPINet.dll</HintPath>
+    </Reference>
   </ItemGroup>
 
   <ItemGroup>
