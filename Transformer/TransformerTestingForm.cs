@@ -5611,36 +5611,35 @@ namespace Transformer
                 double ScanVal(double? val) => val ?? 0;
                 if (Phase_hv == "Three")
                 {
-                    dgvLoadLoss.Rows[index].Cells[4].Value = ScanVal(scanner.Ch4);  // ch4 = Vavg //ScanVal(scanner.Ch1);
-                    dgvLoadLoss.Rows[index].Cells[5].Value = ScanVal(scanner.Ch2);
-                    dgvLoadLoss.Rows[index].Cells[6].Value = ScanVal(scanner.Ch3);
-                    // dgvLoadLoss.Rows[index].Cells[7].Value = ScanVal(scanner.Ch4);  // ch4 = Vavg
-                    dgvLoadLoss.Rows[index].Cells[7].Value = scanner.Ch5;
-                    dgvLoadLoss.Rows[index].Cells[8].Value = scanner.Ch6;
-                    dgvLoadLoss.Rows[index].Cells[9].Value = scanner.Ch7;
-                    dgvLoadLoss.Rows[index].Cells[11].Value = scanner.Ch9;
-                    dgvLoadLoss.Rows[index].Cells[12].Value = scanner.Ch10;
-                    dgvLoadLoss.Rows[index].Cells[13].Value = scanner.Ch11;
-                    dgvLoadLoss.Rows[index].Cells[14].Value = scanner.Ch12;           // ch12 = Wavg
-                    frq = ScanVal(scanner.Ch13);
-                    //txtLoadLossFreq.Invoke((System.Reflection.MethodInvoker)delegate {
-                    //    txtLoadLossFreq.Text = metalVal.ToString();
-                    //});
+                    // Three-phase PA column mapping per VB DgvLL reference
+                    dgvLoadLoss.Rows[index].Cells[4].Value  = ScanVal(scanner.Ch1);  // V1  - Phase R
+                    dgvLoadLoss.Rows[index].Cells[5].Value  = ScanVal(scanner.Ch2);  // V2  - Phase Y
+                    dgvLoadLoss.Rows[index].Cells[6].Value  = ScanVal(scanner.Ch3);  // V3  - Phase B
+                    dgvLoadLoss.Rows[index].Cells[7].Value  = ScanVal(scanner.Ch4);  // Vavg
+                    dgvLoadLoss.Rows[index].Cells[8].Value  = ScanVal(scanner.Ch5);  // I1  - Phase R
+                    dgvLoadLoss.Rows[index].Cells[9].Value  = ScanVal(scanner.Ch6);  // I2  - Phase Y
+                    dgvLoadLoss.Rows[index].Cells[10].Value = ScanVal(scanner.Ch7);  // I3  - Phase B
+                    dgvLoadLoss.Rows[index].Cells[11].Value = ScanVal(scanner.Ch9);  // W1
+                    dgvLoadLoss.Rows[index].Cells[12].Value = ScanVal(scanner.Ch10); // W2
+                    dgvLoadLoss.Rows[index].Cells[13].Value = ScanVal(scanner.Ch11); // W3
+                    dgvLoadLoss.Rows[index].Cells[14].Value = ScanVal(scanner.Ch12); // Wavg (Load Loss at Amb)
+                    frq = ScanVal(scanner.Ch13);                                     // Frequency
                 }
                 else
                 {
-                    dgvLoadLoss.Rows[index].Cells[4].Value = ScanVal(scanner.Ch1);
-                    dgvLoadLoss.Rows[index].Cells[5].Value = ScanVal(scanner.Ch2);
-                    dgvLoadLoss.Rows[index].Cells[6].Value = ScanVal(scanner.Ch3);
-                    dgvLoadLoss.Rows[index].Cells[7].Value = ScanVal(scanner.Ch1);
-                    dgvLoadLoss.Rows[index].Cells[8].Value = scanner.Ch5;
-                    dgvLoadLoss.Rows[index].Cells[9].Value = "";
+                    // Single-phase PA column mapping
+                    dgvLoadLoss.Rows[index].Cells[4].Value  = ScanVal(scanner.Ch1);  // V1
+                    dgvLoadLoss.Rows[index].Cells[5].Value  = ScanVal(scanner.Ch2);  // V2
+                    dgvLoadLoss.Rows[index].Cells[6].Value  = ScanVal(scanner.Ch3);  // V3
+                    dgvLoadLoss.Rows[index].Cells[7].Value  = ScanVal(scanner.Ch1);  // Vavg = V1 for single phase
+                    dgvLoadLoss.Rows[index].Cells[8].Value  = ScanVal(scanner.Ch5);  // I1
+                    dgvLoadLoss.Rows[index].Cells[9].Value  = "";
                     dgvLoadLoss.Rows[index].Cells[10].Value = "";
-                    dgvLoadLoss.Rows[index].Cells[11].Value = scanner.Ch9;
+                    dgvLoadLoss.Rows[index].Cells[11].Value = ScanVal(scanner.Ch9);  // W1
                     dgvLoadLoss.Rows[index].Cells[12].Value = "";
                     dgvLoadLoss.Rows[index].Cells[13].Value = "";
-                    dgvLoadLoss.Rows[index].Cells[14].Value = scanner.Ch9;
-                    frq = ScanVal(scanner.Ch13);
+                    dgvLoadLoss.Rows[index].Cells[14].Value = ScanVal(scanner.Ch9);  // Wavg = W1 for single phase
+                    frq = ScanVal(scanner.Ch13);                                     // Frequency
                 }
 
                 dgvLoadLoss.CellValueChanged += dgvLoadLoss_CellValueChanged;
