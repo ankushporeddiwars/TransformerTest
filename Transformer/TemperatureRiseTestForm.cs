@@ -101,7 +101,9 @@ namespace Transformer
         private double _pCurrent, _sCurrent, _lCurr;
         private System.Data.DataTable _dtChannel, _dtScanner;
         private int _chanelFlag;
-        private System.Data.DataTable _dtAuto;
+        private IEnumerable<InstrumentSettings> _allInstruments = Enumerable.Empty<InstrumentSettings>();
+        private InstrumentSettings? _paInstrument;
+        private TransformerTest? _transformerTest;
         private bool _tabLoaded = false;
         private string _decimalPlaces = "";
         private bool _gradientCorrAtLesserGreaterIavg = false;
@@ -670,9 +672,7 @@ namespace Transformer
                 }
 
                 // Disconnect power analyser or serial port
-                string instName = _dtAuto?.Rows.Count > 0
-                    ? _dtAuto.Rows[0]["instname"]?.ToString() ?? string.Empty
-                    : string.Empty;
+                string instName = _paInstrument?.InstrumentName ?? string.Empty;
 
                 if (pa != null)
                 {
@@ -725,19 +725,11 @@ namespace Transformer
                 FlagAcquire = true;
                 BtnLog1.Enabled = true;
 
-                // DTSettings -- GetDataTable not in current arch; use InstrumentSettingsService
-                var instrumentSettings = _masterDataService != null
-                    ? System.Threading.Tasks.Task.Run(() =>
-                        new Applications.Services.InstrumentSettingsService(
-                            null!).GetAllInstrumentSettingsAsync()).GetAwaiter().GetResult()
-                    : null;
-
-                // DtAuto -- VB module-level DataTable; mapped to _dtAuto field
-                if (_dtAuto != null && _dtAuto.Rows.Count > 0)
+                if (_paInstrument != null)
                 {
-                    string port = _dtAuto.Rows[0]["port"]?.ToString() ?? string.Empty;
-                    string instName = _dtAuto.Rows[0]["instname"]?.ToString() ?? string.Empty;
-                    string instId = _dtAuto.Rows[0]["id"]?.ToString() ?? string.Empty;
+                    string port = _paInstrument.ConnectionString ?? string.Empty;
+                    string instName = _paInstrument.InstrumentName ?? string.Empty;
+                    string instId = _paInstrument.Id.ToString();
 
                     string strcon = UtilityClass.GetConfig("ConnectionString");
                     var con2 = new Microsoft.Data.SqlClient.SqlConnection(strcon);
@@ -830,18 +822,16 @@ namespace Transformer
         }
 
         // ÃƒÆ’Ã†â€™Ãƒâ€šÃ‚Â¢ÃƒÆ’Ã‚Â¢ÃƒÂ¢Ã¢â‚¬Å¡Ã‚Â¬Ãƒâ€šÃ‚ÂÃƒÆ’Ã‚Â¢ÃƒÂ¢Ã¢â€šÂ¬Ã…Â¡Ãƒâ€šÃ‚Â¬ÃƒÆ’Ã†â€™Ãƒâ€šÃ‚Â¢ÃƒÆ’Ã‚Â¢ÃƒÂ¢Ã¢â‚¬Å¡Ã‚Â¬Ãƒâ€šÃ‚ÂÃƒÆ’Ã‚Â¢ÃƒÂ¢Ã¢â€šÂ¬Ã…Â¡Ãƒâ€šÃ‚Â¬ selchannel: populate channel comboboxes from chanel table ÃƒÆ’Ã†â€™Ãƒâ€šÃ‚Â¢ÃƒÆ’Ã‚Â¢ÃƒÂ¢Ã¢â‚¬Å¡Ã‚Â¬Ãƒâ€šÃ‚ÂÃƒÆ’Ã‚Â¢ÃƒÂ¢Ã¢â€šÂ¬Ã…Â¡Ãƒâ€šÃ‚Â¬ÃƒÆ’Ã†â€™Ãƒâ€šÃ‚Â¢ÃƒÆ’Ã‚Â¢ÃƒÂ¢Ã¢â‚¬Å¡Ã‚Â¬Ãƒâ€šÃ‚ÂÃƒÆ’Ã‚Â¢ÃƒÂ¢Ã¢â€šÂ¬Ã…Â¡Ãƒâ€šÃ‚Â¬ÃƒÆ’Ã†â€™Ãƒâ€šÃ‚Â¢ÃƒÆ’Ã‚Â¢ÃƒÂ¢Ã¢â‚¬Å¡Ã‚Â¬Ãƒâ€šÃ‚ÂÃƒÆ’Ã‚Â¢ÃƒÂ¢Ã¢â€šÂ¬Ã…Â¡Ãƒâ€šÃ‚Â¬ÃƒÆ’Ã†â€™Ãƒâ€šÃ‚Â¢ÃƒÆ’Ã‚Â¢ÃƒÂ¢Ã¢â‚¬Å¡Ã‚Â¬Ãƒâ€šÃ‚ÂÃƒÆ’Ã‚Â¢ÃƒÂ¢Ã¢â€šÂ¬Ã…Â¡Ãƒâ€šÃ‚Â¬ÃƒÆ’Ã†â€™Ãƒâ€šÃ‚Â¢ÃƒÆ’Ã‚Â¢ÃƒÂ¢Ã¢â‚¬Å¡Ã‚Â¬Ãƒâ€šÃ‚ÂÃƒÆ’Ã‚Â¢ÃƒÂ¢Ã¢â€šÂ¬Ã…Â¡Ãƒâ€šÃ‚Â¬ÃƒÆ’Ã†â€™Ãƒâ€šÃ‚Â¢ÃƒÆ’Ã‚Â¢ÃƒÂ¢Ã¢â‚¬Å¡Ã‚Â¬Ãƒâ€šÃ‚ÂÃƒÆ’Ã‚Â¢ÃƒÂ¢Ã¢â€šÂ¬Ã…Â¡Ãƒâ€šÃ‚Â¬ÃƒÆ’Ã†â€™Ãƒâ€šÃ‚Â¢ÃƒÆ’Ã‚Â¢ÃƒÂ¢Ã¢â‚¬Å¡Ã‚Â¬Ãƒâ€šÃ‚ÂÃƒÆ’Ã‚Â¢ÃƒÂ¢Ã¢â€šÂ¬Ã…Â¡Ãƒâ€šÃ‚Â¬ÃƒÆ’Ã†â€™Ãƒâ€šÃ‚Â¢ÃƒÆ’Ã‚Â¢ÃƒÂ¢Ã¢â‚¬Å¡Ã‚Â¬Ãƒâ€šÃ‚ÂÃƒÆ’Ã‚Â¢ÃƒÂ¢Ã¢â€šÂ¬Ã…Â¡Ãƒâ€šÃ‚Â¬
-        // VB: DTTParm -- transformer parameter DataTable; mapped to _dtAuto field
+        // VB: DTTParm -- transformer parameters; now read from _transformerTest (TransformerTest entity)
         // Channels CH10ÃƒÆ’Ã†â€™Ãƒâ€šÃ‚Â¢ÃƒÆ’Ã‚Â¢ÃƒÂ¢Ã¢â€šÂ¬Ã…Â¡Ãƒâ€šÃ‚Â¬ÃƒÆ’Ã‚Â¢ÃƒÂ¢Ã¢â‚¬Å¡Ã‚Â¬Ãƒâ€¦Ã¢â‚¬Å“CH15 commented out per requirement (only up to CH9 used)
         private async Task SelChannel()
         {
             try
             {
-                string ratedCap1 = _dtAuto?.Rows.Count > 0
-                    ? _dtAuto.Rows[0]["ratedcap1"]?.ToString() ?? string.Empty
-                    : string.Empty;
-                string ratedCap2 = _dtAuto?.Rows.Count > 0
-                    ? _dtAuto.Rows[0]["ratedcap2"]?.ToString() ?? string.Empty
-                    : string.Empty;
+                // VB: ratedcap1/2 - per-winding cooling class code (e.g. "AN","ONAF")
+                // No per-winding cooling field in InstrumentSettings or TransformerTest entity; use StarRating proxy
+                string ratedCap1 = _transformerTest?.StarRating ?? string.Empty;
+                string ratedCap2 = string.Empty;
 
                 bool isAnType = ratedCap1 is "AN" or "ANAN" or "ANAF"
                              || ratedCap2 is "AN" or "ANAN" or "ANAF";
@@ -926,9 +916,7 @@ namespace Transformer
                 string strcon = UtilityClass.GetConfig("ConnectionString");
                 var con1 = new Microsoft.Data.SqlClient.SqlConnection(strcon);
 
-                string instName = _dtAuto?.Rows.Count > 0
-                    ? _dtAuto.Rows[0]["instname"]?.ToString() ?? string.Empty
-                    : string.Empty;
+                string instName = _paInstrument?.InstrumentName ?? string.Empty;
 
                 // ÃƒÆ’Ã†â€™Ãƒâ€šÃ‚Â¢ÃƒÆ’Ã‚Â¢ÃƒÂ¢Ã¢â‚¬Å¡Ã‚Â¬Ãƒâ€šÃ‚ÂÃƒÆ’Ã‚Â¢ÃƒÂ¢Ã¢â€šÂ¬Ã…Â¡Ãƒâ€šÃ‚Â¬ÃƒÆ’Ã†â€™Ãƒâ€šÃ‚Â¢ÃƒÆ’Ã‚Â¢ÃƒÂ¢Ã¢â‚¬Å¡Ã‚Â¬Ãƒâ€šÃ‚ÂÃƒÆ’Ã‚Â¢ÃƒÂ¢Ã¢â€šÂ¬Ã…Â¡Ãƒâ€šÃ‚Â¬ Power / Veer data acquisition ÃƒÆ’Ã†â€™Ãƒâ€šÃ‚Â¢ÃƒÆ’Ã‚Â¢ÃƒÂ¢Ã¢â‚¬Å¡Ã‚Â¬Ãƒâ€šÃ‚ÂÃƒÆ’Ã‚Â¢ÃƒÂ¢Ã¢â€šÂ¬Ã…Â¡Ãƒâ€šÃ‚Â¬ÃƒÆ’Ã†â€™Ãƒâ€šÃ‚Â¢ÃƒÆ’Ã‚Â¢ÃƒÂ¢Ã¢â‚¬Å¡Ã‚Â¬Ãƒâ€šÃ‚ÂÃƒÆ’Ã‚Â¢ÃƒÂ¢Ã¢â€šÂ¬Ã…Â¡Ãƒâ€šÃ‚Â¬ÃƒÆ’Ã†â€™Ãƒâ€šÃ‚Â¢ÃƒÆ’Ã‚Â¢ÃƒÂ¢Ã¢â‚¬Å¡Ã‚Â¬Ãƒâ€šÃ‚ÂÃƒÆ’Ã‚Â¢ÃƒÂ¢Ã¢â€šÂ¬Ã…Â¡Ãƒâ€šÃ‚Â¬ÃƒÆ’Ã†â€™Ãƒâ€šÃ‚Â¢ÃƒÆ’Ã‚Â¢ÃƒÂ¢Ã¢â‚¬Å¡Ã‚Â¬Ãƒâ€šÃ‚ÂÃƒÆ’Ã‚Â¢ÃƒÂ¢Ã¢â€šÂ¬Ã…Â¡Ãƒâ€šÃ‚Â¬ÃƒÆ’Ã†â€™Ãƒâ€šÃ‚Â¢ÃƒÆ’Ã‚Â¢ÃƒÂ¢Ã¢â‚¬Å¡Ã‚Â¬Ãƒâ€šÃ‚ÂÃƒÆ’Ã‚Â¢ÃƒÂ¢Ã¢â€šÂ¬Ã…Â¡Ãƒâ€šÃ‚Â¬ÃƒÆ’Ã†â€™Ãƒâ€šÃ‚Â¢ÃƒÆ’Ã‚Â¢ÃƒÂ¢Ã¢â‚¬Å¡Ã‚Â¬Ãƒâ€šÃ‚ÂÃƒÆ’Ã‚Â¢ÃƒÂ¢Ã¢â€šÂ¬Ã…Â¡Ãƒâ€šÃ‚Â¬ÃƒÆ’Ã†â€™Ãƒâ€šÃ‚Â¢ÃƒÆ’Ã‚Â¢ÃƒÂ¢Ã¢â‚¬Å¡Ã‚Â¬Ãƒâ€šÃ‚ÂÃƒÆ’Ã‚Â¢ÃƒÂ¢Ã¢â€šÂ¬Ã…Â¡Ãƒâ€šÃ‚Â¬ÃƒÆ’Ã†â€™Ãƒâ€šÃ‚Â¢ÃƒÆ’Ã‚Â¢ÃƒÂ¢Ã¢â‚¬Å¡Ã‚Â¬Ãƒâ€šÃ‚ÂÃƒÆ’Ã‚Â¢ÃƒÂ¢Ã¢â€šÂ¬Ã…Â¡Ãƒâ€šÃ‚Â¬ÃƒÆ’Ã†â€™Ãƒâ€šÃ‚Â¢ÃƒÆ’Ã‚Â¢ÃƒÂ¢Ã¢â‚¬Å¡Ã‚Â¬Ãƒâ€šÃ‚ÂÃƒÆ’Ã‚Â¢ÃƒÂ¢Ã¢â€šÂ¬Ã…Â¡Ãƒâ€šÃ‚Â¬ÃƒÆ’Ã†â€™Ãƒâ€šÃ‚Â¢ÃƒÆ’Ã‚Â¢ÃƒÂ¢Ã¢â‚¬Å¡Ã‚Â¬Ãƒâ€šÃ‚ÂÃƒÆ’Ã‚Â¢ÃƒÂ¢Ã¢â€šÂ¬Ã…Â¡Ãƒâ€šÃ‚Â¬ÃƒÆ’Ã†â€™Ãƒâ€šÃ‚Â¢ÃƒÆ’Ã‚Â¢ÃƒÂ¢Ã¢â‚¬Å¡Ã‚Â¬Ãƒâ€šÃ‚ÂÃƒÆ’Ã‚Â¢ÃƒÂ¢Ã¢â€šÂ¬Ã…Â¡Ãƒâ€šÃ‚Â¬ÃƒÆ’Ã†â€™Ãƒâ€šÃ‚Â¢ÃƒÆ’Ã‚Â¢ÃƒÂ¢Ã¢â‚¬Å¡Ã‚Â¬Ãƒâ€šÃ‚ÂÃƒÆ’Ã‚Â¢ÃƒÂ¢Ã¢â€šÂ¬Ã…Â¡Ãƒâ€šÃ‚Â¬ÃƒÆ’Ã†â€™Ãƒâ€šÃ‚Â¢ÃƒÆ’Ã‚Â¢ÃƒÂ¢Ã¢â‚¬Å¡Ã‚Â¬Ãƒâ€šÃ‚ÂÃƒÆ’Ã‚Â¢ÃƒÂ¢Ã¢â€šÂ¬Ã…Â¡Ãƒâ€šÃ‚Â¬ÃƒÆ’Ã†â€™Ãƒâ€šÃ‚Â¢ÃƒÆ’Ã‚Â¢ÃƒÂ¢Ã¢â‚¬Å¡Ã‚Â¬Ãƒâ€šÃ‚ÂÃƒÆ’Ã‚Â¢ÃƒÂ¢Ã¢â€šÂ¬Ã…Â¡Ãƒâ€šÃ‚Â¬ÃƒÆ’Ã†â€™Ãƒâ€šÃ‚Â¢ÃƒÆ’Ã‚Â¢ÃƒÂ¢Ã¢â‚¬Å¡Ã‚Â¬Ãƒâ€šÃ‚ÂÃƒÆ’Ã‚Â¢ÃƒÂ¢Ã¢â€šÂ¬Ã…Â¡Ãƒâ€šÃ‚Â¬ÃƒÆ’Ã†â€™Ãƒâ€šÃ‚Â¢ÃƒÆ’Ã‚Â¢ÃƒÂ¢Ã¢â‚¬Å¡Ã‚Â¬Ãƒâ€šÃ‚ÂÃƒÆ’Ã‚Â¢ÃƒÂ¢Ã¢â€šÂ¬Ã…Â¡Ãƒâ€šÃ‚Â¬ÃƒÆ’Ã†â€™Ãƒâ€šÃ‚Â¢ÃƒÆ’Ã‚Â¢ÃƒÂ¢Ã¢â‚¬Å¡Ã‚Â¬Ãƒâ€šÃ‚ÂÃƒÆ’Ã‚Â¢ÃƒÂ¢Ã¢â€šÂ¬Ã…Â¡Ãƒâ€šÃ‚Â¬ÃƒÆ’Ã†â€™Ãƒâ€šÃ‚Â¢ÃƒÆ’Ã‚Â¢ÃƒÂ¢Ã¢â‚¬Å¡Ã‚Â¬Ãƒâ€šÃ‚ÂÃƒÆ’Ã‚Â¢ÃƒÂ¢Ã¢â€šÂ¬Ã…Â¡Ãƒâ€šÃ‚Â¬ÃƒÆ’Ã†â€™Ãƒâ€šÃ‚Â¢ÃƒÆ’Ã‚Â¢ÃƒÂ¢Ã¢â‚¬Å¡Ã‚Â¬Ãƒâ€šÃ‚ÂÃƒÆ’Ã‚Â¢ÃƒÂ¢Ã¢â€šÂ¬Ã…Â¡Ãƒâ€šÃ‚Â¬ÃƒÆ’Ã†â€™Ãƒâ€šÃ‚Â¢ÃƒÆ’Ã‚Â¢ÃƒÂ¢Ã¢â‚¬Å¡Ã‚Â¬Ãƒâ€šÃ‚ÂÃƒÆ’Ã‚Â¢ÃƒÂ¢Ã¢â€šÂ¬Ã…Â¡Ãƒâ€šÃ‚Â¬ÃƒÆ’Ã†â€™Ãƒâ€šÃ‚Â¢ÃƒÆ’Ã‚Â¢ÃƒÂ¢Ã¢â‚¬Å¡Ã‚Â¬Ãƒâ€šÃ‚ÂÃƒÆ’Ã‚Â¢ÃƒÂ¢Ã¢â€šÂ¬Ã…Â¡Ãƒâ€šÃ‚Â¬ÃƒÆ’Ã†â€™Ãƒâ€šÃ‚Â¢ÃƒÆ’Ã‚Â¢ÃƒÂ¢Ã¢â‚¬Å¡Ã‚Â¬Ãƒâ€šÃ‚ÂÃƒÆ’Ã‚Â¢ÃƒÂ¢Ã¢â€šÂ¬Ã…Â¡Ãƒâ€šÃ‚Â¬ÃƒÆ’Ã†â€™Ãƒâ€šÃ‚Â¢ÃƒÆ’Ã‚Â¢ÃƒÂ¢Ã¢â‚¬Å¡Ã‚Â¬Ãƒâ€šÃ‚ÂÃƒÆ’Ã‚Â¢ÃƒÂ¢Ã¢â€šÂ¬Ã…Â¡Ãƒâ€šÃ‚Â¬ÃƒÆ’Ã†â€™Ãƒâ€šÃ‚Â¢ÃƒÆ’Ã‚Â¢ÃƒÂ¢Ã¢â‚¬Å¡Ã‚Â¬Ãƒâ€šÃ‚ÂÃƒÆ’Ã‚Â¢ÃƒÂ¢Ã¢â€šÂ¬Ã…Â¡Ãƒâ€šÃ‚Â¬ÃƒÆ’Ã†â€™Ãƒâ€šÃ‚Â¢ÃƒÆ’Ã‚Â¢ÃƒÂ¢Ã¢â‚¬Å¡Ã‚Â¬Ãƒâ€šÃ‚ÂÃƒÆ’Ã‚Â¢ÃƒÂ¢Ã¢â€šÂ¬Ã…Â¡Ãƒâ€šÃ‚Â¬ÃƒÆ’Ã†â€™Ãƒâ€šÃ‚Â¢ÃƒÆ’Ã‚Â¢ÃƒÂ¢Ã¢â‚¬Å¡Ã‚Â¬Ãƒâ€šÃ‚ÂÃƒÆ’Ã‚Â¢ÃƒÂ¢Ã¢â€šÂ¬Ã…Â¡Ãƒâ€šÃ‚Â¬ÃƒÆ’Ã†â€™Ãƒâ€šÃ‚Â¢ÃƒÆ’Ã‚Â¢ÃƒÂ¢Ã¢â‚¬Å¡Ã‚Â¬Ãƒâ€šÃ‚ÂÃƒÆ’Ã‚Â¢ÃƒÂ¢Ã¢â€šÂ¬Ã…Â¡Ãƒâ€šÃ‚Â¬ÃƒÆ’Ã†â€™Ãƒâ€šÃ‚Â¢ÃƒÆ’Ã‚Â¢ÃƒÂ¢Ã¢â‚¬Å¡Ã‚Â¬Ãƒâ€šÃ‚ÂÃƒÆ’Ã‚Â¢ÃƒÂ¢Ã¢â€šÂ¬Ã…Â¡Ãƒâ€šÃ‚Â¬
                 if (instName == "Veer")
@@ -955,9 +943,7 @@ namespace Transformer
                             frequency = double.TryParse(veerdata.Substring(341, 2).Trim(), out var _fr) ? _fr : 0;
                         }
 
-                        int instId = _dtAuto.Rows.Count > 0
-                            ? Convert.ToInt32(_dtAuto.Rows[0]["instid"])
-                            : 0;
+                        int instId = _paInstrument?.Id ?? 0;
 
                         if (instId != 0)
                         {
@@ -1402,12 +1388,10 @@ namespace Transformer
             {
                 // list.Add -- not initialised in current arch
 
-                string ratedCap1 = _dtAuto?.Rows.Count > 0
-                    ? _dtAuto.Rows[0]["ratedcap1"]?.ToString() ?? string.Empty
-                    : string.Empty;
-                string ratedCap2 = _dtAuto?.Rows.Count > 0
-                    ? _dtAuto.Rows[0]["ratedcap2"]?.ToString() ?? string.Empty
-                    : string.Empty;
+                // VB: ratedcap1/2 - per-winding cooling class code (e.g. "AN","ONAF")
+                // No per-winding cooling field in InstrumentSettings or TransformerTest entity; use StarRating proxy
+                string ratedCap1 = _transformerTest?.StarRating ?? string.Empty;
+                string ratedCap2 = string.Empty;
 
                 bool isAnType = ratedCap1 is "AN" or "ANAN" or "ANAF"
                              || ratedCap2 is "AN" or "ANAN" or "ANAF";
@@ -1524,9 +1508,13 @@ namespace Transformer
                     pbGraph.Visible = !showChart;
                 }
 
+                // VB: GradientCorrAtLesserGreaterIavg from DTCTPanel -- field not in TblCTPanel entity; defaults false
+                _gradientCorrAtLesserGreaterIavg = false;
+
                 toolTip1.SetToolTip(ChkEditPage, "Check Here To Print Report With Edited Page No.");
                 toolTip1.SetToolTip(chkEditPage2, "Check Here To Print Report With Edited Page No.");
                 toolTip1.SetToolTip(chkEditPage3, "Check Here To Print Report With Edited Page No.");
+                // EditPageNo panel visibility: evaluated below after header is loaded (see header != null block)
 
                 txtival.Text = "30";
 
@@ -1544,6 +1532,8 @@ namespace Transformer
                 BtnDownRated.Visible = false;
                 BtnShutDown.Visible = false;
                 BtnLog2.Enabled = false;
+                _trtnl = false;
+                Broseflag = 1;
                 rowidentifier = "B";
 
                 if (Drytype)
@@ -1577,14 +1567,9 @@ namespace Transformer
                     ChkMLAndAOT.Visible = false;
                     label11.Visible = false;
 
-                    // Fan visibility: check ratedcap columns from _dtAuto if loaded
-                    bool hasFan = false;
-                    if (_dtAuto?.Rows.Count > 0)
-                    {
-                        hasFan = new[] { "ratedcap1", "ratedcap2", "ratedcap3", "ratedcap4" }
-                            .Any(col => _dtAuto.Columns.Contains(col) &&
-                                        Convert.ToString(_dtAuto.Rows[0][col]).Contains("F"));
-                    }
+                    // Fan visibility: check if any winding has forced cooling ("F" in cooling code).
+                    // ratedcap1-4 not in InstrumentSettings; StarRating on TransformerTest is the closest proxy.
+                    bool hasFan = _transformerTest?.StarRating?.Contains("F", StringComparison.OrdinalIgnoreCase) == true;
                     label11.Visible = hasFan;
                     TxtFans.Visible = hasFan;
                 }
@@ -1671,14 +1656,12 @@ namespace Transformer
                 dgTrt.Columns[(int)ColumnIndex.KW_1].HeaderText = (RatingUnit == "KVA") ? "Watts" : "KW";
                 dgTrt.Columns[(int)ColumnIndex.AVGKV_2].HeaderText = (RatingUnit == "KVA") ? "Avg Volts" : "Avg KV";
 
-                // Populate supply winding combobox from _dtAuto (win_descg1/2/3)
-                if (_dtAuto?.Rows.Count > 0)
+                // Populate supply winding combobox from TransformerTest winding descriptions
+                // VB: win_descg1/2/3 from DTTParm → TransformerTest.PrimaryOne/PrimaryTwo/PrimaryThree
+                foreach (var desc in new[] { _transformerTest?.PrimaryOne, _transformerTest?.PrimaryTwo, _transformerTest?.PrimaryThree })
                 {
-                    foreach (var col in new[] { "win_descg1", "win_descg2", "win_descg3" })
-                    {
-                        if (_dtAuto.Columns.Contains(col) && !DBNull.Value.Equals(_dtAuto.Rows[0][col]))
-                            cmbSupply.Items.Add(_dtAuto.Rows[0][col]);
-                    }
+                    if (!string.IsNullOrWhiteSpace(desc))
+                        cmbSupply.Items.Add(desc);
                 }
                 if (cmbSupply.Items.Count > 0 && Drytype)
                     cmbSupply.SelectedIndex = 0;
@@ -1711,9 +1694,13 @@ namespace Transformer
                         .GetByTransformerTestIdAsync(GlobalState.BulkMainID);
                     var testList = existingTests.OrderBy(x => x.TestKey).ToList();
 
+                    dgTrt.Columns[dgTrt.ColumnCount - 1].Visible = false;
+
                     cmbKey.Items.Clear();
                     foreach (var test in testList)
                         cmbKey.Items.Add(test.TestKey);
+
+                    _boolFormLoad = true;
 
                     if (cmbKey.Items.Count > 1)
                     {
@@ -1745,29 +1732,67 @@ namespace Transformer
                         chkTestPassed.Checked = header.TestPassed;
                         chkAccCriteria.Checked = header.AcceptanceCheck;
                         txtAcceptance.Text = header.AcceptanceCriteria;
+
+                        // VB: DTCTPanel.Rows(0)("ReportEditPageNo") -- not in TblCTPanel entity
+                        // Mapped to TemperatureRiseTest.EditPageNumbers
+                        if (!header.EditPageNumbers)
+                        {
+                            header.EditPageNumbers = false;
+                            header.StartPageNumber = 1;
+                            header.TotalPageNumbers = "";
+                            await _temperatureRiseTestRepository.UpdateAsync(header);
+
+                            panel4.Visible = false;
+                            pnlEditPageNo2.Visible = false;
+                            pnlEditPageNo3.Visible = false;
+                            ChkEditPage.Checked = false;
+                            chkEditPage2.Checked = false;
+                            chkEditPage3.Checked = false;
+                        }
+                        else
+                        {
+                            panel4.Visible = true;
+                            pnlEditPageNo2.Visible = true;
+                            pnlEditPageNo3.Visible = true;
+
+                            ChkEditPage.Checked = true;
+                            TxtStartPageNo.Text = header.StartPageNumber > 0
+                                ? header.StartPageNumber.ToString() : "4";
+                            TxtTotalPageNo.Text = header.TotalPageNumbers ?? "";
+
+                            chkEditPage2.Checked = true;
+                            txtStartPageNo2.Text = "5";
+                            txtTotalPageNo2.Text = "";
+
+                            chkEditPage3.Checked = true;
+                            txtStartPageNo3.Text = "7";
+                            txtTotalPageNo3.Text = "";
+                        }
                     }
                     else
                     {
-                        // No existing header - load guaranteed values from _dtAuto
+                        // No header -- hide edit-page panels by default
+                        panel4.Visible = false;
+                        pnlEditPageNo2.Visible = false;
+                        pnlEditPageNo3.Visible = false;
+                        ChkEditPage.Checked = false;
+                        chkEditPage2.Checked = false;
+                        chkEditPage3.Checked = false;
+
+                        // No existing header - load guaranteed values from TransformerTest
+                        // VB: temp_rise_oil/coil from DTTParm → TransformerTest.TempRise/TemperatureWinding
                         try
                         {
                             if (Drytype)
                                 CmbWind.Text = "NL";
 
-                            if (_dtAuto?.Rows.Count > 0)
+                            if (_transformerTest != null)
                             {
-                                string tempRiseOil = Convert.ToString(_dtAuto.Rows[0]["temp_rise_oil"]);
-                                string tempRiseCoil = Convert.ToString(_dtAuto.Rows[0]["temp_rise_coil"]);
+                                string tempRiseOil = _transformerTest.TempRise ?? "";
+                                string tempRiseCoil = _transformerTest.TemperatureWinding ?? "";
 
-                                if (tempRiseOil.Contains("/"))
-                                    Txttemp1.Text = tempRiseOil.Split('/')[0];
-                                else
-                                    Txttemp1.Text = tempRiseOil;
-
-                                if (tempRiseCoil.Contains("/"))
-                                    Txttemp2.Text = tempRiseCoil.Split('/')[0];
-                                else
-                                    Txttemp2.Text = tempRiseCoil;
+                                Txttemp1.Text = tempRiseOil.Contains("/") ? tempRiseOil.Split('/')[0] : tempRiseOil;
+                                Txttemp2.Text = tempRiseCoil.Contains("/") ? tempRiseCoil.Split('/')[0] : tempRiseCoil;
                             }
                         }
                         catch { }
@@ -1780,33 +1805,16 @@ namespace Transformer
                 try
                 {
                     var allInstruments = await _instrumentSettingsService.GetAllInstrumentSettingsAsync();
-                    var paInstrument = allInstruments
-                        .FirstOrDefault(i => i.InstrumentType == "PA" && i.IsEnabled);
+                    _allInstruments = allInstruments;
+                    _paInstrument = allInstruments.FirstOrDefault(i => i.InstrumentType == "PA" && i.IsEnabled);
 
-                    // Map to _dtAuto-equivalent fields used by Timer1_Tick / BtnAcquire1_Click
-                    // _dtAuto is a DataTable field; populate it from InstrumentSettings
-                    if (paInstrument != null)
+                    _transformerTest = await _transformerRepository.GetByIdAsync(GlobalState.BulkMainID);
+
+                    if (_paInstrument != null)
                     {
-                        _dtAuto = new System.Data.DataTable();
-                        _dtAuto.Columns.Add("instid");
-                        _dtAuto.Columns.Add("instname");
-                        _dtAuto.Columns.Add("port");
-                        _dtAuto.Columns.Add("instrumenttype");
-                        _dtAuto.Columns.Add("pcname");
-                        _dtAuto.Columns.Add("active");
-                        var dr = _dtAuto.NewRow();
-                        dr["instid"] = paInstrument.Id;
-                        dr["instname"] = paInstrument.InstrumentName;
-                        dr["port"] = paInstrument.ConnectionString;
-                        dr["instrumenttype"] = paInstrument.InstrumentType;
-                        dr["pcname"] = System.Environment.MachineName;
-                        dr["active"] = paInstrument.IsEnabled ? "True" : "False";
-                        _dtAuto.Rows.Add(dr);
-
-                        // BtnBrowse1: enable only for PMT 45040 File Transfer PA
-                        BtnBrowse1.Enabled = paInstrument.ConnectionString == "File Transfer"
-                                          && paInstrument.InstrumentName == "PMT 45040"
-                                          && paInstrument.InstrumentType == "PA";
+                        BtnBrowse1.Enabled = _paInstrument.ConnectionString == "File Transfer"
+                                          && _paInstrument.InstrumentName == "PMT 45040"
+                                          && _paInstrument.InstrumentType == "PA";
                     }
                     else
                         BtnBrowse1.Enabled = false;
@@ -1851,14 +1859,10 @@ namespace Transformer
                     }
                     else
                     {
-                        // Derive from transformer winding type via _dtAuto
-                        if (_dtAuto?.Rows.Count > 0 && _dtAuto.Columns.Contains("type_trafo"))
+                        // VB: type_trafo from DTTParm → TransformerTest.Winding (1=Single, 2=Two, 3=Three)
+                        if (_transformerTest != null && _transformerTest.Winding <= 2)
                         {
-                            string trafoType = Convert.ToString(_dtAuto.Rows[0]["type_trafo"]);
-                            if (trafoType == "Two Winding" || trafoType == "Single Winding")
-                            {
-                                // wflag = 2;
-                            }
+                            // wflag = 2;
                         }
                         // frmtrttw three-winding dialog - not in current arch
                         // if (FrmTrtTWLoad == false) { frmtrttw.ShowDialog(); ... }
@@ -1914,17 +1918,11 @@ namespace Transformer
                 // TODO: implement HideAndSetDryTypeControls() when dry-type logic is ported
 
                 // â”€â”€ Supply voltage combobox visibility â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
-                // DTTParm.Rows[0]["win_descg1"] / "rated_vol_p2" -> _dtAuto if available
-                if (_dtAuto?.Rows.Count > 0
-                    && _dtAuto.Columns.Contains("win_descg1")
-                    && _dtAuto.Columns.Contains("rated_vol_p2"))
+                // VB: win_descg1/rated_vol_p2 from DTTParm → TransformerTest.PrimaryOne/SecondaryVoltage
+                if (_transformerTest != null)
                 {
-                    bool showSuppVolt =
-                        cmbSupply.Text == Convert.ToString(_dtAuto.Rows[0]["win_descg1"])
-                        && Convert.ToInt32(_dtAuto.Rows[0]["rated_vol_p2"]) != 0;
-                    cmbSuppVolt.Visible = showSuppVolt;
-                    // LblSuppVolt not in current designer - skipped
-                    // LblSuppVolt.Visible = showSuppVolt;
+                    cmbSuppVolt.Visible = cmbSupply.Text == (_transformerTest.PrimaryOne ?? "")
+                                       && _transformerTest.SecondaryVoltage != 0;
                 }
                 else
                 {
@@ -1949,6 +1947,8 @@ namespace Transformer
                     ChkExtTopOilRise.Checked || ChkThirdTopOil.Checked;
 
                 chkauto.Enabled = true;
+                _formLoaded = true;
+                list.Add("FrmLoad");
 
                 this.Visible = true;
             }

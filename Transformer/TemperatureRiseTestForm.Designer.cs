@@ -31,8 +31,8 @@ namespace Transformer
         private void InitializeComponent()
         {
             components = new System.ComponentModel.Container();
-            ChartArea chartArea1 = new ChartArea();
-            Series series1 = new Series();
+            ChartArea chartArea2 = new ChartArea();
+            Series series2 = new Series();
             grpMain = new GroupBox();
             lblDate = new Label();
             SSTab1 = new TabControl();
@@ -1266,6 +1266,7 @@ namespace Transformer
             BtnAddRow1.TabIndex = 0;
             BtnAddRow1.Text = "Add Row";
             BtnAddRow1.UseVisualStyleBackColor = true;
+            BtnAddRow1.Click += this.BtnAddRow1_Click;
             // 
             // BtnDelete1
             // 
@@ -1340,6 +1341,7 @@ namespace Transformer
             BtnSave1.TabIndex = 4;
             BtnSave1.Text = "Save";
             BtnSave1.UseVisualStyleBackColor = true;
+            BtnSave1.Click += BtnSave1_Click;
             // 
             // BtnPrint1
             // 
@@ -3098,16 +3100,16 @@ namespace Transformer
             // 
             chart1.BorderlineColor = Color.Black;
             chart1.BorderlineDashStyle = ChartDashStyle.Solid;
-            chartArea1.Name = "ChartArea1";
-            chart1.ChartAreas.Add(chartArea1);
+            chartArea2.Name = "ChartArea1";
+            chart1.ChartAreas.Add(chartArea2);
             chart1.Location = new Point(1122, 211);
             chart1.Margin = new Padding(6);
             chart1.Name = "chart1";
-            series1.ChartArea = "ChartArea1";
-            series1.ChartType = SeriesChartType.Line;
-            series1.Color = Color.FromArgb(0, 192, 192);
-            series1.Name = "Series1";
-            chart1.Series.Add(series1);
+            series2.ChartArea = "ChartArea1";
+            series2.ChartType = SeriesChartType.Line;
+            series2.Color = Color.FromArgb(0, 192, 192);
+            series2.Name = "Series1";
+            chart1.Series.Add(series2);
             chart1.Size = new Size(1053, 794);
             chart1.TabIndex = 4;
             chart1.Text = "Chart1";
