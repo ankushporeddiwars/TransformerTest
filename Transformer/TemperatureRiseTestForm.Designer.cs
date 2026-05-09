@@ -1266,7 +1266,6 @@ namespace Transformer
             BtnAddRow1.TabIndex = 0;
             BtnAddRow1.Text = "Add Row";
             BtnAddRow1.UseVisualStyleBackColor = true;
-            BtnAddRow1.Click += this.BtnAddRow1_Click;
             // 
             // BtnDelete1
             // 

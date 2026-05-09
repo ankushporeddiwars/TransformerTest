@@ -3713,9 +3713,9 @@ namespace Transformer
                 // Fit to working area (same as TransformerTestingForm)
                 var workArea = Screen.GetWorkingArea(this);
                 frmEdit.StartPosition = FormStartPosition.Manual;
-                frmEdit.Size          = workArea.Size;
-                frmEdit.Location      = workArea.Location;
-                frmEdit.WindowState   = FormWindowState.Maximized;
+                frmEdit.Size = workArea.Size;
+                frmEdit.Location = workArea.Location;
+                frmEdit.WindowState = FormWindowState.Maximized;
 
                 // Load existing transformer data before showing
                 frmEdit.Load += async (s, ev) =>
@@ -7222,6 +7222,5 @@ namespace Transformer
                 _logger.LogError("TransformerTestingForm.IOVHV", ex);
             }
         }
-
     }
 }
