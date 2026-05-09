@@ -1396,6 +1396,7 @@ namespace Transformer
                 for (int i = 0; i < rowCount; i++) dgvLoadLoss.Rows.Add();
                 dgvLoadLoss.AllowUserToAddRows = false;
 
+                // Col 0 = Temp, Col 1 = V — do not store SrNo/SerialNo in visible columns
                 for (int i = 0; i < dgvLoadLoss.RowCount; i++)
                 {
                     dgvLoadLoss.Rows[i].Cells[0].Value = i + 1;
@@ -1404,10 +1405,11 @@ namespace Transformer
 
                 if (Phase_hv == "Single")
                 {
-                    dgvLoadLoss.Columns[8].ReadOnly = true;
-                    dgvLoadLoss.Columns[9].ReadOnly = true;
-                    dgvLoadLoss.Columns[12].ReadOnly = true;
-                    dgvLoadLoss.Columns[13].ReadOnly = true;
+                    // Disable I2 (Col 3), I3 (Col 4), W2 (Col 6), W3 (Col 7) for single-phase
+                    dgvLoadLoss.Columns[3].ReadOnly = true;
+                    dgvLoadLoss.Columns[4].ReadOnly = true;
+                    dgvLoadLoss.Columns[6].ReadOnly = true;
+                    dgvLoadLoss.Columns[7].ReadOnly = true;
                 }
 
                 // Set CTR / PTR
@@ -1430,13 +1432,13 @@ namespace Transformer
                     {
                         if (_topOil == 0)
                         {
-                            dgvLoadLoss.Rows[i].Cells[2].Value = _btmOil;
+                            dgvLoadLoss.Rows[i].Cells[0].Value = _btmOil;
                         }
                         else
                         {
                             // Calculating Average Oil Temperature:
                             // Value = (_btmOil + _topOil) / 2
-                            dgvLoadLoss.Rows[i].Cells[2].Value = (_btmOil + _topOil) / 2.0;
+                            dgvLoadLoss.Rows[i].Cells[0].Value = (_btmOil + _topOil) / 2.0;
                         }
                     }
 
@@ -2359,15 +2361,16 @@ namespace Transformer
                     double I2RHV = 0, I2RLV = 0, TotalI2R = 0, I2RRef = 0, Strayamb = 0, Strayref = 0;
 
                     var row = llRowData[k];
-                    double temp = double.TryParse(row[2], out var t) ? t : 0;
+                    // Col 0=Temp, Col 1=V(VAvg), Col 2=I1, Col 3=I2, Col 4=I3,
+                    // Col 5=W1, Col 6=W2, Col 7=W3, Col 8=W Amb (LoadLoss), Col 9=LL75
+                    double temp = double.TryParse(row[0], out var t) ? t : 0;
                     double w1val = double.TryParse(row[5], out var w1p) ? w1p : 0;
                     double w2val = double.TryParse(row[6], out var w2p) ? w2p : 0;
                     double w3val = double.TryParse(row[7], out var w3p) ? w3p : 0;
-                    double cell14 = double.TryParse(row[8], out var c14) ? c14 : 0;  // LoadLoss (W)
-                    double cell15 = double.TryParse(row[9], out var c15) ? c15 : 0;  // I2R ref
-                    double cell7 = double.TryParse(row[4], out var c7) ? c7 : 0;  // Voltage
-                    double cell10 = double.TryParse(row[3], out var c10) ? c10 : 0;  // Freq
-                    double frq = cell10;
+                    double cell14 = double.TryParse(row[8], out var c14) ? c14 : 0;  // LoadLoss (W Amb)
+                    double cell15 = double.TryParse(row[9], out var c15) ? c15 : 0;  // LL at 75°C
+                    double cell7 = double.TryParse(row[1], out var c7) ? c7 : 0;  // VAvg (voltage for Zamb)
+                    double frq = this.frq;  // frequency from class field (set by scanner)
 
                     double metalVal = (double)(bulkDetail?.MetalvalPrim ?? 234.5);
                     double refTemp = (double)(bulkDetail?.RefTemp ?? 75.0);
@@ -5083,16 +5086,17 @@ namespace Transformer
                 // VB: TxtWmk.Text � watt meter constant, not in current project
                 double TxtWmk = 1.0; // commented: TxtWmk control not present
 
-                // Grid cell values (DgvLL = dgvLoadLoss)
-                double cell7 = double.TryParse(dgvLoadLoss.Rows[k].Cells[4].Value?.ToString(), out var c7) ? c7 : 0; // Voltage
-                double cell8 = double.TryParse(dgvLoadLoss.Rows[k].Cells[4].Value?.ToString(), out var c8) ? c8 : 0; // I1 (curr U)
-                double cell9 = double.TryParse(dgvLoadLoss.Rows[k].Cells[5].Value?.ToString(), out var c9) ? c9 : 0; // I2 (curr V)
-                double cell10 = double.TryParse(dgvLoadLoss.Rows[k].Cells[6].Value?.ToString(), out var c10) ? c10 : 0; // I3 (curr W)
-                double cell11 = double.TryParse(dgvLoadLoss.Rows[k].Cells[7].Value?.ToString(), out var c11) ? c11 : 0; // W1
-                double cell12 = double.TryParse(dgvLoadLoss.Rows[k].Cells[8].Value?.ToString(), out var c12) ? c12 : 0; // W2
-                double cell13 = double.TryParse(dgvLoadLoss.Rows[k].Cells[9].Value?.ToString(), out var c13) ? c13 : 0; // W3
+                // Grid cell values — Col 0=Temp, Col 1=V(VAvg), Col 2=I1, Col 3=I2, Col 4=I3,
+                //                    Col 5=W1, Col 6=W2, Col 7=W3, Col 8=W Amb (LoadLoss)
+                double cell7 = double.TryParse(dgvLoadLoss.Rows[k].Cells[1].Value?.ToString(), out var c7) ? c7 : 0; // VAvg (voltage for Zamb/DTR)
+                double cell8 = double.TryParse(dgvLoadLoss.Rows[k].Cells[2].Value?.ToString(), out var c8) ? c8 : 0; // I1 (curr U)
+                double cell9 = double.TryParse(dgvLoadLoss.Rows[k].Cells[3].Value?.ToString(), out var c9) ? c9 : 0; // I2 (curr V)
+                double cell10 = double.TryParse(dgvLoadLoss.Rows[k].Cells[4].Value?.ToString(), out var c10) ? c10 : 0; // I3 (curr W)
+                double cell11 = double.TryParse(dgvLoadLoss.Rows[k].Cells[5].Value?.ToString(), out var c11) ? c11 : 0; // W1
+                double cell12 = double.TryParse(dgvLoadLoss.Rows[k].Cells[6].Value?.ToString(), out var c12) ? c12 : 0; // W2
+                double cell13 = double.TryParse(dgvLoadLoss.Rows[k].Cells[7].Value?.ToString(), out var c13) ? c13 : 0; // W3
                 double cell14 = 0; // LoadLoss[W] � calculated below
-                double frq = double.TryParse(dgvLoadLoss.Rows[k].Cells[3].Value?.ToString(), out var fq) ? fq : 0;
+                double frq = this.frq; // frequency from class field (set by scanner, not stored in grid)
                 double ratedFreq = (double)transformer.Frequency;
 
                 // VB: Calculate cell14 (Load Loss W) based on ptrCtrPA, Chk2Watt, Phase, LLPower
@@ -5244,7 +5248,7 @@ namespace Transformer
                 double DTR1_2 = phaseFactor * Math.Pow(lvRatedCurr, 2) * lvavgOhm; // LV Cu loss
                 double DTR1_5 = DTR1_1 + DTR1_2;                                    // Total Cu loss at winding temp
 
-                double llTemp = double.TryParse(dgvLoadLoss.Rows[k].Cells[2].Value?.ToString(), out var lt) ? lt : 0;
+                double llTemp = double.TryParse(dgvLoadLoss.Rows[k].Cells[0].Value?.ToString(), out var lt) ? lt : 0; // Col 0 = Temp
 
                 // VB: DTR1(6) = ((MetalVal + llTemp) / (MetalVal + windTemp)) * DTR1(5)
                 double DTR1_6 = windTemp != 0
@@ -5409,8 +5413,8 @@ namespace Transformer
                                             bool paDataValid = Convert.ToString(pa.C1) != "9.91E+37" && Convert.ToString(pa.W1) != "9.91E+37"
                                                                     && Convert.ToString(pa.V1) != "9.91E+37" && Convert.ToString(pa.Frq) != "9.91E+37";
 
-                                            double cell7 = Convert.ToDouble(dgvLoadLoss.Rows[index].Cells[4].Value);
-                                            double cell8 = Convert.ToDouble(dgvLoadLoss.Rows[index].Cells[7].Value);
+                                            double cell7 = Convert.ToDouble(dgvLoadLoss.Rows[index].Cells[2].Value); // I1 (Col 2)
+                                            double cell8 = Convert.ToDouble(dgvLoadLoss.Rows[index].Cells[3].Value); // I2 (Col 3)
                                             bool voltageInRange = Math.Abs(cell7 - cell8) > 2;
 
                                             if (paDataValid && voltageInRange)
@@ -5603,38 +5607,33 @@ namespace Transformer
                 }
 
                 // Populate dgvLoadLoss cells from scanner entity
+                // Col 0=Temp, Col 1=V(VAvg), Col 2=I1, Col 3=I2, Col 4=I3,
+                // Col 5=W1, Col 6=W2, Col 7=W3, Col 8=W Amb (LoadLoss)
                 double ScanVal(double? val) => val ?? 0;
                 if (Phase_hv == "Three")
                 {
-                    // Three-phase PA column mapping per VB DgvLL reference
-                    dgvLoadLoss.Rows[index].Cells[4].Value = ScanVal(scanner.Ch1);  // V1  - Phase R
-                    dgvLoadLoss.Rows[index].Cells[5].Value = ScanVal(scanner.Ch2);  // V2  - Phase Y
-                    dgvLoadLoss.Rows[index].Cells[6].Value = ScanVal(scanner.Ch3);  // V3  - Phase B
-                    dgvLoadLoss.Rows[index].Cells[7].Value = ScanVal(scanner.Ch4);  // Vavg
-                    dgvLoadLoss.Rows[index].Cells[8].Value = ScanVal(scanner.Ch5);  // I1  - Phase R
-                    dgvLoadLoss.Rows[index].Cells[9].Value = ScanVal(scanner.Ch6);  // I2  - Phase Y
-                    dgvLoadLoss.Rows[index].Cells[10].Value = ScanVal(scanner.Ch7);  // I3  - Phase B
-                    dgvLoadLoss.Rows[index].Cells[11].Value = ScanVal(scanner.Ch9);  // W1
-                    dgvLoadLoss.Rows[index].Cells[12].Value = ScanVal(scanner.Ch10); // W2
-                    dgvLoadLoss.Rows[index].Cells[13].Value = ScanVal(scanner.Ch11); // W3
-                    dgvLoadLoss.Rows[index].Cells[14].Value = ScanVal(scanner.Ch12); // Wavg (Load Loss at Amb)
-                    frq = ScanVal(scanner.Ch13);                                     // Frequency
+                    dgvLoadLoss.Rows[index].Cells[1].Value = ScanVal(scanner.Ch4);  // VAvg
+                    dgvLoadLoss.Rows[index].Cells[2].Value = ScanVal(scanner.Ch5);  // I1 - Phase R
+                    dgvLoadLoss.Rows[index].Cells[3].Value = ScanVal(scanner.Ch6);  // I2 - Phase Y
+                    dgvLoadLoss.Rows[index].Cells[4].Value = ScanVal(scanner.Ch7);  // I3 - Phase B
+                    dgvLoadLoss.Rows[index].Cells[5].Value = ScanVal(scanner.Ch9);  // W1
+                    dgvLoadLoss.Rows[index].Cells[6].Value = ScanVal(scanner.Ch10); // W2
+                    dgvLoadLoss.Rows[index].Cells[7].Value = ScanVal(scanner.Ch11); // W3
+                    dgvLoadLoss.Rows[index].Cells[8].Value = ScanVal(scanner.Ch12); // W Amb (Load Loss at Amb)
+                    frq = ScanVal(scanner.Ch13);                                     // Frequency (class field)
                 }
                 else
                 {
-                    // Single-phase PA column mapping
-                    dgvLoadLoss.Rows[index].Cells[4].Value = ScanVal(scanner.Ch1);  // V1
-                    dgvLoadLoss.Rows[index].Cells[5].Value = ScanVal(scanner.Ch2);  // V2
-                    dgvLoadLoss.Rows[index].Cells[6].Value = ScanVal(scanner.Ch3);  // V3
-                    dgvLoadLoss.Rows[index].Cells[7].Value = ScanVal(scanner.Ch1);  // Vavg = V1 for single phase
-                    dgvLoadLoss.Rows[index].Cells[8].Value = ScanVal(scanner.Ch5);  // I1
-                    dgvLoadLoss.Rows[index].Cells[9].Value = "";
-                    dgvLoadLoss.Rows[index].Cells[10].Value = "";
-                    dgvLoadLoss.Rows[index].Cells[11].Value = ScanVal(scanner.Ch9);  // W1
-                    dgvLoadLoss.Rows[index].Cells[12].Value = "";
-                    dgvLoadLoss.Rows[index].Cells[13].Value = "";
-                    dgvLoadLoss.Rows[index].Cells[14].Value = ScanVal(scanner.Ch9);  // Wavg = W1 for single phase
-                    frq = ScanVal(scanner.Ch13);                                     // Frequency
+                    // Single-phase: VAvg = V1, I2/I3/W2/W3 blank
+                    dgvLoadLoss.Rows[index].Cells[1].Value = ScanVal(scanner.Ch1);  // VAvg = V1 for single phase
+                    dgvLoadLoss.Rows[index].Cells[2].Value = ScanVal(scanner.Ch5);  // I1
+                    dgvLoadLoss.Rows[index].Cells[3].Value = "";                    // I2 (blank)
+                    dgvLoadLoss.Rows[index].Cells[4].Value = "";                    // I3 (blank)
+                    dgvLoadLoss.Rows[index].Cells[5].Value = ScanVal(scanner.Ch9);  // W1
+                    dgvLoadLoss.Rows[index].Cells[6].Value = "";                    // W2 (blank)
+                    dgvLoadLoss.Rows[index].Cells[7].Value = "";                    // W3 (blank)
+                    dgvLoadLoss.Rows[index].Cells[8].Value = ScanVal(scanner.Ch9);  // W Amb = W1 for single phase
+                    frq = ScanVal(scanner.Ch13);                                     // Frequency (class field)
                 }
 
                 dgvLoadLoss.CellValueChanged += dgvLoadLoss_CellValueChanged;
@@ -5653,7 +5652,7 @@ namespace Transformer
                 }
 
                 dgvLoadLoss.CellValueChanged -= dgvLoadLoss_CellValueChanged;
-                dgvLoadLoss_CellValueChanged(dgvLoadLoss, new DataGridViewCellEventArgs(4, index));
+                dgvLoadLoss_CellValueChanged(dgvLoadLoss, new DataGridViewCellEventArgs(8, index)); // trigger LL75 calc from W Amb (Col 8)
 
                 // Write PA readings to PLC registers
                 int PlcVal(string raw, double scale) =>
@@ -5728,8 +5727,8 @@ namespace Transformer
                         {
                             if (paValidFull)
                             {
-                                double v7 = Convert.ToDouble(dgvLoadLoss.Rows[index].Cells[7].Value);
-                                double v8 = Convert.ToDouble(dgvLoadLoss.Rows[index].Cells[8].Value);
+                                double v7 = Convert.ToDouble(dgvLoadLoss.Rows[index].Cells[2].Value); // I1 (Col 2)
+                                double v8 = Convert.ToDouble(dgvLoadLoss.Rows[index].Cells[3].Value); // I2 (Col 3, blank for single-phase)
                                 if (Math.Abs(v7 - v8) > 2)
                                 {
                                     _discharge_HV = false;
@@ -6663,35 +6662,26 @@ namespace Transformer
             {
                 int row = e.RowIndex;
 
-                if (e.ColumnIndex == 11 || e.ColumnIndex == 12 || e.ColumnIndex == 13)
+                // Col 5=W1, Col 6=W2, Col 7=W3 → recalculate W Amb (Col 8)
+                if (e.ColumnIndex == 5 || e.ColumnIndex == 6 || e.ColumnIndex == 7)
                 {
                     if (Phase_hv == "Single")
                     {
-                        double c11 = double.TryParse(dgvLoadLoss.Rows[row].Cells[11].Value?.ToString(), out var v11) ? v11 : 0;
-                        dgvLoadLoss.Rows[row].Cells[14].Value = c11 * 1000;
+                        double c5 = double.TryParse(dgvLoadLoss.Rows[row].Cells[5].Value?.ToString(), out var v5) ? v5 : 0;
+                        dgvLoadLoss.Rows[row].Cells[8].Value = c5 * 1000;
                     }
                 }
 
-                if (e.ColumnIndex == 14)
+                // Col 8 = W Amb (Load Loss) → recalculate LL75 (Col 9) and Total Loss (Col 10)
+                if (e.ColumnIndex == 8)
                 {
                     double metalVal = valmaterial.HasValue ? (double)valmaterial.Value : 234.5;
-                    double temp = double.TryParse(dgvLoadLoss.Rows[row].Cells[2].Value?.ToString(), out var t) ? t : 0;
-                    double ll = double.TryParse(dgvLoadLoss.Rows[row].Cells[14].Value?.ToString(), out var l) ? l : 0;
+                    double temp = double.TryParse(dgvLoadLoss.Rows[row].Cells[0].Value?.ToString(), out var t) ? t : 0;
+                    double ll = double.TryParse(dgvLoadLoss.Rows[row].Cells[8].Value?.ToString(), out var l) ? l : 0;
                     double ll75 = (metalVal + _RefTemprature) / (metalVal + temp) * ll;
-                    dgvLoadLoss.Rows[row].Cells[15].Value = ll75.ToString("##0.##0");
+                    dgvLoadLoss.Rows[row].Cells[9].Value = ll75.ToString("##0.##0");
 
-                    dgvLoadLoss.Rows[row].Cells[16].Value = (_losses + ll75).ToString("##0.##0");
-                }
-
-                // Col 4 -> Cells(5) = I2R at ref temp, Cells(6) = total loss
-                if (e.ColumnIndex == 4)
-                {
-                    double metalVal = valmaterial.HasValue ? (double)valmaterial.Value : 234.5;
-                    double temp = double.TryParse(dgvLoadLoss.Rows[row].Cells[2].Value?.ToString(), out var t2) ? t2 : 0;
-                    double i2r = double.TryParse(dgvLoadLoss.Rows[row].Cells[4].Value?.ToString(), out var i) ? i : 0;
-                    dgvLoadLoss.Rows[row].Cells[5].Value = ((metalVal + _RefTemprature) / (metalVal + temp) * i2r).ToString("###.0");
-
-                    dgvLoadLoss.Rows[row].Cells[6].Value = _losses + temp;
+                    dgvLoadLoss.Rows[row].Cells[10].Value = (_losses + ll75).ToString("##0.##0");
                 }
             }
             catch (Exception ex)
@@ -6709,37 +6699,28 @@ namespace Transformer
                 int row = e.RowIndex;
                 if (dgvLoadLoss.Rows[row].Cells[e.ColumnIndex].Value == null) return;
 
-                if (e.ColumnIndex == 11 || e.ColumnIndex == 12 || e.ColumnIndex == 13)
+                // Col 5=W1, Col 6=W2, Col 7=W3 → recalculate W Amb (Col 8)
+                if (e.ColumnIndex == 5 || e.ColumnIndex == 6 || e.ColumnIndex == 7)
                 {
-                    double c11 = double.TryParse(dgvLoadLoss.Rows[row].Cells[11].Value?.ToString(), out var v11) ? v11 : 0;
-                    double c12 = double.TryParse(dgvLoadLoss.Rows[row].Cells[12].Value?.ToString(), out var v12) ? v12 : 0;
-                    double c13 = double.TryParse(dgvLoadLoss.Rows[row].Cells[13].Value?.ToString(), out var v13) ? v13 : 0;
+                    double c5 = double.TryParse(dgvLoadLoss.Rows[row].Cells[5].Value?.ToString(), out var v5) ? v5 : 0;
+                    double c6 = double.TryParse(dgvLoadLoss.Rows[row].Cells[6].Value?.ToString(), out var v6) ? v6 : 0;
+                    double c7 = double.TryParse(dgvLoadLoss.Rows[row].Cells[7].Value?.ToString(), out var v7) ? v7 : 0;
                     if (Phase_hv == "Single")
-                        dgvLoadLoss.Rows[row].Cells[14].Value = c11 * 100;
+                        dgvLoadLoss.Rows[row].Cells[8].Value = c5 * 100;
                     else
-                        dgvLoadLoss.Rows[row].Cells[14].Value = (c11 + c12 + c13) * 100;
+                        dgvLoadLoss.Rows[row].Cells[8].Value = (c5 + c6 + c7) * 100;
                 }
 
-                if (e.ColumnIndex == 14)
+                // Col 8 = W Amb (Load Loss) → recalculate LL75 (Col 9) and Total Loss (Col 10)
+                if (e.ColumnIndex == 8)
                 {
-                    // Dtmain.metalval_prim -> valmaterial (loaded in Load_LLData from bulkDetail.MetalvalPrim)
                     double metalVal = valmaterial.HasValue ? (double)valmaterial.Value : 234.5;
-                    double temp = double.TryParse(dgvLoadLoss.Rows[row].Cells[2].Value?.ToString(), out var t) ? t : 0;
-                    double ll = double.TryParse(dgvLoadLoss.Rows[row].Cells[14].Value?.ToString(), out var l) ? l : 0;
+                    double temp = double.TryParse(dgvLoadLoss.Rows[row].Cells[0].Value?.ToString(), out var t) ? t : 0;
+                    double ll = double.TryParse(dgvLoadLoss.Rows[row].Cells[8].Value?.ToString(), out var l) ? l : 0;
                     double ll75 = (metalVal + _RefTemprature) / (metalVal + temp) * ll;
-                    dgvLoadLoss.Rows[row].Cells[15].Value = ll75.ToString("##0.##0");
+                    dgvLoadLoss.Rows[row].Cells[9].Value = ll75.ToString("##0.##0");
 
-                    dgvLoadLoss.Rows[row].Cells[16].Value = (_losses + ll75).ToString("##0.##0");
-                }
-
-                if (e.ColumnIndex == 4)
-                {
-                    double metalVal = valmaterial.HasValue ? (double)valmaterial.Value : 234.5;
-                    double temp = double.TryParse(dgvLoadLoss.Rows[row].Cells[2].Value?.ToString(), out var t2) ? t2 : 0;
-                    double i2r = double.TryParse(dgvLoadLoss.Rows[row].Cells[4].Value?.ToString(), out var i) ? i : 0;
-                    dgvLoadLoss.Rows[row].Cells[5].Value = ((metalVal + _RefTemprature) / (metalVal + temp) * i2r).ToString("###.0");
-
-                    dgvLoadLoss.Rows[row].Cells[6].Value = _losses + temp;
+                    dgvLoadLoss.Rows[row].Cells[10].Value = (_losses + ll75).ToString("##0.##0");
                 }
             }
             catch (Exception ex)
