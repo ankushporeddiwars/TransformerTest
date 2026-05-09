@@ -64,6 +64,8 @@ namespace Transformer
                 IOVTTestTime = 0;
                 GlobalState.IOVComplted = false;
                 GlobalState.IOVTPageLoadCalled = false;
+                GlobalState.RTDMsgDisplay=false;
+                GlobalState.RTDMsgDisplayMsg = 2;
                 loopcontinous = false;
                 test_complte1 = false;
                 timestart = true;
@@ -160,11 +162,12 @@ namespace Transformer
                 if (!IOVTLoad)
                 {
                     GlobalState.RTDMsgDisplay = true;
-                    while (!(GlobalState.RTDMsgDisplay == false && GlobalState.RTDMsgDisplayMsg == 2))
-                    {
-                        Application.DoEvents();
-                        Thread.Sleep(100);
-                    }
+                    //while (!(GlobalState.RTDMsgDisplay == false && GlobalState.RTDMsgDisplayMsg == 2))
+                    //{
+                    //    Application.DoEvents();
+                    //    Thread.Sleep(100);
+                    //}
+                    Thread.Sleep(1000);
                     IOVTLoad = true;
                 }
                 else if (!IOVTLoadStarted)

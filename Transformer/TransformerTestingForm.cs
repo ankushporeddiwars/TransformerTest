@@ -5411,8 +5411,8 @@ namespace Transformer
                                     {
                                         if (!workcompleted)
                                         {
-                                            bool paDataValid = pa.C1 != "9.91E+37" && pa.W1 != "9.91E+37"
-                                                                    && pa.V1 != "9.91E+37" && pa.Frq != "9.91E+37";
+                                            bool paDataValid = Convert.ToString(pa.C1) != "9.91E+37" && Convert.ToString(pa.W1) != "9.91E+37"
+                                                                    && Convert.ToString(pa.V1) != "9.91E+37" && Convert.ToString(pa.Frq) != "9.91E+37";
 
                                             double cell7 = Convert.ToDouble(dgvLoadLoss.Rows[index].Cells[4].Value);
                                             double cell8 = Convert.ToDouble(dgvLoadLoss.Rows[index].Cells[7].Value);
@@ -6198,8 +6198,8 @@ namespace Transformer
                 {
                     if (Phase_hv == "Three")
                     {
-                        if (pa.C1.ToString() != "9.91E+37" && pa.W1.ToString() != "9.91E+37"
-                                && pa.V1.ToString() != "9.91E+37" && pa.Frq.ToString() != "9.91E+37")
+                        if (Convert.ToString(pa.C1) != "9.91E+37" && Convert.ToString(pa.W1) != "9.91E+37"
+                                && Convert.ToString(pa.V1) != "9.91E+37" && Convert.ToString(pa.Frq) != "9.91E+37")
                         {
                             nll_voltage = DBNull.Value.Equals(dtScaner.Ch4) ? 0 : Convert.ToDouble(dtScaner.Ch4);
 
@@ -6295,7 +6295,7 @@ namespace Transformer
 
 
 
-                    if (nll_voltage > (voltagetrip_AvgVolt + 10))
+                    if (nll_voltage > (voltagetrip_AvgVolt))
                     {
                         NLLVoltageTrip(ref PLCNoload, ref pa);//goto VoltageTrip;
                     }
@@ -6844,11 +6844,13 @@ namespace Transformer
         {
             try
             {
+                //List<Task> list = new List<Task>();
                 // No Load Loss
                 if (chkNoLoadLoss.Checked)
                 {
                     await Load_NLLData();
                     _nllCts = new CancellationTokenSource();
+                    //list.Add(Task.Run(() => TimerPLC_TickNLL(_nllCts.Token), _nllCts.Token));
                     await Task.Run(() => TimerPLC_TickNLL(_nllCts.Token), _nllCts.Token);
                 }
 
@@ -6857,6 +6859,7 @@ namespace Transformer
                 {
                     await Load_LLData();
                     _llCts = new CancellationTokenSource();
+                    //list.Add(Task.Run(() => TimerPLC_Tick(_llCts.Token), _llCts.Token));
                     await Task.Run(() => TimerPLC_Tick(_llCts.Token), _llCts.Token);
                 }
 
@@ -6865,6 +6868,7 @@ namespace Transformer
                 {
                     await Load_IOVTData();
                     _iovt = new CancellationTokenSource();
+                    //list.Add(Task.Run(() => TimerPLC_IOVT_Tick(_iovt.Token), _iovt.Token));
                     await Task.Run(() => TimerPLC_IOVT_Tick(_iovt.Token), _iovt.Token);
                 }
 
@@ -6873,8 +6877,14 @@ namespace Transformer
                 {
                     await LoadHVAsync();
                     _hv = new CancellationTokenSource();
+
+                    //list.Add(Task.Run(() => TimerHV(_hv.Token), _hv.Token));
                     await Task.Run(() => TimerHV(_hv.Token), _hv.Token);
                 }
+               // await Task.WhenAll(list);
+                //pnlHV.Visible = false;
+                //GrpSelectHV.Visible = true;
+                //GrpSelectHV.BringToFront();
             }
             catch (Exception ex)
             {
