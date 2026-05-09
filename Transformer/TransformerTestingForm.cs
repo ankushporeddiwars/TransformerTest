@@ -2240,20 +2240,20 @@ namespace Transformer
                 {
                     this.Invoke((Action)(() =>
                     {
-                        ptrText   = txtptr.Text;
-                        ctrText   = txtctr.Text;
+                        ptrText = txtptr.Text;
+                        ctrText = txtctr.Text;
                         tapNoText = txtTapNo.Text;
-                        freqText  = txtFrequency.Text;
+                        freqText = txtFrequency.Text;
                         for (int i = 0; i < 15; i++)
                             nllCells[i] = dgvNoloadLoss.Rows[0].Cells[i].Value?.ToString() ?? "";
                     }));
                 }
                 else
                 {
-                    ptrText   = txtptr.Text;
-                    ctrText   = txtctr.Text;
+                    ptrText = txtptr.Text;
+                    ctrText = txtctr.Text;
                     tapNoText = txtTapNo.Text;
-                    freqText  = txtFrequency.Text;
+                    freqText = txtFrequency.Text;
                     for (int i = 0; i < 15; i++)
                         nllCells[i] = dgvNoloadLoss.Rows[0].Cells[i].Value?.ToString() ?? "";
                 }
@@ -2311,8 +2311,8 @@ namespace Transformer
                     this.Invoke((Action)(() =>
                     {
                         llRowCount = dgvLoadLoss.Rows.Count;
-                        llPtrText  = txtLoadLossptr.Text;
-                        llCtrText  = txtLoadLossctr.Text;
+                        llPtrText = txtLoadLossptr.Text;
+                        llCtrText = txtLoadLossctr.Text;
                         for (int i = 0; i < llRowCount; i++)
                         {
                             var cells = new string[14];
@@ -2325,8 +2325,8 @@ namespace Transformer
                 else
                 {
                     llRowCount = dgvLoadLoss.Rows.Count;
-                    llPtrText  = txtLoadLossptr.Text;
-                    llCtrText  = txtLoadLossctr.Text;
+                    llPtrText = txtLoadLossptr.Text;
+                    llCtrText = txtLoadLossctr.Text;
                     for (int i = 0; i < llRowCount; i++)
                     {
                         var cells = new string[14];
@@ -2359,13 +2359,13 @@ namespace Transformer
                     double I2RHV = 0, I2RLV = 0, TotalI2R = 0, I2RRef = 0, Strayamb = 0, Strayref = 0;
 
                     var row = llRowData[k];
-                    double temp   = double.TryParse(row[2], out var t)   ? t   : 0;
-                    double w1val  = double.TryParse(row[5], out var w1p) ? w1p : 0;
-                    double w2val  = double.TryParse(row[6], out var w2p) ? w2p : 0;
-                    double w3val  = double.TryParse(row[7], out var w3p) ? w3p : 0;
+                    double temp = double.TryParse(row[2], out var t) ? t : 0;
+                    double w1val = double.TryParse(row[5], out var w1p) ? w1p : 0;
+                    double w2val = double.TryParse(row[6], out var w2p) ? w2p : 0;
+                    double w3val = double.TryParse(row[7], out var w3p) ? w3p : 0;
                     double cell14 = double.TryParse(row[8], out var c14) ? c14 : 0;  // LoadLoss (W)
                     double cell15 = double.TryParse(row[9], out var c15) ? c15 : 0;  // I2R ref
-                    double cell7  = double.TryParse(row[4], out var c7)  ? c7  : 0;  // Voltage
+                    double cell7 = double.TryParse(row[4], out var c7) ? c7 : 0;  // Voltage
                     double cell10 = double.TryParse(row[3], out var c10) ? c10 : 0;  // Freq
                     double frq = cell10;
 
@@ -2750,6 +2750,7 @@ namespace Transformer
 
         private async void btnLvStart_Click(object sender, EventArgs e)
         {
+            pnlStartLVTest.Visible = false;
             setLVGridColumns();
             await LoadLVTestDataAsync();
             ///*************Mistakenly added COde ***********
@@ -3507,6 +3508,7 @@ namespace Transformer
                 _savedHighVoltageId = 0;
                 _currentLotId = Convert.ToInt32(cmbLotNo.SelectedValue);
                 _currentSerialNumber = GlobalState.SerialNo;
+                label45.Text = _currentSerialNumber;
 
                 foreach (ListViewItem L in pnlLeftSlider.Items)
                     L.ImageIndex = (L.Text == GlobalState.SerialNo) ? 1 : 0;
@@ -4610,12 +4612,6 @@ namespace Transformer
                 _logger.LogError("Error in btnShifttoLv_Click", ex);
             }
         }
-
-        private void pnlStartLVTest_Paint(object sender, PaintEventArgs e)
-        {
-
-        }
-
         private async void cmbHVsrno_SelectedIndexChanged(object sender, EventArgs e)
         {
             try
@@ -4812,11 +4808,10 @@ namespace Transformer
                         btnSelectTest.Visible = true;
                     }
 
-                    // VB: fil_Test_paramter(Cmbpartno.Text, "LV")
                     fil_Test_paramter(Cmbpartno.Text, "LV");
-                    // VB: Btntestparameter1_Click
+
                     btnTestingParameter_Click(btnTestingParameter, EventArgs.Empty);
-                    // VB: cmbtap_SelectedIndexChanged
+
                     cmbTapLV_SelectedIndexChanged(cmbTapLV, EventArgs.Empty);
 
                     // VB: If Phase_lV = "Single" Then ... Else
@@ -5612,12 +5607,12 @@ namespace Transformer
                 if (Phase_hv == "Three")
                 {
                     // Three-phase PA column mapping per VB DgvLL reference
-                    dgvLoadLoss.Rows[index].Cells[4].Value  = ScanVal(scanner.Ch1);  // V1  - Phase R
-                    dgvLoadLoss.Rows[index].Cells[5].Value  = ScanVal(scanner.Ch2);  // V2  - Phase Y
-                    dgvLoadLoss.Rows[index].Cells[6].Value  = ScanVal(scanner.Ch3);  // V3  - Phase B
-                    dgvLoadLoss.Rows[index].Cells[7].Value  = ScanVal(scanner.Ch4);  // Vavg
-                    dgvLoadLoss.Rows[index].Cells[8].Value  = ScanVal(scanner.Ch5);  // I1  - Phase R
-                    dgvLoadLoss.Rows[index].Cells[9].Value  = ScanVal(scanner.Ch6);  // I2  - Phase Y
+                    dgvLoadLoss.Rows[index].Cells[4].Value = ScanVal(scanner.Ch1);  // V1  - Phase R
+                    dgvLoadLoss.Rows[index].Cells[5].Value = ScanVal(scanner.Ch2);  // V2  - Phase Y
+                    dgvLoadLoss.Rows[index].Cells[6].Value = ScanVal(scanner.Ch3);  // V3  - Phase B
+                    dgvLoadLoss.Rows[index].Cells[7].Value = ScanVal(scanner.Ch4);  // Vavg
+                    dgvLoadLoss.Rows[index].Cells[8].Value = ScanVal(scanner.Ch5);  // I1  - Phase R
+                    dgvLoadLoss.Rows[index].Cells[9].Value = ScanVal(scanner.Ch6);  // I2  - Phase Y
                     dgvLoadLoss.Rows[index].Cells[10].Value = ScanVal(scanner.Ch7);  // I3  - Phase B
                     dgvLoadLoss.Rows[index].Cells[11].Value = ScanVal(scanner.Ch9);  // W1
                     dgvLoadLoss.Rows[index].Cells[12].Value = ScanVal(scanner.Ch10); // W2
@@ -5628,12 +5623,12 @@ namespace Transformer
                 else
                 {
                     // Single-phase PA column mapping
-                    dgvLoadLoss.Rows[index].Cells[4].Value  = ScanVal(scanner.Ch1);  // V1
-                    dgvLoadLoss.Rows[index].Cells[5].Value  = ScanVal(scanner.Ch2);  // V2
-                    dgvLoadLoss.Rows[index].Cells[6].Value  = ScanVal(scanner.Ch3);  // V3
-                    dgvLoadLoss.Rows[index].Cells[7].Value  = ScanVal(scanner.Ch1);  // Vavg = V1 for single phase
-                    dgvLoadLoss.Rows[index].Cells[8].Value  = ScanVal(scanner.Ch5);  // I1
-                    dgvLoadLoss.Rows[index].Cells[9].Value  = "";
+                    dgvLoadLoss.Rows[index].Cells[4].Value = ScanVal(scanner.Ch1);  // V1
+                    dgvLoadLoss.Rows[index].Cells[5].Value = ScanVal(scanner.Ch2);  // V2
+                    dgvLoadLoss.Rows[index].Cells[6].Value = ScanVal(scanner.Ch3);  // V3
+                    dgvLoadLoss.Rows[index].Cells[7].Value = ScanVal(scanner.Ch1);  // Vavg = V1 for single phase
+                    dgvLoadLoss.Rows[index].Cells[8].Value = ScanVal(scanner.Ch5);  // I1
+                    dgvLoadLoss.Rows[index].Cells[9].Value = "";
                     dgvLoadLoss.Rows[index].Cells[10].Value = "";
                     dgvLoadLoss.Rows[index].Cells[11].Value = ScanVal(scanner.Ch9);  // W1
                     dgvLoadLoss.Rows[index].Cells[12].Value = "";
@@ -6881,7 +6876,7 @@ namespace Transformer
                     //list.Add(Task.Run(() => TimerHV(_hv.Token), _hv.Token));
                     await Task.Run(() => TimerHV(_hv.Token), _hv.Token);
                 }
-               // await Task.WhenAll(list);
+                // await Task.WhenAll(list);
                 //pnlHV.Visible = false;
                 //GrpSelectHV.Visible = true;
                 //GrpSelectHV.BringToFront();
@@ -7310,6 +7305,11 @@ namespace Transformer
             {
                 _logger.LogError("TransformerTestingForm.IOVHV", ex);
             }
+        }
+
+        private void lbl100_Click(object sender, EventArgs e)
+        {
+
         }
     }
 }

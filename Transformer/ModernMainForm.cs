@@ -1,4 +1,4 @@
-using Microsoft.Extensions.DependencyInjection;
+﻿using Microsoft.Extensions.DependencyInjection;
 using System.Drawing.Drawing2D;
 using Transformer.Applications.Interfaces;
 using Transformer.Applications.Services;
@@ -35,9 +35,7 @@ namespace Transformer
         private const int GROUP_GAP    = 10;   // gap before each group
         private const int SUB_INDENT   = 12;   // extra left indent for sub-items
 
-        private record GroupEntry(Panel Container, Panel SubContainer, Label Chevron, bool Expanded);
-        private readonly List<GroupEntry> _groups = new();
-        private GroupEntry _pendingGroup;
+
 
         private readonly TransformerService _transformerService;
         private readonly IServiceProvider   _serviceProvider;
@@ -47,6 +45,7 @@ namespace Transformer
 
         private Panel  _activeRow;
         private Panel  _activeIndicator;
+        private Form   _currentChildForm;
 
         private bool   _sidebarExpanded = true;
         private System.Windows.Forms.Timer _collapseTimer;
@@ -55,16 +54,218 @@ namespace Transformer
         public ModernMainForm()
         {
             InitializeComponent();
+            SetupNavigation();
         }
 
         public ModernMainForm(TransformerService transformerService, IServiceProvider serviceProvider)
         {
             InitializeComponent();
+            SetupNavigation();
             _transformerService = transformerService;
             _serviceProvider    = serviceProvider;
             _logger             = new Transformer.Infrastructure.Services.FileLogger();
             InitCollapseTimer();
-            BuildSidebar();
+            WireSidebar();
+        }
+
+        private void SetupNavigation()
+        {
+            var bgSidebar  = Color.FromArgb(15, 23, 42);
+            var bgHdr      = Color.FromArgb(22, 33, 56);
+            var clrSection = Color.FromArgb(156, 163, 175);
+            var clrItem    = Color.FromArgb(229, 231, 235);
+            var clrAccent  = Color.FromArgb(56, 189, 248);
+            var fIcon      = new Font("Segoe UI", 13F);
+            var fSection   = new Font("Segoe UI", 9F, FontStyle.Bold);
+            var fItem      = new Font("Segoe UI", 10F);
+
+            int y = 10;
+
+            SetupGroupHeader(pnlGrpHdrTransformer, lblGrpIconTransformer, "⚡",
+                             lblGrpTitleTransformer, "TRANSFORMER",
+                             lblChevronTransformer, bgHdr, clrSection, clrAccent, fIcon, fSection, y);
+            y += 40;
+
+            SetupSubItem(rowNewTransformer,  indNewTransformer,  lblIconNewTransformer,  "🆕", lblTextNewTransformer,  "New Transformer",    bgSidebar, clrItem, fIcon, fItem, y); y += 36;
+            SetupSubItem(rowViewTransformer, indViewTransformer, lblIconViewTransformer, "👁", lblTextViewTransformer, "View Transformer",   bgSidebar, clrItem, fIcon, fItem, y); y += 36;
+            SetupSubItem(rowTestTransformer, indTestTransformer, lblIconTestTransformer, "🔬", lblTextTestTransformer, "Test Transformer",   bgSidebar, clrItem, fIcon, fItem, y); y += 36;
+            SetupSubItem(rowTempRise,        indTempRise,        lblIconTempRise,        "🌡", lblTextTempRise,        "Temperature Rise",   bgSidebar, clrItem, fIcon, fItem, y); y += 36;
+
+            y += 6;
+
+            SetupGroupHeader(pnlGrpHdrInstruments, lblGrpIconInstruments, "🔧",
+                             lblGrpTitleInstruments, "INSTRUMENTS",
+                             lblChevronInstruments, bgHdr, clrSection, clrAccent, fIcon, fSection, y);
+            y += 40;
+
+            SetupSubItem(rowInstrumentSettings, indInstrumentSettings, lblIconInstrumentSettings, "⚙",  lblTextInstrumentSettings, "Instrument Settings", bgSidebar, clrItem, fIcon, fItem, y); y += 36;
+            SetupSubItem(rowMultimeter,         indMultimeter,         lblIconMultimeter,         "📏", lblTextMultimeter,         "Multimeter",          bgSidebar, clrItem, fIcon, fItem, y); y += 36;
+            SetupSubItem(rowPowerAnalyzer,      indPowerAnalyzer,      lblIconPowerAnalyzer,      "⚡", lblTextPowerAnalyzer,      "Power Analyzer",      bgSidebar, clrItem, fIcon, fItem, y); y += 36;
+            SetupSubItem(rowOscilloscope,       indOscilloscope,       lblIconOscilloscope,       "📡", lblTextOscilloscope,       "Oscilloscope",        bgSidebar, clrItem, fIcon, fItem, y); y += 36;
+
+            y += 6;
+
+            SetupGroupHeader(pnlGrpHdrUtilities, lblGrpIconUtilities, "🛠",
+                             lblGrpTitleUtilities, "UTILITIES",
+                             lblChevronUtilities, bgHdr, clrSection, clrAccent, fIcon, fSection, y);
+            y += 40;
+
+            SetupSubItem(rowReportHeader,     indReportHeader,     lblIconReportHeader,     "📄", lblTextReportHeader,     "Report Header",     bgSidebar, clrItem, fIcon, fItem, y); y += 36;
+            SetupSubItem(rowUserManagement,   indUserManagement,   lblIconUserManagement,   "👤", lblTextUserManagement,   "User Management",   bgSidebar, clrItem, fIcon, fItem, y); y += 36;
+            SetupSubItem(rowTrippingSettings, indTrippingSettings, lblIconTrippingSettings, "⚡", lblTextTrippingSettings, "Tripping Settings", bgSidebar, clrItem, fIcon, fItem, y); y += 36;
+            SetupSubItem(rowDesignData,       indDesignData,       lblIconDesignData,       "📐", lblTextDesignData,       "Design Data",       bgSidebar, clrItem, fIcon, fItem, y); y += 36;
+
+            y += 6;
+
+            SetupGroupHeader(pnlGrpHdrReports, lblGrpIconReports, "📊",
+                             lblGrpTitleReports, "REPORTS",
+                             lblChevronReports, bgHdr, clrSection, clrAccent, fIcon, fSection, y);
+            y += 40;
+
+            SetupSubItem(rowPrintReport, indPrintReport, lblIconPrintReport, "🖨", lblTextPrintReport, "Print Report", bgSidebar, clrItem, fIcon, fItem, y); y += 36;
+
+            y += 6;
+
+            pnlDivider.BackColor = Color.FromArgb(30, 41, 59);
+            pnlDivider.Location  = new Point(0, y);
+            pnlDivider.Name      = "pnlDivider";
+            pnlDivider.Size      = new Size(260, 1);
+            y += 5;
+
+            rowLogout.BackColor = bgSidebar;
+            rowLogout.Cursor    = Cursors.Hand;
+            rowLogout.Location  = new Point(0, y);
+            rowLogout.Name      = "rowLogout";
+            rowLogout.Size      = new Size(260, 36);
+
+            lblIconLogout.Text      = "🚪";
+            lblIconLogout.Tag       = "icon";
+            lblIconLogout.Size      = new Size(44, 36);
+            lblIconLogout.Location  = new Point(3, 0);
+            lblIconLogout.BackColor = Color.Transparent;
+            lblIconLogout.ForeColor = Color.FromArgb(248, 113, 113);
+            lblIconLogout.Font      = fIcon;
+            lblIconLogout.TextAlign = ContentAlignment.MiddleCenter;
+            lblIconLogout.Cursor    = Cursors.Hand;
+            lblIconLogout.Name      = "lblIconLogout";
+
+            lblTextLogout.Text      = "Logout";
+            lblTextLogout.Tag       = "text";
+            lblTextLogout.Size      = new Size(210, 36);
+            lblTextLogout.Location  = new Point(50, 0);
+            lblTextLogout.BackColor = Color.Transparent;
+            lblTextLogout.ForeColor = Color.FromArgb(248, 113, 113);
+            lblTextLogout.Font      = fItem;
+            lblTextLogout.TextAlign = ContentAlignment.MiddleLeft;
+            lblTextLogout.Cursor    = Cursors.Hand;
+            lblTextLogout.Name      = "lblTextLogout";
+
+            rowLogout.Controls.Add(lblIconLogout);
+            rowLogout.Controls.Add(lblTextLogout);
+
+            pnlNavInner.Controls.AddRange(new Control[]
+            {
+                pnlGrpHdrTransformer,
+                rowNewTransformer, rowViewTransformer, rowTestTransformer, rowTempRise,
+                pnlGrpHdrInstruments,
+                rowInstrumentSettings, rowMultimeter, rowPowerAnalyzer, rowOscilloscope,
+                pnlGrpHdrUtilities,
+                rowReportHeader, rowUserManagement, rowTrippingSettings, rowDesignData,
+                pnlGrpHdrReports,
+                rowPrintReport,
+                pnlDivider,
+                rowLogout
+            });
+
+            pnlNavScroll.AutoScroll = false;
+        }
+
+        private static void SetupGroupHeader(
+            Panel hdr, Label icon, string iconText,
+            Label title, string titleText,
+            Label chevron,
+            Color bgHdr, Color clrSection, Color clrAccent,
+            Font fIcon, Font fSection, int y)
+        {
+            hdr.BackColor = bgHdr;
+            hdr.Cursor    = Cursors.Hand;
+            hdr.Location  = new Point(0, y);
+            hdr.Size      = new Size(260, 40);
+            hdr.Name      = "pnlGrpHdr_" + titleText;
+
+            icon.Text      = iconText;
+            icon.Tag       = "icon";
+            icon.Size      = new Size(44, 40);
+            icon.Location  = new Point(3, 0);
+            icon.BackColor = Color.Transparent;
+            icon.ForeColor = clrAccent;
+            icon.Font      = fIcon;
+            icon.TextAlign = ContentAlignment.MiddleCenter;
+            icon.Cursor    = Cursors.Hand;
+
+            title.Text      = titleText;
+            title.Tag       = "text";
+            title.Size      = new Size(185, 40);
+            title.Location  = new Point(50, 0);
+            title.BackColor = Color.Transparent;
+            title.ForeColor = clrSection;
+            title.Font      = fSection;
+            title.TextAlign = ContentAlignment.MiddleLeft;
+            title.Cursor    = Cursors.Hand;
+
+            chevron.Text      = "▾";
+            chevron.Tag       = "chevron";
+            chevron.Size      = new Size(22, 40);
+            chevron.Location  = new Point(232, 0);
+            chevron.BackColor = Color.Transparent;
+            chevron.ForeColor = clrSection;
+            chevron.Font      = new Font("Segoe UI", 9F);
+            chevron.TextAlign = ContentAlignment.MiddleCenter;
+
+            hdr.Controls.AddRange(new Control[] { icon, title, chevron });
+        }
+
+        private static void SetupSubItem(
+            Panel row, Panel indicator, Label icon, string iconText,
+            Label text, string labelText,
+            Color bgSidebar, Color clrItem,
+            Font fIcon, Font fItem, int y)
+        {
+            row.BackColor = bgSidebar;
+            row.Cursor    = Cursors.Hand;
+            row.Location  = new Point(0, y);
+            row.Size      = new Size(260, 36);
+            row.Name      = "row_" + labelText.Replace(" ", "");
+
+            indicator.Width     = 3;
+            indicator.Height    = 36;
+            indicator.Location  = new Point(0, 0);
+            indicator.BackColor = Color.Transparent;
+            indicator.Name      = "ind_" + labelText.Replace(" ", "");
+
+            icon.Text      = iconText;
+            icon.Tag       = "icon";
+            icon.Size      = new Size(44, 36);
+            icon.Location  = new Point(15, 0);
+            icon.BackColor = Color.Transparent;
+            icon.ForeColor = clrItem;
+            icon.Font      = fIcon;
+            icon.TextAlign = ContentAlignment.MiddleCenter;
+            icon.Cursor    = Cursors.Hand;
+            icon.Name      = "lblIcon_" + labelText.Replace(" ", "");
+
+            text.Text      = labelText;
+            text.Tag       = "text";
+            text.Size      = new Size(198, 36);
+            text.Location  = new Point(62, 0);
+            text.BackColor = Color.Transparent;
+            text.ForeColor = clrItem;
+            text.Font      = fItem;
+            text.TextAlign = ContentAlignment.MiddleLeft;
+            text.Cursor    = Cursors.Hand;
+            text.Name      = "lblText_" + labelText.Replace(" ", "");
+
+            row.Controls.AddRange(new Control[] { indicator, icon, text });
         }
 
         // ── Collapse / Expand ─────────────────────────────────────────────────
@@ -135,318 +336,198 @@ namespace Transformer
             if (!_sidebarExpanded) AnimateSidebar(true);
         }
 
+        private void PnlSidebar_Click(object sender, EventArgs e)
+        {
+            if (!_sidebarExpanded) AnimateSidebar(true);
+        }
+
         // ── Sidebar Builder ───────────────────────────────────────────────────
-        private void BuildSidebar()
+        private void WireSidebar()
         {
-            // Replace pnlNavInner with a FlowLayoutPanel so groups reflow automatically
-            pnlNavInner.Controls.Clear();
-            _groups.Clear();
+            // expand on click when sidebar is collapsed
+            pnlSidebar.Click  += PnlSidebar_Click;
+            btnToggle.Click   += PnlSidebar_Click;
+            pnlNavScroll.Click += PnlSidebar_Click;
+            pnlNavInner.Click  += PnlSidebar_Click;
 
-            BeginGroup("⊞", "TRANSFORMER");
-            AddSubItem("⊕", "New Transformer",    () => Open(CreateNewTransformerForm()));
-            AddSubItem("◈", "View Transformer",   () => Open(CreateViewTransformerForm()));
-            AddSubItem("⚗", "Test Transformer",   () => Open(CreateTestingForm()));
-            AddSubItem("⊙", "Temperature Rise",   () => Open(CreateTempRiseForm()));
-            EndGroup();
+            // TRANSFORMER
+            WireRow(rowNewTransformer,  indNewTransformer,  lblIconNewTransformer,  lblTextNewTransformer,  () => Open(CreateNewTransformerForm()));
+            WireRow(rowViewTransformer, indViewTransformer, lblIconViewTransformer, lblTextViewTransformer, () => Open(CreateViewTransformerForm()));
+            WireRow(rowTestTransformer, indTestTransformer, lblIconTestTransformer, lblTextTestTransformer, () => Open(CreateTestingForm()));
+            WireRow(rowTempRise,        indTempRise,        lblIconTempRise,        lblTextTempRise,        () => Open(CreateTempRiseForm()));
+            WireGroupHeader(pnlGrpHdrTransformer, lblChevronTransformer,
+                new[] { rowNewTransformer, rowViewTransformer, rowTestTransformer, rowTempRise });
 
-            BeginGroup("⚙", "INSTRUMENTS");
-            AddSubItem("⚙", "Instrument Settings", () => Open(CreateInstrumentSettingsForm()));
-            AddSubItem("⊡", "Multimeter",           () => Open(new MaterialDesignForm()));
-            AddSubItem("⚡", "Power Analyzer",       null);
-            AddSubItem("⊟", "Oscilloscope",          null);
-            EndGroup();
+            // INSTRUMENTS
+            WireRow(rowInstrumentSettings, indInstrumentSettings, lblIconInstrumentSettings, lblTextInstrumentSettings, () => Open(CreateInstrumentSettingsForm()));
+            WireRow(rowMultimeter,         indMultimeter,         lblIconMultimeter,         lblTextMultimeter,         () => Open(new MaterialDesignForm()));
+            WireRow(rowPowerAnalyzer,      indPowerAnalyzer,      lblIconPowerAnalyzer,      lblTextPowerAnalyzer,      null);
+            WireRow(rowOscilloscope,       indOscilloscope,       lblIconOscilloscope,       lblTextOscilloscope,       null);
+            WireGroupHeader(pnlGrpHdrInstruments, lblChevronInstruments,
+                new[] { rowInstrumentSettings, rowMultimeter, rowPowerAnalyzer, rowOscilloscope });
 
-            BeginGroup("☰", "UTILITIES");
-            AddSubItem("☰", "Report Header",     () => Open(CreateReportDetailsForm()));
-            AddSubItem("⊕", "User Management",   () => Open(CreateUserManagementForm()));
-            AddSubItem("⚠", "Tripping Settings", () => Open(CreateTrippingSettingsForm()));
-            AddSubItem("◧", "Design Data",        () => Open(CreateDesignDataForm()));
-            EndGroup();
+            // UTILITIES
+            WireRow(rowReportHeader,     indReportHeader,     lblIconReportHeader,     lblTextReportHeader,     () => Open(CreateReportDetailsForm()));
+            WireRow(rowUserManagement,   indUserManagement,   lblIconUserManagement,   lblTextUserManagement,   () => Open(CreateUserManagementForm()));
+            WireRow(rowTrippingSettings, indTrippingSettings, lblIconTrippingSettings, lblTextTrippingSettings, () => Open(CreateTrippingSettingsForm()));
+            WireRow(rowDesignData,       indDesignData,       lblIconDesignData,       lblTextDesignData,       () => Open(CreateDesignDataForm()));
+            WireGroupHeader(pnlGrpHdrUtilities, lblChevronUtilities,
+                new[] { rowReportHeader, rowUserManagement, rowTrippingSettings, rowDesignData });
 
-            BeginGroup("⊞", "REPORTS");
-            AddSubItem("⊞", "Print Report", () => Open(CreateReportSelectionForm()));
-            EndGroup();
+            // REPORTS
+            WireRow(rowPrintReport, indPrintReport, lblIconPrintReport, lblTextPrintReport, () => Open(CreateReportSelectionForm()));
+            WireGroupHeader(pnlGrpHdrReports, lblChevronReports, new[] { rowPrintReport });
 
-            pnlNavInner.Controls.Add(MakeDivider());
-            AddLogout();
+            // LOGOUT
+            var logoutBg    = Color.FromArgb(15, 23, 42);
+            var logoutHover = Color.FromArgb(127, 29, 29);
+            void LogoutEnter(object s, EventArgs e) { rowLogout.BackColor = logoutHover; }
+            void LogoutLeave(object s, EventArgs e) { rowLogout.BackColor = logoutBg; }
+            void LogoutClick(object s, EventArgs e) { this.DialogResult = DialogResult.OK; this.Close(); }
+            rowLogout.MouseEnter     += LogoutEnter; rowLogout.MouseLeave     += LogoutLeave;
+            lblIconLogout.MouseEnter += LogoutEnter; lblIconLogout.MouseLeave += LogoutLeave;
+            lblTextLogout.MouseEnter += LogoutEnter; lblTextLogout.MouseLeave += LogoutLeave;
+            rowLogout.Click          += LogoutClick;
+            lblIconLogout.Click      += LogoutClick;
+            lblTextLogout.Click      += LogoutClick;
         }
 
-        // ── Group: self-sizing container ──────────────────────────────────────
-        private void BeginGroup(string icon, string title)
+        // Wire hover + active + click onto a static sub-item row
+        private void WireRow(Panel row, Panel indicator, Label icon, Label text, Action onClick)
         {
-            // Outer container — height auto-adjusts as sub-container shows/hides
-            var container = new Panel
-            {
-                Width     = SW,
-                Height    = GH + GROUP_GAP,
-                BackColor = T_SidebarBg
-            };
-
-            // Header row
-            var header = new Panel
-            {
-                Width     = SW,
-                Height    = GH,
-                Location  = new Point(0, GROUP_GAP),
-                BackColor = Color.FromArgb(22, 33, 56),
-                Cursor    = Cursors.Hand
-            };
-
-            var lblIcon = new Label
-            {
-                Text      = icon,
-                Tag       = "icon",
-                Size      = new Size(ICON_W, GH),
-                Location  = new Point(IND, 0),
-                BackColor = Color.Transparent,
-                ForeColor = T_Accent,
-                Font      = F_Icon,
-                TextAlign = ContentAlignment.MiddleCenter
-            };
-
-            var lblTitle = new Label
-            {
-                Text      = title,
-                Tag       = "text",
-                Size      = new Size(SW - IND - ICON_W - 28, GH),
-                Location  = new Point(IND + ICON_W, 0),
-                BackColor = Color.Transparent,
-                ForeColor = T_SectionHdr,
-                Font      = F_SectionHdr,
-                TextAlign = ContentAlignment.MiddleLeft
-            };
-
-            var chevron = new Label
-            {
-                Text      = "▾",
-                Tag       = "chevron",
-                Size      = new Size(24, GH),
-                Location  = new Point(SW - 28, 0),
-                BackColor = Color.Transparent,
-                ForeColor = T_SectionHdr,
-                Font      = new Font("Segoe UI", 9F),
-                TextAlign = ContentAlignment.MiddleCenter
-            };
-
-            header.Controls.AddRange(new Control[] { lblIcon, lblTitle, chevron });
-            container.Controls.Add(header);
-
-            // Sub-item container stacked directly below header inside the same outer container
-            var subContainer = new Panel
-            {
-                Width     = SW,
-                Height    = 0,          // grows as sub-items are added
-                Location  = new Point(0, GROUP_GAP + GH),
-                BackColor = T_SidebarBg,
-                Visible   = true        // always visible; height drives show/hide
-            };
-            container.Controls.Add(subContainer);
-
-            pnlNavInner.Controls.Add(container);
-            _pendingGroup = new GroupEntry(container, subContainer, chevron, true);
-        }
-
-        private void EndGroup()
-        {
-            if (_pendingGroup == null) return;
-            _groups.Add(_pendingGroup);
-            var g = _pendingGroup;
-            _pendingGroup = null;
-
-            // Wire toggle to header panel (first child of container)
-            var header = g.Container.Controls.OfType<Panel>().First();
-            void Toggle(object s, EventArgs e) => ToggleGroup(g);
-            header.Click += Toggle;
-            foreach (Control c in header.Controls) c.Click += Toggle;
-        }
-
-        private void ToggleGroup(GroupEntry g)
-        {
-            bool expanding = g.SubContainer.Height == 0;
-            int subH = g.SubContainer.Controls.OfType<Panel>()
-                         .Sum(p => p.Height + ITEM_GAP);
-
-            g.SubContainer.Height  = expanding ? subH : 0;
-            g.Container.Height     = GROUP_GAP + GH + (expanding ? subH : 0);
-            g.Chevron.Text         = expanding ? "▾" : "▸";
-
-            // FlowLayoutPanel reflows all groups below automatically
-            pnlNavInner.Invalidate();
-        }
-
-        // ── Sub-item ──────────────────────────────────────────────────────────
-        private void AddSubItem(string icon, string text, Action onClick)
-        {
-            if (_pendingGroup == null) return;
-            var subContainer = _pendingGroup.SubContainer;
-            int subY = subContainer.Controls.OfType<Panel>().Sum(p => p.Height + ITEM_GAP);
-
-            var row = new Panel
-            {
-                Width     = SW,
-                Height    = IH,
-                Location  = new Point(0, subY),
-                BackColor = T_SidebarBg,
-                Cursor    = Cursors.Hand
-            };
-
-            var indicator = new Panel
-            {
-                Width     = IND,
-                Height    = IH,
-                Location  = new Point(0, 0),
-                BackColor = Color.Transparent
-            };
-
-            var lblIcon = new Label
-            {
-                Text      = icon,
-                Tag       = "icon",
-                Size      = new Size(ICON_W, IH),
-                Location  = new Point(IND + SUB_INDENT, 0),
-                BackColor = Color.Transparent,
-                ForeColor = T_ItemText,
-                Font      = F_Icon,
-                TextAlign = ContentAlignment.MiddleCenter,
-                Cursor    = Cursors.Hand
-            };
-
-            var lblText = new Label
-            {
-                Text      = text,
-                Tag       = "text",
-                Size      = new Size(SW - IND - SUB_INDENT - ICON_W, IH),
-                Location  = new Point(IND + SUB_INDENT + ICON_W, 0),
-                BackColor = Color.Transparent,
-                ForeColor = T_ItemText,
-                Font      = F_MenuItem,
-                TextAlign = ContentAlignment.MiddleLeft,
-                Cursor    = Cursors.Hand
-            };
-
-            row.Controls.AddRange(new Control[] { indicator, lblIcon, lblText });
+            var bgSidebar = Color.FromArgb(15, 23, 42);
+            var bgHover   = Color.FromArgb(30, 41, 59);
+            var bgActive  = Color.FromArgb(37, 99, 235);
+            var clrItem   = Color.FromArgb(229, 231, 235);
+            var clrAccent = Color.FromArgb(56, 189, 248);
+            var fItem     = new Font("Segoe UI", 10F);
+            var fBold     = new Font("Segoe UI", 10F, FontStyle.Bold);
 
             void SetHover(bool hover)
             {
                 if (row == _activeRow) return;
-                row.BackColor     = hover ? T_Hover  : T_SidebarBg;
-                lblIcon.ForeColor = hover ? T_Accent : T_ItemText;
-                lblText.ForeColor = hover ? T_Accent : T_ItemText;
+                row.BackColor  = hover ? bgHover  : bgSidebar;
+                icon.ForeColor = hover ? clrAccent : clrItem;
+                text.ForeColor = hover ? clrAccent : clrItem;
             }
 
-            row.MouseEnter     += (s, e) => SetHover(true);
-            row.MouseLeave     += (s, e) => SetHover(false);
-            lblIcon.MouseEnter += (s, e) => SetHover(true);
-            lblIcon.MouseLeave += (s, e) => SetHover(false);
-            lblText.MouseEnter += (s, e) => SetHover(true);
-            lblText.MouseLeave += (s, e) => SetHover(false);
+            row.MouseEnter  += (s, e) => SetHover(true);
+            row.MouseLeave  += (s, e) => SetHover(false);
+            icon.MouseEnter += (s, e) => SetHover(true);
+            icon.MouseLeave += (s, e) => SetHover(false);
+            text.MouseEnter += (s, e) => SetHover(true);
+            text.MouseLeave += (s, e) => SetHover(false);
 
             void Activate()
             {
                 if (_activeRow != null)
                 {
-                    _activeRow.BackColor = T_SidebarBg;
+                    _activeRow.BackColor = bgSidebar;
                     if (_activeIndicator != null) _activeIndicator.BackColor = Color.Transparent;
                     foreach (Control rc in _activeRow.Controls)
-                        if (rc is Label l) { l.ForeColor = T_ItemText; if ((string)l.Tag == "text") l.Font = F_MenuItem; }
+                        if (rc is Label l)
+                        {
+                            l.ForeColor = clrItem;
+                            if ((string)l.Tag == "text") l.Font = fItem;
+                        }
                 }
-                _activeRow          = row;
-                _activeIndicator    = indicator;
-                row.BackColor       = T_Active;
-                indicator.BackColor = T_Indicator;
-                lblIcon.ForeColor   = Color.White;
-                lblText.ForeColor   = Color.White;
-                lblText.Font        = F_MenuBold;
+                _activeRow              = row;
+                _activeIndicator        = indicator;
+                row.BackColor           = bgActive;
+                indicator.BackColor     = clrAccent;
+                icon.ForeColor          = Color.White;
+                text.ForeColor          = Color.White;
+                text.Font               = fBold;
             }
 
             void Click(object s, EventArgs e) { if (onClick != null) { Activate(); onClick(); } }
-            row.Click     += Click;
-            lblIcon.Click += Click;
-            lblText.Click += Click;
-
-            subContainer.Controls.Add(row);
-            // Grow the outer container and sub-container to include this item
-            subContainer.Height          += IH + ITEM_GAP;
-            _pendingGroup.Container.Height += IH + ITEM_GAP;
+            row.Click  += Click;
+            icon.Click += Click;
+            text.Click += Click;
         }
 
-        private void AddLogout()
+        // Wire collapse/expand toggle onto a group header
+        private void WireGroupHeader(Panel header, Label chevron, Panel[] rows)
         {
-            var row = new Panel
+            bool expanded = true;
+
+            void Toggle(object s, EventArgs e)
             {
-                Width     = SW,
-                Height    = IH,
-                BackColor = T_SidebarBg,
-                Cursor    = Cursors.Hand
-            };
+                expanded = !expanded;
+                foreach (var r in rows) r.Visible = expanded;
+                chevron.Text = expanded ? "▾" : "▸";
+                RelayoutNav();
+            }
 
-            var lblIcon = new Label
-            {
-                Text      = "⊗",
-                Tag       = "icon",
-                Size      = new Size(ICON_W, IH),
-                Location  = new Point(IND, 0),
-                BackColor = Color.Transparent,
-                ForeColor = T_LogoutText,
-                Font      = F_Icon,
-                TextAlign = ContentAlignment.MiddleCenter,
-                Cursor    = Cursors.Hand
-            };
-
-            var lblText = new Label
-            {
-                Text      = "Logout",
-                Tag       = "text",
-                Size      = new Size(SW - IND - ICON_W, IH),
-                Location  = new Point(IND + ICON_W, 0),
-                BackColor = Color.Transparent,
-                ForeColor = T_LogoutText,
-                Font      = F_MenuItem,
-                TextAlign = ContentAlignment.MiddleLeft,
-                Cursor    = Cursors.Hand
-            };
-
-            row.Controls.Add(lblIcon);
-            row.Controls.Add(lblText);
-
-            void Enter(object s, EventArgs e) { row.BackColor = T_LogoutHover; }
-            void Leave(object s, EventArgs e) { row.BackColor = T_SidebarBg; }
-            row.MouseEnter     += Enter; row.MouseLeave     += Leave;
-            lblIcon.MouseEnter += Enter; lblIcon.MouseLeave += Leave;
-            lblText.MouseEnter += Enter; lblText.MouseLeave += Leave;
-
-            pnlNavInner.Controls.Add(row);
+            header.Click += Toggle;
+            foreach (Control c in header.Controls) c.Click += Toggle;
         }
 
-        private Panel MakeDivider() => new Panel
+        private void RelayoutNav()
         {
-            Width     = SW,
-            Height    = 1,
-            BackColor = T_Divider
-        };
+            const int GH        = 40;
+            const int IH        = 36;
+            const int GROUP_GAP = 6;
+            int y = 10;
 
-        // ── Child Form Host ───────────────────────────────────────────────────
-        private void Open(Form f) => OpenChildForm(f);
+            void Place(Control c, int h) { c.Location = new Point(0, y); y += h; }
 
-        private void OpenChildForm(Form childForm)
+            Place(pnlGrpHdrTransformer, GH);
+            if (rowNewTransformer.Visible)  Place(rowNewTransformer,  IH);
+            if (rowViewTransformer.Visible) Place(rowViewTransformer, IH);
+            if (rowTestTransformer.Visible) Place(rowTestTransformer, IH);
+            if (rowTempRise.Visible)        Place(rowTempRise,        IH);
+            y += GROUP_GAP;
+
+            Place(pnlGrpHdrInstruments, GH);
+            if (rowInstrumentSettings.Visible) Place(rowInstrumentSettings, IH);
+            if (rowMultimeter.Visible)         Place(rowMultimeter,         IH);
+            if (rowPowerAnalyzer.Visible)      Place(rowPowerAnalyzer,      IH);
+            if (rowOscilloscope.Visible)       Place(rowOscilloscope,       IH);
+            y += GROUP_GAP;
+
+            Place(pnlGrpHdrUtilities, GH);
+            if (rowReportHeader.Visible)     Place(rowReportHeader,     IH);
+            if (rowUserManagement.Visible)   Place(rowUserManagement,   IH);
+            if (rowTrippingSettings.Visible) Place(rowTrippingSettings, IH);
+            if (rowDesignData.Visible)       Place(rowDesignData,       IH);
+            y += GROUP_GAP;
+
+            Place(pnlGrpHdrReports, GH);
+            if (rowPrintReport.Visible) Place(rowPrintReport, IH);
+            y += GROUP_GAP;
+
+            pnlDivider.Location = new Point(0, y); y += 5;
+            rowLogout.Location  = new Point(0, y); y += IH;
+
+            pnlNavInner.Size = new Size(260, y + 10);
+        }
+
+        // Open a child form in the content panel
+        private void Open(Form childForm)
         {
-            foreach (Control c in pnlContent.Controls.OfType<Form>().ToList())
-                c.Dispose();
-            pnlContent.Controls.Clear();
+            // Close existing child form
+            if (_currentChildForm != null)
+            {
+                _currentChildForm.Close();
+                _currentChildForm.Dispose();
+                pnlContent.Controls.Clear();
+            }
 
-            childForm.TopLevel        = false;
+            // Set up the new child form
+            _currentChildForm = childForm;
+            childForm.TopLevel = false;
             childForm.FormBorderStyle = FormBorderStyle.None;
-            childForm.Dock            = DockStyle.Fill;
+            childForm.Dock = DockStyle.Fill;
 
+            // Add to content panel
             pnlContent.Controls.Add(childForm);
-            childForm.BringToFront();
             childForm.Show();
-            childForm.FormClosed += (s, e) => pnlContent.Controls.Remove(childForm);
-            btnToggle.BringToFront();
+
+            // Attach collapse on click to the child form
             AttachCollapseOnClick(childForm);
         }
 
-        // ── Form Factories ────────────────────────────────────────────────────
         private Form CreateNewTransformerForm()
         {
             var md = _serviceProvider.GetRequiredService<MasterDataService>();
