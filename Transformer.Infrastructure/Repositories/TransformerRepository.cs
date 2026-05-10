@@ -39,7 +39,7 @@ namespace Transformer.Infrastructure.Repositories
             try
             {
                 _logger.LogDebug("TransformerRepository: GetAllAsync");
-                return await _context.TransformerTests.ToListAsync();
+                return await _context.TransformerTests.AsNoTracking().ToListAsync();
             }
             catch (Exception ex)
             {

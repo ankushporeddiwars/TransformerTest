@@ -21,6 +21,24 @@ namespace Transformer
         private bool isDesignPage = false;
         private bool isFormLoaded = false;
         private bool ChngTemplate = false;
+        private bool _isEditMode = false;
+        private MaterialSkin.Controls.MaterialButton _btnEditBottom;
+        private Button _hEdit;
+        private const int _btnHb = 44;
+        private const int _gap = 6;
+
+        private void LayoutBottomBtns()
+        {
+            if (_btnEditBottom == null) return;
+            int right = pnlMain.Width - _gap;
+            int y = pnlMain.Height - _btnHb - 8;
+            foreach (var b in new Control[] { btnClose, btnNext, _btnEditBottom, materialButton1 })
+            {
+                right -= b.Width;
+                b.Location = new Point(right, y);
+                right -= _gap;
+            }
+        }
 
         public NewTransformerForm(TransformerService transformerService,
                 MasterDataService masterDataService, DesignTemplate designDataService, string titleName,
@@ -68,19 +86,21 @@ namespace Transformer
                 FlatAppearance = { BorderSize = 0, MouseOverBackColor = Color.Transparent }
             };
 
-            var hSave = MakeTitleBtn("💾 Save", Color.FromArgb(67, 160, 71));    // Primary.Green600 - matches btnSubmit
-            var hNext = MakeTitleBtn("▶ Next", Color.FromArgb(33, 150, 243));   // MaterialSkin default blue
-            var hClose = MakeTitleBtn("✖ Close", Color.FromArgb(244, 67, 54));    // MaterialSkin default red
+            var hSave  = MakeTitleBtn("💾 Save",   Color.FromArgb(67, 160, 71));
+            _hEdit     = MakeTitleBtn("✏ Edit",   Color.FromArgb(255, 152, 0));
+            var hNext  = MakeTitleBtn("▶ Next",   Color.FromArgb(33, 150, 243));
+            var hClose = MakeTitleBtn("✖ Close",  Color.FromArgb(244, 67, 54));
+            _hEdit.Enabled = false;
 
-            hSave.Click += (s, e) => btnSave_Click(s, e);
-            hNext.Click += (s, e) => btnNext_Click(s, e);
+            hSave.Click  += (s, e) => btnSave_Click(s, e);
+            _hEdit.Click += (s, e) => btnEdit_Click(s, e);
+            hNext.Click  += (s, e) => btnNext_Click(s, e);
             hClose.Click += (s, e) => Close();
 
-            // System buttons (minimize + close) occupy ~100px on the right
             void LayoutTitleBtns()
             {
                 int x = this.ClientSize.Width - 100 - gap;
-                foreach (var b in new Control[] { hClose, hNext, hSave })
+                foreach (var b in new Control[] { hClose, hNext, _hEdit, hSave })
                 {
                     x -= b.Width;
                     b.Location = new Point(x, btnY0);
@@ -88,48 +108,52 @@ namespace Transformer
                 }
             }
 
-            this.Controls.AddRange(new Control[] { hSave, hNext, hClose });
+            this.Controls.AddRange(new Control[] { hSave, _hEdit, hNext, hClose });
             this.Resize += (s, e) => LayoutTitleBtns();
             LayoutTitleBtns();
 
             // ── BOTTOM BUTTONS ──
-            int btnWb = 120, btnHb = 44;
-            materialButton1.Text = "Save";
-            materialButton1.Size = new Size(btnWb, btnHb);
+            int btnWb = 120;
+
+            materialButton1.Text       = "Save";
+            materialButton1.Size       = new Size(btnWb, _btnHb);
             materialButton1.MouseState = MaterialSkin.MouseState.HOVER;
-            materialButton1.Visible = true;
+            materialButton1.Visible    = true;
+            materialButton1.Click     += (s, e) => btnSave_Click(s, e);
 
-            btnNext.Size = new Size(btnWb, btnHb);
+            btnNext.Size       = new Size(btnWb, _btnHb);
             btnNext.MouseState = MaterialSkin.MouseState.HOVER;
-            btnNext.Visible = true;
+            btnNext.Visible    = true;
 
-            btnClose.Size = new Size(btnWb, btnHb);
+            btnClose.Size       = new Size(btnWb, _btnHb);
             btnClose.MouseState = MaterialSkin.MouseState.HOVER;
-            btnClose.Visible = true;
+            btnClose.Visible    = true;
+
+            // Edit button for the bottom bar
+            _btnEditBottom = new MaterialSkin.Controls.MaterialButton
+            {
+                Text                 = "Edit",
+                Size                 = new Size(btnWb, _btnHb),
+                HighEmphasis         = true,
+                Type                 = MaterialSkin.Controls.MaterialButton.MaterialButtonType.Contained,
+                UseAccentColor       = false,
+                UseVisualStyleBackColor = true,
+                NoAccentTextColor    = Color.FromArgb(255, 152, 0),
+                MouseState           = MaterialSkin.MouseState.HOVER,
+                Enabled              = false,
+                Name                 = "btnEditBottom",
+            };
+            _btnEditBottom.Click += btnEdit_Click;
+            pnlMain.Controls.Add(_btnEditBottom);
 
             // Re-stack content panels
-            pnlFirst.Location = new Point(pnlFirst.Location.X, 6);
+            pnlFirst.Location  = new Point(pnlFirst.Location.X, 6);
             pnlSecond.Location = new Point(pnlSecond.Location.X, pnlFirst.Bottom + 6);
-            pnlThird.Location = new Point(pnlThird.Location.X, pnlSecond.Bottom + 6);
-
-            int btnY = pnlThird.Bottom + 16;
-
-            void LayoutBottomBtns()
-            {
-                int right = pnlMain.Width - gap;
-                int y = btnY;
-                foreach (var b in new Control[] { btnClose, btnNext, materialButton1 })
-                {
-                    right -= b.Width;
-                    b.Location = new Point(right, y);
-                    right -= gap;
-                }
-            }
+            pnlThird.Location  = new Point(pnlThird.Location.X, pnlSecond.Bottom + 6);
 
             pnlMain.Dock = DockStyle.Fill;
-            pnlMain.Height = btnY + btnHb + 16;
-            LayoutBottomBtns();
             pnlMain.Resize += (s, e) => LayoutBottomBtns();
+            LayoutBottomBtns();
 
             SetFontRecursive(this, 10F);
         }
@@ -164,6 +188,7 @@ namespace Transformer
         {
             base.OnShown(e);
             SetInputBackColorRecursive(this);
+            LayoutBottomBtns();
         }
 
         private static void SetInputBackColorRecursive(Control parent)
@@ -413,6 +438,17 @@ namespace Transformer
                 "Value",
                 "Id"
             );
+                var allTransformers = await _transformerService.GetAllAsync();
+                cmbPONo.Items.Clear();
+                cmbManufacturer.Items.Clear();
+                foreach (var t in allTransformers)
+                {
+                    if (!string.IsNullOrWhiteSpace(t.PoNumber) && !cmbPONo.Items.Contains(t.PoNumber))
+                        cmbPONo.Items.Add(t.PoNumber);
+                    if (!string.IsNullOrWhiteSpace(t.Make) && !cmbManufacturer.Items.Contains(t.Make))
+                        cmbManufacturer.Items.Add(t.Make);
+                }
+
                 SetDefaultValues();
             }
             catch (Exception ex)
@@ -422,6 +458,13 @@ namespace Transformer
         }
         private void SetDefaultValues()
         {
+            _isEditMode = false;
+            cmbPONo.Text = "";
+            cmbManufacturer.Text = "";
+            SetEditLock(locked: false);
+            if (_btnEditBottom != null) { _btnEditBottom.Enabled = false; _btnEditBottom.Text = "Edit"; }
+            if (_hEdit != null)         { _hEdit.Enabled = false;         _hEdit.Text = "✏ Edit"; }
+
             // Set default values for all dropdowns
             //if (cmbTransformerType.Items.Count > 0) cmbTransformerType.SelectedIndex = 0;
             //if (cmbFrequency.Items.Count > 0) cmbFrequency.SelectedIndex = 0;
@@ -500,8 +543,8 @@ namespace Transformer
         {
             var errors = new List<string>();
 
-            if (string.IsNullOrWhiteSpace(txtManufacturer.Text)) errors.Add("Manufacturer");
-            if (string.IsNullOrWhiteSpace(txtPONo.Text)) errors.Add("PO Number");
+            if (string.IsNullOrWhiteSpace(cmbManufacturer.Text)) errors.Add("Manufacturer");
+            if (string.IsNullOrWhiteSpace(cmbPONo.Text)) errors.Add("PO Number");
             if (cmbTransformerType.SelectedIndex == -1) errors.Add("Transformer Type");
             if (cmbRefStandard.SelectedIndex == -1) errors.Add("Reference Standard");
             if (string.IsNullOrWhiteSpace(txtJobRating.Text)) errors.Add("Job Rating");
@@ -529,8 +572,8 @@ namespace Transformer
                 #region Section 1
                 if (!isDesignPage)
                 {
-                    transformer.Make = txtManufacturer.Text;
-                    transformer.PoNumber = txtPONo.Text;
+                    transformer.Make = cmbManufacturer.Text;
+                    transformer.PoNumber = cmbPONo.Text;
                     transformer.PODate = DateOnly.FromDateTime(dtpPODate.Value);
                     transformer.TestDate = DateOnly.FromDateTime(dtpTestDate.Value);
                     transformer.TransfomerQty = numTransformers.Value;
@@ -699,6 +742,8 @@ namespace Transformer
 
         public async Task LoadTransformerAsync(int id)
         {
+            bool wasLoaded = isFormLoaded;
+            isFormLoaded = false;
             try
             {
                 // Load from TransformerService (full entity) not DesignTemplate
@@ -708,8 +753,8 @@ namespace Transformer
                 _currentTransformerId = transformer.Id;
 
                 // Section 1 — Order / Customer details
-                txtManufacturer.Text = transformer.Make ?? "";
-                txtPONo.Text = transformer.PoNumber ?? "";
+                cmbManufacturer.Text = transformer.Make ?? "";
+                cmbPONo.Text = transformer.PoNumber ?? "";
                 if (transformer.PODate != default) dtpPODate.Value = transformer.PODate.ToDateTime(TimeOnly.MinValue);
                 if (transformer.TestDate != default) dtpTestDate.Value = transformer.TestDate.ToDateTime(TimeOnly.MinValue);
                 numTransformers.Value = transformer.TransfomerQty > 0 ? transformer.TransfomerQty : 1;
@@ -832,11 +877,18 @@ namespace Transformer
                 lblPrim.Text = transformer.lblPrim ?? "-";
                 lblSecondary.Text = transformer.lblSecondary ?? "-";
 
-                txtManufacturer.Enabled = false;
+                _isEditMode = true;
+                SetEditLock(locked: true);
+                if (_btnEditBottom != null) { _btnEditBottom.Enabled = true; _btnEditBottom.Text = "Edit"; }
+                if (_hEdit != null)         { _hEdit.Enabled = true;         _hEdit.Text = "✏ Edit"; }
             }
             catch (Exception ex)
             {
                 _logger.LogError("NewTransformerForm: Error loading transformer", ex);
+            }
+            finally
+            {
+                isFormLoaded = wasLoaded;
             }
         }
 
@@ -884,33 +936,29 @@ namespace Transformer
             }
         }
 
-        private async void cmbPhase_SelectedValueChanged(object sender, EventArgs e)
+        private void cmbPhase_SelectedValueChanged(object sender, EventArgs e)
         {
-            IEnumerable<string> vectorGroups = Enumerable.Empty<string>(); // Initialize with an empty enumerable  
-                                                                           //if (isFormLoaded)
-                                                                           //{
-                                                                           //    if (cmbPhase.Text == "Single")
-                                                                           //    {
-                                                                           //        BindComboBox<Dropdown>(
-                                                                           //          cmbCtRatioiovt,
-                                                                           //          (IList<Dropdown>)await _masterDataService.GetDropdownValuesAsync("VectorGroupSinglePhase"),
-                                                                           //          "Value",
-                                                                           //          "Id"
-                                                                           //      );
-                                                                           //    }
-                                                                           //    else
-                                                                           //    {
-                                                                           //        BindComboBox<Dropdown>(
-                                                                           //          cmbCtRatioiovt,
-                                                                           //          (IList<Dropdown>)await _masterDataService.GetDropdownValuesAsync("VectorGroup"),
-                                                                           //          "Value",
-                                                                           //          "Id"
-                                                                           //      );
-                                                                           //    }
-                                                                           //cmbVectorGroup.Items.Add("Select One");
-                                                                           //cmbVectorGroup.Items.AddRange(vectorGroups.ToArray());
-                                                                           //if (cmbVectorGroup.Items.Count > 0) cmbVectorGroup.SelectedIndex = 1;
-                                                                           //}
+            if (!isFormLoaded) return;
+
+            string phase = (cmbPhase.SelectedItem as Dropdown)?.Value ?? "";
+
+            if (phase == "Three")
+            {
+                txthv1v.Text = txthv1u.Text;
+                txthv1w.Text = txthv1u.Text;
+                txtlv1v.Text = txtlv1u.Text;
+                txtlv1w.Text = txtlv1u.Text;
+            }
+            else
+            {
+                txthv1v.Text = "";
+                txthv1w.Text = "";
+                txtlv1v.Text = "";
+                txtlv1w.Text = "";
+            }
+
+            cmbwindingPrimary_SelectedIndexChanged(sender, e);
+            cmbwindingSecondary_SelectedIndexChanged(sender, e);
         }
 
         private async void cmbVectorGroup_SelectedValueChanged(object sender, EventArgs e)
@@ -928,6 +976,8 @@ namespace Transformer
                 var result = await _masterDataService.GetVectorConnectionsAsync(vectorName);
                 lblPrim.Text = result?.Conn1 ?? "-";
                 lblSecondary.Text = result?.Conn2 ?? "-";
+                cmbwindingPrimary_SelectedIndexChanged(sender, e);
+                cmbwindingSecondary_SelectedIndexChanged(sender, e);
             }
             catch (Exception ex)
             {
@@ -935,9 +985,259 @@ namespace Transformer
             }
         }
 
+        private void cmbwindingPrimary_SelectedIndexChanged(object sender, EventArgs e)
+        {
+            if (!isFormLoaded) return;
+
+            string phase = (cmbPhase.SelectedItem as Dropdown)?.Value ?? "";
+            string conn = lblPrim.Text;
+
+            if (phase == "Single")
+            {
+                txtPrimaryOne.Text = "A1";
+                txtPrimaryTwo.Text = "-";
+                txtPrimaryThree.Text = "-";
+                txtPrimaryFour.Text = "A2";
+                txtPrimaryTwo.Enabled = false;
+                txtPrimaryThree.Enabled = false;
+            }
+            else if (phase == "Three")
+            {
+                txtPrimaryOne.Text = "1U";
+                txtPrimaryTwo.Text = "1V";
+                txtPrimaryThree.Text = "1W";
+                txtPrimaryFour.Text = (conn == "DELTA") ? "-" : "1N";
+                txtPrimaryTwo.Enabled = true;
+                txtPrimaryThree.Enabled = true;
+            }
+        }
+
+        private void cmbwindingSecondary_SelectedIndexChanged(object sender, EventArgs e)
+        {
+            if (!isFormLoaded) return;
+
+            string phase = (cmbPhase.SelectedItem as Dropdown)?.Value ?? "";
+            string conn = lblSecondary.Text;
+
+            if (phase == "Single")
+            {
+                txtSecondaryOne.Text = "a1";
+                txtSecondaryTwo.Text = "-";
+                txtSecondaryThree.Text = "-";
+                txtSecondaryFour.Text = "a2";
+                txtSecondaryTwo.Enabled = false;
+                txtSecondaryThree.Enabled = false;
+            }
+            else if (phase == "Three")
+            {
+                txtSecondaryOne.Text = "2U";
+                txtSecondaryTwo.Text = "2V";
+                txtSecondaryThree.Text = "2W";
+                txtSecondaryFour.Text = (conn == "DELTA") ? "-" : "2N";
+                txtSecondaryTwo.Enabled = true;
+                txtSecondaryThree.Enabled = true;
+            }
+        }
+
+        private void txtPrimaryKVA_TextChanged(object sender, EventArgs e)
+        {
+            txtSecondaryKVA.Text = txtPrimaryKVA.Text;
+            RecalcPrimaryCurrent();
+        }
+
+        private void txtPrimaryVoltage_TextChanged(object sender, EventArgs e)
+        {
+            RecalcPrimaryCurrent();
+        }
+
+        private void txtSecondaryKVA_TextChanged(object sender, EventArgs e)
+        {
+            RecalcSecondaryCurrent();
+        }
+
+        private void txtSecondaryVoltage_TextChanged(object sender, EventArgs e)
+        {
+            RecalcSecondaryCurrent();
+        }
+
+        private void RecalcPrimaryCurrent()
+        {
+            if (!double.TryParse(txtPrimaryKVA.Text, out double kva) ||
+                !double.TryParse(txtPrimaryVoltage.Text, out double volt) || volt == 0)
+                return;
+
+            string phase = (cmbPhase.SelectedItem as Dropdown)?.Value ?? "";
+            double root = (cmbRoot.SelectedItem as Dropdown) != null &&
+                          double.TryParse((cmbRoot.SelectedItem as Dropdown).Value, out double r) ? r : 1.0;
+
+            double current = (phase == "Three")
+                ? Math.Round((1000 * kva) / (volt * root), 2)
+                : Math.Round((1000 * kva) / volt, 2);
+
+            txtPrimaryCurrent.Text = current.ToString();
+        }
+
+        private void RecalcSecondaryCurrent()
+        {
+            if (!double.TryParse(txtSecondaryKVA.Text, out double kva) ||
+                !double.TryParse(txtSecondaryVoltage.Text, out double volt) || volt == 0)
+                return;
+
+            string phase = (cmbPhase.SelectedItem as Dropdown)?.Value ?? "";
+            double root = (cmbRoot.SelectedItem as Dropdown) != null &&
+                          double.TryParse((cmbRoot.SelectedItem as Dropdown).Value, out double r) ? r : 1.0;
+
+            double current = (phase == "Three")
+                ? Math.Round((1000 * kva) / (volt * root), 2)
+                : Math.Round((1000 * kva) / volt, 2);
+
+            txtSecondaryCurrent.Text = current.ToString();
+        }
+
+        private void txthv1u_TextChanged(object sender, EventArgs e)
+        {
+            string phase = (cmbPhase.SelectedItem as Dropdown)?.Value ?? "";
+            if (phase == "Three")
+            {
+                txthv1v.Text = txthv1u.Text;
+                txthv1w.Text = txthv1u.Text;
+            }
+            else
+            {
+                txthv1v.Text = "";
+                txthv1w.Text = "";
+            }
+        }
+
+        private void txtlv1u_TextChanged(object sender, EventArgs e)
+        {
+            string phase = (cmbPhase.SelectedItem as Dropdown)?.Value ?? "";
+            if (phase == "Three")
+            {
+                txtlv1v.Text = txtlv1u.Text;
+                txtlv1w.Text = txtlv1u.Text;
+            }
+            else
+            {
+                txtlv1v.Text = "";
+                txtlv1w.Text = "";
+            }
+        }
+
+        private void txtTempRise_TextChanged(object sender, EventArgs e)
+        {
+            if (double.TryParse(txtTempRise.Text, out double val) && val > 100)
+            {
+                MessageBox.Show("Invalid Temperature", "Validation", MessageBoxButtons.OK, MessageBoxIcon.Warning);
+                txtTempRise.Text = "";
+            }
+        }
+
+        private void txtWinding_TextChanged(object sender, EventArgs e)
+        {
+            if (double.TryParse(txtWinding.Text, out double val) && val > 100)
+            {
+                MessageBox.Show("Invalid Temperature", "Validation", MessageBoxButtons.OK, MessageBoxIcon.Warning);
+                txtWinding.Text = "";
+            }
+        }
+
+        private void txtFreqiovt_TextChanged(object sender, EventArgs e)
+        {
+            if (!double.TryParse(txtFreqiovt.Text, out double iovtFreq) || iovtFreq == 0) return;
+
+            if (cmbFrequency.SelectedItem is Dropdown freqItem &&
+                double.TryParse(freqItem.Value, out double mainFreq))
+            {
+                txtTimeiovt.Text = Math.Round((120 * mainFreq) / iovtFreq, 0).ToString();
+            }
+        }
+
+        private void cmbTapChanger_SelectedIndexChanged(object sender, EventArgs e)
+        {
+            if (!isFormLoaded) return;
+
+            string tapChangerText = (cmbTapChanger.SelectedItem as Dropdown)?.Value ?? "";
+            bool isNone = tapChangerText.Equals("NONE", StringComparison.OrdinalIgnoreCase);
+
+            groupBox1.Visible = !isNone;
+
+            if (isNone)
+            {
+                cmbWindingVariation.SelectedIndex = -1;
+                cmbTapProvided.SelectedIndex = -1;
+                txtVoltage.Text = "0";
+                txtVoltageto.Text = "0";
+                txtVoltageIn.Text = "0";
+                txtVoltageSteps.Text = "0";
+            }
+
+            cmbwindingPrimary_SelectedIndexChanged(sender, e);
+            cmbwindingSecondary_SelectedIndexChanged(sender, e);
+        }
+
         public void btnEdit_Click(object sender, EventArgs e)
         {
+            if (!_isEditMode) return;
 
+            bool locked = !cmbPONo.Enabled; // current state before toggle
+            SetEditLock(locked: !locked);
+
+            // locked=true → just unlocked (editing) → show "Cancel"
+            // locked=false → just locked (cancelled) → show "Edit"
+            string label       = locked ? "Cancel" : "Edit";
+            string titleLabel  = locked ? "✖ Cancel" : "✏ Edit";
+            if (_btnEditBottom != null) _btnEditBottom.Text = label;
+            if (_hEdit != null)         _hEdit.Text         = titleLabel;
+        }
+
+        private void SetEditLock(bool locked)
+        {
+            cmbPONo.Enabled         = !locked;
+            cmbManufacturer.Enabled = !locked;
+            dtpPODate.Enabled       = !locked;
+            numTransformers.Enabled = !locked;
+        }
+
+        private async void cmbPONo_SelectedIndexChanged(object sender, EventArgs e)
+        {
+            if (!isFormLoaded) return;
+            if (string.IsNullOrWhiteSpace(cmbPONo.Text)) return;
+
+            var all = await _transformerService.GetAllAsync();
+            var match = all.FirstOrDefault(t =>
+                string.Equals(t.PoNumber, cmbPONo.Text, StringComparison.OrdinalIgnoreCase));
+
+            if (match != null)
+                await LoadTransformerAsync(match.Id);
+        }
+
+        private void cmbPONo_TextChanged(object sender, EventArgs e)
+        {
+            string clean = cmbPONo.Text
+                .Replace("(", "").Replace(")", "")
+                .Replace("'", "").Replace("\"", "");
+
+            if (clean != cmbPONo.Text)
+            {
+                int pos = cmbPONo.SelectionStart;
+                cmbPONo.Text = clean;
+                cmbPONo.SelectionStart = Math.Max(0, pos - 1);
+            }
+        }
+
+        private void cmbManufacturer_TextChanged(object sender, EventArgs e)
+        {
+            string clean = cmbManufacturer.Text
+                .Replace("(", "").Replace(")", "")
+                .Replace("'", "").Replace("\"", "");
+
+            if (clean != cmbManufacturer.Text)
+            {
+                int pos = cmbManufacturer.SelectionStart;
+                cmbManufacturer.Text = clean;
+                cmbManufacturer.SelectionStart = Math.Max(0, pos - 1);
+            }
         }
 
         private void cmbDesignData_SelectedIndexChanged(object sender, EventArgs e)

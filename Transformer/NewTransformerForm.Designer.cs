@@ -210,10 +210,10 @@ namespace Transformer
             label31 = new Label();
             lblPONo = new Label();
             txtSerialNumber = new TextBox();
-            txtManufacturer = new TextBox();
+            cmbManufacturer = new ComboBox();
             lblReviewedBy = new Label();
             txtWitness1 = new TextBox();
-            txtPONo = new TextBox();
+            cmbPONo = new ComboBox();
             cmbTestedBy = new ComboBox();
             lblPODate = new Label();
             lblTestedBy = new Label();
@@ -264,9 +264,8 @@ namespace Transformer
             pnlMain.Controls.Add(pnlThird);
             pnlMain.Controls.Add(pnlFirst);
             pnlMain.Location = new Point(0, 0);
-            pnlMain.Margin = new Padding(6);
             pnlMain.Name = "pnlMain";
-            pnlMain.Size = new Size(2575, 1394);
+            pnlMain.Size = new Size(1387, 654);
             pnlMain.TabIndex = 0;
             // 
             // btnClose
@@ -276,8 +275,8 @@ namespace Transformer
             btnClose.Depth = 0;
             btnClose.HighEmphasis = true;
             btnClose.Icon = null;
-            btnClose.Location = new Point(2424, 284);
-            btnClose.Margin = new Padding(4, 6, 4, 6);
+            btnClose.Location = new Point(1305, 133);
+            btnClose.Margin = new Padding(2, 3, 2, 3);
             btnClose.MouseState = MaterialSkin.MouseState.HOVER;
             btnClose.Name = "btnClose";
             btnClose.NoAccentTextColor = Color.Green;
@@ -296,8 +295,8 @@ namespace Transformer
             btnNext.Depth = 0;
             btnNext.HighEmphasis = true;
             btnNext.Icon = null;
-            btnNext.Location = new Point(2424, 222);
-            btnNext.Margin = new Padding(4, 6, 4, 6);
+            btnNext.Location = new Point(1305, 104);
+            btnNext.Margin = new Padding(2, 3, 2, 3);
             btnNext.MouseState = MaterialSkin.MouseState.HOVER;
             btnNext.Name = "btnNext";
             btnNext.NoAccentTextColor = Color.Green;
@@ -316,8 +315,8 @@ namespace Transformer
             materialButton1.Depth = 0;
             materialButton1.HighEmphasis = true;
             materialButton1.Icon = null;
-            materialButton1.Location = new Point(2424, 160);
-            materialButton1.Margin = new Padding(4, 6, 4, 6);
+            materialButton1.Location = new Point(1305, 75);
+            materialButton1.Margin = new Padding(2, 3, 2, 3);
             materialButton1.MouseState = MaterialSkin.MouseState.HOVER;
             materialButton1.Name = "materialButton1";
             materialButton1.NoAccentTextColor = Color.Green;
@@ -385,9 +384,10 @@ namespace Transformer
             pnlSecond.Controls.Add(cmbWinding);
             pnlSecond.Controls.Add(label6);
             pnlSecond.Controls.Add(lblVectorGroup);
-            pnlSecond.Location = new Point(43, 395);
+            pnlSecond.Location = new Point(23, 185);
+            pnlSecond.Margin = new Padding(2, 1, 2, 1);
             pnlSecond.Name = "pnlSecond";
-            pnlSecond.Size = new Size(2352, 462);
+            pnlSecond.Size = new Size(1267, 218);
             pnlSecond.TabIndex = 6;
             // 
             // groupBox1
@@ -409,9 +409,11 @@ namespace Transformer
             groupBox1.Controls.Add(txtVoltageto);
             groupBox1.Controls.Add(txtVoltage);
             groupBox1.Font = new Font("Microsoft Sans Serif", 8.25F, FontStyle.Bold);
-            groupBox1.Location = new Point(431, 350);
+            groupBox1.Location = new Point(232, 164);
+            groupBox1.Margin = new Padding(2, 1, 2, 1);
             groupBox1.Name = "groupBox1";
-            groupBox1.Size = new Size(1647, 103);
+            groupBox1.Padding = new Padding(2, 1, 2, 1);
+            groupBox1.Size = new Size(887, 48);
             groupBox1.TabIndex = 26;
             groupBox1.TabStop = false;
             groupBox1.Text = "Voltage Variation";
@@ -421,20 +423,18 @@ namespace Transformer
             cmbWindingVariation.DropDownStyle = ComboBoxStyle.DropDownList;
             cmbWindingVariation.Font = new Font("Microsoft Sans Serif", 9F, FontStyle.Bold);
             cmbWindingVariation.FormattingEnabled = true;
-            cmbWindingVariation.Location = new Point(608, 39);
-            cmbWindingVariation.Margin = new Padding(6);
+            cmbWindingVariation.Location = new Point(327, 18);
             cmbWindingVariation.Name = "cmbWindingVariation";
-            cmbWindingVariation.Size = new Size(133, 37);
+            cmbWindingVariation.Size = new Size(73, 23);
             cmbWindingVariation.TabIndex = 3;
             // 
             // label12
             // 
             label12.AutoSize = true;
             label12.Font = new Font("Microsoft Sans Serif", 8.25F, FontStyle.Bold);
-            label12.Location = new Point(357, 44);
-            label12.Margin = new Padding(6, 0, 6, 0);
+            label12.Location = new Point(192, 21);
             label12.Name = "label12";
-            label12.Size = new Size(238, 26);
+            label12.Size = new Size(127, 13);
             label12.TabIndex = 2;
             label12.Text = "Winding Variation On";
             // 
@@ -443,20 +443,18 @@ namespace Transformer
             cmbTapProvided.DropDownStyle = ComboBoxStyle.DropDownList;
             cmbTapProvided.Font = new Font("Microsoft Sans Serif", 9F, FontStyle.Bold);
             cmbTapProvided.FormattingEnabled = true;
-            cmbTapProvided.Location = new Point(195, 39);
-            cmbTapProvided.Margin = new Padding(6);
+            cmbTapProvided.Location = new Point(105, 18);
             cmbTapProvided.Name = "cmbTapProvided";
-            cmbTapProvided.Size = new Size(145, 37);
+            cmbTapProvided.Size = new Size(80, 23);
             cmbTapProvided.TabIndex = 1;
             // 
             // label11
             // 
             label11.AutoSize = true;
             label11.Font = new Font("Microsoft Sans Serif", 8.25F, FontStyle.Bold);
-            label11.Location = new Point(3, 44);
-            label11.Margin = new Padding(6, 0, 6, 0);
+            label11.Location = new Point(2, 21);
             label11.Name = "label11";
-            label11.Size = new Size(190, 26);
+            label11.Size = new Size(103, 13);
             label11.TabIndex = 0;
             label11.Text = "Tap Provided On";
             // 
@@ -464,10 +462,9 @@ namespace Transformer
             // 
             label15.AutoSize = true;
             label15.Font = new Font("Microsoft Sans Serif", 8.25F, FontStyle.Bold);
-            label15.Location = new Point(975, 44);
-            label15.Margin = new Padding(6, 0, 6, 0);
+            label15.Location = new Point(525, 21);
             label15.Name = "label15";
-            label15.Size = new Size(38, 26);
+            label15.Size = new Size(22, 13);
             label15.TabIndex = 7;
             label15.Text = "To";
             // 
@@ -475,10 +472,9 @@ namespace Transformer
             // 
             label20.AutoSize = true;
             label20.Font = new Font("Microsoft Sans Serif", 8.25F, FontStyle.Bold);
-            label20.Location = new Point(1545, 44);
-            label20.Margin = new Padding(6, 0, 6, 0);
+            label20.Location = new Point(832, 21);
             label20.Name = "label20";
-            label20.Size = new Size(73, 26);
+            label20.Size = new Size(39, 13);
             label20.TabIndex = 15;
             label20.Text = "Steps";
             // 
@@ -486,10 +482,9 @@ namespace Transformer
             // 
             label19.AutoSize = true;
             label19.Font = new Font("Microsoft Sans Serif", 8.25F, FontStyle.Bold);
-            label19.Location = new Point(1384, 44);
-            label19.Margin = new Padding(6, 0, 6, 0);
+            label19.Location = new Point(745, 21);
             label19.Name = "label19";
-            label19.Size = new Size(73, 26);
+            label19.Size = new Size(39, 13);
             label19.TabIndex = 13;
             label19.Text = "Steps";
             // 
@@ -497,10 +492,9 @@ namespace Transformer
             // 
             label17.AutoSize = true;
             label17.Font = new Font("Microsoft Sans Serif", 8.25F, FontStyle.Bold);
-            label17.Location = new Point(1185, 44);
-            label17.Margin = new Padding(6, 0, 6, 0);
+            label17.Location = new Point(638, 21);
             label17.Name = "label17";
-            label17.Size = new Size(32, 26);
+            label17.Size = new Size(18, 13);
             label17.TabIndex = 10;
             label17.Text = "In";
             // 
@@ -508,10 +502,9 @@ namespace Transformer
             // 
             label18.AutoSize = true;
             label18.Font = new Font("Microsoft Sans Serif", 8.25F, FontStyle.Bold);
-            label18.Location = new Point(1340, 44);
-            label18.Margin = new Padding(6, 0, 6, 0);
+            label18.Location = new Point(722, 21);
             label18.Name = "label18";
-            label18.Size = new Size(33, 26);
+            label18.Size = new Size(16, 13);
             label18.TabIndex = 12;
             label18.Text = "%";
             // 
@@ -519,10 +512,9 @@ namespace Transformer
             // 
             label16.AutoSize = true;
             label16.Font = new Font("Microsoft Sans Serif", 8.25F, FontStyle.Bold);
-            label16.Location = new Point(1142, 44);
-            label16.Margin = new Padding(6, 0, 6, 0);
+            label16.Location = new Point(615, 21);
             label16.Name = "label16";
-            label16.Size = new Size(33, 26);
+            label16.Size = new Size(16, 13);
             label16.TabIndex = 9;
             label16.Text = "%";
             // 
@@ -530,10 +522,9 @@ namespace Transformer
             // 
             label14.AutoSize = true;
             label14.Font = new Font("Microsoft Sans Serif", 8.25F, FontStyle.Bold);
-            label14.Location = new Point(938, 44);
-            label14.Margin = new Padding(6, 0, 6, 0);
+            label14.Location = new Point(505, 21);
             label14.Name = "label14";
-            label14.Size = new Size(33, 26);
+            label14.Size = new Size(16, 13);
             label14.TabIndex = 6;
             label14.Text = "%";
             // 
@@ -541,59 +532,55 @@ namespace Transformer
             // 
             label13.AutoSize = true;
             label13.Font = new Font("Microsoft Sans Serif", 8.25F, FontStyle.Bold);
-            label13.Location = new Point(749, 44);
-            label13.Margin = new Padding(6, 0, 6, 0);
+            label13.Location = new Point(403, 21);
             label13.Name = "label13";
-            label13.Size = new Size(93, 26);
+            label13.Size = new Size(50, 13);
             label13.TabIndex = 4;
             label13.Text = "Voltage";
             // 
             // txtVoltageSteps
             // 
             txtVoltageSteps.Font = new Font("Microsoft Sans Serif", 9F, FontStyle.Bold);
-            txtVoltageSteps.Location = new Point(1455, 39);
-            txtVoltageSteps.Margin = new Padding(6);
+            txtVoltageSteps.Location = new Point(783, 18);
             txtVoltageSteps.Name = "txtVoltageSteps";
-            txtVoltageSteps.Size = new Size(78, 35);
+            txtVoltageSteps.Size = new Size(44, 21);
             txtVoltageSteps.TabIndex = 14;
             // 
             // txtVoltageIn
             // 
             txtVoltageIn.BorderStyle = BorderStyle.FixedSingle;
             txtVoltageIn.Font = new Font("Microsoft Sans Serif", 9F, FontStyle.Bold);
-            txtVoltageIn.Location = new Point(1229, 39);
-            txtVoltageIn.Margin = new Padding(6);
+            txtVoltageIn.Location = new Point(662, 18);
             txtVoltageIn.Name = "txtVoltageIn";
-            txtVoltageIn.Size = new Size(105, 35);
+            txtVoltageIn.Size = new Size(57, 21);
             txtVoltageIn.TabIndex = 11;
             // 
             // txtVoltageto
             // 
             txtVoltageto.BorderStyle = BorderStyle.FixedSingle;
             txtVoltageto.Font = new Font("Microsoft Sans Serif", 9F, FontStyle.Bold);
-            txtVoltageto.Location = new Point(1034, 39);
-            txtVoltageto.Margin = new Padding(6);
+            txtVoltageto.Location = new Point(557, 18);
             txtVoltageto.Name = "txtVoltageto";
-            txtVoltageto.Size = new Size(104, 35);
+            txtVoltageto.Size = new Size(57, 21);
             txtVoltageto.TabIndex = 8;
             // 
             // txtVoltage
             // 
             txtVoltage.BorderStyle = BorderStyle.FixedSingle;
             txtVoltage.Font = new Font("Microsoft Sans Serif", 9F, FontStyle.Bold);
-            txtVoltage.Location = new Point(854, 39);
-            txtVoltage.Margin = new Padding(6);
+            txtVoltage.Location = new Point(460, 18);
             txtVoltage.Name = "txtVoltage";
-            txtVoltage.Size = new Size(78, 35);
+            txtVoltage.Size = new Size(43, 21);
             txtVoltage.TabIndex = 5;
             // 
             // label9
             // 
             label9.AutoSize = true;
             label9.Font = new Font("Microsoft Sans Serif", 9F, FontStyle.Bold);
-            label9.Location = new Point(744, 247);
+            label9.Location = new Point(401, 116);
+            label9.Margin = new Padding(2, 0, 2, 0);
             label9.Name = "label9";
-            label9.Size = new Size(40, 29);
+            label9.Size = new Size(22, 15);
             label9.TabIndex = 26;
             label9.Text = "°C";
             // 
@@ -601,9 +588,10 @@ namespace Transformer
             // 
             label7.AutoSize = true;
             label7.Font = new Font("Microsoft Sans Serif", 9F, FontStyle.Bold);
-            label7.Location = new Point(406, 245);
+            label7.Location = new Point(219, 115);
+            label7.Margin = new Padding(2, 0, 2, 0);
             label7.Name = "label7";
-            label7.Size = new Size(40, 29);
+            label7.Size = new Size(22, 15);
             label7.TabIndex = 43;
             label7.Text = "°C";
             // 
@@ -611,40 +599,38 @@ namespace Transformer
             // 
             txtWinding.BorderStyle = BorderStyle.FixedSingle;
             txtWinding.Font = new Font("Microsoft Sans Serif", 9F, FontStyle.Bold);
-            txtWinding.Location = new Point(595, 247);
-            txtWinding.Margin = new Padding(6);
+            txtWinding.Location = new Point(320, 116);
             txtWinding.Name = "txtWinding";
-            txtWinding.Size = new Size(145, 35);
+            txtWinding.Size = new Size(79, 21);
             txtWinding.TabIndex = 23;
+            txtWinding.TextChanged += txtWinding_TextChanged;
             // 
             // txtTempRise
             // 
             txtTempRise.BorderStyle = BorderStyle.FixedSingle;
             txtTempRise.Font = new Font("Microsoft Sans Serif", 9F, FontStyle.Bold);
-            txtTempRise.Location = new Point(251, 245);
-            txtTempRise.Margin = new Padding(6);
+            txtTempRise.Location = new Point(135, 115);
             txtTempRise.Name = "txtTempRise";
-            txtTempRise.Size = new Size(145, 35);
+            txtTempRise.Size = new Size(79, 21);
             txtTempRise.TabIndex = 22;
+            txtTempRise.TextChanged += txtTempRise_TextChanged;
             // 
             // txtSecondaryFour
             // 
             txtSecondaryFour.BorderStyle = BorderStyle.FixedSingle;
             txtSecondaryFour.Font = new Font("Microsoft Sans Serif", 9F, FontStyle.Bold);
-            txtSecondaryFour.Location = new Point(686, 188);
-            txtSecondaryFour.Margin = new Padding(6);
+            txtSecondaryFour.Location = new Point(369, 88);
             txtSecondaryFour.Name = "txtSecondaryFour";
-            txtSecondaryFour.Size = new Size(61, 35);
+            txtSecondaryFour.Size = new Size(34, 21);
             txtSecondaryFour.TabIndex = 23;
             // 
             // label8
             // 
             label8.AutoSize = true;
             label8.Font = new Font("Microsoft Sans Serif", 9F, FontStyle.Bold);
-            label8.Location = new Point(463, 247);
-            label8.Margin = new Padding(6, 0, 6, 0);
+            label8.Location = new Point(249, 116);
             label8.Name = "label8";
-            label8.Size = new Size(126, 29);
+            label8.Size = new Size(69, 15);
             label8.TabIndex = 44;
             label8.Text = "(Winding)";
             // 
@@ -652,10 +638,9 @@ namespace Transformer
             // 
             label5.AutoSize = true;
             label5.Font = new Font("Microsoft Sans Serif", 9F, FontStyle.Bold);
-            label5.Location = new Point(32, 247);
-            label5.Margin = new Padding(6, 0, 6, 0);
+            label5.Location = new Point(17, 116);
             label5.Name = "label5";
-            label5.Size = new Size(207, 29);
+            label5.Size = new Size(112, 15);
             label5.TabIndex = 4;
             label5.Text = "Temp. Rise (Oil)";
             // 
@@ -663,40 +648,36 @@ namespace Transformer
             // 
             txtSecondaryThree.BorderStyle = BorderStyle.FixedSingle;
             txtSecondaryThree.Font = new Font("Microsoft Sans Serif", 9F, FontStyle.Bold);
-            txtSecondaryThree.Location = new Point(606, 188);
-            txtSecondaryThree.Margin = new Padding(6);
+            txtSecondaryThree.Location = new Point(326, 88);
             txtSecondaryThree.Name = "txtSecondaryThree";
-            txtSecondaryThree.Size = new Size(61, 35);
+            txtSecondaryThree.Size = new Size(34, 21);
             txtSecondaryThree.TabIndex = 20;
             // 
             // txtOilQty
             // 
             txtOilQty.BorderStyle = BorderStyle.FixedSingle;
             txtOilQty.Font = new Font("Microsoft Sans Serif", 9F, FontStyle.Bold);
-            txtOilQty.Location = new Point(251, 300);
-            txtOilQty.Margin = new Padding(6);
+            txtOilQty.Location = new Point(135, 141);
             txtOilQty.Name = "txtOilQty";
-            txtOilQty.Size = new Size(145, 35);
+            txtOilQty.Size = new Size(79, 21);
             txtOilQty.TabIndex = 24;
             // 
             // txtPrimaryFour
             // 
             txtPrimaryFour.BorderStyle = BorderStyle.FixedSingle;
             txtPrimaryFour.Font = new Font("Microsoft Sans Serif", 9F, FontStyle.Bold);
-            txtPrimaryFour.Location = new Point(686, 131);
-            txtPrimaryFour.Margin = new Padding(6);
+            txtPrimaryFour.Location = new Point(369, 61);
             txtPrimaryFour.Name = "txtPrimaryFour";
-            txtPrimaryFour.Size = new Size(61, 35);
+            txtPrimaryFour.Size = new Size(34, 21);
             txtPrimaryFour.TabIndex = 22;
             // 
             // label2
             // 
             label2.AutoSize = true;
             label2.Font = new Font("Microsoft Sans Serif", 9F, FontStyle.Bold);
-            label2.Location = new Point(42, 304);
-            label2.Margin = new Padding(6, 0, 6, 0);
+            label2.Location = new Point(23, 142);
             label2.Name = "label2";
-            label2.Size = new Size(197, 29);
+            label2.Size = new Size(108, 15);
             label2.TabIndex = 5;
             label2.Text = "Oil Quantity(Ltr)";
             // 
@@ -704,59 +685,55 @@ namespace Transformer
             // 
             txtSecondaryTwo.BorderStyle = BorderStyle.FixedSingle;
             txtSecondaryTwo.Font = new Font("Microsoft Sans Serif", 9F, FontStyle.Bold);
-            txtSecondaryTwo.Location = new Point(515, 188);
-            txtSecondaryTwo.Margin = new Padding(6);
+            txtSecondaryTwo.Location = new Point(277, 88);
             txtSecondaryTwo.Name = "txtSecondaryTwo";
-            txtSecondaryTwo.Size = new Size(61, 35);
+            txtSecondaryTwo.Size = new Size(34, 21);
             txtSecondaryTwo.TabIndex = 18;
             // 
             // txtPrimaryThree
             // 
             txtPrimaryThree.BorderStyle = BorderStyle.FixedSingle;
             txtPrimaryThree.Font = new Font("Microsoft Sans Serif", 9F, FontStyle.Bold);
-            txtPrimaryThree.Location = new Point(606, 131);
-            txtPrimaryThree.Margin = new Padding(6);
+            txtPrimaryThree.Location = new Point(326, 61);
             txtPrimaryThree.Name = "txtPrimaryThree";
-            txtPrimaryThree.Size = new Size(61, 35);
+            txtPrimaryThree.Size = new Size(34, 21);
             txtPrimaryThree.TabIndex = 19;
             // 
             // txtSecondaryOne
             // 
             txtSecondaryOne.BorderStyle = BorderStyle.FixedSingle;
             txtSecondaryOne.Font = new Font("Microsoft Sans Serif", 9F, FontStyle.Bold);
-            txtSecondaryOne.Location = new Point(431, 188);
-            txtSecondaryOne.Margin = new Padding(6);
+            txtSecondaryOne.Location = new Point(232, 88);
             txtSecondaryOne.Name = "txtSecondaryOne";
-            txtSecondaryOne.Size = new Size(61, 35);
+            txtSecondaryOne.Size = new Size(34, 21);
             txtSecondaryOne.TabIndex = 16;
             // 
             // txtPrimaryTwo
             // 
             txtPrimaryTwo.BorderStyle = BorderStyle.FixedSingle;
             txtPrimaryTwo.Font = new Font("Microsoft Sans Serif", 9F, FontStyle.Bold);
-            txtPrimaryTwo.Location = new Point(515, 131);
-            txtPrimaryTwo.Margin = new Padding(6);
+            txtPrimaryTwo.Location = new Point(277, 61);
             txtPrimaryTwo.Name = "txtPrimaryTwo";
-            txtPrimaryTwo.Size = new Size(61, 35);
+            txtPrimaryTwo.Size = new Size(34, 21);
             txtPrimaryTwo.TabIndex = 17;
             // 
             // txtPrimaryOne
             // 
             txtPrimaryOne.BorderStyle = BorderStyle.FixedSingle;
             txtPrimaryOne.Font = new Font("Microsoft Sans Serif", 9F, FontStyle.Bold);
-            txtPrimaryOne.Location = new Point(431, 131);
-            txtPrimaryOne.Margin = new Padding(6);
+            txtPrimaryOne.Location = new Point(232, 61);
             txtPrimaryOne.Name = "txtPrimaryOne";
-            txtPrimaryOne.Size = new Size(61, 35);
+            txtPrimaryOne.Size = new Size(34, 21);
             txtPrimaryOne.TabIndex = 15;
             // 
             // lblSecondary
             // 
             lblSecondary.AutoSize = true;
             lblSecondary.Font = new Font("Microsoft Sans Serif", 9F, FontStyle.Bold);
-            lblSecondary.Location = new Point(1541, 75);
+            lblSecondary.Location = new Point(830, 35);
+            lblSecondary.Margin = new Padding(2, 0, 2, 0);
             lblSecondary.Name = "lblSecondary";
-            lblSecondary.Size = new Size(181, 29);
+            lblSecondary.Size = new Size(103, 15);
             lblSecondary.TabIndex = 42;
             lblSecondary.Text = "____________";
             // 
@@ -764,9 +741,10 @@ namespace Transformer
             // 
             lblPrim.AutoSize = true;
             lblPrim.Font = new Font("Microsoft Sans Serif", 9F, FontStyle.Bold);
-            lblPrim.Location = new Point(1169, 75);
+            lblPrim.Location = new Point(629, 35);
+            lblPrim.Margin = new Padding(2, 0, 2, 0);
             lblPrim.Name = "lblPrim";
-            lblPrim.Size = new Size(97, 29);
+            lblPrim.Size = new Size(55, 15);
             lblPrim.TabIndex = 41;
             lblPrim.Text = "______";
             // 
@@ -779,9 +757,11 @@ namespace Transformer
             grpSecondary.Controls.Add(lblSecondaryVoltage);
             grpSecondary.Controls.Add(txtSecondaryCurrent);
             grpSecondary.Font = new Font("Microsoft Sans Serif", 9F, FontStyle.Bold);
-            grpSecondary.Location = new Point(1500, 129);
+            grpSecondary.Location = new Point(808, 60);
+            grpSecondary.Margin = new Padding(2, 1, 2, 1);
             grpSecondary.Name = "grpSecondary";
-            grpSecondary.Size = new Size(306, 211);
+            grpSecondary.Padding = new Padding(2, 1, 2, 1);
+            grpSecondary.Size = new Size(165, 99);
             grpSecondary.TabIndex = 23;
             grpSecondary.TabStop = false;
             grpSecondary.Text = "Secondary";
@@ -790,20 +770,19 @@ namespace Transformer
             // 
             txtSecondaryKVA.BorderStyle = BorderStyle.FixedSingle;
             txtSecondaryKVA.Font = new Font("Microsoft Sans Serif", 9F, FontStyle.Bold);
-            txtSecondaryKVA.Location = new Point(148, 43);
-            txtSecondaryKVA.Margin = new Padding(6);
+            txtSecondaryKVA.Location = new Point(80, 20);
             txtSecondaryKVA.Name = "txtSecondaryKVA";
-            txtSecondaryKVA.Size = new Size(145, 35);
+            txtSecondaryKVA.Size = new Size(79, 21);
             txtSecondaryKVA.TabIndex = 19;
+            txtSecondaryKVA.TextChanged += txtSecondaryKVA_TextChanged;
             // 
             // lblSecondaryKVA
             // 
             lblSecondaryKVA.AutoSize = true;
             lblSecondaryKVA.Font = new Font("Microsoft Sans Serif", 9F, FontStyle.Bold);
-            lblSecondaryKVA.Location = new Point(27, 46);
-            lblSecondaryKVA.Margin = new Padding(6, 0, 6, 0);
+            lblSecondaryKVA.Location = new Point(15, 22);
             lblSecondaryKVA.Name = "lblSecondaryKVA";
-            lblSecondaryKVA.Size = new Size(69, 29);
+            lblSecondaryKVA.Size = new Size(36, 15);
             lblSecondaryKVA.TabIndex = 0;
             lblSecondaryKVA.Text = "KVA:";
             // 
@@ -811,10 +790,9 @@ namespace Transformer
             // 
             lblSecondaryCurrent.AutoSize = true;
             lblSecondaryCurrent.Font = new Font("Microsoft Sans Serif", 9F, FontStyle.Bold);
-            lblSecondaryCurrent.Location = new Point(13, 154);
-            lblSecondaryCurrent.Margin = new Padding(6, 0, 6, 0);
+            lblSecondaryCurrent.Location = new Point(7, 72);
             lblSecondaryCurrent.Name = "lblSecondaryCurrent";
-            lblSecondaryCurrent.Size = new Size(106, 29);
+            lblSecondaryCurrent.Size = new Size(58, 15);
             lblSecondaryCurrent.TabIndex = 1;
             lblSecondaryCurrent.Text = "Current:";
             // 
@@ -822,20 +800,19 @@ namespace Transformer
             // 
             txtSecondaryVoltage.BorderStyle = BorderStyle.FixedSingle;
             txtSecondaryVoltage.Font = new Font("Microsoft Sans Serif", 9F, FontStyle.Bold);
-            txtSecondaryVoltage.Location = new Point(148, 96);
-            txtSecondaryVoltage.Margin = new Padding(6);
+            txtSecondaryVoltage.Location = new Point(80, 45);
             txtSecondaryVoltage.Name = "txtSecondaryVoltage";
-            txtSecondaryVoltage.Size = new Size(145, 35);
+            txtSecondaryVoltage.Size = new Size(79, 21);
             txtSecondaryVoltage.TabIndex = 20;
+            txtSecondaryVoltage.TextChanged += txtSecondaryVoltage_TextChanged;
             // 
             // lblSecondaryVoltage
             // 
             lblSecondaryVoltage.AutoSize = true;
             lblSecondaryVoltage.Font = new Font("Microsoft Sans Serif", 9F, FontStyle.Bold);
-            lblSecondaryVoltage.Location = new Point(13, 98);
-            lblSecondaryVoltage.Margin = new Padding(6, 0, 6, 0);
+            lblSecondaryVoltage.Location = new Point(7, 46);
             lblSecondaryVoltage.Name = "lblSecondaryVoltage";
-            lblSecondaryVoltage.Size = new Size(109, 29);
+            lblSecondaryVoltage.Size = new Size(59, 15);
             lblSecondaryVoltage.TabIndex = 2;
             lblSecondaryVoltage.Text = "Voltage:";
             // 
@@ -843,10 +820,9 @@ namespace Transformer
             // 
             txtSecondaryCurrent.BorderStyle = BorderStyle.FixedSingle;
             txtSecondaryCurrent.Font = new Font("Microsoft Sans Serif", 9F, FontStyle.Bold);
-            txtSecondaryCurrent.Location = new Point(148, 147);
-            txtSecondaryCurrent.Margin = new Padding(6);
+            txtSecondaryCurrent.Location = new Point(80, 69);
             txtSecondaryCurrent.Name = "txtSecondaryCurrent";
-            txtSecondaryCurrent.Size = new Size(145, 35);
+            txtSecondaryCurrent.Size = new Size(79, 21);
             txtSecondaryCurrent.TabIndex = 21;
             // 
             // grpPrimary
@@ -858,9 +834,11 @@ namespace Transformer
             grpPrimary.Controls.Add(lblPrimaryCurrent);
             grpPrimary.Controls.Add(txtPrimaryCurrent);
             grpPrimary.Font = new Font("Microsoft Sans Serif", 9F, FontStyle.Bold);
-            grpPrimary.Location = new Point(1175, 129);
+            grpPrimary.Location = new Point(633, 60);
+            grpPrimary.Margin = new Padding(2, 1, 2, 1);
             grpPrimary.Name = "grpPrimary";
-            grpPrimary.Size = new Size(306, 211);
+            grpPrimary.Padding = new Padding(2, 1, 2, 1);
+            grpPrimary.Size = new Size(165, 99);
             grpPrimary.TabIndex = 22;
             grpPrimary.TabStop = false;
             grpPrimary.Text = "Primary";
@@ -869,20 +847,19 @@ namespace Transformer
             // 
             txtPrimaryKVA.BorderStyle = BorderStyle.FixedSingle;
             txtPrimaryKVA.Font = new Font("Microsoft Sans Serif", 9F, FontStyle.Bold);
-            txtPrimaryKVA.Location = new Point(133, 41);
-            txtPrimaryKVA.Margin = new Padding(6);
+            txtPrimaryKVA.Location = new Point(72, 19);
             txtPrimaryKVA.Name = "txtPrimaryKVA";
-            txtPrimaryKVA.Size = new Size(145, 35);
+            txtPrimaryKVA.Size = new Size(79, 21);
             txtPrimaryKVA.TabIndex = 16;
+            txtPrimaryKVA.TextChanged += txtPrimaryKVA_TextChanged;
             // 
             // lblPrimaryKVA
             // 
             lblPrimaryKVA.AutoSize = true;
             lblPrimaryKVA.Font = new Font("Microsoft Sans Serif", 9F, FontStyle.Bold);
-            lblPrimaryKVA.Location = new Point(9, 46);
-            lblPrimaryKVA.Margin = new Padding(6, 0, 6, 0);
+            lblPrimaryKVA.Location = new Point(5, 22);
             lblPrimaryKVA.Name = "lblPrimaryKVA";
-            lblPrimaryKVA.Size = new Size(69, 29);
+            lblPrimaryKVA.Size = new Size(36, 15);
             lblPrimaryKVA.TabIndex = 0;
             lblPrimaryKVA.Text = "KVA:";
             // 
@@ -890,20 +867,19 @@ namespace Transformer
             // 
             txtPrimaryVoltage.BorderStyle = BorderStyle.FixedSingle;
             txtPrimaryVoltage.Font = new Font("Microsoft Sans Serif", 9F, FontStyle.Bold);
-            txtPrimaryVoltage.Location = new Point(133, 94);
-            txtPrimaryVoltage.Margin = new Padding(6);
+            txtPrimaryVoltage.Location = new Point(72, 44);
             txtPrimaryVoltage.Name = "txtPrimaryVoltage";
-            txtPrimaryVoltage.Size = new Size(145, 35);
+            txtPrimaryVoltage.Size = new Size(79, 21);
             txtPrimaryVoltage.TabIndex = 17;
+            txtPrimaryVoltage.TextChanged += txtPrimaryVoltage_TextChanged;
             // 
             // lblPrimaryVoltage
             // 
             lblPrimaryVoltage.AutoSize = true;
             lblPrimaryVoltage.Font = new Font("Microsoft Sans Serif", 9F, FontStyle.Bold);
-            lblPrimaryVoltage.Location = new Point(9, 98);
-            lblPrimaryVoltage.Margin = new Padding(6, 0, 6, 0);
+            lblPrimaryVoltage.Location = new Point(5, 46);
             lblPrimaryVoltage.Name = "lblPrimaryVoltage";
-            lblPrimaryVoltage.Size = new Size(109, 29);
+            lblPrimaryVoltage.Size = new Size(59, 15);
             lblPrimaryVoltage.TabIndex = 1;
             lblPrimaryVoltage.Text = "Voltage:";
             // 
@@ -911,10 +887,9 @@ namespace Transformer
             // 
             lblPrimaryCurrent.AutoSize = true;
             lblPrimaryCurrent.Font = new Font("Microsoft Sans Serif", 9F, FontStyle.Bold);
-            lblPrimaryCurrent.Location = new Point(9, 154);
-            lblPrimaryCurrent.Margin = new Padding(6, 0, 6, 0);
+            lblPrimaryCurrent.Location = new Point(5, 72);
             lblPrimaryCurrent.Name = "lblPrimaryCurrent";
-            lblPrimaryCurrent.Size = new Size(106, 29);
+            lblPrimaryCurrent.Size = new Size(58, 15);
             lblPrimaryCurrent.TabIndex = 2;
             lblPrimaryCurrent.Text = "Current:";
             // 
@@ -922,20 +897,18 @@ namespace Transformer
             // 
             txtPrimaryCurrent.BorderStyle = BorderStyle.FixedSingle;
             txtPrimaryCurrent.Font = new Font("Microsoft Sans Serif", 9F, FontStyle.Bold);
-            txtPrimaryCurrent.Location = new Point(133, 153);
-            txtPrimaryCurrent.Margin = new Padding(6);
+            txtPrimaryCurrent.Location = new Point(72, 72);
             txtPrimaryCurrent.Name = "txtPrimaryCurrent";
-            txtPrimaryCurrent.Size = new Size(145, 35);
+            txtPrimaryCurrent.Size = new Size(79, 21);
             txtPrimaryCurrent.TabIndex = 18;
             // 
             // lblTransformerType
             // 
             lblTransformerType.AutoSize = true;
             lblTransformerType.Font = new Font("Microsoft Sans Serif", 9F, FontStyle.Bold);
-            lblTransformerType.Location = new Point(17, 21);
-            lblTransformerType.Margin = new Padding(6, 0, 6, 0);
+            lblTransformerType.Location = new Point(9, 10);
             lblTransformerType.Name = "lblTransformerType";
-            lblTransformerType.Size = new Size(229, 29);
+            lblTransformerType.Size = new Size(123, 15);
             lblTransformerType.TabIndex = 0;
             lblTransformerType.Text = "Transformer Type:";
             // 
@@ -944,10 +917,9 @@ namespace Transformer
             cmbCoolingType.DropDownStyle = ComboBoxStyle.DropDownList;
             cmbCoolingType.Font = new Font("Microsoft Sans Serif", 9F, FontStyle.Bold);
             cmbCoolingType.FormattingEnabled = true;
-            cmbCoolingType.Location = new Point(1933, 75);
-            cmbCoolingType.Margin = new Padding(6);
+            cmbCoolingType.Location = new Point(1041, 35);
             cmbCoolingType.Name = "cmbCoolingType";
-            cmbCoolingType.Size = new Size(145, 37);
+            cmbCoolingType.Size = new Size(80, 23);
             cmbCoolingType.TabIndex = 8;
             // 
             // cmbTransformerType
@@ -955,20 +927,18 @@ namespace Transformer
             cmbTransformerType.DropDownStyle = ComboBoxStyle.DropDownList;
             cmbTransformerType.Font = new Font("Microsoft Sans Serif", 9F, FontStyle.Bold);
             cmbTransformerType.FormattingEnabled = true;
-            cmbTransformerType.Location = new Point(256, 21);
-            cmbTransformerType.Margin = new Padding(6);
+            cmbTransformerType.Location = new Point(138, 10);
             cmbTransformerType.Name = "cmbTransformerType";
-            cmbTransformerType.Size = new Size(263, 37);
+            cmbTransformerType.Size = new Size(143, 23);
             cmbTransformerType.TabIndex = 1;
             // 
             // lblRefStandard
             // 
             lblRefStandard.AutoSize = true;
             lblRefStandard.Font = new Font("Microsoft Sans Serif", 9F, FontStyle.Bold);
-            lblRefStandard.Location = new Point(557, 24);
-            lblRefStandard.Margin = new Padding(6, 0, 6, 0);
+            lblRefStandard.Location = new Point(300, 11);
             lblRefStandard.Name = "lblRefStandard";
-            lblRefStandard.Size = new Size(172, 29);
+            lblRefStandard.Size = new Size(95, 15);
             lblRefStandard.TabIndex = 2;
             lblRefStandard.Text = "Ref Standard:";
             // 
@@ -976,10 +946,9 @@ namespace Transformer
             // 
             lblCoolingType.AutoSize = true;
             lblCoolingType.Font = new Font("Microsoft Sans Serif", 9F, FontStyle.Bold);
-            lblCoolingType.Location = new Point(1751, 74);
-            lblCoolingType.Margin = new Padding(6, 0, 6, 0);
+            lblCoolingType.Location = new Point(943, 35);
             lblCoolingType.Name = "lblCoolingType";
-            lblCoolingType.Size = new Size(177, 29);
+            lblCoolingType.Size = new Size(94, 15);
             lblCoolingType.TabIndex = 20;
             lblCoolingType.Text = "Cooling Type:";
             // 
@@ -988,20 +957,18 @@ namespace Transformer
             cmbRefStandard.DropDownStyle = ComboBoxStyle.DropDownList;
             cmbRefStandard.Font = new Font("Microsoft Sans Serif", 9F, FontStyle.Bold);
             cmbRefStandard.FormattingEnabled = true;
-            cmbRefStandard.Location = new Point(737, 24);
-            cmbRefStandard.Margin = new Padding(6);
+            cmbRefStandard.Location = new Point(397, 11);
             cmbRefStandard.Name = "cmbRefStandard";
-            cmbRefStandard.Size = new Size(283, 37);
+            cmbRefStandard.Size = new Size(154, 23);
             cmbRefStandard.TabIndex = 2;
             // 
             // lblJobRating
             // 
             lblJobRating.AutoSize = true;
             lblJobRating.Font = new Font("Microsoft Sans Serif", 9F, FontStyle.Bold);
-            lblJobRating.Location = new Point(1040, 24);
-            lblJobRating.Margin = new Padding(6, 0, 6, 0);
+            lblJobRating.Location = new Point(560, 11);
             lblJobRating.Name = "lblJobRating";
-            lblJobRating.Size = new Size(145, 29);
+            lblJobRating.Size = new Size(80, 15);
             lblJobRating.TabIndex = 4;
             lblJobRating.Text = "Job Rating:";
             // 
@@ -1010,30 +977,27 @@ namespace Transformer
             txtStarRating.BorderStyle = BorderStyle.FixedSingle;
             txtStarRating.Enabled = false;
             txtStarRating.Font = new Font("Microsoft Sans Serif", 9F, FontStyle.Bold);
-            txtStarRating.Location = new Point(1557, 21);
-            txtStarRating.Margin = new Padding(6);
+            txtStarRating.Location = new Point(838, 10);
             txtStarRating.Name = "txtStarRating";
-            txtStarRating.Size = new Size(182, 35);
+            txtStarRating.Size = new Size(99, 21);
             txtStarRating.TabIndex = 4;
             // 
             // txtJobRating
             // 
             txtJobRating.BorderStyle = BorderStyle.FixedSingle;
             txtJobRating.Font = new Font("Microsoft Sans Serif", 9F, FontStyle.Bold);
-            txtJobRating.Location = new Point(1201, 24);
-            txtJobRating.Margin = new Padding(6);
+            txtJobRating.Location = new Point(647, 11);
             txtJobRating.Name = "txtJobRating";
-            txtJobRating.Size = new Size(182, 35);
+            txtJobRating.Size = new Size(99, 21);
             txtJobRating.TabIndex = 3;
             // 
             // lblStarRating
             // 
             lblStarRating.AutoSize = true;
             lblStarRating.Font = new Font("Microsoft Sans Serif", 9F, FontStyle.Bold);
-            lblStarRating.Location = new Point(1395, 24);
-            lblStarRating.Margin = new Padding(6, 0, 6, 0);
+            lblStarRating.Location = new Point(751, 11);
             lblStarRating.Name = "lblStarRating";
-            lblStarRating.Size = new Size(149, 29);
+            lblStarRating.Size = new Size(83, 15);
             lblStarRating.TabIndex = 6;
             lblStarRating.Text = "Star Rating:";
             // 
@@ -1041,10 +1005,9 @@ namespace Transformer
             // 
             lblFrequency.AutoSize = true;
             lblFrequency.Font = new Font("Microsoft Sans Serif", 9F, FontStyle.Bold);
-            lblFrequency.Location = new Point(1751, 21);
-            lblFrequency.Margin = new Padding(6, 0, 6, 0);
+            lblFrequency.Location = new Point(943, 10);
             lblFrequency.Name = "lblFrequency";
-            lblFrequency.Size = new Size(143, 29);
+            lblFrequency.Size = new Size(77, 15);
             lblFrequency.TabIndex = 8;
             lblFrequency.Text = "Frequency:";
             // 
@@ -1053,20 +1016,18 @@ namespace Transformer
             cmbFrequency.DropDownStyle = ComboBoxStyle.DropDownList;
             cmbFrequency.Font = new Font("Microsoft Sans Serif", 9F, FontStyle.Bold);
             cmbFrequency.FormattingEnabled = true;
-            cmbFrequency.Location = new Point(1933, 12);
-            cmbFrequency.Margin = new Padding(6);
+            cmbFrequency.Location = new Point(1041, 6);
             cmbFrequency.Name = "cmbFrequency";
-            cmbFrequency.Size = new Size(145, 37);
+            cmbFrequency.Size = new Size(80, 23);
             cmbFrequency.TabIndex = 9;
             // 
             // label4
             // 
             label4.AutoSize = true;
             label4.Font = new Font("Microsoft Sans Serif", 9F, FontStyle.Bold);
-            label4.Location = new Point(25, 190);
-            label4.Margin = new Padding(6, 0, 6, 0);
+            label4.Location = new Point(13, 89);
             label4.Name = "label4";
-            label4.Size = new Size(214, 29);
+            label4.Size = new Size(117, 15);
             label4.TabIndex = 10;
             label4.Text = "Winding (Secon.)";
             // 
@@ -1074,10 +1035,9 @@ namespace Transformer
             // 
             label3.AutoSize = true;
             label3.Font = new Font("Microsoft Sans Serif", 9F, FontStyle.Bold);
-            label3.Location = new Point(17, 133);
-            label3.Margin = new Padding(6, 0, 6, 0);
+            label3.Location = new Point(9, 62);
             label3.Name = "label3";
-            label3.Size = new Size(222, 29);
+            label3.Size = new Size(122, 15);
             label3.TabIndex = 10;
             label3.Text = "Winding (Primary)";
             // 
@@ -1085,10 +1045,9 @@ namespace Transformer
             // 
             lblPhase.AutoSize = true;
             lblPhase.Font = new Font("Microsoft Sans Serif", 9F, FontStyle.Bold);
-            lblPhase.Location = new Point(17, 77);
-            lblPhase.Margin = new Padding(6, 0, 6, 0);
+            lblPhase.Location = new Point(9, 36);
             lblPhase.Name = "lblPhase";
-            lblPhase.Size = new Size(93, 29);
+            lblPhase.Size = new Size(51, 15);
             lblPhase.TabIndex = 10;
             lblPhase.Text = "Phase:";
             // 
@@ -1096,10 +1055,9 @@ namespace Transformer
             // 
             lblconnectionsec.AutoSize = true;
             lblconnectionsec.Font = new Font("Microsoft Sans Serif", 9F, FontStyle.Bold);
-            lblconnectionsec.Location = new Point(1262, 74);
-            lblconnectionsec.Margin = new Padding(6, 0, 6, 0);
+            lblconnectionsec.Location = new Point(680, 35);
             lblconnectionsec.Name = "lblconnectionsec";
-            lblconnectionsec.Size = new Size(222, 29);
+            lblconnectionsec.Size = new Size(121, 15);
             lblconnectionsec.TabIndex = 16;
             lblconnectionsec.Text = "Connection (Sec):";
             // 
@@ -1107,10 +1065,9 @@ namespace Transformer
             // 
             lblPrimaryConn.AutoSize = true;
             lblPrimaryConn.Font = new Font("Microsoft Sans Serif", 9F, FontStyle.Bold);
-            lblPrimaryConn.Location = new Point(908, 75);
-            lblPrimaryConn.Margin = new Padding(6, 0, 6, 0);
+            lblPrimaryConn.Location = new Point(489, 35);
             lblPrimaryConn.Name = "lblPrimaryConn";
-            lblPrimaryConn.Size = new Size(231, 29);
+            lblPrimaryConn.Size = new Size(127, 15);
             lblPrimaryConn.TabIndex = 16;
             lblPrimaryConn.Text = "Connection (Prim):";
             // 
@@ -1119,10 +1076,9 @@ namespace Transformer
             cmbPhase.DropDownStyle = ComboBoxStyle.DropDownList;
             cmbPhase.Font = new Font("Microsoft Sans Serif", 9F, FontStyle.Bold);
             cmbPhase.FormattingEnabled = true;
-            cmbPhase.Location = new Point(111, 76);
-            cmbPhase.Margin = new Padding(6);
+            cmbPhase.Location = new Point(60, 36);
             cmbPhase.Name = "cmbPhase";
-            cmbPhase.Size = new Size(148, 37);
+            cmbPhase.Size = new Size(82, 23);
             cmbPhase.TabIndex = 5;
             cmbPhase.SelectedValueChanged += cmbPhase_SelectedValueChanged;
             // 
@@ -1130,10 +1086,9 @@ namespace Transformer
             // 
             lblWinding.AutoSize = true;
             lblWinding.Font = new Font("Microsoft Sans Serif", 9F, FontStyle.Bold);
-            lblWinding.Location = new Point(281, 77);
-            lblWinding.Margin = new Padding(6, 0, 6, 0);
+            lblWinding.Location = new Point(151, 36);
             lblWinding.Name = "lblWinding";
-            lblWinding.Size = new Size(115, 29);
+            lblWinding.Size = new Size(63, 15);
             lblWinding.TabIndex = 12;
             lblWinding.Text = "Winding:";
             // 
@@ -1142,10 +1097,9 @@ namespace Transformer
             cmbWindingMaterial.DropDownStyle = ComboBoxStyle.DropDownList;
             cmbWindingMaterial.Font = new Font("Microsoft Sans Serif", 9F, FontStyle.Bold);
             cmbWindingMaterial.FormattingEnabled = true;
-            cmbWindingMaterial.Location = new Point(1000, 188);
-            cmbWindingMaterial.Margin = new Padding(6);
+            cmbWindingMaterial.Location = new Point(538, 88);
             cmbWindingMaterial.Name = "cmbWindingMaterial";
-            cmbWindingMaterial.Size = new Size(145, 37);
+            cmbWindingMaterial.Size = new Size(80, 23);
             cmbWindingMaterial.TabIndex = 13;
             // 
             // cmbRoot
@@ -1153,10 +1107,9 @@ namespace Transformer
             cmbRoot.DropDownStyle = ComboBoxStyle.DropDownList;
             cmbRoot.Font = new Font("Microsoft Sans Serif", 9F, FontStyle.Bold);
             cmbRoot.FormattingEnabled = true;
-            cmbRoot.Location = new Point(1000, 131);
-            cmbRoot.Margin = new Padding(6);
+            cmbRoot.Location = new Point(538, 61);
             cmbRoot.Name = "cmbRoot";
-            cmbRoot.Size = new Size(145, 37);
+            cmbRoot.Size = new Size(80, 23);
             cmbRoot.TabIndex = 12;
             // 
             // cmbRefTemp
@@ -1164,10 +1117,9 @@ namespace Transformer
             cmbRefTemp.DropDownStyle = ComboBoxStyle.DropDownList;
             cmbRefTemp.Font = new Font("Microsoft Sans Serif", 9F, FontStyle.Bold);
             cmbRefTemp.FormattingEnabled = true;
-            cmbRefTemp.Location = new Point(1000, 245);
-            cmbRefTemp.Margin = new Padding(6);
+            cmbRefTemp.Location = new Point(538, 115);
             cmbRefTemp.Name = "cmbRefTemp";
-            cmbRefTemp.Size = new Size(145, 37);
+            cmbRefTemp.Size = new Size(80, 23);
             cmbRefTemp.TabIndex = 14;
             // 
             // cmbTapChanger
@@ -1175,31 +1127,30 @@ namespace Transformer
             cmbTapChanger.DropDownStyle = ComboBoxStyle.DropDownList;
             cmbTapChanger.Font = new Font("Microsoft Sans Serif", 9F, FontStyle.Bold);
             cmbTapChanger.FormattingEnabled = true;
-            cmbTapChanger.Location = new Point(251, 355);
-            cmbTapChanger.Margin = new Padding(6);
+            cmbTapChanger.Location = new Point(135, 166);
             cmbTapChanger.Name = "cmbTapChanger";
-            cmbTapChanger.Size = new Size(145, 37);
+            cmbTapChanger.Size = new Size(80, 23);
             cmbTapChanger.TabIndex = 15;
+            cmbTapChanger.SelectedIndexChanged += cmbTapChanger_SelectedIndexChanged;
             // 
             // cmbVectorGroup
             // 
             cmbVectorGroup.DropDownStyle = ComboBoxStyle.DropDownList;
             cmbVectorGroup.Font = new Font("Microsoft Sans Serif", 9F, FontStyle.Bold);
             cmbVectorGroup.FormattingEnabled = true;
-            cmbVectorGroup.Location = new Point(737, 76);
-            cmbVectorGroup.Margin = new Padding(6);
+            cmbVectorGroup.Location = new Point(397, 36);
             cmbVectorGroup.Name = "cmbVectorGroup";
-            cmbVectorGroup.Size = new Size(145, 37);
+            cmbVectorGroup.Size = new Size(80, 23);
             cmbVectorGroup.TabIndex = 7;
+            cmbVectorGroup.SelectedValueChanged += cmbVectorGroup_SelectedValueChanged;
             // 
             // lblWindingMaterial
             // 
             lblWindingMaterial.AutoSize = true;
             lblWindingMaterial.Font = new Font("Microsoft Sans Serif", 9F, FontStyle.Bold);
-            lblWindingMaterial.Location = new Point(761, 188);
-            lblWindingMaterial.Margin = new Padding(6, 0, 6, 0);
+            lblWindingMaterial.Location = new Point(410, 88);
             lblWindingMaterial.Name = "lblWindingMaterial";
-            lblWindingMaterial.Size = new Size(223, 29);
+            lblWindingMaterial.Size = new Size(124, 15);
             lblWindingMaterial.TabIndex = 14;
             lblWindingMaterial.Text = "Winding Material :";
             // 
@@ -1208,21 +1159,20 @@ namespace Transformer
             cmbwindingSecondary.DropDownStyle = ComboBoxStyle.DropDownList;
             cmbwindingSecondary.Font = new Font("Microsoft Sans Serif", 9F, FontStyle.Bold);
             cmbwindingSecondary.FormattingEnabled = true;
-            cmbwindingSecondary.ItemHeight = 29;
-            cmbwindingSecondary.Location = new Point(251, 188);
-            cmbwindingSecondary.Margin = new Padding(6);
+            cmbwindingSecondary.ItemHeight = 15;
+            cmbwindingSecondary.Location = new Point(135, 88);
             cmbwindingSecondary.Name = "cmbwindingSecondary";
-            cmbwindingSecondary.Size = new Size(145, 37);
+            cmbwindingSecondary.Size = new Size(80, 23);
             cmbwindingSecondary.TabIndex = 11;
+            cmbwindingSecondary.SelectedIndexChanged += cmbwindingSecondary_SelectedIndexChanged;
             // 
             // lblRoot
             // 
             lblRoot.AutoSize = true;
             lblRoot.Font = new Font("Microsoft Sans Serif", 9F, FontStyle.Bold);
-            lblRoot.Location = new Point(881, 131);
-            lblRoot.Margin = new Padding(6, 0, 6, 0);
+            lblRoot.Location = new Point(474, 61);
             lblRoot.Name = "lblRoot";
-            lblRoot.Size = new Size(103, 29);
+            lblRoot.Size = new Size(57, 15);
             lblRoot.TabIndex = 14;
             lblRoot.Text = "Root 3 :";
             // 
@@ -1231,20 +1181,19 @@ namespace Transformer
             cmbwindingPrimary.DropDownStyle = ComboBoxStyle.DropDownList;
             cmbwindingPrimary.Font = new Font("Microsoft Sans Serif", 9F, FontStyle.Bold);
             cmbwindingPrimary.FormattingEnabled = true;
-            cmbwindingPrimary.Location = new Point(251, 131);
-            cmbwindingPrimary.Margin = new Padding(6);
+            cmbwindingPrimary.Location = new Point(135, 61);
             cmbwindingPrimary.Name = "cmbwindingPrimary";
-            cmbwindingPrimary.Size = new Size(145, 37);
+            cmbwindingPrimary.Size = new Size(80, 23);
             cmbwindingPrimary.TabIndex = 10;
+            cmbwindingPrimary.SelectedIndexChanged += cmbwindingPrimary_SelectedIndexChanged;
             // 
             // label10
             // 
             label10.AutoSize = true;
             label10.Font = new Font("Microsoft Sans Serif", 9F, FontStyle.Bold);
-            label10.Location = new Point(804, 247);
-            label10.Margin = new Padding(6, 0, 6, 0);
+            label10.Location = new Point(433, 116);
             label10.Name = "label10";
-            label10.Size = new Size(180, 29);
+            label10.Size = new Size(98, 15);
             label10.TabIndex = 14;
             label10.Text = "Ref Temp.(°C)";
             // 
@@ -1253,20 +1202,18 @@ namespace Transformer
             cmbWinding.DropDownStyle = ComboBoxStyle.DropDownList;
             cmbWinding.Font = new Font("Microsoft Sans Serif", 9F, FontStyle.Bold);
             cmbWinding.FormattingEnabled = true;
-            cmbWinding.Location = new Point(399, 75);
-            cmbWinding.Margin = new Padding(6);
+            cmbWinding.Location = new Point(215, 35);
             cmbWinding.Name = "cmbWinding";
-            cmbWinding.Size = new Size(145, 37);
+            cmbWinding.Size = new Size(80, 23);
             cmbWinding.TabIndex = 6;
             // 
             // label6
             // 
             label6.AutoSize = true;
             label6.Font = new Font("Microsoft Sans Serif", 9F, FontStyle.Bold);
-            label6.Location = new Point(74, 359);
-            label6.Margin = new Padding(6, 0, 6, 0);
+            label6.Location = new Point(40, 168);
             label6.Name = "label6";
-            label6.Size = new Size(165, 29);
+            label6.Size = new Size(89, 15);
             label6.TabIndex = 14;
             label6.Text = "Tap Changer";
             // 
@@ -1274,10 +1221,9 @@ namespace Transformer
             // 
             lblVectorGroup.AutoSize = true;
             lblVectorGroup.Font = new Font("Microsoft Sans Serif", 9F, FontStyle.Bold);
-            lblVectorGroup.Location = new Point(555, 76);
-            lblVectorGroup.Margin = new Padding(6, 0, 6, 0);
+            lblVectorGroup.Location = new Point(299, 36);
             lblVectorGroup.Name = "lblVectorGroup";
-            lblVectorGroup.Size = new Size(174, 29);
+            lblVectorGroup.Size = new Size(94, 15);
             lblVectorGroup.TabIndex = 14;
             lblVectorGroup.Text = "Vector Group:";
             // 
@@ -1285,10 +1231,9 @@ namespace Transformer
             // 
             pnlThird.BorderStyle = BorderStyle.FixedSingle;
             pnlThird.Controls.Add(tabControl);
-            pnlThird.Location = new Point(43, 870);
-            pnlThird.Margin = new Padding(6);
+            pnlThird.Location = new Point(23, 408);
             pnlThird.Name = "pnlThird";
-            pnlThird.Size = new Size(2352, 451);
+            pnlThird.Size = new Size(1267, 212);
             pnlThird.TabIndex = 7;
             // 
             // tabControl
@@ -1303,20 +1248,18 @@ namespace Transformer
             tabControl.Dock = DockStyle.Fill;
             tabControl.Font = new Font("Microsoft Sans Serif", 9F, FontStyle.Bold);
             tabControl.Location = new Point(0, 0);
-            tabControl.Margin = new Padding(6);
             tabControl.Name = "tabControl";
             tabControl.SelectedIndex = 0;
-            tabControl.Size = new Size(2350, 449);
+            tabControl.Size = new Size(1265, 210);
             tabControl.TabIndex = 0;
             // 
             // tabWindingResistance
             // 
             tabWindingResistance.Controls.Add(grpWindingResistance);
-            tabWindingResistance.Location = new Point(8, 43);
-            tabWindingResistance.Margin = new Padding(6);
+            tabWindingResistance.Location = new Point(4, 24);
             tabWindingResistance.Name = "tabWindingResistance";
-            tabWindingResistance.Padding = new Padding(6);
-            tabWindingResistance.Size = new Size(2334, 398);
+            tabWindingResistance.Padding = new Padding(3);
+            tabWindingResistance.Size = new Size(1257, 182);
             tabWindingResistance.TabIndex = 0;
             tabWindingResistance.Text = "Winding Resistance";
             tabWindingResistance.UseVisualStyleBackColor = true;
@@ -1335,11 +1278,10 @@ namespace Transformer
             grpWindingResistance.Controls.Add(label29);
             grpWindingResistance.Dock = DockStyle.Fill;
             grpWindingResistance.Font = new Font("Segoe UI", 10F, FontStyle.Bold);
-            grpWindingResistance.Location = new Point(6, 6);
-            grpWindingResistance.Margin = new Padding(6);
+            grpWindingResistance.Location = new Point(3, 3);
             grpWindingResistance.Name = "grpWindingResistance";
-            grpWindingResistance.Padding = new Padding(19, 21, 19, 21);
-            grpWindingResistance.Size = new Size(2322, 386);
+            grpWindingResistance.Padding = new Padding(10);
+            grpWindingResistance.Size = new Size(1251, 176);
             grpWindingResistance.TabIndex = 0;
             grpWindingResistance.TabStop = false;
             // 
@@ -1348,9 +1290,10 @@ namespace Transformer
             cmblvCurrent.DropDownStyle = ComboBoxStyle.DropDownList;
             cmblvCurrent.Font = new Font("Microsoft Sans Serif", 9F, FontStyle.Bold);
             cmblvCurrent.FormattingEnabled = true;
-            cmblvCurrent.Location = new Point(1573, 175);
+            cmblvCurrent.Location = new Point(847, 82);
+            cmblvCurrent.Margin = new Padding(2, 1, 2, 1);
             cmblvCurrent.Name = "cmblvCurrent";
-            cmblvCurrent.Size = new Size(219, 37);
+            cmblvCurrent.Size = new Size(120, 23);
             cmblvCurrent.TabIndex = 15;
             // 
             // cmbhvCurrent
@@ -1358,9 +1301,10 @@ namespace Transformer
             cmbhvCurrent.DropDownStyle = ComboBoxStyle.DropDownList;
             cmbhvCurrent.Font = new Font("Microsoft Sans Serif", 9F, FontStyle.Bold);
             cmbhvCurrent.FormattingEnabled = true;
-            cmbhvCurrent.Location = new Point(1573, 115);
+            cmbhvCurrent.Location = new Point(847, 54);
+            cmbhvCurrent.Margin = new Padding(2, 1, 2, 1);
             cmbhvCurrent.Name = "cmbhvCurrent";
-            cmbhvCurrent.Size = new Size(219, 37);
+            cmbhvCurrent.Size = new Size(120, 23);
             cmbhvCurrent.TabIndex = 15;
             // 
             // groupBox2
@@ -1369,9 +1313,11 @@ namespace Transformer
             groupBox2.Controls.Add(rdbPhn);
             groupBox2.Controls.Add(rdbPh);
             groupBox2.Font = new Font("Microsoft Sans Serif", 10F, FontStyle.Bold);
-            groupBox2.Location = new Point(727, 151);
+            groupBox2.Location = new Point(391, 71);
+            groupBox2.Margin = new Padding(2, 1, 2, 1);
             groupBox2.Name = "groupBox2";
-            groupBox2.Size = new Size(499, 92);
+            groupBox2.Padding = new Padding(2, 1, 2, 1);
+            groupBox2.Size = new Size(269, 43);
             groupBox2.TabIndex = 22;
             groupBox2.TabStop = false;
             groupBox2.Text = "Resistance (Only for Star Winding)";
@@ -1380,9 +1326,10 @@ namespace Transformer
             // 
             rdbPhn.AutoSize = true;
             rdbPhn.Font = new Font("Microsoft Sans Serif", 9F, FontStyle.Bold);
-            rdbPhn.Location = new Point(231, 42);
+            rdbPhn.Location = new Point(124, 20);
+            rdbPhn.Margin = new Padding(2, 1, 2, 1);
             rdbPhn.Name = "rdbPhn";
-            rdbPhn.Size = new Size(117, 33);
+            rdbPhn.Size = new Size(65, 19);
             rdbPhn.TabIndex = 0;
             rdbPhn.TabStop = true;
             rdbPhn.Text = "Ph - N";
@@ -1392,9 +1339,10 @@ namespace Transformer
             // 
             rdbPh.AutoSize = true;
             rdbPh.Font = new Font("Microsoft Sans Serif", 9F, FontStyle.Bold);
-            rdbPh.Location = new Point(67, 42);
+            rdbPh.Location = new Point(36, 20);
+            rdbPh.Margin = new Padding(2, 1, 2, 1);
             rdbPh.Name = "rdbPh";
-            rdbPh.Size = new Size(129, 33);
+            rdbPh.Size = new Size(72, 19);
             rdbPh.TabIndex = 0;
             rdbPh.TabStop = true;
             rdbPh.Text = "Ph - Ph";
@@ -1418,9 +1366,11 @@ namespace Transformer
             grpDesignValue.Controls.Add(label23);
             grpDesignValue.Controls.Add(txthv1w);
             grpDesignValue.Font = new Font("Microsoft Sans Serif", 10F, FontStyle.Bold);
-            grpDesignValue.Location = new Point(122, 64);
+            grpDesignValue.Location = new Point(66, 30);
+            grpDesignValue.Margin = new Padding(2, 1, 2, 1);
             grpDesignValue.Name = "grpDesignValue";
-            grpDesignValue.Size = new Size(411, 203);
+            grpDesignValue.Padding = new Padding(2, 1, 2, 1);
+            grpDesignValue.Size = new Size(221, 95);
             grpDesignValue.TabIndex = 22;
             grpDesignValue.TabStop = false;
             grpDesignValue.Text = "Design Values";
@@ -1430,9 +1380,10 @@ namespace Transformer
             cmbLvUnit.DropDownStyle = ComboBoxStyle.DropDownList;
             cmbLvUnit.Font = new Font("Microsoft Sans Serif", 9F, FontStyle.Bold);
             cmbLvUnit.FormattingEnabled = true;
-            cmbLvUnit.Location = new Point(280, 143);
+            cmbLvUnit.Location = new Point(151, 67);
+            cmbLvUnit.Margin = new Padding(2, 1, 2, 1);
             cmbLvUnit.Name = "cmbLvUnit";
-            cmbLvUnit.Size = new Size(117, 37);
+            cmbLvUnit.Size = new Size(65, 23);
             cmbLvUnit.TabIndex = 15;
             // 
             // cmbHvUnit
@@ -1440,37 +1391,43 @@ namespace Transformer
             cmbHvUnit.DropDownStyle = ComboBoxStyle.DropDownList;
             cmbHvUnit.Font = new Font("Microsoft Sans Serif", 9F, FontStyle.Bold);
             cmbHvUnit.FormattingEnabled = true;
-            cmbHvUnit.Location = new Point(280, 95);
+            cmbHvUnit.Location = new Point(151, 45);
+            cmbHvUnit.Margin = new Padding(2, 1, 2, 1);
             cmbHvUnit.Name = "cmbHvUnit";
-            cmbHvUnit.Size = new Size(117, 37);
+            cmbHvUnit.Size = new Size(65, 23);
             cmbHvUnit.TabIndex = 15;
             // 
             // txtlv1u
             // 
             txtlv1u.Font = new Font("Microsoft Sans Serif", 9F, FontStyle.Bold);
-            txtlv1u.Location = new Point(70, 143);
+            txtlv1u.Location = new Point(38, 67);
+            txtlv1u.Margin = new Padding(2, 1, 2, 1);
             txtlv1u.Name = "txtlv1u";
-            txtlv1u.Size = new Size(60, 35);
+            txtlv1u.Size = new Size(34, 21);
             txtlv1u.TabIndex = 2;
             txtlv1u.Text = "1";
             txtlv1u.TextAlign = HorizontalAlignment.Center;
+            txtlv1u.TextChanged += txtlv1u_TextChanged;
             // 
             // txthv1u
             // 
             txthv1u.Font = new Font("Microsoft Sans Serif", 9F, FontStyle.Bold);
-            txthv1u.Location = new Point(70, 95);
+            txthv1u.Location = new Point(38, 45);
+            txthv1u.Margin = new Padding(2, 1, 2, 1);
             txthv1u.Name = "txthv1u";
-            txthv1u.Size = new Size(60, 35);
+            txthv1u.Size = new Size(34, 21);
             txthv1u.TabIndex = 2;
             txthv1u.Text = "1";
             txthv1u.TextAlign = HorizontalAlignment.Center;
+            txthv1u.TextChanged += txthv1u_TextChanged;
             // 
             // txtlv1v
             // 
             txtlv1v.Font = new Font("Microsoft Sans Serif", 9F, FontStyle.Bold);
-            txtlv1v.Location = new Point(140, 143);
+            txtlv1v.Location = new Point(75, 67);
+            txtlv1v.Margin = new Padding(2, 1, 2, 1);
             txtlv1v.Name = "txtlv1v";
-            txtlv1v.Size = new Size(60, 35);
+            txtlv1v.Size = new Size(34, 21);
             txtlv1v.TabIndex = 4;
             txtlv1v.Text = "1";
             txtlv1v.TextAlign = HorizontalAlignment.Center;
@@ -1479,18 +1436,20 @@ namespace Transformer
             // 
             label21.AutoSize = true;
             label21.Font = new Font("Microsoft Sans Serif", 9F, FontStyle.Bold);
-            label21.Location = new Point(20, 98);
+            label21.Location = new Point(11, 46);
+            label21.Margin = new Padding(2, 0, 2, 0);
             label21.Name = "label21";
-            label21.Size = new Size(47, 29);
+            label21.Size = new Size(25, 15);
             label21.TabIndex = 1;
             label21.Text = "HV";
             // 
             // txthv1v
             // 
             txthv1v.Font = new Font("Microsoft Sans Serif", 9F, FontStyle.Bold);
-            txthv1v.Location = new Point(140, 95);
+            txthv1v.Location = new Point(75, 45);
+            txthv1v.Margin = new Padding(2, 1, 2, 1);
             txthv1v.Name = "txthv1v";
-            txthv1v.Size = new Size(60, 35);
+            txthv1v.Size = new Size(34, 21);
             txthv1v.TabIndex = 4;
             txthv1v.Text = "1";
             txthv1v.TextAlign = HorizontalAlignment.Center;
@@ -1499,18 +1458,20 @@ namespace Transformer
             // 
             label22.AutoSize = true;
             label22.Font = new Font("Microsoft Sans Serif", 9F, FontStyle.Bold);
-            label22.Location = new Point(20, 146);
+            label22.Location = new Point(11, 68);
+            label22.Margin = new Padding(2, 0, 2, 0);
             label22.Name = "label22";
-            label22.Size = new Size(43, 29);
+            label22.Size = new Size(23, 15);
             label22.TabIndex = 3;
             label22.Text = "LV";
             // 
             // txtlv1w
             // 
             txtlv1w.Font = new Font("Microsoft Sans Serif", 9F, FontStyle.Bold);
-            txtlv1w.Location = new Point(210, 143);
+            txtlv1w.Location = new Point(113, 67);
+            txtlv1w.Margin = new Padding(2, 1, 2, 1);
             txtlv1w.Name = "txtlv1w";
-            txtlv1w.Size = new Size(60, 35);
+            txtlv1w.Size = new Size(34, 21);
             txtlv1w.TabIndex = 6;
             txtlv1w.Text = "1";
             txtlv1w.TextAlign = HorizontalAlignment.Center;
@@ -1519,9 +1480,10 @@ namespace Transformer
             // 
             label26.AutoSize = true;
             label26.Font = new Font("Microsoft Sans Serif", 9F, FontStyle.Bold);
-            label26.Location = new Point(287, 51);
+            label26.Location = new Point(155, 24);
+            label26.Margin = new Padding(2, 0, 2, 0);
             label26.Name = "label26";
-            label26.Size = new Size(59, 29);
+            label26.Size = new Size(33, 15);
             label26.TabIndex = 5;
             label26.Text = "Unit";
             // 
@@ -1529,9 +1491,10 @@ namespace Transformer
             // 
             label25.AutoSize = true;
             label25.Font = new Font("Microsoft Sans Serif", 9F, FontStyle.Bold);
-            label25.Location = new Point(215, 51);
+            label25.Location = new Point(116, 24);
+            label25.Margin = new Padding(2, 0, 2, 0);
             label25.Name = "label25";
-            label25.Size = new Size(50, 29);
+            label25.Size = new Size(27, 15);
             label25.TabIndex = 5;
             label25.Text = "1W";
             // 
@@ -1539,9 +1502,10 @@ namespace Transformer
             // 
             label24.AutoSize = true;
             label24.Font = new Font("Microsoft Sans Serif", 9F, FontStyle.Bold);
-            label24.Location = new Point(150, 51);
+            label24.Location = new Point(81, 24);
+            label24.Margin = new Padding(2, 0, 2, 0);
             label24.Name = "label24";
-            label24.Size = new Size(43, 29);
+            label24.Size = new Size(23, 15);
             label24.TabIndex = 5;
             label24.Text = "1V";
             // 
@@ -1549,18 +1513,20 @@ namespace Transformer
             // 
             label23.AutoSize = true;
             label23.Font = new Font("Microsoft Sans Serif", 9F, FontStyle.Bold);
-            label23.Location = new Point(78, 51);
+            label23.Location = new Point(42, 24);
+            label23.Margin = new Padding(2, 0, 2, 0);
             label23.Name = "label23";
-            label23.Size = new Size(45, 29);
+            label23.Size = new Size(25, 15);
             label23.TabIndex = 5;
             label23.Text = "1U";
             // 
             // txthv1w
             // 
             txthv1w.Font = new Font("Microsoft Sans Serif", 9F, FontStyle.Bold);
-            txthv1w.Location = new Point(210, 95);
+            txthv1w.Location = new Point(113, 45);
+            txthv1w.Margin = new Padding(2, 1, 2, 1);
             txthv1w.Name = "txthv1w";
-            txthv1w.Size = new Size(60, 35);
+            txthv1w.Size = new Size(34, 21);
             txthv1w.TabIndex = 6;
             txthv1w.Text = "1";
             txthv1w.TextAlign = HorizontalAlignment.Center;
@@ -1569,18 +1535,20 @@ namespace Transformer
             // 
             label27.AutoSize = true;
             label27.Font = new Font("Microsoft Sans Serif", 9F, FontStyle.Bold);
-            label27.Location = new Point(743, 97);
+            label27.Location = new Point(400, 45);
+            label27.Margin = new Padding(2, 0, 2, 0);
             label27.Name = "label27";
-            label27.Size = new Size(351, 29);
+            label27.Size = new Size(192, 15);
             label27.TabIndex = 5;
             label27.Text = "Acceptance Limit : Tolerance";
             // 
             // txtAcceptanceLimitTolerence
             // 
             txtAcceptanceLimitTolerence.Font = new Font("Microsoft Sans Serif", 9F, FontStyle.Bold);
-            txtAcceptanceLimitTolerence.Location = new Point(1112, 94);
+            txtAcceptanceLimitTolerence.Location = new Point(599, 44);
+            txtAcceptanceLimitTolerence.Margin = new Padding(2, 1, 2, 1);
             txtAcceptanceLimitTolerence.Name = "txtAcceptanceLimitTolerence";
-            txtAcceptanceLimitTolerence.Size = new Size(60, 35);
+            txtAcceptanceLimitTolerence.Size = new Size(34, 21);
             txtAcceptanceLimitTolerence.TabIndex = 2;
             txtAcceptanceLimitTolerence.Text = "3";
             txtAcceptanceLimitTolerence.TextAlign = HorizontalAlignment.Center;
@@ -1589,9 +1557,10 @@ namespace Transformer
             // 
             label28.AutoSize = true;
             label28.Font = new Font("Microsoft Sans Serif", 9F, FontStyle.Bold);
-            label28.Location = new Point(1183, 95);
+            label28.Location = new Point(637, 45);
+            label28.Margin = new Padding(2, 0, 2, 0);
             label28.Name = "label28";
-            label28.Size = new Size(36, 29);
+            label28.Size = new Size(19, 15);
             label28.TabIndex = 5;
             label28.Text = "%";
             // 
@@ -1599,9 +1568,10 @@ namespace Transformer
             // 
             label30.AutoSize = true;
             label30.Font = new Font("Microsoft Sans Serif", 9F, FontStyle.Bold);
-            label30.Location = new Point(1424, 117);
+            label30.Location = new Point(767, 55);
+            label30.Margin = new Padding(2, 0, 2, 0);
             label30.Name = "label30";
-            label30.Size = new Size(140, 29);
+            label30.Size = new Size(76, 15);
             label30.TabIndex = 5;
             label30.Text = "HV Current";
             // 
@@ -1609,9 +1579,10 @@ namespace Transformer
             // 
             label29.AutoSize = true;
             label29.Font = new Font("Microsoft Sans Serif", 9F, FontStyle.Bold);
-            label29.Location = new Point(1424, 177);
+            label29.Location = new Point(767, 83);
+            label29.Margin = new Padding(2, 0, 2, 0);
             label29.Name = "label29";
-            label29.Size = new Size(136, 29);
+            label29.Size = new Size(74, 15);
             label29.TabIndex = 5;
             label29.Text = "LV Current";
             // 
@@ -1621,10 +1592,9 @@ namespace Transformer
             tabVoltageRatio.Controls.Add(vector);
             tabVoltageRatio.Controls.Add(txtAcceptanceCriteria);
             tabVoltageRatio.Controls.Add(label32);
-            tabVoltageRatio.Location = new Point(8, 43);
-            tabVoltageRatio.Margin = new Padding(6);
+            tabVoltageRatio.Location = new Point(4, 24);
             tabVoltageRatio.Name = "tabVoltageRatio";
-            tabVoltageRatio.Size = new Size(2334, 398);
+            tabVoltageRatio.Size = new Size(1257, 182);
             tabVoltageRatio.TabIndex = 1;
             tabVoltageRatio.Text = "Voltage Ratio";
             tabVoltageRatio.UseVisualStyleBackColor = true;
@@ -1632,9 +1602,11 @@ namespace Transformer
             // groupBox6
             // 
             groupBox6.Controls.Add(CmbVectorSingle);
-            groupBox6.Location = new Point(547, 137);
+            groupBox6.Location = new Point(295, 64);
+            groupBox6.Margin = new Padding(2, 1, 2, 1);
             groupBox6.Name = "groupBox6";
-            groupBox6.Size = new Size(452, 171);
+            groupBox6.Padding = new Padding(2, 1, 2, 1);
+            groupBox6.Size = new Size(243, 80);
             groupBox6.TabIndex = 24;
             groupBox6.TabStop = false;
             groupBox6.Text = "Single Phase Connection";
@@ -1642,19 +1614,19 @@ namespace Transformer
             // CmbVectorSingle
             // 
             CmbVectorSingle.FormattingEnabled = true;
-            CmbVectorSingle.Location = new Point(72, 76);
+            CmbVectorSingle.Location = new Point(39, 36);
+            CmbVectorSingle.Margin = new Padding(2, 1, 2, 1);
             CmbVectorSingle.Name = "CmbVectorSingle";
-            CmbVectorSingle.Size = new Size(242, 37);
+            CmbVectorSingle.Size = new Size(132, 23);
             CmbVectorSingle.TabIndex = 0;
             // 
             // vector
             // 
             vector.AutoSize = true;
             vector.Font = new Font("Microsoft Sans Serif", 9F, FontStyle.Bold);
-            vector.Location = new Point(13, 179);
-            vector.Margin = new Padding(6);
+            vector.Location = new Point(7, 84);
             vector.Name = "vector";
-            vector.Size = new Size(258, 33);
+            vector.Size = new Size(140, 19);
             vector.TabIndex = 23;
             vector.Text = "Vector Group Test";
             vector.UseVisualStyleBackColor = true;
@@ -1662,10 +1634,9 @@ namespace Transformer
             // txtAcceptanceCriteria
             // 
             txtAcceptanceCriteria.Font = new Font("Microsoft Sans Serif", 9F, FontStyle.Bold);
-            txtAcceptanceCriteria.Location = new Point(329, 83);
-            txtAcceptanceCriteria.Margin = new Padding(6);
+            txtAcceptanceCriteria.Location = new Point(177, 39);
             txtAcceptanceCriteria.Name = "txtAcceptanceCriteria";
-            txtAcceptanceCriteria.Size = new Size(145, 35);
+            txtAcceptanceCriteria.Size = new Size(80, 21);
             txtAcceptanceCriteria.TabIndex = 4;
             txtAcceptanceCriteria.Text = "0.5";
             txtAcceptanceCriteria.TextAlign = HorizontalAlignment.Center;
@@ -1674,10 +1645,9 @@ namespace Transformer
             // 
             label32.AutoSize = true;
             label32.Font = new Font("Microsoft Sans Serif", 9F, FontStyle.Bold);
-            label32.Location = new Point(13, 85);
-            label32.Margin = new Padding(6, 0, 6, 0);
+            label32.Location = new Point(7, 40);
             label32.Name = "label32";
-            label32.Size = new Size(303, 29);
+            label32.Size = new Size(165, 15);
             label32.TabIndex = 3;
             label32.Text = "Acceptance Criteria (%) :";
             // 
@@ -1691,10 +1661,9 @@ namespace Transformer
             tabInsulationResistance.Controls.Add(CmbHVtoE);
             tabInsulationResistance.Controls.Add(label33);
             tabInsulationResistance.Controls.Add(cmbTime);
-            tabInsulationResistance.Location = new Point(8, 43);
-            tabInsulationResistance.Margin = new Padding(6);
+            tabInsulationResistance.Location = new Point(4, 24);
             tabInsulationResistance.Name = "tabInsulationResistance";
-            tabInsulationResistance.Size = new Size(2334, 398);
+            tabInsulationResistance.Size = new Size(1257, 182);
             tabInsulationResistance.TabIndex = 2;
             tabInsulationResistance.Text = "Insulation Resistance";
             tabInsulationResistance.UseVisualStyleBackColor = true;
@@ -1703,10 +1672,9 @@ namespace Transformer
             // 
             label51.AutoSize = true;
             label51.Font = new Font("Microsoft Sans Serif", 9F, FontStyle.Bold);
-            label51.Location = new Point(72, 246);
-            label51.Margin = new Padding(6, 0, 6, 0);
+            label51.Location = new Point(39, 115);
             label51.Name = "label51";
-            label51.Size = new Size(154, 29);
+            label51.Size = new Size(83, 15);
             label51.TabIndex = 16;
             label51.Text = "HV / LV (V) :";
             // 
@@ -1714,10 +1682,9 @@ namespace Transformer
             // 
             label1.AutoSize = true;
             label1.Font = new Font("Microsoft Sans Serif", 9F, FontStyle.Bold);
-            label1.Location = new Point(11, 194);
-            label1.Margin = new Padding(6, 0, 6, 0);
+            label1.Location = new Point(6, 91);
             label1.Name = "label1";
-            label1.Size = new Size(218, 29);
+            label1.Size = new Size(118, 15);
             label1.TabIndex = 17;
             label1.Text = "LV / (HV + E) (V) :";
             // 
@@ -1725,10 +1692,9 @@ namespace Transformer
             // 
             label52.AutoSize = true;
             label52.Font = new Font("Microsoft Sans Serif", 9F, FontStyle.Bold);
-            label52.Location = new Point(10, 142);
-            label52.Margin = new Padding(6, 0, 6, 0);
+            label52.Location = new Point(5, 67);
             label52.Name = "label52";
-            label52.Size = new Size(218, 29);
+            label52.Size = new Size(118, 15);
             label52.TabIndex = 18;
             label52.Text = "HV / (LV + E) (V) :";
             // 
@@ -1737,10 +1703,9 @@ namespace Transformer
             CmbHVtoLV.DropDownStyle = ComboBoxStyle.DropDownList;
             CmbHVtoLV.Font = new Font("Microsoft Sans Serif", 9F, FontStyle.Bold);
             CmbHVtoLV.FormattingEnabled = true;
-            CmbHVtoLV.Location = new Point(234, 246);
-            CmbHVtoLV.Margin = new Padding(6);
+            CmbHVtoLV.Location = new Point(126, 115);
             CmbHVtoLV.Name = "CmbHVtoLV";
-            CmbHVtoLV.Size = new Size(192, 37);
+            CmbHVtoLV.Size = new Size(105, 23);
             CmbHVtoLV.TabIndex = 19;
             // 
             // CmbLVtoE
@@ -1748,10 +1713,9 @@ namespace Transformer
             CmbLVtoE.DropDownStyle = ComboBoxStyle.DropDownList;
             CmbLVtoE.Font = new Font("Microsoft Sans Serif", 9F, FontStyle.Bold);
             CmbLVtoE.FormattingEnabled = true;
-            CmbLVtoE.Location = new Point(234, 194);
-            CmbLVtoE.Margin = new Padding(6);
+            CmbLVtoE.Location = new Point(126, 91);
             CmbLVtoE.Name = "CmbLVtoE";
-            CmbLVtoE.Size = new Size(192, 37);
+            CmbLVtoE.Size = new Size(105, 23);
             CmbLVtoE.TabIndex = 20;
             // 
             // CmbHVtoE
@@ -1759,20 +1723,18 @@ namespace Transformer
             CmbHVtoE.DropDownStyle = ComboBoxStyle.DropDownList;
             CmbHVtoE.Font = new Font("Microsoft Sans Serif", 9F, FontStyle.Bold);
             CmbHVtoE.FormattingEnabled = true;
-            CmbHVtoE.Location = new Point(234, 142);
-            CmbHVtoE.Margin = new Padding(6);
+            CmbHVtoE.Location = new Point(126, 67);
             CmbHVtoE.Name = "CmbHVtoE";
-            CmbHVtoE.Size = new Size(192, 37);
+            CmbHVtoE.Size = new Size(105, 23);
             CmbHVtoE.TabIndex = 21;
             // 
             // label33
             // 
             label33.AutoSize = true;
             label33.Font = new Font("Microsoft Sans Serif", 9F, FontStyle.Bold);
-            label33.Location = new Point(67, 86);
-            label33.Margin = new Padding(6, 0, 6, 0);
+            label33.Location = new Point(36, 40);
             label33.Name = "label33";
-            label33.Size = new Size(157, 29);
+            label33.Size = new Size(85, 15);
             label33.TabIndex = 5;
             label33.Text = "Time (Sec) :";
             // 
@@ -1781,10 +1743,9 @@ namespace Transformer
             cmbTime.DropDownStyle = ComboBoxStyle.DropDownList;
             cmbTime.Font = new Font("Microsoft Sans Serif", 9F, FontStyle.Bold);
             cmbTime.FormattingEnabled = true;
-            cmbTime.Location = new Point(234, 86);
-            cmbTime.Margin = new Padding(6);
+            cmbTime.Location = new Point(126, 40);
             cmbTime.Name = "cmbTime";
-            cmbTime.Size = new Size(192, 37);
+            cmbTime.Size = new Size(105, 23);
             cmbTime.TabIndex = 15;
             // 
             // tabNoLoadLoss
@@ -1797,10 +1758,9 @@ namespace Transformer
             tabNoLoadLoss.Controls.Add(label34);
             tabNoLoadLoss.Controls.Add(label35);
             tabNoLoadLoss.Controls.Add(txtNoLoadLoss);
-            tabNoLoadLoss.Location = new Point(8, 43);
-            tabNoLoadLoss.Margin = new Padding(6);
+            tabNoLoadLoss.Location = new Point(4, 24);
             tabNoLoadLoss.Name = "tabNoLoadLoss";
-            tabNoLoadLoss.Size = new Size(2334, 398);
+            tabNoLoadLoss.Size = new Size(1257, 182);
             tabNoLoadLoss.TabIndex = 3;
             tabNoLoadLoss.Text = "No Load Loss";
             tabNoLoadLoss.UseVisualStyleBackColor = true;
@@ -1809,10 +1769,9 @@ namespace Transformer
             // 
             label37.AutoSize = true;
             label37.Font = new Font("Microsoft Sans Serif", 9F, FontStyle.Bold);
-            label37.Location = new Point(501, 242);
-            label37.Margin = new Padding(6, 0, 6, 0);
+            label37.Location = new Point(270, 113);
             label37.Name = "label37";
-            label37.Size = new Size(129, 29);
+            label37.Size = new Size(70, 15);
             label37.TabIndex = 23;
             label37.Text = "PT Ratio :";
             // 
@@ -1820,10 +1779,9 @@ namespace Transformer
             // 
             label36.AutoSize = true;
             label36.Font = new Font("Microsoft Sans Serif", 9F, FontStyle.Bold);
-            label36.Location = new Point(500, 178);
-            label36.Margin = new Padding(6, 0, 6, 0);
+            label36.Location = new Point(269, 83);
             label36.Name = "label36";
-            label36.Size = new Size(130, 29);
+            label36.Size = new Size(70, 15);
             label36.TabIndex = 23;
             label36.Text = "CT Ratio :";
             // 
@@ -1832,10 +1790,9 @@ namespace Transformer
             cmbPTRatio.DropDownStyle = ComboBoxStyle.DropDownList;
             cmbPTRatio.Font = new Font("Microsoft Sans Serif", 9F, FontStyle.Bold);
             cmbPTRatio.FormattingEnabled = true;
-            cmbPTRatio.Location = new Point(633, 241);
-            cmbPTRatio.Margin = new Padding(6);
+            cmbPTRatio.Location = new Point(341, 113);
             cmbPTRatio.Name = "cmbPTRatio";
-            cmbPTRatio.Size = new Size(200, 37);
+            cmbPTRatio.Size = new Size(110, 23);
             cmbPTRatio.TabIndex = 21;
             // 
             // cmbCTRatio
@@ -1843,19 +1800,17 @@ namespace Transformer
             cmbCTRatio.DropDownStyle = ComboBoxStyle.DropDownList;
             cmbCTRatio.Font = new Font("Microsoft Sans Serif", 9F, FontStyle.Bold);
             cmbCTRatio.FormattingEnabled = true;
-            cmbCTRatio.Location = new Point(633, 175);
-            cmbCTRatio.Margin = new Padding(6);
+            cmbCTRatio.Location = new Point(341, 82);
             cmbCTRatio.Name = "cmbCTRatio";
-            cmbCTRatio.Size = new Size(200, 37);
+            cmbCTRatio.Size = new Size(110, 23);
             cmbCTRatio.TabIndex = 22;
             // 
             // txtNoLoadCurrent
             // 
             txtNoLoadCurrent.Font = new Font("Microsoft Sans Serif", 9F, FontStyle.Bold);
-            txtNoLoadCurrent.Location = new Point(633, 111);
-            txtNoLoadCurrent.Margin = new Padding(6);
+            txtNoLoadCurrent.Location = new Point(341, 52);
             txtNoLoadCurrent.Name = "txtNoLoadCurrent";
-            txtNoLoadCurrent.Size = new Size(200, 35);
+            txtNoLoadCurrent.Size = new Size(110, 21);
             txtNoLoadCurrent.TabIndex = 20;
             txtNoLoadCurrent.Text = "3";
             // 
@@ -1863,10 +1818,9 @@ namespace Transformer
             // 
             label34.AutoSize = true;
             label34.Font = new Font("Microsoft Sans Serif", 9F, FontStyle.Bold);
-            label34.Location = new Point(55, 114);
-            label34.Margin = new Padding(6, 0, 6, 0);
+            label34.Location = new Point(30, 53);
             label34.Name = "label34";
-            label34.Size = new Size(575, 29);
+            label34.Size = new Size(317, 15);
             label34.TabIndex = 19;
             label34.Text = "Guaranteed No Load Current at 100% Load (%) :";
             // 
@@ -1874,20 +1828,18 @@ namespace Transformer
             // 
             label35.AutoSize = true;
             label35.Font = new Font("Microsoft Sans Serif", 9F, FontStyle.Bold);
-            label35.Location = new Point(86, 50);
-            label35.Margin = new Padding(6, 0, 6, 0);
+            label35.Location = new Point(46, 23);
             label35.Name = "label35";
-            label35.Size = new Size(544, 29);
+            label35.Size = new Size(300, 15);
             label35.TabIndex = 17;
             label35.Text = "Guaranteed No Load Loss at 100% Load (W) :";
             // 
             // txtNoLoadLoss
             // 
             txtNoLoadLoss.Font = new Font("Microsoft Sans Serif", 9F, FontStyle.Bold);
-            txtNoLoadLoss.Location = new Point(633, 47);
-            txtNoLoadLoss.Margin = new Padding(6);
+            txtNoLoadLoss.Location = new Point(341, 22);
             txtNoLoadLoss.Name = "txtNoLoadLoss";
-            txtNoLoadLoss.Size = new Size(200, 35);
+            txtNoLoadLoss.Size = new Size(110, 21);
             txtNoLoadLoss.TabIndex = 18;
             txtNoLoadLoss.Text = "100";
             // 
@@ -1910,10 +1862,9 @@ namespace Transformer
             tabLoadLoss.Controls.Add(label40);
             tabLoadLoss.Controls.Add(label41);
             tabLoadLoss.Controls.Add(txtGuaranteedLoadLoss50);
-            tabLoadLoss.Location = new Point(8, 43);
-            tabLoadLoss.Margin = new Padding(6);
+            tabLoadLoss.Location = new Point(4, 24);
             tabLoadLoss.Name = "tabLoadLoss";
-            tabLoadLoss.Size = new Size(2334, 398);
+            tabLoadLoss.Size = new Size(1257, 182);
             tabLoadLoss.TabIndex = 4;
             tabLoadLoss.Text = "Load Loss";
             // 
@@ -1925,9 +1876,11 @@ namespace Transformer
             groupBox5.Controls.Add(txtlltrip_W);
             groupBox5.Controls.Add(txtlltrip_V);
             groupBox5.Controls.Add(txtlltrip_U);
-            groupBox5.Location = new Point(1188, 268);
+            groupBox5.Location = new Point(640, 126);
+            groupBox5.Margin = new Padding(2, 1, 2, 1);
             groupBox5.Name = "groupBox5";
-            groupBox5.Size = new Size(861, 119);
+            groupBox5.Padding = new Padding(2, 1, 2, 1);
+            groupBox5.Size = new Size(464, 56);
             groupBox5.TabIndex = 38;
             groupBox5.TabStop = false;
             groupBox5.Text = "Current Trip(%)";
@@ -1936,10 +1889,9 @@ namespace Transformer
             // 
             label55.AutoSize = true;
             label55.Font = new Font("Microsoft Sans Serif", 9F, FontStyle.Bold);
-            label55.Location = new Point(619, 28);
-            label55.Margin = new Padding(6, 0, 6, 0);
+            label55.Location = new Point(333, 13);
             label55.Name = "label55";
-            label55.Size = new Size(31, 29);
+            label55.Size = new Size(16, 15);
             label55.TabIndex = 36;
             label55.Text = "C";
             // 
@@ -1947,10 +1899,9 @@ namespace Transformer
             // 
             label54.AutoSize = true;
             label54.Font = new Font("Microsoft Sans Serif", 9F, FontStyle.Bold);
-            label54.Location = new Point(420, 28);
-            label54.Margin = new Padding(6, 0, 6, 0);
+            label54.Location = new Point(226, 13);
             label54.Name = "label54";
-            label54.Size = new Size(30, 29);
+            label54.Size = new Size(16, 15);
             label54.TabIndex = 36;
             label54.Text = "B";
             // 
@@ -1958,40 +1909,36 @@ namespace Transformer
             // 
             label53.AutoSize = true;
             label53.Font = new Font("Microsoft Sans Serif", 9F, FontStyle.Bold);
-            label53.Location = new Point(230, 28);
-            label53.Margin = new Padding(6, 0, 6, 0);
+            label53.Location = new Point(124, 13);
             label53.Name = "label53";
-            label53.Size = new Size(29, 29);
+            label53.Size = new Size(15, 15);
             label53.TabIndex = 36;
             label53.Text = "A";
             // 
             // txtlltrip_W
             // 
             txtlltrip_W.Font = new Font("Microsoft Sans Serif", 9F, FontStyle.Bold);
-            txtlltrip_W.Location = new Point(578, 67);
-            txtlltrip_W.Margin = new Padding(6);
+            txtlltrip_W.Location = new Point(311, 31);
             txtlltrip_W.Name = "txtlltrip_W";
-            txtlltrip_W.Size = new Size(155, 35);
+            txtlltrip_W.Size = new Size(85, 21);
             txtlltrip_W.TabIndex = 34;
             txtlltrip_W.TextAlign = HorizontalAlignment.Center;
             // 
             // txtlltrip_V
             // 
             txtlltrip_V.Font = new Font("Microsoft Sans Serif", 9F, FontStyle.Bold);
-            txtlltrip_V.Location = new Point(366, 67);
-            txtlltrip_V.Margin = new Padding(6);
+            txtlltrip_V.Location = new Point(197, 31);
             txtlltrip_V.Name = "txtlltrip_V";
-            txtlltrip_V.Size = new Size(155, 35);
+            txtlltrip_V.Size = new Size(85, 21);
             txtlltrip_V.TabIndex = 34;
             txtlltrip_V.TextAlign = HorizontalAlignment.Center;
             // 
             // txtlltrip_U
             // 
             txtlltrip_U.Font = new Font("Microsoft Sans Serif", 9F, FontStyle.Bold);
-            txtlltrip_U.Location = new Point(173, 67);
-            txtlltrip_U.Margin = new Padding(6);
+            txtlltrip_U.Location = new Point(93, 31);
             txtlltrip_U.Name = "txtlltrip_U";
-            txtlltrip_U.Size = new Size(155, 35);
+            txtlltrip_U.Size = new Size(85, 21);
             txtlltrip_U.TabIndex = 34;
             txtlltrip_U.TextAlign = HorizontalAlignment.Center;
             // 
@@ -2001,9 +1948,11 @@ namespace Transformer
             grbCalculation.Controls.Add(Rdo1);
             grbCalculation.Controls.Add(Rdo3);
             grbCalculation.Controls.Add(radioButton2);
-            grbCalculation.Location = new Point(1188, 28);
+            grbCalculation.Location = new Point(640, 13);
+            grbCalculation.Margin = new Padding(2, 1, 2, 1);
             grbCalculation.Name = "grbCalculation";
-            grbCalculation.Size = new Size(861, 226);
+            grbCalculation.Padding = new Padding(2, 1, 2, 1);
+            grbCalculation.Size = new Size(464, 106);
             grbCalculation.TabIndex = 37;
             grbCalculation.TabStop = false;
             grbCalculation.Text = "Calculation Method";
@@ -2013,9 +1962,10 @@ namespace Transformer
             Rdo1.AutoSize = true;
             Rdo1.Checked = true;
             Rdo1.Font = new Font("Microsoft Sans Serif", 9F, FontStyle.Bold);
-            Rdo1.Location = new Point(37, 44);
+            Rdo1.Location = new Point(20, 21);
+            Rdo1.Margin = new Padding(2, 1, 2, 1);
             Rdo1.Name = "Rdo1";
-            Rdo1.Size = new Size(532, 33);
+            Rdo1.Size = new Size(293, 19);
             Rdo1.TabIndex = 0;
             Rdo1.TabStop = true;
             Rdo1.Text = "Load Loss  && %Z  based on Direct Method";
@@ -2026,9 +1976,10 @@ namespace Transformer
             Rdo3.AutoSize = true;
             Rdo3.Checked = true;
             Rdo3.Font = new Font("Microsoft Sans Serif", 9F, FontStyle.Bold);
-            Rdo3.Location = new Point(37, 144);
+            Rdo3.Location = new Point(20, 68);
+            Rdo3.Margin = new Padding(2, 1, 2, 1);
             Rdo3.Name = "Rdo3";
-            Rdo3.Size = new Size(489, 33);
+            Rdo3.Size = new Size(270, 19);
             Rdo3.TabIndex = 0;
             Rdo3.TabStop = true;
             Rdo3.Text = "Load Loss && %Z  based on I²R Method";
@@ -2039,9 +1990,10 @@ namespace Transformer
             radioButton2.AutoSize = true;
             radioButton2.Checked = true;
             radioButton2.Font = new Font("Microsoft Sans Serif", 9F, FontStyle.Bold);
-            radioButton2.Location = new Point(37, 96);
+            radioButton2.Location = new Point(20, 45);
+            radioButton2.Margin = new Padding(2, 1, 2, 1);
             radioButton2.Name = "radioButton2";
-            radioButton2.Size = new Size(797, 33);
+            radioButton2.Size = new Size(440, 19);
             radioButton2.TabIndex = 0;
             radioButton2.TabStop = true;
             radioButton2.Text = "Load Loss Based on I²R Method and %Z Based on Direct Method";
@@ -2051,10 +2003,9 @@ namespace Transformer
             // 
             label42.AutoSize = true;
             label42.Font = new Font("Microsoft Sans Serif", 9F, FontStyle.Bold);
-            label42.Location = new Point(791, 109);
-            label42.Margin = new Padding(6, 0, 6, 0);
+            label42.Location = new Point(426, 51);
             label42.Name = "label42";
-            label42.Size = new Size(129, 29);
+            label42.Size = new Size(70, 15);
             label42.TabIndex = 35;
             label42.Text = "PT Ratio :";
             // 
@@ -2062,10 +2013,9 @@ namespace Transformer
             // 
             label43.AutoSize = true;
             label43.Font = new Font("Microsoft Sans Serif", 9F, FontStyle.Bold);
-            label43.Location = new Point(789, 47);
-            label43.Margin = new Padding(6, 0, 6, 0);
+            label43.Location = new Point(425, 22);
             label43.Name = "label43";
-            label43.Size = new Size(130, 29);
+            label43.Size = new Size(70, 15);
             label43.TabIndex = 36;
             label43.Text = "CT Ratio :";
             // 
@@ -2073,9 +2023,10 @@ namespace Transformer
             // 
             chkTotalLoss75.AutoSize = true;
             chkTotalLoss75.Font = new Font("Microsoft Sans Serif", 9F, FontStyle.Bold);
-            chkTotalLoss75.Location = new Point(254, 345);
+            chkTotalLoss75.Location = new Point(137, 162);
+            chkTotalLoss75.Margin = new Padding(2, 1, 2, 1);
             chkTotalLoss75.Name = "chkTotalLoss75";
-            chkTotalLoss75.Size = new Size(465, 33);
+            chkTotalLoss75.Size = new Size(254, 19);
             chkTotalLoss75.TabIndex = 34;
             chkTotalLoss75.Text = "Show Total Loss At 75% C Load (W)";
             chkTotalLoss75.UseVisualStyleBackColor = true;
@@ -2084,9 +2035,10 @@ namespace Transformer
             // 
             chkTotalLoss100.AutoSize = true;
             chkTotalLoss100.Font = new Font("Microsoft Sans Serif", 9F, FontStyle.Bold);
-            chkTotalLoss100.Location = new Point(265, 296);
+            chkTotalLoss100.Location = new Point(143, 139);
+            chkTotalLoss100.Margin = new Padding(2, 1, 2, 1);
             chkTotalLoss100.Name = "chkTotalLoss100";
-            chkTotalLoss100.Size = new Size(454, 33);
+            chkTotalLoss100.Size = new Size(249, 19);
             chkTotalLoss100.TabIndex = 34;
             chkTotalLoss100.Text = "Show Total Loss At 100% Load (W)";
             chkTotalLoss100.UseVisualStyleBackColor = true;
@@ -2094,20 +2046,18 @@ namespace Transformer
             // txtTolerenceImpedence
             // 
             txtTolerenceImpedence.Font = new Font("Microsoft Sans Serif", 9F, FontStyle.Bold);
-            txtTolerenceImpedence.Location = new Point(564, 233);
-            txtTolerenceImpedence.Margin = new Padding(6);
+            txtTolerenceImpedence.Location = new Point(304, 109);
             txtTolerenceImpedence.Name = "txtTolerenceImpedence";
-            txtTolerenceImpedence.Size = new Size(155, 35);
+            txtTolerenceImpedence.Size = new Size(85, 21);
             txtTolerenceImpedence.TabIndex = 33;
             txtTolerenceImpedence.Text = "100";
             // 
             // txtGuaranteedImpedence
             // 
             txtGuaranteedImpedence.Font = new Font("Microsoft Sans Serif", 9F, FontStyle.Bold);
-            txtGuaranteedImpedence.Location = new Point(564, 170);
-            txtGuaranteedImpedence.Margin = new Padding(6);
+            txtGuaranteedImpedence.Location = new Point(304, 80);
             txtGuaranteedImpedence.Name = "txtGuaranteedImpedence";
-            txtGuaranteedImpedence.Size = new Size(155, 35);
+            txtGuaranteedImpedence.Size = new Size(85, 21);
             txtGuaranteedImpedence.TabIndex = 32;
             txtGuaranteedImpedence.Text = "100";
             // 
@@ -2115,10 +2065,9 @@ namespace Transformer
             // 
             label38.AutoSize = true;
             label38.Font = new Font("Microsoft Sans Serif", 9F, FontStyle.Bold);
-            label38.Location = new Point(246, 233);
-            label38.Margin = new Padding(6, 0, 6, 0);
+            label38.Location = new Point(132, 109);
             label38.Name = "label38";
-            label38.Size = new Size(332, 29);
+            label38.Size = new Size(180, 15);
             label38.TabIndex = 30;
             label38.Text = "Tolerence Impedence (%) :";
             // 
@@ -2126,10 +2075,9 @@ namespace Transformer
             // 
             label39.AutoSize = true;
             label39.Font = new Font("Microsoft Sans Serif", 9F, FontStyle.Bold);
-            label39.Location = new Point(230, 171);
-            label39.Margin = new Padding(6, 0, 6, 0);
+            label39.Location = new Point(124, 80);
             label39.Name = "label39";
-            label39.Size = new Size(348, 29);
+            label39.Size = new Size(191, 15);
             label39.TabIndex = 31;
             label39.Text = "Guaranteed Impedence (%) :";
             // 
@@ -2138,10 +2086,9 @@ namespace Transformer
             cmbPTRatioLoadLoss.DropDownStyle = ComboBoxStyle.DropDownList;
             cmbPTRatioLoadLoss.Font = new Font("Microsoft Sans Serif", 9F, FontStyle.Bold);
             cmbPTRatioLoadLoss.FormattingEnabled = true;
-            cmbPTRatioLoadLoss.Location = new Point(932, 107);
-            cmbPTRatioLoadLoss.Margin = new Padding(6);
+            cmbPTRatioLoadLoss.Location = new Point(502, 50);
             cmbPTRatioLoadLoss.Name = "cmbPTRatioLoadLoss";
-            cmbPTRatioLoadLoss.Size = new Size(205, 37);
+            cmbPTRatioLoadLoss.Size = new Size(112, 23);
             cmbPTRatioLoadLoss.TabIndex = 28;
             // 
             // cmbCTRatioLoadLoss
@@ -2149,19 +2096,17 @@ namespace Transformer
             cmbCTRatioLoadLoss.DropDownStyle = ComboBoxStyle.DropDownList;
             cmbCTRatioLoadLoss.Font = new Font("Microsoft Sans Serif", 9F, FontStyle.Bold);
             cmbCTRatioLoadLoss.FormattingEnabled = true;
-            cmbCTRatioLoadLoss.Location = new Point(932, 44);
-            cmbCTRatioLoadLoss.Margin = new Padding(6);
+            cmbCTRatioLoadLoss.Location = new Point(502, 21);
             cmbCTRatioLoadLoss.Name = "cmbCTRatioLoadLoss";
-            cmbCTRatioLoadLoss.Size = new Size(205, 37);
+            cmbCTRatioLoadLoss.Size = new Size(112, 23);
             cmbCTRatioLoadLoss.TabIndex = 29;
             // 
             // txtGuaranteedLoadLoss100
             // 
             txtGuaranteedLoadLoss100.Font = new Font("Microsoft Sans Serif", 9F, FontStyle.Bold);
-            txtGuaranteedLoadLoss100.Location = new Point(564, 107);
-            txtGuaranteedLoadLoss100.Margin = new Padding(6);
+            txtGuaranteedLoadLoss100.Location = new Point(304, 50);
             txtGuaranteedLoadLoss100.Name = "txtGuaranteedLoadLoss100";
-            txtGuaranteedLoadLoss100.Size = new Size(155, 35);
+            txtGuaranteedLoadLoss100.Size = new Size(85, 21);
             txtGuaranteedLoadLoss100.TabIndex = 27;
             txtGuaranteedLoadLoss100.Text = "100";
             // 
@@ -2169,10 +2114,9 @@ namespace Transformer
             // 
             label40.AutoSize = true;
             label40.Font = new Font("Microsoft Sans Serif", 9F, FontStyle.Bold);
-            label40.Location = new Point(73, 109);
-            label40.Margin = new Padding(6, 0, 6, 0);
+            label40.Location = new Point(39, 51);
             label40.Name = "label40";
-            label40.Size = new Size(505, 29);
+            label40.Size = new Size(278, 15);
             label40.TabIndex = 26;
             label40.Text = "Guaranteed Total Loss at 100% Load (W) :";
             // 
@@ -2180,30 +2124,27 @@ namespace Transformer
             // 
             label41.AutoSize = true;
             label41.Font = new Font("Microsoft Sans Serif", 9F, FontStyle.Bold);
-            label41.Location = new Point(87, 47);
-            label41.Margin = new Padding(6, 0, 6, 0);
+            label41.Location = new Point(47, 22);
             label41.Name = "label41";
-            label41.Size = new Size(491, 29);
+            label41.Size = new Size(270, 15);
             label41.TabIndex = 24;
             label41.Text = "Guaranteed Total Loss at 50% Load (W) :";
             // 
             // txtGuaranteedLoadLoss50
             // 
             txtGuaranteedLoadLoss50.Font = new Font("Microsoft Sans Serif", 9F, FontStyle.Bold);
-            txtGuaranteedLoadLoss50.Location = new Point(564, 44);
-            txtGuaranteedLoadLoss50.Margin = new Padding(6);
+            txtGuaranteedLoadLoss50.Location = new Point(304, 21);
             txtGuaranteedLoadLoss50.Name = "txtGuaranteedLoadLoss50";
-            txtGuaranteedLoadLoss50.Size = new Size(155, 35);
+            txtGuaranteedLoadLoss50.Size = new Size(85, 21);
             txtGuaranteedLoadLoss50.TabIndex = 25;
             txtGuaranteedLoadLoss50.Text = "100";
             // 
             // tabIOVT
             // 
             tabIOVT.Controls.Add(groupBox3);
-            tabIOVT.Location = new Point(8, 43);
-            tabIOVT.Margin = new Padding(6);
+            tabIOVT.Location = new Point(4, 24);
             tabIOVT.Name = "tabIOVT";
-            tabIOVT.Size = new Size(2334, 398);
+            tabIOVT.Size = new Size(1257, 182);
             tabIOVT.TabIndex = 5;
             tabIOVT.Text = "IOVT & Separate Source";
             tabIOVT.UseVisualStyleBackColor = true;
@@ -2220,9 +2161,11 @@ namespace Transformer
             groupBox3.Controls.Add(cmbPtRatioiovt);
             groupBox3.Controls.Add(cmbCtRatioiovt);
             groupBox3.Font = new Font("Microsoft Sans Serif", 10F, FontStyle.Bold);
-            groupBox3.Location = new Point(85, 41);
+            groupBox3.Location = new Point(46, 19);
+            groupBox3.Margin = new Padding(2, 1, 2, 1);
             groupBox3.Name = "groupBox3";
-            groupBox3.Size = new Size(887, 317);
+            groupBox3.Padding = new Padding(2, 1, 2, 1);
+            groupBox3.Size = new Size(478, 149);
             groupBox3.TabIndex = 0;
             groupBox3.TabStop = false;
             groupBox3.Text = "IOVT";
@@ -2236,9 +2179,11 @@ namespace Transformer
             groupBox4.Controls.Add(txtHviovt);
             groupBox4.Controls.Add(label50);
             groupBox4.Font = new Font("Microsoft Sans Serif", 9F, FontStyle.Bold);
-            groupBox4.Location = new Point(391, 49);
+            groupBox4.Location = new Point(211, 23);
+            groupBox4.Margin = new Padding(2, 1, 2, 1);
             groupBox4.Name = "groupBox4";
-            groupBox4.Size = new Size(468, 235);
+            groupBox4.Padding = new Padding(2, 1, 2, 1);
+            groupBox4.Size = new Size(252, 110);
             groupBox4.TabIndex = 45;
             groupBox4.TabStop = false;
             groupBox4.Text = "Seperate Source Voltage Test";
@@ -2247,10 +2192,9 @@ namespace Transformer
             // 
             label48.AutoSize = true;
             label48.Font = new Font("Microsoft Sans Serif", 9F, FontStyle.Bold);
-            label48.Location = new Point(31, 62);
-            label48.Margin = new Padding(6, 0, 6, 0);
+            label48.Location = new Point(17, 29);
             label48.Name = "label48";
-            label48.Size = new Size(150, 29);
+            label48.Size = new Size(81, 15);
             label48.TabIndex = 39;
             label48.Text = "Time (Sec):";
             // 
@@ -2259,19 +2203,17 @@ namespace Transformer
             cmbTimeiovt.DropDownStyle = ComboBoxStyle.DropDownList;
             cmbTimeiovt.Font = new Font("Microsoft Sans Serif", 9F, FontStyle.Bold);
             cmbTimeiovt.FormattingEnabled = true;
-            cmbTimeiovt.Location = new Point(209, 62);
-            cmbTimeiovt.Margin = new Padding(6);
+            cmbTimeiovt.Location = new Point(113, 29);
             cmbTimeiovt.Name = "cmbTimeiovt";
-            cmbTimeiovt.Size = new Size(203, 37);
+            cmbTimeiovt.Size = new Size(111, 23);
             cmbTimeiovt.TabIndex = 38;
             // 
             // txtLviovt
             // 
             txtLviovt.Font = new Font("Microsoft Sans Serif", 9F, FontStyle.Bold);
-            txtLviovt.Location = new Point(209, 174);
-            txtLviovt.Margin = new Padding(6);
+            txtLviovt.Location = new Point(113, 82);
             txtLviovt.Name = "txtLviovt";
-            txtLviovt.Size = new Size(203, 35);
+            txtLviovt.Size = new Size(111, 21);
             txtLviovt.TabIndex = 42;
             txtLviovt.Text = "3";
             // 
@@ -2279,20 +2221,18 @@ namespace Transformer
             // 
             label49.AutoSize = true;
             label49.Font = new Font("Microsoft Sans Serif", 9F, FontStyle.Bold);
-            label49.Location = new Point(77, 120);
-            label49.Margin = new Padding(6, 0, 6, 0);
+            label49.Location = new Point(41, 56);
             label49.Name = "label49";
-            label49.Size = new Size(104, 29);
+            label49.Size = new Size(56, 15);
             label49.TabIndex = 40;
             label49.Text = "Hv (Kv):";
             // 
             // txtHviovt
             // 
             txtHviovt.Font = new Font("Microsoft Sans Serif", 9F, FontStyle.Bold);
-            txtHviovt.Location = new Point(209, 120);
-            txtHviovt.Margin = new Padding(6);
+            txtHviovt.Location = new Point(113, 56);
             txtHviovt.Name = "txtHviovt";
-            txtHviovt.Size = new Size(203, 35);
+            txtHviovt.Size = new Size(111, 21);
             txtHviovt.TabIndex = 41;
             txtHviovt.Text = "28";
             // 
@@ -2300,10 +2240,9 @@ namespace Transformer
             // 
             label50.AutoSize = true;
             label50.Font = new Font("Microsoft Sans Serif", 9F, FontStyle.Bold);
-            label50.Location = new Point(81, 174);
-            label50.Margin = new Padding(6, 0, 6, 0);
+            label50.Location = new Point(44, 82);
             label50.Name = "label50";
-            label50.Size = new Size(100, 29);
+            label50.Size = new Size(54, 15);
             label50.TabIndex = 39;
             label50.Text = "Lv (Kv):";
             // 
@@ -2311,10 +2250,9 @@ namespace Transformer
             // 
             label44.AutoSize = true;
             label44.Font = new Font("Microsoft Sans Serif", 9F, FontStyle.Bold);
-            label44.Location = new Point(57, 216);
-            label44.Margin = new Padding(6, 0, 6, 0);
+            label44.Location = new Point(31, 101);
             label44.Name = "label44";
-            label44.Size = new Size(129, 29);
+            label44.Size = new Size(70, 15);
             label44.TabIndex = 43;
             label44.Text = "PT Ratio :";
             // 
@@ -2322,41 +2260,38 @@ namespace Transformer
             // 
             label45.AutoSize = true;
             label45.Font = new Font("Microsoft Sans Serif", 9F, FontStyle.Bold);
-            label45.Location = new Point(55, 164);
-            label45.Margin = new Padding(6, 0, 6, 0);
+            label45.Location = new Point(30, 77);
             label45.Name = "label45";
-            label45.Size = new Size(130, 29);
+            label45.Size = new Size(70, 15);
             label45.TabIndex = 44;
             label45.Text = "CT Ratio :";
             // 
             // txtTimeiovt
             // 
             txtTimeiovt.Font = new Font("Microsoft Sans Serif", 9F, FontStyle.Bold);
-            txtTimeiovt.Location = new Point(197, 111);
-            txtTimeiovt.Margin = new Padding(6);
+            txtTimeiovt.Location = new Point(106, 52);
             txtTimeiovt.Name = "txtTimeiovt";
-            txtTimeiovt.Size = new Size(185, 35);
+            txtTimeiovt.Size = new Size(101, 21);
             txtTimeiovt.TabIndex = 42;
             txtTimeiovt.Text = "40";
             // 
             // txtFreqiovt
             // 
             txtFreqiovt.Font = new Font("Microsoft Sans Serif", 9F, FontStyle.Bold);
-            txtFreqiovt.Location = new Point(197, 56);
-            txtFreqiovt.Margin = new Padding(6);
+            txtFreqiovt.Location = new Point(106, 26);
             txtFreqiovt.Name = "txtFreqiovt";
-            txtFreqiovt.Size = new Size(185, 35);
+            txtFreqiovt.Size = new Size(101, 21);
             txtFreqiovt.TabIndex = 41;
             txtFreqiovt.Text = "150";
+            txtFreqiovt.TextChanged += txtFreqiovt_TextChanged;
             // 
             // label46
             // 
             label46.AutoSize = true;
             label46.Font = new Font("Microsoft Sans Serif", 9F, FontStyle.Bold);
-            label46.Location = new Point(40, 112);
-            label46.Margin = new Padding(6, 0, 6, 0);
+            label46.Location = new Point(22, 52);
             label46.Name = "label46";
-            label46.Size = new Size(150, 29);
+            label46.Size = new Size(81, 15);
             label46.TabIndex = 39;
             label46.Text = "Time (Sec):";
             // 
@@ -2364,10 +2299,9 @@ namespace Transformer
             // 
             label47.AutoSize = true;
             label47.Font = new Font("Microsoft Sans Serif", 9F, FontStyle.Bold);
-            label47.Location = new Point(55, 60);
-            label47.Margin = new Padding(6, 0, 6, 0);
+            label47.Location = new Point(30, 28);
             label47.Name = "label47";
-            label47.Size = new Size(130, 29);
+            label47.Size = new Size(71, 15);
             label47.TabIndex = 40;
             label47.Text = "Freq (Hz):";
             // 
@@ -2376,10 +2310,9 @@ namespace Transformer
             cmbPtRatioiovt.DropDownStyle = ComboBoxStyle.DropDownList;
             cmbPtRatioiovt.Font = new Font("Microsoft Sans Serif", 9F, FontStyle.Bold);
             cmbPtRatioiovt.FormattingEnabled = true;
-            cmbPtRatioiovt.Location = new Point(197, 217);
-            cmbPtRatioiovt.Margin = new Padding(6);
+            cmbPtRatioiovt.Location = new Point(106, 102);
             cmbPtRatioiovt.Name = "cmbPtRatioiovt";
-            cmbPtRatioiovt.Size = new Size(185, 37);
+            cmbPtRatioiovt.Size = new Size(101, 23);
             cmbPtRatioiovt.TabIndex = 37;
             // 
             // cmbCtRatioiovt
@@ -2387,28 +2320,27 @@ namespace Transformer
             cmbCtRatioiovt.DropDownStyle = ComboBoxStyle.DropDownList;
             cmbCtRatioiovt.Font = new Font("Microsoft Sans Serif", 9F, FontStyle.Bold);
             cmbCtRatioiovt.FormattingEnabled = true;
-            cmbCtRatioiovt.Location = new Point(197, 166);
-            cmbCtRatioiovt.Margin = new Padding(6);
+            cmbCtRatioiovt.Location = new Point(106, 78);
             cmbCtRatioiovt.Name = "cmbCtRatioiovt";
-            cmbCtRatioiovt.Size = new Size(185, 37);
+            cmbCtRatioiovt.Size = new Size(101, 23);
             cmbCtRatioiovt.TabIndex = 38;
             // 
             // tabNote
             // 
             tabNote.Controls.Add(txtNotes);
-            tabNote.Location = new Point(8, 43);
-            tabNote.Margin = new Padding(6);
+            tabNote.Location = new Point(4, 24);
             tabNote.Name = "tabNote";
-            tabNote.Size = new Size(2334, 398);
+            tabNote.Size = new Size(1257, 182);
             tabNote.TabIndex = 6;
             tabNote.Text = "Note";
             tabNote.UseVisualStyleBackColor = true;
             // 
             // txtNotes
             // 
-            txtNotes.Location = new Point(28, 48);
+            txtNotes.Location = new Point(15, 22);
+            txtNotes.Margin = new Padding(2, 1, 2, 1);
             txtNotes.Name = "txtNotes";
-            txtNotes.Size = new Size(1469, 274);
+            txtNotes.Size = new Size(793, 131);
             txtNotes.TabIndex = 0;
             txtNotes.Text = "";
             // 
@@ -2426,10 +2358,8 @@ namespace Transformer
             pnlFirst.Controls.Add(label31);
             pnlFirst.Controls.Add(lblPONo);
             pnlFirst.Controls.Add(txtSerialNumber);
-            pnlFirst.Controls.Add(txtManufacturer);
             pnlFirst.Controls.Add(lblReviewedBy);
             pnlFirst.Controls.Add(txtWitness1);
-            pnlFirst.Controls.Add(txtPONo);
             pnlFirst.Controls.Add(cmbTestedBy);
             pnlFirst.Controls.Add(lblPODate);
             pnlFirst.Controls.Add(lblTestedBy);
@@ -2442,17 +2372,21 @@ namespace Transformer
             pnlFirst.Controls.Add(numTransformers);
             pnlFirst.Controls.Add(lblDesignData);
             pnlFirst.Controls.Add(chkAutoSerial);
-            pnlFirst.Location = new Point(43, 80);
+            pnlFirst.Controls.Add(cmbPONo);
+            pnlFirst.Controls.Add(cmbManufacturer);
+            pnlFirst.Location = new Point(23, 38);
+            pnlFirst.Margin = new Padding(2, 1, 2, 1);
             pnlFirst.Name = "pnlFirst";
-            pnlFirst.Size = new Size(2352, 305);
+            pnlFirst.Size = new Size(1267, 144);
             pnlFirst.TabIndex = 5;
             // 
             // btnClear
             // 
             btnClear.Font = new Font("Microsoft Sans Serif", 9F, FontStyle.Bold);
-            btnClear.Location = new Point(507, 137);
+            btnClear.Location = new Point(273, 64);
+            btnClear.Margin = new Padding(2, 1, 2, 1);
             btnClear.Name = "btnClear";
-            btnClear.Size = new Size(90, 46);
+            btnClear.Size = new Size(48, 22);
             btnClear.TabIndex = 23;
             btnClear.Text = "Clear";
             btnClear.UseVisualStyleBackColor = true;
@@ -2461,9 +2395,10 @@ namespace Transformer
             // btngenerate
             // 
             btngenerate.Font = new Font("Microsoft Sans Serif", 9F, FontStyle.Bold);
-            btngenerate.Location = new Point(1339, 78);
+            btngenerate.Location = new Point(721, 37);
+            btngenerate.Margin = new Padding(2, 1, 2, 1);
             btngenerate.Name = "btngenerate";
-            btngenerate.Size = new Size(150, 46);
+            btngenerate.Size = new Size(81, 22);
             btngenerate.TabIndex = 23;
             btngenerate.Text = "Generate";
             btngenerate.UseVisualStyleBackColor = true;
@@ -2473,10 +2408,9 @@ namespace Transformer
             // 
             chkTotalLoss.AutoSize = true;
             chkTotalLoss.Font = new Font("Microsoft Sans Serif", 9F, FontStyle.Bold);
-            chkTotalLoss.Location = new Point(1767, 233);
-            chkTotalLoss.Margin = new Padding(6);
+            chkTotalLoss.Location = new Point(951, 109);
             chkTotalLoss.Name = "chkTotalLoss";
-            chkTotalLoss.Size = new Size(250, 33);
+            chkTotalLoss.Size = new Size(137, 19);
             chkTotalLoss.TabIndex = 13;
             chkTotalLoss.Text = "Total Loss @50%";
             chkTotalLoss.UseVisualStyleBackColor = true;
@@ -2485,20 +2419,18 @@ namespace Transformer
             // 
             dtpPODate.Font = new Font("Microsoft Sans Serif", 9F, FontStyle.Bold);
             dtpPODate.Format = DateTimePickerFormat.Short;
-            dtpPODate.Location = new Point(1100, 23);
-            dtpPODate.Margin = new Padding(6);
+            dtpPODate.Location = new Point(592, 6);
             dtpPODate.Name = "dtpPODate";
-            dtpPODate.Size = new Size(275, 35);
+            dtpPODate.Size = new Size(150, 21);
             dtpPODate.TabIndex = 3;
             // 
             // chkEfficiencyReg
             // 
             chkEfficiencyReg.AutoSize = true;
             chkEfficiencyReg.Font = new Font("Microsoft Sans Serif", 9F, FontStyle.Bold);
-            chkEfficiencyReg.Location = new Point(1767, 173);
-            chkEfficiencyReg.Margin = new Padding(6);
+            chkEfficiencyReg.Location = new Point(951, 81);
             chkEfficiencyReg.Name = "chkEfficiencyReg";
-            chkEfficiencyReg.Size = new Size(290, 33);
+            chkEfficiencyReg.Size = new Size(161, 19);
             chkEfficiencyReg.TabIndex = 12;
             chkEfficiencyReg.Text = "Efficiency Regulation";
             chkEfficiencyReg.UseVisualStyleBackColor = true;
@@ -2507,12 +2439,11 @@ namespace Transformer
             // 
             lblManufacturer.AutoSize = true;
             lblManufacturer.Font = new Font("Microsoft Sans Serif", 9F, FontStyle.Bold);
-            lblManufacturer.Location = new Point(73, 26);
-            lblManufacturer.Margin = new Padding(6, 0, 6, 0);
+            lblManufacturer.Location = new Point(39, 10);
             lblManufacturer.Name = "lblManufacturer";
-            lblManufacturer.Size = new Size(171, 29);
+            lblManufacturer.Size = new Size(76, 15);
             lblManufacturer.TabIndex = 0;
-            lblManufacturer.Text = "Manufacturer:";
+            lblManufacturer.Text = "Customer :";
             // 
             // cmbReviewedBy
             // 
@@ -2521,10 +2452,9 @@ namespace Transformer
             cmbReviewedBy.Font = new Font("Microsoft Sans Serif", 9F, FontStyle.Bold);
             cmbReviewedBy.FormattingEnabled = true;
             cmbReviewedBy.Items.AddRange(new object[] { "XXX" });
-            cmbReviewedBy.Location = new Point(958, 202);
-            cmbReviewedBy.Margin = new Padding(6);
+            cmbReviewedBy.Location = new Point(516, 95);
             cmbReviewedBy.Name = "cmbReviewedBy";
-            cmbReviewedBy.Size = new Size(326, 37);
+            cmbReviewedBy.Size = new Size(177, 23);
             cmbReviewedBy.TabIndex = 10;
             cmbReviewedBy.SelectedIndexChanged += cmbReviewedBy_SelectedIndexChanged;
             // 
@@ -2532,10 +2462,9 @@ namespace Transformer
             // 
             label31.AutoSize = true;
             label31.Font = new Font("Microsoft Sans Serif", 9F, FontStyle.Bold);
-            label31.Location = new Point(88, 259);
-            label31.Margin = new Padding(6, 0, 6, 0);
+            label31.Location = new Point(47, 121);
             label31.Name = "label31";
-            label31.Size = new Size(166, 29);
+            label31.Size = new Size(89, 15);
             label31.TabIndex = 2;
             label31.Text = "Checked By :";
             // 
@@ -2543,10 +2472,9 @@ namespace Transformer
             // 
             lblPONo.AutoSize = true;
             lblPONo.Font = new Font("Microsoft Sans Serif", 9F, FontStyle.Bold);
-            lblPONo.Location = new Point(602, 23);
-            lblPONo.Margin = new Padding(6, 0, 6, 0);
+            lblPONo.Location = new Point(324, 9);
             lblPONo.Name = "lblPONo";
-            lblPONo.Size = new Size(98, 29);
+            lblPONo.Size = new Size(52, 15);
             lblPONo.TabIndex = 2;
             lblPONo.Text = "PO No:";
             // 
@@ -2554,31 +2482,32 @@ namespace Transformer
             // 
             txtSerialNumber.BorderStyle = BorderStyle.FixedSingle;
             txtSerialNumber.Font = new Font("Microsoft Sans Serif", 9F, FontStyle.Bold);
-            txtSerialNumber.Location = new Point(958, 78);
-            txtSerialNumber.Margin = new Padding(6);
+            txtSerialNumber.Location = new Point(516, 37);
             txtSerialNumber.Name = "txtSerialNumber";
-            txtSerialNumber.Size = new Size(326, 35);
+            txtSerialNumber.Size = new Size(176, 21);
             txtSerialNumber.TabIndex = 1;
             txtSerialNumber.Visible = false;
             // 
-            // txtManufacturer
+            // cmbManufacturer
             // 
-            txtManufacturer.BorderStyle = BorderStyle.FixedSingle;
-            txtManufacturer.Font = new Font("Microsoft Sans Serif", 9F, FontStyle.Bold);
-            txtManufacturer.Location = new Point(256, 23);
-            txtManufacturer.Margin = new Padding(6);
-            txtManufacturer.Name = "txtManufacturer";
-            txtManufacturer.Size = new Size(291, 35);
-            txtManufacturer.TabIndex = 1;
+            cmbManufacturer.AutoCompleteMode = AutoCompleteMode.SuggestAppend;
+            cmbManufacturer.AutoCompleteSource = AutoCompleteSource.ListItems;
+            cmbManufacturer.DropDownStyle = ComboBoxStyle.Simple;
+            cmbManufacturer.Font = new Font("Microsoft Sans Serif", 9F, FontStyle.Bold);
+            cmbManufacturer.FormattingEnabled = true;
+            cmbManufacturer.Location = new Point(138, 6);
+            cmbManufacturer.Name = "cmbManufacturer";
+            cmbManufacturer.Size = new Size(158, 37);
+            cmbManufacturer.TabIndex = 1;
+            cmbManufacturer.TextChanged += cmbManufacturer_TextChanged;
             // 
             // lblReviewedBy
             // 
             lblReviewedBy.AutoSize = true;
             lblReviewedBy.Font = new Font("Microsoft Sans Serif", 9F, FontStyle.Bold);
-            lblReviewedBy.Location = new Point(770, 201);
-            lblReviewedBy.Margin = new Padding(6, 0, 6, 0);
+            lblReviewedBy.Location = new Point(415, 94);
             lblReviewedBy.Name = "lblReviewedBy";
-            lblReviewedBy.Size = new Size(168, 29);
+            lblReviewedBy.Size = new Size(89, 15);
             lblReviewedBy.TabIndex = 17;
             lblReviewedBy.Text = "Approved By:";
             // 
@@ -2586,21 +2515,24 @@ namespace Transformer
             // 
             txtWitness1.BorderStyle = BorderStyle.FixedSingle;
             txtWitness1.Font = new Font("Microsoft Sans Serif", 9F, FontStyle.Bold);
-            txtWitness1.Location = new Point(256, 255);
-            txtWitness1.Margin = new Padding(6);
+            txtWitness1.Location = new Point(138, 120);
             txtWitness1.Name = "txtWitness1";
-            txtWitness1.Size = new Size(243, 35);
+            txtWitness1.Size = new Size(132, 21);
             txtWitness1.TabIndex = 11;
             // 
-            // txtPONo
+            // cmbPONo
             // 
-            txtPONo.BorderStyle = BorderStyle.FixedSingle;
-            txtPONo.Font = new Font("Microsoft Sans Serif", 9F, FontStyle.Bold);
-            txtPONo.Location = new Point(707, 23);
-            txtPONo.Margin = new Padding(6);
-            txtPONo.Name = "txtPONo";
-            txtPONo.Size = new Size(219, 35);
-            txtPONo.TabIndex = 2;
+            cmbPONo.AutoCompleteMode = AutoCompleteMode.SuggestAppend;
+            cmbPONo.AutoCompleteSource = AutoCompleteSource.ListItems;
+            cmbPONo.DropDownStyle = ComboBoxStyle.Simple;
+            cmbPONo.Font = new Font("Microsoft Sans Serif", 9F, FontStyle.Bold);
+            cmbPONo.FormattingEnabled = true;
+            cmbPONo.Location = new Point(381, 6);
+            cmbPONo.Name = "cmbPONo";
+            cmbPONo.Size = new Size(119, 37);
+            cmbPONo.TabIndex = 2;
+            cmbPONo.SelectedIndexChanged += cmbPONo_SelectedIndexChanged;
+            cmbPONo.TextChanged += cmbPONo_TextChanged;
             // 
             // cmbTestedBy
             // 
@@ -2608,20 +2540,18 @@ namespace Transformer
             cmbTestedBy.Font = new Font("Microsoft Sans Serif", 9F, FontStyle.Bold);
             cmbTestedBy.FormattingEnabled = true;
             cmbTestedBy.Items.AddRange(new object[] { "ABC", "XYZ\t" });
-            cmbTestedBy.Location = new Point(256, 196);
-            cmbTestedBy.Margin = new Padding(6);
+            cmbTestedBy.Location = new Point(138, 92);
             cmbTestedBy.Name = "cmbTestedBy";
-            cmbTestedBy.Size = new Size(243, 37);
+            cmbTestedBy.Size = new Size(133, 23);
             cmbTestedBy.TabIndex = 9;
             // 
             // lblPODate
             // 
             lblPODate.AutoSize = true;
             lblPODate.Font = new Font("Microsoft Sans Serif", 9F, FontStyle.Bold);
-            lblPODate.Location = new Point(947, 23);
-            lblPODate.Margin = new Padding(6, 0, 6, 0);
+            lblPODate.Location = new Point(510, 6);
             lblPODate.Name = "lblPODate";
-            lblPODate.Size = new Size(118, 29);
+            lblPODate.Size = new Size(64, 15);
             lblPODate.TabIndex = 4;
             lblPODate.Text = "PO Date:";
             // 
@@ -2629,10 +2559,9 @@ namespace Transformer
             // 
             lblTestedBy.AutoSize = true;
             lblTestedBy.Font = new Font("Microsoft Sans Serif", 9F, FontStyle.Bold);
-            lblTestedBy.Location = new Point(109, 200);
-            lblTestedBy.Margin = new Padding(6, 0, 6, 0);
+            lblTestedBy.Location = new Point(59, 94);
             lblTestedBy.Name = "lblTestedBy";
-            lblTestedBy.Size = new Size(145, 29);
+            lblTestedBy.Size = new Size(77, 15);
             lblTestedBy.TabIndex = 15;
             lblTestedBy.Text = "Tested By :";
             // 
@@ -2640,10 +2569,9 @@ namespace Transformer
             // 
             lblTestDate.AutoSize = true;
             lblTestDate.Font = new Font("Microsoft Sans Serif", 9F, FontStyle.Bold);
-            lblTestDate.Location = new Point(1418, 23);
-            lblTestDate.Margin = new Padding(6, 0, 6, 0);
+            lblTestDate.Location = new Point(764, 6);
             lblTestDate.Name = "lblTestDate";
-            lblTestDate.Size = new Size(133, 29);
+            lblTestDate.Size = new Size(72, 15);
             lblTestDate.TabIndex = 6;
             lblTestDate.Text = "Test Date:";
             // 
@@ -2652,30 +2580,27 @@ namespace Transformer
             cmbCondition.DropDownStyle = ComboBoxStyle.DropDownList;
             cmbCondition.Font = new Font("Microsoft Sans Serif", 9F, FontStyle.Bold);
             cmbCondition.FormattingEnabled = true;
-            cmbCondition.Location = new Point(958, 139);
-            cmbCondition.Margin = new Padding(6);
+            cmbCondition.Location = new Point(516, 65);
             cmbCondition.Name = "cmbCondition";
-            cmbCondition.Size = new Size(326, 37);
+            cmbCondition.Size = new Size(177, 23);
             cmbCondition.TabIndex = 8;
             // 
             // dtpTestDate
             // 
             dtpTestDate.Font = new Font("Microsoft Sans Serif", 9F, FontStyle.Bold);
             dtpTestDate.Format = DateTimePickerFormat.Short;
-            dtpTestDate.Location = new Point(1622, 23);
-            dtpTestDate.Margin = new Padding(6);
+            dtpTestDate.Location = new Point(873, 6);
             dtpTestDate.Name = "dtpTestDate";
-            dtpTestDate.Size = new Size(275, 35);
+            dtpTestDate.Size = new Size(150, 21);
             dtpTestDate.TabIndex = 4;
             // 
             // lblCondition
             // 
             lblCondition.AutoSize = true;
             lblCondition.Font = new Font("Microsoft Sans Serif", 9F, FontStyle.Bold);
-            lblCondition.Location = new Point(627, 143);
-            lblCondition.Margin = new Padding(6, 0, 6, 0);
+            lblCondition.Location = new Point(338, 67);
             lblCondition.Name = "lblCondition";
-            lblCondition.Size = new Size(311, 29);
+            lblCondition.Size = new Size(170, 15);
             lblCondition.TabIndex = 13;
             lblCondition.Text = "Condition of Transformer:";
             // 
@@ -2683,10 +2608,9 @@ namespace Transformer
             // 
             lblNoOfTransformers.AutoSize = true;
             lblNoOfTransformers.Font = new Font("Microsoft Sans Serif", 9F, FontStyle.Bold);
-            lblNoOfTransformers.Location = new Point(1, 82);
-            lblNoOfTransformers.Margin = new Padding(6, 0, 6, 0);
+            lblNoOfTransformers.Location = new Point(1, 38);
             lblNoOfTransformers.Name = "lblNoOfTransformers";
-            lblNoOfTransformers.Size = new Size(253, 29);
+            lblNoOfTransformers.Size = new Size(138, 15);
             lblNoOfTransformers.TabIndex = 8;
             lblNoOfTransformers.Text = "No. of Transformers:";
             // 
@@ -2697,20 +2621,18 @@ namespace Transformer
             cmbDesignData.Font = new Font("Microsoft Sans Serif", 9F, FontStyle.Bold);
             cmbDesignData.FormattingEnabled = true;
             cmbDesignData.Items.AddRange(new object[] { "ZZZ" });
-            cmbDesignData.Location = new Point(256, 137);
-            cmbDesignData.Margin = new Padding(6);
+            cmbDesignData.Location = new Point(138, 64);
             cmbDesignData.Name = "cmbDesignData";
-            cmbDesignData.Size = new Size(243, 37);
+            cmbDesignData.Size = new Size(133, 23);
             cmbDesignData.TabIndex = 7;
             cmbDesignData.SelectedIndexChanged += cmbDesignData_SelectedIndexChanged;
             // 
             // numTransformers
             // 
             numTransformers.Font = new Font("Microsoft Sans Serif", 9F, FontStyle.Bold);
-            numTransformers.Location = new Point(275, 80);
-            numTransformers.Margin = new Padding(6);
+            numTransformers.Location = new Point(148, 38);
             numTransformers.Name = "numTransformers";
-            numTransformers.Size = new Size(111, 35);
+            numTransformers.Size = new Size(60, 21);
             numTransformers.TabIndex = 5;
             numTransformers.Value = new decimal(new int[] { 1, 0, 0, 0 });
             // 
@@ -2718,10 +2640,9 @@ namespace Transformer
             // 
             lblDesignData.AutoSize = true;
             lblDesignData.Font = new Font("Microsoft Sans Serif", 9F, FontStyle.Bold);
-            lblDesignData.Location = new Point(17, 141);
-            lblDesignData.Margin = new Padding(6, 0, 6, 0);
+            lblDesignData.Location = new Point(9, 66);
             lblDesignData.Name = "lblDesignData";
-            lblDesignData.Size = new Size(237, 29);
+            lblDesignData.Size = new Size(131, 15);
             lblDesignData.TabIndex = 11;
             lblDesignData.Text = "Design Data Used :";
             // 
@@ -2729,10 +2650,9 @@ namespace Transformer
             // 
             chkAutoSerial.AutoSize = true;
             chkAutoSerial.Font = new Font("Microsoft Sans Serif", 9F, FontStyle.Bold);
-            chkAutoSerial.Location = new Point(602, 81);
-            chkAutoSerial.Margin = new Padding(6);
+            chkAutoSerial.Location = new Point(324, 38);
             chkAutoSerial.Name = "chkAutoSerial";
-            chkAutoSerial.Size = new Size(336, 33);
+            chkAutoSerial.Size = new Size(185, 19);
             chkAutoSerial.TabIndex = 6;
             chkAutoSerial.Text = "Auto Generate Serial No.";
             chkAutoSerial.UseVisualStyleBackColor = true;
@@ -2747,13 +2667,13 @@ namespace Transformer
             // 
             // NewTransformerForm
             // 
-            AutoScaleDimensions = new SizeF(13F, 32F);
+            AutoScaleDimensions = new SizeF(7F, 15F);
             AutoScaleMode = AutoScaleMode.Font;
-            ClientSize = new Size(2590, 1372);
+            ClientSize = new Size(1159, 369);
             Controls.Add(pnlMain);
-            Margin = new Padding(6);
             MaximizeBox = false;
             Name = "NewTransformerForm";
+            Padding = new Padding(2, 30, 2, 1);
             Text = "New Transformer - Entry";
             Load += NewTransformerForm_Load;
             pnlMain.ResumeLayout(false);
@@ -2803,7 +2723,7 @@ namespace Transformer
         private Panel pnlMain;
         private Label lblTitle;
         private Label lblManufacturer;
-        public TextBox txtPONo;
+        public ComboBox cmbPONo;
         private Label lblPONo;
         private DateTimePicker dtpPODate;
         private Label lblPODate;
@@ -2993,7 +2913,7 @@ namespace Transformer
         private RichTextBox txtNotes;
         private MaterialSkin.Controls.MaterialButton btnNext;
         private MaterialSkin.Controls.MaterialButton btnClose;
-        private TextBox txtManufacturer;
+        private ComboBox cmbManufacturer;
         private TextBox txtStarRating;
         private Button btnClear;
         private Button btngenerate;
