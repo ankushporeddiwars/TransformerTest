@@ -210,10 +210,8 @@ namespace Transformer
             label31 = new Label();
             lblPONo = new Label();
             txtSerialNumber = new TextBox();
-            cmbManufacturer = new ComboBox();
             lblReviewedBy = new Label();
             txtWitness1 = new TextBox();
-            cmbPONo = new ComboBox();
             cmbTestedBy = new ComboBox();
             lblPODate = new Label();
             lblTestedBy = new Label();
@@ -226,6 +224,8 @@ namespace Transformer
             numTransformers = new NumericUpDown();
             lblDesignData = new Label();
             chkAutoSerial = new CheckBox();
+            cmbPONo = new ComboBox();
+            cmbManufacturer = new ComboBox();
             lblTitle = new Label();
             pnlMain.SuspendLayout();
             pnlSecond.SuspendLayout();
@@ -2488,19 +2488,6 @@ namespace Transformer
             txtSerialNumber.TabIndex = 1;
             txtSerialNumber.Visible = false;
             // 
-            // cmbManufacturer
-            // 
-            cmbManufacturer.AutoCompleteMode = AutoCompleteMode.SuggestAppend;
-            cmbManufacturer.AutoCompleteSource = AutoCompleteSource.ListItems;
-            cmbManufacturer.DropDownStyle = ComboBoxStyle.Simple;
-            cmbManufacturer.Font = new Font("Microsoft Sans Serif", 9F, FontStyle.Bold);
-            cmbManufacturer.FormattingEnabled = true;
-            cmbManufacturer.Location = new Point(138, 6);
-            cmbManufacturer.Name = "cmbManufacturer";
-            cmbManufacturer.Size = new Size(158, 37);
-            cmbManufacturer.TabIndex = 1;
-            cmbManufacturer.TextChanged += cmbManufacturer_TextChanged;
-            // 
             // lblReviewedBy
             // 
             lblReviewedBy.AutoSize = true;
@@ -2519,20 +2506,6 @@ namespace Transformer
             txtWitness1.Name = "txtWitness1";
             txtWitness1.Size = new Size(132, 21);
             txtWitness1.TabIndex = 11;
-            // 
-            // cmbPONo
-            // 
-            cmbPONo.AutoCompleteMode = AutoCompleteMode.SuggestAppend;
-            cmbPONo.AutoCompleteSource = AutoCompleteSource.ListItems;
-            cmbPONo.DropDownStyle = ComboBoxStyle.Simple;
-            cmbPONo.Font = new Font("Microsoft Sans Serif", 9F, FontStyle.Bold);
-            cmbPONo.FormattingEnabled = true;
-            cmbPONo.Location = new Point(381, 6);
-            cmbPONo.Name = "cmbPONo";
-            cmbPONo.Size = new Size(119, 37);
-            cmbPONo.TabIndex = 2;
-            cmbPONo.SelectedIndexChanged += cmbPONo_SelectedIndexChanged;
-            cmbPONo.TextChanged += cmbPONo_TextChanged;
             // 
             // cmbTestedBy
             // 
@@ -2658,6 +2631,33 @@ namespace Transformer
             chkAutoSerial.UseVisualStyleBackColor = true;
             chkAutoSerial.CheckedChanged += chkAutoSerial_CheckedChanged;
             // 
+            // cmbPONo
+            // 
+            cmbPONo.AutoCompleteMode = AutoCompleteMode.SuggestAppend;
+            cmbPONo.AutoCompleteSource = AutoCompleteSource.ListItems;
+            cmbPONo.DropDownStyle = ComboBoxStyle.Simple;
+            cmbPONo.Font = new Font("Microsoft Sans Serif", 9F, FontStyle.Bold);
+            cmbPONo.FormattingEnabled = true;
+            cmbPONo.Location = new Point(381, 6);
+            cmbPONo.Name = "cmbPONo";
+            cmbPONo.Size = new Size(119, 37);
+            cmbPONo.TabIndex = 2;
+            cmbPONo.SelectedIndexChanged += cmbPONo_SelectedIndexChanged;
+            cmbPONo.TextChanged += cmbPONo_TextChanged;
+            // 
+            // cmbManufacturer
+            // 
+            cmbManufacturer.AutoCompleteMode = AutoCompleteMode.SuggestAppend;
+            cmbManufacturer.AutoCompleteSource = AutoCompleteSource.ListItems;
+            cmbManufacturer.DropDownStyle = ComboBoxStyle.Simple;
+            cmbManufacturer.Font = new Font("Microsoft Sans Serif", 9F, FontStyle.Bold);
+            cmbManufacturer.FormattingEnabled = true;
+            cmbManufacturer.Location = new Point(138, 6);
+            cmbManufacturer.Name = "cmbManufacturer";
+            cmbManufacturer.Size = new Size(158, 37);
+            cmbManufacturer.TabIndex = 1;
+            cmbManufacturer.TextChanged += cmbManufacturer_TextChanged;
+            // 
             // lblTitle
             // 
             lblTitle.Location = new Point(0, 0);
@@ -2669,7 +2669,7 @@ namespace Transformer
             // 
             AutoScaleDimensions = new SizeF(7F, 15F);
             AutoScaleMode = AutoScaleMode.Font;
-            ClientSize = new Size(1159, 369);
+            ClientSize = new Size(1386, 667);
             Controls.Add(pnlMain);
             MaximizeBox = false;
             Name = "NewTransformerForm";

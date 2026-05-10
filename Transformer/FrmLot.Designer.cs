@@ -13,12 +13,12 @@ namespace Transformer
 
         private void InitializeComponent()
         {
-            DataGridViewCellStyle dataGridViewCellStyle7 = new DataGridViewCellStyle();
-            DataGridViewCellStyle dataGridViewCellStyle8 = new DataGridViewCellStyle();
-            DataGridViewCellStyle dataGridViewCellStyle9 = new DataGridViewCellStyle();
-            DataGridViewCellStyle dataGridViewCellStyle10 = new DataGridViewCellStyle();
-            DataGridViewCellStyle dataGridViewCellStyle11 = new DataGridViewCellStyle();
-            DataGridViewCellStyle dataGridViewCellStyle12 = new DataGridViewCellStyle();
+            DataGridViewCellStyle dataGridViewCellStyle1 = new DataGridViewCellStyle();
+            DataGridViewCellStyle dataGridViewCellStyle2 = new DataGridViewCellStyle();
+            DataGridViewCellStyle dataGridViewCellStyle3 = new DataGridViewCellStyle();
+            DataGridViewCellStyle dataGridViewCellStyle4 = new DataGridViewCellStyle();
+            DataGridViewCellStyle dataGridViewCellStyle5 = new DataGridViewCellStyle();
+            DataGridViewCellStyle dataGridViewCellStyle6 = new DataGridViewCellStyle();
             pnlHeader = new Panel();
             lblTitle = new Label();
             btnSaveHeader = new MaterialSkin.Controls.MaterialButton();
@@ -71,9 +71,10 @@ namespace Transformer
             pnlHeader.Controls.Add(btnSaveHeader);
             pnlHeader.Controls.Add(btnCloseHeader);
             pnlHeader.Dock = DockStyle.Top;
-            pnlHeader.Location = new Point(3, 64);
+            pnlHeader.Location = new Point(2, 30);
+            pnlHeader.Margin = new Padding(2, 1, 2, 1);
             pnlHeader.Name = "pnlHeader";
-            pnlHeader.Size = new Size(1489, 70);
+            pnlHeader.Size = new Size(963, 33);
             pnlHeader.TabIndex = 0;
             // 
             // lblTitle
@@ -81,26 +82,28 @@ namespace Transformer
             lblTitle.AutoSize = true;
             lblTitle.Font = new Font("Segoe UI", 14F, FontStyle.Bold);
             lblTitle.ForeColor = Color.White;
-            lblTitle.Location = new Point(20, 16);
+            lblTitle.Location = new Point(11, 8);
+            lblTitle.Margin = new Padding(2, 0, 2, 0);
             lblTitle.Name = "lblTitle";
-            lblTitle.Size = new Size(327, 51);
+            lblTitle.Size = new Size(164, 25);
             lblTitle.TabIndex = 0;
             lblTitle.Text = "Lot Management";
             // 
             // btnSaveHeader
             // 
             btnSaveHeader.Anchor = AnchorStyles.Top | AnchorStyles.Right;
+            btnSaveHeader.AutoSize = false;
             btnSaveHeader.AutoSizeMode = AutoSizeMode.GrowAndShrink;
             btnSaveHeader.Density = MaterialSkin.Controls.MaterialButton.MaterialButtonDensity.Default;
             btnSaveHeader.Depth = 0;
             btnSaveHeader.HighEmphasis = true;
             btnSaveHeader.Icon = null;
-            btnSaveHeader.Location = new Point(1090, 15);
-            btnSaveHeader.Margin = new Padding(4, 6, 4, 6);
+            btnSaveHeader.Location = new Point(676, 3);
+            btnSaveHeader.Margin = new Padding(2, 3, 2, 3);
             btnSaveHeader.MouseState = MaterialSkin.MouseState.HOVER;
             btnSaveHeader.Name = "btnSaveHeader";
             btnSaveHeader.NoAccentTextColor = Color.Green;
-            btnSaveHeader.Size = new Size(67, 36);
+            btnSaveHeader.Size = new Size(74, 30);
             btnSaveHeader.TabIndex = 1;
             btnSaveHeader.Text = "💾 Save";
             btnSaveHeader.Type = MaterialSkin.Controls.MaterialButton.MaterialButtonType.Contained;
@@ -111,17 +114,18 @@ namespace Transformer
             // btnCloseHeader
             // 
             btnCloseHeader.Anchor = AnchorStyles.Top | AnchorStyles.Right;
+            btnCloseHeader.AutoSize = false;
             btnCloseHeader.AutoSizeMode = AutoSizeMode.GrowAndShrink;
             btnCloseHeader.Density = MaterialSkin.Controls.MaterialButton.MaterialButtonDensity.Default;
             btnCloseHeader.Depth = 0;
             btnCloseHeader.HighEmphasis = true;
             btnCloseHeader.Icon = null;
-            btnCloseHeader.Location = new Point(1182, 15);
-            btnCloseHeader.Margin = new Padding(4, 6, 4, 6);
+            btnCloseHeader.Location = new Point(769, 3);
+            btnCloseHeader.Margin = new Padding(2, 3, 2, 3);
             btnCloseHeader.MouseState = MaterialSkin.MouseState.HOVER;
             btnCloseHeader.Name = "btnCloseHeader";
             btnCloseHeader.NoAccentTextColor = Color.Empty;
-            btnCloseHeader.Size = new Size(85, 36);
+            btnCloseHeader.Size = new Size(74, 30);
             btnCloseHeader.TabIndex = 2;
             btnCloseHeader.Text = "✖ Close";
             btnCloseHeader.Type = MaterialSkin.Controls.MaterialButton.MaterialButtonType.Contained;
@@ -136,26 +140,28 @@ namespace Transformer
             pnlFooter.Controls.Add(btnSaveFooter);
             pnlFooter.Controls.Add(btnCloseFooter);
             pnlFooter.Dock = DockStyle.Bottom;
-            pnlFooter.Location = new Point(3, 1011);
+            pnlFooter.Location = new Point(2, 544);
+            pnlFooter.Margin = new Padding(2, 1, 2, 1);
             pnlFooter.Name = "pnlFooter";
-            pnlFooter.Size = new Size(1489, 60);
+            pnlFooter.Size = new Size(963, 47);
             pnlFooter.TabIndex = 3;
             pnlFooter.Paint += pnlFooter_Paint;
             // 
             // btnSaveFooter
             // 
             btnSaveFooter.Anchor = AnchorStyles.Top | AnchorStyles.Right;
+            btnSaveFooter.AutoSize = false;
             btnSaveFooter.AutoSizeMode = AutoSizeMode.GrowAndShrink;
             btnSaveFooter.Density = MaterialSkin.Controls.MaterialButton.MaterialButtonDensity.Default;
             btnSaveFooter.Depth = 0;
             btnSaveFooter.HighEmphasis = true;
             btnSaveFooter.Icon = null;
-            btnSaveFooter.Location = new Point(1077, 10);
-            btnSaveFooter.Margin = new Padding(4, 6, 4, 6);
+            btnSaveFooter.Location = new Point(676, 5);
+            btnSaveFooter.Margin = new Padding(2, 3, 2, 3);
             btnSaveFooter.MouseState = MaterialSkin.MouseState.HOVER;
             btnSaveFooter.Name = "btnSaveFooter";
             btnSaveFooter.NoAccentTextColor = Color.Green;
-            btnSaveFooter.Size = new Size(67, 36);
+            btnSaveFooter.Size = new Size(74, 30);
             btnSaveFooter.TabIndex = 0;
             btnSaveFooter.Text = "💾 Save";
             btnSaveFooter.Type = MaterialSkin.Controls.MaterialButton.MaterialButtonType.Contained;
@@ -166,17 +172,18 @@ namespace Transformer
             // btnCloseFooter
             // 
             btnCloseFooter.Anchor = AnchorStyles.Top | AnchorStyles.Right;
+            btnCloseFooter.AutoSize = false;
             btnCloseFooter.AutoSizeMode = AutoSizeMode.GrowAndShrink;
             btnCloseFooter.Density = MaterialSkin.Controls.MaterialButton.MaterialButtonDensity.Default;
             btnCloseFooter.Depth = 0;
             btnCloseFooter.HighEmphasis = true;
             btnCloseFooter.Icon = null;
-            btnCloseFooter.Location = new Point(1169, 10);
-            btnCloseFooter.Margin = new Padding(4, 6, 4, 6);
+            btnCloseFooter.Location = new Point(769, 5);
+            btnCloseFooter.Margin = new Padding(2, 3, 2, 3);
             btnCloseFooter.MouseState = MaterialSkin.MouseState.HOVER;
             btnCloseFooter.Name = "btnCloseFooter";
             btnCloseFooter.NoAccentTextColor = Color.Empty;
-            btnCloseFooter.Size = new Size(85, 36);
+            btnCloseFooter.Size = new Size(74, 30);
             btnCloseFooter.TabIndex = 1;
             btnCloseFooter.Text = "✖ Close";
             btnCloseFooter.Type = MaterialSkin.Controls.MaterialButton.MaterialButtonType.Contained;
@@ -190,10 +197,11 @@ namespace Transformer
             pnlContent.Controls.Add(grpHeader);
             pnlContent.Controls.Add(TabC);
             pnlContent.Dock = DockStyle.Fill;
-            pnlContent.Location = new Point(3, 134);
+            pnlContent.Location = new Point(2, 63);
+            pnlContent.Margin = new Padding(2, 1, 2, 1);
             pnlContent.Name = "pnlContent";
-            pnlContent.Padding = new Padding(12);
-            pnlContent.Size = new Size(1489, 877);
+            pnlContent.Padding = new Padding(6, 6, 6, 6);
+            pnlContent.Size = new Size(963, 481);
             pnlContent.TabIndex = 1;
             // 
             // grpHeader
@@ -215,10 +223,11 @@ namespace Transformer
             grpHeader.Controls.Add(LblTransNo);
             grpHeader.Controls.Add(lblTotal);
             grpHeader.Font = new Font("Segoe UI", 9F, FontStyle.Bold);
-            grpHeader.Location = new Point(12, 12);
+            grpHeader.Location = new Point(6, 6);
+            grpHeader.Margin = new Padding(2, 1, 2, 1);
             grpHeader.Name = "grpHeader";
-            grpHeader.Padding = new Padding(10);
-            grpHeader.Size = new Size(1462, 310);
+            grpHeader.Padding = new Padding(5, 5, 5, 5);
+            grpHeader.Size = new Size(787, 145);
             grpHeader.TabIndex = 0;
             grpHeader.TabStop = false;
             grpHeader.Text = "Lot Details";
@@ -227,9 +236,10 @@ namespace Transformer
             // 
             PnlAutoSrNo.Controls.Add(TxtSerialText);
             PnlAutoSrNo.Controls.Add(BtnGenerate);
-            PnlAutoSrNo.Location = new Point(340, 230);
+            PnlAutoSrNo.Location = new Point(167, 108);
+            PnlAutoSrNo.Margin = new Padding(2, 1, 2, 1);
             PnlAutoSrNo.Name = "PnlAutoSrNo";
-            PnlAutoSrNo.Size = new Size(420, 55);
+            PnlAutoSrNo.Size = new Size(278, 31);
             PnlAutoSrNo.TabIndex = 16;
             // 
             // TxtSerialText
@@ -237,26 +247,28 @@ namespace Transformer
             TxtSerialText.BorderStyle = BorderStyle.FixedSingle;
             TxtSerialText.Enabled = false;
             TxtSerialText.Font = new Font("Segoe UI", 9F);
-            TxtSerialText.Location = new Point(0, 8);
+            TxtSerialText.Location = new Point(16, 4);
+            TxtSerialText.Margin = new Padding(2, 1, 2, 1);
             TxtSerialText.Name = "TxtSerialText";
-            TxtSerialText.Size = new Size(200, 39);
+            TxtSerialText.Size = new Size(109, 23);
             TxtSerialText.TabIndex = 7;
             TxtSerialText.Leave += TxtSerialText_Leave;
             // 
             // BtnGenerate
             // 
+            BtnGenerate.AutoSize = false;
             BtnGenerate.AutoSizeMode = AutoSizeMode.GrowAndShrink;
             BtnGenerate.Density = MaterialSkin.Controls.MaterialButton.MaterialButtonDensity.Default;
             BtnGenerate.Depth = 0;
             BtnGenerate.Enabled = false;
             BtnGenerate.HighEmphasis = true;
             BtnGenerate.Icon = null;
-            BtnGenerate.Location = new Point(210, 5);
-            BtnGenerate.Margin = new Padding(4, 6, 4, 6);
+            BtnGenerate.Location = new Point(158, 4);
+            BtnGenerate.Margin = new Padding(2, 3, 2, 3);
             BtnGenerate.MouseState = MaterialSkin.MouseState.HOVER;
             BtnGenerate.Name = "BtnGenerate";
             BtnGenerate.NoAccentTextColor = Color.Green;
-            BtnGenerate.Size = new Size(95, 36);
+            BtnGenerate.Size = new Size(104, 21);
             BtnGenerate.TabIndex = 8;
             BtnGenerate.Text = "Generate";
             BtnGenerate.Type = MaterialSkin.Controls.MaterialButton.MaterialButtonType.Contained;
@@ -266,17 +278,18 @@ namespace Transformer
             // 
             // BtnAddLot
             // 
+            BtnAddLot.AutoSize = false;
             BtnAddLot.AutoSizeMode = AutoSizeMode.GrowAndShrink;
             BtnAddLot.Density = MaterialSkin.Controls.MaterialButton.MaterialButtonDensity.Default;
             BtnAddLot.Depth = 0;
             BtnAddLot.HighEmphasis = true;
             BtnAddLot.Icon = null;
-            BtnAddLot.Location = new Point(1034, 165);
-            BtnAddLot.Margin = new Padding(4, 6, 4, 6);
+            BtnAddLot.Location = new Point(557, 77);
+            BtnAddLot.Margin = new Padding(2, 3, 2, 3);
             BtnAddLot.MouseState = MaterialSkin.MouseState.HOVER;
             BtnAddLot.Name = "BtnAddLot";
             BtnAddLot.NoAccentTextColor = Color.Green;
-            BtnAddLot.Size = new Size(64, 36);
+            BtnAddLot.Size = new Size(49, 24);
             BtnAddLot.TabIndex = 15;
             BtnAddLot.Text = "Add";
             BtnAddLot.Type = MaterialSkin.Controls.MaterialButton.MaterialButtonType.Contained;
@@ -288,18 +301,20 @@ namespace Transformer
             // 
             TxtAddTrafo.BorderStyle = BorderStyle.FixedSingle;
             TxtAddTrafo.Font = new Font("Segoe UI", 9F);
-            TxtAddTrafo.Location = new Point(824, 167);
+            TxtAddTrafo.Location = new Point(444, 78);
+            TxtAddTrafo.Margin = new Padding(2, 1, 2, 1);
             TxtAddTrafo.Name = "TxtAddTrafo";
-            TxtAddTrafo.Size = new Size(200, 39);
+            TxtAddTrafo.Size = new Size(109, 23);
             TxtAddTrafo.TabIndex = 14;
             // 
             // lblAddTrafo
             // 
             lblAddTrafo.AutoSize = true;
             lblAddTrafo.Font = new Font("Segoe UI", 9F);
-            lblAddTrafo.Location = new Point(620, 170);
+            lblAddTrafo.Location = new Point(334, 80);
+            lblAddTrafo.Margin = new Padding(2, 0, 2, 0);
             lblAddTrafo.Name = "lblAddTrafo";
-            lblAddTrafo.Size = new Size(189, 32);
+            lblAddTrafo.Size = new Size(95, 15);
             lblAddTrafo.TabIndex = 13;
             lblAddTrafo.Text = "Add Trafo to PO:";
             // 
@@ -307,18 +322,20 @@ namespace Transformer
             // 
             TxtLot.BorderStyle = BorderStyle.FixedSingle;
             TxtLot.Font = new Font("Segoe UI", 9F);
-            TxtLot.Location = new Point(824, 107);
+            TxtLot.Location = new Point(444, 50);
+            TxtLot.Margin = new Padding(2, 1, 2, 1);
             TxtLot.Name = "TxtLot";
-            TxtLot.Size = new Size(300, 39);
+            TxtLot.Size = new Size(162, 23);
             TxtLot.TabIndex = 12;
             // 
             // lblLotName
             // 
             lblLotName.AutoSize = true;
             lblLotName.Font = new Font("Segoe UI", 9F);
-            lblLotName.Location = new Point(620, 110);
+            lblLotName.Location = new Point(334, 52);
+            lblLotName.Margin = new Padding(2, 0, 2, 0);
             lblLotName.Name = "lblLotName";
-            lblLotName.Size = new Size(130, 32);
+            lblLotName.Size = new Size(66, 15);
             lblLotName.TabIndex = 11;
             lblLotName.Text = "LOT Name:";
             // 
@@ -326,18 +343,20 @@ namespace Transformer
             // 
             DtptestDate.Font = new Font("Segoe UI", 9F);
             DtptestDate.Format = DateTimePickerFormat.Short;
-            DtptestDate.Location = new Point(824, 47);
+            DtptestDate.Location = new Point(444, 22);
+            DtptestDate.Margin = new Padding(2, 1, 2, 1);
             DtptestDate.Name = "DtptestDate";
-            DtptestDate.Size = new Size(300, 39);
+            DtptestDate.Size = new Size(163, 23);
             DtptestDate.TabIndex = 10;
             // 
             // lblTestDate
             // 
             lblTestDate.AutoSize = true;
             lblTestDate.Font = new Font("Segoe UI", 9F);
-            lblTestDate.Location = new Point(620, 50);
+            lblTestDate.Location = new Point(334, 23);
+            lblTestDate.Margin = new Padding(2, 0, 2, 0);
             lblTestDate.Name = "lblTestDate";
-            lblTestDate.Size = new Size(118, 32);
+            lblTestDate.Size = new Size(58, 15);
             lblTestDate.TabIndex = 9;
             lblTestDate.Text = "Test Date:";
             // 
@@ -345,9 +364,10 @@ namespace Transformer
             // 
             ChkAutoSrNo.AutoSize = true;
             ChkAutoSrNo.Font = new Font("Segoe UI", 9F);
-            ChkAutoSrNo.Location = new Point(20, 240);
+            ChkAutoSrNo.Location = new Point(11, 112);
+            ChkAutoSrNo.Margin = new Padding(2, 1, 2, 1);
             ChkAutoSrNo.Name = "ChkAutoSrNo";
-            ChkAutoSrNo.Size = new Size(305, 36);
+            ChkAutoSrNo.Size = new Size(152, 19);
             ChkAutoSrNo.TabIndex = 6;
             ChkAutoSrNo.Text = "Auto Generate Serial No";
             ChkAutoSrNo.UseVisualStyleBackColor = true;
@@ -358,10 +378,11 @@ namespace Transformer
             TxtNoTrans.BackColor = Color.White;
             TxtNoTrans.BorderStyle = BorderStyle.FixedSingle;
             TxtNoTrans.Font = new Font("Segoe UI", 9F);
-            TxtNoTrans.Location = new Point(340, 167);
+            TxtNoTrans.Location = new Point(183, 78);
+            TxtNoTrans.Margin = new Padding(2, 1, 2, 1);
             TxtNoTrans.Name = "TxtNoTrans";
             TxtNoTrans.ReadOnly = true;
-            TxtNoTrans.Size = new Size(200, 39);
+            TxtNoTrans.Size = new Size(109, 23);
             TxtNoTrans.TabIndex = 5;
             TxtNoTrans.Text = "0";
             TxtNoTrans.TextChanged += TxtNoTrans_TextChanged;
@@ -370,9 +391,10 @@ namespace Transformer
             // 
             lblUnderTest.AutoSize = true;
             lblUnderTest.Font = new Font("Segoe UI", 9F);
-            lblUnderTest.Location = new Point(20, 170);
+            lblUnderTest.Location = new Point(11, 80);
+            lblUnderTest.Margin = new Padding(2, 0, 2, 0);
             lblUnderTest.Name = "lblUnderTest";
-            lblUnderTest.Size = new Size(348, 32);
+            lblUnderTest.Size = new Size(173, 15);
             lblUnderTest.TabIndex = 4;
             lblUnderTest.Text = "No. of Transformers under Test:";
             // 
@@ -381,9 +403,10 @@ namespace Transformer
             LblTransComp.BackColor = Color.FromArgb(220, 252, 231);
             LblTransComp.BorderStyle = BorderStyle.FixedSingle;
             LblTransComp.Font = new Font("Segoe UI", 9F, FontStyle.Bold);
-            LblTransComp.Location = new Point(340, 107);
+            LblTransComp.Location = new Point(183, 50);
+            LblTransComp.Margin = new Padding(2, 1, 2, 1);
             LblTransComp.Name = "LblTransComp";
-            LblTransComp.Size = new Size(200, 39);
+            LblTransComp.Size = new Size(109, 23);
             LblTransComp.TabIndex = 3;
             LblTransComp.Text = "0";
             // 
@@ -391,9 +414,10 @@ namespace Transformer
             // 
             lblCompleted.AutoSize = true;
             lblCompleted.Font = new Font("Segoe UI", 9F);
-            lblCompleted.Location = new Point(20, 110);
+            lblCompleted.Location = new Point(11, 52);
+            lblCompleted.Margin = new Padding(2, 0, 2, 0);
             lblCompleted.Name = "lblCompleted";
-            lblCompleted.Size = new Size(354, 32);
+            lblCompleted.Size = new Size(177, 15);
             lblCompleted.TabIndex = 2;
             lblCompleted.Text = "No. of Transformers Completed:";
             // 
@@ -402,9 +426,10 @@ namespace Transformer
             LblTransNo.BackColor = Color.FromArgb(219, 234, 254);
             LblTransNo.BorderStyle = BorderStyle.FixedSingle;
             LblTransNo.Font = new Font("Segoe UI", 9F, FontStyle.Bold);
-            LblTransNo.Location = new Point(340, 47);
+            LblTransNo.Location = new Point(183, 22);
+            LblTransNo.Margin = new Padding(2, 1, 2, 1);
             LblTransNo.Name = "LblTransNo";
-            LblTransNo.Size = new Size(200, 39);
+            LblTransNo.Size = new Size(109, 23);
             LblTransNo.TabIndex = 1;
             LblTransNo.TextChanged += lblTransNo_TextChanged;
             // 
@@ -412,9 +437,10 @@ namespace Transformer
             // 
             lblTotal.AutoSize = true;
             lblTotal.Font = new Font("Segoe UI", 9F);
-            lblTotal.Location = new Point(20, 50);
+            lblTotal.Location = new Point(11, 23);
+            lblTotal.Margin = new Padding(2, 0, 2, 0);
             lblTotal.Name = "lblTotal";
-            lblTotal.Size = new Size(287, 32);
+            lblTotal.Size = new Size(144, 15);
             lblTotal.TabIndex = 0;
             lblTotal.Text = "Total No. of Transformers:";
             // 
@@ -423,10 +449,11 @@ namespace Transformer
             TabC.Controls.Add(TabSerialNo);
             TabC.Controls.Add(TabLot);
             TabC.Font = new Font("Segoe UI", 9F, FontStyle.Bold);
-            TabC.Location = new Point(12, 334);
+            TabC.Location = new Point(6, 157);
+            TabC.Margin = new Padding(2, 1, 2, 1);
             TabC.Name = "TabC";
             TabC.SelectedIndex = 0;
-            TabC.Size = new Size(1462, 580);
+            TabC.Size = new Size(787, 272);
             TabC.TabIndex = 3;
             TabC.SelectedIndexChanged += TabC_SelectedIndexChanged;
             // 
@@ -434,40 +461,42 @@ namespace Transformer
             // 
             TabSerialNo.BackColor = Color.White;
             TabSerialNo.Controls.Add(DgvTransNos);
-            TabSerialNo.Location = new Point(8, 46);
+            TabSerialNo.Location = new Point(4, 24);
+            TabSerialNo.Margin = new Padding(2, 1, 2, 1);
             TabSerialNo.Name = "TabSerialNo";
-            TabSerialNo.Padding = new Padding(6);
-            TabSerialNo.Size = new Size(1446, 526);
+            TabSerialNo.Padding = new Padding(3, 3, 3, 3);
+            TabSerialNo.Size = new Size(779, 244);
             TabSerialNo.TabIndex = 0;
             TabSerialNo.Text = "Serial No";
             // 
             // DgvTransNos
             // 
             DgvTransNos.AllowUserToAddRows = false;
-            dataGridViewCellStyle7.BackColor = Color.FromArgb(248, 250, 252);
-            DgvTransNos.AlternatingRowsDefaultCellStyle = dataGridViewCellStyle7;
+            dataGridViewCellStyle1.BackColor = Color.FromArgb(248, 250, 252);
+            DgvTransNos.AlternatingRowsDefaultCellStyle = dataGridViewCellStyle1;
             DgvTransNos.BackgroundColor = Color.White;
             DgvTransNos.BorderStyle = BorderStyle.None;
-            dataGridViewCellStyle8.Alignment = DataGridViewContentAlignment.MiddleLeft;
-            dataGridViewCellStyle8.BackColor = Color.FromArgb(30, 41, 59);
-            dataGridViewCellStyle8.Font = new Font("Segoe UI", 9F, FontStyle.Bold);
-            dataGridViewCellStyle8.ForeColor = Color.White;
-            dataGridViewCellStyle8.SelectionBackColor = SystemColors.Highlight;
-            dataGridViewCellStyle8.SelectionForeColor = SystemColors.HighlightText;
-            dataGridViewCellStyle8.WrapMode = DataGridViewTriState.True;
-            DgvTransNos.ColumnHeadersDefaultCellStyle = dataGridViewCellStyle8;
+            dataGridViewCellStyle2.Alignment = DataGridViewContentAlignment.MiddleLeft;
+            dataGridViewCellStyle2.BackColor = Color.FromArgb(30, 41, 59);
+            dataGridViewCellStyle2.Font = new Font("Segoe UI", 9F, FontStyle.Bold);
+            dataGridViewCellStyle2.ForeColor = Color.White;
+            dataGridViewCellStyle2.SelectionBackColor = SystemColors.Highlight;
+            dataGridViewCellStyle2.SelectionForeColor = SystemColors.HighlightText;
+            dataGridViewCellStyle2.WrapMode = DataGridViewTriState.True;
+            DgvTransNos.ColumnHeadersDefaultCellStyle = dataGridViewCellStyle2;
             DgvTransNos.ColumnHeadersHeightSizeMode = DataGridViewColumnHeadersHeightSizeMode.AutoSize;
             DgvTransNos.Dock = DockStyle.Fill;
             DgvTransNos.EnableHeadersVisualStyles = false;
             DgvTransNos.Font = new Font("Segoe UI", 9F);
             DgvTransNos.GridColor = Color.FromArgb(226, 232, 240);
-            DgvTransNos.Location = new Point(6, 6);
+            DgvTransNos.Location = new Point(3, 3);
+            DgvTransNos.Margin = new Padding(2, 1, 2, 1);
             DgvTransNos.Name = "DgvTransNos";
             DgvTransNos.RowHeadersVisible = false;
             DgvTransNos.RowHeadersWidth = 82;
-            dataGridViewCellStyle9.BackColor = Color.White;
-            DgvTransNos.RowsDefaultCellStyle = dataGridViewCellStyle9;
-            DgvTransNos.Size = new Size(1434, 514);
+            dataGridViewCellStyle3.BackColor = Color.White;
+            DgvTransNos.RowsDefaultCellStyle = dataGridViewCellStyle3;
+            DgvTransNos.Size = new Size(773, 238);
             DgvTransNos.TabIndex = 1;
             DgvTransNos.CellEndEdit += DgvTransNos_CellEndEdit;
             // 
@@ -475,39 +504,41 @@ namespace Transformer
             // 
             TabLot.BackColor = Color.White;
             TabLot.Controls.Add(DgvLot);
-            TabLot.Location = new Point(8, 46);
+            TabLot.Location = new Point(4, 24);
+            TabLot.Margin = new Padding(2, 1, 2, 1);
             TabLot.Name = "TabLot";
-            TabLot.Padding = new Padding(6);
-            TabLot.Size = new Size(1446, 526);
+            TabLot.Padding = new Padding(3, 3, 3, 3);
+            TabLot.Size = new Size(779, 244);
             TabLot.TabIndex = 1;
             TabLot.Text = "LOT No.";
             // 
             // DgvLot
             // 
             DgvLot.AllowUserToAddRows = false;
-            dataGridViewCellStyle10.BackColor = Color.FromArgb(248, 250, 252);
-            DgvLot.AlternatingRowsDefaultCellStyle = dataGridViewCellStyle10;
+            dataGridViewCellStyle4.BackColor = Color.FromArgb(248, 250, 252);
+            DgvLot.AlternatingRowsDefaultCellStyle = dataGridViewCellStyle4;
             DgvLot.BackgroundColor = Color.White;
             DgvLot.BorderStyle = BorderStyle.None;
-            dataGridViewCellStyle11.Alignment = DataGridViewContentAlignment.MiddleLeft;
-            dataGridViewCellStyle11.BackColor = Color.FromArgb(30, 41, 59);
-            dataGridViewCellStyle11.Font = new Font("Segoe UI", 9F, FontStyle.Bold);
-            dataGridViewCellStyle11.ForeColor = Color.White;
-            dataGridViewCellStyle11.SelectionBackColor = SystemColors.Highlight;
-            dataGridViewCellStyle11.SelectionForeColor = SystemColors.HighlightText;
-            dataGridViewCellStyle11.WrapMode = DataGridViewTriState.True;
-            DgvLot.ColumnHeadersDefaultCellStyle = dataGridViewCellStyle11;
+            dataGridViewCellStyle5.Alignment = DataGridViewContentAlignment.MiddleLeft;
+            dataGridViewCellStyle5.BackColor = Color.FromArgb(30, 41, 59);
+            dataGridViewCellStyle5.Font = new Font("Segoe UI", 9F, FontStyle.Bold);
+            dataGridViewCellStyle5.ForeColor = Color.White;
+            dataGridViewCellStyle5.SelectionBackColor = SystemColors.Highlight;
+            dataGridViewCellStyle5.SelectionForeColor = SystemColors.HighlightText;
+            dataGridViewCellStyle5.WrapMode = DataGridViewTriState.True;
+            DgvLot.ColumnHeadersDefaultCellStyle = dataGridViewCellStyle5;
             DgvLot.ColumnHeadersHeightSizeMode = DataGridViewColumnHeadersHeightSizeMode.AutoSize;
             DgvLot.Dock = DockStyle.Fill;
             DgvLot.EnableHeadersVisualStyles = false;
             DgvLot.Font = new Font("Segoe UI", 9F);
             DgvLot.GridColor = Color.FromArgb(226, 232, 240);
-            DgvLot.Location = new Point(6, 6);
+            DgvLot.Location = new Point(3, 3);
+            DgvLot.Margin = new Padding(2, 1, 2, 1);
             DgvLot.Name = "DgvLot";
             DgvLot.RowHeadersWidth = 120;
-            dataGridViewCellStyle12.BackColor = Color.White;
-            DgvLot.RowsDefaultCellStyle = dataGridViewCellStyle12;
-            DgvLot.Size = new Size(1434, 514);
+            dataGridViewCellStyle6.BackColor = Color.White;
+            DgvLot.RowsDefaultCellStyle = dataGridViewCellStyle6;
+            DgvLot.Size = new Size(773, 238);
             DgvLot.TabIndex = 2;
             // 
             // btnSave
@@ -526,24 +557,23 @@ namespace Transformer
             // 
             // FrmLot
             // 
-            AutoScaleDimensions = new SizeF(13F, 32F);
+            AutoScaleDimensions = new SizeF(7F, 15F);
             AutoScaleMode = AutoScaleMode.Font;
             BackColor = Color.FromArgb(248, 250, 252);
-            ClientSize = new Size(1495, 1074);
+            ClientSize = new Size(967, 592);
             Controls.Add(pnlContent);
             Controls.Add(pnlFooter);
             Controls.Add(pnlHeader);
-            Margin = new Padding(6);
             MaximizeBox = false;
             MinimizeBox = false;
             Name = "FrmLot";
+            Padding = new Padding(2, 30, 2, 1);
             StartPosition = FormStartPosition.CenterScreen;
             Text = "Lot Management";
             Load += FrmLot_Load;
             pnlHeader.ResumeLayout(false);
             pnlHeader.PerformLayout();
             pnlFooter.ResumeLayout(false);
-            pnlFooter.PerformLayout();
             pnlContent.ResumeLayout(false);
             grpHeader.ResumeLayout(false);
             grpHeader.PerformLayout();

@@ -76,7 +76,7 @@ namespace Transformer
             pnlHeader.Location = new Point(3, 64);
             pnlHeader.Margin = new Padding(6);
             pnlHeader.Name = "pnlHeader";
-            pnlHeader.Size = new Size(2584, 128);
+            pnlHeader.Size = new Size(1362, 52);
             pnlHeader.TabIndex = 0;
             // 
             // lblTitle
@@ -84,10 +84,10 @@ namespace Transformer
             lblTitle.AutoSize = true;
             lblTitle.Font = new Font("Segoe UI", 16F, FontStyle.Bold);
             lblTitle.ForeColor = Color.White;
-            lblTitle.Location = new Point(37, 32);
+            lblTitle.Location = new Point(7, 8);
             lblTitle.Margin = new Padding(6, 0, 6, 0);
             lblTitle.Name = "lblTitle";
-            lblTitle.Size = new Size(467, 59);
+            lblTitle.Size = new Size(241, 30);
             lblTitle.TabIndex = 0;
             lblTitle.Text = "👥 User Management";
             // 
@@ -98,27 +98,27 @@ namespace Transformer
             pnlMain.Controls.Add(pnlUserList);
             pnlMain.Controls.Add(pnlButtons);
             pnlMain.Dock = DockStyle.Fill;
-            pnlMain.Location = new Point(3, 192);
+            pnlMain.Location = new Point(3, 116);
             pnlMain.Margin = new Padding(6);
             pnlMain.Name = "pnlMain";
             pnlMain.Padding = new Padding(37, 43, 37, 43);
-            pnlMain.Size = new Size(2584, 1177);
+            pnlMain.Size = new Size(1362, 626);
             pnlMain.TabIndex = 1;
             // 
             // pnlUserDetails
             // 
             pnlUserDetails.BackColor = Color.White;
             pnlUserDetails.BorderStyle = BorderStyle.FixedSingle;
+            pnlUserDetails.Controls.Add(groupBox2);
             pnlUserDetails.Controls.Add(cmbexistingUser);
             pnlUserDetails.Controls.Add(label7);
             pnlUserDetails.Controls.Add(label2);
-            pnlUserDetails.Controls.Add(groupBox2);
             pnlUserDetails.Controls.Add(groupBox1);
             pnlUserDetails.Controls.Add(lblUserDetails);
-            pnlUserDetails.Location = new Point(1151, 22);
+            pnlUserDetails.Location = new Point(678, 6);
             pnlUserDetails.Margin = new Padding(6);
             pnlUserDetails.Name = "pnlUserDetails";
-            pnlUserDetails.Size = new Size(1038, 1052);
+            pnlUserDetails.Size = new Size(616, 522);
             pnlUserDetails.TabIndex = 2;
             // 
             // cmbexistingUser
@@ -126,20 +126,20 @@ namespace Transformer
             cmbexistingUser.DropDownStyle = ComboBoxStyle.DropDownList;
             cmbexistingUser.Font = new Font("Segoe UI", 10F);
             cmbexistingUser.FormattingEnabled = true;
-            cmbexistingUser.Location = new Point(351, 151);
+            cmbexistingUser.Location = new Point(175, 61);
             cmbexistingUser.Margin = new Padding(6);
             cmbexistingUser.Name = "cmbexistingUser";
-            cmbexistingUser.Size = new Size(514, 45);
+            cmbexistingUser.Size = new Size(514, 25);
             cmbexistingUser.TabIndex = 15;
             // 
             // label7
             // 
             label7.AutoSize = true;
             label7.Font = new Font("Segoe UI", 10F, FontStyle.Bold);
-            label7.Location = new Point(172, 91);
+            label7.Location = new Point(160, 36);
             label7.Margin = new Padding(6, 0, 6, 0);
             label7.Name = "label7";
-            label7.Size = new Size(801, 37);
+            label7.Size = new Size(417, 19);
             label7.TabIndex = 14;
             label7.Text = "Administrator Can Add New User or Edit Existing User Profile";
             // 
@@ -147,10 +147,10 @@ namespace Transformer
             // 
             label2.AutoSize = true;
             label2.Font = new Font("Segoe UI", 10F, FontStyle.Bold);
-            label2.Location = new Point(77, 157);
+            label2.Location = new Point(35, 63);
             label2.Margin = new Padding(6, 0, 6, 0);
             label2.Name = "label2";
-            label2.Size = new Size(215, 37);
+            label2.Size = new Size(112, 19);
             label2.TabIndex = 14;
             label2.Text = "Existance User :";
             // 
@@ -175,9 +175,9 @@ namespace Transformer
             groupBox2.Controls.Add(lblRole);
             groupBox2.Controls.Add(txtEmail);
             groupBox2.Font = new Font("Segoe UI", 9F, FontStyle.Bold);
-            groupBox2.Location = new Point(58, 438);
+            groupBox2.Location = new Point(18, 261);
             groupBox2.Name = "groupBox2";
-            groupBox2.Size = new Size(925, 593);
+            groupBox2.Size = new Size(601, 314);
             groupBox2.TabIndex = 13;
             groupBox2.TabStop = false;
             groupBox2.Text = "LogIn Info";
@@ -186,9 +186,9 @@ namespace Transformer
             // 
             rdbFemale.AutoSize = true;
             rdbFemale.Font = new Font("Segoe UI", 9F, FontStyle.Bold);
-            rdbFemale.Location = new Point(422, 263);
+            rdbFemale.Location = new Point(380, 134);
             rdbFemale.Name = "rdbFemale";
-            rdbFemale.Size = new Size(125, 36);
+            rdbFemale.Size = new Size(65, 19);
             rdbFemale.TabIndex = 11;
             rdbFemale.TabStop = true;
             rdbFemale.Text = "Female";
@@ -198,9 +198,9 @@ namespace Transformer
             // 
             rdbMale.AutoSize = true;
             rdbMale.Font = new Font("Segoe UI", 9F, FontStyle.Bold);
-            rdbMale.Location = new Point(305, 263);
+            rdbMale.Location = new Point(263, 134);
             rdbMale.Name = "rdbMale";
-            rdbMale.Size = new Size(101, 36);
+            rdbMale.Size = new Size(52, 19);
             rdbMale.TabIndex = 11;
             rdbMale.TabStop = true;
             rdbMale.Text = "Male";
@@ -215,7 +215,7 @@ namespace Transformer
             chkIsActive.Location = new Point(756, 536);
             chkIsActive.Margin = new Padding(6);
             chkIsActive.Name = "chkIsActive";
-            chkIsActive.Size = new Size(130, 41);
+            chkIsActive.Size = new Size(70, 23);
             chkIsActive.TabIndex = 11;
             chkIsActive.Text = "Active";
             chkIsActive.UseVisualStyleBackColor = true;
@@ -226,26 +226,26 @@ namespace Transformer
             txtSecurityAnswer.Location = new Point(299, 459);
             txtSecurityAnswer.Margin = new Padding(6);
             txtSecurityAnswer.Name = "txtSecurityAnswer";
-            txtSecurityAnswer.Size = new Size(514, 43);
+            txtSecurityAnswer.Size = new Size(514, 25);
             txtSecurityAnswer.TabIndex = 7;
             // 
             // txtPhoneNumber
             // 
             txtPhoneNumber.Font = new Font("Segoe UI", 10F);
-            txtPhoneNumber.Location = new Point(299, 169);
+            txtPhoneNumber.Location = new Point(228, 99);
             txtPhoneNumber.Margin = new Padding(6);
             txtPhoneNumber.Name = "txtPhoneNumber";
-            txtPhoneNumber.Size = new Size(272, 43);
+            txtPhoneNumber.Size = new Size(272, 25);
             txtPhoneNumber.TabIndex = 7;
             // 
             // label5
             // 
             label5.AutoSize = true;
             label5.Font = new Font("Segoe UI", 10F, FontStyle.Bold);
-            label5.Location = new Point(25, 261);
+            label5.Location = new Point(55, 135);
             label5.Margin = new Padding(6, 0, 6, 0);
             label5.Name = "label5";
-            label5.Size = new Size(76, 37);
+            label5.Size = new Size(41, 19);
             label5.TabIndex = 2;
             label5.Text = "Sex :";
             // 
@@ -253,50 +253,50 @@ namespace Transformer
             // 
             label4.AutoSize = true;
             label4.Font = new Font("Segoe UI", 10F, FontStyle.Bold);
-            label4.Location = new Point(25, 175);
+            label4.Location = new Point(51, 100);
             label4.Margin = new Padding(6, 0, 6, 0);
             label4.Name = "label4";
-            label4.Size = new Size(157, 37);
+            label4.Size = new Size(83, 19);
             label4.TabIndex = 2;
             label4.Text = "Phone No.:";
             // 
             // txtDesignation
             // 
             txtDesignation.Font = new Font("Segoe UI", 10F);
-            txtDesignation.Location = new Point(299, 103);
+            txtDesignation.Location = new Point(228, 63);
             txtDesignation.Margin = new Padding(6);
             txtDesignation.Name = "txtDesignation";
-            txtDesignation.Size = new Size(272, 43);
+            txtDesignation.Size = new Size(272, 25);
             txtDesignation.TabIndex = 7;
             // 
             // label3
             // 
             label3.AutoSize = true;
             label3.Font = new Font("Segoe UI", 10F, FontStyle.Bold);
-            label3.Location = new Point(25, 109);
+            label3.Location = new Point(51, 65);
             label3.Margin = new Padding(6, 0, 6, 0);
             label3.Name = "label3";
-            label3.Size = new Size(179, 37);
+            label3.Size = new Size(92, 19);
             label3.TabIndex = 2;
             label3.Text = "Designation:";
             // 
             // txtFullName
             // 
             txtFullName.Font = new Font("Segoe UI", 10F);
-            txtFullName.Location = new Point(297, 41);
+            txtFullName.Location = new Point(228, 27);
             txtFullName.Margin = new Padding(6);
             txtFullName.Name = "txtFullName";
-            txtFullName.Size = new Size(272, 43);
+            txtFullName.Size = new Size(272, 25);
             txtFullName.TabIndex = 7;
             // 
             // lblFullName
             // 
             lblFullName.AutoSize = true;
             lblFullName.Font = new Font("Segoe UI", 10F, FontStyle.Bold);
-            lblFullName.Location = new Point(23, 47);
+            lblFullName.Location = new Point(51, 30);
             lblFullName.Margin = new Padding(6, 0, 6, 0);
             lblFullName.Name = "lblFullName";
-            lblFullName.Size = new Size(153, 37);
+            lblFullName.Size = new Size(80, 19);
             lblFullName.TabIndex = 2;
             lblFullName.Text = "Full Name:";
             // 
@@ -304,10 +304,10 @@ namespace Transformer
             // 
             lblEmail.AutoSize = true;
             lblEmail.Font = new Font("Segoe UI", 10F, FontStyle.Bold);
-            lblEmail.Location = new Point(25, 331);
+            lblEmail.Location = new Point(51, 170);
             lblEmail.Margin = new Padding(6, 0, 6, 0);
             lblEmail.Name = "lblEmail";
-            lblEmail.Size = new Size(94, 37);
+            lblEmail.Size = new Size(49, 19);
             lblEmail.TabIndex = 3;
             lblEmail.Text = "Email:";
             // 
@@ -317,10 +317,10 @@ namespace Transformer
             cmbSecurityQuestions.Font = new Font("Segoe UI", 10F);
             cmbSecurityQuestions.FormattingEnabled = true;
             cmbSecurityQuestions.Items.AddRange(new object[] { "Administrator", "Operator", "Viewer" });
-            cmbSecurityQuestions.Location = new Point(299, 388);
+            cmbSecurityQuestions.Location = new Point(228, 200);
             cmbSecurityQuestions.Margin = new Padding(6);
             cmbSecurityQuestions.Name = "cmbSecurityQuestions";
-            cmbSecurityQuestions.Size = new Size(514, 45);
+            cmbSecurityQuestions.Size = new Size(303, 25);
             cmbSecurityQuestions.TabIndex = 10;
             // 
             // label8
@@ -330,7 +330,7 @@ namespace Transformer
             label8.Location = new Point(25, 465);
             label8.Margin = new Padding(6, 0, 6, 0);
             label8.Name = "label8";
-            label8.Size = new Size(231, 37);
+            label8.Size = new Size(121, 19);
             label8.TabIndex = 5;
             label8.Text = "Security Answer:";
             // 
@@ -338,10 +338,10 @@ namespace Transformer
             // 
             label6.AutoSize = true;
             label6.Font = new Font("Segoe UI", 10F, FontStyle.Bold);
-            label6.Location = new Point(25, 394);
+            label6.Location = new Point(51, 205);
             label6.Margin = new Padding(6, 0, 6, 0);
             label6.Name = "label6";
-            label6.Size = new Size(262, 37);
+            label6.Size = new Size(136, 19);
             label6.TabIndex = 5;
             label6.Text = "Security Questions:";
             // 
@@ -353,7 +353,7 @@ namespace Transformer
             cmbRole.Location = new Point(299, 531);
             cmbRole.Margin = new Padding(6);
             cmbRole.Name = "cmbRole";
-            cmbRole.Size = new Size(272, 45);
+            cmbRole.Size = new Size(272, 25);
             cmbRole.TabIndex = 10;
             // 
             // lblRole
@@ -363,17 +363,17 @@ namespace Transformer
             lblRole.Location = new Point(25, 537);
             lblRole.Margin = new Padding(6, 0, 6, 0);
             lblRole.Name = "lblRole";
-            lblRole.Size = new Size(81, 37);
+            lblRole.Size = new Size(43, 19);
             lblRole.TabIndex = 5;
             lblRole.Text = "Role:";
             // 
             // txtEmail
             // 
             txtEmail.Font = new Font("Segoe UI", 10F);
-            txtEmail.Location = new Point(299, 325);
+            txtEmail.Location = new Point(228, 162);
             txtEmail.Margin = new Padding(6);
             txtEmail.Name = "txtEmail";
-            txtEmail.Size = new Size(272, 43);
+            txtEmail.Size = new Size(272, 25);
             txtEmail.TabIndex = 8;
             // 
             // groupBox1
@@ -385,9 +385,9 @@ namespace Transformer
             groupBox1.Controls.Add(txtConfirmPassword);
             groupBox1.Controls.Add(txtPassword);
             groupBox1.Font = new Font("Segoe UI", 9F, FontStyle.Bold);
-            groupBox1.Location = new Point(58, 205);
+            groupBox1.Location = new Point(18, 95);
             groupBox1.Name = "groupBox1";
-            groupBox1.Size = new Size(925, 228);
+            groupBox1.Size = new Size(925, 161);
             groupBox1.TabIndex = 12;
             groupBox1.TabStop = false;
             groupBox1.Text = "LogIn Info";
@@ -396,30 +396,30 @@ namespace Transformer
             // 
             lblUsername.AutoSize = true;
             lblUsername.Font = new Font("Segoe UI", 10F, FontStyle.Bold);
-            lblUsername.Location = new Point(51, 47);
+            lblUsername.Location = new Point(51, 41);
             lblUsername.Margin = new Padding(6, 0, 6, 0);
             lblUsername.Name = "lblUsername";
-            lblUsername.Size = new Size(153, 37);
+            lblUsername.Size = new Size(80, 19);
             lblUsername.TabIndex = 1;
             lblUsername.Text = "Username:";
             // 
             // txtUsername
             // 
             txtUsername.Font = new Font("Segoe UI", 10F);
-            txtUsername.Location = new Point(312, 41);
+            txtUsername.Location = new Point(228, 38);
             txtUsername.Margin = new Padding(6);
             txtUsername.Name = "txtUsername";
-            txtUsername.Size = new Size(272, 43);
+            txtUsername.Size = new Size(272, 25);
             txtUsername.TabIndex = 6;
             // 
             // label1
             // 
             label1.AutoSize = true;
             label1.Font = new Font("Segoe UI", 10F, FontStyle.Bold);
-            label1.Location = new Point(51, 149);
+            label1.Location = new Point(51, 125);
             label1.Margin = new Padding(6, 0, 6, 0);
             label1.Name = "label1";
-            label1.Size = new Size(266, 37);
+            label1.Size = new Size(140, 19);
             label1.TabIndex = 4;
             label1.Text = "Conform Password:";
             // 
@@ -427,31 +427,31 @@ namespace Transformer
             // 
             lblPassword.AutoSize = true;
             lblPassword.Font = new Font("Segoe UI", 10F, FontStyle.Bold);
-            lblPassword.Location = new Point(51, 94);
+            lblPassword.Location = new Point(54, 83);
             lblPassword.Margin = new Padding(6, 0, 6, 0);
             lblPassword.Name = "lblPassword";
-            lblPassword.Size = new Size(146, 37);
+            lblPassword.Size = new Size(77, 19);
             lblPassword.TabIndex = 4;
             lblPassword.Text = "Password:";
             // 
             // txtConfirmPassword
             // 
             txtConfirmPassword.Font = new Font("Segoe UI", 10F);
-            txtConfirmPassword.Location = new Point(312, 149);
+            txtConfirmPassword.Location = new Point(228, 120);
             txtConfirmPassword.Margin = new Padding(6);
             txtConfirmPassword.Name = "txtConfirmPassword";
             txtConfirmPassword.PasswordChar = '*';
-            txtConfirmPassword.Size = new Size(272, 43);
+            txtConfirmPassword.Size = new Size(272, 25);
             txtConfirmPassword.TabIndex = 9;
             // 
             // txtPassword
             // 
             txtPassword.Font = new Font("Segoe UI", 10F);
-            txtPassword.Location = new Point(312, 94);
+            txtPassword.Location = new Point(228, 80);
             txtPassword.Margin = new Padding(6);
             txtPassword.Name = "txtPassword";
             txtPassword.PasswordChar = '*';
-            txtPassword.Size = new Size(272, 43);
+            txtPassword.Size = new Size(272, 25);
             txtPassword.TabIndex = 9;
             // 
             // lblUserDetails
@@ -459,10 +459,10 @@ namespace Transformer
             lblUserDetails.AutoSize = true;
             lblUserDetails.Font = new Font("Segoe UI", 12F, FontStyle.Bold);
             lblUserDetails.ForeColor = Color.FromArgb(30, 41, 59);
-            lblUserDetails.Location = new Point(37, 25);
+            lblUserDetails.Location = new Point(37, 10);
             lblUserDetails.Margin = new Padding(6, 0, 6, 0);
             lblUserDetails.Name = "lblUserDetails";
-            lblUserDetails.Size = new Size(198, 45);
+            lblUserDetails.Size = new Size(101, 21);
             lblUserDetails.TabIndex = 0;
             lblUserDetails.Text = "User Details";
             // 
@@ -472,10 +472,10 @@ namespace Transformer
             pnlUserList.BorderStyle = BorderStyle.FixedSingle;
             pnlUserList.Controls.Add(dgvUsers);
             pnlUserList.Controls.Add(lblUserList);
-            pnlUserList.Location = new Point(37, 22);
+            pnlUserList.Location = new Point(4, 6);
             pnlUserList.Margin = new Padding(6);
             pnlUserList.Name = "pnlUserList";
-            pnlUserList.Size = new Size(1075, 1052);
+            pnlUserList.Size = new Size(666, 522);
             pnlUserList.TabIndex = 1;
             // 
             // dgvUsers
@@ -486,7 +486,7 @@ namespace Transformer
             dgvUsers.BackgroundColor = Color.White;
             dgvUsers.BorderStyle = BorderStyle.None;
             dgvUsers.ColumnHeadersHeightSizeMode = DataGridViewColumnHeadersHeightSizeMode.AutoSize;
-            dgvUsers.Location = new Point(37, 128);
+            dgvUsers.Location = new Point(18, 39);
             dgvUsers.Margin = new Padding(6);
             dgvUsers.MultiSelect = false;
             dgvUsers.Name = "dgvUsers";
@@ -494,7 +494,7 @@ namespace Transformer
             dgvUsers.RowHeadersVisible = false;
             dgvUsers.RowHeadersWidth = 82;
             dgvUsers.SelectionMode = DataGridViewSelectionMode.FullRowSelect;
-            dgvUsers.Size = new Size(1003, 939);
+            dgvUsers.Size = new Size(630, 475);
             dgvUsers.TabIndex = 1;
             // 
             // lblUserList
@@ -502,10 +502,10 @@ namespace Transformer
             lblUserList.AutoSize = true;
             lblUserList.Font = new Font("Segoe UI", 12F, FontStyle.Bold);
             lblUserList.ForeColor = Color.FromArgb(30, 41, 59);
-            lblUserList.Location = new Point(37, 43);
+            lblUserList.Location = new Point(6, 10);
             lblUserList.Margin = new Padding(6, 0, 6, 0);
             lblUserList.Name = "lblUserList";
-            lblUserList.Size = new Size(147, 45);
+            lblUserList.Size = new Size(74, 21);
             lblUserList.TabIndex = 0;
             lblUserList.Text = "User List";
             // 
@@ -517,10 +517,10 @@ namespace Transformer
             pnlButtons.Controls.Add(btnEdit);
             pnlButtons.Controls.Add(btnNew);
             pnlButtons.Dock = DockStyle.Bottom;
-            pnlButtons.Location = new Point(37, 1006);
+            pnlButtons.Location = new Point(37, 531);
             pnlButtons.Margin = new Padding(6);
             pnlButtons.Name = "pnlButtons";
-            pnlButtons.Size = new Size(2510, 128);
+            pnlButtons.Size = new Size(1288, 52);
             pnlButtons.TabIndex = 0;
             // 
             // btnCancel
@@ -530,10 +530,10 @@ namespace Transformer
             btnCancel.FlatStyle = FlatStyle.Flat;
             btnCancel.Font = new Font("Segoe UI", 10F, FontStyle.Bold);
             btnCancel.ForeColor = Color.White;
-            btnCancel.Location = new Point(1189, 21);
+            btnCancel.Location = new Point(1004, 11);
             btnCancel.Margin = new Padding(6);
             btnCancel.Name = "btnCancel";
-            btnCancel.Size = new Size(223, 85);
+            btnCancel.Size = new Size(109, 34);
             btnCancel.TabIndex = 4;
             btnCancel.Text = "❌ Cancel";
             btnCancel.UseVisualStyleBackColor = false;
@@ -545,10 +545,10 @@ namespace Transformer
             btnDelete.FlatStyle = FlatStyle.Flat;
             btnDelete.Font = new Font("Segoe UI", 10F, FontStyle.Bold);
             btnDelete.ForeColor = Color.White;
-            btnDelete.Location = new Point(929, 21);
+            btnDelete.Location = new Point(817, 11);
             btnDelete.Margin = new Padding(6);
             btnDelete.Name = "btnDelete";
-            btnDelete.Size = new Size(223, 85);
+            btnDelete.Size = new Size(109, 34);
             btnDelete.TabIndex = 3;
             btnDelete.Text = "🗑️ Delete";
             btnDelete.UseVisualStyleBackColor = false;
@@ -560,10 +560,10 @@ namespace Transformer
             btnSave.FlatStyle = FlatStyle.Flat;
             btnSave.Font = new Font("Segoe UI", 10F, FontStyle.Bold);
             btnSave.ForeColor = Color.White;
-            btnSave.Location = new Point(669, 21);
+            btnSave.Location = new Point(630, 11);
             btnSave.Margin = new Padding(6);
             btnSave.Name = "btnSave";
-            btnSave.Size = new Size(223, 85);
+            btnSave.Size = new Size(109, 34);
             btnSave.TabIndex = 2;
             btnSave.Text = "💾 Save";
             btnSave.UseVisualStyleBackColor = false;
@@ -575,10 +575,10 @@ namespace Transformer
             btnEdit.FlatStyle = FlatStyle.Flat;
             btnEdit.Font = new Font("Segoe UI", 10F, FontStyle.Bold);
             btnEdit.ForeColor = Color.White;
-            btnEdit.Location = new Point(409, 21);
+            btnEdit.Location = new Point(452, 11);
             btnEdit.Margin = new Padding(6);
             btnEdit.Name = "btnEdit";
-            btnEdit.Size = new Size(223, 85);
+            btnEdit.Size = new Size(109, 34);
             btnEdit.TabIndex = 1;
             btnEdit.Text = "✏️ Edit";
             btnEdit.UseVisualStyleBackColor = false;
@@ -590,10 +590,10 @@ namespace Transformer
             btnNew.FlatStyle = FlatStyle.Flat;
             btnNew.Font = new Font("Segoe UI", 10F, FontStyle.Bold);
             btnNew.ForeColor = Color.White;
-            btnNew.Location = new Point(149, 21);
+            btnNew.Location = new Point(252, 11);
             btnNew.Margin = new Padding(6);
             btnNew.Name = "btnNew";
-            btnNew.Size = new Size(223, 85);
+            btnNew.Size = new Size(109, 34);
             btnNew.TabIndex = 0;
             btnNew.Text = "➕ New";
             btnNew.UseVisualStyleBackColor = false;
@@ -601,7 +601,7 @@ namespace Transformer
             // UserManagementForm
             // 
             AutoScaleMode = AutoScaleMode.None;
-            ClientSize = new Size(2590, 1372);
+            ClientSize = new Size(1368, 745);
             Controls.Add(pnlMain);
             Controls.Add(pnlHeader);
             Margin = new Padding(6);

@@ -2224,6 +2224,7 @@ namespace Transformer
             // 
             // btnCloseLV
             // 
+            btnCloseLV.AutoSize = false;
             btnCloseLV.AutoSizeMode = AutoSizeMode.GrowAndShrink;
             btnCloseLV.Density = MaterialSkin.Controls.MaterialButton.MaterialButtonDensity.Default;
             btnCloseLV.Depth = 0;
@@ -2231,12 +2232,12 @@ namespace Transformer
             btnCloseLV.ForeColor = Color.White;
             btnCloseLV.HighEmphasis = true;
             btnCloseLV.Icon = null;
-            btnCloseLV.Location = new Point(479, 2);
+            btnCloseLV.Location = new Point(451, 2);
             btnCloseLV.Margin = new Padding(3, 2, 3, 2);
             btnCloseLV.MouseState = MaterialSkin.MouseState.HOVER;
             btnCloseLV.Name = "btnCloseLV";
             btnCloseLV.NoAccentTextColor = Color.Empty;
-            btnCloseLV.Size = new Size(66, 36);
+            btnCloseLV.Size = new Size(63, 28);
             btnCloseLV.TabIndex = 31;
             btnCloseLV.Text = "Close";
             btnCloseLV.Type = MaterialSkin.Controls.MaterialButton.MaterialButtonType.Contained;

@@ -37,17 +37,21 @@
             // lblMessage
             // 
             lblMessage.BorderStyle = BorderStyle.FixedSingle;
-            lblMessage.Location = new Point(128, 84);
+            lblMessage.Font = new Font("Segoe UI", 10F, FontStyle.Bold);
+            lblMessage.ForeColor = Color.FromArgb(255, 128, 0);
+            lblMessage.Location = new Point(68, 79);
+            lblMessage.Margin = new Padding(2, 0, 2, 0);
             lblMessage.Name = "lblMessage";
-            lblMessage.Size = new Size(560, 89);
+            lblMessage.Size = new Size(302, 43);
             lblMessage.TabIndex = 0;
             // 
             // pictureBox1
             // 
             pictureBox1.ErrorImage = Properties.Resources.Close1;
-            pictureBox1.Location = new Point(17, 84);
+            pictureBox1.Location = new Point(8, 79);
+            pictureBox1.Margin = new Padding(2, 1, 2, 1);
             pictureBox1.Name = "pictureBox1";
-            pictureBox1.Size = new Size(102, 89);
+            pictureBox1.Size = new Size(55, 42);
             pictureBox1.TabIndex = 1;
             pictureBox1.TabStop = false;
             // 
@@ -58,8 +62,8 @@
             btnReset.Depth = 0;
             btnReset.HighEmphasis = true;
             btnReset.Icon = null;
-            btnReset.Location = new Point(293, 223);
-            btnReset.Margin = new Padding(4, 6, 4, 6);
+            btnReset.Location = new Point(153, 141);
+            btnReset.Margin = new Padding(2, 3, 2, 3);
             btnReset.MouseState = MaterialSkin.MouseState.HOVER;
             btnReset.Name = "btnReset";
             btnReset.NoAccentTextColor = Color.Empty;
@@ -73,13 +77,15 @@
             // 
             // FrmLVMessgaeBox
             // 
-            AutoScaleDimensions = new SizeF(13F, 32F);
+            AutoScaleDimensions = new SizeF(7F, 15F);
             AutoScaleMode = AutoScaleMode.Font;
-            ClientSize = new Size(722, 300);
+            ClientSize = new Size(389, 181);
             Controls.Add(btnReset);
             Controls.Add(pictureBox1);
             Controls.Add(lblMessage);
+            Margin = new Padding(2, 1, 2, 1);
             Name = "FrmLVMessgaeBox";
+            Padding = new Padding(2, 30, 2, 1);
             StartPosition = FormStartPosition.CenterScreen;
             Text = "MessgaeBox";
             Load += FrmLVMessgaeBox_Load;

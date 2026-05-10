@@ -18,6 +18,8 @@
             pnlHeader = new Panel();
             lblTitle = new Label();
             pnlMain = new Panel();
+            btnSave = new MaterialSkin.Controls.MaterialButton();
+            btnCancel = new MaterialSkin.Controls.MaterialButton();
             pnlSettingsDetails = new Panel();
             ChkAuto = new CheckBox();
             groupBox1 = new GroupBox();
@@ -102,8 +104,6 @@
             lblMinValue = new Label();
             txtNLLAvgVolt = new TextBox();
             lblSettingsDetails = new Label();
-            btnCancel = new MaterialSkin.Controls.MaterialButton();
-            btnSave = new MaterialSkin.Controls.MaterialButton();
             pnlHeader.SuspendLayout();
             pnlMain.SuspendLayout();
             pnlSettingsDetails.SuspendLayout();
@@ -131,10 +131,9 @@
             pnlHeader.BackColor = Color.FromArgb(67, 160, 71);
             pnlHeader.Controls.Add(lblTitle);
             pnlHeader.Dock = DockStyle.Top;
-            pnlHeader.Location = new Point(6, 137);
-            pnlHeader.Margin = new Padding(6);
+            pnlHeader.Location = new Point(3, 64);
             pnlHeader.Name = "pnlHeader";
-            pnlHeader.Size = new Size(2272, 128);
+            pnlHeader.Size = new Size(1245, 38);
             pnlHeader.TabIndex = 0;
             // 
             // lblTitle
@@ -142,10 +141,9 @@
             lblTitle.AutoSize = true;
             lblTitle.Font = new Font("Segoe UI", 14F, FontStyle.Bold);
             lblTitle.ForeColor = Color.White;
-            lblTitle.Location = new Point(37, 32);
-            lblTitle.Margin = new Padding(6, 0, 6, 0);
+            lblTitle.Location = new Point(20, 15);
             lblTitle.Name = "lblTitle";
-            lblTitle.Size = new Size(330, 51);
+            lblTitle.Size = new Size(165, 25);
             lblTitle.TabIndex = 0;
             lblTitle.Text = "Tripping Settings";
             // 
@@ -156,12 +154,51 @@
             pnlMain.Controls.Add(btnCancel);
             pnlMain.Controls.Add(pnlSettingsDetails);
             pnlMain.Dock = DockStyle.Fill;
-            pnlMain.Location = new Point(6, 265);
-            pnlMain.Margin = new Padding(6);
+            pnlMain.Location = new Point(3, 102);
             pnlMain.Name = "pnlMain";
-            pnlMain.Padding = new Padding(37, 43, 37, 43);
-            pnlMain.Size = new Size(2272, 1086);
+            pnlMain.Padding = new Padding(20, 20, 20, 20);
+            pnlMain.Size = new Size(1245, 588);
             pnlMain.TabIndex = 1;
+            // 
+            // btnSave
+            // 
+            btnSave.AutoSizeMode = AutoSizeMode.GrowAndShrink;
+            btnSave.Density = MaterialSkin.Controls.MaterialButton.MaterialButtonDensity.Default;
+            btnSave.Depth = 0;
+            btnSave.HighEmphasis = true;
+            btnSave.Icon = null;
+            btnSave.Location = new Point(550, 478);
+            btnSave.Margin = new Padding(2, 3, 2, 3);
+            btnSave.MouseState = MaterialSkin.MouseState.HOVER;
+            btnSave.Name = "btnSave";
+            btnSave.NoAccentTextColor = Color.Green;
+            btnSave.Size = new Size(64, 36);
+            btnSave.TabIndex = 2;
+            btnSave.Text = "Save";
+            btnSave.Type = MaterialSkin.Controls.MaterialButton.MaterialButtonType.Contained;
+            btnSave.UseAccentColor = false;
+            btnSave.UseVisualStyleBackColor = true;
+            btnSave.Click += btnSave_Click;
+            // 
+            // btnCancel
+            // 
+            btnCancel.AutoSizeMode = AutoSizeMode.GrowAndShrink;
+            btnCancel.Density = MaterialSkin.Controls.MaterialButton.MaterialButtonDensity.Default;
+            btnCancel.Depth = 0;
+            btnCancel.HighEmphasis = true;
+            btnCancel.Icon = null;
+            btnCancel.Location = new Point(636, 478);
+            btnCancel.Margin = new Padding(2, 3, 2, 3);
+            btnCancel.MouseState = MaterialSkin.MouseState.HOVER;
+            btnCancel.Name = "btnCancel";
+            btnCancel.NoAccentTextColor = Color.Empty;
+            btnCancel.Size = new Size(66, 36);
+            btnCancel.TabIndex = 4;
+            btnCancel.Text = "Close";
+            btnCancel.Type = MaterialSkin.Controls.MaterialButton.MaterialButtonType.Contained;
+            btnCancel.UseAccentColor = true;
+            btnCancel.UseVisualStyleBackColor = true;
+            btnCancel.Click += btnCancel_Click;
             // 
             // pnlSettingsDetails
             // 
@@ -174,18 +211,18 @@
             pnlSettingsDetails.Controls.Add(GroupBox6);
             pnlSettingsDetails.Controls.Add(grpNll);
             pnlSettingsDetails.Controls.Add(lblSettingsDetails);
-            pnlSettingsDetails.Location = new Point(18, 12);
-            pnlSettingsDetails.Margin = new Padding(6);
+            pnlSettingsDetails.Location = new Point(10, 6);
             pnlSettingsDetails.Name = "pnlSettingsDetails";
-            pnlSettingsDetails.Size = new Size(2171, 980);
+            pnlSettingsDetails.Size = new Size(1170, 460);
             pnlSettingsDetails.TabIndex = 2;
             // 
             // ChkAuto
             // 
             ChkAuto.AutoSize = true;
-            ChkAuto.Location = new Point(1130, 722);
+            ChkAuto.Location = new Point(608, 338);
+            ChkAuto.Margin = new Padding(2, 1, 2, 1);
             ChkAuto.Name = "ChkAuto";
-            ChkAuto.Size = new Size(178, 36);
+            ChkAuto.Size = new Size(91, 19);
             ChkAuto.TabIndex = 0;
             ChkAuto.Text = "LV Test Auto";
             ChkAuto.UseVisualStyleBackColor = true;
@@ -194,9 +231,11 @@
             // 
             groupBox1.Controls.Add(groupBox7);
             groupBox1.Controls.Add(groupBox10);
-            groupBox1.Location = new Point(1085, 451);
+            groupBox1.Location = new Point(584, 211);
+            groupBox1.Margin = new Padding(2, 1, 2, 1);
             groupBox1.Name = "groupBox1";
-            groupBox1.Size = new Size(1009, 255);
+            groupBox1.Padding = new Padding(2, 1, 2, 1);
+            groupBox1.Size = new Size(543, 120);
             groupBox1.TabIndex = 15;
             groupBox1.TabStop = false;
             groupBox1.Text = "High Voltage Test";
@@ -209,9 +248,11 @@
             groupBox7.Controls.Add(txthv_amp);
             groupBox7.Controls.Add(label23);
             groupBox7.Controls.Add(txtlv_amp);
-            groupBox7.Location = new Point(45, 146);
+            groupBox7.Location = new Point(24, 68);
+            groupBox7.Margin = new Padding(2, 1, 2, 1);
             groupBox7.Name = "groupBox7";
-            groupBox7.Size = new Size(933, 87);
+            groupBox7.Padding = new Padding(2, 1, 2, 1);
+            groupBox7.Size = new Size(502, 41);
             groupBox7.TabIndex = 0;
             groupBox7.TabStop = false;
             groupBox7.Text = "Lekage Current Setting    (Amps)";
@@ -220,10 +261,9 @@
             // 
             label18.AutoSize = true;
             label18.Font = new Font("Segoe UI", 9F);
-            label18.Location = new Point(668, 34);
-            label18.Margin = new Padding(6, 0, 6, 0);
+            label18.Location = new Point(360, 16);
             label18.Name = "label18";
-            label18.Size = new Size(64, 32);
+            label18.Size = new Size(33, 15);
             label18.TabIndex = 1;
             label18.Text = "Amp";
             // 
@@ -231,10 +271,9 @@
             // 
             label28.AutoSize = true;
             label28.Font = new Font("Segoe UI", 9F);
-            label28.Location = new Point(434, 37);
-            label28.Margin = new Padding(6, 0, 6, 0);
+            label28.Location = new Point(234, 17);
             label28.Name = "label28";
-            label28.Size = new Size(39, 32);
+            label28.Size = new Size(19, 15);
             label28.TabIndex = 2;
             label28.Text = "LV";
             // 
@@ -242,40 +281,36 @@
             // 
             label22.AutoSize = true;
             label22.Font = new Font("Segoe UI", 9F);
-            label22.Location = new Point(316, 34);
-            label22.Margin = new Padding(6, 0, 6, 0);
+            label22.Location = new Point(170, 16);
             label22.Name = "label22";
-            label22.Size = new Size(64, 32);
+            label22.Size = new Size(33, 15);
             label22.TabIndex = 1;
             label22.Text = "Amp";
             // 
             // txthv_amp
             // 
             txthv_amp.Font = new Font("Segoe UI", 10F);
-            txthv_amp.Location = new Point(143, 34);
-            txthv_amp.Margin = new Padding(6);
+            txthv_amp.Location = new Point(77, 16);
             txthv_amp.Name = "txthv_amp";
-            txthv_amp.Size = new Size(159, 43);
+            txthv_amp.Size = new Size(87, 25);
             txthv_amp.TabIndex = 7;
             // 
             // label23
             // 
             label23.AutoSize = true;
             label23.Font = new Font("Segoe UI", 9F);
-            label23.Location = new Point(80, 34);
-            label23.Margin = new Padding(6, 0, 6, 0);
+            label23.Location = new Point(43, 16);
             label23.Name = "label23";
-            label23.Size = new Size(46, 32);
+            label23.Size = new Size(23, 15);
             label23.TabIndex = 1;
             label23.Text = "HV";
             // 
             // txtlv_amp
             // 
             txtlv_amp.Font = new Font("Segoe UI", 10F);
-            txtlv_amp.Location = new Point(497, 28);
-            txtlv_amp.Margin = new Padding(6);
+            txtlv_amp.Location = new Point(268, 13);
             txtlv_amp.Name = "txtlv_amp";
-            txtlv_amp.Size = new Size(159, 43);
+            txtlv_amp.Size = new Size(87, 25);
             txtlv_amp.TabIndex = 7;
             // 
             // groupBox10
@@ -286,9 +321,11 @@
             groupBox10.Controls.Add(label24);
             groupBox10.Controls.Add(txtlvkv);
             groupBox10.Controls.Add(txthvkv);
-            groupBox10.Location = new Point(47, 31);
+            groupBox10.Location = new Point(25, 15);
+            groupBox10.Margin = new Padding(2, 1, 2, 1);
             groupBox10.Name = "groupBox10";
-            groupBox10.Size = new Size(933, 90);
+            groupBox10.Padding = new Padding(2, 1, 2, 1);
+            groupBox10.Size = new Size(502, 42);
             groupBox10.TabIndex = 0;
             groupBox10.TabStop = false;
             groupBox10.Text = "Voltage Settings ( % )";
@@ -297,10 +334,9 @@
             // 
             label27.AutoSize = true;
             label27.Font = new Font("Segoe UI", 9F);
-            label27.Location = new Point(668, 36);
-            label27.Margin = new Padding(6, 0, 6, 0);
+            label27.Location = new Point(360, 17);
             label27.Name = "label27";
-            label27.Size = new Size(43, 32);
+            label27.Size = new Size(21, 15);
             label27.TabIndex = 2;
             label27.Text = "KV";
             // 
@@ -308,10 +344,9 @@
             // 
             label25.AutoSize = true;
             label25.Font = new Font("Segoe UI", 9F);
-            label25.Location = new Point(314, 36);
-            label25.Margin = new Padding(6, 0, 6, 0);
+            label25.Location = new Point(169, 17);
             label25.Name = "label25";
-            label25.Size = new Size(43, 32);
+            label25.Size = new Size(21, 15);
             label25.TabIndex = 2;
             label25.Text = "KV";
             // 
@@ -319,10 +354,9 @@
             // 
             label26.AutoSize = true;
             label26.Font = new Font("Segoe UI", 9F);
-            label26.Location = new Point(434, 36);
-            label26.Margin = new Padding(6, 0, 6, 0);
+            label26.Location = new Point(234, 17);
             label26.Name = "label26";
-            label26.Size = new Size(39, 32);
+            label26.Size = new Size(19, 15);
             label26.TabIndex = 2;
             label26.Text = "LV";
             // 
@@ -330,29 +364,26 @@
             // 
             label24.AutoSize = true;
             label24.Font = new Font("Segoe UI", 9F);
-            label24.Location = new Point(80, 36);
-            label24.Margin = new Padding(6, 0, 6, 0);
+            label24.Location = new Point(43, 17);
             label24.Name = "label24";
-            label24.Size = new Size(46, 32);
+            label24.Size = new Size(23, 15);
             label24.TabIndex = 2;
             label24.Text = "HV";
             // 
             // txtlvkv
             // 
             txtlvkv.Font = new Font("Segoe UI", 10F);
-            txtlvkv.Location = new Point(497, 36);
-            txtlvkv.Margin = new Padding(6);
+            txtlvkv.Location = new Point(268, 17);
             txtlvkv.Name = "txtlvkv";
-            txtlvkv.Size = new Size(159, 43);
+            txtlvkv.Size = new Size(87, 25);
             txtlvkv.TabIndex = 7;
             // 
             // txthvkv
             // 
             txthvkv.Font = new Font("Segoe UI", 10F);
-            txthvkv.Location = new Point(143, 36);
-            txthvkv.Margin = new Padding(6);
+            txthvkv.Location = new Point(77, 17);
             txthvkv.Name = "txthvkv";
-            txthvkv.Size = new Size(159, 43);
+            txthvkv.Size = new Size(87, 25);
             txthvkv.TabIndex = 7;
             // 
             // Panel3
@@ -365,48 +396,45 @@
             Panel3.Controls.Add(label12);
             Panel3.Controls.Add(label10);
             Panel3.Controls.Add(txtLocation);
-            Panel3.Location = new Point(37, 773);
+            Panel3.Location = new Point(20, 362);
+            Panel3.Margin = new Padding(2, 1, 2, 1);
             Panel3.Name = "Panel3";
-            Panel3.Size = new Size(1342, 181);
+            Panel3.Size = new Size(723, 85);
             Panel3.TabIndex = 14;
             // 
             // TxtULRno
             // 
             TxtULRno.Font = new Font("Segoe UI", 10F);
-            TxtULRno.Location = new Point(187, 99);
-            TxtULRno.Margin = new Padding(6);
+            TxtULRno.Location = new Point(101, 46);
             TxtULRno.Name = "TxtULRno";
-            TxtULRno.Size = new Size(281, 43);
+            TxtULRno.Size = new Size(153, 25);
             TxtULRno.TabIndex = 7;
             // 
             // label11
             // 
             label11.AutoSize = true;
             label11.Font = new Font("Segoe UI", 10F);
-            label11.Location = new Point(20, 99);
-            label11.Margin = new Padding(6, 0, 6, 0);
+            label11.Location = new Point(11, 46);
             label11.Name = "label11";
-            label11.Size = new Size(121, 37);
+            label11.Size = new Size(63, 19);
             label11.TabIndex = 1;
             label11.Text = "ULR No :";
             // 
             // TxtReportNo
             // 
             TxtReportNo.Font = new Font("Segoe UI", 10F);
-            TxtReportNo.Location = new Point(187, 34);
-            TxtReportNo.Margin = new Padding(6);
+            TxtReportNo.Location = new Point(101, 16);
             TxtReportNo.Name = "TxtReportNo";
-            TxtReportNo.Size = new Size(281, 43);
+            TxtReportNo.Size = new Size(153, 25);
             TxtReportNo.TabIndex = 7;
             // 
             // label13
             // 
             label13.AutoSize = true;
             label13.Font = new Font("Segoe UI", 10F);
-            label13.Location = new Point(495, 99);
-            label13.Margin = new Padding(6, 0, 6, 0);
+            label13.Location = new Point(267, 46);
             label13.Name = "label13";
-            label13.Size = new Size(201, 37);
+            label13.Size = new Size(103, 19);
             label13.TabIndex = 1;
             label13.Text = "YYLXXXXXXXXF";
             // 
@@ -414,10 +442,9 @@
             // 
             label14.AutoSize = true;
             label14.Font = new Font("Segoe UI", 10F);
-            label14.Location = new Point(781, 34);
-            label14.Margin = new Padding(6, 0, 6, 0);
+            label14.Location = new Point(421, 16);
             label14.Name = "label14";
-            label14.Size = new Size(119, 37);
+            label14.Size = new Size(61, 19);
             label14.TabIndex = 1;
             label14.Text = "Location";
             // 
@@ -425,10 +452,9 @@
             // 
             label12.AutoSize = true;
             label12.Font = new Font("Segoe UI", 10F);
-            label12.Location = new Point(495, 34);
-            label12.Margin = new Padding(6, 0, 6, 0);
+            label12.Location = new Point(267, 16);
             label12.Name = "label12";
-            label12.Size = new Size(192, 37);
+            label12.Size = new Size(98, 19);
             label12.TabIndex = 1;
             label12.Text = "/YY/MM/XXXX";
             // 
@@ -436,20 +462,18 @@
             // 
             label10.AutoSize = true;
             label10.Font = new Font("Segoe UI", 10F);
-            label10.Location = new Point(20, 34);
-            label10.Margin = new Padding(6, 0, 6, 0);
+            label10.Location = new Point(11, 16);
             label10.Name = "label10";
-            label10.Size = new Size(152, 37);
+            label10.Size = new Size(79, 19);
             label10.TabIndex = 1;
             label10.Text = "Report No :";
             // 
             // txtLocation
             // 
             txtLocation.Font = new Font("Segoe UI", 10F);
-            txtLocation.Location = new Point(929, 34);
-            txtLocation.Margin = new Padding(6);
+            txtLocation.Location = new Point(500, 16);
             txtLocation.Name = "txtLocation";
-            txtLocation.Size = new Size(397, 43);
+            txtLocation.Size = new Size(216, 25);
             txtLocation.TabIndex = 8;
             // 
             // GroupBox9
@@ -457,9 +481,11 @@
             GroupBox9.Controls.Add(GroupBox11);
             GroupBox9.Controls.Add(groupBox14);
             GroupBox9.Controls.Add(GroupBox13);
-            GroupBox9.Location = new Point(39, 438);
+            GroupBox9.Location = new Point(21, 205);
+            GroupBox9.Margin = new Padding(2, 1, 2, 1);
             GroupBox9.Name = "GroupBox9";
-            GroupBox9.Size = new Size(1009, 255);
+            GroupBox9.Padding = new Padding(2, 1, 2, 1);
+            GroupBox9.Size = new Size(543, 120);
             GroupBox9.TabIndex = 13;
             GroupBox9.TabStop = false;
             GroupBox9.Text = " Induced Over Voltage Test";
@@ -472,9 +498,11 @@
             GroupBox11.Controls.Add(txtindvol_cur1);
             GroupBox11.Controls.Add(label7);
             GroupBox11.Controls.Add(txtindvol_cur2);
-            GroupBox11.Location = new Point(45, 152);
+            GroupBox11.Location = new Point(24, 71);
+            GroupBox11.Margin = new Padding(2, 1, 2, 1);
             GroupBox11.Name = "GroupBox11";
-            GroupBox11.Size = new Size(933, 87);
+            GroupBox11.Padding = new Padding(2, 1, 2, 1);
+            GroupBox11.Size = new Size(502, 41);
             GroupBox11.TabIndex = 0;
             GroupBox11.TabStop = false;
             GroupBox11.Text = "Current Settings ( Amps )";
@@ -483,40 +511,36 @@
             // 
             label9.AutoSize = true;
             label9.Font = new Font("Segoe UI", 9F);
-            label9.Location = new Point(637, 34);
-            label9.Margin = new Padding(6, 0, 6, 0);
+            label9.Location = new Point(343, 16);
             label9.Name = "label9";
-            label9.Size = new Size(117, 32);
+            label9.Size = new Size(58, 15);
             label9.TabIndex = 1;
             label9.Text = "W Phase :";
             // 
             // txtindvol_cur3
             // 
             txtindvol_cur3.Font = new Font("Segoe UI", 10F);
-            txtindvol_cur3.Location = new Point(788, 34);
-            txtindvol_cur3.Margin = new Padding(6);
+            txtindvol_cur3.Location = new Point(424, 16);
             txtindvol_cur3.Name = "txtindvol_cur3";
-            txtindvol_cur3.Size = new Size(133, 43);
+            txtindvol_cur3.Size = new Size(73, 25);
             txtindvol_cur3.TabIndex = 7;
             // 
             // label8
             // 
             label8.AutoSize = true;
             label8.Font = new Font("Segoe UI", 9F);
-            label8.Location = new Point(316, 34);
-            label8.Margin = new Padding(6, 0, 6, 0);
+            label8.Location = new Point(170, 16);
             label8.Name = "label8";
-            label8.Size = new Size(110, 32);
+            label8.Size = new Size(54, 15);
             label8.TabIndex = 1;
             label8.Text = "V Phase :";
             // 
             // txtindvol_cur1
             // 
             txtindvol_cur1.Font = new Font("Segoe UI", 10F);
-            txtindvol_cur1.Location = new Point(155, 34);
-            txtindvol_cur1.Margin = new Padding(6);
+            txtindvol_cur1.Location = new Point(83, 16);
             txtindvol_cur1.Name = "txtindvol_cur1";
-            txtindvol_cur1.Size = new Size(133, 43);
+            txtindvol_cur1.Size = new Size(73, 25);
             txtindvol_cur1.TabIndex = 7;
             txtindvol_cur1.TextChanged += txtindvol_cur1_TextChanged;
             // 
@@ -524,20 +548,18 @@
             // 
             label7.AutoSize = true;
             label7.Font = new Font("Segoe UI", 9F);
-            label7.Location = new Point(9, 34);
-            label7.Margin = new Padding(6, 0, 6, 0);
+            label7.Location = new Point(5, 16);
             label7.Name = "label7";
-            label7.Size = new Size(111, 32);
+            label7.Size = new Size(55, 15);
             label7.TabIndex = 1;
             label7.Text = "U Phase :";
             // 
             // txtindvol_cur2
             // 
             txtindvol_cur2.Font = new Font("Segoe UI", 10F);
-            txtindvol_cur2.Location = new Point(467, 34);
-            txtindvol_cur2.Margin = new Padding(6);
+            txtindvol_cur2.Location = new Point(251, 16);
             txtindvol_cur2.Name = "txtindvol_cur2";
-            txtindvol_cur2.Size = new Size(133, 43);
+            txtindvol_cur2.Size = new Size(73, 25);
             txtindvol_cur2.TabIndex = 7;
             // 
             // groupBox14
@@ -548,9 +570,11 @@
             groupBox14.Controls.Add(TxtIov_W_Vol);
             groupBox14.Controls.Add(TxtIov_V_Vol);
             groupBox14.Controls.Add(TxtIov_U_Vol);
-            groupBox14.Location = new Point(46, 60);
+            groupBox14.Location = new Point(25, 28);
+            groupBox14.Margin = new Padding(2, 1, 2, 1);
             groupBox14.Name = "groupBox14";
-            groupBox14.Size = new Size(953, 92);
+            groupBox14.Padding = new Padding(2, 1, 2, 1);
+            groupBox14.Size = new Size(513, 43);
             groupBox14.TabIndex = 2;
             groupBox14.TabStop = false;
             groupBox14.Text = "Voltage Settings ( % )";
@@ -560,10 +584,9 @@
             // 
             label29.AutoSize = true;
             label29.Font = new Font("Segoe UI", 9F);
-            label29.Location = new Point(646, 35);
-            label29.Margin = new Padding(6, 0, 6, 0);
+            label29.Location = new Point(348, 16);
             label29.Name = "label29";
-            label29.Size = new Size(117, 32);
+            label29.Size = new Size(58, 15);
             label29.TabIndex = 1;
             label29.Text = "W Phase :";
             // 
@@ -571,10 +594,9 @@
             // 
             label30.AutoSize = true;
             label30.Font = new Font("Segoe UI", 9F);
-            label30.Location = new Point(325, 35);
-            label30.Margin = new Padding(6, 0, 6, 0);
+            label30.Location = new Point(175, 16);
             label30.Name = "label30";
-            label30.Size = new Size(110, 32);
+            label30.Size = new Size(54, 15);
             label30.TabIndex = 1;
             label30.Text = "V Phase :";
             // 
@@ -582,38 +604,34 @@
             // 
             label31.AutoSize = true;
             label31.Font = new Font("Segoe UI", 9F);
-            label31.Location = new Point(18, 35);
-            label31.Margin = new Padding(6, 0, 6, 0);
+            label31.Location = new Point(10, 16);
             label31.Name = "label31";
-            label31.Size = new Size(111, 32);
+            label31.Size = new Size(55, 15);
             label31.TabIndex = 1;
             label31.Text = "U Phase :";
             // 
             // TxtIov_W_Vol
             // 
             TxtIov_W_Vol.Font = new Font("Segoe UI", 10F);
-            TxtIov_W_Vol.Location = new Point(797, 35);
-            TxtIov_W_Vol.Margin = new Padding(6);
+            TxtIov_W_Vol.Location = new Point(429, 16);
             TxtIov_W_Vol.Name = "TxtIov_W_Vol";
-            TxtIov_W_Vol.Size = new Size(133, 43);
+            TxtIov_W_Vol.Size = new Size(73, 25);
             TxtIov_W_Vol.TabIndex = 7;
             // 
             // TxtIov_V_Vol
             // 
             TxtIov_V_Vol.Font = new Font("Segoe UI", 10F);
-            TxtIov_V_Vol.Location = new Point(476, 35);
-            TxtIov_V_Vol.Margin = new Padding(6);
+            TxtIov_V_Vol.Location = new Point(256, 16);
             TxtIov_V_Vol.Name = "TxtIov_V_Vol";
-            TxtIov_V_Vol.Size = new Size(133, 43);
+            TxtIov_V_Vol.Size = new Size(73, 25);
             TxtIov_V_Vol.TabIndex = 7;
             // 
             // TxtIov_U_Vol
             // 
             TxtIov_U_Vol.Font = new Font("Segoe UI", 10F);
-            TxtIov_U_Vol.Location = new Point(164, 35);
-            TxtIov_U_Vol.Margin = new Padding(6);
+            TxtIov_U_Vol.Location = new Point(88, 16);
             TxtIov_U_Vol.Name = "TxtIov_U_Vol";
-            TxtIov_U_Vol.Size = new Size(133, 43);
+            TxtIov_U_Vol.Size = new Size(73, 25);
             TxtIov_U_Vol.TabIndex = 7;
             TxtIov_U_Vol.TextChanged += TxtIov_U_Vol_TextChanged;
             // 
@@ -621,9 +639,11 @@
             // 
             GroupBox13.Controls.Add(label6);
             GroupBox13.Controls.Add(txtIOVTAvgVolt);
-            GroupBox13.Location = new Point(47, 37);
+            GroupBox13.Location = new Point(25, 17);
+            GroupBox13.Margin = new Padding(2, 1, 2, 1);
             GroupBox13.Name = "GroupBox13";
-            GroupBox13.Size = new Size(933, 82);
+            GroupBox13.Padding = new Padding(2, 1, 2, 1);
+            GroupBox13.Size = new Size(502, 38);
             GroupBox13.TabIndex = 0;
             GroupBox13.TabStop = false;
             GroupBox13.Text = "Voltage Settings ( % )";
@@ -632,20 +652,18 @@
             // 
             label6.AutoSize = true;
             label6.Font = new Font("Segoe UI", 9F);
-            label6.Location = new Point(242, 30);
-            label6.Margin = new Padding(6, 0, 6, 0);
+            label6.Location = new Point(130, 14);
             label6.Name = "label6";
-            label6.Size = new Size(147, 32);
+            label6.Size = new Size(73, 15);
             label6.TabIndex = 2;
             label6.Text = "Avg Voltage:";
             // 
             // txtIOVTAvgVolt
             // 
             txtIOVTAvgVolt.Font = new Font("Segoe UI", 10F);
-            txtIOVTAvgVolt.Location = new Point(421, 30);
-            txtIOVTAvgVolt.Margin = new Padding(6);
+            txtIOVTAvgVolt.Location = new Point(227, 14);
             txtIOVTAvgVolt.Name = "txtIOVTAvgVolt";
-            txtIOVTAvgVolt.Size = new Size(184, 43);
+            txtIOVTAvgVolt.Size = new Size(101, 25);
             txtIOVTAvgVolt.TabIndex = 7;
             // 
             // GroupBox6
@@ -653,9 +671,11 @@
             GroupBox6.Controls.Add(groupBox4);
             GroupBox6.Controls.Add(groupBox12);
             GroupBox6.Controls.Add(groupBox8);
-            GroupBox6.Location = new Point(1085, 110);
+            GroupBox6.Location = new Point(584, 52);
+            GroupBox6.Margin = new Padding(2, 1, 2, 1);
             GroupBox6.Name = "GroupBox6";
-            GroupBox6.Size = new Size(1011, 324);
+            GroupBox6.Padding = new Padding(2, 1, 2, 1);
+            GroupBox6.Size = new Size(544, 152);
             GroupBox6.TabIndex = 12;
             GroupBox6.TabStop = false;
             GroupBox6.Text = "Load Loss Test";
@@ -668,9 +688,11 @@
             groupBox4.Controls.Add(TxtLL_W_Curr);
             groupBox4.Controls.Add(TxtLL_V_Curr);
             groupBox4.Controls.Add(TxtLL_U_Curr);
-            groupBox4.Location = new Point(32, 123);
+            groupBox4.Location = new Point(17, 58);
+            groupBox4.Margin = new Padding(2, 1, 2, 1);
             groupBox4.Name = "groupBox4";
-            groupBox4.Size = new Size(953, 92);
+            groupBox4.Padding = new Padding(2, 1, 2, 1);
+            groupBox4.Size = new Size(513, 43);
             groupBox4.TabIndex = 0;
             groupBox4.TabStop = false;
             groupBox4.Text = "Current Settings";
@@ -679,10 +701,9 @@
             // 
             label15.AutoSize = true;
             label15.Font = new Font("Segoe UI", 9F);
-            label15.Location = new Point(646, 35);
-            label15.Margin = new Padding(6, 0, 6, 0);
+            label15.Location = new Point(348, 16);
             label15.Name = "label15";
-            label15.Size = new Size(117, 32);
+            label15.Size = new Size(58, 15);
             label15.TabIndex = 1;
             label15.Text = "W Phase :";
             // 
@@ -690,10 +711,9 @@
             // 
             label16.AutoSize = true;
             label16.Font = new Font("Segoe UI", 9F);
-            label16.Location = new Point(325, 35);
-            label16.Margin = new Padding(6, 0, 6, 0);
+            label16.Location = new Point(175, 16);
             label16.Name = "label16";
-            label16.Size = new Size(110, 32);
+            label16.Size = new Size(54, 15);
             label16.TabIndex = 1;
             label16.Text = "V Phase :";
             // 
@@ -701,38 +721,34 @@
             // 
             label17.AutoSize = true;
             label17.Font = new Font("Segoe UI", 9F);
-            label17.Location = new Point(18, 35);
-            label17.Margin = new Padding(6, 0, 6, 0);
+            label17.Location = new Point(10, 16);
             label17.Name = "label17";
-            label17.Size = new Size(111, 32);
+            label17.Size = new Size(55, 15);
             label17.TabIndex = 1;
             label17.Text = "U Phase :";
             // 
             // TxtLL_W_Curr
             // 
             TxtLL_W_Curr.Font = new Font("Segoe UI", 10F);
-            TxtLL_W_Curr.Location = new Point(797, 35);
-            TxtLL_W_Curr.Margin = new Padding(6);
+            TxtLL_W_Curr.Location = new Point(429, 16);
             TxtLL_W_Curr.Name = "TxtLL_W_Curr";
-            TxtLL_W_Curr.Size = new Size(133, 43);
+            TxtLL_W_Curr.Size = new Size(73, 25);
             TxtLL_W_Curr.TabIndex = 7;
             // 
             // TxtLL_V_Curr
             // 
             TxtLL_V_Curr.Font = new Font("Segoe UI", 10F);
-            TxtLL_V_Curr.Location = new Point(476, 35);
-            TxtLL_V_Curr.Margin = new Padding(6);
+            TxtLL_V_Curr.Location = new Point(256, 16);
             TxtLL_V_Curr.Name = "TxtLL_V_Curr";
-            TxtLL_V_Curr.Size = new Size(133, 43);
+            TxtLL_V_Curr.Size = new Size(73, 25);
             TxtLL_V_Curr.TabIndex = 7;
             // 
             // TxtLL_U_Curr
             // 
             TxtLL_U_Curr.Font = new Font("Segoe UI", 10F);
-            TxtLL_U_Curr.Location = new Point(164, 35);
-            TxtLL_U_Curr.Margin = new Padding(6);
+            TxtLL_U_Curr.Location = new Point(88, 16);
             TxtLL_U_Curr.Name = "TxtLL_U_Curr";
-            TxtLL_U_Curr.Size = new Size(133, 43);
+            TxtLL_U_Curr.Size = new Size(73, 25);
             TxtLL_U_Curr.TabIndex = 7;
             TxtLL_U_Curr.TextChanged += TxtLL_U_Curr_TextChanged;
             // 
@@ -740,9 +756,11 @@
             // 
             groupBox12.Controls.Add(TxtLeadRes);
             groupBox12.Controls.Add(textBox4);
-            groupBox12.Location = new Point(32, 225);
+            groupBox12.Location = new Point(17, 105);
+            groupBox12.Margin = new Padding(2, 1, 2, 1);
             groupBox12.Name = "groupBox12";
-            groupBox12.Size = new Size(953, 84);
+            groupBox12.Padding = new Padding(2, 1, 2, 1);
+            groupBox12.Size = new Size(513, 39);
             groupBox12.TabIndex = 0;
             groupBox12.TabStop = false;
             groupBox12.Text = "Scalling Factor";
@@ -750,9 +768,10 @@
             // TxtLeadRes
             // 
             TxtLeadRes.AutoSize = true;
-            TxtLeadRes.Location = new Point(110, 34);
+            TxtLeadRes.Location = new Point(59, 16);
+            TxtLeadRes.Margin = new Padding(2, 1, 2, 1);
             TxtLeadRes.Name = "TxtLeadRes";
-            TxtLeadRes.Size = new Size(446, 36);
+            TxtLeadRes.Size = new Size(224, 19);
             TxtLeadRes.TabIndex = 0;
             TxtLeadRes.Text = "Testing lead resistances in micro ohm";
             TxtLeadRes.UseVisualStyleBackColor = true;
@@ -760,10 +779,9 @@
             // textBox4
             // 
             textBox4.Font = new Font("Segoe UI", 10F);
-            textBox4.Location = new Point(734, 28);
-            textBox4.Margin = new Padding(6);
+            textBox4.Location = new Point(395, 13);
             textBox4.Name = "textBox4";
-            textBox4.Size = new Size(133, 43);
+            textBox4.Size = new Size(73, 25);
             textBox4.TabIndex = 7;
             // 
             // groupBox8
@@ -774,9 +792,11 @@
             groupBox8.Controls.Add(TxtLL_W_Vol);
             groupBox8.Controls.Add(TxtLL_V_Vol);
             groupBox8.Controls.Add(TxtLL_U_Vol);
-            groupBox8.Location = new Point(29, 30);
+            groupBox8.Location = new Point(16, 14);
+            groupBox8.Margin = new Padding(2, 1, 2, 1);
             groupBox8.Name = "groupBox8";
-            groupBox8.Size = new Size(953, 92);
+            groupBox8.Padding = new Padding(2, 1, 2, 1);
+            groupBox8.Size = new Size(513, 43);
             groupBox8.TabIndex = 1;
             groupBox8.TabStop = false;
             groupBox8.Text = "Voltage Settings ( % )";
@@ -785,10 +805,9 @@
             // 
             label19.AutoSize = true;
             label19.Font = new Font("Segoe UI", 9F);
-            label19.Location = new Point(646, 35);
-            label19.Margin = new Padding(6, 0, 6, 0);
+            label19.Location = new Point(348, 16);
             label19.Name = "label19";
-            label19.Size = new Size(117, 32);
+            label19.Size = new Size(58, 15);
             label19.TabIndex = 1;
             label19.Text = "W Phase :";
             // 
@@ -796,10 +815,9 @@
             // 
             label20.AutoSize = true;
             label20.Font = new Font("Segoe UI", 9F);
-            label20.Location = new Point(325, 35);
-            label20.Margin = new Padding(6, 0, 6, 0);
+            label20.Location = new Point(175, 16);
             label20.Name = "label20";
-            label20.Size = new Size(110, 32);
+            label20.Size = new Size(54, 15);
             label20.TabIndex = 1;
             label20.Text = "V Phase :";
             // 
@@ -807,38 +825,34 @@
             // 
             label21.AutoSize = true;
             label21.Font = new Font("Segoe UI", 9F);
-            label21.Location = new Point(18, 35);
-            label21.Margin = new Padding(6, 0, 6, 0);
+            label21.Location = new Point(10, 16);
             label21.Name = "label21";
-            label21.Size = new Size(111, 32);
+            label21.Size = new Size(55, 15);
             label21.TabIndex = 1;
             label21.Text = "U Phase :";
             // 
             // TxtLL_W_Vol
             // 
             TxtLL_W_Vol.Font = new Font("Segoe UI", 10F);
-            TxtLL_W_Vol.Location = new Point(797, 35);
-            TxtLL_W_Vol.Margin = new Padding(6);
+            TxtLL_W_Vol.Location = new Point(429, 16);
             TxtLL_W_Vol.Name = "TxtLL_W_Vol";
-            TxtLL_W_Vol.Size = new Size(133, 43);
+            TxtLL_W_Vol.Size = new Size(73, 25);
             TxtLL_W_Vol.TabIndex = 7;
             // 
             // TxtLL_V_Vol
             // 
             TxtLL_V_Vol.Font = new Font("Segoe UI", 10F);
-            TxtLL_V_Vol.Location = new Point(476, 35);
-            TxtLL_V_Vol.Margin = new Padding(6);
+            TxtLL_V_Vol.Location = new Point(256, 16);
             TxtLL_V_Vol.Name = "TxtLL_V_Vol";
-            TxtLL_V_Vol.Size = new Size(133, 43);
+            TxtLL_V_Vol.Size = new Size(73, 25);
             TxtLL_V_Vol.TabIndex = 7;
             // 
             // TxtLL_U_Vol
             // 
             TxtLL_U_Vol.Font = new Font("Segoe UI", 10F);
-            TxtLL_U_Vol.Location = new Point(164, 35);
-            TxtLL_U_Vol.Margin = new Padding(6);
+            TxtLL_U_Vol.Location = new Point(88, 16);
             TxtLL_U_Vol.Name = "TxtLL_U_Vol";
-            TxtLL_U_Vol.Size = new Size(133, 43);
+            TxtLL_U_Vol.Size = new Size(73, 25);
             TxtLL_U_Vol.TabIndex = 7;
             TxtLL_U_Vol.TextChanged += TxtLL_U_Vol_TextChanged;
             // 
@@ -848,9 +862,11 @@
             grpNll.Controls.Add(groupBox2);
             grpNll.Controls.Add(GroupBox5);
             grpNll.Controls.Add(gbNLLVoltSet);
-            grpNll.Location = new Point(37, 56);
+            grpNll.Location = new Point(20, 26);
+            grpNll.Margin = new Padding(2, 1, 2, 1);
             grpNll.Name = "grpNll";
-            grpNll.Size = new Size(1011, 366);
+            grpNll.Padding = new Padding(2, 1, 2, 1);
+            grpNll.Size = new Size(544, 172);
             grpNll.TabIndex = 12;
             grpNll.TabStop = false;
             grpNll.Text = "No Load Loss Test";
@@ -863,9 +879,11 @@
             groupBox3.Controls.Add(TxtNll_W_Curr);
             groupBox3.Controls.Add(TxtNll_V_Curr);
             groupBox3.Controls.Add(TxtNll_U_Curr);
-            groupBox3.Location = new Point(32, 155);
+            groupBox3.Location = new Point(17, 73);
+            groupBox3.Margin = new Padding(2, 1, 2, 1);
             groupBox3.Name = "groupBox3";
-            groupBox3.Size = new Size(953, 92);
+            groupBox3.Padding = new Padding(2, 1, 2, 1);
+            groupBox3.Size = new Size(513, 43);
             groupBox3.TabIndex = 0;
             groupBox3.TabStop = false;
             groupBox3.Text = "Current Settings";
@@ -874,10 +892,9 @@
             // 
             label2.AutoSize = true;
             label2.Font = new Font("Segoe UI", 9F);
-            label2.Location = new Point(646, 40);
-            label2.Margin = new Padding(6, 0, 6, 0);
+            label2.Location = new Point(348, 19);
             label2.Name = "label2";
-            label2.Size = new Size(117, 32);
+            label2.Size = new Size(58, 15);
             label2.TabIndex = 1;
             label2.Text = "W Phase :";
             // 
@@ -885,10 +902,9 @@
             // 
             label1.AutoSize = true;
             label1.Font = new Font("Segoe UI", 9F);
-            label1.Location = new Point(325, 40);
-            label1.Margin = new Padding(6, 0, 6, 0);
+            label1.Location = new Point(175, 19);
             label1.Name = "label1";
-            label1.Size = new Size(110, 32);
+            label1.Size = new Size(54, 15);
             label1.TabIndex = 1;
             label1.Text = "V Phase :";
             // 
@@ -896,38 +912,34 @@
             // 
             lblTestType.AutoSize = true;
             lblTestType.Font = new Font("Segoe UI", 9F);
-            lblTestType.Location = new Point(18, 40);
-            lblTestType.Margin = new Padding(6, 0, 6, 0);
+            lblTestType.Location = new Point(10, 19);
             lblTestType.Name = "lblTestType";
-            lblTestType.Size = new Size(111, 32);
+            lblTestType.Size = new Size(55, 15);
             lblTestType.TabIndex = 1;
             lblTestType.Text = "U Phase :";
             // 
             // TxtNll_W_Curr
             // 
             TxtNll_W_Curr.Font = new Font("Segoe UI", 10F);
-            TxtNll_W_Curr.Location = new Point(797, 35);
-            TxtNll_W_Curr.Margin = new Padding(6);
+            TxtNll_W_Curr.Location = new Point(429, 16);
             TxtNll_W_Curr.Name = "TxtNll_W_Curr";
-            TxtNll_W_Curr.Size = new Size(133, 43);
+            TxtNll_W_Curr.Size = new Size(73, 25);
             TxtNll_W_Curr.TabIndex = 7;
             // 
             // TxtNll_V_Curr
             // 
             TxtNll_V_Curr.Font = new Font("Segoe UI", 10F);
-            TxtNll_V_Curr.Location = new Point(476, 35);
-            TxtNll_V_Curr.Margin = new Padding(6);
+            TxtNll_V_Curr.Location = new Point(256, 16);
             TxtNll_V_Curr.Name = "TxtNll_V_Curr";
-            TxtNll_V_Curr.Size = new Size(133, 43);
+            TxtNll_V_Curr.Size = new Size(73, 25);
             TxtNll_V_Curr.TabIndex = 7;
             // 
             // TxtNll_U_Curr
             // 
             TxtNll_U_Curr.Font = new Font("Segoe UI", 10F);
-            TxtNll_U_Curr.Location = new Point(164, 35);
-            TxtNll_U_Curr.Margin = new Padding(6);
+            TxtNll_U_Curr.Location = new Point(88, 16);
             TxtNll_U_Curr.Name = "TxtNll_U_Curr";
-            TxtNll_U_Curr.Size = new Size(133, 43);
+            TxtNll_U_Curr.Size = new Size(73, 25);
             TxtNll_U_Curr.TabIndex = 7;
             TxtNll_U_Curr.TextChanged += TxtNll_U_Curr_TextChanged;
             // 
@@ -935,9 +947,11 @@
             // 
             groupBox2.Controls.Add(ChkNllLeadRes);
             groupBox2.Controls.Add(TxtNllLeadRes);
-            groupBox2.Location = new Point(32, 254);
+            groupBox2.Location = new Point(17, 119);
+            groupBox2.Margin = new Padding(2, 1, 2, 1);
             groupBox2.Name = "groupBox2";
-            groupBox2.Size = new Size(953, 84);
+            groupBox2.Padding = new Padding(2, 1, 2, 1);
+            groupBox2.Size = new Size(513, 39);
             groupBox2.TabIndex = 0;
             groupBox2.TabStop = false;
             groupBox2.Text = "Scalling Factor";
@@ -945,9 +959,10 @@
             // ChkNllLeadRes
             // 
             ChkNllLeadRes.AutoSize = true;
-            ChkNllLeadRes.Location = new Point(110, 34);
+            ChkNllLeadRes.Location = new Point(59, 16);
+            ChkNllLeadRes.Margin = new Padding(2, 1, 2, 1);
             ChkNllLeadRes.Name = "ChkNllLeadRes";
-            ChkNllLeadRes.Size = new Size(446, 36);
+            ChkNllLeadRes.Size = new Size(224, 19);
             ChkNllLeadRes.TabIndex = 0;
             ChkNllLeadRes.Text = "Testing lead resistances in micro ohm";
             ChkNllLeadRes.UseVisualStyleBackColor = true;
@@ -955,10 +970,9 @@
             // TxtNllLeadRes
             // 
             TxtNllLeadRes.Font = new Font("Segoe UI", 10F);
-            TxtNllLeadRes.Location = new Point(734, 28);
-            TxtNllLeadRes.Margin = new Padding(6);
+            TxtNllLeadRes.Location = new Point(395, 13);
             TxtNllLeadRes.Name = "TxtNllLeadRes";
-            TxtNllLeadRes.Size = new Size(133, 43);
+            TxtNllLeadRes.Size = new Size(73, 25);
             TxtNllLeadRes.TabIndex = 7;
             // 
             // GroupBox5
@@ -969,9 +983,11 @@
             GroupBox5.Controls.Add(TxtNll_W_Vol);
             GroupBox5.Controls.Add(TxtNll_V_Vol);
             GroupBox5.Controls.Add(TxtNll_U_Vol);
-            GroupBox5.Location = new Point(29, 61);
+            GroupBox5.Location = new Point(16, 29);
+            GroupBox5.Margin = new Padding(2, 1, 2, 1);
             GroupBox5.Name = "GroupBox5";
-            GroupBox5.Size = new Size(953, 94);
+            GroupBox5.Padding = new Padding(2, 1, 2, 1);
+            GroupBox5.Size = new Size(513, 44);
             GroupBox5.TabIndex = 1;
             GroupBox5.TabStop = false;
             GroupBox5.Text = "Voltage Settings ( % )";
@@ -980,10 +996,9 @@
             // 
             label3.AutoSize = true;
             label3.Font = new Font("Segoe UI", 9F);
-            label3.Location = new Point(646, 38);
-            label3.Margin = new Padding(6, 0, 6, 0);
+            label3.Location = new Point(348, 18);
             label3.Name = "label3";
-            label3.Size = new Size(117, 32);
+            label3.Size = new Size(58, 15);
             label3.TabIndex = 1;
             label3.Text = "W Phase :";
             // 
@@ -991,10 +1006,9 @@
             // 
             label4.AutoSize = true;
             label4.Font = new Font("Segoe UI", 9F);
-            label4.Location = new Point(325, 38);
-            label4.Margin = new Padding(6, 0, 6, 0);
+            label4.Location = new Point(175, 18);
             label4.Name = "label4";
-            label4.Size = new Size(110, 32);
+            label4.Size = new Size(54, 15);
             label4.TabIndex = 1;
             label4.Text = "V Phase :";
             // 
@@ -1002,38 +1016,34 @@
             // 
             label5.AutoSize = true;
             label5.Font = new Font("Segoe UI", 9F);
-            label5.Location = new Point(18, 38);
-            label5.Margin = new Padding(6, 0, 6, 0);
+            label5.Location = new Point(10, 18);
             label5.Name = "label5";
-            label5.Size = new Size(111, 32);
+            label5.Size = new Size(55, 15);
             label5.TabIndex = 1;
             label5.Text = "U Phase :";
             // 
             // TxtNll_W_Vol
             // 
             TxtNll_W_Vol.Font = new Font("Segoe UI", 10F);
-            TxtNll_W_Vol.Location = new Point(797, 35);
-            TxtNll_W_Vol.Margin = new Padding(6);
+            TxtNll_W_Vol.Location = new Point(429, 16);
             TxtNll_W_Vol.Name = "TxtNll_W_Vol";
-            TxtNll_W_Vol.Size = new Size(133, 43);
+            TxtNll_W_Vol.Size = new Size(73, 25);
             TxtNll_W_Vol.TabIndex = 7;
             // 
             // TxtNll_V_Vol
             // 
             TxtNll_V_Vol.Font = new Font("Segoe UI", 10F);
-            TxtNll_V_Vol.Location = new Point(476, 35);
-            TxtNll_V_Vol.Margin = new Padding(6);
+            TxtNll_V_Vol.Location = new Point(256, 16);
             TxtNll_V_Vol.Name = "TxtNll_V_Vol";
-            TxtNll_V_Vol.Size = new Size(133, 43);
+            TxtNll_V_Vol.Size = new Size(73, 25);
             TxtNll_V_Vol.TabIndex = 7;
             // 
             // TxtNll_U_Vol
             // 
             TxtNll_U_Vol.Font = new Font("Segoe UI", 10F);
-            TxtNll_U_Vol.Location = new Point(164, 35);
-            TxtNll_U_Vol.Margin = new Padding(6);
+            TxtNll_U_Vol.Location = new Point(88, 16);
             TxtNll_U_Vol.Name = "TxtNll_U_Vol";
-            TxtNll_U_Vol.Size = new Size(133, 43);
+            TxtNll_U_Vol.Size = new Size(73, 25);
             TxtNll_U_Vol.TabIndex = 7;
             TxtNll_U_Vol.TextChanged += TxtNll_U_Vol_TextChanged;
             // 
@@ -1041,9 +1051,11 @@
             // 
             gbNLLVoltSet.Controls.Add(lblMinValue);
             gbNLLVoltSet.Controls.Add(txtNLLAvgVolt);
-            gbNLLVoltSet.Location = new Point(32, 38);
+            gbNLLVoltSet.Location = new Point(17, 18);
+            gbNLLVoltSet.Margin = new Padding(2, 1, 2, 1);
             gbNLLVoltSet.Name = "gbNLLVoltSet";
-            gbNLLVoltSet.Size = new Size(953, 76);
+            gbNLLVoltSet.Padding = new Padding(2, 1, 2, 1);
+            gbNLLVoltSet.Size = new Size(513, 36);
             gbNLLVoltSet.TabIndex = 0;
             gbNLLVoltSet.TabStop = false;
             gbNLLVoltSet.Text = "Voltage Settings ( % )";
@@ -1053,20 +1065,18 @@
             // 
             lblMinValue.AutoSize = true;
             lblMinValue.Font = new Font("Segoe UI", 9F);
-            lblMinValue.Location = new Point(187, 28);
-            lblMinValue.Margin = new Padding(6, 0, 6, 0);
+            lblMinValue.Location = new Point(101, 13);
             lblMinValue.Name = "lblMinValue";
-            lblMinValue.Size = new Size(147, 32);
+            lblMinValue.Size = new Size(73, 15);
             lblMinValue.TabIndex = 2;
             lblMinValue.Text = "Avg Voltage:";
             // 
             // txtNLLAvgVolt
             // 
             txtNLLAvgVolt.Font = new Font("Segoe UI", 10F);
-            txtNLLAvgVolt.Location = new Point(385, 23);
-            txtNLLAvgVolt.Margin = new Padding(6);
+            txtNLLAvgVolt.Location = new Point(207, 11);
             txtNLLAvgVolt.Name = "txtNLLAvgVolt";
-            txtNLLAvgVolt.Size = new Size(184, 43);
+            txtNLLAvgVolt.Size = new Size(101, 25);
             txtNLLAvgVolt.TabIndex = 7;
             // 
             // lblSettingsDetails
@@ -1074,64 +1084,21 @@
             lblSettingsDetails.AutoSize = true;
             lblSettingsDetails.Font = new Font("Segoe UI", 10F, FontStyle.Bold);
             lblSettingsDetails.ForeColor = Color.FromArgb(30, 41, 59);
-            lblSettingsDetails.Location = new Point(37, 8);
-            lblSettingsDetails.Margin = new Padding(6, 0, 6, 0);
+            lblSettingsDetails.Location = new Point(20, 4);
             lblSettingsDetails.Name = "lblSettingsDetails";
-            lblSettingsDetails.Size = new Size(218, 37);
+            lblSettingsDetails.Size = new Size(111, 19);
             lblSettingsDetails.TabIndex = 0;
             lblSettingsDetails.Text = "Settings Details";
             // 
-            // btnCancel
-            // 
-            btnCancel.AutoSizeMode = AutoSizeMode.GrowAndShrink;
-            btnCancel.Density = MaterialSkin.Controls.MaterialButton.MaterialButtonDensity.Default;
-            btnCancel.Depth = 0;
-            btnCancel.HighEmphasis = true;
-            btnCancel.Icon = null;
-            btnCancel.Location = new Point(1182, 1020);
-            btnCancel.Margin = new Padding(4, 6, 4, 6);
-            btnCancel.MouseState = MaterialSkin.MouseState.HOVER;
-            btnCancel.Name = "btnCancel";
-            btnCancel.NoAccentTextColor = Color.Empty;
-            btnCancel.Size = new Size(66, 36);
-            btnCancel.TabIndex = 4;
-            btnCancel.Text = "Close";
-            btnCancel.Type = MaterialSkin.Controls.MaterialButton.MaterialButtonType.Contained;
-            btnCancel.UseAccentColor = true;
-            btnCancel.UseVisualStyleBackColor = true;
-            btnCancel.Click += btnCancel_Click;
-            // 
-            // btnSave
-            // 
-            btnSave.AutoSizeMode = AutoSizeMode.GrowAndShrink;
-            btnSave.Density = MaterialSkin.Controls.MaterialButton.MaterialButtonDensity.Default;
-            btnSave.Depth = 0;
-            btnSave.HighEmphasis = true;
-            btnSave.Icon = null;
-            btnSave.Location = new Point(1069, 1020);
-            btnSave.Margin = new Padding(4, 6, 4, 6);
-            btnSave.MouseState = MaterialSkin.MouseState.HOVER;
-            btnSave.Name = "btnSave";
-            btnSave.NoAccentTextColor = Color.Green;
-            btnSave.Size = new Size(64, 36);
-            btnSave.TabIndex = 2;
-            btnSave.Text = "Save";
-            btnSave.Type = MaterialSkin.Controls.MaterialButton.MaterialButtonType.Contained;
-            btnSave.UseAccentColor = false;
-            btnSave.UseVisualStyleBackColor = true;
-            btnSave.Click += btnSave_Click;
-            // 
             // TrippingSettingsForm
             // 
-            AutoScaleDimensions = new SizeF(13F, 32F);
+            AutoScaleDimensions = new SizeF(7F, 15F);
             AutoScaleMode = AutoScaleMode.Font;
-            ClientSize = new Size(2284, 1357);
+            ClientSize = new Size(1251, 693);
             Controls.Add(pnlMain);
             Controls.Add(pnlHeader);
-            Margin = new Padding(6);
             MaximizeBox = false;
             Name = "TrippingSettingsForm";
-            Padding = new Padding(6, 137, 6, 6);
             StartPosition = FormStartPosition.CenterScreen;
             Text = "Tripping Settings - Transformer Test System";
             Load += TrippingSettingsForm_Load;

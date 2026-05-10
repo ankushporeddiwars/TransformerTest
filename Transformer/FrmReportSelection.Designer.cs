@@ -36,9 +36,9 @@ namespace Transformer
             pnlHeader.Controls.Add(lblTitle);
             pnlHeader.Controls.Add(btnClose);
             pnlHeader.Dock = DockStyle.Top;
-            pnlHeader.Location = new Point(0, 0);
+            pnlHeader.Location = new Point(3, 64);
             pnlHeader.Name = "pnlHeader";
-            pnlHeader.Size = new Size(1188, 60);
+            pnlHeader.Size = new Size(1182, 60);
             pnlHeader.TabIndex = 0;
             // 
             // lblTitle
@@ -48,7 +48,7 @@ namespace Transformer
             lblTitle.ForeColor = Color.White;
             lblTitle.Location = new Point(16, 16);
             lblTitle.Name = "lblTitle";
-            lblTitle.Size = new Size(268, 45);
+            lblTitle.Size = new Size(136, 21);
             lblTitle.TabIndex = 0;
             lblTitle.Text = "Report Selection";
             // 
@@ -60,9 +60,9 @@ namespace Transformer
             btnClose.FlatStyle = FlatStyle.Flat;
             btnClose.Font = new Font("Segoe UI", 10F, FontStyle.Bold);
             btnClose.ForeColor = Color.White;
-            btnClose.Location = new Point(1092, 7);
+            btnClose.Location = new Point(1049, 7);
             btnClose.Name = "btnClose";
-            btnClose.Size = new Size(80, 45);
+            btnClose.Size = new Size(117, 40);
             btnClose.TabIndex = 1;
             btnClose.Text = "✖ Close";
             btnClose.UseVisualStyleBackColor = false;
@@ -75,10 +75,10 @@ namespace Transformer
             pnlMain.Controls.Add(grpSerialNo);
             pnlMain.Controls.Add(btnPrint);
             pnlMain.Dock = DockStyle.Fill;
-            pnlMain.Location = new Point(0, 60);
+            pnlMain.Location = new Point(3, 124);
             pnlMain.Name = "pnlMain";
             pnlMain.Padding = new Padding(12);
-            pnlMain.Size = new Size(1188, 815);
+            pnlMain.Size = new Size(1182, 661);
             pnlMain.TabIndex = 1;
             // 
             // bClose
@@ -110,7 +110,7 @@ namespace Transformer
             lblCustomer.Font = new Font("Segoe UI", 10F);
             lblCustomer.Location = new Point(12, 32);
             lblCustomer.Name = "lblCustomer";
-            lblCustomer.Size = new Size(221, 37);
+            lblCustomer.Size = new Size(115, 19);
             lblCustomer.TabIndex = 0;
             lblCustomer.Text = "Select Customer :";
             // 
@@ -120,7 +120,7 @@ namespace Transformer
             cmbCustomer.Font = new Font("Segoe UI", 10F);
             cmbCustomer.Location = new Point(230, 29);
             cmbCustomer.Name = "cmbCustomer";
-            cmbCustomer.Size = new Size(420, 45);
+            cmbCustomer.Size = new Size(420, 25);
             cmbCustomer.TabIndex = 1;
             cmbCustomer.SelectedIndexChanged += cmbCustomer_SelectedIndexChanged;
             // 
@@ -139,10 +139,10 @@ namespace Transformer
             // 
             lstSrNo.Dock = DockStyle.Fill;
             lstSrNo.Font = new Font("Segoe UI", 10F);
-            lstSrNo.ItemHeight = 37;
-            lstSrNo.Location = new Point(3, 39);
+            lstSrNo.ItemHeight = 17;
+            lstSrNo.Location = new Point(3, 21);
             lstSrNo.Name = "lstSrNo";
-            lstSrNo.Size = new Size(994, 483);
+            lstSrNo.Size = new Size(994, 501);
             lstSrNo.TabIndex = 2;
             lstSrNo.Click += lstSrNo_Click;
             // 
@@ -163,13 +163,12 @@ namespace Transformer
             // 
             // FrmReportSelection
             // 
-            AutoScaleDimensions = new SizeF(15F, 37F);
+            AutoScaleDimensions = new SizeF(7F, 17F);
             AutoScaleMode = AutoScaleMode.Font;
-            ClientSize = new Size(1188, 875);
+            ClientSize = new Size(1188, 788);
             Controls.Add(pnlMain);
             Controls.Add(pnlHeader);
             Font = new Font("Segoe UI", 10F);
-            FormBorderStyle = FormBorderStyle.None;
             MaximizeBox = false;
             MinimizeBox = false;
             Name = "FrmReportSelection";
