@@ -567,8 +567,8 @@ namespace Transformer
         private Form CreateTempRiseForm()
         {
             var md = _serviceProvider.GetRequiredService<MasterDataService>();
-            var tr = _serviceProvider.GetRequiredService<TemperatureRiseTestRepository>();
-            var xr = _serviceProvider.GetRequiredService<TransformerRepository>();
+            var tr = _serviceProvider.GetRequiredService<ITemperatureRiseTestRepository>();
+            var xr = _serviceProvider.GetRequiredService<ITransformerRepository>();
             var ins = _serviceProvider.GetRequiredService<InstrumentSettingsService>();
             var ch = _serviceProvider.GetRequiredService<Transformer.Applications.Interfaces.ITblChanelRepository>();
             return new TemperatureRiseTestForm(tr, xr, md, ins, ch, _logger);

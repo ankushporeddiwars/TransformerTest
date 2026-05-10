@@ -588,7 +588,6 @@ namespace Transformer
         {
             // Header button events
             btnClose.Click += BtnClose_Click;
-            btnEditTransformer.Click += BtnEditTransformer_Click;
             btnGenerateLot.Click += BtnGenerateLot_Click;
             btnPrint.Click += BtnPrint_Click;
             cmbManufacturer.SelectedIndexChanged += CmbManufacturer_SelectedIndexChanged;
@@ -1042,7 +1041,7 @@ namespace Transformer
                     TransformerTestId = GlobalState.BulkMainID,
                     LotId = _currentLotId,
                     SerialNumber = _currentSerialNumber,
-                    Tap = int.TryParse(dgvWindingResistance.Rows[0].Cells[0].Value?.ToString(), out var tap) ? tap : 0,
+                    Tap = dgvWindingResistance.Rows[0].Cells[0].Value?.ToString(),
                     Temperature = (int)temp,
                     HV_1U = dgvWindingResistance.Rows[0].Cells["HVU"].Value?.ToString(),
                     HV_1V = dgvWindingResistance.Rows[0].Cells["HVVW"].Value?.ToString(),
@@ -1190,7 +1189,7 @@ namespace Transformer
                     HVE = Convert.ToDecimal(dgvInsulationResistance.Rows[0].Cells[1].Value),
                     LVE = Convert.ToDecimal(dgvInsulationResistance.Rows[0].Cells[2].Value),
                     HVLV = Convert.ToDecimal(dgvInsulationResistance.Rows[0].Cells[3].Value),
-                    Temp = Convert.ToInt32(dgvInsulationResistance.Rows[0].Cells[4].Value),
+                    Temp = double.TryParse(dgvInsulationResistance.Rows[0].Cells[4].Value?.ToString(), out var irTemp) ? irTemp : (double?)null,
                     HV_E_Volt = LblHV_E_Volt.Text,
                     LV_E_Volt = LblLV_E_Volt.Text,
                     HV_LV_Volt = LblHV_LV_Volt.Text,
@@ -1300,7 +1299,7 @@ namespace Transformer
 
                 // Validate winding resistance at current tap exists
                 var windResTapData = await _testManager.GetWindingResistanceByTapWithLotAsync(
-                    (int)GlobalState.BulkMainID, _currentLotId, (int)GlobalState._TapNo2);
+                    (int)GlobalState.BulkMainID, _currentLotId, GlobalState._TapNo2.ToString());
 
                 root3 = Convert.ToDouble(root);
 
@@ -1948,12 +1947,6 @@ namespace Transformer
             this.Close();
         }
 
-        private void BtnEditTransformer_Click(object sender, EventArgs e)
-        {
-            // Open transformer edit form
-            MessageBox.Show("Edit Transformer functionality", "Information", MessageBoxButtons.OK, MessageBoxIcon.Information);
-        }
-
         private async void CmbManufacturer_SelectedIndexChanged(object sender, EventArgs e)
         {
             try
@@ -2346,7 +2339,7 @@ namespace Transformer
 
                 // Load winding resistance at current tap (DTWindingResTapData)
                 var testData = await _testManager.LoadTestsByCompositeKeyAsync(GlobalState.BulkMainID, _currentLotId, _currentSerialNumber);
-                var DTWindingResTapData = testData.WindingResistanceTests?.FirstOrDefault(w => w.Tap == (int)GlobalState._TapNo2);
+                var DTWindingResTapData = testData.WindingResistanceTests?.FirstOrDefault(w => w.Tap == GlobalState._TapNo2.ToString());
 
                 // VB: thirdpartyserver branch � both branches had identical SQL, so one path is used.
                 // VB: strsql = "Delete from bulkload where mainid=..." � handled by SaveLoadLossAsync (upsert by Id)
@@ -2997,32 +2990,28 @@ namespace Transformer
         {
             try
             {
-                int i = 0;
+                if (sender is System.Windows.Forms.CheckBox changedChk && changedChk.Checked)
+                {
+                    foreach (Control cnt in PnlHvSelectedTest2.Controls)
+                        if (cnt is System.Windows.Forms.CheckBox chk && chk.Enabled)
+                            chk.Checked = true;
+                    chkAll2.CheckState = CheckState.Checked;
+                    return;
+                }
+
+                int i = 0, total = 0;
                 foreach (Control cnt in PnlHvSelectedTest2.Controls)
                 {
                     if (cnt is System.Windows.Forms.CheckBox chk)
                     {
-                        if (chk.Checked)
-                        {
-                            i++;
-                        }
+                        total++;
+                        if (chk.Checked) i++;
                     }
                 }
 
-                if (i == 4)
-                {
-                    chkAll2.CheckState = CheckState.Checked;
-                }
-                else if (i == 0)
-                {
-                    chkAll2.CheckState = CheckState.Unchecked;
-                }
-                else
-                {
-                    chkAll2.CheckState = CheckState.Indeterminate;
-                }
-
-                i = 0;
+                chkAll2.CheckState = i == total ? CheckState.Checked
+                                   : i == 0     ? CheckState.Unchecked
+                                                : CheckState.Indeterminate;
             }
             catch (Exception ex)
             {
@@ -3680,7 +3669,12 @@ namespace Transformer
                 if (!string.IsNullOrEmpty(GlobalState.SerialNo1))
                 {
                     var tapChangerId = manufacturers.FirstOrDefault(m => m.Id == GlobalState.BulkMainID)?.TapChanger;
-                    if (tapChangerId.HasValue) // Ensure tapChangerId is not null  
+                    if (!tapChangerId.HasValue || tapChangerId.Value == 0)
+                    {
+                        label114.Visible = false;
+                        CmbTapHV.Visible = false;
+                    }
+                    else
                     {
                         var tapChangerType = await DbScopeAsync(sp => (sp?.GetRequiredService<MasterDataService>() ?? _masterDataService).GetMasterValueById(tapChangerId.Value));
 
@@ -3718,7 +3712,7 @@ namespace Transformer
                         }
                         else
                         {
-                            //_TapNo2 = 0;
+                            GlobalState._TapNo2 = 0;
                             label114.Visible = false;
                             CmbTapHV.Visible = false;
                         }
@@ -3877,17 +3871,19 @@ namespace Transformer
                 {
                     GlobalState._TapNo1 = VBVal.Val(cmbTapLV.Text);
 
-                    if (TapChanger != "NONE")
+                    if (TapChanger != null)
                     {
-                        ChkInsulation.Enabled = false;
-                        ChkInsulation.CheckState = CheckState.Unchecked;
+                        if (TapChanger != "NONE")
+                        {
+                            ChkInsulation.Enabled = false;
+                            ChkInsulation.CheckState = CheckState.Unchecked;
+                        }
+                        else
+                        {
+                            ChkInsulation.Enabled = true;
+                            ChkInsulation.CheckState = CheckState.Checked;
+                        }
                     }
-                    else
-                    {
-                        ChkInsulation.Enabled = true;
-                        ChkInsulation.CheckState = CheckState.Checked;
-                    }
-
                     if (Phase_lV == "Three")
                     {
                         //if (thirdpartyserver)
@@ -6820,51 +6816,62 @@ namespace Transformer
         {
             try
             {
-                //List<Task> list = new List<Task>();
                 // No Load Loss
-                if (chkNoLoadLoss.Checked)
+                if (chkNoLoadLoss.Checked && !emer)
                 {
                     await Load_NLLData();
                     _nllCts = new CancellationTokenSource();
-                    //list.Add(Task.Run(() => TimerPLC_TickNLL(_nllCts.Token), _nllCts.Token));
                     await Task.Run(() => TimerPLC_TickNLL(_nllCts.Token), _nllCts.Token);
                 }
 
                 // Load Loss
-                if (chkll.Checked)
+                if (chkll.Checked && !emer)
                 {
                     await Load_LLData();
                     _llCts = new CancellationTokenSource();
-                    //list.Add(Task.Run(() => TimerPLC_Tick(_llCts.Token), _llCts.Token));
                     await Task.Run(() => TimerPLC_Tick(_llCts.Token), _llCts.Token);
                 }
 
-                // IOV — manual save, just enable the panel
-                if (chkiov.Checked)
+                // IOV
+                if (chkiov.Checked && !emer)
                 {
                     await Load_IOVTData();
                     _iovt = new CancellationTokenSource();
-                    //list.Add(Task.Run(() => TimerPLC_IOVT_Tick(_iovt.Token), _iovt.Token));
                     await Task.Run(() => TimerPLC_IOVT_Tick(_iovt.Token), _iovt.Token);
                 }
 
-                // HV Test — manual save, just enable the panel
-                if (ChkHV.Checked)
+                // HV Test
+                if (ChkHV.Checked && !emer)
                 {
                     await LoadHVAsync();
                     _hv = new CancellationTokenSource();
-
-                    //list.Add(Task.Run(() => TimerHV(_hv.Token), _hv.Token));
                     await Task.Run(() => TimerHV(_hv.Token), _hv.Token);
                 }
-                // await Task.WhenAll(list);
-                //pnlHV.Visible = false;
-                //GrpSelectHV.Visible = true;
-                //GrpSelectHV.BringToFront();
             }
             catch (Exception ex)
             {
                 _logger.LogError("StartHVTestsWithCheckboxFilter failed", ex);
+            }
+            finally
+            {
+                // Redirect back to test selection screen when all tests complete or emer trips
+                if (InvokeRequired)
+                    BeginInvoke(() =>
+                    {
+                        pnlHV.Visible = false;
+                        GrpSelectHV.Visible = true;
+                        GrpSelectHV.BringToFront();
+                        if (pnlLvTests.Visible)
+                            PnlSelectTest1.Visible = true;
+                    });
+                else
+                {
+                    pnlHV.Visible = false;
+                    GrpSelectHV.Visible = true;
+                    GrpSelectHV.BringToFront();
+                    if (pnlLvTests.Visible)
+                        PnlSelectTest1.Visible = true;
+                }
             }
         }
 

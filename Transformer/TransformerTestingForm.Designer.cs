@@ -215,7 +215,6 @@ namespace Transformer
             PnlHvSelectedTest2 = new Panel();
             chkAll2 = new CheckBox();
             ChkHV = new CheckBox();
-            chkIR = new CheckBox();
             chkll = new CheckBox();
             chkNoLoadLoss = new CheckBox();
             chkiov = new CheckBox();
@@ -223,14 +222,12 @@ namespace Transformer
             BtnSelectTestUseHV = new MaterialSkin.Controls.MaterialButton();
             label114 = new Label();
             pnlHV = new Panel();
-            lblmsg2 = new LabelMsg();
             lblsrno_1 = new Label();
             btnSaveHV = new MaterialSkin.Controls.MaterialButton();
             TestLabel = new Label();
             panel10 = new Panel();
             Ptimer = new Panel();
             label32 = new Label();
-            stopWatch1 = new StopWatch();
             label149 = new Label();
             dgvHVIR = new DataGridView();
             dataGridViewTextBoxColumn45 = new DataGridViewTextBoxColumn();
@@ -2726,7 +2723,6 @@ namespace Transformer
             // 
             PnlHvSelectedTest2.Controls.Add(chkAll2);
             PnlHvSelectedTest2.Controls.Add(ChkHV);
-            PnlHvSelectedTest2.Controls.Add(chkIR);
             PnlHvSelectedTest2.Controls.Add(chkll);
             PnlHvSelectedTest2.Controls.Add(chkNoLoadLoss);
             PnlHvSelectedTest2.Controls.Add(chkiov);
@@ -2756,27 +2752,13 @@ namespace Transformer
             ChkHV.Checked = true;
             ChkHV.CheckState = CheckState.Checked;
             ChkHV.Font = new Font("Segoe UI", 9F, FontStyle.Bold);
-            ChkHV.Location = new Point(42, 119);
+            ChkHV.Location = new Point(42, 101);
             ChkHV.Margin = new Padding(2, 1, 2, 1);
             ChkHV.Name = "ChkHV";
             ChkHV.Size = new Size(123, 19);
             ChkHV.TabIndex = 14;
             ChkHV.Text = "High Voltage Test";
             ChkHV.CheckedChanged += chkNoLoadLoss_CheckedChanged;
-            // 
-            // chkIR
-            // 
-            chkIR.AutoSize = true;
-            chkIR.Checked = true;
-            chkIR.CheckState = CheckState.Checked;
-            chkIR.Font = new Font("Segoe UI", 9F, FontStyle.Bold);
-            chkIR.Location = new Point(42, 97);
-            chkIR.Margin = new Padding(2, 1, 2, 1);
-            chkIR.Name = "chkIR";
-            chkIR.Size = new Size(238, 19);
-            chkIR.TabIndex = 13;
-            chkIR.Text = "Measurement of Insulation Resistance";
-            chkIR.CheckedChanged += chkNoLoadLoss_CheckedChanged;
             // 
             // chkll
             // 
@@ -2869,7 +2851,6 @@ namespace Transformer
             // 
             pnlHV.AutoScroll = true;
             pnlHV.BorderStyle = BorderStyle.FixedSingle;
-            pnlHV.Controls.Add(lblmsg2);
             pnlHV.Controls.Add(lblsrno_1);
             pnlHV.Controls.Add(btnSaveHV);
             pnlHV.Controls.Add(TestLabel);
@@ -2886,21 +2867,6 @@ namespace Transformer
             pnlHV.Size = new Size(673, 654);
             pnlHV.TabIndex = 41;
             pnlHV.Visible = false;
-            // 
-            // lblmsg2
-            // 
-            lblmsg2.AutoSize = true;
-            lblmsg2.Font = new Font("Segoe UI", 10F, FontStyle.Bold);
-            lblmsg2.Interval = 100;
-            lblmsg2.Location = new Point(503, 36);
-            lblmsg2.Margin = new Padding(2, 0, 2, 0);
-            lblmsg2.Msg = null;
-            lblmsg2.Name = "lblmsg2";
-            lblmsg2.Size = new Size(99, 19);
-            lblmsg2.Start = false;
-            lblmsg2.TabIndex = 61;
-            lblmsg2.Text = "Aquiring........";
-            lblmsg2.Visible = false;
             // 
             // lblsrno_1
             // 
@@ -2977,7 +2943,6 @@ namespace Transformer
             // Ptimer
             // 
             Ptimer.Controls.Add(label32);
-            Ptimer.Controls.Add(stopWatch1);
             Ptimer.Location = new Point(214, -1);
             Ptimer.Margin = new Padding(2, 1, 2, 1);
             Ptimer.Name = "Ptimer";
@@ -2997,25 +2962,6 @@ namespace Transformer
             label32.TabIndex = 1;
             label32.Text = "   min    :    ss    .      ms  ";
             label32.TextAlign = ContentAlignment.MiddleLeft;
-            // 
-            // stopWatch1
-            // 
-            stopWatch1.BackColor = SystemColors.ActiveCaptionText;
-            stopWatch1.CurrentTest = "";
-            stopWatch1.Dock = DockStyle.Bottom;
-            stopWatch1.Font = new Font("Microsoft Sans Serif", 36F, FontStyle.Bold);
-            stopWatch1.ForeColor = SystemColors.MenuHighlight;
-            stopWatch1.IsCompleted = false;
-            stopWatch1.Location = new Point(0, 31);
-            stopWatch1.Margin = new Padding(2, 0, 2, 0);
-            stopWatch1.Name = "stopWatch1";
-            stopWatch1.Running = false;
-            stopWatch1.SetTime = 59;
-            stopWatch1.Size = new Size(264, 49);
-            stopWatch1.TabIndex = 0;
-            stopWatch1.Text = "00:00.000";
-            stopWatch1.TextAlign = ContentAlignment.MiddleCenter;
-            stopWatch1.Value = new DateTime(0L);
             // 
             // label149
             // 
@@ -5821,7 +5767,6 @@ namespace Transformer
         private MaterialSkin.Controls.MaterialButton btnTestingParameter2;
         private Panel GrpSelectHV;
         private CheckBox chkll;
-        private CheckBox chkIR;
         private CheckBox chkiov;
         private MaterialSkin.Controls.MaterialButton BtnSelectTestUseHV;
         private CheckBox chkAll2;

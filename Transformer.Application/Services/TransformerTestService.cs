@@ -61,7 +61,7 @@ namespace Transformer.Applications.Services
             catch (Exception ex) { _logger.LogError($"TransformerTestService: SaveWindingResistanceTestAsync failed for TransformerTestId={test.TransformerTestId}", ex); throw; }
         }
 
-        public async Task<WindingResistanceTest?> GetWindingResistanceByTapWithLotAsync(int mainId, int lotId, int tap)
+        public async Task<WindingResistanceTest?> GetWindingResistanceByTapWithLotAsync(int mainId, int lotId, string tap)
         {
             try { return await _windingResistanceRepo.GetByTapWithLotAsync(mainId, lotId, tap); }
             catch (Exception ex) { _logger.LogError($"TransformerTestService: GetWindingResistanceByTapWithLotAsync failed", ex); throw; }
@@ -109,8 +109,14 @@ namespace Transformer.Applications.Services
         {
             try
             {
-                if (test.Id == 0) return await _noLoadLossRepo.AddAsync(test);
-                await _noLoadLossRepo.UpdateAsync(test); return test;
+                var existing = await _noLoadLossRepo.GetByCompositeKeyAsync(test.TransformerTestId, test.LotId, test.SerialNumber);
+                if (existing != null)
+                {
+                    test.Id = existing.Id;
+                    await _noLoadLossRepo.UpdateAsync(test);
+                    return test;
+                }
+                return await _noLoadLossRepo.AddAsync(test);
             }
             catch (Exception ex) { _logger.LogError($"TransformerTestService: SaveNoLoadLossTestAsync failed for TransformerTestId={test.TransformerTestId}", ex); throw; }
         }
@@ -132,8 +138,15 @@ namespace Transformer.Applications.Services
         {
             try
             {
-                if (test.Id == 0) return await _loadLossRepo.AddAsync(test);
-                await _loadLossRepo.UpdateAsync(test); return test;
+                var existing = await _loadLossRepo.GetByCompositeKeyWithPercentageAsync(
+                    test.TransformerTestId, test.LotId, test.SerialNumber, test.Percentage50_100);
+                if (existing != null)
+                {
+                    test.Id = existing.Id;
+                    await _loadLossRepo.UpdateAsync(test);
+                    return test;
+                }
+                return await _loadLossRepo.AddAsync(test);
             }
             catch (Exception ex) { _logger.LogError($"TransformerTestService: SaveLoadLossTestAsync failed for TransformerTestId={test.TransformerTestId}", ex); throw; }
         }
@@ -148,8 +161,14 @@ namespace Transformer.Applications.Services
         {
             try
             {
-                if (test.Id == 0) return await _inducedOverVoltageRepo.AddAsync(test);
-                await _inducedOverVoltageRepo.UpdateAsync(test); return test;
+                var existing = await _inducedOverVoltageRepo.GetByCompositeKeyAsync(test.TransformerTestId, test.LotId, test.SerialNumber);
+                if (existing != null)
+                {
+                    test.Id = existing.Id;
+                    await _inducedOverVoltageRepo.UpdateAsync(test);
+                    return test;
+                }
+                return await _inducedOverVoltageRepo.AddAsync(test);
             }
             catch (Exception ex) { _logger.LogError($"TransformerTestService: SaveInducedOverVoltageTestAsync failed for TransformerTestId={test.TransformerTestId}", ex); throw; }
         }
@@ -164,8 +183,14 @@ namespace Transformer.Applications.Services
         {
             try
             {
-                if (test.Id == 0) return await _highVoltageRepo.AddAsync(test);
-                await _highVoltageRepo.UpdateAsync(test); return test;
+                var existing = await _highVoltageRepo.GetByCompositeKeyAsync(test.TransformerTestId, test.LotId, test.SerialNumber);
+                if (existing != null)
+                {
+                    test.Id = existing.Id;
+                    await _highVoltageRepo.UpdateAsync(test);
+                    return test;
+                }
+                return await _highVoltageRepo.AddAsync(test);
             }
             catch (Exception ex) { _logger.LogError($"TransformerTestService: SaveHighVoltageTestAsync failed for TransformerTestId={test.TransformerTestId}", ex); throw; }
         }

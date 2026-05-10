@@ -610,6 +610,37 @@ namespace Transformer.Infrastructure.Migrations
                     b.ToTable("FreezeData");
                 });
 
+            modelBuilder.Entity("Transformer.Domain.Entities.GenerateULRno", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("int");
+
+                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("Id"));
+
+                    b.Property<string>("Lot")
+                        .HasMaxLength(50)
+                        .HasColumnType("nvarchar(50)");
+
+                    b.Property<int>("Mainid")
+                        .HasColumnType("int");
+
+                    b.Property<string>("Srno")
+                        .HasMaxLength(50)
+                        .HasColumnType("nvarchar(50)");
+
+                    b.Property<DateOnly?>("Testdate")
+                        .HasColumnType("date");
+
+                    b.Property<string>("ULRno")
+                        .HasMaxLength(50)
+                        .HasColumnType("nvarchar(50)");
+
+                    b.HasKey("Id");
+
+                    b.ToTable("GenerateULRno");
+                });
+
             modelBuilder.Entity("Transformer.Domain.Entities.HVTestResult", b =>
                 {
                     b.Property<int>("ID")
@@ -923,8 +954,8 @@ namespace Transformer.Infrastructure.Migrations
                     b.Property<string>("SerialNumber")
                         .HasColumnType("nvarchar(max)");
 
-                    b.Property<int?>("Temp")
-                        .HasColumnType("int");
+                    b.Property<double?>("Temp")
+                        .HasColumnType("float");
 
                     b.Property<int>("TransformerTestId")
                         .HasColumnType("int");
@@ -3385,8 +3416,8 @@ namespace Transformer.Infrastructure.Migrations
                     b.Property<string>("SerialNumber")
                         .HasColumnType("nvarchar(max)");
 
-                    b.Property<int>("Tap")
-                        .HasColumnType("int");
+                    b.Property<string>("Tap")
+                        .HasColumnType("nvarchar(max)");
 
                     b.Property<int>("Temperature")
                         .HasColumnType("int");
@@ -3638,37 +3669,7 @@ namespace Transformer.Infrastructure.Migrations
                     b.Navigation("TemperatureDeterminations");
 
                     b.Navigation("TestReadings");
-    
-            modelBuilder.Entity("Transformer.Domain.Entities.GenerateULRno", b =>
-                {
-                    b.Property<int>("Id")
-                        .ValueGeneratedOnAdd()
-                        .HasColumnType("int")
-                        .HasAnnotation("SqlServer:Identity", "1, 1");
-
-                    b.Property<string>("ULRno")
-                        .HasMaxLength(50)
-                        .HasColumnType("nvarchar(50)");
-
-                    b.Property<int>("Mainid")
-                        .HasColumnType("int");
-
-                    b.Property<string>("Srno")
-                        .HasMaxLength(50)
-                        .HasColumnType("varchar(50)");
-
-                    b.Property<string>("Lot")
-                        .HasMaxLength(50)
-                        .HasColumnType("nvarchar(50)");
-
-                    b.Property<DateOnly?>("Testdate")
-                        .HasColumnType("date");
-
-                    b.HasKey("Id");
-
-                    b.ToTable("GenerateULRno");
                 });
-            });
 #pragma warning restore 612, 618
         }
     }

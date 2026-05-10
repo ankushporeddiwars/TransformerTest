@@ -19,8 +19,8 @@ namespace Transformer
             try
             {
                 var logger = serviceProvider.GetRequiredService<ILogger>();
-                var transformerRepository = serviceProvider.GetRequiredService<TransformerRepository>();
-                var tempratureRiseTestRepository = serviceProvider.GetRequiredService<TemperatureRiseTestRepository>();
+                var transformerRepository = serviceProvider.GetRequiredService<ITransformerRepository>();
+                var tempratureRiseTestRepository = serviceProvider.GetRequiredService<ITemperatureRiseTestRepository>();
                 var masterDataService = serviceProvider.GetRequiredService<MasterDataService>();
                 var instrumentSettingsService = serviceProvider.GetRequiredService<InstrumentSettingsService>();
                 var chanelRepository = serviceProvider.GetRequiredService<ITblChanelRepository>();

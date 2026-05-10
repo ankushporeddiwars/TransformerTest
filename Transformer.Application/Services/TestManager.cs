@@ -111,7 +111,7 @@ namespace Transformer.Applications.Services
             }
         }
 
-        public async Task<WindingResistanceTest?> GetWindingResistanceByTapWithLotAsync(int mainId, int lotId, int tap)
+        public async Task<WindingResistanceTest?> GetWindingResistanceByTapWithLotAsync(int mainId, int lotId, string tap)
         {
             try { return await _testService.GetWindingResistanceByTapWithLotAsync(mainId, lotId, tap); }
             catch (Exception ex) { _logger.LogError($"TestManager: GetWindingResistanceByTapWithLotAsync failed", ex); throw; }

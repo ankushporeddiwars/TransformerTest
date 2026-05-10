@@ -12,7 +12,7 @@ namespace Transformer.Domain.Entities
         public decimal? HVE { get; set; }
         public decimal? LVE { get; set; }
         public decimal? HVLV { get; set; }
-        public int? Temp { get; set; }
+        public double? Temp { get; set; }
         public string? Result { get; set; }
         public string? HV_E_Volt { get; set; }
         public string? LV_E_Volt { get; set; }

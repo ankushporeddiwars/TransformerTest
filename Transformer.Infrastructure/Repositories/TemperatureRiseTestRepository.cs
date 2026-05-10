@@ -110,5 +110,78 @@ namespace Transformer.Infrastructure.Repositories
                 .Include(r => r.TemperatureRiseTest)
                 .FirstOrDefaultAsync(r => r.Id == readingId);
         }
+
+        // ---- ResistanceMeasurement (Tab 2 — TRT resistance extrapolation) ----
+
+        public async Task<ResistanceMeasurement?> GetResistanceMeasurementAsync(int testId, string winding, string phase)
+        {
+            return await _context.ResistanceMeasurements
+                .Include(r => r.Readings)
+                .FirstOrDefaultAsync(r =>
+                    r.TemperatureRiseTestId == testId &&
+                    r.Winding == winding &&
+                    r.Phase == phase &&
+                    r.MeasurementType == "TRT");
+        }
+
+        public async Task<ResistanceMeasurement> AddResistanceMeasurementAsync(ResistanceMeasurement rm)
+        {
+            _context.ResistanceMeasurements.Add(rm);
+            await _context.SaveChangesAsync();
+            return rm;
+        }
+
+        public async Task AddResistanceMeasurementReadingAsync(ResistanceMeasurementReading reading)
+        {
+            _context.ResistanceMeasurementReadings.Add(reading);
+            await _context.SaveChangesAsync();
+        }
+
+        public async Task DeleteResistanceMeasurementAsync(int testId, string winding, string phase)
+        {
+            var existing = await GetResistanceMeasurementAsync(testId, winding, phase);
+            if (existing == null) return;
+
+            _context.ResistanceMeasurementReadings.RemoveRange(existing.Readings);
+            _context.ResistanceMeasurements.Remove(existing);
+            await _context.SaveChangesAsync();
+        }
+
+        // ---- TemperatureDetermination (Tab 3) ----
+
+        public async Task<TemperatureDetermination?> GetTemperatureDeterminationAsync(int testId)
+        {
+            return await _context.TemperatureDeterminations
+                .Include(d => d.Readings)
+                .FirstOrDefaultAsync(d => d.TemperatureRiseTestId == testId);
+        }
+
+        public async Task<TemperatureDetermination> AddTemperatureDeterminationAsync(TemperatureDetermination det)
+        {
+            _context.TemperatureDeterminations.Add(det);
+            await _context.SaveChangesAsync();
+            return det;
+        }
+
+        public async Task UpdateTemperatureDeterminationAsync(TemperatureDetermination det)
+        {
+            det.ModifiedDate = DateTime.Now;
+            _context.Entry(det).State = EntityState.Modified;
+            await _context.SaveChangesAsync();
+        }
+
+        public async Task AddTemperatureDeterminationReadingAsync(TemperatureDeterminationReading reading)
+        {
+            _context.TemperatureDeterminationReadings.Add(reading);
+            await _context.SaveChangesAsync();
+        }
+
+        public async Task DeleteTemperatureDeterminationReadingsAsync(int determinationId)
+        {
+            var readings = _context.TemperatureDeterminationReadings
+                .Where(r => r.TemperatureDeterminationId == determinationId);
+            _context.TemperatureDeterminationReadings.RemoveRange(readings);
+            await _context.SaveChangesAsync();
+        }
     }
 }

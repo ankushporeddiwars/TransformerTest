@@ -20,5 +20,18 @@ namespace Transformer.Applications.Interfaces
         Task DeleteReadingAsync(int readingId);
         Task<IEnumerable<TemperatureRiseTestReading>> GetReadingsByTestIdAsync(int temperatureRiseTestId);
         Task<TemperatureRiseTestReading?> GetReadingByIdAsync(int readingId);
+
+        // ResistanceMeasurement methods (Tab 2 — TRT resistance extrapolation)
+        Task<ResistanceMeasurement?> GetResistanceMeasurementAsync(int testId, string winding, string phase);
+        Task<ResistanceMeasurement> AddResistanceMeasurementAsync(ResistanceMeasurement rm);
+        Task AddResistanceMeasurementReadingAsync(ResistanceMeasurementReading reading);
+        Task DeleteResistanceMeasurementAsync(int testId, string winding, string phase);
+
+        // TemperatureDetermination methods (Tab 3)
+        Task<TemperatureDetermination?> GetTemperatureDeterminationAsync(int testId);
+        Task<TemperatureDetermination> AddTemperatureDeterminationAsync(TemperatureDetermination det);
+        Task UpdateTemperatureDeterminationAsync(TemperatureDetermination det);
+        Task AddTemperatureDeterminationReadingAsync(TemperatureDeterminationReading reading);
+        Task DeleteTemperatureDeterminationReadingsAsync(int determinationId);
     }
 }

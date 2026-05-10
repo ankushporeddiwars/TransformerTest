@@ -17,12 +17,15 @@ namespace Transformer.Applications.Interfaces
 
     public interface IWindingResistanceTestRepository : ITestRepository<WindingResistanceTest>
     {
-        Task<WindingResistanceTest?> GetByTapWithLotAsync(int mainId, int lotId, int tap);
+        Task<WindingResistanceTest?> GetByTapWithLotAsync(int mainId, int lotId, string tap);
     }
     public interface IVoltageRatioTestRepository : ITestRepository<VoltageRatioTest> { }
     public interface IInsulationTestRepository : ITestRepository<InsulationTest> { }
     public interface INoLoadLossTestRepository : ITestRepository<NoLoadLossTest> { }
-    public interface ILoadLossTestRepository : ITestRepository<LoadLossTest> { }
+    public interface ILoadLossTestRepository : ITestRepository<LoadLossTest>
+    {
+        Task<LoadLossTest?> GetByCompositeKeyWithPercentageAsync(int mainId, int lotId, string serialNumber, int percentage);
+    }
     public interface IInducedOverVoltageTestRepository : ITestRepository<InducedOverVoltageTest> { }
     public interface IHighVoltageTestRepository : ITestRepository<HighVoltageTest> { }
     public interface ILLTestResultRepository : ITestRepository<LLTestResult>

@@ -24,7 +24,7 @@ namespace Transformer.Infrastructure.Repositories
             catch (Exception ex) { _logger.LogError($"WindingResistanceTest: GetByCompositeKeyAsync failed", ex); throw; }
         }
 
-        public async Task<WindingResistanceTest?> GetByTapWithLotAsync(int mainId, int lotId, int tap)
+        public async Task<WindingResistanceTest?> GetByTapWithLotAsync(int mainId, int lotId, string tap)
         {
             try
             {
@@ -113,6 +113,12 @@ namespace Transformer.Infrastructure.Repositories
         {
             try { return await _dbSet.FirstOrDefaultAsync(x => x.TransformerTestId == mainId && x.LotId == lotId && x.SerialNumber == serialNumber); }
             catch (Exception ex) { _logger.LogError($"LoadLossTest: GetByCompositeKeyAsync failed", ex); throw; }
+        }
+
+        public async Task<LoadLossTest?> GetByCompositeKeyWithPercentageAsync(int mainId, int lotId, string serialNumber, int percentage)
+        {
+            try { return await _dbSet.FirstOrDefaultAsync(x => x.TransformerTestId == mainId && x.LotId == lotId && x.SerialNumber == serialNumber && x.Percentage50_100 == percentage); }
+            catch (Exception ex) { _logger.LogError($"LoadLossTest: GetByCompositeKeyWithPercentageAsync failed", ex); throw; }
         }
     }
 

@@ -84,5 +84,6 @@ namespace Transformer.Applications.Interfaces
     public interface ITblChanelRepository
     {
         Task<TblChanel?> GetByTestAsync(string? test);
+        Task UpsertByTestAsync(TblChanel channel);
     }
 }

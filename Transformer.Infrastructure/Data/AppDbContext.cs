@@ -38,6 +38,10 @@ namespace Transformer.Infrastructure.Data
         public DbSet<HVTestResult> HVTestResult { get; set; }
         public DbSet<TemperatureRiseTest> TemperatureRiseTests { get; set; }
         public DbSet<TemperatureRiseTestReading> TemperatureRiseTestReadings { get; set; }
+        public DbSet<ResistanceMeasurement> ResistanceMeasurements { get; set; }
+        public DbSet<ResistanceMeasurementReading> ResistanceMeasurementReadings { get; set; }
+        public DbSet<TemperatureDetermination> TemperatureDeterminations { get; set; }
+        public DbSet<TemperatureDeterminationReading> TemperatureDeterminationReadings { get; set; }
         public DbSet<AllTestDataDto> VWAlltestdata1 { get; set; }
 
         // System Configuration Entities
@@ -129,6 +133,26 @@ namespace Transformer.Infrastructure.Data
                 .HasOne(r => r.TemperatureRiseTest)
                 .WithMany(t => t.TestReadings)
                 .HasForeignKey(r => r.TemperatureRiseTestId);
+
+            modelBuilder.Entity<ResistanceMeasurement>()
+                .HasOne(r => r.TemperatureRiseTest)
+                .WithMany(t => t.ResistanceMeasurements)
+                .HasForeignKey(r => r.TemperatureRiseTestId);
+
+            modelBuilder.Entity<ResistanceMeasurementReading>()
+                .HasOne(r => r.ResistanceMeasurement)
+                .WithMany(m => m.Readings)
+                .HasForeignKey(r => r.ResistanceMeasurementId);
+
+            modelBuilder.Entity<TemperatureDetermination>()
+                .HasOne(d => d.TemperatureRiseTest)
+                .WithMany(t => t.TemperatureDeterminations)
+                .HasForeignKey(d => d.TemperatureRiseTestId);
+
+            modelBuilder.Entity<TemperatureDeterminationReading>()
+                .HasOne(r => r.TemperatureDetermination)
+                .WithMany(d => d.Readings)
+                .HasForeignKey(r => r.TemperatureDeterminationId);
 
             modelBuilder.Entity<LotTransformer>()
                 .HasOne(lt => lt.Lot)

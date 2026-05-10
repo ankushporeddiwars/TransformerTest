@@ -83,6 +83,10 @@ namespace Transformer.Infrastructure.Repositories
 
         public async Task UpdateAsync(TrippingSettings trippingSettings)
         {
+            var tracked = _context.ChangeTracker.Entries<TrippingSettings>()
+                .FirstOrDefault(e => e.Entity.Id == trippingSettings.Id);
+            if (tracked != null)
+                tracked.State = Microsoft.EntityFrameworkCore.EntityState.Detached;
             _context.TrippingSettings.Update(trippingSettings);
             await _context.SaveChangesAsync();
         }
@@ -102,6 +106,10 @@ namespace Transformer.Infrastructure.Repositories
 
         public async Task UpdateCTPanelAsync(TblCTPanel ctPanel)
         {
+            var tracked = _context.ChangeTracker.Entries<TblCTPanel>()
+                .FirstOrDefault(e => e.Entity.Srno == ctPanel.Srno);
+            if (tracked != null)
+                tracked.State = Microsoft.EntityFrameworkCore.EntityState.Detached;
             _context.TblCTPanels.Update(ctPanel);
             await _context.SaveChangesAsync();
         }
@@ -510,6 +518,44 @@ namespace Transformer.Infrastructure.Repositories
             catch (Exception ex)
             {
                 _logger.LogError($"TblChanelRepository: GetByTestAsync failed for test={test}", ex);
+                throw;
+            }
+        }
+
+        public async Task UpsertByTestAsync(TblChanel channel)
+        {
+            try
+            {
+                var existing = await GetByTestAsync(channel.Test);
+                if (existing != null)
+                {
+                    existing.CH1  = channel.CH1;
+                    existing.CH2  = channel.CH2;
+                    existing.CH3  = channel.CH3;
+                    existing.CH4  = channel.CH4;
+                    existing.CH5  = channel.CH5;
+                    existing.CH6  = channel.CH6;
+                    existing.CH7  = channel.CH7;
+                    existing.CH8  = channel.CH8;
+                    existing.CH9  = channel.CH9;
+                    existing.CH10 = channel.CH10;
+                    existing.CH11 = channel.CH11;
+                    existing.CH12 = channel.CH12;
+                    existing.CH13 = channel.CH13;
+                    existing.CH14 = channel.CH14;
+                    existing.CH15 = channel.CH15;
+                    _context.TblChanels.Update(existing);
+                }
+                else
+                {
+                    await _context.TblChanels.AddAsync(channel);
+                }
+
+                await _context.SaveChangesAsync();
+            }
+            catch (Exception ex)
+            {
+                _logger.LogError($"TblChanelRepository: UpsertByTestAsync failed for test={channel.Test}", ex);
                 throw;
             }
         }
