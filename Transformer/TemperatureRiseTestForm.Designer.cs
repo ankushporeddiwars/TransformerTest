@@ -126,7 +126,6 @@ namespace Transformer
             CmbWType = new ComboBox();
             pnlButtons = new Panel();
             BtnNew1 = new Button();
-            BtnBack1 = new Button();
             BtnDelRow1 = new Button();
             BtnAddRow1 = new Button();
             BtnDelete1 = new Button();
@@ -145,7 +144,7 @@ namespace Transformer
             TxtTotalPageNo = new TextBox();
             ChkEditPage = new CheckBox();
             panel1 = new Panel();
-            panel2 = new Panel();
+            PnlRated = new Panel();
             BtnClosePnlRated = new Button();
             label25 = new Label();
             label24 = new Label();
@@ -275,7 +274,31 @@ namespace Transformer
             label41 = new Label();
             chkAccCriteria = new CheckBox();
             txtAcceptance = new TextBox();
+            PnlFODetails = new Panel();
+            label56 = new Label();
+            BtnFODetOk = new Button();
+            DGVFODetails = new DataGridView();
+            Column67 = new DataGridViewTextBoxColumn();
+            Column68 = new DataGridViewTextBoxColumn();
             _SSTab1_TabPage1 = new TabPage();
+            PnlAutoWind = new Panel();
+            pnlHVLVConnection = new Label();
+            cmbLVConnection = new ComboBox();
+            cmbHVConnection = new ComboBox();
+            lblLVConnection = new Label();
+            lblHVConnection = new Label();
+            LblCurr = new Label();
+            CmbCurrent = new ComboBox();
+            PnlMotwane = new Panel();
+            RdoTwoCh = new RadioButton();
+            RdoSingleCh = new RadioButton();
+            CmbResCH2 = new ComboBox();
+            label31 = new Label();
+            CmbResCh1 = new ComboBox();
+            label30 = new Label();
+            BtnOkAutoWind = new Button();
+            BtnCancelAutoWind = new Button();
+            LblPnlAutoWind = new Label();
             panel5 = new Panel();
             BtnBack2 = new Button();
             BtnDelRow2 = new Button();
@@ -287,7 +310,7 @@ namespace Transformer
             BtnGraph2 = new Button();
             BtnSave2 = new Button();
             BtnPrint2 = new Button();
-            panel6 = new Panel();
+            pnlStartTime = new Panel();
             txtStartTime = new TextBox();
             label50 = new Label();
             label49 = new Label();
@@ -352,19 +375,6 @@ namespace Transformer
             dtpDate = new DateTimePicker();
             comboBox2 = new ComboBox();
             label22 = new Label();
-            PnlAutoWind = new Panel();
-            PnlMotwane = new Panel();
-            RdoTwoCh = new RadioButton();
-            RdoSingleCh = new RadioButton();
-            CmbResCH2 = new ComboBox();
-            label31 = new Label();
-            CmbResCh1 = new ComboBox();
-            label30 = new Label();
-            comboBox3 = new ComboBox();
-            LblCurr = new Label();
-            LblPnlAutoWind = new Label();
-            BtnOkAutoWind = new Button();
-            BtnCancelAutoWind = new Button();
             lblTitle = new Label();
             toolTip1 = new ToolTip(components);
             GrpChannelSelect = new GroupBox();
@@ -398,13 +408,18 @@ namespace Transformer
             pnlButtons.SuspendLayout();
             panel4.SuspendLayout();
             panel1.SuspendLayout();
-            panel2.SuspendLayout();
+            PnlRated.SuspendLayout();
             PnlHotLosses.SuspendLayout();
             GrpHotLoss.SuspendLayout();
             panel7.SuspendLayout();
+            PnlFODetails.SuspendLayout();
+            ((System.ComponentModel.ISupportInitialize)DGVFODetails).BeginInit();
             _SSTab1_TabPage1.SuspendLayout();
+            PnlAutoWind.SuspendLayout();
+            pnlHVLVConnection.SuspendLayout();
+            PnlMotwane.SuspendLayout();
             panel5.SuspendLayout();
-            panel6.SuspendLayout();
+            pnlStartTime.SuspendLayout();
             pnlEditPageNo2.SuspendLayout();
             ((System.ComponentModel.ISupportInitialize)chart1).BeginInit();
             grpHeader2.SuspendLayout();
@@ -415,8 +430,6 @@ namespace Transformer
             pnlEditPageNo3.SuspendLayout();
             ((System.ComponentModel.ISupportInitialize)dgTrt3).BeginInit();
             grpHeader3.SuspendLayout();
-            PnlAutoWind.SuspendLayout();
-            PnlMotwane.SuspendLayout();
             GrpChannelSelect.SuspendLayout();
             SuspendLayout();
             // 
@@ -427,7 +440,6 @@ namespace Transformer
             grpMain.Controls.Add(dtpDate);
             grpMain.Controls.Add(comboBox2);
             grpMain.Controls.Add(label22);
-            grpMain.Controls.Add(PnlAutoWind);
             grpMain.Location = new Point(-1, 0);
             grpMain.Name = "grpMain";
             grpMain.Size = new Size(1382, 673);
@@ -464,9 +476,10 @@ namespace Transformer
             _SSTab1_TabPage0.Controls.Add(label41);
             _SSTab1_TabPage0.Controls.Add(chkAccCriteria);
             _SSTab1_TabPage0.Controls.Add(txtAcceptance);
+            _SSTab1_TabPage0.Controls.Add(PnlFODetails);
             _SSTab1_TabPage0.Location = new Point(4, 24);
             _SSTab1_TabPage0.Name = "_SSTab1_TabPage0";
-            _SSTab1_TabPage0.Padding = new Padding(3, 3, 3, 3);
+            _SSTab1_TabPage0.Padding = new Padding(3);
             _SSTab1_TabPage0.Size = new Size(1342, 616);
             _SSTab1_TabPage0.TabIndex = 0;
             _SSTab1_TabPage0.Text = "Temperature Rise Test";
@@ -1190,7 +1203,6 @@ namespace Transformer
             // 
             pnlButtons.BorderStyle = BorderStyle.FixedSingle;
             pnlButtons.Controls.Add(BtnNew1);
-            pnlButtons.Controls.Add(BtnBack1);
             pnlButtons.Controls.Add(BtnDelRow1);
             pnlButtons.Controls.Add(BtnAddRow1);
             pnlButtons.Controls.Add(BtnDelete1);
@@ -1215,16 +1227,6 @@ namespace Transformer
             BtnNew1.TabIndex = 0;
             BtnNew1.Text = "New";
             BtnNew1.UseVisualStyleBackColor = true;
-            // 
-            // BtnBack1
-            // 
-            BtnBack1.Location = new Point(67, 8);
-            BtnBack1.Name = "BtnBack1";
-            BtnBack1.Size = new Size(75, 23);
-            BtnBack1.TabIndex = 0;
-            BtnBack1.Text = "Back";
-            BtnBack1.UseVisualStyleBackColor = true;
-            BtnBack1.Click += BtnBack1_Click;
             // 
             // BtnDelRow1
             // 
@@ -1389,7 +1391,6 @@ namespace Transformer
             // 
             // panel1
             // 
-            panel1.Controls.Add(panel2);
             panel1.Controls.Add(BtnShowRatedP);
             panel1.Controls.Add(PnlHotLosses);
             panel1.Controls.Add(cmbmem);
@@ -1457,31 +1458,32 @@ namespace Transformer
             panel1.Controls.Add(Supply);
             panel1.Controls.Add(cmbKey);
             panel1.Controls.Add(label1);
+            panel1.Controls.Add(PnlRated);
             panel1.Location = new Point(10, 4);
             panel1.Margin = new Padding(2, 1, 2, 1);
             panel1.Name = "panel1";
             panel1.Size = new Size(1313, 180);
             panel1.TabIndex = 10;
             // 
-            // panel2
+            // PnlRated
             // 
-            panel2.Controls.Add(BtnClosePnlRated);
-            panel2.Controls.Add(label25);
-            panel2.Controls.Add(label24);
-            panel2.Controls.Add(label23);
-            panel2.Controls.Add(Cmbratedcurr2d);
-            panel2.Controls.Add(Cmbratedcurr1d);
-            panel2.Controls.Add(label29);
-            panel2.Controls.Add(label27);
-            panel2.Controls.Add(Cmbratedvtg2d);
-            panel2.Controls.Add(label28);
-            panel2.Controls.Add(Cmbratedvtg1d);
-            panel2.Controls.Add(label26);
-            panel2.Location = new Point(43, 71);
-            panel2.Margin = new Padding(2, 1, 2, 1);
-            panel2.Name = "panel2";
-            panel2.Size = new Size(474, 86);
-            panel2.TabIndex = 10;
+            PnlRated.Controls.Add(BtnClosePnlRated);
+            PnlRated.Controls.Add(label25);
+            PnlRated.Controls.Add(label24);
+            PnlRated.Controls.Add(label23);
+            PnlRated.Controls.Add(Cmbratedcurr2d);
+            PnlRated.Controls.Add(Cmbratedcurr1d);
+            PnlRated.Controls.Add(label29);
+            PnlRated.Controls.Add(label27);
+            PnlRated.Controls.Add(Cmbratedvtg2d);
+            PnlRated.Controls.Add(label28);
+            PnlRated.Controls.Add(Cmbratedvtg1d);
+            PnlRated.Controls.Add(label26);
+            PnlRated.Location = new Point(43, 71);
+            PnlRated.Margin = new Padding(2, 1, 2, 1);
+            PnlRated.Name = "PnlRated";
+            PnlRated.Size = new Size(474, 86);
+            PnlRated.TabIndex = 10;
             // 
             // BtnClosePnlRated
             // 
@@ -1491,10 +1493,11 @@ namespace Transformer
             BtnClosePnlRated.Location = new Point(433, 4);
             BtnClosePnlRated.Margin = new Padding(2, 1, 2, 1);
             BtnClosePnlRated.Name = "BtnClosePnlRated";
-            BtnClosePnlRated.Size = new Size(29, 20);
+            BtnClosePnlRated.Size = new Size(29, 25);
             BtnClosePnlRated.TabIndex = 4;
             BtnClosePnlRated.Text = "X";
             BtnClosePnlRated.UseVisualStyleBackColor = true;
+            BtnClosePnlRated.Click += BtnClosePnlRated_Click;
             // 
             // label25
             // 
@@ -1603,6 +1606,7 @@ namespace Transformer
             BtnShowRatedP.TabIndex = 0;
             BtnShowRatedP.Text = "Show Rated Parameter";
             BtnShowRatedP.UseVisualStyleBackColor = true;
+            BtnShowRatedP.Click += BtnShowRatedP_Click;
             // 
             // PnlHotLosses
             // 
@@ -2679,10 +2683,60 @@ namespace Transformer
             txtAcceptance.Size = new Size(77, 23);
             txtAcceptance.TabIndex = 4;
             // 
+            // PnlFODetails
+            // 
+            PnlFODetails.Controls.Add(label56);
+            PnlFODetails.Controls.Add(BtnFODetOk);
+            PnlFODetails.Controls.Add(DGVFODetails);
+            PnlFODetails.Location = new Point(27, 331);
+            PnlFODetails.Name = "PnlFODetails";
+            PnlFODetails.Size = new Size(564, 241);
+            PnlFODetails.TabIndex = 11;
+            // 
+            // label56
+            // 
+            label56.AutoSize = true;
+            label56.Font = new Font("Microsoft Sans Serif", 11.25F, FontStyle.Bold);
+            label56.Location = new Point(206, 4);
+            label56.Name = "label56";
+            label56.Size = new Size(157, 18);
+            label56.TabIndex = 1;
+            label56.Text = "Fibre Optics Details";
+            // 
+            // BtnFODetOk
+            // 
+            BtnFODetOk.Location = new Point(6, 210);
+            BtnFODetOk.Name = "BtnFODetOk";
+            BtnFODetOk.Size = new Size(75, 23);
+            BtnFODetOk.TabIndex = 0;
+            BtnFODetOk.Text = "Okay";
+            BtnFODetOk.UseVisualStyleBackColor = true;
+            BtnFODetOk.Click += BtnBack1_Click;
+            // 
+            // DGVFODetails
+            // 
+            DGVFODetails.ColumnHeadersHeightSizeMode = DataGridViewColumnHeadersHeightSizeMode.AutoSize;
+            DGVFODetails.Columns.AddRange(new DataGridViewColumn[] { Column67, Column68 });
+            DGVFODetails.Location = new Point(13, 27);
+            DGVFODetails.Name = "DGVFODetails";
+            DGVFODetails.Size = new Size(470, 168);
+            DGVFODetails.TabIndex = 0;
+            // 
+            // Column67
+            // 
+            Column67.HeaderText = "F.O. No.";
+            Column67.Name = "Column67";
+            // 
+            // Column68
+            // 
+            Column68.HeaderText = "Details";
+            Column68.Name = "Column68";
+            // 
             // _SSTab1_TabPage1
             // 
+            _SSTab1_TabPage1.Controls.Add(PnlAutoWind);
             _SSTab1_TabPage1.Controls.Add(panel5);
-            _SSTab1_TabPage1.Controls.Add(panel6);
+            _SSTab1_TabPage1.Controls.Add(pnlStartTime);
             _SSTab1_TabPage1.Controls.Add(pnlEditPageNo2);
             _SSTab1_TabPage1.Controls.Add(chart1);
             _SSTab1_TabPage1.Controls.Add(grpHeader2);
@@ -2690,11 +2744,195 @@ namespace Transformer
             _SSTab1_TabPage1.Controls.Add(pbGraph);
             _SSTab1_TabPage1.Location = new Point(4, 24);
             _SSTab1_TabPage1.Name = "_SSTab1_TabPage1";
-            _SSTab1_TabPage1.Padding = new Padding(3, 3, 3, 3);
+            _SSTab1_TabPage1.Padding = new Padding(3);
             _SSTab1_TabPage1.Size = new Size(1342, 616);
             _SSTab1_TabPage1.TabIndex = 0;
             _SSTab1_TabPage1.Text = "Resistance Measurement";
             _SSTab1_TabPage1.UseVisualStyleBackColor = true;
+            // 
+            // PnlAutoWind
+            // 
+            PnlAutoWind.Controls.Add(pnlHVLVConnection);
+            PnlAutoWind.Controls.Add(LblCurr);
+            PnlAutoWind.Controls.Add(CmbCurrent);
+            PnlAutoWind.Controls.Add(PnlMotwane);
+            PnlAutoWind.Controls.Add(BtnOkAutoWind);
+            PnlAutoWind.Controls.Add(BtnCancelAutoWind);
+            PnlAutoWind.Controls.Add(LblPnlAutoWind);
+            PnlAutoWind.Location = new Point(431, 230);
+            PnlAutoWind.Margin = new Padding(2, 1, 2, 1);
+            PnlAutoWind.Name = "PnlAutoWind";
+            PnlAutoWind.Size = new Size(441, 161);
+            PnlAutoWind.TabIndex = 11;
+            PnlAutoWind.Visible = false;
+            // 
+            // pnlHVLVConnection
+            // 
+            pnlHVLVConnection.AutoSize = true;
+            pnlHVLVConnection.BorderStyle = BorderStyle.FixedSingle;
+            pnlHVLVConnection.Controls.Add(cmbLVConnection);
+            pnlHVLVConnection.Controls.Add(cmbHVConnection);
+            pnlHVLVConnection.Controls.Add(lblLVConnection);
+            pnlHVLVConnection.Controls.Add(lblHVConnection);
+            pnlHVLVConnection.Location = new Point(366, 26);
+            pnlHVLVConnection.Name = "pnlHVLVConnection";
+            pnlHVLVConnection.Size = new Size(2, 17);
+            pnlHVLVConnection.TabIndex = 5;
+            // 
+            // cmbLVConnection
+            // 
+            cmbLVConnection.DropDownStyle = ComboBoxStyle.DropDownList;
+            cmbLVConnection.FormattingEnabled = true;
+            cmbLVConnection.Location = new Point(134, 44);
+            cmbLVConnection.Name = "cmbLVConnection";
+            cmbLVConnection.Size = new Size(95, 23);
+            cmbLVConnection.TabIndex = 11;
+            // 
+            // cmbHVConnection
+            // 
+            cmbHVConnection.DropDownStyle = ComboBoxStyle.DropDownList;
+            cmbHVConnection.FormattingEnabled = true;
+            cmbHVConnection.Location = new Point(134, 16);
+            cmbHVConnection.Name = "cmbHVConnection";
+            cmbHVConnection.Size = new Size(95, 23);
+            cmbHVConnection.TabIndex = 10;
+            // 
+            // lblLVConnection
+            // 
+            lblLVConnection.AutoSize = true;
+            lblLVConnection.Location = new Point(27, 48);
+            lblLVConnection.Name = "lblLVConnection";
+            lblLVConnection.Size = new Size(84, 15);
+            lblLVConnection.TabIndex = 6;
+            lblLVConnection.Text = "LV Connection";
+            // 
+            // lblHVConnection
+            // 
+            lblHVConnection.AutoSize = true;
+            lblHVConnection.Location = new Point(27, 19);
+            lblHVConnection.Name = "lblHVConnection";
+            lblHVConnection.Size = new Size(88, 15);
+            lblHVConnection.TabIndex = 6;
+            lblHVConnection.Text = "HV Connection";
+            // 
+            // LblCurr
+            // 
+            LblCurr.AutoSize = true;
+            LblCurr.Location = new Point(46, 29);
+            LblCurr.Name = "LblCurr";
+            LblCurr.Size = new Size(47, 15);
+            LblCurr.TabIndex = 2;
+            LblCurr.Text = "Current";
+            // 
+            // CmbCurrent
+            // 
+            CmbCurrent.DropDownStyle = ComboBoxStyle.DropDownList;
+            CmbCurrent.FormattingEnabled = true;
+            CmbCurrent.Location = new Point(128, 26);
+            CmbCurrent.Name = "CmbCurrent";
+            CmbCurrent.Size = new Size(191, 23);
+            CmbCurrent.TabIndex = 3;
+            // 
+            // PnlMotwane
+            // 
+            PnlMotwane.Controls.Add(RdoTwoCh);
+            PnlMotwane.Controls.Add(RdoSingleCh);
+            PnlMotwane.Controls.Add(CmbResCH2);
+            PnlMotwane.Controls.Add(label31);
+            PnlMotwane.Controls.Add(CmbResCh1);
+            PnlMotwane.Controls.Add(label30);
+            PnlMotwane.Location = new Point(21, 65);
+            PnlMotwane.Margin = new Padding(2, 1, 2, 1);
+            PnlMotwane.Name = "PnlMotwane";
+            PnlMotwane.Size = new Size(398, 55);
+            PnlMotwane.TabIndex = 4;
+            // 
+            // RdoTwoCh
+            // 
+            RdoTwoCh.AutoSize = true;
+            RdoTwoCh.Location = new Point(221, 5);
+            RdoTwoCh.Margin = new Padding(2, 1, 2, 1);
+            RdoTwoCh.Name = "RdoTwoCh";
+            RdoTwoCh.Size = new Size(94, 19);
+            RdoTwoCh.TabIndex = 0;
+            RdoTwoCh.TabStop = true;
+            RdoTwoCh.Text = "Two Channel";
+            RdoTwoCh.UseVisualStyleBackColor = true;
+            // 
+            // RdoSingleCh
+            // 
+            RdoSingleCh.AutoSize = true;
+            RdoSingleCh.Location = new Point(107, 5);
+            RdoSingleCh.Margin = new Padding(2, 1, 2, 1);
+            RdoSingleCh.Name = "RdoSingleCh";
+            RdoSingleCh.Size = new Size(104, 19);
+            RdoSingleCh.TabIndex = 0;
+            RdoSingleCh.TabStop = true;
+            RdoSingleCh.Text = "Single Channel";
+            RdoSingleCh.UseVisualStyleBackColor = true;
+            // 
+            // CmbResCH2
+            // 
+            CmbResCH2.DropDownStyle = ComboBoxStyle.DropDownList;
+            CmbResCH2.FormattingEnabled = true;
+            CmbResCH2.Location = new Point(277, 25);
+            CmbResCH2.Name = "CmbResCH2";
+            CmbResCH2.Size = new Size(77, 23);
+            CmbResCH2.TabIndex = 9;
+            // 
+            // label31
+            // 
+            label31.AutoSize = true;
+            label31.Location = new Point(239, 25);
+            label31.Name = "label31";
+            label31.Size = new Size(30, 15);
+            label31.TabIndex = 2;
+            label31.Text = "CH2";
+            // 
+            // CmbResCh1
+            // 
+            CmbResCh1.DropDownStyle = ComboBoxStyle.DropDownList;
+            CmbResCh1.FormattingEnabled = true;
+            CmbResCh1.Location = new Point(60, 24);
+            CmbResCh1.Name = "CmbResCh1";
+            CmbResCh1.Size = new Size(77, 23);
+            CmbResCh1.TabIndex = 9;
+            // 
+            // label30
+            // 
+            label30.AutoSize = true;
+            label30.Location = new Point(22, 28);
+            label30.Name = "label30";
+            label30.Size = new Size(30, 15);
+            label30.TabIndex = 2;
+            label30.Text = "CH1";
+            // 
+            // BtnOkAutoWind
+            // 
+            BtnOkAutoWind.Location = new Point(213, 134);
+            BtnOkAutoWind.Name = "BtnOkAutoWind";
+            BtnOkAutoWind.Size = new Size(93, 24);
+            BtnOkAutoWind.TabIndex = 0;
+            BtnOkAutoWind.Text = "Ok";
+            BtnOkAutoWind.UseVisualStyleBackColor = true;
+            // 
+            // BtnCancelAutoWind
+            // 
+            BtnCancelAutoWind.Location = new Point(108, 134);
+            BtnCancelAutoWind.Name = "BtnCancelAutoWind";
+            BtnCancelAutoWind.Size = new Size(94, 24);
+            BtnCancelAutoWind.TabIndex = 0;
+            BtnCancelAutoWind.Text = "Cancel";
+            BtnCancelAutoWind.UseVisualStyleBackColor = true;
+            // 
+            // LblPnlAutoWind
+            // 
+            LblPnlAutoWind.Location = new Point(33, 12);
+            LblPnlAutoWind.Name = "LblPnlAutoWind";
+            LblPnlAutoWind.Size = new Size(318, 40);
+            LblPnlAutoWind.TabIndex = 2;
+            LblPnlAutoWind.Text = "Start winding resistance after ---.";
+            LblPnlAutoWind.TextAlign = ContentAlignment.TopCenter;
             // 
             // panel5
             // 
@@ -2804,18 +3042,18 @@ namespace Transformer
             BtnPrint2.Text = "Print";
             BtnPrint2.UseVisualStyleBackColor = true;
             // 
-            // panel6
+            // pnlStartTime
             // 
-            panel6.Controls.Add(txtStartTime);
-            panel6.Controls.Add(label50);
-            panel6.Controls.Add(label49);
-            panel6.Controls.Add(button1);
-            panel6.Controls.Add(button2);
-            panel6.Location = new Point(377, 26);
-            panel6.Margin = new Padding(2, 1, 2, 1);
-            panel6.Name = "panel6";
-            panel6.Size = new Size(253, 103);
-            panel6.TabIndex = 25;
+            pnlStartTime.Controls.Add(txtStartTime);
+            pnlStartTime.Controls.Add(label50);
+            pnlStartTime.Controls.Add(label49);
+            pnlStartTime.Controls.Add(button1);
+            pnlStartTime.Controls.Add(button2);
+            pnlStartTime.Location = new Point(303, 114);
+            pnlStartTime.Margin = new Padding(2, 1, 2, 1);
+            pnlStartTime.Name = "pnlStartTime";
+            pnlStartTime.Size = new Size(253, 103);
+            pnlStartTime.TabIndex = 25;
             // 
             // txtStartTime
             // 
@@ -3234,7 +3472,7 @@ namespace Transformer
             _SSTab1_TabPage2.Controls.Add(grpHeader3);
             _SSTab1_TabPage2.Location = new Point(4, 24);
             _SSTab1_TabPage2.Name = "_SSTab1_TabPage2";
-            _SSTab1_TabPage2.Padding = new Padding(3, 3, 3, 3);
+            _SSTab1_TabPage2.Padding = new Padding(3);
             _SSTab1_TabPage2.Size = new Size(1342, 616);
             _SSTab1_TabPage2.TabIndex = 1;
             _SSTab1_TabPage2.Text = "Temperature Determination";
@@ -3416,140 +3654,6 @@ namespace Transformer
             label22.TabIndex = 0;
             label22.Text = "Ref. Standard :";
             // 
-            // PnlAutoWind
-            // 
-            PnlAutoWind.Controls.Add(PnlMotwane);
-            PnlAutoWind.Controls.Add(comboBox3);
-            PnlAutoWind.Controls.Add(LblCurr);
-            PnlAutoWind.Controls.Add(LblPnlAutoWind);
-            PnlAutoWind.Controls.Add(BtnOkAutoWind);
-            PnlAutoWind.Controls.Add(BtnCancelAutoWind);
-            PnlAutoWind.Location = new Point(482, 195);
-            PnlAutoWind.Margin = new Padding(2, 1, 2, 1);
-            PnlAutoWind.Name = "PnlAutoWind";
-            PnlAutoWind.Size = new Size(415, 138);
-            PnlAutoWind.TabIndex = 11;
-            PnlAutoWind.Visible = false;
-            // 
-            // PnlMotwane
-            // 
-            PnlMotwane.Controls.Add(RdoTwoCh);
-            PnlMotwane.Controls.Add(RdoSingleCh);
-            PnlMotwane.Controls.Add(CmbResCH2);
-            PnlMotwane.Controls.Add(label31);
-            PnlMotwane.Controls.Add(CmbResCh1);
-            PnlMotwane.Controls.Add(label30);
-            PnlMotwane.Location = new Point(8, 56);
-            PnlMotwane.Margin = new Padding(2, 1, 2, 1);
-            PnlMotwane.Name = "PnlMotwane";
-            PnlMotwane.Size = new Size(398, 46);
-            PnlMotwane.TabIndex = 4;
-            // 
-            // RdoTwoCh
-            // 
-            RdoTwoCh.AutoSize = true;
-            RdoTwoCh.Location = new Point(242, 5);
-            RdoTwoCh.Margin = new Padding(2, 1, 2, 1);
-            RdoTwoCh.Name = "RdoTwoCh";
-            RdoTwoCh.Size = new Size(94, 19);
-            RdoTwoCh.TabIndex = 0;
-            RdoTwoCh.TabStop = true;
-            RdoTwoCh.Text = "Two Channel";
-            RdoTwoCh.UseVisualStyleBackColor = true;
-            // 
-            // RdoSingleCh
-            // 
-            RdoSingleCh.AutoSize = true;
-            RdoSingleCh.Location = new Point(57, 5);
-            RdoSingleCh.Margin = new Padding(2, 1, 2, 1);
-            RdoSingleCh.Name = "RdoSingleCh";
-            RdoSingleCh.Size = new Size(104, 19);
-            RdoSingleCh.TabIndex = 0;
-            RdoSingleCh.TabStop = true;
-            RdoSingleCh.Text = "Single Channel";
-            RdoSingleCh.UseVisualStyleBackColor = true;
-            // 
-            // CmbResCH2
-            // 
-            CmbResCH2.DropDownStyle = ComboBoxStyle.DropDownList;
-            CmbResCH2.FormattingEnabled = true;
-            CmbResCH2.Location = new Point(277, 25);
-            CmbResCH2.Name = "CmbResCH2";
-            CmbResCH2.Size = new Size(77, 23);
-            CmbResCH2.TabIndex = 9;
-            // 
-            // label31
-            // 
-            label31.AutoSize = true;
-            label31.Location = new Point(239, 25);
-            label31.Name = "label31";
-            label31.Size = new Size(30, 15);
-            label31.TabIndex = 2;
-            label31.Text = "CH2";
-            // 
-            // CmbResCh1
-            // 
-            CmbResCh1.DropDownStyle = ComboBoxStyle.DropDownList;
-            CmbResCh1.FormattingEnabled = true;
-            CmbResCh1.Location = new Point(60, 24);
-            CmbResCh1.Name = "CmbResCh1";
-            CmbResCh1.Size = new Size(77, 23);
-            CmbResCh1.TabIndex = 9;
-            // 
-            // label30
-            // 
-            label30.AutoSize = true;
-            label30.Location = new Point(22, 24);
-            label30.Name = "label30";
-            label30.Size = new Size(30, 15);
-            label30.TabIndex = 2;
-            label30.Text = "CH1";
-            // 
-            // comboBox3
-            // 
-            comboBox3.DropDownStyle = ComboBoxStyle.DropDownList;
-            comboBox3.FormattingEnabled = true;
-            comboBox3.Location = new Point(113, 33);
-            comboBox3.Name = "comboBox3";
-            comboBox3.Size = new Size(191, 23);
-            comboBox3.TabIndex = 3;
-            // 
-            // LblCurr
-            // 
-            LblCurr.AutoSize = true;
-            LblCurr.Location = new Point(44, 35);
-            LblCurr.Name = "LblCurr";
-            LblCurr.Size = new Size(47, 15);
-            LblCurr.TabIndex = 2;
-            LblCurr.Text = "Current";
-            // 
-            // LblPnlAutoWind
-            // 
-            LblPnlAutoWind.Location = new Point(44, 8);
-            LblPnlAutoWind.Name = "LblPnlAutoWind";
-            LblPnlAutoWind.Size = new Size(318, 34);
-            LblPnlAutoWind.TabIndex = 2;
-            LblPnlAutoWind.Text = "Start winding resistance after ---.";
-            LblPnlAutoWind.TextAlign = ContentAlignment.TopCenter;
-            // 
-            // BtnOkAutoWind
-            // 
-            BtnOkAutoWind.Location = new Point(185, 111);
-            BtnOkAutoWind.Name = "BtnOkAutoWind";
-            BtnOkAutoWind.Size = new Size(93, 24);
-            BtnOkAutoWind.TabIndex = 0;
-            BtnOkAutoWind.Text = "Ok";
-            BtnOkAutoWind.UseVisualStyleBackColor = true;
-            // 
-            // BtnCancelAutoWind
-            // 
-            BtnCancelAutoWind.Location = new Point(80, 111);
-            BtnCancelAutoWind.Name = "BtnCancelAutoWind";
-            BtnCancelAutoWind.Size = new Size(94, 24);
-            BtnCancelAutoWind.TabIndex = 0;
-            BtnCancelAutoWind.Text = "Cancel";
-            BtnCancelAutoWind.UseVisualStyleBackColor = true;
-            // 
             // lblTitle
             // 
             lblTitle.Anchor = AnchorStyles.Top | AnchorStyles.Left | AnchorStyles.Right;
@@ -3591,6 +3695,7 @@ namespace Transformer
             GrpChannelSelect.TabIndex = 3;
             GrpChannelSelect.TabStop = false;
             GrpChannelSelect.Text = "Channel Selection";
+            GrpChannelSelect.Visible = false;
             // 
             // BtnCancelChannel
             // 
@@ -3782,9 +3887,9 @@ namespace Transformer
             AutoScaleDimensions = new SizeF(7F, 15F);
             AutoScaleMode = AutoScaleMode.Font;
             ClientSize = new Size(1316, 788);
-            Controls.Add(GrpChannelSelect);
             Controls.Add(lblTitle);
             Controls.Add(grpMain);
+            Controls.Add(GrpChannelSelect);
             Name = "TemperatureRiseTestForm";
             Padding = new Padding(2, 30, 2, 1);
             StartPosition = FormStartPosition.CenterScreen;
@@ -3806,17 +3911,26 @@ namespace Transformer
             panel4.PerformLayout();
             panel1.ResumeLayout(false);
             panel1.PerformLayout();
-            panel2.ResumeLayout(false);
-            panel2.PerformLayout();
+            PnlRated.ResumeLayout(false);
+            PnlRated.PerformLayout();
             PnlHotLosses.ResumeLayout(false);
             GrpHotLoss.ResumeLayout(false);
             GrpHotLoss.PerformLayout();
             panel7.ResumeLayout(false);
             panel7.PerformLayout();
+            PnlFODetails.ResumeLayout(false);
+            PnlFODetails.PerformLayout();
+            ((System.ComponentModel.ISupportInitialize)DGVFODetails).EndInit();
             _SSTab1_TabPage1.ResumeLayout(false);
+            PnlAutoWind.ResumeLayout(false);
+            PnlAutoWind.PerformLayout();
+            pnlHVLVConnection.ResumeLayout(false);
+            pnlHVLVConnection.PerformLayout();
+            PnlMotwane.ResumeLayout(false);
+            PnlMotwane.PerformLayout();
             panel5.ResumeLayout(false);
-            panel6.ResumeLayout(false);
-            panel6.PerformLayout();
+            pnlStartTime.ResumeLayout(false);
+            pnlStartTime.PerformLayout();
             pnlEditPageNo2.ResumeLayout(false);
             pnlEditPageNo2.PerformLayout();
             ((System.ComponentModel.ISupportInitialize)chart1).EndInit();
@@ -3831,10 +3945,6 @@ namespace Transformer
             ((System.ComponentModel.ISupportInitialize)dgTrt3).EndInit();
             grpHeader3.ResumeLayout(false);
             grpHeader3.PerformLayout();
-            PnlAutoWind.ResumeLayout(false);
-            PnlAutoWind.PerformLayout();
-            PnlMotwane.ResumeLayout(false);
-            PnlMotwane.PerformLayout();
             GrpChannelSelect.ResumeLayout(false);
             GrpChannelSelect.PerformLayout();
             ResumeLayout(false);
@@ -3977,7 +4087,7 @@ namespace Transformer
         private CheckBox chkauto;
         private ComboBox comboBox2;
         private Label label22;
-        private Panel panel2;
+        private Panel PnlRated;
         private Label label23;
         private Label label24;
         private Label label25;
@@ -4053,7 +4163,7 @@ namespace Transformer
         private GroupBox GrpTempDetails;
         private Panel PnlAutoWind;
         private Label LblPnlAutoWind;
-        private ComboBox comboBox3;
+        private ComboBox CmbCurrent;
         private Label LblCurr;
         private Panel PnlMotwane;
         private RadioButton RdoSingleCh;
@@ -4098,7 +4208,7 @@ namespace Transformer
         private CheckBox chkTestPassed;
         private CheckBox chkAccCriteria;
         private Button BtnNew1;
-        private Button BtnBack1;
+        private Button BtnFODetOk;
         private Button BtnSave1;
         private Button BtnDelRow1;
         private Button BtnProcedure;
@@ -4113,7 +4223,7 @@ namespace Transformer
         private DataGridViewTextBoxColumn Column64;
         private DataGridViewTextBoxColumn Column65;
         private DataGridViewTextBoxColumn Column66;
-        private Panel panel6;
+        private Panel pnlStartTime;
         private Label label49;
         private Button button1;
         private Button button2;
@@ -4200,5 +4310,15 @@ namespace Transformer
         private TextBox Text17;
         private Button BtnShutDown;
         private OpenFileDialog openFileDialog1;
+        private Panel PnlFODetails;
+        private Label label56;
+        private DataGridView DGVFODetails;
+        private DataGridViewTextBoxColumn Column67;
+        private DataGridViewTextBoxColumn Column68;
+        private Label pnlHVLVConnection;
+        private Label lblLVConnection;
+        private Label lblHVConnection;
+        private ComboBox cmbLVConnection;
+        private ComboBox cmbHVConnection;
     }
 }

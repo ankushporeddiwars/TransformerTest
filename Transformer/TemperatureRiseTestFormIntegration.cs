@@ -24,8 +24,9 @@ namespace Transformer
                 var masterDataService = serviceProvider.GetRequiredService<MasterDataService>();
                 var instrumentSettingsService = serviceProvider.GetRequiredService<InstrumentSettingsService>();
                 var chanelRepository = serviceProvider.GetRequiredService<ITblChanelRepository>();
+                var trtHeaderRepository = serviceProvider.GetRequiredService<ITrtHeaderRepository>();
 
-                using var form = new TemperatureRiseTestForm(tempratureRiseTestRepository, transformerRepository, masterDataService, instrumentSettingsService, chanelRepository, logger);
+                using var form = new TemperatureRiseTestForm(tempratureRiseTestRepository, trtHeaderRepository, transformerRepository, masterDataService, instrumentSettingsService, chanelRepository, logger);
                 form.ShowDialog();
             }
             catch (Exception ex)
@@ -52,6 +53,7 @@ namespace Transformer
         public static IServiceCollection AddTemperatureRiseTestServices(this IServiceCollection services)
         {
             services.AddScoped<ITemperatureRiseTestRepository, TemperatureRiseTestRepository>();
+            services.AddScoped<ITrtHeaderRepository, TrtHeaderRepository>();
             return services;
         }
     }

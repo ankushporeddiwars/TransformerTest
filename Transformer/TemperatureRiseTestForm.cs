@@ -1,4 +1,6 @@
 ﻿using Communication;
+using MaterialSkin;
+using MaterialSkin.Controls;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.VisualBasic.Logging;
 using System;
@@ -30,6 +32,7 @@ namespace Transformer
     {
         #region Fields
         private readonly ITemperatureRiseTestRepository _temperatureRiseTestRepository;
+        private readonly ITrtHeaderRepository _trtHeaderRepository;
         private readonly ITransformerRepository _transformerRepository;
         private readonly MasterDataService _masterDataService;
         private readonly InstrumentSettingsService _instrumentSettingsService;
@@ -110,6 +113,10 @@ namespace Transformer
         private bool FlagAcquire = false;
         private int counter = 0;
         private System.Windows.Forms.Timer Timer1 = new System.Windows.Forms.Timer();
+        private System.Windows.Forms.Timer Timer2 = new System.Windows.Forms.Timer();
+        private System.Windows.Forms.Timer Timer4 = new System.Windows.Forms.Timer();
+        private bool _flagAcquire2 = false;
+        private DateTime _acquireStartTime2;
         private PowerAnalyser pa;
         private TempScanRadix tempScan;
         // VB module-level fields used in Timer1_Tick
@@ -150,11 +157,20 @@ namespace Transformer
         private double _r0 = 0;   // R₀ intercept from quadratic regression, used by Tab 3
         private int _exRow = 0;   // first row index used in extrapolation
         private bool _dgTrt3Initialized = false;
+
+        // Auto-winding resistance meter fields
+        private ResistanceMeter RES;
+        private Microsoft.Data.SqlClient.SqlConnection Con;
+        private bool ResStarted = false;
+        private PLCEthernetReadWrite plc;
+        private int index = 0;
+        private System.Data.DataTable DTTParm;
         #endregion
 
         #region Constructor
         public TemperatureRiseTestForm(
             ITemperatureRiseTestRepository temperatureRiseTestRepository,
+            ITrtHeaderRepository trtHeaderRepository,
             ITransformerRepository transformerRepository,
             MasterDataService masterDataService,
             InstrumentSettingsService instrumentSettingsService,
@@ -162,8 +178,9 @@ namespace Transformer
             ILogger logger)
         {
             InitializeComponent();
-            MaterialSkin.MaterialSkinManager.Instance.AddFormToManage(this);
+            SetupMaterialDesign();
             _temperatureRiseTestRepository = temperatureRiseTestRepository;
+            _trtHeaderRepository = trtHeaderRepository;
             _transformerRepository = transformerRepository;
             _masterDataService = masterDataService;
             _instrumentSettingsService = instrumentSettingsService;
@@ -171,36 +188,36 @@ namespace Transformer
             _logger = logger;
 
             // Combobox chain
-            cmbSupply.SelectedIndexChanged       += cmbSupply_SelectedIndexChanged;
+            cmbSupply.SelectedIndexChanged += cmbSupply_SelectedIndexChanged;
             cmbShortCircuit.SelectedIndexChanged += cmbShortCircuit_SelectedIndexChanged;
-            cmbCooling.SelectedIndexChanged      += cmbCooling_SelectedIndexChanged;
-            cmbKey.SelectedIndexChanged          += cmbKey_SelectedIndexChanged;
+            cmbCooling.SelectedIndexChanged += cmbCooling_SelectedIndexChanged;
+            cmbKey.SelectedIndexChanged += cmbKey_SelectedIndexChanged;
 
             // Grid events
-            dgTrt.CellEndEdit                  += dgTrt_CellEndEdit;
-            dgTrt.CellEnter                    += dgTrt_CellEnter;
-            dgTrt.CellMouseDown                += dgTrt_CellMouseDown;
-            dgTrt.CellMouseUp                  += dgTrt_CellMouseUp;
-            dgTrt.KeyDown                      += DgTrt_KeyDown;
-            dgTrt2.CellValueChanged            += dgTrt2_CellValueChanged;
-            dgTrt2.KeyDown                     += DgTrt2_KeyDown;
-            dgTrt3.KeyDown                     += DgTrt3_KeyDown;
+            dgTrt.CellEndEdit += dgTrt_CellEndEdit;
+            dgTrt.CellEnter += dgTrt_CellEnter;
+            dgTrt.CellMouseDown += dgTrt_CellMouseDown;
+            dgTrt.CellMouseUp += dgTrt_CellMouseUp;
+            dgTrt.KeyDown += DgTrt_KeyDown;
+            dgTrt2.CellValueChanged += dgTrt2_CellValueChanged;
+            dgTrt2.KeyDown += DgTrt2_KeyDown;
+            dgTrt3.KeyDown += DgTrt3_KeyDown;
 
             // Checkboxes
-            chkt4.CheckedChanged               += chkt4_CheckedChanged;
-            ChkExtTopOilRise.CheckedChanged    += ChkExtTopOilRise_CheckedChanged;
-            ChkThirdTopOil.CheckedChanged      += ChkThirdTopOil_CheckedChanged;
-            ChkNoCooler.CheckedChanged         += ChkNoCooler_CheckedChanged;
-            Chkwti.CheckedChanged              += Chkwti_CheckedChanged;
-            ChkMB.CheckedChanged               += ChkMB_CheckedChanged;
-            ChkCB.CheckedChanged               += ChkCB_CheckedChanged;
-            chkWater.CheckedChanged            += chkWater_CheckedChanged;
+            chkt4.CheckedChanged += chkt4_CheckedChanged;
+            ChkExtTopOilRise.CheckedChanged += ChkExtTopOilRise_CheckedChanged;
+            ChkThirdTopOil.CheckedChanged += ChkThirdTopOil_CheckedChanged;
+            ChkNoCooler.CheckedChanged += ChkNoCooler_CheckedChanged;
+            Chkwti.CheckedChanged += Chkwti_CheckedChanged;
+            ChkMB.CheckedChanged += ChkMB_CheckedChanged;
+            ChkCB.CheckedChanged += ChkCB_CheckedChanged;
+            chkWater.CheckedChanged += chkWater_CheckedChanged;
 
             // Other controls
             txtCooler.Leave += txtCooler_Leave;
 
             // Auto-sum total loss
-            Txtll.TextChanged  += (s, e) => TxtTotalLoss.Text = (ParseDecimal(Txtnll.Text) + ParseDecimal(Txtll.Text)).ToString("G");
+            Txtll.TextChanged += (s, e) => TxtTotalLoss.Text = (ParseDecimal(Txtnll.Text) + ParseDecimal(Txtll.Text)).ToString("G");
             Txtnll.TextChanged += (s, e) => TxtTotalLoss.Text = (ParseDecimal(Txtnll.Text) + ParseDecimal(Txtll.Text)).ToString("G");
 
             // Tab navigation
@@ -208,40 +225,185 @@ namespace Transformer
 
             // Channel panel
             BtnSelectChannel.Click += BtnSelectChannel_Click;
-            BtnOkChannel.Click     += BtnOkChannel_Click;
+            BtnOkChannel.Click += BtnOkChannel_Click;
             BtnCancelChannel.Click += BtnCancelChannel_Click;
 
             // Row management — Tab 1
-            BtnAddRow1.Click   += BtnAddRow1_Click;
+            BtnAddRow1.Click += BtnAddRow1_Click;
             BtnDownRated.Click += BtnDownRated_Click;
-            BtnShutDown.Click  += BtnShutDown_Click;
-            BtnDiagram.Click   += BtnDiagram_Click;
-            dgTrt.Paint        += DgTrt_Paint;
+            BtnShutDown.Click += BtnShutDown_Click;
+            BtnDiagram.Click += BtnDiagram_Click;
+            dgTrt.Paint += DgTrt_Paint;
 
             // Checkbox toggles
             ChkFactor.CheckedChanged += ChkFactor_CheckedChanged;
-            ChkFiber.CheckedChanged  += ChkFiber_CheckedChanged;
-            ChkPa.CheckedChanged     += ChkPa_CheckedChanged;
+            ChkFiber.CheckedChanged += ChkFiber_CheckedChanged;
+            ChkPa.CheckedChanged += ChkPa_CheckedChanged;
+            Chk2watt.CheckedChanged += Chk2watt_CheckedChanged;
+
+            // NL/LL dry-type selector
+            CmbWind.SelectedIndexChanged += CmbWind_SelectedIndexChanged;
 
             // Column visibility via text boxes
-            TxtWti.TextChanged   += TxtWti_TextChanged;
-            txtMB.TextChanged    += txtMB_TextChanged;
-            TxtCB.TextChanged    += TxtCB_TextChanged;
+            TxtWti.TextChanged += TxtWti_TextChanged;
+            txtMB.TextChanged += txtMB_TextChanged;
+            TxtCB.TextChanged += TxtCB_TextChanged;
             txtfiber.TextChanged += txtfiber_TextChanged;
 
             // Tab 2 — resistance extrapolation
-            BtnAddRow2.Click          += BtnAddRow2_Click;
-            BtnDelRow2.Click          += BtnDelRow2_Click;
-            BtnBack2.Click            += BtnBack2_Click;
-            BtnPrint2.Click           += BtnPrint2_Click;
+            BtnAddRow2.Click += BtnAddRow2_Click;
+            BtnDelRow2.Click += BtnDelRow2_Click;
+            BtnBack2.Click += BtnBack2_Click;
+            BtnPrint2.Click += BtnPrint2_Click;
             cmbWinding.SelectedIndexChanged += cmbWinding_SelectedIndexChanged;
-            cmbPhase.SelectedIndexChanged   += cmbPhase_SelectedIndexChanged;
-            button1.Click             += BtnStartTimeOk_Click;
+            cmbPhase.SelectedIndexChanged += cmbPhase_SelectedIndexChanged;
+            button1.Click += BtnStartTimeOk_Click;
 
             // Tab 3 — temperature determination
-            btnBack3.Click  += BtnBack3_Click;
+            btnBack3.Click += BtnBack3_Click;
             btnPrint3.Click += BtnPrint3_Click;
+
+            // Timers
+            Timer4.Interval = 1000;
+            Timer4.Tick += Timer4_Tick;
+            Timer2.Tick += Timer2_Tick;
+
+            // Tab 2 — missing acquisition and header events
+            BtnResetGraph2.Click += BtnResetGraph2_Click;
+            BtnLog2.Click += BtnLog2_Click;
+            BtnAcquire2.Click += BtnAcquire2_Click;
+            BtnBrowse2.Click += BtnBrowse2_Click;
+            BtnChange.Click += BtnChange_Click;
+            button2.Click += BtnStartTimeCancel_Click;   // panel6 Cancel
+            check7.CheckedChanged += check7_CheckedChanged;
+            chkauto.CheckedChanged += chkauto_CheckedChanged;
+            dgTrt2.RowsAdded += DgTrt2_RowsAdded;
+
+            // Phase radio buttons (panel3 inside grpHeader2)
+            Opt1.CheckedChanged += Opt1_CheckedChanged;
+            Opt2.CheckedChanged += Opt2_CheckedChanged;
+            Opt3.CheckedChanged += Opt3_CheckedChanged;
+
+            // Auto-winding panel
+            BtnOkAutoWind.Click += BtnOkAutoWind_Click;
+            BtnCancelAutoWind.Click += BtnCancelAutoWind_Click;
         }
+        #endregion
+
+        #region Material Design Setup
+
+        private void SetupMaterialDesign()
+        {
+            var manager = MaterialSkinManager.Instance;
+            manager.AddFormToManage(this);
+            manager.Theme = MaterialSkinManager.Themes.LIGHT;
+            manager.ColorScheme = new ColorScheme(
+                Primary.Green600, Primary.Green700,
+                Primary.Green200, Accent.Green200,
+                TextShade.WHITE
+            );
+
+            // ── TITLE BAR BUTTONS ──
+            int btnH = 30, btnW = 90, btnY0 = 27, gap = 6;
+
+            System.Windows.Forms.Button MakeTitleBtn(string text, Color back) => new System.Windows.Forms.Button
+            {
+                Text = text,
+                Size = new Size(btnW, btnH),
+                BackColor = back,
+                ForeColor = Color.White,
+                FlatStyle = FlatStyle.Flat,
+                Font = new Font("Segoe UI", 9F, FontStyle.Bold),
+                Cursor = Cursors.Hand,
+                Anchor = AnchorStyles.Top | AnchorStyles.Right,
+                UseVisualStyleBackColor = false,
+                FlatAppearance = { BorderSize = 0, MouseOverBackColor = Color.Transparent }
+            };
+
+            var hSave = MakeTitleBtn("💾 Save", Color.FromArgb(67, 160, 71));
+            var hClose = MakeTitleBtn("✖ Close", Color.FromArgb(244, 67, 54));
+
+            hSave.Click += (s, e) => BtnSave1_Click(s, e);
+            hClose.Click += (s, e) => Close();
+
+            void LayoutTitleBtns()
+            {
+                int x = this.ClientSize.Width - 100 - gap;
+                foreach (var b in new Control[] { hClose, hSave })
+                {
+                    x -= b.Width;
+                    b.Location = new Point(x, btnY0);
+                    x -= gap;
+                }
+            }
+
+            this.Controls.AddRange(new Control[] { hSave, hClose });
+            this.Resize += (s, e) => LayoutTitleBtns();
+            LayoutTitleBtns();
+
+            // ── PANEL BUTTONS ──
+            void StyleBtn(System.Windows.Forms.Button btn, Color back, Color? fore = null)
+            {
+                btn.FlatStyle = FlatStyle.Flat;
+                btn.BackColor = back;
+                btn.ForeColor = fore.HasValue ? fore.Value : Color.White;
+                btn.FlatAppearance.BorderSize = 0;
+                btn.Font = new Font("Segoe UI", 9F, FontStyle.Bold);
+                btn.UseVisualStyleBackColor = false;
+                btn.Cursor = Cursors.Hand;
+            }
+
+            StyleBtn(BtnSave1, Color.FromArgb(67, 160, 71));             // green
+            StyleBtn(BtnFODetOk, Color.FromArgb(244, 67, 54));             // red
+            StyleBtn(BtnNew1, Color.FromArgb(33, 150, 243));            // blue
+            StyleBtn(BtnPrint1, Color.FromArgb(96, 125, 139));            // blue-grey
+            StyleBtn(BtnDelete1, Color.FromArgb(255, 87, 34));             // deep orange
+            StyleBtn(BtnAddRow1, Color.FromArgb(0, 150, 136));             // teal
+            StyleBtn(BtnDelRow1, Color.FromArgb(255, 152, 0));             // orange
+            StyleBtn(BtnDownRated, Color.FromArgb(63, 81, 181));             // indigo
+            StyleBtn(BtnBrowse1, Color.FromArgb(156, 39, 176));            // purple
+            StyleBtn(BtnDiagram, Color.FromArgb(0, 188, 212));             // cyan
+            StyleBtn(BtnProcedure, Color.FromArgb(121, 85, 72));             // brown
+            StyleBtn(BtnOverload, Color.FromArgb(255, 193, 7), Color.FromArgb(33, 33, 33)); // amber
+            StyleBtn(BtnShutDown, Color.FromArgb(55, 71, 79));              // dark blue-grey
+
+            SetFontRecursive(this, 10F);
+        }
+
+        protected override void OnShown(EventArgs e)
+        {
+            base.OnShown(e);
+            SetInputBackColorRecursive(this);
+        }
+
+        private static void SetFontRecursive(Control parent, float size)
+        {
+            foreach (Control c in parent.Controls)
+            {
+                if (c is MaterialButton || c is MaterialLabel || c is MaterialTextBox)
+                    continue;
+                if (c is Label headerLbl && headerLbl.BorderStyle == BorderStyle.FixedSingle)
+                    continue;
+                if (c.Tag is string tag && tag == "fixed-font")
+                    continue;
+                var savedSize = c.Size;
+                c.Font = new Font(c.Font.FontFamily, size, c.Font.Style);
+                c.Size = savedSize;
+                if (c.HasChildren) SetFontRecursive(c, size);
+            }
+        }
+
+        private static void SetInputBackColorRecursive(Control parent)
+        {
+            foreach (Control c in parent.Controls)
+            {
+                if (c is System.Windows.Forms.TextBox || c is System.Windows.Forms.ComboBox || c is RichTextBox)
+                    c.BackColor = Color.White;
+                if (c.HasChildren)
+                    SetInputBackColorRecursive(c);
+            }
+        }
+
         #endregion
 
         #region Form Load
@@ -262,6 +424,71 @@ namespace Transformer
             //    _dtTemp = tapData.Where(t => t.VolVariation == "0")
             //        .Select(t => new { t.TapNo }).ToDataTable();
             //}
+        }
+
+        private void InitializeTab2Combos()
+        {
+            // cmbWinding: individual windings + combined pairs (for simultaneous measurement)
+            var (wdg1, wdg2, wdg3) = GetWindingDescriptions();
+            cmbWinding.Items.Clear();
+            if (!string.IsNullOrWhiteSpace(wdg1)) cmbWinding.Items.Add(wdg1);
+            if (!string.IsNullOrWhiteSpace(wdg2)) cmbWinding.Items.Add(wdg2);
+            if (!string.IsNullOrWhiteSpace(wdg3)) cmbWinding.Items.Add(wdg3);
+            if (!string.IsNullOrWhiteSpace(wdg1) && !string.IsNullOrWhiteSpace(wdg2))
+                cmbWinding.Items.Add(wdg1 + "/" + wdg2);
+            if (!string.IsNullOrWhiteSpace(wdg1) && !string.IsNullOrWhiteSpace(wdg3))
+                cmbWinding.Items.Add(wdg1 + "/" + wdg3);
+            if (cmbWinding.Items.Count > 0) cmbWinding.SelectedIndex = 0;
+
+            // cmbPhase: R / Y / B (or just R for single-phase)
+            cmbPhase.Items.Clear();
+            cmbPhase.Items.Add("R");
+            if (Phase == "Three")
+            {
+                cmbPhase.Items.Add("Y");
+                cmbPhase.Items.Add("B");
+            }
+            if (cmbPhase.Items.Count > 0) cmbPhase.SelectedIndex = 0;
+
+            // cmbUnitTab2: resistance unit options for Tab 2
+            if (cmbUnitTab2.Items.Count == 0)
+            {
+                cmbUnitTab2.Items.AddRange(new object[] { "Ohms", "mOhms", "µOhms" });
+                cmbUnitTab2.Text = "Ohms";
+            }
+
+            // CmbCurrent / CmbResCh1 / CmbResCH2: resistance meter current level selections
+            string[] currentLevels = { "100mA", "200mA", "500mA", "1A", "2A", "5A", "10A", "25A", "50A", "100A", "200A" };
+            if (CmbCurrent.Items.Count == 0)
+                CmbCurrent.Items.AddRange(currentLevels.Cast<object>().ToArray());
+            if (CmbResCh1.Items.Count == 0)
+                CmbResCh1.Items.AddRange(currentLevels.Cast<object>().ToArray());
+            if (CmbResCH2.Items.Count == 0)
+                CmbResCH2.Items.AddRange(currentLevels.Cast<object>().ToArray());
+
+            // cmbHVConnection / cmbLVConnection: winding connection types
+            string[] connectionTypes = { "Ph - Ph", "Ph - N" };
+            if (cmbHVConnection.Items.Count == 0)
+                cmbHVConnection.Items.AddRange(connectionTypes.Cast<object>().ToArray());
+            if (cmbLVConnection.Items.Count == 0)
+                cmbLVConnection.Items.AddRange(connectionTypes.Cast<object>().ToArray());
+
+            // PnlRated: rated voltage / current display for dry-type transformers
+            if (Drytype && _transformerTest != null)
+            {
+                PopulateSingleValueCombo(Cmbratedvtg1d, _transformerTest.PrimaryVoltage.ToString("G"));
+                PopulateSingleValueCombo(Cmbratedvtg2d, _transformerTest.SecondaryVoltage.ToString("G"));
+                PopulateSingleValueCombo(Cmbratedcurr1d, _transformerTest.PrimaryCurrent.ToString("G"));
+                PopulateSingleValueCombo(Cmbratedcurr2d, _transformerTest.SecondaryCurrent.ToString("G"));
+            }
+        }
+
+        private static void PopulateSingleValueCombo(System.Windows.Forms.ComboBox combo, string value)
+        {
+            if (string.IsNullOrWhiteSpace(value) || value == "0") return;
+            combo.Items.Clear();
+            combo.Items.Add(value);
+            combo.SelectedIndex = 0;
         }
         #endregion
 
@@ -324,6 +551,8 @@ namespace Transformer
             try
             {
                 Timer1.Enabled = false;
+                Timer2.Enabled = false;
+                Timer4.Enabled = false;
                 this.Hide();
                 this.Close();
             }
@@ -821,7 +1050,7 @@ namespace Transformer
 
                         if (pingOk)
                         {
-                            tempScan = new Communication.TempScanRadix(port, con2);
+                            tempScan = new Communication.TempScanRadix(con2);
                             SetupPowerAnalyser(instName, con2);
                             Timer1_Tick(sender, e);
                             Timer1.Enabled = true;
@@ -893,9 +1122,6 @@ namespace Transformer
             return double.TryParse(ratioText, out double val) ? val : 1;
         }
 
-        // ÃƒÆ’Ã†â€™Ãƒâ€šÃ‚Â¢ÃƒÆ’Ã‚Â¢ÃƒÂ¢Ã¢â‚¬Å¡Ã‚Â¬Ãƒâ€šÃ‚ÂÃƒÆ’Ã‚Â¢ÃƒÂ¢Ã¢â€šÂ¬Ã…Â¡Ãƒâ€šÃ‚Â¬ÃƒÆ’Ã†â€™Ãƒâ€šÃ‚Â¢ÃƒÆ’Ã‚Â¢ÃƒÂ¢Ã¢â‚¬Å¡Ã‚Â¬Ãƒâ€šÃ‚ÂÃƒÆ’Ã‚Â¢ÃƒÂ¢Ã¢â€šÂ¬Ã…Â¡Ãƒâ€šÃ‚Â¬ selchannel: populate channel comboboxes from chanel table ÃƒÆ’Ã†â€™Ãƒâ€šÃ‚Â¢ÃƒÆ’Ã‚Â¢ÃƒÂ¢Ã¢â‚¬Å¡Ã‚Â¬Ãƒâ€šÃ‚ÂÃƒÆ’Ã‚Â¢ÃƒÂ¢Ã¢â€šÂ¬Ã…Â¡Ãƒâ€šÃ‚Â¬ÃƒÆ’Ã†â€™Ãƒâ€šÃ‚Â¢ÃƒÆ’Ã‚Â¢ÃƒÂ¢Ã¢â‚¬Å¡Ã‚Â¬Ãƒâ€šÃ‚ÂÃƒÆ’Ã‚Â¢ÃƒÂ¢Ã¢â€šÂ¬Ã…Â¡Ãƒâ€šÃ‚Â¬ÃƒÆ’Ã†â€™Ãƒâ€šÃ‚Â¢ÃƒÆ’Ã‚Â¢ÃƒÂ¢Ã¢â‚¬Å¡Ã‚Â¬Ãƒâ€šÃ‚ÂÃƒÆ’Ã‚Â¢ÃƒÂ¢Ã¢â€šÂ¬Ã…Â¡Ãƒâ€šÃ‚Â¬ÃƒÆ’Ã†â€™Ãƒâ€šÃ‚Â¢ÃƒÆ’Ã‚Â¢ÃƒÂ¢Ã¢â‚¬Å¡Ã‚Â¬Ãƒâ€šÃ‚ÂÃƒÆ’Ã‚Â¢ÃƒÂ¢Ã¢â€šÂ¬Ã…Â¡Ãƒâ€šÃ‚Â¬ÃƒÆ’Ã†â€™Ãƒâ€šÃ‚Â¢ÃƒÆ’Ã‚Â¢ÃƒÂ¢Ã¢â‚¬Å¡Ã‚Â¬Ãƒâ€šÃ‚ÂÃƒÆ’Ã‚Â¢ÃƒÂ¢Ã¢â€šÂ¬Ã…Â¡Ãƒâ€šÃ‚Â¬ÃƒÆ’Ã†â€™Ãƒâ€šÃ‚Â¢ÃƒÆ’Ã‚Â¢ÃƒÂ¢Ã¢â‚¬Å¡Ã‚Â¬Ãƒâ€šÃ‚ÂÃƒÆ’Ã‚Â¢ÃƒÂ¢Ã¢â€šÂ¬Ã…Â¡Ãƒâ€šÃ‚Â¬ÃƒÆ’Ã†â€™Ãƒâ€šÃ‚Â¢ÃƒÆ’Ã‚Â¢ÃƒÂ¢Ã¢â‚¬Å¡Ã‚Â¬Ãƒâ€šÃ‚ÂÃƒÆ’Ã‚Â¢ÃƒÂ¢Ã¢â€šÂ¬Ã…Â¡Ãƒâ€šÃ‚Â¬ÃƒÆ’Ã†â€™Ãƒâ€šÃ‚Â¢ÃƒÆ’Ã‚Â¢ÃƒÂ¢Ã¢â‚¬Å¡Ã‚Â¬Ãƒâ€šÃ‚ÂÃƒÆ’Ã‚Â¢ÃƒÂ¢Ã¢â€šÂ¬Ã…Â¡Ãƒâ€šÃ‚Â¬
-        // VB: DTTParm -- transformer parameters; now read from _transformerTest (TransformerTest entity)
-        // Channels CH10ÃƒÆ’Ã†â€™Ãƒâ€šÃ‚Â¢ÃƒÆ’Ã‚Â¢ÃƒÂ¢Ã¢â€šÂ¬Ã…Â¡Ãƒâ€šÃ‚Â¬ÃƒÆ’Ã‚Â¢ÃƒÂ¢Ã¢â‚¬Å¡Ã‚Â¬Ãƒâ€¦Ã¢â‚¬Å“CH15 commented out per requirement (only up to CH9 used)
         private async Task SelChannel()
         {
             try
@@ -920,7 +1146,6 @@ namespace Transformer
                     {
                         if (testKey == "NLL")
                         {
-                            // NLL: CH1ÃƒÆ’Ã†â€™Ãƒâ€šÃ‚Â¢ÃƒÆ’Ã‚Â¢ÃƒÂ¢Ã¢â€šÂ¬Ã…Â¡Ãƒâ€šÃ‚Â¬ÃƒÆ’Ã‚Â¢ÃƒÂ¢Ã¢â‚¬Å¡Ã‚Â¬Ãƒâ€¦Ã¢â‚¬Å“CH3 + CH13 (ordinal columns 0ÃƒÆ’Ã†â€™Ãƒâ€šÃ‚Â¢ÃƒÆ’Ã‚Â¢ÃƒÂ¢Ã¢â€šÂ¬Ã…Â¡Ãƒâ€šÃ‚Â¬ÃƒÆ’Ã‚Â¢ÃƒÂ¢Ã¢â‚¬Å¡Ã‚Â¬Ãƒâ€¦Ã¢â‚¬Å“3)
                             Cmbch1.Text = row.CH1 ?? string.Empty;
                             Cmbch2.Text = row.CH2 ?? string.Empty;
                             Cmbch3.Text = row.CH3 ?? string.Empty;
@@ -928,7 +1153,6 @@ namespace Transformer
                         }
                         else if (testKey == "LL")
                         {
-                            // LL: CH1ÃƒÆ’Ã†â€™Ãƒâ€šÃ‚Â¢ÃƒÆ’Ã‚Â¢ÃƒÂ¢Ã¢â€šÂ¬Ã…Â¡Ãƒâ€šÃ‚Â¬ÃƒÆ’Ã‚Â¢ÃƒÂ¢Ã¢â‚¬Å¡Ã‚Â¬Ãƒâ€¦Ã¢â‚¬Å“CH4 + CH6 (ordinal columns 0ÃƒÆ’Ã†â€™Ãƒâ€šÃ‚Â¢ÃƒÆ’Ã‚Â¢ÃƒÂ¢Ã¢â€šÂ¬Ã…Â¡Ãƒâ€šÃ‚Â¬ÃƒÆ’Ã‚Â¢ÃƒÂ¢Ã¢â‚¬Å¡Ã‚Â¬Ãƒâ€¦Ã¢â‚¬Å“5)
                             Cmbch1.Text = row.CH1 ?? string.Empty;
                             Cmbch2.Text = row.CH2 ?? string.Empty;
                             Cmbch3.Text = row.CH3 ?? string.Empty;
@@ -940,7 +1164,6 @@ namespace Transformer
                 }
                 else
                 {
-                    // Default: test is null or empty
                     var row = await _chanelRepository.GetByTestAsync(null);
                     if (row != null)
                     {
@@ -979,7 +1202,6 @@ namespace Transformer
                 string VarCh11 = "0", VarCh12 = "0", VarCh13 = "0", VarCh14 = "0", VarCh15 = "0";
                 string VarCh16 = "0";
 
-                // Trigger temperature scan (skip for Radix/Massibus RS-485)
                 if (_tempId != 9 && _tempId != 52)
                     tempScan?.tempscan();
 
@@ -990,7 +1212,6 @@ namespace Transformer
 
                 string instName = _paInstrument?.InstrumentName ?? string.Empty;
 
-                // ÃƒÆ’Ã†â€™Ãƒâ€šÃ‚Â¢ÃƒÆ’Ã‚Â¢ÃƒÂ¢Ã¢â‚¬Å¡Ã‚Â¬Ãƒâ€šÃ‚ÂÃƒÆ’Ã‚Â¢ÃƒÂ¢Ã¢â€šÂ¬Ã…Â¡Ãƒâ€šÃ‚Â¬ÃƒÆ’Ã†â€™Ãƒâ€šÃ‚Â¢ÃƒÆ’Ã‚Â¢ÃƒÂ¢Ã¢â‚¬Å¡Ã‚Â¬Ãƒâ€šÃ‚ÂÃƒÆ’Ã‚Â¢ÃƒÂ¢Ã¢â€šÂ¬Ã…Â¡Ãƒâ€šÃ‚Â¬ Power / Veer data acquisition ÃƒÆ’Ã†â€™Ãƒâ€šÃ‚Â¢ÃƒÆ’Ã‚Â¢ÃƒÂ¢Ã¢â‚¬Å¡Ã‚Â¬Ãƒâ€šÃ‚ÂÃƒÆ’Ã‚Â¢ÃƒÂ¢Ã¢â€šÂ¬Ã…Â¡Ãƒâ€šÃ‚Â¬ÃƒÆ’Ã†â€™Ãƒâ€šÃ‚Â¢ÃƒÆ’Ã‚Â¢ÃƒÂ¢Ã¢â‚¬Å¡Ã‚Â¬Ãƒâ€šÃ‚ÂÃƒÆ’Ã‚Â¢ÃƒÂ¢Ã¢â€šÂ¬Ã…Â¡Ãƒâ€šÃ‚Â¬ÃƒÆ’Ã†â€™Ãƒâ€šÃ‚Â¢ÃƒÆ’Ã‚Â¢ÃƒÂ¢Ã¢â‚¬Å¡Ã‚Â¬Ãƒâ€šÃ‚ÂÃƒÆ’Ã‚Â¢ÃƒÂ¢Ã¢â€šÂ¬Ã…Â¡Ãƒâ€šÃ‚Â¬ÃƒÆ’Ã†â€™Ãƒâ€šÃ‚Â¢ÃƒÆ’Ã‚Â¢ÃƒÂ¢Ã¢â‚¬Å¡Ã‚Â¬Ãƒâ€šÃ‚ÂÃƒÆ’Ã‚Â¢ÃƒÂ¢Ã¢â€šÂ¬Ã…Â¡Ãƒâ€šÃ‚Â¬ÃƒÆ’Ã†â€™Ãƒâ€šÃ‚Â¢ÃƒÆ’Ã‚Â¢ÃƒÂ¢Ã¢â‚¬Å¡Ã‚Â¬Ãƒâ€šÃ‚ÂÃƒÆ’Ã‚Â¢ÃƒÂ¢Ã¢â€šÂ¬Ã…Â¡Ãƒâ€šÃ‚Â¬ÃƒÆ’Ã†â€™Ãƒâ€šÃ‚Â¢ÃƒÆ’Ã‚Â¢ÃƒÂ¢Ã¢â‚¬Å¡Ã‚Â¬Ãƒâ€šÃ‚ÂÃƒÆ’Ã‚Â¢ÃƒÂ¢Ã¢â€šÂ¬Ã…Â¡Ãƒâ€šÃ‚Â¬ÃƒÆ’Ã†â€™Ãƒâ€šÃ‚Â¢ÃƒÆ’Ã‚Â¢ÃƒÂ¢Ã¢â‚¬Å¡Ã‚Â¬Ãƒâ€šÃ‚ÂÃƒÆ’Ã‚Â¢ÃƒÂ¢Ã¢â€šÂ¬Ã…Â¡Ãƒâ€šÃ‚Â¬ÃƒÆ’Ã†â€™Ãƒâ€šÃ‚Â¢ÃƒÆ’Ã‚Â¢ÃƒÂ¢Ã¢â‚¬Å¡Ã‚Â¬Ãƒâ€šÃ‚ÂÃƒÆ’Ã‚Â¢ÃƒÂ¢Ã¢â€šÂ¬Ã…Â¡Ãƒâ€šÃ‚Â¬ÃƒÆ’Ã†â€™Ãƒâ€šÃ‚Â¢ÃƒÆ’Ã‚Â¢ÃƒÂ¢Ã¢â‚¬Å¡Ã‚Â¬Ãƒâ€šÃ‚ÂÃƒÆ’Ã‚Â¢ÃƒÂ¢Ã¢â€šÂ¬Ã…Â¡Ãƒâ€šÃ‚Â¬ÃƒÆ’Ã†â€™Ãƒâ€šÃ‚Â¢ÃƒÆ’Ã‚Â¢ÃƒÂ¢Ã¢â‚¬Å¡Ã‚Â¬Ãƒâ€šÃ‚ÂÃƒÆ’Ã‚Â¢ÃƒÂ¢Ã¢â€šÂ¬Ã…Â¡Ãƒâ€šÃ‚Â¬ÃƒÆ’Ã†â€™Ãƒâ€šÃ‚Â¢ÃƒÆ’Ã‚Â¢ÃƒÂ¢Ã¢â‚¬Å¡Ã‚Â¬Ãƒâ€šÃ‚ÂÃƒÆ’Ã‚Â¢ÃƒÂ¢Ã¢â€šÂ¬Ã…Â¡Ãƒâ€šÃ‚Â¬ÃƒÆ’Ã†â€™Ãƒâ€šÃ‚Â¢ÃƒÆ’Ã‚Â¢ÃƒÂ¢Ã¢â‚¬Å¡Ã‚Â¬Ãƒâ€šÃ‚ÂÃƒÆ’Ã‚Â¢ÃƒÂ¢Ã¢â€šÂ¬Ã…Â¡Ãƒâ€šÃ‚Â¬ÃƒÆ’Ã†â€™Ãƒâ€šÃ‚Â¢ÃƒÆ’Ã‚Â¢ÃƒÂ¢Ã¢â‚¬Å¡Ã‚Â¬Ãƒâ€šÃ‚ÂÃƒÆ’Ã‚Â¢ÃƒÂ¢Ã¢â€šÂ¬Ã…Â¡Ãƒâ€šÃ‚Â¬ÃƒÆ’Ã†â€™Ãƒâ€šÃ‚Â¢ÃƒÆ’Ã‚Â¢ÃƒÂ¢Ã¢â‚¬Å¡Ã‚Â¬Ãƒâ€šÃ‚ÂÃƒÆ’Ã‚Â¢ÃƒÂ¢Ã¢â€šÂ¬Ã…Â¡Ãƒâ€šÃ‚Â¬ÃƒÆ’Ã†â€™Ãƒâ€šÃ‚Â¢ÃƒÆ’Ã‚Â¢ÃƒÂ¢Ã¢â‚¬Å¡Ã‚Â¬Ãƒâ€šÃ‚ÂÃƒÆ’Ã‚Â¢ÃƒÂ¢Ã¢â€šÂ¬Ã…Â¡Ãƒâ€šÃ‚Â¬ÃƒÆ’Ã†â€™Ãƒâ€šÃ‚Â¢ÃƒÆ’Ã‚Â¢ÃƒÂ¢Ã¢â‚¬Å¡Ã‚Â¬Ãƒâ€šÃ‚ÂÃƒÆ’Ã‚Â¢ÃƒÂ¢Ã¢â€šÂ¬Ã…Â¡Ãƒâ€šÃ‚Â¬ÃƒÆ’Ã†â€™Ãƒâ€šÃ‚Â¢ÃƒÆ’Ã‚Â¢ÃƒÂ¢Ã¢â‚¬Å¡Ã‚Â¬Ãƒâ€šÃ‚ÂÃƒÆ’Ã‚Â¢ÃƒÂ¢Ã¢â€šÂ¬Ã…Â¡Ãƒâ€šÃ‚Â¬ÃƒÆ’Ã†â€™Ãƒâ€šÃ‚Â¢ÃƒÆ’Ã‚Â¢ÃƒÂ¢Ã¢â‚¬Å¡Ã‚Â¬Ãƒâ€šÃ‚ÂÃƒÆ’Ã‚Â¢ÃƒÂ¢Ã¢â€šÂ¬Ã…Â¡Ãƒâ€šÃ‚Â¬ÃƒÆ’Ã†â€™Ãƒâ€šÃ‚Â¢ÃƒÆ’Ã‚Â¢ÃƒÂ¢Ã¢â‚¬Å¡Ã‚Â¬Ãƒâ€šÃ‚ÂÃƒÆ’Ã‚Â¢ÃƒÂ¢Ã¢â€šÂ¬Ã…Â¡Ãƒâ€šÃ‚Â¬ÃƒÆ’Ã†â€™Ãƒâ€šÃ‚Â¢ÃƒÆ’Ã‚Â¢ÃƒÂ¢Ã¢â‚¬Å¡Ã‚Â¬Ãƒâ€šÃ‚ÂÃƒÆ’Ã‚Â¢ÃƒÂ¢Ã¢â€šÂ¬Ã…Â¡Ãƒâ€šÃ‚Â¬ÃƒÆ’Ã†â€™Ãƒâ€šÃ‚Â¢ÃƒÆ’Ã‚Â¢ÃƒÂ¢Ã¢â‚¬Å¡Ã‚Â¬Ãƒâ€šÃ‚ÂÃƒÆ’Ã‚Â¢ÃƒÂ¢Ã¢â€šÂ¬Ã…Â¡Ãƒâ€šÃ‚Â¬ÃƒÆ’Ã†â€™Ãƒâ€šÃ‚Â¢ÃƒÆ’Ã‚Â¢ÃƒÂ¢Ã¢â‚¬Å¡Ã‚Â¬Ãƒâ€šÃ‚ÂÃƒÆ’Ã‚Â¢ÃƒÂ¢Ã¢â€šÂ¬Ã…Â¡Ãƒâ€šÃ‚Â¬ÃƒÆ’Ã†â€™Ãƒâ€šÃ‚Â¢ÃƒÆ’Ã‚Â¢ÃƒÂ¢Ã¢â‚¬Å¡Ã‚Â¬Ãƒâ€šÃ‚ÂÃƒÆ’Ã‚Â¢ÃƒÂ¢Ã¢â€šÂ¬Ã…Â¡Ãƒâ€šÃ‚Â¬ÃƒÆ’Ã†â€™Ãƒâ€šÃ‚Â¢ÃƒÆ’Ã‚Â¢ÃƒÂ¢Ã¢â‚¬Å¡Ã‚Â¬Ãƒâ€šÃ‚ÂÃƒÆ’Ã‚Â¢ÃƒÂ¢Ã¢â€šÂ¬Ã…Â¡Ãƒâ€šÃ‚Â¬ÃƒÆ’Ã†â€™Ãƒâ€šÃ‚Â¢ÃƒÆ’Ã‚Â¢ÃƒÂ¢Ã¢â‚¬Å¡Ã‚Â¬Ãƒâ€šÃ‚ÂÃƒÆ’Ã‚Â¢ÃƒÂ¢Ã¢â€šÂ¬Ã…Â¡Ãƒâ€šÃ‚Â¬ÃƒÆ’Ã†â€™Ãƒâ€šÃ‚Â¢ÃƒÆ’Ã‚Â¢ÃƒÂ¢Ã¢â‚¬Å¡Ã‚Â¬Ãƒâ€šÃ‚ÂÃƒÆ’Ã‚Â¢ÃƒÂ¢Ã¢â€šÂ¬Ã…Â¡Ãƒâ€šÃ‚Â¬ÃƒÆ’Ã†â€™Ãƒâ€šÃ‚Â¢ÃƒÆ’Ã‚Â¢ÃƒÂ¢Ã¢â‚¬Å¡Ã‚Â¬Ãƒâ€šÃ‚ÂÃƒÆ’Ã‚Â¢ÃƒÂ¢Ã¢â€šÂ¬Ã…Â¡Ãƒâ€šÃ‚Â¬ÃƒÆ’Ã†â€™Ãƒâ€šÃ‚Â¢ÃƒÆ’Ã‚Â¢ÃƒÂ¢Ã¢â‚¬Å¡Ã‚Â¬Ãƒâ€šÃ‚ÂÃƒÆ’Ã‚Â¢ÃƒÂ¢Ã¢â€šÂ¬Ã…Â¡Ãƒâ€šÃ‚Â¬
                 if (instName == "Veer")
                 {
                     int veerCount = 0;
@@ -1047,22 +1268,27 @@ namespace Transformer
                 else
                 {
                     // Power Analyser branch
-                    // if (pa == null) pa = new PowerAnalyser(con1);
+                    if (pa == null) pa = new Communication.PowerAnalyser(con1);
                     Application.DoEvents();
-                    // pa.GetData();
+                    pa.GetData();
                     Application.DoEvents();
-                    // C1 = double.Parse(pa.C1); C2 = double.Parse(pa.C2); C3 = double.Parse(pa.C3);
-                    // if (RatingUnit == "MVA") { V1=double.Parse(pa.V1)/1000; ... W1=double.Parse(pa.W1)/1000; ... }
-                    // else { V1=double.Parse(pa.V1); ... W1=double.Parse(pa.W1); ... }
-                    // pa.disconnect(); pa = null;
+                    C1 = double.Parse(pa.C1); C2 = double.Parse(pa.C2); C3 = double.Parse(pa.C3);
+                    if (RatingUnit == "MVA")
+                    {
+                        V1 = double.Parse(pa.V1) / 1000;
+                        W1 = double.Parse(pa.W1) / 1000;
+                    }
+                    else
+                    {
+                        V1 = double.Parse(pa.V1);
+                        W1 = double.Parse(pa.W1);
+                    }
+                    pa = null;
                 }
 
                 GetDataCnt = 0;
-
-                // ptr_ctr_pa from TblCTPanel
                 bool PTCT = _ctPanel?.PtrCtrPA == 1;
 
-                // ÃƒÆ’Ã†â€™Ãƒâ€šÃ‚Â¢ÃƒÆ’Ã‚Â¢ÃƒÂ¢Ã¢â‚¬Å¡Ã‚Â¬Ãƒâ€šÃ‚ÂÃƒÆ’Ã‚Â¢ÃƒÂ¢Ã¢â€šÂ¬Ã…Â¡Ãƒâ€šÃ‚Â¬ÃƒÆ’Ã†â€™Ãƒâ€šÃ‚Â¢ÃƒÆ’Ã‚Â¢ÃƒÂ¢Ã¢â‚¬Å¡Ã‚Â¬Ãƒâ€šÃ‚ÂÃƒÆ’Ã‚Â¢ÃƒÂ¢Ã¢â€šÂ¬Ã…Â¡Ãƒâ€šÃ‚Â¬ Temperature channel acquisition ÃƒÆ’Ã†â€™Ãƒâ€šÃ‚Â¢ÃƒÆ’Ã‚Â¢ÃƒÂ¢Ã¢â‚¬Å¡Ã‚Â¬Ãƒâ€šÃ‚ÂÃƒÆ’Ã‚Â¢ÃƒÂ¢Ã¢â€šÂ¬Ã…Â¡Ãƒâ€šÃ‚Â¬ÃƒÆ’Ã†â€™Ãƒâ€šÃ‚Â¢ÃƒÆ’Ã‚Â¢ÃƒÂ¢Ã¢â‚¬Å¡Ã‚Â¬Ãƒâ€šÃ‚ÂÃƒÆ’Ã‚Â¢ÃƒÂ¢Ã¢â€šÂ¬Ã…Â¡Ãƒâ€šÃ‚Â¬ÃƒÆ’Ã†â€™Ãƒâ€šÃ‚Â¢ÃƒÆ’Ã‚Â¢ÃƒÂ¢Ã¢â‚¬Å¡Ã‚Â¬Ãƒâ€šÃ‚ÂÃƒÆ’Ã‚Â¢ÃƒÂ¢Ã¢â€šÂ¬Ã…Â¡Ãƒâ€šÃ‚Â¬ÃƒÆ’Ã†â€™Ãƒâ€šÃ‚Â¢ÃƒÆ’Ã‚Â¢ÃƒÂ¢Ã¢â‚¬Å¡Ã‚Â¬Ãƒâ€šÃ‚ÂÃƒÆ’Ã‚Â¢ÃƒÂ¢Ã¢â€šÂ¬Ã…Â¡Ãƒâ€šÃ‚Â¬ÃƒÆ’Ã†â€™Ãƒâ€šÃ‚Â¢ÃƒÆ’Ã‚Â¢ÃƒÂ¢Ã¢â‚¬Å¡Ã‚Â¬Ãƒâ€šÃ‚ÂÃƒÆ’Ã‚Â¢ÃƒÂ¢Ã¢â€šÂ¬Ã…Â¡Ãƒâ€šÃ‚Â¬ÃƒÆ’Ã†â€™Ãƒâ€šÃ‚Â¢ÃƒÆ’Ã‚Â¢ÃƒÂ¢Ã¢â‚¬Å¡Ã‚Â¬Ãƒâ€šÃ‚ÂÃƒÆ’Ã‚Â¢ÃƒÂ¢Ã¢â€šÂ¬Ã…Â¡Ãƒâ€šÃ‚Â¬ÃƒÆ’Ã†â€™Ãƒâ€šÃ‚Â¢ÃƒÆ’Ã‚Â¢ÃƒÂ¢Ã¢â‚¬Å¡Ã‚Â¬Ãƒâ€šÃ‚ÂÃƒÆ’Ã‚Â¢ÃƒÂ¢Ã¢â€šÂ¬Ã…Â¡Ãƒâ€šÃ‚Â¬ÃƒÆ’Ã†â€™Ãƒâ€šÃ‚Â¢ÃƒÆ’Ã‚Â¢ÃƒÂ¢Ã¢â‚¬Å¡Ã‚Â¬Ãƒâ€šÃ‚ÂÃƒÆ’Ã‚Â¢ÃƒÂ¢Ã¢â€šÂ¬Ã…Â¡Ãƒâ€šÃ‚Â¬ÃƒÆ’Ã†â€™Ãƒâ€šÃ‚Â¢ÃƒÆ’Ã‚Â¢ÃƒÂ¢Ã¢â‚¬Å¡Ã‚Â¬Ãƒâ€šÃ‚ÂÃƒÆ’Ã‚Â¢ÃƒÂ¢Ã¢â€šÂ¬Ã…Â¡Ãƒâ€šÃ‚Â¬ÃƒÆ’Ã†â€™Ãƒâ€šÃ‚Â¢ÃƒÆ’Ã‚Â¢ÃƒÂ¢Ã¢â‚¬Å¡Ã‚Â¬Ãƒâ€šÃ‚ÂÃƒÆ’Ã‚Â¢ÃƒÂ¢Ã¢â€šÂ¬Ã…Â¡Ãƒâ€šÃ‚Â¬ÃƒÆ’Ã†â€™Ãƒâ€šÃ‚Â¢ÃƒÆ’Ã‚Â¢ÃƒÂ¢Ã¢â‚¬Å¡Ã‚Â¬Ãƒâ€šÃ‚ÂÃƒÆ’Ã‚Â¢ÃƒÂ¢Ã¢â€šÂ¬Ã…Â¡Ãƒâ€šÃ‚Â¬ÃƒÆ’Ã†â€™Ãƒâ€šÃ‚Â¢ÃƒÆ’Ã‚Â¢ÃƒÂ¢Ã¢â‚¬Å¡Ã‚Â¬Ãƒâ€šÃ‚ÂÃƒÆ’Ã‚Â¢ÃƒÂ¢Ã¢â€šÂ¬Ã…Â¡Ãƒâ€šÃ‚Â¬ÃƒÆ’Ã†â€™Ãƒâ€šÃ‚Â¢ÃƒÆ’Ã‚Â¢ÃƒÂ¢Ã¢â‚¬Å¡Ã‚Â¬Ãƒâ€šÃ‚ÂÃƒÆ’Ã‚Â¢ÃƒÂ¢Ã¢â€šÂ¬Ã…Â¡Ãƒâ€šÃ‚Â¬ÃƒÆ’Ã†â€™Ãƒâ€šÃ‚Â¢ÃƒÆ’Ã‚Â¢ÃƒÂ¢Ã¢â‚¬Å¡Ã‚Â¬Ãƒâ€šÃ‚ÂÃƒÆ’Ã‚Â¢ÃƒÂ¢Ã¢â€šÂ¬Ã…Â¡Ãƒâ€šÃ‚Â¬ÃƒÆ’Ã†â€™Ãƒâ€šÃ‚Â¢ÃƒÆ’Ã‚Â¢ÃƒÂ¢Ã¢â‚¬Å¡Ã‚Â¬Ãƒâ€šÃ‚ÂÃƒÆ’Ã‚Â¢ÃƒÂ¢Ã¢â€šÂ¬Ã…Â¡Ãƒâ€šÃ‚Â¬ÃƒÆ’Ã†â€™Ãƒâ€šÃ‚Â¢ÃƒÆ’Ã‚Â¢ÃƒÂ¢Ã¢â‚¬Å¡Ã‚Â¬Ãƒâ€šÃ‚ÂÃƒÆ’Ã‚Â¢ÃƒÂ¢Ã¢â€šÂ¬Ã…Â¡Ãƒâ€šÃ‚Â¬ÃƒÆ’Ã†â€™Ãƒâ€šÃ‚Â¢ÃƒÆ’Ã‚Â¢ÃƒÂ¢Ã¢â‚¬Å¡Ã‚Â¬Ãƒâ€šÃ‚ÂÃƒÆ’Ã‚Â¢ÃƒÂ¢Ã¢â€šÂ¬Ã…Â¡Ãƒâ€šÃ‚Â¬ÃƒÆ’Ã†â€™Ãƒâ€šÃ‚Â¢ÃƒÆ’Ã‚Â¢ÃƒÂ¢Ã¢â‚¬Å¡Ã‚Â¬Ãƒâ€šÃ‚ÂÃƒÆ’Ã‚Â¢ÃƒÂ¢Ã¢â€šÂ¬Ã…Â¡Ãƒâ€šÃ‚Â¬ÃƒÆ’Ã†â€™Ãƒâ€šÃ‚Â¢ÃƒÆ’Ã‚Â¢ÃƒÂ¢Ã¢â‚¬Å¡Ã‚Â¬Ãƒâ€šÃ‚ÂÃƒÆ’Ã‚Â¢ÃƒÂ¢Ã¢â€šÂ¬Ã…Â¡Ãƒâ€šÃ‚Â¬ÃƒÆ’Ã†â€™Ãƒâ€šÃ‚Â¢ÃƒÆ’Ã‚Â¢ÃƒÂ¢Ã¢â‚¬Å¡Ã‚Â¬Ãƒâ€šÃ‚ÂÃƒÆ’Ã‚Â¢ÃƒÂ¢Ã¢â€šÂ¬Ã…Â¡Ãƒâ€šÃ‚Â¬ÃƒÆ’Ã†â€™Ãƒâ€šÃ‚Â¢ÃƒÆ’Ã‚Â¢ÃƒÂ¢Ã¢â‚¬Å¡Ã‚Â¬Ãƒâ€šÃ‚ÂÃƒÆ’Ã‚Â¢ÃƒÂ¢Ã¢â€šÂ¬Ã…Â¡Ãƒâ€šÃ‚Â¬ÃƒÆ’Ã†â€™Ãƒâ€šÃ‚Â¢ÃƒÆ’Ã‚Â¢ÃƒÂ¢Ã¢â‚¬Å¡Ã‚Â¬Ãƒâ€šÃ‚ÂÃƒÆ’Ã‚Â¢ÃƒÂ¢Ã¢â€šÂ¬Ã…Â¡Ãƒâ€šÃ‚Â¬ÃƒÆ’Ã†â€™Ãƒâ€šÃ‚Â¢ÃƒÆ’Ã‚Â¢ÃƒÂ¢Ã¢â‚¬Å¡Ã‚Â¬Ãƒâ€šÃ‚ÂÃƒÆ’Ã‚Â¢ÃƒÂ¢Ã¢â€šÂ¬Ã…Â¡Ãƒâ€šÃ‚Â¬ÃƒÆ’Ã†â€™Ãƒâ€šÃ‚Â¢ÃƒÆ’Ã‚Â¢ÃƒÂ¢Ã¢â‚¬Å¡Ã‚Â¬Ãƒâ€šÃ‚ÂÃƒÆ’Ã‚Â¢ÃƒÂ¢Ã¢â€šÂ¬Ã…Â¡Ãƒâ€šÃ‚Â¬ÃƒÆ’Ã†â€™Ãƒâ€šÃ‚Â¢ÃƒÆ’Ã‚Â¢ÃƒÂ¢Ã¢â‚¬Å¡Ã‚Â¬Ãƒâ€šÃ‚ÂÃƒÆ’Ã‚Â¢ÃƒÂ¢Ã¢â€šÂ¬Ã…Â¡Ãƒâ€šÃ‚Â¬ÃƒÆ’Ã†â€™Ãƒâ€šÃ‚Â¢ÃƒÆ’Ã‚Â¢ÃƒÂ¢Ã¢â‚¬Å¡Ã‚Â¬Ãƒâ€šÃ‚ÂÃƒÆ’Ã‚Â¢ÃƒÂ¢Ã¢â€šÂ¬Ã…Â¡Ãƒâ€šÃ‚Â¬ÃƒÆ’Ã†â€™Ãƒâ€šÃ‚Â¢ÃƒÆ’Ã‚Â¢ÃƒÂ¢Ã¢â‚¬Å¡Ã‚Â¬Ãƒâ€šÃ‚ÂÃƒÆ’Ã‚Â¢ÃƒÂ¢Ã¢â€šÂ¬Ã…Â¡Ãƒâ€šÃ‚Â¬
                 if (_tempId == 46 || _tempId == 56)
                 {
                     Application.DoEvents();
@@ -1074,22 +1300,21 @@ namespace Transformer
                     // TextBox1.Text = tempScan?.TempWord;
                     if (_dtChannel?.Rows.Count > 0)
                     {
-                        // ChannelTemperature -- not in current arch; reads from scanner table via ScannerService
-                        // VarCh1  = ChannelTemperature(_dtChannel.Rows[0]["CH1"]);
-                        // VarCh2  = ChannelTemperature(_dtChannel.Rows[0]["CH1"]);  // VB: CH1 repeated
-                        // VarCh3  = ChannelTemperature(_dtChannel.Rows[0]["CH2"]);
-                        // VarCh4  = ChannelTemperature(_dtChannel.Rows[0]["CH3"]);
-                        // VarCh5  = ChannelTemperature(_dtChannel.Rows[0]["CH4"]);
-                        // VarCh6  = ChannelTemperature(_dtChannel.Rows[0]["CH5"]);
-                        // VarCh7  = ChannelTemperature(_dtChannel.Rows[0]["CH6"]);
-                        // VarCh8  = ChannelTemperature(_dtChannel.Rows[0]["CH7"]);
-                        // VarCh9  = ChannelTemperature(_dtChannel.Rows[0]["CH8"]);
-                        // VarCh10 = ChannelTemperature(_dtChannel.Rows[0]["CH9"]);
-                        // VarCh11 = ChannelTemperature(_dtChannel.Rows[0]["CH10"]);
-                        // VarCh12 = ChannelTemperature(_dtChannel.Rows[0]["CH11"]);
-                        // VarCh13 = ChannelTemperature(_dtChannel.Rows[0]["CH13"]);
-                        // VarCh14 = ChannelTemperature(_dtChannel.Rows[0]["CH14"]);
-                        // VarCh15 = ChannelTemperature(_dtChannel.Rows[0]["CH15"]);
+                        VarCh1 = ChannelTemperature(_dtChannel.Rows[0]["CH1"].ToString());
+                        VarCh2 = ChannelTemperature(_dtChannel.Rows[0]["CH1"].ToString());  // VB: CH1 repeated
+                        VarCh3 = ChannelTemperature(_dtChannel.Rows[0]["CH2"].ToString());
+                        VarCh4 = ChannelTemperature(_dtChannel.Rows[0]["CH3"].ToString());
+                        VarCh5 = ChannelTemperature(_dtChannel.Rows[0]["CH4"].ToString());
+                        VarCh6 = ChannelTemperature(_dtChannel.Rows[0]["CH5"].ToString());
+                        VarCh7 = ChannelTemperature(_dtChannel.Rows[0]["CH6"].ToString());
+                        VarCh8 = ChannelTemperature(_dtChannel.Rows[0]["CH7"].ToString());
+                        VarCh9 = ChannelTemperature(_dtChannel.Rows[0]["CH8"].ToString());
+                        VarCh10 = ChannelTemperature(_dtChannel.Rows[0]["CH9"].ToString());
+                        VarCh11 = ChannelTemperature(_dtChannel.Rows[0]["CH10"].ToString());
+                        VarCh12 = ChannelTemperature(_dtChannel.Rows[0]["CH11"].ToString());
+                        VarCh13 = ChannelTemperature(_dtChannel.Rows[0]["CH13"].ToString());
+                        VarCh14 = ChannelTemperature(_dtChannel.Rows[0]["CH14"].ToString());
+                        VarCh15 = ChannelTemperature(_dtChannel.Rows[0]["CH15"].ToString());
                     }
                 }
                 else if (_tempId == 9)   // Radix RS-485
@@ -1266,7 +1491,35 @@ namespace Transformer
             }
         }
 
-        // ÃƒÆ’Ã†â€™Ãƒâ€šÃ‚Â¢ÃƒÆ’Ã‚Â¢ÃƒÂ¢Ã¢â‚¬Å¡Ã‚Â¬Ãƒâ€šÃ‚ÂÃƒÆ’Ã‚Â¢ÃƒÂ¢Ã¢â€šÂ¬Ã…Â¡Ãƒâ€šÃ‚Â¬ÃƒÆ’Ã†â€™Ãƒâ€šÃ‚Â¢ÃƒÆ’Ã‚Â¢ÃƒÂ¢Ã¢â‚¬Å¡Ã‚Â¬Ãƒâ€šÃ‚ÂÃƒÆ’Ã‚Â¢ÃƒÂ¢Ã¢â€šÂ¬Ã…Â¡Ãƒâ€šÃ‚Â¬ Helper: read RS-485 channel (Radix fc=3 / Massibus fc=4) ÃƒÆ’Ã†â€™Ãƒâ€šÃ‚Â¢ÃƒÆ’Ã‚Â¢ÃƒÂ¢Ã¢â‚¬Å¡Ã‚Â¬Ãƒâ€šÃ‚ÂÃƒÆ’Ã‚Â¢ÃƒÂ¢Ã¢â€šÂ¬Ã…Â¡Ãƒâ€šÃ‚Â¬ÃƒÆ’Ã†â€™Ãƒâ€šÃ‚Â¢ÃƒÆ’Ã‚Â¢ÃƒÂ¢Ã¢â‚¬Å¡Ã‚Â¬Ãƒâ€šÃ‚ÂÃƒÆ’Ã‚Â¢ÃƒÂ¢Ã¢â€šÂ¬Ã…Â¡Ãƒâ€šÃ‚Â¬ÃƒÆ’Ã†â€™Ãƒâ€šÃ‚Â¢ÃƒÆ’Ã‚Â¢ÃƒÂ¢Ã¢â‚¬Å¡Ã‚Â¬Ãƒâ€šÃ‚ÂÃƒÆ’Ã‚Â¢ÃƒÂ¢Ã¢â€šÂ¬Ã…Â¡Ãƒâ€šÃ‚Â¬ÃƒÆ’Ã†â€™Ãƒâ€šÃ‚Â¢ÃƒÆ’Ã‚Â¢ÃƒÂ¢Ã¢â‚¬Å¡Ã‚Â¬Ãƒâ€šÃ‚ÂÃƒÆ’Ã‚Â¢ÃƒÂ¢Ã¢â€šÂ¬Ã…Â¡Ãƒâ€šÃ‚Â¬ÃƒÆ’Ã†â€™Ãƒâ€šÃ‚Â¢ÃƒÆ’Ã‚Â¢ÃƒÂ¢Ã¢â‚¬Å¡Ã‚Â¬Ãƒâ€šÃ‚ÂÃƒÆ’Ã‚Â¢ÃƒÂ¢Ã¢â€šÂ¬Ã…Â¡Ãƒâ€šÃ‚Â¬ÃƒÆ’Ã†â€™Ãƒâ€šÃ‚Â¢ÃƒÆ’Ã‚Â¢ÃƒÂ¢Ã¢â‚¬Å¡Ã‚Â¬Ãƒâ€šÃ‚ÂÃƒÆ’Ã‚Â¢ÃƒÂ¢Ã¢â€šÂ¬Ã…Â¡Ãƒâ€šÃ‚Â¬ÃƒÆ’Ã†â€™Ãƒâ€šÃ‚Â¢ÃƒÆ’Ã‚Â¢ÃƒÂ¢Ã¢â‚¬Å¡Ã‚Â¬Ãƒâ€šÃ‚ÂÃƒÆ’Ã‚Â¢ÃƒÂ¢Ã¢â€šÂ¬Ã…Â¡Ãƒâ€šÃ‚Â¬ÃƒÆ’Ã†â€™Ãƒâ€šÃ‚Â¢ÃƒÆ’Ã‚Â¢ÃƒÂ¢Ã¢â‚¬Å¡Ã‚Â¬Ãƒâ€šÃ‚ÂÃƒÆ’Ã‚Â¢ÃƒÂ¢Ã¢â€šÂ¬Ã…Â¡Ãƒâ€šÃ‚Â¬ÃƒÆ’Ã†â€™Ãƒâ€šÃ‚Â¢ÃƒÆ’Ã‚Â¢ÃƒÂ¢Ã¢â‚¬Å¡Ã‚Â¬Ãƒâ€šÃ‚ÂÃƒÆ’Ã‚Â¢ÃƒÂ¢Ã¢â€šÂ¬Ã…Â¡Ãƒâ€šÃ‚Â¬
+        public string ChannelTemperature(string chn)
+        {
+            if (tempScan == null) return "0";
+            double val = chn switch
+            {
+                "CH1" => tempScan.GP_Temp1,
+                "CH2" => tempScan.GP_Temp2,
+                "CH3" => tempScan.GP_Temp3,
+                "CH4" => tempScan.GP_Temp4,
+                "CH5" => tempScan.GP_Temp5,
+                "CH6" => tempScan.GP_Temp6,
+                "CH7" => tempScan.GP_Temp7,
+                "CH8" => tempScan.GP_Temp8,
+                "CH9" => tempScan.GP_Temp9,
+                "CH10" => tempScan.GP_Temp10,
+                "CH11" => tempScan.GP_Temp11,
+                "CH12" => tempScan.GP_Temp12,
+                "CH13" => tempScan.GP_Temp13,
+                "CH14" => tempScan.GP_Temp14,
+                "CH15" => tempScan.GP_Temp15,
+                "CH16" => tempScan.GP_Temp16,
+                "CH17" => tempScan.GP_Temp17,
+                "CH18" => tempScan.GP_Temp18,
+                "CH19" => tempScan.GP_Temp19,
+                "CH20" => tempScan.GP_Temp20,
+                _ => tempScan.GP_Temp1
+            };
+            return val.ToString();
+        }
         private string ReadRS485Channel(DataTable dtChannel, int colIndex, int slaveId, int funcCode)
         {
             if (dtChannel == null || dtChannel.Rows.Count == 0) return "0";
@@ -1315,41 +1568,172 @@ namespace Transformer
                 var row = dgTrt.Rows[e.RowIndex];
                 int col = e.ColumnIndex;
 
-                bool isTemperatureColumn = col == (int)ColumnIndex.t1_4
-                                        || col == (int)ColumnIndex.t2_5
-                                        || col == (int)ColumnIndex.t3_6
-                                        || col == (int)ColumnIndex.t4_7;
+                bool PTCT = _ctPanel?.PtrCtrPA == 1;
+                string cooling0 = cmbCooling.Text?.Split('/')[0] ?? "";
+                string rc1 = _transformerTest?.StarRating?.Trim() ?? "";
+                bool isDryAN = rc1 == "AN" || rc1 == "ANAN" || rc1 == "ANAF";
 
-                if (isTemperatureColumn)
+                // ── Block 1: columns that trigger tAvg recalculation ──────────────────
+                bool triggersTAvg = col == (int)ColumnIndex.t1_4 || col == (int)ColumnIndex.t2_5
+                                 || col == (int)ColumnIndex.t3_6 || col == (int)ColumnIndex.t4_7
+                                 || col == (int)ColumnIndex.TOPOil_13 || col == (int)ColumnIndex.TopOil2_13_54
+                                 || col == (int)ColumnIndex.TopOil3_13_55 || col == (int)ColumnIndex.IL1_9
+                                 || col == (int)ColumnIndex.IO1_10 || col == (int)ColumnIndex.IL2_11
+                                 || col == (int)ColumnIndex.WI1_50 || col == (int)ColumnIndex.AvgTopOil_13_56;
+
+                if (triggersTAvg)
                 {
                     double t1 = ParseDouble(row.Cells[(int)ColumnIndex.t1_4].Value?.ToString());
                     double t2 = ParseDouble(row.Cells[(int)ColumnIndex.t2_5].Value?.ToString());
                     double t3 = ParseDouble(row.Cells[(int)ColumnIndex.t3_6].Value?.ToString());
                     double t4 = ParseDouble(row.Cells[(int)ColumnIndex.t4_7].Value?.ToString());
-
-                    double avg = chkt4.Checked
-                        ? (t1 + t2 + t3 + t4) / 4.0
-                        : (t1 + t2 + t3) / 3.0;
-
+                    double avg = chkt4.Checked ? (t1 + t2 + t3 + t4) / 4.0 : (t1 + t2 + t3) / 3.0;
                     row.Cells[(int)ColumnIndex.tAvg_8].Value = avg.ToString("#0.#0");
 
                     double topOil = ParseDouble(row.Cells[(int)ColumnIndex.TOPOil_13].Value?.ToString());
-                    if (topOil > 0)
-                        row.Cells[(int)ColumnIndex.TOPOILRISE_14].Value = (topOil - avg).ToString("#0.#0");
+                    double avgTopOil = ParseDouble(row.Cells[(int)ColumnIndex.AvgTopOil_13_56].Value?.ToString());
+                    double io2 = ParseDouble(row.Cells[(int)ColumnIndex.IO2_12].Value?.ToString());
+
+                    // Dry-type LL: TopOilRise = (AvgTopOil + TopOil + IO2) / 3
+                    if (Drytype && CmbWind.Text == "LL")
+                        row.Cells[(int)ColumnIndex.TOPOILRISE_14].Value =
+                            ((avgTopOil + topOil + io2) / 3.0).ToString("##0.#0");
+
+                    // OFWF cooling: TopOilRise = TopOil - WaterInlet
+                    if (cooling0 == "OFWF")
+                    {
+                        double wi1 = ParseDouble(row.Cells[(int)ColumnIndex.WI1_50].Value?.ToString());
+                        row.Cells[(int)ColumnIndex.TOPOILRISE_14].Value = (topOil - wi1).ToString("##0.#0");
+                    }
                 }
 
-                if (col == (int)ColumnIndex.TOPOil_13)
+                // ── Block 2: Dry-type AN — IL1_9 → IO2_12 = IL1 - tAvg ───────────────
+                if (isDryAN && col == (int)ColumnIndex.IL1_9)
                 {
-                    double topOil = ParseDouble(row.Cells[(int)ColumnIndex.TOPOil_13].Value?.ToString());
-                    double avg    = ParseDouble(row.Cells[(int)ColumnIndex.tAvg_8].Value?.ToString());
-                    if (topOil > 0 && avg > 0)
-                        row.Cells[(int)ColumnIndex.TOPOILRISE_14].Value = (topOil - avg).ToString("#0.#0");
+                    double il1 = ParseDouble(row.Cells[(int)ColumnIndex.IL1_9].Value?.ToString());
+                    double tAvg = ParseDouble(row.Cells[(int)ColumnIndex.tAvg_8].Value?.ToString());
+                    double io2Val = il1 - tAvg;
+                    row.Cells[(int)ColumnIndex.IO2_12].Value = io2Val.ToString("##0.#0");
+                    if (Drytype && CmbWind.Text == "LL")
+                    {
+                        double topOilV = ParseDouble(row.Cells[(int)ColumnIndex.TOPOil_13].Value?.ToString());
+                        double avgTopOilV = ParseDouble(row.Cells[(int)ColumnIndex.AvgTopOil_13_56].Value?.ToString());
+                        row.Cells[(int)ColumnIndex.TOPOILRISE_14].Value =
+                            ((avgTopOilV + topOilV + io2Val) / 3.0).ToString("##0.#0");
+                    }
                 }
 
-                bool isWattColumn = col == (int)ColumnIndex.w1_25
-                                 || col == (int)ColumnIndex.w2_26
-                                 || col == (int)ColumnIndex.w3_27;
-                if (isWattColumn)
+                // ── Block 3: Dry-type AN — IO1_10 → TOPOil_13 = IO1 - tAvg ──────────
+                if (isDryAN && col == (int)ColumnIndex.IO1_10)
+                {
+                    double io1 = ParseDouble(row.Cells[(int)ColumnIndex.IO1_10].Value?.ToString());
+                    double tAvg = ParseDouble(row.Cells[(int)ColumnIndex.tAvg_8].Value?.ToString());
+                    row.Cells[(int)ColumnIndex.TOPOil_13].Value = (io1 - tAvg).ToString("##0.#0");
+                }
+
+                // ── Block 4: Dry-type AN — IL2_11 / TOPOil_13 ─────────────────────────
+                if (isDryAN && (col == (int)ColumnIndex.IL2_11 || col == (int)ColumnIndex.TOPOil_13))
+                {
+                    double tAvg = ParseDouble(row.Cells[(int)ColumnIndex.tAvg_8].Value?.ToString());
+                    double topOilV = ParseDouble(row.Cells[(int)ColumnIndex.TOPOil_13].Value?.ToString());
+                    double il2 = ParseDouble(row.Cells[(int)ColumnIndex.IL2_11].Value?.ToString());
+                    if (CmbWind.Text == "NL")
+                        row.Cells[(int)ColumnIndex.TOPOILRISE_14].Value = (topOilV - tAvg).ToString("##0.#0");
+                    else
+                        row.Cells[(int)ColumnIndex.AvgTopOil_13_56].Value = (il2 - tAvg).ToString("##0.#0");
+                }
+
+                // ── Block 5: Dry-type AN LL — final TOPOILRISE ────────────────────────
+                if (isDryAN && Drytype && CmbWind.Text == "LL")
+                {
+                    double avgTopOilF = ParseDouble(row.Cells[(int)ColumnIndex.AvgTopOil_13_56].Value?.ToString());
+                    double topOilF = ParseDouble(row.Cells[(int)ColumnIndex.TOPOil_13].Value?.ToString());
+                    double io2F = ParseDouble(row.Cells[(int)ColumnIndex.IO2_12].Value?.ToString());
+                    row.Cells[(int)ColumnIndex.TOPOILRISE_14].Value = Phase == "Single"
+                        ? io2F.ToString("##0.#0")
+                        : ((avgTopOilF + topOilF + io2F) / 3.0).ToString("##0.#0");
+                }
+
+                // ── Block 6: Vrms_21 → AVGKV_2 with PTR ratio ────────────────────────
+                if (col == (int)ColumnIndex.Vrms_21)
+                {
+                    double vrms = ParseDouble(row.Cells[(int)ColumnIndex.Vrms_21].Value?.ToString());
+                    double avgKV = PTCT ? vrms : vrms * PtrCtrTRT(CmbPTR.Text);
+                    row.Cells[(int)ColumnIndex.AVGKV_2].Value = avgKV.ToString("###0.##0");
+                }
+
+                // ── Block 7: ct2_23/ct3_24/w1_25 → AVGA_3 with CTR ratio ─────────────
+                if (col == (int)ColumnIndex.ct2_23 || col == (int)ColumnIndex.ct3_24 || col == (int)ColumnIndex.w1_25)
+                {
+                    double ct2 = ParseDouble(row.Cells[(int)ColumnIndex.ct2_23].Value?.ToString());
+                    double ct3 = ParseDouble(row.Cells[(int)ColumnIndex.ct3_24].Value?.ToString());
+                    double w1c = ParseDouble(row.Cells[(int)ColumnIndex.w1_25].Value?.ToString());
+                    double ctr = PtrCtrTRT(CmbCTR.Text);
+                    double avga = Phase == "Single"
+                        ? (PTCT ? ct2 : ct2 * ctr)
+                        : (PTCT ? (ct2 + ct3 + w1c) / 3.0 : (ct2 + ct3 + w1c) * ctr / 3.0);
+                    row.Cells[(int)ColumnIndex.AVGA_3].Value = avga.ToString("###0.##0");
+                }
+
+                // ── Block 8: TOPOil/TopOil2/TopOil3 → AvgTopOil (multi-scanner) ──────
+                // Must run BEFORE block 9 so AvgTopOil is fresh when TOPOILRISE is derived.
+                if (col == (int)ColumnIndex.TOPOil_13 || col == (int)ColumnIndex.TopOil2_13_54
+                                                       || col == (int)ColumnIndex.TopOil3_13_55)
+                {
+                    if (dgTrt.CurrentCell != null)
+                    {
+                        double topOil = ParseDouble(row.Cells[(int)ColumnIndex.TOPOil_13].Value?.ToString());
+                        double topOil2 = ParseDouble(row.Cells[(int)ColumnIndex.TopOil2_13_54].Value?.ToString());
+                        double topOil3 = ParseDouble(row.Cells[(int)ColumnIndex.TopOil3_13_55].Value?.ToString());
+                        double tAvg = ParseDouble(row.Cells[(int)ColumnIndex.tAvg_8].Value?.ToString());
+
+                        if (ChkExtTopOilRise.Checked && ChkThirdTopOil.Checked)
+                            row.Cells[(int)ColumnIndex.AvgTopOil_13_56].Value =
+                                ((topOil + topOil2 + topOil3) / 3.0).ToString("###0.#0");
+                        else if (ChkExtTopOilRise.Checked && !ChkThirdTopOil.Checked)
+                            row.Cells[(int)ColumnIndex.AvgTopOil_13_56].Value =
+                                ((topOil + topOil2) / 2.0).ToString("###0.#0");
+                        else if (!ChkExtTopOilRise.Checked && !ChkThirdTopOil.Checked)
+                        {
+                            if (Drytype && CmbWind.Text == "NL")
+                                row.Cells[(int)ColumnIndex.TOPOILRISE_14].Value = (topOil - tAvg).ToString("##0.#0");
+                            else
+                                row.Cells[(int)ColumnIndex.AvgTopOil_13_56].Value = topOil.ToString("###0.#0");
+                        }
+                        else
+                        {
+                            double avgTopOil = ParseDouble(row.Cells[(int)ColumnIndex.AvgTopOil_13_56].Value?.ToString());
+                            row.Cells[(int)ColumnIndex.TOPOILRISE_14].Value = (avgTopOil - tAvg).ToString("###0.#0");
+                        }
+                    }
+                }
+
+                // ── Block 9: IL2_11/TOPOil_13/WI1_50/AvgTopOil → TOPOILRISE_14 ───────
+                if (col == (int)ColumnIndex.IL2_11 || col == (int)ColumnIndex.TOPOil_13
+                    || col == (int)ColumnIndex.WI1_50 || col == (int)ColumnIndex.AvgTopOil_13_56)
+                {
+                    double tAvg = ParseDouble(row.Cells[(int)ColumnIndex.tAvg_8].Value?.ToString());
+                    double topOil = ParseDouble(row.Cells[(int)ColumnIndex.TOPOil_13].Value?.ToString());
+                    double avgTopOil = ParseDouble(row.Cells[(int)ColumnIndex.AvgTopOil_13_56].Value?.ToString());
+                    double io2 = ParseDouble(row.Cells[(int)ColumnIndex.IO2_12].Value?.ToString());
+
+                    if (Drytype && CmbWind.Text == "LL")
+                        row.Cells[(int)ColumnIndex.TOPOILRISE_14].Value =
+                            ((avgTopOil + topOil + io2) / 3.0).ToString("##0.#0");
+                    else if (Drytype && CmbWind.Text == "NL")
+                        row.Cells[(int)ColumnIndex.TOPOILRISE_14].Value = (topOil - tAvg).ToString("##0.#0");
+                    else
+                    {
+                        row.Cells[(int)ColumnIndex.TOPOILRISE_14].Value = (avgTopOil - tAvg).ToString("##0.#0");
+                        // Multi-scanner: when AvgTopOil has a value, re-apply
+                        string avgTopOilStr = row.Cells[(int)ColumnIndex.AvgTopOil_13_56].Value?.ToString() ?? "";
+                        if ((ChkExtTopOilRise.Checked || ChkThirdTopOil.Checked) && !string.IsNullOrEmpty(avgTopOilStr))
+                            row.Cells[(int)ColumnIndex.TOPOILRISE_14].Value = (avgTopOil - tAvg).ToString("##0.#0");
+                    }
+                }
+
+                // ── Block 10: Watt columns → KW_1 ───────────────────────────────────────
+                if (col == (int)ColumnIndex.w1_25 || col == (int)ColumnIndex.w2_26 || col == (int)ColumnIndex.w3_27)
                     RecalcKWFromWattmeters(row);
             }
             catch (Exception ex)
@@ -1360,20 +1744,20 @@ namespace Transformer
 
         private void RecalcKWFromWattmeters(DataGridViewRow row)
         {
-            if (_transformerTest == null) return;
-
-            double w1  = ParseDouble(row.Cells[(int)ColumnIndex.w1_25].Value?.ToString());
-            double w2  = ParseDouble(row.Cells[(int)ColumnIndex.w2_26].Value?.ToString());
-            double w3  = ParseDouble(row.Cells[(int)ColumnIndex.w3_27].Value?.ToString());
+            double w1 = ParseDouble(row.Cells[(int)ColumnIndex.w1_25].Value?.ToString());
+            double w2 = ParseDouble(row.Cells[(int)ColumnIndex.w2_26].Value?.ToString());
+            double w3 = ParseDouble(row.Cells[(int)ColumnIndex.w3_27].Value?.ToString());
             double ptr = PtrCtrTRT(CmbPTR.Text);
             double ctr = PtrCtrTRT(CmbCTR.Text);
-            bool isKVA = _transformerTest.KVA > 0;
+            bool PTCT = _ctPanel?.PtrCtrPA == 1;
+            double divisor = RatingUnit == "KVA" ? 1000.0 : 1.0;
+            double mult = PTCT ? 1.0 : ptr * ctr;
 
-            double kw = Chk2watt.Checked
-                ? (ChkPa.Checked ? (w1 + w2) / 1000.0 : (w1 + w2) * ptr * ctr / (isKVA ? 1000.0 : 1.0))
-                : (ChkPa.Checked ? (w1 + w2 + w3) / 1000.0 : (w1 + w2 + w3) * ptr * ctr / (isKVA ? 1000.0 : 1.0));
+            double watts = Chk2watt.Checked
+                ? w1 + w2
+                : Phase == "Single" ? w1 + w3 : w1 + w2 + w3;
 
-            row.Cells[(int)ColumnIndex.KW_1].Value = kw.ToString("###0.##0");
+            row.Cells[(int)ColumnIndex.KW_1].Value = (watts * mult / divisor).ToString("###0.##0");
         }
 
         private static double ParseDouble(string? value)
@@ -1594,24 +1978,42 @@ namespace Transformer
             {
                 var (wdg1, wdg2, wdg3) = GetWindingDescriptions();
 
-                if (_transformerTest?.Winding == 3
+                // Warn if unloaded tertiary selected as short-circuit winding
+                if (!string.IsNullOrEmpty(wdg3)
                     && (cmbShortCircuit.Text == wdg3 || (cmbShortCircuit.Text?.Contains(wdg3) ?? false)))
                 {
                     MessageBox.Show("This combination is not possible for unloaded tertiary.", "Warning",
                         MessageBoxButtons.OK, MessageBoxIcon.Warning);
+                    _cmbShortFilled = false;
                     cmbShortCircuit.SelectedIndex = 0;
                     return;
                 }
 
+                _cmbTapFilled = false;
                 CmbShort.Items.Clear();
                 CmbShort.Enabled = true;
-                if (cmbShortCircuit.Text?.Length > 3)
+                if ((cmbShortCircuit.Text?.Length ?? 0) > 3)
                     CmbShort.Enabled = false;
 
+                // Fill CmbShort with voltage tap(s) for the selected winding
+                // VB: DTTParm rated_vol_p1/p2, rated_vol_s1/s2, rated_vol_t1/t2
                 if (cmbShortCircuit.Text == wdg1)
-                    CmbShort.Items.Add(_transformerTest!.PrimaryVoltage.ToString());
+                {
+                    if (_transformerTest?.PrimaryVoltage > 0)
+                        CmbShort.Items.Add(_transformerTest.PrimaryVoltage.ToString());
+                    // rated_vol_p2 → no separate field; skip secondary tap on primary winding
+                }
                 else if (cmbShortCircuit.Text == wdg2)
-                    CmbShort.Items.Add(_transformerTest!.SecondaryVoltage.ToString());
+                {
+                    if (_transformerTest?.SecondaryVoltage > 0)
+                        CmbShort.Items.Add(_transformerTest.SecondaryVoltage.ToString());
+                }
+                else if (!string.IsNullOrEmpty(wdg3) && cmbShortCircuit.Text == wdg3)
+                {
+                    // Tertiary: no separate voltage field in entity; use PrimaryVoltage as fallback
+                    if (_transformerTest?.PrimaryVoltage > 0)
+                        CmbShort.Items.Add(_transformerTest.PrimaryVoltage.ToString());
+                }
 
                 if (CmbShort.Items.Count > 0)
                     CmbShort.SelectedIndex = 0;
@@ -1619,6 +2021,7 @@ namespace Transformer
                 cmbCooling.Items.Clear();
                 FillCoolingCombo();
 
+                _cmbShortFilled = true;
                 _selectedShortCircuit = cmbShortCircuit.Text;
             }
             catch (Exception ex)
@@ -1630,12 +2033,24 @@ namespace Transformer
         private void FillCoolingCombo()
         {
             if (_transformerTest == null) return;
-            if (!string.IsNullOrWhiteSpace(_transformerTest.StarRating))
+
+            void AddIfNew(string val)
             {
-                string coolingEntry = $"{_transformerTest.StarRating}/{_transformerTest.KVA}";
-                if (!cmbCooling.Items.Contains(coolingEntry))
-                    cmbCooling.Items.Add(coolingEntry);
+                if (!string.IsNullOrWhiteSpace(val) && !cmbCooling.Items.Contains(val))
+                    cmbCooling.Items.Add(val);
             }
+
+            string cap1 = _transformerTest.StarRating?.Trim() ?? "";
+            if (string.IsNullOrWhiteSpace(cap1)) return;
+
+            double kvaP = (double)_transformerTest.KVA;
+            double kvaS = (double)_transformerTest.SecondaryKVA;
+
+            // VB: for non-ANSI standard, add "cooling/kva" for each non-zero capacity
+            // VB: for ANSI, rated_cap may contain ":" with two sub-values → add both
+            // Since C# entity has one KVA decimal (no colon), just add direct entries
+            if (kvaP > 0) AddIfNew($"{cap1}/{kvaP}");
+            if (kvaS > 0 && kvaS != kvaP) AddIfNew($"{cap1}/{kvaS}");
         }
 
         private void cmbCooling_SelectedIndexChanged(object sender, EventArgs e)
@@ -1729,33 +2144,33 @@ namespace Transformer
                     return;
                 }
 
-                cmbSupply.Text        = header.SupplyWinding;
-                cmbShortCircuit.Text  = header.ShortCircuitWinding;
-                cmbCooling.Text       = header.CoolingType;
-                cmbRatedCurrent.Text  = header.RatedCurrent.ToString("G");
-                cmbTap.Text           = header.TapPosition;
-                Txtnll.Text           = header.NoLoadLoss.ToString("G");
-                Txtll.Text            = header.LoadLoss.ToString("G");
-                TxtTotalLoss.Text     = header.TotalLoss.ToString("G");
-                CmbPTR.Text           = header.PTRatio;
-                CmbCTR.Text           = header.CTRatio;
-                Txtfreq.Text          = header.Frequency.ToString("G");
-                txtival.Text          = header.TestInterval.ToString();
-                CmbHSfact.Text        = header.HotSpotFactor.ToString("G");
-                CmbWType.Text         = header.WiringType;
-                Txttemp1.Text         = header.TopOilRiseLimit.ToString("G");
-                Txttemp2.Text         = header.WindingRiseLimit.ToString("G");
-                TxtCB.Text            = header.HotSpotRiseLimit.ToString("G");
-                txtCooler.Text        = header.CoolerCount.ToString();
-                chkt4.Checked         = header.HasT4Sensor;
-                ChkPa.Checked         = header.UsePowerAnalyzer;
-                Chk2watt.Checked      = header.Use2WattMeter;
-                chkWater.Checked      = header.HasWaterCooling;
-                ChkNoCooler.Checked   = header.HasNoCooler;
+                cmbSupply.Text = header.SupplyWinding;
+                cmbShortCircuit.Text = header.ShortCircuitWinding;
+                cmbCooling.Text = header.CoolingType;
+                cmbRatedCurrent.Text = header.RatedCurrent.ToString("G");
+                cmbTap.Text = header.TapPosition;
+                Txtnll.Text = header.NoLoadLoss.ToString("G");
+                Txtll.Text = header.LoadLoss.ToString("G");
+                TxtTotalLoss.Text = header.TotalLoss.ToString("G");
+                CmbPTR.Text = header.PTRatio;
+                CmbCTR.Text = header.CTRatio;
+                Txtfreq.Text = header.Frequency.ToString("G");
+                txtival.Text = header.TestInterval.ToString();
+                CmbHSfact.Text = header.HotSpotFactor.ToString("G");
+                CmbWType.Text = header.WiringType;
+                Txttemp1.Text = header.TopOilRiseLimit.ToString("G");
+                Txttemp2.Text = header.WindingRiseLimit.ToString("G");
+                TxtCB.Text = header.HotSpotRiseLimit.ToString("G");
+                txtCooler.Text = header.CoolerCount.ToString();
+                chkt4.Checked = header.HasT4Sensor;
+                ChkPa.Checked = header.UsePowerAnalyzer;
+                Chk2watt.Checked = header.Use2WattMeter;
+                chkWater.Checked = header.HasWaterCooling;
+                ChkNoCooler.Checked = header.HasNoCooler;
                 chkTestPassed.Checked = header.TestPassed;
                 chkAccCriteria.Checked = header.AcceptanceCheck;
-                txtAcceptance.Text    = header.AcceptanceCriteria;
-                TxtNote4.Text         = header.ReferenceStandard;
+                txtAcceptance.Text = header.AcceptanceCriteria;
+                TxtNote4.Text = header.ReferenceStandard;
 
                 if (header.TestDate != default)
                     dtpDate.Value = header.TestDate;
@@ -1763,7 +2178,7 @@ namespace Transformer
                 ApplyColumnVisibility();
                 ApplyCoolerColumnVisibility(header.CoolerCount, header.HasNoCooler);
 
-                dgTrt.Columns[(int)ColumnIndex.t4_7].Visible          = header.HasT4Sensor;
+                dgTrt.Columns[(int)ColumnIndex.t4_7].Visible = header.HasT4Sensor;
                 dgTrt.Columns[(int)ColumnIndex.TopOil2_13_54].Visible = header.HasWaterCooling;
                 dgTrt.Columns[(int)ColumnIndex.TopOil3_13_55].Visible = ChkThirdTopOil.Checked;
                 dgTrt.Columns[(int)ColumnIndex.AvgTopOil_13_56].Visible =
@@ -1783,7 +2198,7 @@ namespace Transformer
 
         private void ApplyCoolerColumnVisibility(int coolerCount, bool hasNoCooler)
         {
-            dgTrt.Columns[(int)ColumnIndex.IL1_9].Visible  = !hasNoCooler && coolerCount >= 1;
+            dgTrt.Columns[(int)ColumnIndex.IL1_9].Visible = !hasNoCooler && coolerCount >= 1;
             dgTrt.Columns[(int)ColumnIndex.IO1_10].Visible = !hasNoCooler && coolerCount >= 1;
             dgTrt.Columns[(int)ColumnIndex.IL2_11].Visible = coolerCount >= 2;
             dgTrt.Columns[(int)ColumnIndex.IO2_12].Visible = coolerCount >= 2;
@@ -1800,18 +2215,18 @@ namespace Transformer
                 if (i >= dgTrt.Rows.Count - 1)
                     dgTrt.Rows.Add();
 
-                var r   = readings[i];
+                var r = readings[i];
                 var row = dgTrt.Rows[i];
 
-                row.Cells[(int)ColumnIndex.x_28].Value    = r.ReadingType;
-                row.Cells[(int)ColumnIndex.Hour_0].Value  = r.ReadingTime;
-                row.Cells[(int)ColumnIndex.KW_1].Value    = r.PowerKW.ToString("###0.##0");
+                row.Cells[(int)ColumnIndex.x_28].Value = r.ReadingType;
+                row.Cells[(int)ColumnIndex.Hour_0].Value = r.ReadingTime;
+                row.Cells[(int)ColumnIndex.KW_1].Value = r.PowerKW.ToString("###0.##0");
                 row.Cells[(int)ColumnIndex.AVGKV_2].Value = r.AverageVoltage.ToString("###0.##0");
-                row.Cells[(int)ColumnIndex.AVGA_3].Value  = r.AverageCurrent.ToString("###.#0");
-                row.Cells[(int)ColumnIndex.t1_4].Value    = r.Temperature1;
-                row.Cells[(int)ColumnIndex.t2_5].Value    = r.Temperature2;
-                row.Cells[(int)ColumnIndex.t3_6].Value    = r.Temperature3;
-                row.Cells[(int)ColumnIndex.t4_7].Value    = r.Temperature4?.ToString() ?? string.Empty;
+                row.Cells[(int)ColumnIndex.AVGA_3].Value = r.AverageCurrent.ToString("###.#0");
+                row.Cells[(int)ColumnIndex.t1_4].Value = r.Temperature1;
+                row.Cells[(int)ColumnIndex.t2_5].Value = r.Temperature2;
+                row.Cells[(int)ColumnIndex.t3_6].Value = r.Temperature3;
+                row.Cells[(int)ColumnIndex.t4_7].Value = r.Temperature4?.ToString() ?? string.Empty;
 
                 if (header.HasT4Sensor && r.Temperature4.HasValue)
                     row.Cells[(int)ColumnIndex.tAvg_8].Value =
@@ -1820,64 +2235,64 @@ namespace Transformer
                     row.Cells[(int)ColumnIndex.tAvg_8].Value =
                         ((r.Temperature1 + r.Temperature2 + r.Temperature3) / 3m).ToString("#0.#0");
 
-                row.Cells[(int)ColumnIndex.IL1_9].Value    = r.CoolerInletTemp1?.ToString()  ?? string.Empty;
-                row.Cells[(int)ColumnIndex.IO1_10].Value   = r.CoolerOutletTemp1?.ToString() ?? string.Empty;
-                row.Cells[(int)ColumnIndex.IL2_11].Value   = r.CoolerInletTemp2?.ToString()  ?? string.Empty;
-                row.Cells[(int)ColumnIndex.IO2_12].Value   = r.CoolerOutletTemp2?.ToString() ?? string.Empty;
-                row.Cells[(int)ColumnIndex.IL3_12_1].Value = r.CoolerInletTemp3?.ToString()  ?? string.Empty;
+                row.Cells[(int)ColumnIndex.IL1_9].Value = r.CoolerInletTemp1?.ToString() ?? string.Empty;
+                row.Cells[(int)ColumnIndex.IO1_10].Value = r.CoolerOutletTemp1?.ToString() ?? string.Empty;
+                row.Cells[(int)ColumnIndex.IL2_11].Value = r.CoolerInletTemp2?.ToString() ?? string.Empty;
+                row.Cells[(int)ColumnIndex.IO2_12].Value = r.CoolerOutletTemp2?.ToString() ?? string.Empty;
+                row.Cells[(int)ColumnIndex.IL3_12_1].Value = r.CoolerInletTemp3?.ToString() ?? string.Empty;
                 row.Cells[(int)ColumnIndex.IO3_12_2].Value = r.CoolerOutletTemp3?.ToString() ?? string.Empty;
 
-                row.Cells[(int)ColumnIndex.TOPOil_13].Value      = r.TopOilTemperature;
-                row.Cells[(int)ColumnIndex.TopOil2_13_54].Value  = r.TopOilTemperature2?.ToString() ?? string.Empty;
-                row.Cells[(int)ColumnIndex.TopOil3_13_55].Value  = r.TopOilTemperature3?.ToString() ?? string.Empty;
+                row.Cells[(int)ColumnIndex.TOPOil_13].Value = r.TopOilTemperature;
+                row.Cells[(int)ColumnIndex.TopOil2_13_54].Value = r.TopOilTemperature2?.ToString() ?? string.Empty;
+                row.Cells[(int)ColumnIndex.TopOil3_13_55].Value = r.TopOilTemperature3?.ToString() ?? string.Empty;
                 row.Cells[(int)ColumnIndex.AvgTopOil_13_56].Value = r.AverageTopOilTemperature?.ToString() ?? string.Empty;
-                row.Cells[(int)ColumnIndex.TOPOILRISE_14].Value  = r.TopOilRise;
+                row.Cells[(int)ColumnIndex.TOPOILRISE_14].Value = r.TopOilRise;
 
-                row.Cells[(int)ColumnIndex.OT1_15].Value  = r.CoolerOutletTemp1?.ToString()  ?? string.Empty;
-                row.Cells[(int)ColumnIndex.WTI1_16].Value = r.CoolerInletTemp2?.ToString()   ?? string.Empty;
-                row.Cells[(int)ColumnIndex.WTI2_17].Value = r.CoolerOutletTemp2?.ToString()  ?? string.Empty;
-                row.Cells[(int)ColumnIndex.WTI3_18].Value = r.CoolerInletTemp3?.ToString()   ?? string.Empty;
-                row.Cells[(int)ColumnIndex.WTI4_19].Value = r.CoolerOutletTemp3?.ToString()  ?? string.Empty;
-                row.Cells[(int)ColumnIndex.WTI5_20].Value = r.WaterInletTemp1?.ToString()    ?? string.Empty;
-                row.Cells[(int)ColumnIndex.WTI6_21].Value = r.WaterOutletTemp1?.ToString()   ?? string.Empty;
+                row.Cells[(int)ColumnIndex.OT1_15].Value = r.CoolerOutletTemp1?.ToString() ?? string.Empty;
+                row.Cells[(int)ColumnIndex.WTI1_16].Value = r.CoolerInletTemp2?.ToString() ?? string.Empty;
+                row.Cells[(int)ColumnIndex.WTI2_17].Value = r.CoolerOutletTemp2?.ToString() ?? string.Empty;
+                row.Cells[(int)ColumnIndex.WTI3_18].Value = r.CoolerInletTemp3?.ToString() ?? string.Empty;
+                row.Cells[(int)ColumnIndex.WTI4_19].Value = r.CoolerOutletTemp3?.ToString() ?? string.Empty;
+                row.Cells[(int)ColumnIndex.WTI5_20].Value = r.WaterInletTemp1?.ToString() ?? string.Empty;
+                row.Cells[(int)ColumnIndex.WTI6_21].Value = r.WaterOutletTemp1?.ToString() ?? string.Empty;
 
-                row.Cells[(int)ColumnIndex.WI1_50].Value = r.WaterInletTemp1?.ToString()  ?? string.Empty;
+                row.Cells[(int)ColumnIndex.WI1_50].Value = r.WaterInletTemp1?.ToString() ?? string.Empty;
                 row.Cells[(int)ColumnIndex.WO1_51].Value = r.WaterOutletTemp1?.ToString() ?? string.Empty;
-                row.Cells[(int)ColumnIndex.WI2_52].Value = r.WaterInletTemp2?.ToString()  ?? string.Empty;
+                row.Cells[(int)ColumnIndex.WI2_52].Value = r.WaterInletTemp2?.ToString() ?? string.Empty;
                 row.Cells[(int)ColumnIndex.WO2_53].Value = r.WaterOutletTemp2?.ToString() ?? string.Empty;
 
                 if (r.ReadingType == "C")
                 {
                     BtnDownRated.Visible = true;
-                    BtnShutDown.Visible  = false;
+                    BtnShutDown.Visible = false;
                     rowidentifier = "C";
                 }
                 else if (r.ReadingType == "D")
                 {
                     BtnDownRated.Visible = false;
-                    BtnShutDown.Visible  = true;
+                    BtnShutDown.Visible = true;
                 }
             }
         }
 
         private void ClearFormForNewEntry()
         {
-            cmbSupply.Text        = string.Empty;
-            cmbCooling.Text       = string.Empty;
-            CmbShort.Text         = string.Empty;
-            cmbShortCircuit.Text  = string.Empty;
-            Txtfreq.Text          = _transformerTest?.Frequency.ToString("G") ?? string.Empty;
-            txtival.Text          = "30";
-            CmbPTR.Text           = string.Empty;
-            CmbCTR.Text           = string.Empty;
-            Txtnll.Text           = string.Empty;
-            Txtll.Text            = string.Empty;
-            cmbRatedCurrent.Text  = string.Empty;
-            TxtTotalLoss.Text     = string.Empty;
+            cmbSupply.Text = string.Empty;
+            cmbCooling.Text = string.Empty;
+            CmbShort.Text = string.Empty;
+            cmbShortCircuit.Text = string.Empty;
+            Txtfreq.Text = _transformerTest?.Frequency.ToString("G") ?? string.Empty;
+            txtival.Text = "30";
+            CmbPTR.Text = string.Empty;
+            CmbCTR.Text = string.Empty;
+            Txtnll.Text = string.Empty;
+            Txtll.Text = string.Empty;
+            cmbRatedCurrent.Text = string.Empty;
+            TxtTotalLoss.Text = string.Empty;
             dgTrt.Rows.Clear();
-            BtnShutDown.Visible   = false;
-            BtnDownRated.Visible  = false;
-            CmbHSfact.Text        = string.Empty;
+            BtnShutDown.Visible = false;
+            BtnDownRated.Visible = false;
+            CmbHSfact.Text = string.Empty;
         }
 
         #endregion
@@ -1895,7 +2310,7 @@ namespace Transformer
                 if (!double.TryParse(row.Cells[0].Value?.ToString(), out double inputVal)) return;
 
                 bool isPrimary = IsPrimaryWindingRow(e.RowIndex);
-                double result  = isPrimary ? inputVal * 6.0 : (inputVal * 0.75) / 2.0;
+                double result = isPrimary ? inputVal * 6.0 : (inputVal * 0.75) / 2.0;
                 row.Cells[1].Value = result.ToString("###0.##0");
             }
             catch (Exception ex)
@@ -1910,7 +2325,7 @@ namespace Transformer
             return string.Equals(CmbWind.Text, wdg1, StringComparison.OrdinalIgnoreCase);
         }
 
-        private void DgTrt_KeyDown(object sender, KeyEventArgs e)  => HandleGridKeyDown(dgTrt, e);
+        private void DgTrt_KeyDown(object sender, KeyEventArgs e) => HandleGridKeyDown(dgTrt, e);
         private void DgTrt2_KeyDown(object sender, KeyEventArgs e) => HandleGridKeyDown(dgTrt2, e);
         private void DgTrt3_KeyDown(object sender, KeyEventArgs e) => HandleGridKeyDown(dgTrt3, e);
 
@@ -2010,37 +2425,97 @@ namespace Transformer
                 double t1 = ParseDouble(row.Cells[(int)ColumnIndex.t1_4].Value?.ToString());
                 double t2 = ParseDouble(row.Cells[(int)ColumnIndex.t2_5].Value?.ToString());
                 double t3 = ParseDouble(row.Cells[(int)ColumnIndex.t3_6].Value?.ToString());
+                if (!chkt4.Checked)
+                    row.Cells[(int)ColumnIndex.t4_7].Value = "";
                 double t4 = chkt4.Checked ? ParseDouble(row.Cells[(int)ColumnIndex.t4_7].Value?.ToString()) : 0;
                 double avg = chkt4.Checked ? (t1 + t2 + t3 + t4) / 4.0 : (t1 + t2 + t3) / 3.0;
                 row.Cells[(int)ColumnIndex.tAvg_8].Value = avg.ToString("#0.#0");
+
+                // Recalc TopOilRise using AvgTopOil if multi-scanner active, else TopOil
+                double topOil = ParseDouble(row.Cells[(int)ColumnIndex.TOPOil_13].Value?.ToString());
+                double avgTopOil = ParseDouble(row.Cells[(int)ColumnIndex.AvgTopOil_13_56].Value?.ToString());
+                row.Cells[(int)ColumnIndex.TOPOILRISE_14].Value = (topOil - avg).ToString("##0.#0");
+                string avgTopOilStr = row.Cells[(int)ColumnIndex.AvgTopOil_13_56].Value?.ToString() ?? "";
+                if ((ChkExtTopOilRise.Checked || ChkThirdTopOil.Checked) && !string.IsNullOrEmpty(avgTopOilStr))
+                    row.Cells[(int)ColumnIndex.TOPOILRISE_14].Value = (avgTopOil - avg).ToString("##0.#0");
             }
         }
 
         private void ChkExtTopOilRise_CheckedChanged(object sender, EventArgs e)
         {
-            bool show = ChkExtTopOilRise.Checked;
-            dgTrt.Columns[(int)ColumnIndex.TopOil2_13_54].Visible = show;
-            dgTrt.Columns[(int)ColumnIndex.AvgTopOil_13_56].Visible = show || ChkThirdTopOil.Checked;
-            ChkThirdTopOil.Enabled = show;
-            if (!show) ChkThirdTopOil.Checked = false;
+            bool ext = ChkExtTopOilRise.Checked;
+            bool third = ChkThirdTopOil.Checked;
+
+            if (ext && third)
+            {
+                ChkThirdTopOil.Enabled = true;
+                dgTrt.Columns[(int)ColumnIndex.TOPOil_13].HeaderText = "Top Oil 1";
+                dgTrt.Columns[(int)ColumnIndex.TopOil2_13_54].HeaderText = "Top Oil 2";
+                dgTrt.Columns[(int)ColumnIndex.TopOil3_13_55].HeaderText = "Top Oil 3";
+                dgTrt.Columns[(int)ColumnIndex.AvgTopOil_13_56].HeaderText = "Avg. Top Oil";
+                dgTrt.Columns[(int)ColumnIndex.TopOil2_13_54].Visible = true;
+                dgTrt.Columns[(int)ColumnIndex.TopOil3_13_55].Visible = true;
+                dgTrt.Columns[(int)ColumnIndex.AvgTopOil_13_56].Visible = true;
+            }
+            else if (ext && !third)
+            {
+                ChkThirdTopOil.Enabled = true;
+                dgTrt.Columns[(int)ColumnIndex.TOPOil_13].HeaderText = "Top Oil 1";
+                dgTrt.Columns[(int)ColumnIndex.TopOil2_13_54].HeaderText = "Top Oil 2";
+                dgTrt.Columns[(int)ColumnIndex.TopOil3_13_55].HeaderText = "Top Oil 3";
+                dgTrt.Columns[(int)ColumnIndex.AvgTopOil_13_56].HeaderText = "Avg. Top Oil";
+                dgTrt.Columns[(int)ColumnIndex.TopOil2_13_54].Visible = true;
+                dgTrt.Columns[(int)ColumnIndex.TopOil3_13_55].Visible = false;
+                dgTrt.Columns[(int)ColumnIndex.AvgTopOil_13_56].Visible = true;
+            }
+            else if (!ext && !third)
+            {
+                ChkThirdTopOil.Enabled = false;
+                dgTrt.Columns[(int)ColumnIndex.TOPOil_13].HeaderText = "Top Oil";
+                dgTrt.Columns[(int)ColumnIndex.TopOil2_13_54].HeaderText = "Top Oil 2";
+                dgTrt.Columns[(int)ColumnIndex.TopOil3_13_55].HeaderText = "Top Oil 3";
+                dgTrt.Columns[(int)ColumnIndex.AvgTopOil_13_56].HeaderText = "Avg. Top Oil";
+                dgTrt.Columns[(int)ColumnIndex.TopOil2_13_54].Visible = false;
+                dgTrt.Columns[(int)ColumnIndex.TopOil3_13_55].Visible = false;
+                dgTrt.Columns[(int)ColumnIndex.AvgTopOil_13_56].Visible = false;
+            }
+            else // !ext && third — force-uncheck third
+            {
+                ChkThirdTopOil.Checked = false;
+                ChkThirdTopOil.Enabled = false;
+                dgTrt.Columns[(int)ColumnIndex.TOPOil_13].HeaderText = "Top Oil";
+                dgTrt.Columns[(int)ColumnIndex.TopOil2_13_54].Visible = false;
+                dgTrt.Columns[(int)ColumnIndex.TopOil3_13_55].Visible = false;
+                dgTrt.Columns[(int)ColumnIndex.AvgTopOil_13_56].Visible = true;
+            }
+
+            // Final: always show AvgTopOil if either scanner checkbox is on
+            dgTrt.Columns[(int)ColumnIndex.AvgTopOil_13_56].Visible = ext || ChkThirdTopOil.Checked;
         }
 
         private void ChkThirdTopOil_CheckedChanged(object sender, EventArgs e)
         {
-            bool show = ChkThirdTopOil.Checked;
-            dgTrt.Columns[(int)ColumnIndex.TopOil3_13_55].Visible = show;
-            dgTrt.Columns[(int)ColumnIndex.AvgTopOil_13_56].Visible = show || ChkExtTopOilRise.Checked;
+            dgTrt.Columns[(int)ColumnIndex.TOPOil_13].HeaderText = "Top Oil 1";
+            dgTrt.Columns[(int)ColumnIndex.TopOil2_13_54].HeaderText = "Top Oil 2";
+            dgTrt.Columns[(int)ColumnIndex.TopOil3_13_55].HeaderText = "Top Oil 3";
+            dgTrt.Columns[(int)ColumnIndex.AvgTopOil_13_56].HeaderText = "Avg. Top Oil";
+
+            bool ext = ChkExtTopOilRise.Checked;
+            bool third = ChkThirdTopOil.Checked;
+            dgTrt.Columns[(int)ColumnIndex.TopOil2_13_54].Visible = ext;
+            dgTrt.Columns[(int)ColumnIndex.TopOil3_13_55].Visible = ext && third;
+            dgTrt.Columns[(int)ColumnIndex.AvgTopOil_13_56].Visible = ext || third;
         }
 
         private void ChkNoCooler_CheckedChanged(object sender, EventArgs e)
         {
             bool noCooler = ChkNoCooler.Checked;
-            txtCooler.Text    = noCooler ? "0" : "1";
+            txtCooler.Text = noCooler ? "0" : "1";
             txtCooler.Enabled = !noCooler;
-            dgTrt.Columns[(int)ColumnIndex.IL1_9].Visible   = !noCooler;
-            dgTrt.Columns[(int)ColumnIndex.IO1_10].Visible  = !noCooler;
-            dgTrt.Columns[(int)ColumnIndex.IL2_11].Visible  = false;
-            dgTrt.Columns[(int)ColumnIndex.IO2_12].Visible  = false;
+            dgTrt.Columns[(int)ColumnIndex.IL1_9].Visible = !noCooler;
+            dgTrt.Columns[(int)ColumnIndex.IO1_10].Visible = !noCooler;
+            dgTrt.Columns[(int)ColumnIndex.IL2_11].Visible = false;
+            dgTrt.Columns[(int)ColumnIndex.IO2_12].Visible = false;
             dgTrt.Columns[(int)ColumnIndex.IL3_12_1].Visible = false;
             dgTrt.Columns[(int)ColumnIndex.IO3_12_2].Visible = false;
         }
@@ -2084,9 +2559,26 @@ namespace Transformer
 
         private void chkWater_CheckedChanged(object sender, EventArgs e)
         {
-            bool show = chkWater.Checked;
-            dgTrt.Columns[(int)ColumnIndex.WI2_52].Visible = show;
-            dgTrt.Columns[(int)ColumnIndex.WO2_53].Visible = show;
+            if (chkWater.Checked)
+            {
+                dgTrt.Columns[(int)ColumnIndex.WI1_50].Visible = true;
+                dgTrt.Columns[(int)ColumnIndex.WO1_51].Visible = true;
+                dgTrt.Columns[(int)ColumnIndex.WI2_52].Visible = true;
+                dgTrt.Columns[(int)ColumnIndex.WO2_53].Visible = true;
+            }
+            else
+            {
+                // Keep WI1/WO1 visible if OFWF cooling is selected
+                bool isOFWF = cmbCooling.Text?.Split('/')[0] == "OFWF";
+                dgTrt.Columns[(int)ColumnIndex.WI1_50].Visible = isOFWF;
+                dgTrt.Columns[(int)ColumnIndex.WO1_51].Visible = isOFWF;
+                dgTrt.Columns[(int)ColumnIndex.WI2_52].Visible = false;
+                dgTrt.Columns[(int)ColumnIndex.WO2_53].Visible = false;
+            }
+            dgTrt.Columns[(int)ColumnIndex.WI1_50].HeaderText = "W/I1";
+            dgTrt.Columns[(int)ColumnIndex.WO1_51].HeaderText = "W/O1";
+            dgTrt.Columns[(int)ColumnIndex.WI2_52].HeaderText = "W/I2";
+            dgTrt.Columns[(int)ColumnIndex.WO2_53].HeaderText = "W/O2";
         }
 
         #endregion
@@ -2102,45 +2594,45 @@ namespace Transformer
             if (isAN)
             {
                 comboBox1.Visible = true;
-                label19.Visible   = true;
-                label19.Text      = "Test Key";
+                label19.Visible = true;
+                label19.Text = "Test Key";
 
-                dgTrt.Columns[(int)ColumnIndex.t4_7].Visible        = false;
-                dgTrt.Columns[(int)ColumnIndex.IL1_9].Visible        = false;
-                dgTrt.Columns[(int)ColumnIndex.IO1_10].Visible       = false;
-                dgTrt.Columns[(int)ColumnIndex.IL2_11].Visible       = false;
-                dgTrt.Columns[(int)ColumnIndex.IO2_12].Visible       = false;
-                dgTrt.Columns[(int)ColumnIndex.IL3_12_1].Visible     = false;
-                dgTrt.Columns[(int)ColumnIndex.IO3_12_2].Visible     = false;
+                dgTrt.Columns[(int)ColumnIndex.t4_7].Visible = false;
+                dgTrt.Columns[(int)ColumnIndex.IL1_9].Visible = false;
+                dgTrt.Columns[(int)ColumnIndex.IO1_10].Visible = false;
+                dgTrt.Columns[(int)ColumnIndex.IL2_11].Visible = false;
+                dgTrt.Columns[(int)ColumnIndex.IO2_12].Visible = false;
+                dgTrt.Columns[(int)ColumnIndex.IL3_12_1].Visible = false;
+                dgTrt.Columns[(int)ColumnIndex.IO3_12_2].Visible = false;
                 dgTrt.Columns[(int)ColumnIndex.TopOil2_13_54].Visible = false;
                 dgTrt.Columns[(int)ColumnIndex.TopOil3_13_55].Visible = false;
                 dgTrt.Columns[(int)ColumnIndex.AvgTopOil_13_56].Visible = false;
 
                 if (comboBox1.Text == "NL")
                 {
-                    dgTrt.Columns[(int)ColumnIndex.TOPOil_13].Visible       = true;
-                    dgTrt.Columns[(int)ColumnIndex.TOPOILRISE_14].Visible   = true;
-                    dgTrt.Columns[(int)ColumnIndex.TOPOil_13].HeaderText    = "Top Core Temp";
+                    dgTrt.Columns[(int)ColumnIndex.TOPOil_13].Visible = true;
+                    dgTrt.Columns[(int)ColumnIndex.TOPOILRISE_14].Visible = true;
+                    dgTrt.Columns[(int)ColumnIndex.TOPOil_13].HeaderText = "Top Core Temp";
                     dgTrt.Columns[(int)ColumnIndex.TOPOILRISE_14].HeaderText = "Core Temp Rise";
                 }
                 else if (comboBox1.Text == "LL")
                 {
-                    dgTrt.Columns[(int)ColumnIndex.IL1_9].Visible       = true;
-                    dgTrt.Columns[(int)ColumnIndex.IO1_10].Visible       = true;
-                    dgTrt.Columns[(int)ColumnIndex.IL1_9].HeaderText     = "TUph";
-                    dgTrt.Columns[(int)ColumnIndex.IO1_10].HeaderText    = "TVph";
-                    dgTrt.Columns[(int)ColumnIndex.IL2_11].HeaderText    = "TWph";
-                    dgTrt.Columns[(int)ColumnIndex.IO2_12].HeaderText    = "DTUph";
+                    dgTrt.Columns[(int)ColumnIndex.IL1_9].Visible = true;
+                    dgTrt.Columns[(int)ColumnIndex.IO1_10].Visible = true;
+                    dgTrt.Columns[(int)ColumnIndex.IL1_9].HeaderText = "TUph";
+                    dgTrt.Columns[(int)ColumnIndex.IO1_10].HeaderText = "TVph";
+                    dgTrt.Columns[(int)ColumnIndex.IL2_11].HeaderText = "TWph";
+                    dgTrt.Columns[(int)ColumnIndex.IO2_12].HeaderText = "DTUph";
                     dgTrt.Columns[(int)ColumnIndex.TOPOil_13].HeaderText = "DTVph";
                     dgTrt.Columns[(int)ColumnIndex.AvgTopOil_13_56].HeaderText = "DTWph";
-                    dgTrt.Columns[(int)ColumnIndex.TOPOILRISE_14].HeaderText   = "Avg Rise Temp";
+                    dgTrt.Columns[(int)ColumnIndex.TOPOILRISE_14].HeaderText = "Avg Rise Temp";
                 }
             }
 
-            label2.Text          = "Winding Temp Rise [°C]";
-            Txttemp2.Visible     = false;
-            label4.Visible       = false;
-            Txttemp3.Visible     = false;
+            label2.Text = "Winding Temp Rise [°C]";
+            Txttemp2.Visible = false;
+            label4.Visible = false;
+            Txttemp3.Visible = false;
         }
 
         private void txtCooler_Leave(object sender, EventArgs e)
@@ -2270,7 +2762,6 @@ namespace Transformer
 
         private async void TemperatureRiseTestForm_Load(object sender, EventArgs e)
         {
-            this.Visible = false;
             txtCooler.Enabled = false;
             try
             {
@@ -2300,6 +2791,11 @@ namespace Transformer
                 // EditPageNo panel visibility: evaluated below after header is loaded (see header != null block)
 
                 txtival.Text = "30";
+                _decimalPlaces = "##0.#0";
+
+                // VB: Comboboxflag = 1 — module-level flag not in current arch
+                // VB: tab1save = 1 / tab2save = 1 — local vars in BtnSave1_Click, set there
+                // VB: vartaptemp = dttemp.Rows(0)(0) — VB module var not in current arch
 
                 if (RatingUnit == "KVA")
                 {
@@ -2318,6 +2814,8 @@ namespace Transformer
                 _trtnl = false;
                 Broseflag = 1;
                 rowidentifier = "B";
+                pnlStartTime.Visible = false;     // VB: pnlStartTime.Visible = False
+                PnlAutoWind.Visible = false;
 
                 if (Drytype)
                 {
@@ -2327,6 +2825,8 @@ namespace Transformer
                     ChkExtTopOilRise.Checked = false;
                     ChkExtTopOilRise.Visible = false;
                     ChkThirdTopOil.Checked = false;
+                    ChkThirdTopOil_CheckedChanged(sender, e);    // VB calls handler explicitly on load
+                    ChkExtTopOilRise_CheckedChanged(sender, e);  // VB calls handler explicitly on load
                     ChkThirdTopOil.Visible = false;
                     TxtCB.Visible = false;
                     ChkCB.Visible = false;
@@ -2345,7 +2845,7 @@ namespace Transformer
                     label4.Visible = false;
                     cmbRatedCurrent.Visible = false;
                     BtnShowRatedP.Visible = true;
-                    panel2.Visible = false;
+                    PnlRated.Visible = false;
                     BtnShowRatedP.Text = "Show Rated Parameter";
                     ChkMLAndAOT.Visible = false;
                     label11.Visible = false;
@@ -2377,7 +2877,7 @@ namespace Transformer
                     label4.Visible = true;
                     cmbRatedCurrent.Visible = true;
                     BtnShowRatedP.Visible = false;
-                    panel2.Visible = false;
+                    PnlRated.Visible = false;
                     label11.Visible = true;
                     TxtFans.Visible = true;
                 }
@@ -2402,25 +2902,33 @@ namespace Transformer
                         CmbCTR.DisplayMember = "Value";
                         CmbCTR.SelectedIndex = 0;
                     }
+
+                    // Load reference standards as AutoComplete suggestions for TxtNote4
+                    var refData = (await _masterDataService.GetDropdownValuesAsync("ReferenceStandard")).ToList();
+                    if (refData.Any())
+                    {
+                        var ac = new AutoCompleteStringCollection();
+                        foreach (var item in refData) ac.Add(item.Value);
+                        TxtNote4.AutoCompleteMode = AutoCompleteMode.SuggestAppend;
+                        TxtNote4.AutoCompleteSource = AutoCompleteSource.CustomSource;
+                        TxtNote4.AutoCompleteCustomSource = ac;
+                    }
                 }
                 catch { }
 
                 GrpChannelSelect.Visible = false;
                 CmbHSfact.Text = "1.3";
 
+                // VB: DgTrt.ContextMenuStrip = ContextMenuStrip1 — ContextMenuStrip1 not in current designer
+
                 dgTrt.Columns[(int)ColumnIndex.AvgTopOil_13_56].Visible =
                     ChkExtTopOilRise.Checked || ChkThirdTopOil.Checked;
-
-                // Load reference standard combobox
-                // dtcombox(CmbRefStanderd, SerialNo, "a30", TxtNote4);
-                // TODO: replace with _masterDataService call when ref-standard lookup is available
 
                 // Total loss label
                 // LblTotLoss not in current designer - label6 is "Total Losses [kW]"
                 label6.Text = (RatingUnit == "KVA") ? "Total Losses [W]" : "Total Losses [kW]";
 
-                // Timer4 not in current designer - skipped
-                // Timer4.Enabled = true;
+                Timer4.Enabled = true;
 
                 txtTime.Text = DateTime.Now.ToString("hh:mm:ss");
 
@@ -2463,7 +2971,7 @@ namespace Transformer
                     Opt3.Visible = false;
                 }
 
-                CmbWType.Text = "3P4W";                
+                CmbWType.Text = "3P4W";
                 panel3.Visible = false;
                 dgTrt.Columns[(int)ColumnIndex.tAvg_8].ReadOnly = true;
                 dgTrt.Columns[(int)ColumnIndex.TOPOILRISE_14].ReadOnly = true;
@@ -2583,7 +3091,7 @@ namespace Transformer
                 }
                 catch { }
 
-                // â”€â”€ Instrument / Auto settings â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
+                // â"€â"€ Instrument / Auto settings â"€â"€â"€â"€â"€â"€â"€â"€â"€â"€â"€â"€â"€â"€â"€â"€â"€â"€â"€â"€â"€â"€â"€â"€â"€â"€â"€â"€â"€â"€â"€â"€â"€â"€â"€â"€â"€â"€â"€â"€â"€
                 // DtAuto: load active Power Analyser instrument via InstrumentSettingsService
                 try
                 {
@@ -2624,7 +3132,7 @@ namespace Transformer
                 }
                 catch { }
 
-                // â”€â”€ wflag: winding flag from existing TRT header or transformer type â”€â”€â”€â”€â”€â”€
+                // â"€â"€ wflag: winding flag from existing TRT header or transformer type â"€â"€â"€â"€â"€â"€
                 // wflag, FrmTrtTWLoad, frmtrttw, VarPrint are legacy VB globals
                 // Replaced: derive winding flag from TemperatureRiseTest header if available
                 // wflag = 2 for Two/Single Winding; 1 for three-winding
@@ -2653,7 +3161,7 @@ namespace Transformer
                 }
                 catch { }
 
-                // â”€â”€ Winding resistance prerequisite check â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
+                // â"€â"€ Winding resistance prerequisite check â"€â"€â"€â"€â"€â"€â"€â"€â"€â"€â"€â"€â"€â"€â"€â"€â"€â"€â"€â"€â"€â"€â"€â"€â"€â"€â"€â"€â"€â"€â"€â"€
                 // GetDataTable("select * from resistance where srno=...") replaced with
                 // WindingResistanceTest repository check
                 // FrmTVTest1.Show() not in current arch - just close form
@@ -2670,11 +3178,11 @@ namespace Transformer
                 // }
                 // catch { }
 
-                // â”€â”€ Hot Losses panel position â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
+                // â"€â"€ Hot Losses panel position â"€â"€â"€â"€â"€â"€â"€â"€â"€â"€â"€â"€â"€â"€â"€â"€â"€â"€â"€â"€â"€â"€â"€â"€â"€â"€â"€â"€â"€â"€â"€â"€â"€â"€â"€â"€â"€â"€â"€â"€â"€â"€â"€â"€
                 PnlHotLosses.Location = new System.Drawing.Point(257, 100);
                 PnlHotLosses.BringToFront();
 
-                // â”€â”€ Temperature unit label substitution from CT Panel â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
+                // â"€â"€ Temperature unit label substitution from CT Panel â"€â"€â"€â"€â"€â"€â"€â"€â"€â"€â"€â"€â"€â"€â"€â"€â"€â"€â"€â"€
                 // DTCTPanel.Rows[0]["tempin"] -> _ctPanel.TempIn
                 // _Label11_0=label39, _Label10_1=label40, Label12=label12 etc. not all present
                 // label4, label1_23, label2, label3_0 are designer names
@@ -2688,7 +3196,7 @@ namespace Transformer
                     GrpTempDetails.Text = GrpTempDetails.Text.Replace("Â°C", tempIn);
                 }
 
-                // â”€â”€ Top Oil column header and ChkThirdTopOil state â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
+                // â"€â"€ Top Oil column header and ChkThirdTopOil state â"€â"€â"€â"€â"€â"€â"€â"€â"€â"€â"€â"€â"€â"€â"€â"€â"€â"€â"€â"€â"€â"€â"€
                 if (!ChkExtTopOilRise.Checked && !ChkThirdTopOil.Checked)
                 {
                     ChkThirdTopOil.Enabled = false;
@@ -2696,35 +3204,41 @@ namespace Transformer
                         dgTrt.Columns[(int)ColumnIndex.TOPOil_13].HeaderText = "Top Oil";
                 }
 
-                // â”€â”€ Dry-type specific control setup â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
+                // â"€â"€ Dry-type specific control setup â"€â"€â"€â"€â"€â"€â"€â"€â"€â"€â"€â"€â"€â"€â"€â"€â"€â"€â"€â"€â"€â"€â"€â"€â"€â"€â"€â"€â"€â"€â"€â"€â"€â"€â"€â"€â"€â"€â"€â"€
                 HideAndSetDryTypeControls();
 
-                // â”€â”€ Supply voltage combobox visibility â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
+                // â"€â"€ Supply voltage combobox visibility â"€â"€â"€â"€â"€â"€â"€â"€â"€â"€â"€â"€â"€â"€â"€â"€â"€â"€â"€â"€â"€â"€â"€â"€â"€â"€â"€â"€â"€â"€â"€â"€â"€â"€â"€
                 // VB: win_descg1/rated_vol_p2 from DTTParm → TransformerTest.PrimaryOne/SecondaryVoltage
                 if (_transformerTest != null)
                 {
-                    cmbSuppVolt.Visible = cmbSupply.Text == (_transformerTest.PrimaryOne ?? "")
-                                       && _transformerTest.SecondaryVoltage != 0;
+                    bool showSuppVolt = cmbSupply.Text == (_transformerTest.PrimaryOne ?? "")
+                                    && _transformerTest.SecondaryVoltage != 0;
+                    cmbSuppVolt.Visible = showSuppVolt;
+                    // VB: LblSuppVolt.Visible = showSuppVolt — LblSuppVolt not in current designer
                 }
                 else
                 {
                     cmbSuppVolt.Visible = false;
+                    // VB: LblSuppVolt.Visible = false — not in current designer
                 }
 
-                // â”€â”€ Tooltips â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
+                // â"€â"€ Tooltips â"€â"€â"€â"€â"€â"€â"€â"€â"€â"€â"€â"€â"€â"€â"€â"€â"€â"€â"€â"€â"€â"€â"€â"€â"€â"€â"€â"€â"€â"€â"€â"€â"€â"€â"€â"€â"€â"€â"€â"€â"€â"€â"€â"€â"€â"€â"€â"€â"€â"€â"€â"€â"€â"€â"€â"€â"€â"€â"€â"€â"€
                 toolTip1.SetToolTip(chkTestPassed, "Check here to Print Test Passed Satisfactory in Report.");
                 toolTip1.SetToolTip(chkAccCriteria, "Check here to Print Acceptance Criteria in Report.");
 
-                // â”€â”€ Resistance unit default â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
+                // â"€â"€ Resistance unit default â"€â"€â"€â"€â"€â"€â"€â"€â"€â"€â"€â"€â"€â"€â"€â"€â"€â"€â"€â"€â"€â"€â"€â"€â"€â"€â"€â"€â"€â"€â"€â"€â"€â"€â"€â"€â"€â"€â"€â"€â"€â"€â"€â"€â"€â"€â"€
                 CmbUnit.Text = "Ohms";
 
-                // â”€â”€ Position from test table â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
+                // ── Tab 2 / instrument combos ──────────────────────────────────────────────────────
+                InitializeTab2Combos();
+
+                // â"€â"€ Position from test table â"€â"€â"€â"€â"€â"€â"€â"€â"€â"€â"€â"€â"€â"€â"€â"€â"€â"€â"€â"€â"€â"€â"€â"€â"€â"€â"€â"€â"€â"€â"€â"€â"€â"€â"€â"€â"€â"€â"€â"€â"€â"€â"€â"€â"€â"€
                 // GetDataTable("select position1 from test where srno=... and mno=...")
                 // GlobalState.Mno / position not in current arch - skipped
                 // TODO: load position via ITestRepository when available
                 // int position = 1;
 
-                // â”€â”€ Final column visibility â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
+                // â"€â"€ Final column visibility â"€â"€â"€â"€â"€â"€â"€â"€â"€â"€â"€â"€â"€â"€â"€â"€â"€â"€â"€â"€â"€â"€â"€â"€â"€â"€â"€â"€â"€â"€â"€â"€â"€â"€â"€â"€â"€â"€â"€â"€â"€â"€â"€â"€â"€â"€â"€
                 dgTrt.Columns[(int)ColumnIndex.AvgTopOil_13_56].Visible =
                     ChkExtTopOilRise.Checked || ChkThirdTopOil.Checked;
 
@@ -2745,7 +3259,7 @@ namespace Transformer
         {
             try
             {
-                list.Add("BtnDelRow1_Click"); // Added by Rohini on 11 Jan 2018 to maintain the list of events fired in Form
+                list.Add("BtnDelRow1_Click");
                 x = 0;
                 if (dgTrt.RowCount == 1)
                 {
@@ -3635,34 +4149,34 @@ namespace Transformer
                     if (_trtnl)
                     {
                         channel.Test = "NLL";
-                        channel.CH1  = Cmbch1.Text;
-                        channel.CH2  = Cmbch2.Text;
-                        channel.CH3  = Cmbch3.Text;
-                        channel.CH4  = Cmbch4.Text;
+                        channel.CH1 = Cmbch1.Text;
+                        channel.CH2 = Cmbch2.Text;
+                        channel.CH3 = Cmbch3.Text;
+                        channel.CH4 = Cmbch4.Text;
                     }
                     else
                     {
                         channel.Test = "LL";
-                        channel.CH1  = Cmbch1.Text;
-                        channel.CH2  = Cmbch2.Text;
-                        channel.CH3  = Cmbch3.Text;
-                        channel.CH4  = Cmbch4.Text;
-                        channel.CH5  = Cmbch4.Text;
-                        channel.CH6  = Cmbch6.Text;
+                        channel.CH1 = Cmbch1.Text;
+                        channel.CH2 = Cmbch2.Text;
+                        channel.CH3 = Cmbch3.Text;
+                        channel.CH4 = Cmbch4.Text;
+                        channel.CH5 = Cmbch4.Text;
+                        channel.CH6 = Cmbch6.Text;
                     }
                 }
                 else
                 {
                     channel.Test = null;
-                    channel.CH1  = Cmbch1.Text;
-                    channel.CH2  = Cmbch2.Text;
-                    channel.CH3  = Cmbch3.Text;
-                    channel.CH4  = Cmbch4.Text;
-                    channel.CH5  = Cmbch5.Text;
-                    channel.CH6  = Cmbch6.Text;
-                    channel.CH7  = Cmbch7.Text;
-                    channel.CH8  = Cmbch8.Text;
-                    channel.CH9  = Cmbch9.Text;
+                    channel.CH1 = Cmbch1.Text;
+                    channel.CH2 = Cmbch2.Text;
+                    channel.CH3 = Cmbch3.Text;
+                    channel.CH4 = Cmbch4.Text;
+                    channel.CH5 = Cmbch5.Text;
+                    channel.CH6 = Cmbch6.Text;
+                    channel.CH7 = Cmbch7.Text;
+                    channel.CH8 = Cmbch8.Text;
+                    channel.CH9 = Cmbch9.Text;
                 }
 
                 await _chanelRepository.UpsertByTestAsync(channel);
@@ -3734,7 +4248,7 @@ namespace Transformer
 
                 string ptype = lastRow.Cells[(int)ColumnIndex.x_28].Value?.ToString() ?? string.Empty;
 
-                bool isDryAn      = _transformerTest?.StarRating is "AN" or "ANAN" or "ANAF";
+                bool isDryAn = _transformerTest?.StarRating is "AN" or "ANAN" or "ANAF";
                 bool isRegulating = _transformerTest?.Type == 13;
 
                 if (ptype == "B" && dgTrt.RowCount > 3)
@@ -3742,19 +4256,19 @@ namespace Transformer
                     if (isRegulating || isDryAn)
                     {
                         BtnDownRated.Visible = false;
-                        BtnShutDown.Visible  = true;
-                        BtnShutDown.Enabled  = true;
+                        BtnShutDown.Visible = true;
+                        BtnShutDown.Enabled = true;
                     }
                     else
                     {
                         BtnDownRated.Visible = true;
-                        BtnShutDown.Visible  = false;
+                        BtnShutDown.Visible = false;
                     }
                 }
                 else if (ptype != "B")
                 {
                     BtnDownRated.Visible = false;
-                    BtnShutDown.Visible  = true;
+                    BtnShutDown.Visible = true;
                 }
             }
             catch (Exception ex)
@@ -3773,17 +4287,17 @@ namespace Transformer
             if (ChkFiber.Checked)
             {
                 txtfiber.ReadOnly = false;
-                txtfiber.Enabled  = true;
-                txtfiber.Text     = "0";
-                txtfiber.Visible  = true;
+                txtfiber.Enabled = true;
+                txtfiber.Text = "0";
+                txtfiber.Visible = true;
                 BtnFODetails.Visible = true;
             }
             else
             {
                 txtfiber.ReadOnly = true;
-                txtfiber.Enabled  = false;
-                txtfiber.Visible  = false;
-                txtfiber.Text     = "0";
+                txtfiber.Enabled = false;
+                txtfiber.Visible = false;
+                txtfiber.Text = "0";
                 for (int i = (int)ColumnIndex.fo1_29; i <= (int)ColumnIndex.fo16_44; i++)
                     dgTrt.Columns[i].Visible = false;
                 BtnFODetails.Visible = false;
@@ -3800,20 +4314,93 @@ namespace Transformer
 
         private void ChkPa_CheckedChanged(object sender, EventArgs e)
         {
-            bool show = ChkPa.Checked;
-            dgTrt.Columns[(int)ColumnIndex.Vrms_21].Visible = show;
-            dgTrt.Columns[(int)ColumnIndex.ct1_22].Visible  = show;
-            dgTrt.Columns[(int)ColumnIndex.ct2_23].Visible  = show;
-            dgTrt.Columns[(int)ColumnIndex.ct3_24].Visible  = show;
-            dgTrt.Columns[(int)ColumnIndex.w1_25].Visible   = show;
-            dgTrt.Columns[(int)ColumnIndex.w2_26].Visible   = show;
-            dgTrt.Columns[(int)ColumnIndex.w3_27].Visible   = show;
+            // Reset column headers to defaults
+            dgTrt.Columns[(int)ColumnIndex.Vrms_21].HeaderText = "Vrms";
+            dgTrt.Columns[(int)ColumnIndex.ct1_22].HeaderText = "ct1";
+            dgTrt.Columns[(int)ColumnIndex.ct2_23].HeaderText = "ct2";
+            dgTrt.Columns[(int)ColumnIndex.ct3_24].HeaderText = "ct3";
+            dgTrt.Columns[(int)ColumnIndex.w1_25].HeaderText = "w1";
+            dgTrt.Columns[(int)ColumnIndex.w2_26].HeaderText = "w2";
+            dgTrt.Columns[(int)ColumnIndex.w3_27].HeaderText = "w3";
+
+            if (ChkPa.Checked)
+            {
+                // Show all PA columns; for single-phase hide ct2, ct3, w3
+                for (int i = (int)ColumnIndex.Vrms_21; i <= (int)ColumnIndex.w3_27; i++)
+                {
+                    if (Phase != "Three"
+                        && (i == (int)ColumnIndex.ct2_23 || i == (int)ColumnIndex.ct3_24 || i == (int)ColumnIndex.w3_27))
+                        continue;
+                    dgTrt.Columns[i].Visible = true;
+                }
+            }
+            else
+            {
+                for (int i = (int)ColumnIndex.Vrms_21; i <= (int)ColumnIndex.w3_27; i++)
+                    dgTrt.Columns[i].Visible = false;
+            }
+        }
+
+        private void Chk2watt_CheckedChanged(object sender, EventArgs e)
+        {
+            CmbWType.Text = Chk2watt.Checked ? "3P3W" : "3P4W";
+        }
+
+        private void CmbWind_SelectedIndexChanged(object sender, EventArgs e)
+        {
+            if (!_boolFormLoad) return;
+            try
+            {
+                if (CmbWind.Text == "NL")
+                {
+                    label12.Visible = false;
+                    Txtll.Visible = false;
+                    TxtTotalLoss.Visible = false;
+                    label1.Text = "Open Circuit";
+                    _trtnl = true;
+                }
+                else if (CmbWind.Text == "LL")
+                {
+                    label12.Visible = true;
+                    Txtll.Visible = true;
+                    TxtTotalLoss.Visible = true;
+                    label1.Text = "Short Circuit";
+                    _trtnl = false;
+                }
+
+                // Dry-type: update column headers and visibility for NL vs LL
+                if (Drytype)
+                {
+                    dgTrt.Columns[(int)ColumnIndex.IL1_9].HeaderText = "TUph";
+                    dgTrt.Columns[(int)ColumnIndex.IO1_10].HeaderText = "TVph";
+                    dgTrt.Columns[(int)ColumnIndex.IL2_11].HeaderText = "TWph";
+                    dgTrt.Columns[(int)ColumnIndex.IO2_12].HeaderText = "DTUph";
+                    if (CmbWind.Text == "NL")
+                    {
+                        dgTrt.Columns[(int)ColumnIndex.TOPOil_13].HeaderText = "Top Core Temp";
+                        dgTrt.Columns[(int)ColumnIndex.TOPOILRISE_14].HeaderText = "Core Temp Rise";
+                    }
+                    else
+                    {
+                        dgTrt.Columns[(int)ColumnIndex.TOPOil_13].HeaderText = "DTVph";
+                        dgTrt.Columns[(int)ColumnIndex.AvgTopOil_13_56].HeaderText = "DTWph";
+                        dgTrt.Columns[(int)ColumnIndex.TOPOILRISE_14].HeaderText = "Avg Rise Temp";
+                    }
+
+                    // Re-apply dry-type column visibility for the new NL/LL mode
+                    HideAndSetDryTypeControls();
+                }
+            }
+            catch (Exception ex)
+            {
+                _logger.LogError("TemperatureRiseTestForm.CmbWind_SelectedIndexChanged", ex);
+            }
         }
 
         private void TxtWti_TextChanged(object sender, EventArgs e)
         {
             if (!int.TryParse(TxtWti.Text, out int count)) count = 0;
-            dgTrt.Columns[(int)ColumnIndex.OT1_15].Visible  = count >= 1;
+            dgTrt.Columns[(int)ColumnIndex.OT1_15].Visible = count >= 1;
             dgTrt.Columns[(int)ColumnIndex.WTI1_16].Visible = count >= 2;
             dgTrt.Columns[(int)ColumnIndex.WTI2_17].Visible = count >= 3;
             dgTrt.Columns[(int)ColumnIndex.WTI3_18].Visible = count >= 4;
@@ -3865,7 +4452,7 @@ namespace Transformer
                 Rectangle rct = dgTrt.GetRowDisplayRectangle(rowIndex, true);
                 if (rct.IsEmpty) return;
                 rct.Height -= 1;
-                SizeF sz  = e.Graphics.MeasureString(message, dgTrt.Font);
+                SizeF sz = e.Graphics.MeasureString(message, dgTrt.Font);
                 float top = rct.Top + (rct.Height / 2f) - (sz.Height / 2f) - 4;
                 e.Graphics.FillRectangle(Brushes.White, rct);
                 e.Graphics.DrawString(message, dgTrt.Font, Brushes.Black, 0, top);
@@ -3920,9 +4507,9 @@ namespace Transformer
             {
                 if (dgTrt2.Rows.Count > 1)
                 {
-                    var prevRow   = dgTrt2.Rows[dgTrt2.Rows.Count - 2];
+                    var prevRow = dgTrt2.Rows[dgTrt2.Rows.Count - 2];
                     string prevTime = prevRow.Cells[0].Value?.ToString() ?? string.Empty;
-                    string prevSec  = prevRow.Cells[1].Value?.ToString() ?? "0";
+                    string prevSec = prevRow.Cells[1].Value?.ToString() ?? "0";
 
                     if (!string.IsNullOrWhiteSpace(prevTime))
                     {
@@ -3983,13 +4570,13 @@ namespace Transformer
                     if (t == 0 && y == 0) continue;
 
                     n++;
-                    xa   += t;
-                    ya   += y;
-                    xy   += t * y;
-                    xsa  += t * t;
+                    xa += t;
+                    ya += y;
+                    xy += t * y;
+                    xsa += t * t;
                     xsya += t * t * y;
-                    xca  += t * t * t;
-                    xfa  += t * t * t * t;
+                    xca += t * t * t;
+                    xfa += t * t * t * t;
                 }
 
                 if (n < 3)
@@ -4000,9 +4587,9 @@ namespace Transformer
                 }
 
                 // Solve 3×3 normal equations via Cramer's rule
-                double d  = (n    * (xsa * xfa - xca * xca))
-                          - (xa   * (xa  * xfa - xca * xsa))
-                          + (xsa  * (xa  * xca - xsa * xsa));
+                double d = (n * (xsa * xfa - xca * xca))
+                          - (xa * (xa * xfa - xca * xsa))
+                          + (xsa * (xa * xca - xsa * xsa));
 
                 if (Math.Abs(d) < 1e-15)
                 {
@@ -4011,17 +4598,17 @@ namespace Transformer
                     return;
                 }
 
-                double d1 = (ya   * (xsa * xfa - xca * xca))
-                          - (xy   * (xa  * xfa - xca * xsa))
-                          + (xsya * (xa  * xca - xsa * xsa));
+                double d1 = (ya * (xsa * xfa - xca * xca))
+                          - (xy * (xa * xfa - xca * xsa))
+                          + (xsya * (xa * xca - xsa * xsa));
 
-                double d2 = (n    * (xy  * xfa - xsya * xca))
-                          - (xa   * (ya  * xfa - xsya * xa))
-                          + (xsa  * (ya  * xca - xy   * xa));
+                double d2 = (n * (xy * xfa - xsya * xca))
+                          - (xa * (ya * xfa - xsya * xa))
+                          + (xsa * (ya * xca - xy * xa));
 
-                double d3 = (n    * (xsa * xsya - xca * xy))
-                          - (xa   * (xa  * xsya - xca * ya))
-                          + (xsa  * (xa  * xy   - xsa * ya));
+                double d3 = (n * (xsa * xsya - xca * xy))
+                          - (xa * (xa * xsya - xca * ya))
+                          + (xsa * (xa * xy - xsa * ya));
 
                 double a = d1 / d;   // R₀ intercept
                 double b = d2 / d;
@@ -4034,7 +4621,7 @@ namespace Transformer
                 for (int j = 0; j < dgTrt2.Rows.Count; j++)
                 {
                     if (dgTrt2.Rows[j].IsNewRow) break;
-                    double t   = ParseDouble(dgTrt2.Rows[j].Cells[1].Value?.ToString());
+                    double t = ParseDouble(dgTrt2.Rows[j].Cells[1].Value?.ToString());
                     double rEx = a + b * t + c * t * t;
                     dgTrt2.Rows[j].Cells[3].Value = rEx.ToString("0.000000");
                 }
@@ -4057,12 +4644,12 @@ namespace Transformer
                 var measured = new System.Windows.Forms.DataVisualization.Charting.Series("Measured")
                 {
                     ChartType = System.Windows.Forms.DataVisualization.Charting.SeriesChartType.Point,
-                    Color     = Color.Blue,
+                    Color = Color.Blue,
                 };
                 var extrapolated = new System.Windows.Forms.DataVisualization.Charting.Series("Extrapolated")
                 {
                     ChartType = System.Windows.Forms.DataVisualization.Charting.SeriesChartType.Line,
-                    Color     = Color.Red,
+                    Color = Color.Red,
                 };
 
                 for (int i = 0; i < dgTrt2.Rows.Count; i++)
@@ -4104,7 +4691,7 @@ namespace Transformer
                 var measured = new System.Windows.Forms.DataVisualization.Charting.Series("Measured")
                 {
                     ChartType = System.Windows.Forms.DataVisualization.Charting.SeriesChartType.Point,
-                    Color     = Color.Blue,
+                    Color = Color.Blue,
                 };
 
                 for (int i = 0; i < dgTrt2.Rows.Count; i++)
@@ -4122,7 +4709,7 @@ namespace Transformer
                             chart1.Series.Add(new System.Windows.Forms.DataVisualization.Charting.Series("Extrapolated")
                             {
                                 ChartType = System.Windows.Forms.DataVisualization.Charting.SeriesChartType.Line,
-                                Color     = Color.Red,
+                                Color = Color.Red,
                             });
                         }
                         chart1.Series["Extrapolated"].Points.AddXY(t, rEx);
@@ -4141,7 +4728,7 @@ namespace Transformer
             try
             {
                 string testKey = cmbKey.Text.Trim();
-                var tests  = await _temperatureRiseTestRepository.GetByTransformerTestIdAsync(GlobalState.BulkMainID);
+                var tests = await _temperatureRiseTestRepository.GetByTransformerTestIdAsync(GlobalState.BulkMainID);
                 var header = tests.FirstOrDefault(t =>
                     string.Equals(t.TestKey, testKey, StringComparison.OrdinalIgnoreCase));
 
@@ -4153,18 +4740,18 @@ namespace Transformer
                 }
 
                 string winding = cmbWinding.Text.Trim();
-                string phase   = cmbPhase.Text.Trim();
+                string phase = cmbPhase.Text.Trim();
 
                 await _temperatureRiseTestRepository.DeleteResistanceMeasurementAsync(header.Id, winding, phase);
 
                 var rm = new ResistanceMeasurement
                 {
                     TemperatureRiseTestId = header.Id,
-                    Winding               = winding,
-                    Phase                 = phase,
-                    R0Value               = (decimal)_r0,
-                    ResistanceInterval    = "30",
-                    MeasurementType       = "TRT",
+                    Winding = winding,
+                    Phase = phase,
+                    R0Value = (decimal)_r0,
+                    ResistanceInterval = "30",
+                    MeasurementType = "TRT",
                 };
                 await _temperatureRiseTestRepository.AddResistanceMeasurementAsync(rm);
 
@@ -4174,10 +4761,10 @@ namespace Transformer
                     var reading = new ResistanceMeasurementReading
                     {
                         ResistanceMeasurementId = rm.Id,
-                        ReadingTime             = row.Cells[0].Value?.ToString() ?? string.Empty,
-                        Temperature             = (decimal)ParseDouble(row.Cells[1].Value?.ToString()), // elapsed sec
-                        ResistanceValue         = (decimal)ParseDouble(row.Cells[2].Value?.ToString()),
-                        Remarks                 = row.Cells[3].Value?.ToString() ?? string.Empty,      // extrapolated
+                        ReadingTime = row.Cells[0].Value?.ToString() ?? string.Empty,
+                        Temperature = (decimal)ParseDouble(row.Cells[1].Value?.ToString()), // elapsed sec
+                        ResistanceValue = (decimal)ParseDouble(row.Cells[2].Value?.ToString()),
+                        Remarks = row.Cells[3].Value?.ToString() ?? string.Empty,      // extrapolated
                     };
                     await _temperatureRiseTestRepository.AddResistanceMeasurementReadingAsync(reading);
                 }
@@ -4230,7 +4817,7 @@ namespace Transformer
         {
             try
             {
-                if (_boolFormLoad) return;
+                if (!_boolFormLoad) return;
                 await LoadTab2DataAsync();
             }
             catch (Exception ex)
@@ -4243,7 +4830,7 @@ namespace Transformer
         {
             try
             {
-                if (_boolFormLoad) return;
+                if (!_boolFormLoad) return;
                 await LoadTab2DataAsync();
             }
             catch (Exception ex)
@@ -4257,13 +4844,13 @@ namespace Transformer
             string testKey = cmbKey.Text.Trim();
             if (string.IsNullOrWhiteSpace(testKey)) return;
 
-            var tests  = await _temperatureRiseTestRepository.GetByTransformerTestIdAsync(GlobalState.BulkMainID);
+            var tests = await _temperatureRiseTestRepository.GetByTransformerTestIdAsync(GlobalState.BulkMainID);
             var header = tests.FirstOrDefault(t =>
                 string.Equals(t.TestKey, testKey, StringComparison.OrdinalIgnoreCase));
             if (header == null) return;
 
             string winding = cmbWinding.Text.Trim();
-            string phase   = cmbPhase.Text.Trim();
+            string phase = cmbPhase.Text.Trim();
 
             var rm = await _temperatureRiseTestRepository.GetResistanceMeasurementAsync(header.Id, winding, phase);
             dgTrt2.Rows.Clear();
@@ -4287,8 +4874,394 @@ namespace Transformer
 
         private void BtnStartTimeOk_Click(object sender, EventArgs e)
         {
-            // panel6 "Ok" — record start time for Tab 2 cooling curve session
-            panel6.Visible = false;
+            try
+            {
+                pnlStartTime.Visible = false;
+                _acquireStartTime2 = DateTime.Now;
+
+                // Set Timer2 interval from Txtres if parseable (seconds), else default 30 s
+                if (int.TryParse(Txtres.Text, out int intervalSec) && intervalSec > 0)
+                    Timer2.Interval = intervalSec * 1000;
+                else
+                    Timer2.Interval = 30000;
+
+                _flagAcquire2 = true;
+                BtnAcquire2.Text = "Stop";
+                BtnLog2.Enabled = false;
+                Timer2.Enabled = true;
+            }
+            catch (Exception ex)
+            {
+                _logger.LogError("TemperatureRiseTestForm.BtnStartTimeOk_Click", ex);
+            }
+        }
+
+        #endregion
+
+        #region Timers
+
+        private void Timer4_Tick(object sender, EventArgs e)
+        {
+            txtTime.Text = DateTime.Now.ToString("hh:mm:ss");
+        }
+
+        private void Timer2_Tick(object sender, EventArgs e)
+        {
+            try
+            {
+                double elapsed = (DateTime.Now - _acquireStartTime2).TotalSeconds;
+                var ts = TimeSpan.FromSeconds(elapsed);
+
+                int idx = dgTrt2.Rows.Add();
+                dgTrt2.Rows[idx].Cells[0].Value = $"{(int)ts.TotalMinutes}:{ts.Seconds:00}";
+                dgTrt2.Rows[idx].Cells[1].Value = elapsed.ToString("0");
+                // Col 2 (R measured) is left blank for manual entry or future instrument read
+                // dgTrt2.Rows[idx].Cells[2].Value = ReadResistanceMeter();
+            }
+            catch (Exception ex)
+            {
+                _logger.LogError("TemperatureRiseTestForm.Timer2_Tick", ex);
+            }
+        }
+
+        #endregion
+
+        #region Tab 2 — Missing Events
+
+        private void BtnResetGraph2_Click(object sender, EventArgs e)
+        {
+            try
+            {
+                chart1.Series.Clear();
+                _r0 = 0;
+                TxtR0.Text = string.Empty;
+            }
+            catch (Exception ex)
+            {
+                _logger.LogError("TemperatureRiseTestForm.BtnResetGraph2_Click", ex);
+            }
+        }
+
+        private void BtnLog2_Click(object sender, EventArgs e)
+        {
+            BtnSave2_Click(sender, e);
+        }
+
+        private void BtnAcquire2_Click(object sender, EventArgs e)
+        {
+            try
+            {
+                if (_flagAcquire2)
+                {
+                    // Stop ongoing acquisition
+                    Timer2.Enabled = false;
+                    _flagAcquire2 = false;
+                    BtnAcquire2.Text = "Acquire";
+                    BtnLog2.Enabled = true;
+                    return;
+                }
+
+                // Show start-time selection panel
+                pnlStartTime.Location = new Point(
+                    (SSTab1.Width - pnlStartTime.Width) / 2,
+                    (SSTab1.Height - pnlStartTime.Height) / 2);
+                pnlStartTime.BringToFront();
+                pnlStartTime.Visible = true;
+            }
+            catch (Exception ex)
+            {
+                _logger.LogError("TemperatureRiseTestForm.BtnAcquire2_Click", ex);
+                MessageBox.Show(ex.Message);
+            }
+        }
+
+        private void BtnStartTimeCancel_Click(object sender, EventArgs e)
+        {
+            pnlStartTime.Visible = false;
+        }
+
+        private void BtnBrowse2_Click(object sender, EventArgs e)
+        {
+            try
+            {
+                if (cmbWinding.Text == "")
+                {
+                    MessageBox.Show("Please select winding first.");
+                    return;
+                }
+                pnlStartTime.Visible = true;
+            }
+            catch (Exception ex)
+            {
+                _logger.LogError("TemperatureRiseTestForm.BtnBrowse2_Click", ex);
+                MessageBox.Show(ex.Message);
+            }
+        }
+
+        private void BtnChange_Click(object sender, EventArgs e)
+        {
+            try
+            {
+                list.Add("BtnChange_Click");
+
+                if (_r0 <= 0)
+                {
+                    MessageBox.Show("First Extrapolate the values.");
+                    return;
+                }
+
+                if (string.IsNullOrWhiteSpace(TxtR0.Text) || TxtR0.Text == "0")
+                {
+                    MessageBox.Show("Value of R0 should not be blank or Zero.");
+                    TxtR0.Text = string.Empty;
+                    TxtR0.Focus();
+                    return;
+                }
+
+                double r0 = ParseDouble(TxtR0.Text);
+                double varFactor = (_resistVI
+                    ? ParseDouble(dgTrt2.Rows[0].Cells[5].Value?.ToString())
+                    : ParseDouble(dgTrt2.Rows[0].Cells[3].Value?.ToString())) / r0;
+
+                int exRow = 0;
+                for (int i = 0; i < dgTrt2.Rows.Count; i++)
+                {
+                    if (dgTrt2.Rows[i].IsNewRow) break;
+                    if (ParseDouble(dgTrt2.Rows[i].Cells[2].Value?.ToString()) > 0)
+                    {
+                        exRow = i;
+                        break;
+                    }
+                }
+
+                for (int i = 0; i < dgTrt2.Rows.Count; i++)
+                {
+                    if (dgTrt2.Rows[i].IsNewRow) break;
+                    double cell3 = ParseDouble(dgTrt2.Rows[i].Cells[3].Value?.ToString());
+                    dgTrt2.Rows[i].Cells[3].Value = (cell3 / varFactor).ToString("0.000000");
+                    if (i >= exRow)
+                    {
+                        double cell2 = ParseDouble(dgTrt2.Rows[i].Cells[2].Value?.ToString());
+                        dgTrt2.Rows[i].Cells[2].Value = (cell2 / varFactor).ToString("0.00000");
+                    }
+                }
+
+                cmbWinding.Enabled = true;
+                cmbPhase.Enabled = true;
+                Txtres.ReadOnly = false;
+            }
+            catch (Exception ex)
+            {
+                _logger.LogError("TemperatureRiseTestForm.BtnChange_Click", ex);
+                MessageBox.Show(ex.Message);
+            }
+        }
+
+        private void DgTrt2_RowsAdded(object sender, DataGridViewRowsAddedEventArgs e)
+        {
+            BtnSave2.Enabled = dgTrt2.Rows.Count > 1;
+        }
+
+        private void chkauto_CheckedChanged(object sender, EventArgs e)
+        {
+            if (!_formLoaded) return;
+            bool isAuto = chkauto.Checked;
+            BtnAcquire1.Visible = isAuto;
+            BtnSelectChannel.Visible = isAuto;
+            BtnLog1.Visible = isAuto;
+            if (!isAuto)
+                GrpChannelSelect.Visible = false;
+        }
+
+        private void check7_CheckedChanged(object sender, EventArgs e)
+        {
+            // check7 controls visibility of the manual resistance input box (Txtres)
+            Txtres.Visible = check7.Checked;
+        }
+
+        private void Opt1_CheckedChanged(object sender, EventArgs e)
+        {
+            if (!_formLoaded || !Opt1.Checked) return;
+            if (cmbPhase.Items.Count > 0) cmbPhase.SelectedIndex = 0;
+        }
+
+        private void Opt2_CheckedChanged(object sender, EventArgs e)
+        {
+            if (!_formLoaded || !Opt2.Checked) return;
+            if (cmbPhase.Items.Count > 1) cmbPhase.SelectedIndex = 1;
+        }
+
+        private void Opt3_CheckedChanged(object sender, EventArgs e)
+        {
+            if (!_formLoaded || !Opt3.Checked) return;
+            if (cmbPhase.Items.Count > 2) cmbPhase.SelectedIndex = 2;
+        }
+
+        private void BtnOkAutoWind_Click(object sender, EventArgs e)
+        {
+            try
+            {
+                list.Add("BtnOkAutoWind_Click");
+
+                var reInstrument = _allInstruments
+                    .FirstOrDefault(i => i.InstrumentType == "RE" && i.IsEnabled);
+
+                if (reInstrument != null)
+                {
+                    int instid = reInstrument.Id;
+                    switch (instid)
+                    {
+                        case 30:
+                        case 43: // Raytech
+                            if (RES == null)
+                                RES = new ResistanceMeter(Con);
+                            RES.senddata(cmbWinding.Text.Split('/').Length > 2 ? "REMOTE2" : "REMOTE1");
+                            Thread.Sleep(1500);
+                            RES.senddata("Current", CmbCurrent.Text);
+                            Thread.Sleep(1500);
+                            RES.senddata("START");
+                            Thread.Sleep(1500);
+                            ResStarted = true;
+                            break;
+
+                        case 22:
+                            RES = new ResistanceMeter(Con);
+                            RES.senddata("ACK");
+                            Thread.Sleep(200);
+                            RES.senddata(CmbCurrent.Text);
+                            Thread.Sleep(200);
+                            RES.senddata("START");
+                            ResStarted = true;
+                            break;
+
+                        case 34:
+                            if (RES == null)
+                                RES = new ResistanceMeter(Con);
+                            RES.senddata("SET_RANGE", $"{CmbCurrent.Text}-{CmbResCh1.Text}");
+                            ResStarted = true;
+                            break;
+
+                        case 53:
+                            string wdg1 = _transformerTest?.PrimaryOne ?? string.Empty;
+                            string wdg2 = _transformerTest?.SecondaryOne ?? string.Empty;
+                            string wdg3 = _transformerTest?.SecondaryTwo ?? string.Empty;
+
+                            if (cmbWinding.Text.Contains("/"))
+                            {
+                                if (cmbHVConnection.Text == "") cmbHVConnection.DroppedDown = true;
+                                else if (cmbLVConnection.Text == "") cmbLVConnection.DroppedDown = true;
+
+                                if (cmbWinding.Text == wdg1 + "/" + wdg2 || cmbWinding.Text == wdg1 + "/" + wdg3)
+                                {
+                                    string lvtv = cmbWinding.Text.Trim().Split('/')[1] == wdg2 ? "LV" : "TV";
+                                    string connP = (_transformerTest?.lblPrim ?? string.Empty).ToLower();
+                                    string connS = (lvtv == "LV"
+                                        ? _transformerTest?.lblSecondary
+                                        : string.Empty).ToLower();
+
+                                    string ynMode;
+                                    if (connP.Contains("delta") && connS.Contains("star"))
+                                        ynMode = cmbLVConnection.Text == "Ph - Ph" ? "PhPh" : "PhNe";
+                                    else if (connP.Contains("star") && connS.Contains("delta"))
+                                        ynMode = cmbHVConnection.Text == "Ph - Ph" ? "PhPh" : "PhNe";
+                                    else if (connP.Contains("delta") && connS.Contains("delta"))
+                                        ynMode = cmbHVConnection.Text == "Ph - Ph" ? "PhPh" : "PhNe";
+                                    else
+                                        ynMode = cmbLVConnection.Text == "Ph - Ph" ? "PhPh" : "PhNe";
+
+                                    RES.senddata("Res:Set:YNMode " + ynMode);
+                                    RES.senddata("Res:Set:Current HV," + CmbResCh1.Text.Trim());
+
+                                    if (lvtv == "LV")
+                                    {
+                                        RES.senddata("Res:Set:Current LV," + CmbResCH2.Text.Trim());
+                                        RES.senddata("Res:Set:Winding:Select HV-LV");
+                                    }
+                                    else
+                                    {
+                                        RES.senddata("Res:Set:Current TV," + CmbResCH2.Text.Trim());
+                                        RES.senddata("Res:Set:Winding:Select HV-TV");
+                                    }
+
+                                    RES.senddata("RemoteToLocal");
+                                    RES.senddata("Meas:Continue");
+                                }
+                            }
+                            else
+                            {
+                                string hvlvtv =
+                                    cmbWinding.Text == wdg1 ? "HV" :
+                                    cmbWinding.Text == wdg2 ? "LV" :
+                                    cmbWinding.Text == wdg3 ? "TV" : "";
+
+                                if (hvlvtv == "HV")
+                                {
+                                    RES.senddata("Res:Set:Winding:Select HV-LV");
+                                    RES.senddata("Res:Set:Current HV," + CmbResCh1.Text.Trim());
+                                    RES.senddata("Res:Set:YNMode " + (cmbHVConnection.Text == "Ph - Ph" ? "PhPh" : "PhNe"));
+                                }
+                                else if (hvlvtv == "LV")
+                                {
+                                    RES.senddata("Res:Set:Winding:Select HV-LV");
+                                    RES.senddata("Res:Set:Current LV," + CmbResCH2.Text.Trim());
+                                    RES.senddata("Res:Set:YNMode " + (cmbLVConnection.Text == "Ph - Ph" ? "PhPh" : "PhNe"));
+                                }
+                                else if (hvlvtv == "TV")
+                                {
+                                    RES.senddata("Res:Set:Winding:Select HV-TV");
+                                    RES.senddata("Res:Set:Current TV," + CmbResCH2.Text.Trim());
+                                    RES.senddata("Res:Set:YNMode " + (cmbLVConnection.Text == "Ph - Ph" ? "PhPh" : "PhNe"));
+                                }
+
+                                RES.senddata("RemoteToLocal");
+                                RES.senddata("Meas:Continue");
+                            }
+                            index = 1;
+                            ResStarted = true;
+                            break;
+                    }
+                }
+
+                PnlAutoWind.Visible = false;
+            }
+            catch (Exception ex)
+            {
+                MessageBox.Show(ex.Message);
+                _logger.LogError("TemperatureRiseTestForm.BtnOkAutoWind_Click", ex);
+            }
+        }
+
+        private void BtnCancelAutoWind_Click(object sender, EventArgs e)
+        {
+            try
+            {
+                list.Add("BtnCancelAutoWind_Click");
+
+                var reInstrument = _allInstruments
+                    .FirstOrDefault(i => i.InstrumentType == "RE" && i.IsEnabled);
+
+                if (reInstrument != null && reInstrument.Id != 34)
+                {
+                    if (_ctPanel?.ParamPlc == true)
+                    {
+                        string plcIp = UtilityClass.GetConfig("plcip");
+                        if (!string.IsNullOrWhiteSpace(plcIp))
+                        {
+                            plc = new PLCEthernetReadWrite(plcIp);
+                            plc.writeword("40003", 128);
+                        }
+                    }
+
+                    PnlAutoWind.Visible = false;
+                }
+
+                Timer2.Stop();
+            }
+            catch (Exception ex)
+            {
+                MessageBox.Show(ex.Message);
+                _logger.LogError("TemperatureRiseTestForm.BtnCancelAutoWind_Click", ex);
+            }
         }
 
         #endregion
@@ -4300,14 +5273,14 @@ namespace Transformer
             if (_dgTrt3Initialized) return;
 
             dgTrt3.Columns.Clear();
-            dgTrt3.Columns.Add("colWinding",  "Winding");
-            dgTrt3.Columns.Add("colRcold",    "R_cold (Ω)");
-            dgTrt3.Columns.Add("colTcold",    "θ_cold (°C)");
-            dgTrt3.Columns.Add("colR0",       "R₀ (Ω)");
+            dgTrt3.Columns.Add("colWinding", "Winding");
+            dgTrt3.Columns.Add("colRcold", "R_cold (Ω)");
+            dgTrt3.Columns.Add("colTcold", "θ_cold (°C)");
+            dgTrt3.Columns.Add("colR0", "R₀ (Ω)");
             dgTrt3.Columns.Add("colThetaHot", "θ_hot (°C)");
-            dgTrt3.Columns.Add("colTRise",    "Rise (°C)");
-            dgTrt3.Columns.Add("colLimit",    "Limit (°C)");
-            dgTrt3.Columns.Add("colResult",   "Result");
+            dgTrt3.Columns.Add("colTRise", "Rise (°C)");
+            dgTrt3.Columns.Add("colLimit", "Limit (°C)");
+            dgTrt3.Columns.Add("colResult", "Result");
 
             foreach (DataGridViewColumn col in dgTrt3.Columns)
                 col.ReadOnly = true;
@@ -4323,7 +5296,7 @@ namespace Transformer
                 dgTrt3.Rows.Clear();
 
                 string testKey = cmbKey.Text.Trim();
-                var tests  = await _temperatureRiseTestRepository.GetByTransformerTestIdAsync(GlobalState.BulkMainID);
+                var tests = await _temperatureRiseTestRepository.GetByTransformerTestIdAsync(GlobalState.BulkMainID);
                 var header = tests.FirstOrDefault(t =>
                     string.Equals(t.TestKey, testKey, StringComparison.OrdinalIgnoreCase));
 
@@ -4338,9 +5311,9 @@ namespace Transformer
                 }
 
                 // Otherwise calculate from R₀ values stored in ResistanceMeasurement
-                double K          = GetMetalConstant();
+                double K = GetMetalConstant();
                 double avgAmbient = GetAverageAmbientTemperature();
-                double limit      = ParseDouble(Txttemp2.Text);
+                double limit = ParseDouble(Txttemp2.Text);
 
                 var (wdg1, wdg2, wdg3) = GetWindingDescriptions();
                 var windingLabels = new List<string> { wdg1, wdg2 };
@@ -4364,9 +5337,9 @@ namespace Transformer
                     var (rCold, thetaCold) = await GetColdResistanceAsync(winding);
                     if (rCold == 0) continue;
 
-                    double thetaHot  = (r0 / rCold) * (thetaCold + K) - K;
+                    double thetaHot = (r0 / rCold) * (thetaCold + K) - K;
                     double thetaRise = thetaHot - avgAmbient;
-                    bool   pass      = thetaRise <= limit;
+                    bool pass = thetaRise <= limit;
 
                     int rowIdx = dgTrt3.Rows.Add();
                     dgTrt3.Rows[rowIdx].Cells[0].Value = winding;
@@ -4425,7 +5398,7 @@ namespace Transformer
             if (dgTrt.Rows.Count > 1)
             {
                 double first = ParseDouble(dgTrt.Rows[0].Cells[(int)ColumnIndex.tAvg_8].Value?.ToString());
-                double last  = ParseDouble(dgTrt.Rows[dgTrt.Rows.Count - 2].Cells[(int)ColumnIndex.tAvg_8].Value?.ToString());
+                double last = ParseDouble(dgTrt.Rows[dgTrt.Rows.Count - 2].Cells[(int)ColumnIndex.tAvg_8].Value?.ToString());
                 if (first > 0 && last > 0)
                     return (first + last) / 2.0;
             }
@@ -4461,10 +5434,10 @@ namespace Transformer
                 }
                 if (lastCRow == null) return;
 
-                double topOil     = ParseDouble(lastCRow.Cells[(int)ColumnIndex.TOPOil_13].Value?.ToString());
+                double topOil = ParseDouble(lastCRow.Cells[(int)ColumnIndex.TOPOil_13].Value?.ToString());
                 double topOilRise = topOil - avgAmbient;
-                double topLimit   = ParseDouble(Txttemp1.Text);
-                bool   topPass    = topOilRise <= topLimit;
+                double topLimit = ParseDouble(Txttemp1.Text);
+                bool topPass = topOilRise <= topLimit;
 
                 // TODO: bind to summary labels on Tab 3 if added in Designer
                 _ = topPass; // suppress unused warning until labels are added
@@ -4480,7 +5453,7 @@ namespace Transformer
             try
             {
                 string testKey = cmbKey.Text.Trim();
-                var tests  = await _temperatureRiseTestRepository.GetByTransformerTestIdAsync(GlobalState.BulkMainID);
+                var tests = await _temperatureRiseTestRepository.GetByTransformerTestIdAsync(GlobalState.BulkMainID);
                 var header = tests.FirstOrDefault(t =>
                     string.Equals(t.TestKey, testKey, StringComparison.OrdinalIgnoreCase));
 
@@ -4499,8 +5472,8 @@ namespace Transformer
                     det = new TemperatureDetermination
                     {
                         TemperatureRiseTestId = header.Id,
-                        Temperature1Header    = (decimal)ParseDouble(Txttemp1.Text),
-                        Temperature2Header    = (decimal)ParseDouble(Txttemp2.Text),
+                        Temperature1Header = (decimal)ParseDouble(Txttemp1.Text),
+                        Temperature2Header = (decimal)ParseDouble(Txttemp2.Text),
                     };
                     await _temperatureRiseTestRepository.AddTemperatureDeterminationAsync(det);
                 }
@@ -4508,7 +5481,7 @@ namespace Transformer
                 {
                     det.Temperature1Header = (decimal)ParseDouble(Txttemp1.Text);
                     det.Temperature2Header = (decimal)ParseDouble(Txttemp2.Text);
-                    det.ModifiedDate       = DateTime.Now;
+                    det.ModifiedDate = DateTime.Now;
                     await _temperatureRiseTestRepository.UpdateTemperatureDeterminationAsync(det);
                 }
 
@@ -4518,21 +5491,21 @@ namespace Transformer
                 {
                     if (row.IsNewRow) continue;
 
-                    double thetaHot  = ParseDouble(row.Cells[4].Value?.ToString());
+                    double thetaHot = ParseDouble(row.Cells[4].Value?.ToString());
                     double thetaRise = ParseDouble(row.Cells[5].Value?.ToString());
 
                     var reading = new TemperatureDeterminationReading
                     {
                         TemperatureDeterminationId = det.Id,
-                        Winding                    = row.Cells[0].Value?.ToString() ?? string.Empty,
-                        ColdResistance             = (decimal)ParseDouble(row.Cells[1].Value?.ToString()),
-                        ColdTemperature            = (decimal)ParseDouble(row.Cells[2].Value?.ToString()),
-                        HotResistance              = (decimal)ParseDouble(row.Cells[3].Value?.ToString()),
-                        AmbientTemperature         = (decimal)avgAmbient,
-                        MeanTemperatureRise        = (decimal)thetaHot,
-                        CorrectedTemperatureRise   = (decimal)thetaRise,
-                        LimitValue                 = (decimal)ParseDouble(row.Cells[6].Value?.ToString()),
-                        Result                     = row.Cells[7].Value?.ToString() ?? string.Empty,
+                        Winding = row.Cells[0].Value?.ToString() ?? string.Empty,
+                        ColdResistance = (decimal)ParseDouble(row.Cells[1].Value?.ToString()),
+                        ColdTemperature = (decimal)ParseDouble(row.Cells[2].Value?.ToString()),
+                        HotResistance = (decimal)ParseDouble(row.Cells[3].Value?.ToString()),
+                        AmbientTemperature = (decimal)avgAmbient,
+                        MeanTemperatureRise = (decimal)thetaHot,
+                        CorrectedTemperatureRise = (decimal)thetaRise,
+                        LimitValue = (decimal)ParseDouble(row.Cells[6].Value?.ToString()),
+                        Result = row.Cells[7].Value?.ToString() ?? string.Empty,
                     };
                     await _temperatureRiseTestRepository.AddTemperatureDeterminationReadingAsync(reading);
                 }
@@ -4582,5 +5555,91 @@ namespace Transformer
         }
 
         #endregion
+
+        private void BtnShowRatedP_Click(object sender, EventArgs e)
+        {
+            try
+            {
+                list.Add("BtnShowRatedP_Click");
+                if (BtnShowRatedP.Text.Contains("Show"))
+                {
+                    PnlRated.Height = 73;
+                    PnlRated.Width = 429;
+                    PnlRated.Location = new Point(6, 65);
+                    PnlRated.Visible = true;
+                    BtnShowRatedP.Text = "Show Rated Parameter";
+                }
+            }
+            catch (Exception ex)
+            {
+                _logger.LogError("TemperatureRiseTestForm.BtnShowRatedP_Click", ex);
+                MessageBox.Show(ex.Message);
+            }
+        }
+
+        private void BtnFODetails_Click(object sender, EventArgs e)
+        {
+            try
+            {
+                list.Add("BtnFODetails_Click");
+                PnlFODetails.Visible = true;
+                DGVFODetails.Columns[0].DefaultCellStyle.Alignment = DataGridViewContentAlignment.MiddleCenter;
+                PnlFODetails.BringToFront();
+                PnlFODetails.Location = new Point((this.Width - PnlFODetails.Width) / 2, (this.Height - PnlFODetails.Height) / 2);
+                BtnFODetails.Visible = false;
+            }
+            catch (Exception ex)
+            {
+                _logger.LogError("TemperatureRiseTestForm.BtnFODetails_Click", ex);
+                MessageBox.Show(ex.Message);
+            }
+        }
+
+        private void BtnClosePnlRated_Click(object sender, EventArgs e)
+        {
+            try
+            {
+                list.Add("BtnClosePnlRated_Click");
+                if (PnlRated.Visible)
+                    PnlRated.Visible = false;
+            }
+            catch (Exception ex)
+            {
+                _logger.LogError("TemperatureRiseTestForm.BtnClosePnlRated_Click", ex);
+                MessageBox.Show(ex.Message);
+            }
+        }
+
+        private async void BtnUploadImage_Click(object sender, EventArgs e)
+        {
+            try
+            {
+                list.Add("btnUploadImage_Click");
+                isEdit = true;
+                openFileDialog1.Filter = "Adobe Pdf Files (*.pdf)|*.pdf|JPEG|*.jpeg;*.jpg;*.jpe;*.jfif|PNG|*.png|GIF|*.gif|BITMAP|*.bmp|TIFF|*.tif;*.tiff|HEIC|*.heic";
+                string llkey = cmbKey.Text;
+
+                if (openFileDialog1.ShowDialog() != DialogResult.OK) return;
+
+                string filepath = openFileDialog1.FileNames[0];
+                string sFileName = openFileDialog1.SafeFileNames[0];
+
+                if (sFileName.EndsWith(".pdf") && openFileDialog1.FileNames.Length > 1)
+                {
+                    MessageBox.Show("Only one Pdf file can be uploaded.");
+                    return;
+                }
+
+                byte[] imagedata = File.ReadAllBytes(filepath);
+
+                bool updated = await _trtHeaderRepository.UpdateImageAsync(GlobalState.SerialNo, llkey, sFileName, imagedata);
+                MessageBox.Show(updated ? "File uploaded successfully." : "Please enter the data first.");
+            }
+            catch (Exception ex)
+            {
+                _logger.LogError("TemperatureRiseTestForm.BtnUploadImage_Click", ex);
+                MessageBox.Show(ex.Message);
+            }
+        }
     }
 }

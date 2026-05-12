@@ -183,5 +183,36 @@ namespace Transformer.Infrastructure.Repositories
             _context.TemperatureDeterminationReadings.RemoveRange(readings);
             await _context.SaveChangesAsync();
         }
+
+        // ---- Image upload ----
+
+        public async Task<bool> UpdateImageAsync(int id, string fileName, byte[] imageData)
+        {
+            var header = await _context.TemperatureRiseTests.FindAsync(id);
+            if (header == null) return false;
+            header.FileName = fileName;
+            header.UploadedImage = imageData;
+            header.ModifiedDate = DateTime.Now;
+            await _context.SaveChangesAsync();
+            return true;
+        }
+
+        public async Task<(string? FileName, byte[]? ImageData)> GetImageAsync(int id)
+        {
+            var header = await _context.TemperatureRiseTests
+                .AsNoTracking()
+                .Where(t => t.Id == id)
+                .Select(t => new { t.FileName, t.UploadedImage })
+                .FirstOrDefaultAsync();
+            return (header?.FileName, header?.UploadedImage);
+        }
+
+        public async Task<TemperatureRiseTest?> GetByTestKeyAsync(int transformerTestId, string testKey)
+        {
+            return await _context.TemperatureRiseTests
+                .FirstOrDefaultAsync(t =>
+                    t.TransformerTestId == transformerTestId &&
+                    t.TestKey == testKey);
+        }
     }
 }

@@ -31,6 +31,12 @@
     <Reference Include="ModComTCP">
       <HintPath>bin\Debug\net8.0-windows\ModComTCP.dll</HintPath>
     </Reference>
+    <Reference Include="ModbusTCP">
+      <HintPath>bin\Debug\net8.0-windows\ModbusTCP.dll</HintPath>
+    </Reference>
+    <Reference Include="GPIB_USB_HS_PL">
+      <HintPath>bin\Debug\net8.0-windows\GPIB_USB_HS_PL.dll</HintPath>
+    </Reference>
     <Reference Include="TmctlAPINet">
       <HintPath>bin\Debug\net8.0-windows\TmctlAPINet.dll</HintPath>
       <Private>true</Private>

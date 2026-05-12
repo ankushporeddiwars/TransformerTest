@@ -571,7 +571,8 @@ namespace Transformer
             var xr = _serviceProvider.GetRequiredService<ITransformerRepository>();
             var ins = _serviceProvider.GetRequiredService<InstrumentSettingsService>();
             var ch = _serviceProvider.GetRequiredService<Transformer.Applications.Interfaces.ITblChanelRepository>();
-            return new TemperatureRiseTestForm(tr, xr, md, ins, ch, _logger);
+            var trtHdr = _serviceProvider.GetRequiredService<Transformer.Applications.Interfaces.ITrtHeaderRepository>();
+            return new TemperatureRiseTestForm(tr, trtHdr, xr, md, ins, ch, _logger);
         }
 
         private Form CreateInstrumentSettingsForm() =>

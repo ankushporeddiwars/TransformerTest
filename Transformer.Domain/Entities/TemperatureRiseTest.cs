@@ -115,14 +115,17 @@ namespace Transformer.Domain.Entities
         [StringLength(100)]
         public string ModifiedBy { get; set; } = string.Empty;
 
+        // Image upload fields
+        [StringLength(260)]
+        public string? FileName { get; set; }
+
+        public byte[]? UploadedImage { get; set; }
+
         // Navigation property
         [ForeignKey("TransformerTestId")]
         public virtual TransformerTest TransformerTest { get; set; } = null!;
 
-        // Collection navigation property for test readings
         public virtual ICollection<TemperatureRiseTestReading> TestReadings { get; set; } = new List<TemperatureRiseTestReading>();
-
-        // Navigation properties for related entities
         public virtual ICollection<ResistanceMeasurement> ResistanceMeasurements { get; set; } = new List<ResistanceMeasurement>();
         public virtual ICollection<TemperatureDetermination> TemperatureDeterminations { get; set; } = new List<TemperatureDetermination>();
     }

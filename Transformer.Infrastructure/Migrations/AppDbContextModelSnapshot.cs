@@ -1784,6 +1784,526 @@ namespace Transformer.Infrastructure.Migrations
                     b.ToTable("ResistanceMeasurementReadings");
                 });
 
+            modelBuilder.Entity("Transformer.Domain.Entities.ShrtTrtDetail", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("int");
+
+                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("Id"));
+
+                    b.Property<string>("Bottom")
+                        .HasMaxLength(50)
+                        .HasColumnType("nvarchar(50)")
+                        .HasColumnName("Bottom");
+
+                    b.Property<string>("CoolInletTemp1")
+                        .HasMaxLength(50)
+                        .HasColumnType("nvarchar(50)")
+                        .HasColumnName("cool_inlet_temp1");
+
+                    b.Property<string>("CoolInletTemp2")
+                        .HasMaxLength(50)
+                        .HasColumnType("nvarchar(50)")
+                        .HasColumnName("cool_inlet_temp2");
+
+                    b.Property<string>("CoolOutletTemp1")
+                        .HasMaxLength(50)
+                        .HasColumnType("nvarchar(50)")
+                        .HasColumnName("cool_outlet_temp1");
+
+                    b.Property<string>("CoolOutletTemp2")
+                        .HasMaxLength(50)
+                        .HasColumnType("nvarchar(50)")
+                        .HasColumnName("cool_outlet_temp2");
+
+                    b.Property<string>("CoolType")
+                        .HasMaxLength(50)
+                        .HasColumnType("nvarchar(50)")
+                        .HasColumnName("cool_type");
+
+                    b.Property<string>("Ct1")
+                        .HasMaxLength(50)
+                        .HasColumnType("nvarchar(50)")
+                        .HasColumnName("ct1");
+
+                    b.Property<string>("Ct2")
+                        .HasMaxLength(50)
+                        .HasColumnType("nvarchar(50)")
+                        .HasColumnName("ct2");
+
+                    b.Property<string>("Ct3")
+                        .HasMaxLength(50)
+                        .HasColumnType("nvarchar(50)")
+                        .HasColumnName("ct3");
+
+                    b.Property<string>("Current1")
+                        .HasMaxLength(50)
+                        .HasColumnType("nvarchar(50)")
+                        .HasColumnName("current1");
+
+                    b.Property<string>("Dry")
+                        .HasMaxLength(10)
+                        .HasColumnType("nvarchar(10)")
+                        .HasColumnName("dry");
+
+                    b.Property<string>("Dty")
+                        .HasMaxLength(50)
+                        .HasColumnType("nvarchar(50)")
+                        .HasColumnName("dty");
+
+                    b.Property<string>("Dual")
+                        .HasMaxLength(50)
+                        .HasColumnType("nvarchar(50)")
+                        .HasColumnName("dual");
+
+                    b.Property<string>("FlagFrm")
+                        .HasMaxLength(50)
+                        .HasColumnType("nvarchar(50)")
+                        .HasColumnName("FlagFrm");
+
+                    b.Property<string>("LlKey")
+                        .HasMaxLength(50)
+                        .HasColumnType("nvarchar(50)")
+                        .HasColumnName("ll_key");
+
+                    b.Property<string>("Mcurr")
+                        .HasMaxLength(50)
+                        .HasColumnType("nvarchar(50)")
+                        .HasColumnName("mcurr");
+
+                    b.Property<string>("Mloss")
+                        .HasMaxLength(50)
+                        .HasColumnType("nvarchar(50)")
+                        .HasColumnName("mloss");
+
+                    b.Property<string>("Mvol")
+                        .HasMaxLength(50)
+                        .HasColumnType("nvarchar(50)")
+                        .HasColumnName("mvol");
+
+                    b.Property<float?>("PIndex")
+                        .HasColumnType("real")
+                        .HasColumnName("pindex");
+
+                    b.Property<string>("PKey")
+                        .HasMaxLength(50)
+                        .HasColumnType("nvarchar(50)")
+                        .HasColumnName("pkey");
+
+                    b.Property<string>("PType")
+                        .HasMaxLength(50)
+                        .HasColumnType("nvarchar(50)")
+                        .HasColumnName("ptype");
+
+                    b.Property<string>("RCurr")
+                        .HasMaxLength(50)
+                        .HasColumnType("nvarchar(50)")
+                        .HasColumnName("rcurr");
+
+                    b.Property<string>("T1")
+                        .HasMaxLength(50)
+                        .HasColumnType("nvarchar(50)")
+                        .HasColumnName("t1");
+
+                    b.Property<string>("T2")
+                        .HasMaxLength(50)
+                        .HasColumnType("nvarchar(50)")
+                        .HasColumnName("t2");
+
+                    b.Property<string>("T3")
+                        .HasMaxLength(50)
+                        .HasColumnType("nvarchar(50)")
+                        .HasColumnName("t3");
+
+                    b.Property<string>("T4")
+                        .HasMaxLength(50)
+                        .HasColumnType("nvarchar(50)")
+                        .HasColumnName("t4");
+
+                    b.Property<double?>("Tavg")
+                        .HasColumnType("float")
+                        .HasColumnName("tavg");
+
+                    b.Property<DateTime?>("TestDate")
+                        .HasColumnType("datetime2")
+                        .HasColumnName("testdate");
+
+                    b.Property<string>("Time1")
+                        .HasMaxLength(50)
+                        .HasColumnType("nvarchar(50)")
+                        .HasColumnName("time1");
+
+                    b.Property<string>("TopOilTemp")
+                        .HasMaxLength(50)
+                        .HasColumnType("nvarchar(50)")
+                        .HasColumnName("top_oil_temp");
+
+                    b.Property<string>("TrSrNo")
+                        .HasMaxLength(50)
+                        .HasColumnType("nvarchar(50)")
+                        .HasColumnName("trsrno");
+
+                    b.Property<string>("Vrms")
+                        .HasMaxLength(50)
+                        .HasColumnType("nvarchar(50)")
+                        .HasColumnName("vrms");
+
+                    b.Property<string>("W1")
+                        .HasMaxLength(50)
+                        .HasColumnType("nvarchar(50)")
+                        .HasColumnName("w1");
+
+                    b.Property<string>("W2")
+                        .HasMaxLength(50)
+                        .HasColumnType("nvarchar(50)")
+                        .HasColumnName("w2");
+
+                    b.Property<string>("W3")
+                        .HasMaxLength(50)
+                        .HasColumnType("nvarchar(50)")
+                        .HasColumnName("w3");
+
+                    b.Property<string>("WindShortCir")
+                        .HasMaxLength(50)
+                        .HasColumnType("nvarchar(50)")
+                        .HasColumnName("wind_short_cir");
+
+                    b.Property<string>("WindSupp")
+                        .HasMaxLength(50)
+                        .HasColumnType("nvarchar(50)")
+                        .HasColumnName("wind_supp");
+
+                    b.Property<float?>("WlFlag")
+                        .HasColumnType("real")
+                        .HasColumnName("wlflag");
+
+                    b.Property<string>("Wo1")
+                        .HasMaxLength(50)
+                        .HasColumnType("nvarchar(50)")
+                        .HasColumnName("wo1");
+
+                    b.Property<string>("Wo2")
+                        .HasMaxLength(50)
+                        .HasColumnType("nvarchar(50)")
+                        .HasColumnName("wo2");
+
+                    b.Property<string>("Wo3")
+                        .HasMaxLength(50)
+                        .HasColumnType("nvarchar(50)")
+                        .HasColumnName("wo3");
+
+                    b.Property<string>("Wo4")
+                        .HasMaxLength(50)
+                        .HasColumnType("nvarchar(50)")
+                        .HasColumnName("wo4");
+
+                    b.Property<string>("Wo5")
+                        .HasMaxLength(50)
+                        .HasColumnType("nvarchar(50)")
+                        .HasColumnName("wo5");
+
+                    b.Property<string>("Wo6")
+                        .HasMaxLength(50)
+                        .HasColumnType("nvarchar(50)")
+                        .HasColumnName("wo6");
+
+                    b.HasKey("Id");
+
+                    b.ToTable("shrt_trt_detail");
+                });
+
+            modelBuilder.Entity("Transformer.Domain.Entities.ShrtTrtHeader", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("int");
+
+                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("Id"));
+
+                    b.Property<bool?>("AcceptanceCheck")
+                        .HasColumnType("bit")
+                        .HasColumnName("AcceptanceCheck");
+
+                    b.Property<string>("AcceptanceCriteria")
+                        .HasMaxLength(50)
+                        .HasColumnType("nvarchar(50)")
+                        .HasColumnName("AcceptanceCriteria");
+
+                    b.Property<bool?>("ChkT3")
+                        .HasColumnType("bit")
+                        .HasColumnName("ChkT3");
+
+                    b.Property<bool?>("ChkT4")
+                        .HasColumnType("bit")
+                        .HasColumnName("ChkT4");
+
+                    b.Property<string>("Cool")
+                        .HasMaxLength(50)
+                        .HasColumnType("nvarchar(50)")
+                        .HasColumnName("cool");
+
+                    b.Property<string>("CoolFlag")
+                        .HasMaxLength(50)
+                        .HasColumnType("nvarchar(50)")
+                        .HasColumnName("cool_flag");
+
+                    b.Property<string>("CoolType")
+                        .HasMaxLength(50)
+                        .HasColumnType("nvarchar(50)")
+                        .HasColumnName("cool_type");
+
+                    b.Property<bool?>("CoolerBit")
+                        .HasColumnType("bit")
+                        .HasColumnName("coolerbit");
+
+                    b.Property<string>("Ctr")
+                        .HasMaxLength(50)
+                        .HasColumnType("nvarchar(50)")
+                        .HasColumnName("ctr");
+
+                    b.Property<string>("Dry")
+                        .HasMaxLength(10)
+                        .HasColumnType("nvarchar(10)")
+                        .HasColumnName("dry");
+
+                    b.Property<string>("Dual")
+                        .HasMaxLength(50)
+                        .HasColumnType("nvarchar(50)")
+                        .HasColumnName("dual");
+
+                    b.Property<double?>("Factor")
+                        .HasColumnType("float")
+                        .HasColumnName("factor");
+
+                    b.Property<int?>("Fans")
+                        .HasColumnType("int")
+                        .HasColumnName("Fans");
+
+                    b.Property<string>("FlagFrm")
+                        .HasMaxLength(50)
+                        .HasColumnType("nvarchar(50)")
+                        .HasColumnName("FlagFrm");
+
+                    b.Property<string>("GvRating")
+                        .HasMaxLength(50)
+                        .HasColumnType("nvarchar(50)")
+                        .HasColumnName("gv_rating");
+
+                    b.Property<float?>("HFlag")
+                        .HasColumnType("real")
+                        .HasColumnName("hflag");
+
+                    b.Property<string>("HotRes")
+                        .HasMaxLength(50)
+                        .HasColumnType("nvarchar(50)")
+                        .HasColumnName("hotres");
+
+                    b.Property<string>("HotRes1")
+                        .HasMaxLength(50)
+                        .HasColumnType("nvarchar(50)")
+                        .HasColumnName("hotres1");
+
+                    b.Property<string>("HotRes2")
+                        .HasMaxLength(50)
+                        .HasColumnType("nvarchar(50)")
+                        .HasColumnName("hotres2");
+
+                    b.Property<double?>("HsFact")
+                        .HasColumnType("float")
+                        .HasColumnName("hsfact");
+
+                    b.Property<string>("Hstr")
+                        .HasMaxLength(50)
+                        .HasColumnType("nvarchar(50)")
+                        .HasColumnName("hstr");
+
+                    b.Property<string>("Int1")
+                        .HasMaxLength(50)
+                        .HasColumnType("nvarchar(50)")
+                        .HasColumnName("int1");
+
+                    b.Property<string>("LlKey")
+                        .HasMaxLength(50)
+                        .HasColumnType("nvarchar(50)")
+                        .HasColumnName("ll_key");
+
+                    b.Property<string>("Mll")
+                        .HasMaxLength(50)
+                        .HasColumnType("nvarchar(50)")
+                        .HasColumnName("mll");
+
+                    b.Property<string>("Mnll")
+                        .HasMaxLength(50)
+                        .HasColumnType("nvarchar(50)")
+                        .HasColumnName("mnll");
+
+                    b.Property<string>("Mwtr")
+                        .HasMaxLength(50)
+                        .HasColumnType("nvarchar(50)")
+                        .HasColumnName("mwtr");
+
+                    b.Property<string>("OtRes")
+                        .HasMaxLength(50)
+                        .HasColumnType("nvarchar(50)")
+                        .HasColumnName("otres");
+
+                    b.Property<string>("OtRes1")
+                        .HasMaxLength(50)
+                        .HasColumnType("nvarchar(50)")
+                        .HasColumnName("otres1");
+
+                    b.Property<string>("OtRes2")
+                        .HasMaxLength(50)
+                        .HasColumnType("nvarchar(50)")
+                        .HasColumnName("otres2");
+
+                    b.Property<string>("Ptr")
+                        .HasMaxLength(50)
+                        .HasColumnType("nvarchar(50)")
+                        .HasColumnName("ptr");
+
+                    b.Property<bool?>("PtrCtrFlag")
+                        .HasColumnType("bit")
+                        .HasColumnName("ptrctrflag");
+
+                    b.Property<bool?>("PtrCtrPa")
+                        .HasColumnType("bit")
+                        .HasColumnName("ptrctrpa");
+
+                    b.Property<string>("RCurr")
+                        .HasMaxLength(50)
+                        .HasColumnType("nvarchar(50)")
+                        .HasColumnName("rcurr");
+
+                    b.Property<int?>("Radiators")
+                        .HasColumnType("int")
+                        .HasColumnName("Radiators");
+
+                    b.Property<string>("Rating")
+                        .HasMaxLength(50)
+                        .HasColumnType("nvarchar(50)")
+                        .HasColumnName("rating");
+
+                    b.Property<string>("Shutdown1")
+                        .HasMaxLength(150)
+                        .HasColumnType("nvarchar(150)")
+                        .HasColumnName("shutdown1");
+
+                    b.Property<string>("Shutdown2")
+                        .HasMaxLength(150)
+                        .HasColumnType("nvarchar(150)")
+                        .HasColumnName("shutdown2");
+
+                    b.Property<string>("Shutdown3")
+                        .HasMaxLength(150)
+                        .HasColumnType("nvarchar(150)")
+                        .HasColumnName("shutdown3");
+
+                    b.Property<string>("SymGv")
+                        .HasMaxLength(50)
+                        .HasColumnType("nvarchar(50)")
+                        .HasColumnName("sym_gv");
+
+                    b.Property<float?>("TFrq")
+                        .HasColumnType("real")
+                        .HasColumnName("tfrq");
+
+                    b.Property<string>("Tcp")
+                        .HasMaxLength(50)
+                        .HasColumnType("nvarchar(50)")
+                        .HasColumnName("tcp");
+
+                    b.Property<DateTime?>("TestDate")
+                        .HasColumnType("datetime2")
+                        .HasColumnName("testdate");
+
+                    b.Property<bool?>("TestPassedCheck")
+                        .HasColumnType("bit")
+                        .HasColumnName("TestPassedCheck");
+
+                    b.Property<string>("Tll")
+                        .HasMaxLength(50)
+                        .HasColumnType("nvarchar(50)")
+                        .HasColumnName("tll");
+
+                    b.Property<string>("Totr")
+                        .HasMaxLength(50)
+                        .HasColumnType("nvarchar(50)")
+                        .HasColumnName("totr");
+
+                    b.Property<string>("TrSrNo")
+                        .HasMaxLength(50)
+                        .HasColumnType("nvarchar(50)")
+                        .HasColumnName("trsrno");
+
+                    b.Property<bool?>("W2Meter")
+                        .HasColumnType("bit")
+                        .HasColumnName("w2meter");
+
+                    b.Property<string>("WType")
+                        .HasMaxLength(20)
+                        .HasColumnType("nvarchar(20)")
+                        .HasColumnName("wtype");
+
+                    b.Property<string>("Wh1")
+                        .HasMaxLength(50)
+                        .HasColumnType("nvarchar(50)")
+                        .HasColumnName("wh1");
+
+                    b.Property<string>("Wh2")
+                        .HasMaxLength(50)
+                        .HasColumnType("nvarchar(50)")
+                        .HasColumnName("wh2");
+
+                    b.Property<string>("Wh3")
+                        .HasMaxLength(50)
+                        .HasColumnType("nvarchar(50)")
+                        .HasColumnName("wh3");
+
+                    b.Property<string>("Wh4")
+                        .HasMaxLength(50)
+                        .HasColumnType("nvarchar(50)")
+                        .HasColumnName("wh4");
+
+                    b.Property<string>("WindShortCir")
+                        .HasMaxLength(50)
+                        .HasColumnType("nvarchar(50)")
+                        .HasColumnName("wind_short_cir");
+
+                    b.Property<string>("WindSupp")
+                        .HasMaxLength(50)
+                        .HasColumnType("nvarchar(50)")
+                        .HasColumnName("wind_supp");
+
+                    b.Property<float?>("WlFlag")
+                        .HasColumnType("real")
+                        .HasColumnName("wlflag");
+
+                    b.Property<float?>("Wo")
+                        .HasColumnType("real")
+                        .HasColumnName("wo");
+
+                    b.Property<string>("WtRes")
+                        .HasMaxLength(50)
+                        .HasColumnType("nvarchar(50)")
+                        .HasColumnName("wtres");
+
+                    b.Property<string>("WtRes1")
+                        .HasMaxLength(50)
+                        .HasColumnType("nvarchar(50)")
+                        .HasColumnName("wtres1");
+
+                    b.Property<string>("WtRes2")
+                        .HasMaxLength(50)
+                        .HasColumnType("nvarchar(50)")
+                        .HasColumnName("wtres2");
+
+                    b.HasKey("Id");
+
+                    b.ToTable("shrt_trt_header");
+                });
+
             modelBuilder.Entity("Transformer.Domain.Entities.TOrderTAT", b =>
                 {
                     b.Property<int>("Id")
@@ -2374,6 +2894,1089 @@ namespace Transformer.Infrastructure.Migrations
                     b.ToTable("scanner");
                 });
 
+            modelBuilder.Entity("Transformer.Domain.Entities.TempTrtDet", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("int");
+
+                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("Id"));
+
+                    b.Property<string>("ApproveName")
+                        .HasMaxLength(50)
+                        .HasColumnType("nvarchar(50)")
+                        .HasColumnName("approvename");
+
+                    b.Property<string>("CName1")
+                        .HasMaxLength(50)
+                        .HasColumnType("nvarchar(50)")
+                        .HasColumnName("cname1");
+
+                    b.Property<string>("CName2")
+                        .HasMaxLength(50)
+                        .HasColumnType("nvarchar(50)")
+                        .HasColumnName("cname2");
+
+                    b.Property<string>("CName3")
+                        .HasMaxLength(50)
+                        .HasColumnType("nvarchar(50)")
+                        .HasColumnName("cname3");
+
+                    b.Property<string>("CName4")
+                        .HasMaxLength(50)
+                        .HasColumnType("nvarchar(50)")
+                        .HasColumnName("cname4");
+
+                    b.Property<string>("City")
+                        .HasMaxLength(50)
+                        .HasColumnType("nvarchar(50)")
+                        .HasColumnName("City");
+
+                    b.Property<string>("Clause")
+                        .HasMaxLength(250)
+                        .HasColumnType("nvarchar(250)")
+                        .HasColumnName("clause");
+
+                    b.Property<string>("CustRef")
+                        .HasMaxLength(200)
+                        .HasColumnType("nvarchar(200)")
+                        .HasColumnName("custref");
+
+                    b.Property<string>("F1")
+                        .HasMaxLength(50)
+                        .HasColumnType("nvarchar(50)")
+                        .HasColumnName("F1");
+
+                    b.Property<string>("F10")
+                        .HasMaxLength(50)
+                        .HasColumnType("nvarchar(50)")
+                        .HasColumnName("F10");
+
+                    b.Property<string>("F11")
+                        .HasMaxLength(50)
+                        .HasColumnType("nvarchar(50)")
+                        .HasColumnName("F11");
+
+                    b.Property<string>("F12")
+                        .HasMaxLength(50)
+                        .HasColumnType("nvarchar(50)")
+                        .HasColumnName("F12");
+
+                    b.Property<string>("F13")
+                        .HasMaxLength(50)
+                        .HasColumnType("nvarchar(50)")
+                        .HasColumnName("F13");
+
+                    b.Property<string>("F14")
+                        .HasMaxLength(50)
+                        .HasColumnType("nvarchar(50)")
+                        .HasColumnName("F14");
+
+                    b.Property<string>("F15")
+                        .HasMaxLength(50)
+                        .HasColumnType("nvarchar(50)")
+                        .HasColumnName("F15");
+
+                    b.Property<string>("F2")
+                        .HasMaxLength(255)
+                        .HasColumnType("nvarchar(255)")
+                        .HasColumnName("F2");
+
+                    b.Property<string>("F3")
+                        .HasMaxLength(50)
+                        .HasColumnType("nvarchar(50)")
+                        .HasColumnName("F3");
+
+                    b.Property<string>("F4")
+                        .HasMaxLength(50)
+                        .HasColumnType("nvarchar(50)")
+                        .HasColumnName("F4");
+
+                    b.Property<string>("F5")
+                        .HasMaxLength(50)
+                        .HasColumnType("nvarchar(50)")
+                        .HasColumnName("F5");
+
+                    b.Property<string>("F6")
+                        .HasMaxLength(50)
+                        .HasColumnType("nvarchar(50)")
+                        .HasColumnName("F6");
+
+                    b.Property<string>("F7")
+                        .HasMaxLength(50)
+                        .HasColumnType("nvarchar(50)")
+                        .HasColumnName("F7");
+
+                    b.Property<string>("F8")
+                        .HasMaxLength(50)
+                        .HasColumnType("nvarchar(50)")
+                        .HasColumnName("F8");
+
+                    b.Property<string>("F9")
+                        .HasMaxLength(50)
+                        .HasColumnType("nvarchar(50)")
+                        .HasColumnName("F9");
+
+                    b.Property<string>("Field1")
+                        .HasMaxLength(50)
+                        .HasColumnType("nvarchar(50)")
+                        .HasColumnName("Field1");
+
+                    b.Property<string>("Field2")
+                        .HasMaxLength(50)
+                        .HasColumnType("nvarchar(50)")
+                        .HasColumnName("Field2");
+
+                    b.Property<byte[]>("Logo")
+                        .HasColumnType("varbinary(max)")
+                        .HasColumnName("logo");
+
+                    b.Property<float?>("PIndex")
+                        .HasColumnType("real")
+                        .HasColumnName("pindex");
+
+                    b.Property<string>("PType")
+                        .HasMaxLength(50)
+                        .HasColumnType("nvarchar(50)")
+                        .HasColumnName("ptype");
+
+                    b.Property<string>("Result")
+                        .HasMaxLength(50)
+                        .HasColumnType("nvarchar(50)")
+                        .HasColumnName("result");
+
+                    b.Property<string>("RevNo")
+                        .HasMaxLength(50)
+                        .HasColumnType("nvarchar(50)")
+                        .HasColumnName("revno");
+
+                    b.Property<string>("Sd")
+                        .HasMaxLength(50)
+                        .HasColumnType("nvarchar(50)")
+                        .HasColumnName("sd");
+
+                    b.Property<string>("T1")
+                        .HasMaxLength(50)
+                        .HasColumnType("nvarchar(50)")
+                        .HasColumnName("t1");
+
+                    b.Property<string>("T2")
+                        .HasMaxLength(50)
+                        .HasColumnType("nvarchar(50)")
+                        .HasColumnName("t2");
+
+                    b.Property<string>("T3")
+                        .HasMaxLength(50)
+                        .HasColumnType("nvarchar(50)")
+                        .HasColumnName("t3");
+
+                    b.Property<string>("Term")
+                        .HasMaxLength(50)
+                        .HasColumnType("nvarchar(50)")
+                        .HasColumnName("term");
+
+                    b.Property<string>("TestClause")
+                        .HasMaxLength(250)
+                        .HasColumnType("nvarchar(250)")
+                        .HasColumnName("testclause");
+
+                    b.Property<DateTime?>("TestDate")
+                        .HasColumnType("datetime2")
+                        .HasColumnName("testdate");
+
+                    b.Property<string>("TestName")
+                        .HasMaxLength(50)
+                        .HasColumnType("nvarchar(50)")
+                        .HasColumnName("testname");
+
+                    b.Property<string>("TrSrNo")
+                        .HasMaxLength(50)
+                        .HasColumnType("nvarchar(50)")
+                        .HasColumnName("trsrno");
+
+                    b.Property<string>("WorkNo")
+                        .HasMaxLength(250)
+                        .HasColumnType("nvarchar(250)")
+                        .HasColumnName("workno");
+
+                    b.HasKey("Id");
+
+                    b.ToTable("temp_trt_det");
+                });
+
+            modelBuilder.Entity("Transformer.Domain.Entities.TempTrtDetail", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("int");
+
+                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("Id"));
+
+                    b.Property<string>("ApproveName")
+                        .HasMaxLength(50)
+                        .HasColumnType("nvarchar(50)")
+                        .HasColumnName("approvename");
+
+                    b.Property<string>("CB1")
+                        .HasMaxLength(100)
+                        .HasColumnType("nvarchar(100)")
+                        .HasColumnName("CB1");
+
+                    b.Property<string>("CB2")
+                        .HasMaxLength(100)
+                        .HasColumnType("nvarchar(100)")
+                        .HasColumnName("CB2");
+
+                    b.Property<string>("CB3")
+                        .HasMaxLength(100)
+                        .HasColumnType("nvarchar(100)")
+                        .HasColumnName("CB3");
+
+                    b.Property<string>("CName1")
+                        .HasMaxLength(50)
+                        .HasColumnType("nvarchar(50)")
+                        .HasColumnName("cname1");
+
+                    b.Property<string>("CName2")
+                        .HasMaxLength(50)
+                        .HasColumnType("nvarchar(50)")
+                        .HasColumnName("cname2");
+
+                    b.Property<string>("CName3")
+                        .HasMaxLength(50)
+                        .HasColumnType("nvarchar(50)")
+                        .HasColumnName("cname3");
+
+                    b.Property<string>("CName4")
+                        .HasMaxLength(50)
+                        .HasColumnType("nvarchar(50)")
+                        .HasColumnName("cname4");
+
+                    b.Property<string>("Clause")
+                        .HasMaxLength(250)
+                        .HasColumnType("nvarchar(250)")
+                        .HasColumnName("clause");
+
+                    b.Property<string>("CustRef")
+                        .HasMaxLength(200)
+                        .HasColumnType("nvarchar(200)")
+                        .HasColumnName("custref");
+
+                    b.Property<string>("F1")
+                        .HasMaxLength(50)
+                        .HasColumnType("nvarchar(50)")
+                        .HasColumnName("F1");
+
+                    b.Property<string>("F10")
+                        .HasMaxLength(50)
+                        .HasColumnType("nvarchar(50)")
+                        .HasColumnName("F10");
+
+                    b.Property<string>("F11")
+                        .HasMaxLength(50)
+                        .HasColumnType("nvarchar(50)")
+                        .HasColumnName("F11");
+
+                    b.Property<string>("F12")
+                        .HasMaxLength(50)
+                        .HasColumnType("nvarchar(50)")
+                        .HasColumnName("F12");
+
+                    b.Property<string>("F13")
+                        .HasMaxLength(50)
+                        .HasColumnType("nvarchar(50)")
+                        .HasColumnName("F13");
+
+                    b.Property<string>("F14")
+                        .HasMaxLength(50)
+                        .HasColumnType("nvarchar(50)")
+                        .HasColumnName("F14");
+
+                    b.Property<string>("F15")
+                        .HasMaxLength(50)
+                        .HasColumnType("nvarchar(50)")
+                        .HasColumnName("F15");
+
+                    b.Property<string>("F16")
+                        .HasMaxLength(50)
+                        .HasColumnType("nvarchar(50)")
+                        .HasColumnName("F16");
+
+                    b.Property<string>("F17")
+                        .HasMaxLength(50)
+                        .HasColumnType("nvarchar(50)")
+                        .HasColumnName("F17");
+
+                    b.Property<string>("F18")
+                        .HasMaxLength(50)
+                        .HasColumnType("nvarchar(50)")
+                        .HasColumnName("F18");
+
+                    b.Property<string>("F19")
+                        .HasMaxLength(50)
+                        .HasColumnType("nvarchar(50)")
+                        .HasColumnName("F19");
+
+                    b.Property<string>("F2")
+                        .HasMaxLength(50)
+                        .HasColumnType("nvarchar(50)")
+                        .HasColumnName("F2");
+
+                    b.Property<string>("F20")
+                        .HasMaxLength(50)
+                        .HasColumnType("nvarchar(50)")
+                        .HasColumnName("F20");
+
+                    b.Property<string>("F205")
+                        .HasMaxLength(50)
+                        .HasColumnType("nvarchar(50)")
+                        .HasColumnName("F205");
+
+                    b.Property<string>("F21")
+                        .HasMaxLength(50)
+                        .HasColumnType("nvarchar(50)")
+                        .HasColumnName("F21");
+
+                    b.Property<string>("F22")
+                        .HasMaxLength(50)
+                        .HasColumnType("nvarchar(50)")
+                        .HasColumnName("F22");
+
+                    b.Property<string>("F23")
+                        .HasMaxLength(100)
+                        .HasColumnType("nvarchar(100)")
+                        .HasColumnName("f23");
+
+                    b.Property<string>("F24")
+                        .HasMaxLength(100)
+                        .HasColumnType("nvarchar(100)")
+                        .HasColumnName("f24");
+
+                    b.Property<string>("F3")
+                        .HasMaxLength(50)
+                        .HasColumnType("nvarchar(50)")
+                        .HasColumnName("F3");
+
+                    b.Property<string>("F4")
+                        .HasMaxLength(50)
+                        .HasColumnType("nvarchar(50)")
+                        .HasColumnName("F4");
+
+                    b.Property<string>("F5")
+                        .HasMaxLength(50)
+                        .HasColumnType("nvarchar(50)")
+                        .HasColumnName("F5");
+
+                    b.Property<string>("F6")
+                        .HasMaxLength(50)
+                        .HasColumnType("nvarchar(50)")
+                        .HasColumnName("F6");
+
+                    b.Property<string>("F7")
+                        .HasMaxLength(50)
+                        .HasColumnType("nvarchar(50)")
+                        .HasColumnName("F7");
+
+                    b.Property<string>("F8")
+                        .HasMaxLength(50)
+                        .HasColumnType("nvarchar(50)")
+                        .HasColumnName("F8");
+
+                    b.Property<string>("F9")
+                        .HasMaxLength(50)
+                        .HasColumnType("nvarchar(50)")
+                        .HasColumnName("F9");
+
+                    b.Property<string>("FTopOil2")
+                        .HasMaxLength(50)
+                        .HasColumnType("nvarchar(50)")
+                        .HasColumnName("fTopOil2");
+
+                    b.Property<string>("FTopOil3")
+                        .HasMaxLength(50)
+                        .HasColumnType("nvarchar(50)")
+                        .HasColumnName("fTopOil3");
+
+                    b.Property<string>("Fo1")
+                        .HasMaxLength(100)
+                        .HasColumnType("nvarchar(100)")
+                        .HasColumnName("fo1");
+
+                    b.Property<string>("Fo10")
+                        .HasMaxLength(200)
+                        .HasColumnType("nvarchar(200)")
+                        .HasColumnName("fo10");
+
+                    b.Property<string>("Fo11")
+                        .HasMaxLength(200)
+                        .HasColumnType("nvarchar(200)")
+                        .HasColumnName("fo11");
+
+                    b.Property<string>("Fo12")
+                        .HasMaxLength(200)
+                        .HasColumnType("nvarchar(200)")
+                        .HasColumnName("fo12");
+
+                    b.Property<string>("Fo13")
+                        .HasMaxLength(200)
+                        .HasColumnType("nvarchar(200)")
+                        .HasColumnName("fo13");
+
+                    b.Property<string>("Fo14")
+                        .HasMaxLength(200)
+                        .HasColumnType("nvarchar(200)")
+                        .HasColumnName("fo14");
+
+                    b.Property<string>("Fo15")
+                        .HasMaxLength(200)
+                        .HasColumnType("nvarchar(200)")
+                        .HasColumnName("fo15");
+
+                    b.Property<string>("Fo16")
+                        .HasMaxLength(200)
+                        .HasColumnType("nvarchar(200)")
+                        .HasColumnName("fo16");
+
+                    b.Property<string>("Fo2")
+                        .HasMaxLength(100)
+                        .HasColumnType("nvarchar(100)")
+                        .HasColumnName("fo2");
+
+                    b.Property<string>("Fo3")
+                        .HasMaxLength(100)
+                        .HasColumnType("nvarchar(100)")
+                        .HasColumnName("fo3");
+
+                    b.Property<string>("Fo4")
+                        .HasMaxLength(100)
+                        .HasColumnType("nvarchar(100)")
+                        .HasColumnName("fo4");
+
+                    b.Property<string>("Fo5")
+                        .HasMaxLength(100)
+                        .HasColumnType("nvarchar(100)")
+                        .HasColumnName("fo5");
+
+                    b.Property<string>("Fo6")
+                        .HasMaxLength(100)
+                        .HasColumnType("nvarchar(100)")
+                        .HasColumnName("fo6");
+
+                    b.Property<string>("Fo7")
+                        .HasMaxLength(100)
+                        .HasColumnType("nvarchar(100)")
+                        .HasColumnName("fo7");
+
+                    b.Property<string>("Fo8")
+                        .HasMaxLength(100)
+                        .HasColumnType("nvarchar(100)")
+                        .HasColumnName("fo8");
+
+                    b.Property<string>("Fo9")
+                        .HasMaxLength(200)
+                        .HasColumnType("nvarchar(200)")
+                        .HasColumnName("fo9");
+
+                    b.Property<string>("Ft4")
+                        .HasMaxLength(50)
+                        .HasColumnType("nvarchar(50)")
+                        .HasColumnName("ft4");
+
+                    b.Property<byte[]>("Logo")
+                        .HasColumnType("varbinary(max)")
+                        .HasColumnName("logo");
+
+                    b.Property<string>("MB1")
+                        .HasMaxLength(100)
+                        .HasColumnType("nvarchar(100)")
+                        .HasColumnName("MB1");
+
+                    b.Property<string>("MB2")
+                        .HasMaxLength(100)
+                        .HasColumnType("nvarchar(100)")
+                        .HasColumnName("MB2");
+
+                    b.Property<float?>("PIndex")
+                        .HasColumnType("real")
+                        .HasColumnName("pindex");
+
+                    b.Property<string>("PType")
+                        .HasMaxLength(50)
+                        .HasColumnType("nvarchar(50)")
+                        .HasColumnName("ptype");
+
+                    b.Property<string>("RevNo")
+                        .HasMaxLength(50)
+                        .HasColumnType("nvarchar(50)")
+                        .HasColumnName("revno");
+
+                    b.Property<string>("Sd")
+                        .HasMaxLength(50)
+                        .HasColumnType("nvarchar(50)")
+                        .HasColumnName("sd");
+
+                    b.Property<string>("Term")
+                        .HasMaxLength(50)
+                        .HasColumnType("nvarchar(50)")
+                        .HasColumnName("term");
+
+                    b.Property<DateTime?>("TestDate")
+                        .HasColumnType("datetime2")
+                        .HasColumnName("testdate");
+
+                    b.Property<string>("TestName")
+                        .HasMaxLength(50)
+                        .HasColumnType("nvarchar(50)")
+                        .HasColumnName("testname");
+
+                    b.Property<string>("TopOilAvg")
+                        .HasMaxLength(50)
+                        .HasColumnType("nvarchar(50)")
+                        .HasColumnName("TopOilAvg");
+
+                    b.Property<string>("TrSrNo")
+                        .HasMaxLength(50)
+                        .HasColumnType("nvarchar(50)")
+                        .HasColumnName("trsrno");
+
+                    b.Property<string>("WI1")
+                        .HasMaxLength(50)
+                        .HasColumnType("nvarchar(50)")
+                        .HasColumnName("w_i1");
+
+                    b.Property<string>("WI2")
+                        .HasMaxLength(50)
+                        .HasColumnType("nvarchar(50)")
+                        .HasColumnName("w_i2");
+
+                    b.Property<string>("WO1")
+                        .HasMaxLength(50)
+                        .HasColumnType("nvarchar(50)")
+                        .HasColumnName("w_o1");
+
+                    b.Property<string>("WO2")
+                        .HasMaxLength(50)
+                        .HasColumnType("nvarchar(50)")
+                        .HasColumnName("w_o2");
+
+                    b.Property<string>("WorkNo")
+                        .HasMaxLength(250)
+                        .HasColumnType("nvarchar(250)")
+                        .HasColumnName("workno");
+
+                    b.HasKey("Id");
+
+                    b.ToTable("temp_trt_detail");
+                });
+
+            modelBuilder.Entity("Transformer.Domain.Entities.TempTrtHeader", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("int");
+
+                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("Id"));
+
+                    b.Property<string>("ApproveName")
+                        .HasMaxLength(50)
+                        .HasColumnType("nvarchar(50)")
+                        .HasColumnName("approvename");
+
+                    b.Property<string>("CB1")
+                        .HasMaxLength(100)
+                        .HasColumnType("nvarchar(100)")
+                        .HasColumnName("CB1");
+
+                    b.Property<string>("CB2")
+                        .HasMaxLength(100)
+                        .HasColumnType("nvarchar(100)")
+                        .HasColumnName("CB2");
+
+                    b.Property<string>("CB3")
+                        .HasMaxLength(100)
+                        .HasColumnType("nvarchar(100)")
+                        .HasColumnName("CB3");
+
+                    b.Property<string>("CName1")
+                        .HasMaxLength(50)
+                        .HasColumnType("nvarchar(50)")
+                        .HasColumnName("cname1");
+
+                    b.Property<string>("CName2")
+                        .HasMaxLength(50)
+                        .HasColumnType("nvarchar(50)")
+                        .HasColumnName("cname2");
+
+                    b.Property<string>("CName3")
+                        .HasMaxLength(50)
+                        .HasColumnType("nvarchar(50)")
+                        .HasColumnName("cname3");
+
+                    b.Property<string>("CName4")
+                        .HasMaxLength(50)
+                        .HasColumnType("nvarchar(50)")
+                        .HasColumnName("cname4");
+
+                    b.Property<string>("City")
+                        .HasMaxLength(50)
+                        .HasColumnType("nvarchar(50)")
+                        .HasColumnName("City");
+
+                    b.Property<string>("Clause")
+                        .HasMaxLength(250)
+                        .HasColumnType("nvarchar(250)")
+                        .HasColumnName("clause");
+
+                    b.Property<string>("CoolFlag")
+                        .HasMaxLength(50)
+                        .HasColumnType("nvarchar(50)")
+                        .HasColumnName("cool_flag");
+
+                    b.Property<string>("CoolType")
+                        .HasMaxLength(50)
+                        .HasColumnType("nvarchar(50)")
+                        .HasColumnName("cool_type");
+
+                    b.Property<string>("Ctr")
+                        .HasMaxLength(50)
+                        .HasColumnType("nvarchar(50)")
+                        .HasColumnName("ctr");
+
+                    b.Property<string>("CustRef")
+                        .HasMaxLength(200)
+                        .HasColumnType("nvarchar(200)")
+                        .HasColumnName("custref");
+
+                    b.Property<string>("Dual")
+                        .HasMaxLength(50)
+                        .HasColumnType("nvarchar(50)")
+                        .HasColumnName("dual");
+
+                    b.Property<double?>("Factor")
+                        .HasColumnType("float")
+                        .HasColumnName("factor");
+
+                    b.Property<int?>("Fans")
+                        .HasColumnType("int")
+                        .HasColumnName("Fans");
+
+                    b.Property<string>("FiberFlag")
+                        .HasMaxLength(100)
+                        .HasColumnType("nvarchar(100)")
+                        .HasColumnName("fiber_flag");
+
+                    b.Property<string>("Field1")
+                        .HasMaxLength(50)
+                        .HasColumnType("nvarchar(50)")
+                        .HasColumnName("Field1");
+
+                    b.Property<string>("Field2")
+                        .HasMaxLength(50)
+                        .HasColumnType("nvarchar(50)")
+                        .HasColumnName("Field2");
+
+                    b.Property<string>("Fo1")
+                        .HasMaxLength(100)
+                        .HasColumnType("nvarchar(100)")
+                        .HasColumnName("fo1");
+
+                    b.Property<string>("Fo10")
+                        .HasMaxLength(200)
+                        .HasColumnType("nvarchar(200)")
+                        .HasColumnName("fo10");
+
+                    b.Property<string>("Fo11")
+                        .HasMaxLength(200)
+                        .HasColumnType("nvarchar(200)")
+                        .HasColumnName("fo11");
+
+                    b.Property<string>("Fo12")
+                        .HasMaxLength(200)
+                        .HasColumnType("nvarchar(200)")
+                        .HasColumnName("fo12");
+
+                    b.Property<string>("Fo13")
+                        .HasMaxLength(200)
+                        .HasColumnType("nvarchar(200)")
+                        .HasColumnName("fo13");
+
+                    b.Property<string>("Fo14")
+                        .HasMaxLength(200)
+                        .HasColumnType("nvarchar(200)")
+                        .HasColumnName("fo14");
+
+                    b.Property<string>("Fo15")
+                        .HasMaxLength(200)
+                        .HasColumnType("nvarchar(200)")
+                        .HasColumnName("fo15");
+
+                    b.Property<string>("Fo16")
+                        .HasMaxLength(200)
+                        .HasColumnType("nvarchar(200)")
+                        .HasColumnName("fo16");
+
+                    b.Property<string>("Fo2")
+                        .HasMaxLength(100)
+                        .HasColumnType("nvarchar(100)")
+                        .HasColumnName("fo2");
+
+                    b.Property<string>("Fo3")
+                        .HasMaxLength(100)
+                        .HasColumnType("nvarchar(100)")
+                        .HasColumnName("fo3");
+
+                    b.Property<string>("Fo4")
+                        .HasMaxLength(100)
+                        .HasColumnType("nvarchar(100)")
+                        .HasColumnName("fo4");
+
+                    b.Property<string>("Fo5")
+                        .HasMaxLength(100)
+                        .HasColumnType("nvarchar(100)")
+                        .HasColumnName("fo5");
+
+                    b.Property<string>("Fo6")
+                        .HasMaxLength(100)
+                        .HasColumnType("nvarchar(100)")
+                        .HasColumnName("fo6");
+
+                    b.Property<string>("Fo7")
+                        .HasMaxLength(100)
+                        .HasColumnType("nvarchar(100)")
+                        .HasColumnName("fo7");
+
+                    b.Property<string>("Fo8")
+                        .HasMaxLength(100)
+                        .HasColumnType("nvarchar(100)")
+                        .HasColumnName("fo8");
+
+                    b.Property<string>("Fo9")
+                        .HasMaxLength(200)
+                        .HasColumnType("nvarchar(200)")
+                        .HasColumnName("fo9");
+
+                    b.Property<string>("GvRating")
+                        .HasMaxLength(50)
+                        .HasColumnType("nvarchar(50)")
+                        .HasColumnName("gv_rating");
+
+                    b.Property<string>("H1")
+                        .HasMaxLength(50)
+                        .HasColumnType("nvarchar(50)")
+                        .HasColumnName("h1");
+
+                    b.Property<string>("H10")
+                        .HasMaxLength(50)
+                        .HasColumnType("nvarchar(50)")
+                        .HasColumnName("h10");
+
+                    b.Property<string>("H11")
+                        .HasMaxLength(50)
+                        .HasColumnType("nvarchar(50)")
+                        .HasColumnName("h11");
+
+                    b.Property<string>("H12")
+                        .HasMaxLength(50)
+                        .HasColumnType("nvarchar(50)")
+                        .HasColumnName("h12");
+
+                    b.Property<string>("H13")
+                        .HasMaxLength(50)
+                        .HasColumnType("nvarchar(50)")
+                        .HasColumnName("h13");
+
+                    b.Property<string>("H14")
+                        .HasMaxLength(50)
+                        .HasColumnType("nvarchar(50)")
+                        .HasColumnName("h14");
+
+                    b.Property<string>("H15")
+                        .HasMaxLength(50)
+                        .HasColumnType("nvarchar(50)")
+                        .HasColumnName("h15");
+
+                    b.Property<string>("H155")
+                        .HasMaxLength(50)
+                        .HasColumnType("nvarchar(50)")
+                        .HasColumnName("h155");
+
+                    b.Property<string>("H16")
+                        .HasMaxLength(50)
+                        .HasColumnType("nvarchar(50)")
+                        .HasColumnName("h16");
+
+                    b.Property<string>("H17")
+                        .HasMaxLength(50)
+                        .HasColumnType("nvarchar(50)")
+                        .HasColumnName("h17");
+
+                    b.Property<string>("H18")
+                        .HasMaxLength(50)
+                        .HasColumnType("nvarchar(50)")
+                        .HasColumnName("h18");
+
+                    b.Property<string>("H19")
+                        .HasMaxLength(100)
+                        .HasColumnType("nvarchar(100)")
+                        .HasColumnName("h19");
+
+                    b.Property<string>("H2")
+                        .HasMaxLength(50)
+                        .HasColumnType("nvarchar(50)")
+                        .HasColumnName("h2");
+
+                    b.Property<string>("H20")
+                        .HasMaxLength(100)
+                        .HasColumnType("nvarchar(100)")
+                        .HasColumnName("h20");
+
+                    b.Property<string>("H3")
+                        .HasMaxLength(50)
+                        .HasColumnType("nvarchar(50)")
+                        .HasColumnName("h3");
+
+                    b.Property<string>("H4")
+                        .HasMaxLength(50)
+                        .HasColumnType("nvarchar(50)")
+                        .HasColumnName("h4");
+
+                    b.Property<string>("H5")
+                        .HasMaxLength(50)
+                        .HasColumnType("nvarchar(50)")
+                        .HasColumnName("h5");
+
+                    b.Property<string>("H6")
+                        .HasMaxLength(50)
+                        .HasColumnType("nvarchar(50)")
+                        .HasColumnName("h6");
+
+                    b.Property<string>("H7")
+                        .HasMaxLength(50)
+                        .HasColumnType("nvarchar(50)")
+                        .HasColumnName("h7");
+
+                    b.Property<string>("H8")
+                        .HasMaxLength(50)
+                        .HasColumnType("nvarchar(50)")
+                        .HasColumnName("h8");
+
+                    b.Property<string>("H9")
+                        .HasMaxLength(50)
+                        .HasColumnType("nvarchar(50)")
+                        .HasColumnName("h9");
+
+                    b.Property<string>("Heading")
+                        .HasMaxLength(50)
+                        .HasColumnType("nvarchar(50)")
+                        .HasColumnName("heading");
+
+                    b.Property<string>("Hstr")
+                        .HasMaxLength(50)
+                        .HasColumnType("nvarchar(50)")
+                        .HasColumnName("hstr");
+
+                    b.Property<string>("Int1")
+                        .HasMaxLength(50)
+                        .HasColumnType("nvarchar(50)")
+                        .HasColumnName("int1");
+
+                    b.Property<string>("LlKey")
+                        .HasMaxLength(50)
+                        .HasColumnType("nvarchar(50)")
+                        .HasColumnName("ll_key");
+
+                    b.Property<byte[]>("Logo")
+                        .HasColumnType("varbinary(max)")
+                        .HasColumnName("logo");
+
+                    b.Property<string>("MB1")
+                        .HasMaxLength(100)
+                        .HasColumnType("nvarchar(100)")
+                        .HasColumnName("MB1");
+
+                    b.Property<string>("MB2")
+                        .HasMaxLength(100)
+                        .HasColumnType("nvarchar(100)")
+                        .HasColumnName("MB2");
+
+                    b.Property<string>("Mf")
+                        .HasMaxLength(50)
+                        .HasColumnType("nvarchar(50)")
+                        .HasColumnName("mf");
+
+                    b.Property<string>("Mll")
+                        .HasMaxLength(50)
+                        .HasColumnType("nvarchar(50)")
+                        .HasColumnName("mll");
+
+                    b.Property<string>("Mnll")
+                        .HasMaxLength(50)
+                        .HasColumnType("nvarchar(50)")
+                        .HasColumnName("mnll");
+
+                    b.Property<string>("Mwtr")
+                        .HasMaxLength(50)
+                        .HasColumnType("nvarchar(50)")
+                        .HasColumnName("mwtr");
+
+                    b.Property<bool?>("NoCooler")
+                        .HasColumnType("bit")
+                        .HasColumnName("nocooler");
+
+                    b.Property<string>("Ofpg")
+                        .HasMaxLength(50)
+                        .HasColumnType("nvarchar(50)")
+                        .HasColumnName("ofpg");
+
+                    b.Property<string>("PgNo")
+                        .HasMaxLength(50)
+                        .HasColumnType("nvarchar(50)")
+                        .HasColumnName("pgno");
+
+                    b.Property<string>("Ptr")
+                        .HasMaxLength(50)
+                        .HasColumnType("nvarchar(50)")
+                        .HasColumnName("ptr");
+
+                    b.Property<string>("RCurr")
+                        .HasMaxLength(50)
+                        .HasColumnType("nvarchar(50)")
+                        .HasColumnName("rcurr");
+
+                    b.Property<string>("RCurr1")
+                        .HasMaxLength(100)
+                        .HasColumnType("nvarchar(100)")
+                        .HasColumnName("rcurr1");
+
+                    b.Property<string>("RCurr2")
+                        .HasMaxLength(100)
+                        .HasColumnType("nvarchar(100)")
+                        .HasColumnName("rcurr2");
+
+                    b.Property<string>("RVol1")
+                        .HasMaxLength(100)
+                        .HasColumnType("nvarchar(100)")
+                        .HasColumnName("rvol1");
+
+                    b.Property<string>("RVol2")
+                        .HasMaxLength(100)
+                        .HasColumnType("nvarchar(100)")
+                        .HasColumnName("rvol2");
+
+                    b.Property<int?>("Radiators")
+                        .HasColumnType("int")
+                        .HasColumnName("Radiators");
+
+                    b.Property<string>("RevNo")
+                        .HasMaxLength(50)
+                        .HasColumnType("nvarchar(50)")
+                        .HasColumnName("revno");
+
+                    b.Property<string>("Short")
+                        .HasMaxLength(50)
+                        .HasColumnType("nvarchar(50)")
+                        .HasColumnName("short");
+
+                    b.Property<string>("Supp")
+                        .HasMaxLength(50)
+                        .HasColumnType("nvarchar(50)")
+                        .HasColumnName("supp");
+
+                    b.Property<string>("SymGv")
+                        .HasMaxLength(50)
+                        .HasColumnType("nvarchar(50)")
+                        .HasColumnName("sym_gv");
+
+                    b.Property<string>("TapDesg")
+                        .HasMaxLength(50)
+                        .HasColumnType("nvarchar(50)")
+                        .HasColumnName("tapdesg");
+
+                    b.Property<string>("Tcp")
+                        .HasMaxLength(50)
+                        .HasColumnType("nvarchar(50)")
+                        .HasColumnName("tcp");
+
+                    b.Property<string>("Temp1")
+                        .HasMaxLength(50)
+                        .HasColumnType("nvarchar(50)")
+                        .HasColumnName("temp1");
+
+                    b.Property<string>("TestClause")
+                        .HasMaxLength(250)
+                        .HasColumnType("nvarchar(250)")
+                        .HasColumnName("testclause");
+
+                    b.Property<DateTime?>("TestDate")
+                        .HasColumnType("datetime2")
+                        .HasColumnName("testdate");
+
+                    b.Property<string>("TestName")
+                        .HasMaxLength(50)
+                        .HasColumnType("nvarchar(50)")
+                        .HasColumnName("testname");
+
+                    b.Property<string>("Tll")
+                        .HasMaxLength(50)
+                        .HasColumnType("nvarchar(50)")
+                        .HasColumnName("tll");
+
+                    b.Property<string>("Totr")
+                        .HasMaxLength(50)
+                        .HasColumnType("nvarchar(50)")
+                        .HasColumnName("totr");
+
+                    b.Property<string>("TrSrNo")
+                        .HasMaxLength(50)
+                        .HasColumnType("nvarchar(50)")
+                        .HasColumnName("trsrno");
+
+                    b.Property<float?>("TxtFo")
+                        .HasColumnType("real")
+                        .HasColumnName("txtfo");
+
+                    b.Property<string>("WI1")
+                        .HasMaxLength(50)
+                        .HasColumnType("nvarchar(50)")
+                        .HasColumnName("w_i1");
+
+                    b.Property<string>("WI2")
+                        .HasMaxLength(50)
+                        .HasColumnType("nvarchar(50)")
+                        .HasColumnName("w_i2");
+
+                    b.Property<string>("WO1")
+                        .HasMaxLength(50)
+                        .HasColumnType("nvarchar(50)")
+                        .HasColumnName("w_o1");
+
+                    b.Property<string>("WO2")
+                        .HasMaxLength(50)
+                        .HasColumnType("nvarchar(50)")
+                        .HasColumnName("w_o2");
+
+                    b.Property<float?>("WlFlag")
+                        .HasColumnType("real")
+                        .HasColumnName("wlflag");
+
+                    b.Property<float?>("Wo")
+                        .HasColumnType("real")
+                        .HasColumnName("wo");
+
+                    b.Property<string>("WorkNo")
+                        .HasMaxLength(250)
+                        .HasColumnType("nvarchar(250)")
+                        .HasColumnName("workno");
+
+                    b.Property<float?>("YrlyAvgTmp")
+                        .HasColumnType("real")
+                        .HasColumnName("YrlyAvgTmp");
+
+                    b.HasKey("Id");
+
+                    b.ToTable("temp_trt_header");
+                });
+
             modelBuilder.Entity("Transformer.Domain.Entities.TemperatureDetermination", b =>
                 {
                     b.Property<int>("Id")
@@ -2517,6 +4120,10 @@ namespace Transformer.Infrastructure.Migrations
                     b.Property<bool>("EditPageNumbers")
                         .HasColumnType("bit");
 
+                    b.Property<string>("FileName")
+                        .HasMaxLength(260)
+                        .HasColumnType("nvarchar(260)");
+
                     b.Property<decimal>("Frequency")
                         .HasColumnType("decimal(18,2)");
 
@@ -2612,6 +4219,9 @@ namespace Transformer.Infrastructure.Migrations
                         .IsRequired()
                         .HasMaxLength(20)
                         .HasColumnType("nvarchar(20)");
+
+                    b.Property<byte[]>("UploadedImage")
+                        .HasColumnType("varbinary(max)");
 
                     b.Property<bool>("Use2WattMeter")
                         .HasColumnType("bit");
@@ -2732,6 +4342,45 @@ namespace Transformer.Infrastructure.Migrations
                     b.HasIndex("TemperatureRiseTestId");
 
                     b.ToTable("TemperatureRiseTestReadings");
+                });
+
+            modelBuilder.Entity("Transformer.Domain.Entities.TrTest", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("int");
+
+                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("Id"));
+
+                    b.Property<DateTime?>("TestDate")
+                        .HasColumnType("datetime2")
+                        .HasColumnName("testdate");
+
+                    b.Property<float?>("TrConId")
+                        .HasColumnType("real")
+                        .HasColumnName("tr_conid");
+
+                    b.Property<float?>("TrId")
+                        .HasColumnType("real")
+                        .HasColumnName("tr_id");
+
+                    b.Property<float?>("TrIndex")
+                        .HasColumnType("real")
+                        .HasColumnName("tr_index");
+
+                    b.Property<string>("TrSrNo")
+                        .HasMaxLength(50)
+                        .HasColumnType("nvarchar(50)")
+                        .HasColumnName("tr_srno");
+
+                    b.Property<string>("TrWoId")
+                        .HasMaxLength(250)
+                        .HasColumnType("nvarchar(250)")
+                        .HasColumnName("tr_woid");
+
+                    b.HasKey("Id");
+
+                    b.ToTable("trtest");
                 });
 
             modelBuilder.Entity("Transformer.Domain.Entities.TransformerTest", b =>
@@ -3139,6 +4788,1501 @@ namespace Transformer.Infrastructure.Migrations
                     b.HasKey("Id");
 
                     b.ToTable("trip_settings");
+                });
+
+            modelBuilder.Entity("Transformer.Domain.Entities.TrtCoolCurve", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("int");
+
+                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("Id"));
+
+                    b.Property<string>("Amb")
+                        .HasMaxLength(50)
+                        .HasColumnType("nvarchar(50)")
+                        .HasColumnName("amb");
+
+                    b.Property<string>("CoolC")
+                        .HasMaxLength(50)
+                        .HasColumnType("nvarchar(50)")
+                        .HasColumnName("coolc");
+
+                    b.Property<string>("CoolType")
+                        .HasMaxLength(200)
+                        .HasColumnType("nvarchar(200)")
+                        .HasColumnName("cool_type");
+
+                    b.Property<string>("CoolUnit")
+                        .HasMaxLength(20)
+                        .HasColumnType("nvarchar(20)")
+                        .HasColumnName("cool_unit");
+
+                    b.Property<double?>("Curr")
+                        .HasColumnType("float")
+                        .HasColumnName("curr");
+
+                    b.Property<string>("Dry")
+                        .HasMaxLength(10)
+                        .HasColumnType("nvarchar(10)")
+                        .HasColumnName("dry");
+
+                    b.Property<string>("ExRes")
+                        .HasMaxLength(200)
+                        .HasColumnType("nvarchar(200)")
+                        .HasColumnName("ex_res");
+
+                    b.Property<string>("LlKey")
+                        .HasMaxLength(100)
+                        .HasColumnType("nvarchar(100)")
+                        .HasColumnName("ll_key");
+
+                    b.Property<string>("Mcurr")
+                        .HasMaxLength(50)
+                        .HasColumnType("nvarchar(50)")
+                        .HasColumnName("mcurr");
+
+                    b.Property<string>("Min1")
+                        .HasMaxLength(50)
+                        .HasColumnType("nvarchar(50)")
+                        .HasColumnName("min1");
+
+                    b.Property<string>("Phase")
+                        .HasMaxLength(50)
+                        .HasColumnType("nvarchar(50)")
+                        .HasColumnName("phase");
+
+                    b.Property<double?>("R0")
+                        .HasColumnType("float")
+                        .HasColumnName("R0");
+
+                    b.Property<float?>("RIndex")
+                        .HasColumnType("real")
+                        .HasColumnName("rindex");
+
+                    b.Property<string>("Res")
+                        .HasMaxLength(200)
+                        .HasColumnType("nvarchar(200)")
+                        .HasColumnName("res");
+
+                    b.Property<string>("Sec")
+                        .HasMaxLength(50)
+                        .HasColumnType("nvarchar(50)")
+                        .HasColumnName("sec");
+
+                    b.Property<string>("Short")
+                        .HasMaxLength(50)
+                        .HasColumnType("nvarchar(50)")
+                        .HasColumnName("short");
+
+                    b.Property<string>("Supp")
+                        .HasMaxLength(50)
+                        .HasColumnType("nvarchar(50)")
+                        .HasColumnName("supp");
+
+                    b.Property<string>("TLoss")
+                        .HasMaxLength(50)
+                        .HasColumnType("nvarchar(50)")
+                        .HasColumnName("t_loss");
+
+                    b.Property<string>("TNote")
+                        .HasMaxLength(250)
+                        .HasColumnType("nvarchar(250)")
+                        .HasColumnName("tnote");
+
+                    b.Property<string>("TapPos")
+                        .HasMaxLength(50)
+                        .HasColumnType("nvarchar(50)")
+                        .HasColumnName("tap_pos");
+
+                    b.Property<DateTime?>("TestDate")
+                        .HasColumnType("datetime2")
+                        .HasColumnName("testdate");
+
+                    b.Property<string>("TrSrNo")
+                        .HasMaxLength(50)
+                        .HasColumnType("nvarchar(50)")
+                        .HasColumnName("trsrno");
+
+                    b.Property<double?>("Volt")
+                        .HasColumnType("float")
+                        .HasColumnName("volt");
+
+                    b.Property<string>("WindRes")
+                        .HasMaxLength(50)
+                        .HasColumnType("nvarchar(50)")
+                        .HasColumnName("windres");
+
+                    b.Property<string>("WindTemp")
+                        .HasMaxLength(50)
+                        .HasColumnType("nvarchar(50)")
+                        .HasColumnName("windtemp");
+
+                    b.HasKey("Id");
+
+                    b.ToTable("trt_cool_curve");
+                });
+
+            modelBuilder.Entity("Transformer.Domain.Entities.TrtDetail", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("int");
+
+                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("Id"));
+
+                    b.Property<string>("AvgTopOil")
+                        .HasMaxLength(50)
+                        .HasColumnType("nvarchar(50)")
+                        .HasColumnName("AvgTopOil");
+
+                    b.Property<string>("CB1")
+                        .HasMaxLength(100)
+                        .HasColumnType("nvarchar(100)")
+                        .HasColumnName("CB1");
+
+                    b.Property<string>("CB2")
+                        .HasMaxLength(100)
+                        .HasColumnType("nvarchar(100)")
+                        .HasColumnName("CB2");
+
+                    b.Property<string>("CB3")
+                        .HasMaxLength(100)
+                        .HasColumnType("nvarchar(100)")
+                        .HasColumnName("CB3");
+
+                    b.Property<string>("CoolInletTemp1")
+                        .HasMaxLength(50)
+                        .HasColumnType("nvarchar(50)")
+                        .HasColumnName("cool_inlet_temp1");
+
+                    b.Property<string>("CoolInletTemp2")
+                        .HasMaxLength(50)
+                        .HasColumnType("nvarchar(50)")
+                        .HasColumnName("cool_inlet_temp2");
+
+                    b.Property<string>("CoolInletTemp3")
+                        .HasMaxLength(100)
+                        .HasColumnType("nvarchar(100)")
+                        .HasColumnName("cool_inlet_temp3");
+
+                    b.Property<string>("CoolOutletTemp1")
+                        .HasMaxLength(50)
+                        .HasColumnType("nvarchar(50)")
+                        .HasColumnName("cool_outlet_temp1");
+
+                    b.Property<string>("CoolOutletTemp2")
+                        .HasMaxLength(50)
+                        .HasColumnType("nvarchar(50)")
+                        .HasColumnName("cool_outlet_temp2");
+
+                    b.Property<string>("CoolOutletTemp3")
+                        .HasMaxLength(100)
+                        .HasColumnType("nvarchar(100)")
+                        .HasColumnName("cool_outlet_temp3");
+
+                    b.Property<string>("CoolType")
+                        .HasMaxLength(50)
+                        .HasColumnType("nvarchar(50)")
+                        .HasColumnName("cool_type");
+
+                    b.Property<string>("Ct1")
+                        .HasMaxLength(50)
+                        .HasColumnType("nvarchar(50)")
+                        .HasColumnName("ct1");
+
+                    b.Property<string>("Ct2")
+                        .HasMaxLength(50)
+                        .HasColumnType("nvarchar(50)")
+                        .HasColumnName("ct2");
+
+                    b.Property<string>("Ct3")
+                        .HasMaxLength(50)
+                        .HasColumnType("nvarchar(50)")
+                        .HasColumnName("ct3");
+
+                    b.Property<string>("Current1")
+                        .HasMaxLength(50)
+                        .HasColumnType("nvarchar(50)")
+                        .HasColumnName("current1");
+
+                    b.Property<string>("Dry")
+                        .HasMaxLength(10)
+                        .HasColumnType("nvarchar(10)")
+                        .HasColumnName("dry");
+
+                    b.Property<string>("Dty")
+                        .HasMaxLength(50)
+                        .HasColumnType("nvarchar(50)")
+                        .HasColumnName("dty");
+
+                    b.Property<string>("Dual")
+                        .HasMaxLength(50)
+                        .HasColumnType("nvarchar(50)")
+                        .HasColumnName("dual");
+
+                    b.Property<string>("Fo1")
+                        .HasMaxLength(100)
+                        .HasColumnType("nvarchar(100)")
+                        .HasColumnName("fo1");
+
+                    b.Property<string>("Fo10")
+                        .HasMaxLength(200)
+                        .HasColumnType("nvarchar(200)")
+                        .HasColumnName("fo10");
+
+                    b.Property<string>("Fo11")
+                        .HasMaxLength(200)
+                        .HasColumnType("nvarchar(200)")
+                        .HasColumnName("fo11");
+
+                    b.Property<string>("Fo12")
+                        .HasMaxLength(200)
+                        .HasColumnType("nvarchar(200)")
+                        .HasColumnName("fo12");
+
+                    b.Property<string>("Fo13")
+                        .HasMaxLength(200)
+                        .HasColumnType("nvarchar(200)")
+                        .HasColumnName("fo13");
+
+                    b.Property<string>("Fo14")
+                        .HasMaxLength(200)
+                        .HasColumnType("nvarchar(200)")
+                        .HasColumnName("fo14");
+
+                    b.Property<string>("Fo15")
+                        .HasMaxLength(200)
+                        .HasColumnType("nvarchar(200)")
+                        .HasColumnName("fo15");
+
+                    b.Property<string>("Fo16")
+                        .HasMaxLength(200)
+                        .HasColumnType("nvarchar(200)")
+                        .HasColumnName("fo16");
+
+                    b.Property<string>("Fo2")
+                        .HasMaxLength(100)
+                        .HasColumnType("nvarchar(100)")
+                        .HasColumnName("fo2");
+
+                    b.Property<string>("Fo3")
+                        .HasMaxLength(100)
+                        .HasColumnType("nvarchar(100)")
+                        .HasColumnName("fo3");
+
+                    b.Property<string>("Fo4")
+                        .HasMaxLength(100)
+                        .HasColumnType("nvarchar(100)")
+                        .HasColumnName("fo4");
+
+                    b.Property<string>("Fo5")
+                        .HasMaxLength(100)
+                        .HasColumnType("nvarchar(100)")
+                        .HasColumnName("fo5");
+
+                    b.Property<string>("Fo6")
+                        .HasMaxLength(100)
+                        .HasColumnType("nvarchar(100)")
+                        .HasColumnName("fo6");
+
+                    b.Property<string>("Fo7")
+                        .HasMaxLength(100)
+                        .HasColumnType("nvarchar(100)")
+                        .HasColumnName("fo7");
+
+                    b.Property<string>("Fo8")
+                        .HasMaxLength(100)
+                        .HasColumnType("nvarchar(100)")
+                        .HasColumnName("fo8");
+
+                    b.Property<string>("Fo9")
+                        .HasMaxLength(200)
+                        .HasColumnType("nvarchar(200)")
+                        .HasColumnName("fo9");
+
+                    b.Property<string>("LlKey")
+                        .HasMaxLength(50)
+                        .HasColumnType("nvarchar(50)")
+                        .HasColumnName("ll_key");
+
+                    b.Property<string>("MB1")
+                        .HasMaxLength(100)
+                        .HasColumnType("nvarchar(100)")
+                        .HasColumnName("MB1");
+
+                    b.Property<string>("MB2")
+                        .HasMaxLength(100)
+                        .HasColumnType("nvarchar(100)")
+                        .HasColumnName("MB2");
+
+                    b.Property<string>("Mcurr")
+                        .HasMaxLength(50)
+                        .HasColumnType("nvarchar(50)")
+                        .HasColumnName("mcurr");
+
+                    b.Property<string>("Mloss")
+                        .HasMaxLength(50)
+                        .HasColumnType("nvarchar(50)")
+                        .HasColumnName("mloss");
+
+                    b.Property<string>("Mvol")
+                        .HasMaxLength(50)
+                        .HasColumnType("nvarchar(50)")
+                        .HasColumnName("mvol");
+
+                    b.Property<float?>("PIndex")
+                        .HasColumnType("real")
+                        .HasColumnName("pindex");
+
+                    b.Property<string>("PKey")
+                        .HasMaxLength(50)
+                        .HasColumnType("nvarchar(50)")
+                        .HasColumnName("pkey");
+
+                    b.Property<string>("PType")
+                        .HasMaxLength(50)
+                        .HasColumnType("nvarchar(50)")
+                        .HasColumnName("ptype");
+
+                    b.Property<string>("RCurr")
+                        .HasMaxLength(50)
+                        .HasColumnType("nvarchar(50)")
+                        .HasColumnName("rcurr");
+
+                    b.Property<string>("T1")
+                        .HasMaxLength(50)
+                        .HasColumnType("nvarchar(50)")
+                        .HasColumnName("t1");
+
+                    b.Property<string>("T2")
+                        .HasMaxLength(50)
+                        .HasColumnType("nvarchar(50)")
+                        .HasColumnName("t2");
+
+                    b.Property<string>("T3")
+                        .HasMaxLength(50)
+                        .HasColumnType("nvarchar(50)")
+                        .HasColumnName("t3");
+
+                    b.Property<string>("T4")
+                        .HasMaxLength(50)
+                        .HasColumnType("nvarchar(50)")
+                        .HasColumnName("t4");
+
+                    b.Property<DateTime?>("TestDate")
+                        .HasColumnType("datetime2")
+                        .HasColumnName("testdate");
+
+                    b.Property<string>("Time1")
+                        .HasMaxLength(50)
+                        .HasColumnType("nvarchar(50)")
+                        .HasColumnName("time1");
+
+                    b.Property<string>("TopOil2")
+                        .HasMaxLength(50)
+                        .HasColumnType("nvarchar(50)")
+                        .HasColumnName("topoil2");
+
+                    b.Property<string>("TopOil3")
+                        .HasMaxLength(50)
+                        .HasColumnType("nvarchar(50)")
+                        .HasColumnName("topoil3");
+
+                    b.Property<string>("TopOilTemp")
+                        .HasMaxLength(50)
+                        .HasColumnType("nvarchar(50)")
+                        .HasColumnName("top_oil_temp");
+
+                    b.Property<string>("TrSrNo")
+                        .HasMaxLength(50)
+                        .HasColumnType("nvarchar(50)")
+                        .HasColumnName("trsrno");
+
+                    b.Property<string>("Vrms")
+                        .HasMaxLength(50)
+                        .HasColumnType("nvarchar(50)")
+                        .HasColumnName("vrms");
+
+                    b.Property<string>("W1")
+                        .HasMaxLength(50)
+                        .HasColumnType("nvarchar(50)")
+                        .HasColumnName("w1");
+
+                    b.Property<string>("W2")
+                        .HasMaxLength(50)
+                        .HasColumnType("nvarchar(50)")
+                        .HasColumnName("w2");
+
+                    b.Property<string>("W3")
+                        .HasMaxLength(50)
+                        .HasColumnType("nvarchar(50)")
+                        .HasColumnName("w3");
+
+                    b.Property<double?>("WI1")
+                        .HasColumnType("float")
+                        .HasColumnName("w_i1");
+
+                    b.Property<double?>("WI2")
+                        .HasColumnType("float")
+                        .HasColumnName("w_i2");
+
+                    b.Property<double?>("WO1")
+                        .HasColumnType("float")
+                        .HasColumnName("w_o1");
+
+                    b.Property<double?>("WO2")
+                        .HasColumnType("float")
+                        .HasColumnName("w_o2");
+
+                    b.Property<string>("WindShortCir")
+                        .HasMaxLength(50)
+                        .HasColumnType("nvarchar(50)")
+                        .HasColumnName("wind_short_cir");
+
+                    b.Property<string>("WindSupp")
+                        .HasMaxLength(50)
+                        .HasColumnType("nvarchar(50)")
+                        .HasColumnName("wind_supp");
+
+                    b.Property<float?>("WlFlag")
+                        .HasColumnType("real")
+                        .HasColumnName("wlflag");
+
+                    b.Property<string>("Wo1")
+                        .HasMaxLength(50)
+                        .HasColumnType("nvarchar(50)")
+                        .HasColumnName("wo1");
+
+                    b.Property<string>("Wo2")
+                        .HasMaxLength(50)
+                        .HasColumnType("nvarchar(50)")
+                        .HasColumnName("wo2");
+
+                    b.Property<string>("Wo3")
+                        .HasMaxLength(50)
+                        .HasColumnType("nvarchar(50)")
+                        .HasColumnName("wo3");
+
+                    b.Property<string>("Wo4")
+                        .HasMaxLength(50)
+                        .HasColumnType("nvarchar(50)")
+                        .HasColumnName("wo4");
+
+                    b.Property<string>("Wo5")
+                        .HasMaxLength(50)
+                        .HasColumnType("nvarchar(50)")
+                        .HasColumnName("wo5");
+
+                    b.Property<string>("Wo6")
+                        .HasMaxLength(50)
+                        .HasColumnType("nvarchar(50)")
+                        .HasColumnName("wo6");
+
+                    b.Property<string>("Wo7")
+                        .HasMaxLength(50)
+                        .HasColumnType("nvarchar(50)")
+                        .HasColumnName("wo7");
+
+                    b.HasKey("Id");
+
+                    b.ToTable("trt_detail");
+                });
+
+            modelBuilder.Entity("Transformer.Domain.Entities.TrtDetailsDet", b =>
+                {
+                    b.Property<int>("ID")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("int")
+                        .HasColumnName("ID");
+
+                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("ID"));
+
+                    b.Property<string>("EcrCondition")
+                        .HasMaxLength(50)
+                        .HasColumnType("nvarchar(50)")
+                        .HasColumnName("ECR_Condition");
+
+                    b.Property<string>("EcrFactor")
+                        .HasMaxLength(50)
+                        .HasColumnType("nvarchar(50)")
+                        .HasColumnName("ECR_Factor");
+
+                    b.Property<string>("EcrValue")
+                        .HasMaxLength(50)
+                        .HasColumnType("nvarchar(50)")
+                        .HasColumnName("ECR_value");
+
+                    b.Property<double?>("Ll75")
+                        .HasColumnType("float")
+                        .HasColumnName("LL@75");
+
+                    b.Property<bool?>("LlCheck")
+                        .HasColumnType("bit")
+                        .HasColumnName("LL_Check");
+
+                    b.Property<string>("LlCondition")
+                        .HasMaxLength(50)
+                        .HasColumnType("nvarchar(50)")
+                        .HasColumnName("LL_Condition");
+
+                    b.Property<double?>("LlGtd75")
+                        .HasColumnType("float")
+                        .HasColumnName("LLGTD@75");
+
+                    b.Property<string>("LlGtdCondition")
+                        .HasMaxLength(50)
+                        .HasColumnType("nvarchar(50)")
+                        .HasColumnName("LLGtd_condition");
+
+                    b.Property<double?>("LlTR")
+                        .HasColumnType("float")
+                        .HasColumnName("LL_TR");
+
+                    b.Property<int?>("LlTol")
+                        .HasColumnType("int")
+                        .HasColumnName("LL_Tol");
+
+                    b.Property<string>("LlValue")
+                        .HasMaxLength(50)
+                        .HasColumnType("nvarchar(50)")
+                        .HasColumnName("LL_Value");
+
+                    b.Property<bool?>("LossSpecChk")
+                        .HasColumnType("bit")
+                        .HasColumnName("Loss_Spec_chk");
+
+                    b.Property<double?>("LossSpecValue")
+                        .HasColumnType("float")
+                        .HasColumnName("Loss_Spec_value");
+
+                    b.Property<bool?>("NllCheck")
+                        .HasColumnType("bit")
+                        .HasColumnName("NLL_Check");
+
+                    b.Property<string>("NllCondition")
+                        .HasMaxLength(50)
+                        .HasColumnType("nvarchar(50)")
+                        .HasColumnName("NLL_Condition");
+
+                    b.Property<double?>("NllGtd")
+                        .HasColumnType("float")
+                        .HasColumnName("NLL_Gtd");
+
+                    b.Property<double?>("NllMeasured")
+                        .HasColumnType("float")
+                        .HasColumnName("NLL_Measured");
+
+                    b.Property<int?>("NllTol")
+                        .HasColumnType("int")
+                        .HasColumnName("NLL_Tol");
+
+                    b.Property<double?>("NllTotal")
+                        .HasColumnType("float")
+                        .HasColumnName("NLL_Total");
+
+                    b.Property<bool?>("OverldChk")
+                        .HasColumnType("bit")
+                        .HasColumnName("OverldChk");
+
+                    b.Property<string>("OverldCond")
+                        .HasMaxLength(50)
+                        .HasColumnType("nvarchar(50)")
+                        .HasColumnName("Overld_cond");
+
+                    b.Property<double?>("OvrlFac")
+                        .HasColumnType("float")
+                        .HasColumnName("Ovrl_fac");
+
+                    b.Property<double?>("OvrlValue")
+                        .HasColumnType("float")
+                        .HasColumnName("Ovrl_value");
+
+                    b.Property<string>("SrNo")
+                        .HasMaxLength(50)
+                        .HasColumnType("nvarchar(50)")
+                        .HasColumnName("srno");
+
+                    b.HasKey("ID");
+
+                    b.ToTable("trt_details_det");
+                });
+
+            modelBuilder.Entity("Transformer.Domain.Entities.TrtDetailsForReport", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("int");
+
+                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("Id"));
+
+                    b.Property<string>("Guarantee")
+                        .HasMaxLength(20)
+                        .HasColumnType("nvarchar(20)")
+                        .HasColumnName("Guarantee");
+
+                    b.Property<string>("Kva")
+                        .HasMaxLength(10)
+                        .HasColumnType("nvarchar(10)")
+                        .HasColumnName("kva");
+
+                    b.Property<string>("LlKey")
+                        .HasMaxLength(50)
+                        .HasColumnType("nvarchar(50)")
+                        .HasColumnName("llkey");
+
+                    b.Property<string>("Prim")
+                        .HasMaxLength(10)
+                        .HasColumnType("nvarchar(10)")
+                        .HasColumnName("prim");
+
+                    b.Property<string>("PrimWindRise")
+                        .HasMaxLength(20)
+                        .HasColumnType("nvarchar(20)")
+                        .HasColumnName("primWindRise");
+
+                    b.Property<string>("Sec")
+                        .HasMaxLength(10)
+                        .HasColumnType("nvarchar(10)")
+                        .HasColumnName("sec");
+
+                    b.Property<string>("SecWindRise")
+                        .HasMaxLength(20)
+                        .HasColumnType("nvarchar(20)")
+                        .HasColumnName("secWindRise");
+
+                    b.Property<string>("SrNo")
+                        .HasMaxLength(50)
+                        .HasColumnType("nvarchar(50)")
+                        .HasColumnName("srno");
+
+                    b.Property<string>("Tert")
+                        .HasMaxLength(10)
+                        .HasColumnType("nvarchar(10)")
+                        .HasColumnName("tert");
+
+                    b.Property<string>("TertWindRise")
+                        .HasMaxLength(20)
+                        .HasColumnType("nvarchar(20)")
+                        .HasColumnName("tertWindRise");
+
+                    b.Property<string>("TopOil")
+                        .HasMaxLength(10)
+                        .HasColumnType("nvarchar(10)")
+                        .HasColumnName("topoil");
+
+                    b.HasKey("Id");
+
+                    b.ToTable("trt_details_for_Report");
+                });
+
+            modelBuilder.Entity("Transformer.Domain.Entities.TrtDgvHeader", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("int");
+
+                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("Id"));
+
+                    b.Property<string>("A")
+                        .HasMaxLength(100)
+                        .HasColumnType("nvarchar(100)")
+                        .HasColumnName("A");
+
+                    b.Property<string>("AvgTopOil")
+                        .HasMaxLength(100)
+                        .HasColumnType("nvarchar(100)")
+                        .HasColumnName("AvgTopOil");
+
+                    b.Property<string>("Blank")
+                        .HasMaxLength(100)
+                        .HasColumnType("nvarchar(100)")
+                        .HasColumnName("Blank");
+
+                    b.Property<string>("CB1")
+                        .HasMaxLength(100)
+                        .HasColumnType("nvarchar(100)")
+                        .HasColumnName("CB1");
+
+                    b.Property<string>("CB2")
+                        .HasMaxLength(100)
+                        .HasColumnType("nvarchar(100)")
+                        .HasColumnName("CB2");
+
+                    b.Property<string>("CB3")
+                        .HasMaxLength(100)
+                        .HasColumnType("nvarchar(100)")
+                        .HasColumnName("CB3");
+
+                    b.Property<string>("CT1")
+                        .HasMaxLength(100)
+                        .HasColumnType("nvarchar(100)")
+                        .HasColumnName("CT1");
+
+                    b.Property<string>("CT2")
+                        .HasMaxLength(100)
+                        .HasColumnType("nvarchar(100)")
+                        .HasColumnName("CT2");
+
+                    b.Property<string>("CT3")
+                        .HasMaxLength(100)
+                        .HasColumnType("nvarchar(100)")
+                        .HasColumnName("CT3");
+
+                    b.Property<string>("F1")
+                        .HasMaxLength(100)
+                        .HasColumnType("nvarchar(100)")
+                        .HasColumnName("F1");
+
+                    b.Property<string>("F10")
+                        .HasMaxLength(100)
+                        .HasColumnType("nvarchar(100)")
+                        .HasColumnName("F10");
+
+                    b.Property<string>("F11")
+                        .HasMaxLength(100)
+                        .HasColumnType("nvarchar(100)")
+                        .HasColumnName("F11");
+
+                    b.Property<string>("F12")
+                        .HasMaxLength(100)
+                        .HasColumnType("nvarchar(100)")
+                        .HasColumnName("F12");
+
+                    b.Property<string>("F13")
+                        .HasMaxLength(100)
+                        .HasColumnType("nvarchar(100)")
+                        .HasColumnName("F13");
+
+                    b.Property<string>("F14")
+                        .HasMaxLength(100)
+                        .HasColumnType("nvarchar(100)")
+                        .HasColumnName("F14");
+
+                    b.Property<string>("F15")
+                        .HasMaxLength(100)
+                        .HasColumnType("nvarchar(100)")
+                        .HasColumnName("F15");
+
+                    b.Property<string>("F16")
+                        .HasMaxLength(100)
+                        .HasColumnType("nvarchar(100)")
+                        .HasColumnName("F16");
+
+                    b.Property<string>("F2")
+                        .HasMaxLength(100)
+                        .HasColumnType("nvarchar(100)")
+                        .HasColumnName("F2");
+
+                    b.Property<string>("F3")
+                        .HasMaxLength(100)
+                        .HasColumnType("nvarchar(100)")
+                        .HasColumnName("F3");
+
+                    b.Property<string>("F4")
+                        .HasMaxLength(100)
+                        .HasColumnType("nvarchar(100)")
+                        .HasColumnName("F4");
+
+                    b.Property<string>("F5")
+                        .HasMaxLength(100)
+                        .HasColumnType("nvarchar(100)")
+                        .HasColumnName("F5");
+
+                    b.Property<string>("F6")
+                        .HasMaxLength(100)
+                        .HasColumnType("nvarchar(100)")
+                        .HasColumnName("F6");
+
+                    b.Property<string>("F7")
+                        .HasMaxLength(100)
+                        .HasColumnType("nvarchar(100)")
+                        .HasColumnName("F7");
+
+                    b.Property<string>("F8")
+                        .HasMaxLength(100)
+                        .HasColumnType("nvarchar(100)")
+                        .HasColumnName("F8");
+
+                    b.Property<string>("F9")
+                        .HasMaxLength(100)
+                        .HasColumnType("nvarchar(100)")
+                        .HasColumnName("F9");
+
+                    b.Property<string>("Hr")
+                        .HasMaxLength(100)
+                        .HasColumnType("nvarchar(100)")
+                        .HasColumnName("Hr");
+
+                    b.Property<string>("IL1")
+                        .HasMaxLength(100)
+                        .HasColumnType("nvarchar(100)")
+                        .HasColumnName("IL1");
+
+                    b.Property<string>("IL2")
+                        .HasMaxLength(100)
+                        .HasColumnType("nvarchar(100)")
+                        .HasColumnName("IL2");
+
+                    b.Property<string>("IL3")
+                        .HasMaxLength(100)
+                        .HasColumnType("nvarchar(100)")
+                        .HasColumnName("IL3");
+
+                    b.Property<string>("KV")
+                        .HasMaxLength(100)
+                        .HasColumnType("nvarchar(100)")
+                        .HasColumnName("kV");
+
+                    b.Property<string>("KW")
+                        .HasMaxLength(100)
+                        .HasColumnType("nvarchar(100)")
+                        .HasColumnName("kW");
+
+                    b.Property<string>("LlKey")
+                        .HasMaxLength(100)
+                        .HasColumnType("nvarchar(100)")
+                        .HasColumnName("ll_key");
+
+                    b.Property<string>("MB1")
+                        .HasMaxLength(100)
+                        .HasColumnType("nvarchar(100)")
+                        .HasColumnName("MB1");
+
+                    b.Property<string>("MB2")
+                        .HasMaxLength(100)
+                        .HasColumnType("nvarchar(100)")
+                        .HasColumnName("MB2");
+
+                    b.Property<string>("OL1")
+                        .HasMaxLength(100)
+                        .HasColumnType("nvarchar(100)")
+                        .HasColumnName("OL1");
+
+                    b.Property<string>("OL2")
+                        .HasMaxLength(100)
+                        .HasColumnType("nvarchar(100)")
+                        .HasColumnName("OL2");
+
+                    b.Property<string>("OT1")
+                        .HasMaxLength(100)
+                        .HasColumnType("nvarchar(100)")
+                        .HasColumnName("OT1");
+
+                    b.Property<string>("Ol3")
+                        .HasMaxLength(100)
+                        .HasColumnType("nvarchar(100)")
+                        .HasColumnName("Ol3");
+
+                    b.Property<string>("T1")
+                        .HasMaxLength(100)
+                        .HasColumnType("nvarchar(100)")
+                        .HasColumnName("T1");
+
+                    b.Property<string>("T2")
+                        .HasMaxLength(100)
+                        .HasColumnType("nvarchar(100)")
+                        .HasColumnName("T2");
+
+                    b.Property<string>("T3")
+                        .HasMaxLength(100)
+                        .HasColumnType("nvarchar(100)")
+                        .HasColumnName("T3");
+
+                    b.Property<string>("T4")
+                        .HasMaxLength(100)
+                        .HasColumnType("nvarchar(100)")
+                        .HasColumnName("T4");
+
+                    b.Property<string>("Tavg")
+                        .HasMaxLength(100)
+                        .HasColumnType("nvarchar(100)")
+                        .HasColumnName("Tavg");
+
+                    b.Property<string>("TopOil")
+                        .HasMaxLength(100)
+                        .HasColumnType("nvarchar(100)")
+                        .HasColumnName("TopOil");
+
+                    b.Property<string>("TopOil2")
+                        .HasMaxLength(100)
+                        .HasColumnType("nvarchar(100)")
+                        .HasColumnName("TopOil2");
+
+                    b.Property<string>("TopOil3")
+                        .HasMaxLength(50)
+                        .HasColumnType("nvarchar(50)")
+                        .HasColumnName("TopOil3");
+
+                    b.Property<string>("TopOilRise")
+                        .HasMaxLength(100)
+                        .HasColumnType("nvarchar(100)")
+                        .HasColumnName("TopOilRise");
+
+                    b.Property<string>("TrSrNo")
+                        .HasMaxLength(100)
+                        .HasColumnType("nvarchar(100)")
+                        .HasColumnName("trsrno");
+
+                    b.Property<string>("Vrms")
+                        .HasMaxLength(100)
+                        .HasColumnType("nvarchar(100)")
+                        .HasColumnName("Vrms");
+
+                    b.Property<string>("W1")
+                        .HasMaxLength(100)
+                        .HasColumnType("nvarchar(100)")
+                        .HasColumnName("W1");
+
+                    b.Property<string>("W2")
+                        .HasMaxLength(100)
+                        .HasColumnType("nvarchar(100)")
+                        .HasColumnName("W2");
+
+                    b.Property<string>("W3")
+                        .HasMaxLength(100)
+                        .HasColumnType("nvarchar(100)")
+                        .HasColumnName("W3");
+
+                    b.Property<string>("WI1")
+                        .HasMaxLength(100)
+                        .HasColumnType("nvarchar(100)")
+                        .HasColumnName("WI1");
+
+                    b.Property<string>("WI2")
+                        .HasMaxLength(100)
+                        .HasColumnType("nvarchar(100)")
+                        .HasColumnName("WI2");
+
+                    b.Property<string>("WO1")
+                        .HasMaxLength(100)
+                        .HasColumnType("nvarchar(100)")
+                        .HasColumnName("WO1");
+
+                    b.Property<string>("WO2")
+                        .HasMaxLength(100)
+                        .HasColumnType("nvarchar(100)")
+                        .HasColumnName("WO2");
+
+                    b.Property<string>("WTI1")
+                        .HasMaxLength(100)
+                        .HasColumnType("nvarchar(100)")
+                        .HasColumnName("WTI1");
+
+                    b.Property<string>("WTI2")
+                        .HasMaxLength(100)
+                        .HasColumnType("nvarchar(100)")
+                        .HasColumnName("WTI2");
+
+                    b.Property<string>("WTI3")
+                        .HasMaxLength(100)
+                        .HasColumnType("nvarchar(100)")
+                        .HasColumnName("WTI3");
+
+                    b.Property<string>("WTI4")
+                        .HasMaxLength(100)
+                        .HasColumnType("nvarchar(100)")
+                        .HasColumnName("WTI4");
+
+                    b.Property<string>("WTI5")
+                        .HasMaxLength(100)
+                        .HasColumnType("nvarchar(100)")
+                        .HasColumnName("WTI5");
+
+                    b.Property<string>("WTI6")
+                        .HasMaxLength(100)
+                        .HasColumnType("nvarchar(100)")
+                        .HasColumnName("WTI6");
+
+                    b.HasKey("Id");
+
+                    b.ToTable("trt_dgv_header");
+                });
+
+            modelBuilder.Entity("Transformer.Domain.Entities.TrtHeader", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("int");
+
+                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("Id"));
+
+                    b.Property<bool?>("AcceptanceCheck")
+                        .HasColumnType("bit")
+                        .HasColumnName("AcceptanceCheck");
+
+                    b.Property<string>("AcceptanceCriteria")
+                        .HasMaxLength(50)
+                        .HasColumnType("nvarchar(50)")
+                        .HasColumnName("AcceptanceCriteria");
+
+                    b.Property<bool?>("ChkFiberOptics")
+                        .HasColumnType("bit")
+                        .HasColumnName("Chkfiberoptics");
+
+                    b.Property<bool?>("ChkMa")
+                        .HasColumnType("bit")
+                        .HasColumnName("ChkMA");
+
+                    b.Property<bool?>("ChkNoCooler")
+                        .HasColumnType("bit")
+                        .HasColumnName("chkNoCooler");
+
+                    b.Property<bool?>("ChkT4")
+                        .HasColumnType("bit")
+                        .HasColumnName("ChkT4");
+
+                    b.Property<bool?>("ChkTopOil2")
+                        .HasColumnType("bit")
+                        .HasColumnName("chkTopOil2");
+
+                    b.Property<bool?>("ChkTopOil3")
+                        .HasColumnType("bit")
+                        .HasColumnName("chkTopOil3");
+
+                    b.Property<string>("Cool")
+                        .HasMaxLength(50)
+                        .HasColumnType("nvarchar(50)")
+                        .HasColumnName("cool");
+
+                    b.Property<string>("CoolFlag")
+                        .HasMaxLength(50)
+                        .HasColumnType("nvarchar(50)")
+                        .HasColumnName("cool_flag");
+
+                    b.Property<string>("CoolType")
+                        .HasMaxLength(50)
+                        .HasColumnType("nvarchar(50)")
+                        .HasColumnName("cool_type");
+
+                    b.Property<bool?>("CoolerBit")
+                        .HasColumnType("bit")
+                        .HasColumnName("coolerbit");
+
+                    b.Property<int?>("CoolerCount")
+                        .HasColumnType("int")
+                        .HasColumnName("CoolerCount");
+
+                    b.Property<string>("Ctr")
+                        .HasMaxLength(50)
+                        .HasColumnType("nvarchar(50)")
+                        .HasColumnName("ctr");
+
+                    b.Property<string>("Dry")
+                        .HasMaxLength(10)
+                        .HasColumnType("nvarchar(10)")
+                        .HasColumnName("dry");
+
+                    b.Property<string>("Dual")
+                        .HasMaxLength(50)
+                        .HasColumnType("nvarchar(50)")
+                        .HasColumnName("dual");
+
+                    b.Property<double?>("Factor")
+                        .HasColumnType("float")
+                        .HasColumnName("factor");
+
+                    b.Property<int?>("Fans")
+                        .HasColumnType("int")
+                        .HasColumnName("Fans");
+
+                    b.Property<string>("FileName")
+                        .HasMaxLength(50)
+                        .HasColumnType("nvarchar(50)")
+                        .HasColumnName("FileName");
+
+                    b.Property<string>("Fo1")
+                        .HasMaxLength(100)
+                        .HasColumnType("nvarchar(100)")
+                        .HasColumnName("fo1");
+
+                    b.Property<string>("Fo2")
+                        .HasMaxLength(100)
+                        .HasColumnType("nvarchar(100)")
+                        .HasColumnName("fo2");
+
+                    b.Property<string>("Fo3")
+                        .HasMaxLength(100)
+                        .HasColumnType("nvarchar(100)")
+                        .HasColumnName("fo3");
+
+                    b.Property<string>("Fo4")
+                        .HasMaxLength(100)
+                        .HasColumnType("nvarchar(100)")
+                        .HasColumnName("fo4");
+
+                    b.Property<string>("Fo5")
+                        .HasMaxLength(100)
+                        .HasColumnType("nvarchar(100)")
+                        .HasColumnName("fo5");
+
+                    b.Property<string>("Fo6")
+                        .HasMaxLength(100)
+                        .HasColumnType("nvarchar(100)")
+                        .HasColumnName("fo6");
+
+                    b.Property<string>("Fo7")
+                        .HasMaxLength(100)
+                        .HasColumnType("nvarchar(100)")
+                        .HasColumnName("fo7");
+
+                    b.Property<string>("Fo8")
+                        .HasMaxLength(100)
+                        .HasColumnType("nvarchar(100)")
+                        .HasColumnName("fo8");
+
+                    b.Property<string>("FoDetails")
+                        .HasColumnType("nvarchar(max)")
+                        .HasColumnName("FODetails");
+
+                    b.Property<string>("GvRating")
+                        .HasMaxLength(50)
+                        .HasColumnType("nvarchar(50)")
+                        .HasColumnName("gv_rating");
+
+                    b.Property<float?>("HFlag")
+                        .HasColumnType("real")
+                        .HasColumnName("hflag");
+
+                    b.Property<string>("HotRes")
+                        .HasMaxLength(50)
+                        .HasColumnType("nvarchar(50)")
+                        .HasColumnName("hotres");
+
+                    b.Property<string>("HotRes1")
+                        .HasMaxLength(50)
+                        .HasColumnType("nvarchar(50)")
+                        .HasColumnName("hotres1");
+
+                    b.Property<string>("HotRes2")
+                        .HasMaxLength(50)
+                        .HasColumnType("nvarchar(50)")
+                        .HasColumnName("hotres2");
+
+                    b.Property<double?>("HsFact")
+                        .HasColumnType("float")
+                        .HasColumnName("hsfact");
+
+                    b.Property<string>("Hstr")
+                        .HasMaxLength(50)
+                        .HasColumnType("nvarchar(50)")
+                        .HasColumnName("hstr");
+
+                    b.Property<double?>("HvRatedVolt")
+                        .HasColumnType("float")
+                        .HasColumnName("HVRatedVolt");
+
+                    b.Property<string>("Int1")
+                        .HasMaxLength(50)
+                        .HasColumnType("nvarchar(50)")
+                        .HasColumnName("int1");
+
+                    b.Property<string>("LlKey")
+                        .HasMaxLength(50)
+                        .HasColumnType("nvarchar(50)")
+                        .HasColumnName("ll_key");
+
+                    b.Property<string>("Mll")
+                        .HasMaxLength(50)
+                        .HasColumnType("nvarchar(50)")
+                        .HasColumnName("mll");
+
+                    b.Property<string>("Mnll")
+                        .HasMaxLength(50)
+                        .HasColumnType("nvarchar(50)")
+                        .HasColumnName("mnll");
+
+                    b.Property<string>("Mwtr")
+                        .HasMaxLength(50)
+                        .HasColumnType("nvarchar(50)")
+                        .HasColumnName("mwtr");
+
+                    b.Property<string>("OtRes")
+                        .HasMaxLength(50)
+                        .HasColumnType("nvarchar(50)")
+                        .HasColumnName("otres");
+
+                    b.Property<string>("OtRes1")
+                        .HasMaxLength(50)
+                        .HasColumnType("nvarchar(50)")
+                        .HasColumnName("otres1");
+
+                    b.Property<string>("OtRes2")
+                        .HasMaxLength(50)
+                        .HasColumnType("nvarchar(50)")
+                        .HasColumnName("otres2");
+
+                    b.Property<string>("Ptr")
+                        .HasMaxLength(50)
+                        .HasColumnType("nvarchar(50)")
+                        .HasColumnName("ptr");
+
+                    b.Property<bool?>("PtrCtrFlag")
+                        .HasColumnType("bit")
+                        .HasColumnName("ptrctrflag");
+
+                    b.Property<bool?>("PtrCtrPa")
+                        .HasColumnType("bit")
+                        .HasColumnName("ptrctrpa");
+
+                    b.Property<string>("RCurr")
+                        .HasMaxLength(50)
+                        .HasColumnType("nvarchar(50)")
+                        .HasColumnName("rcurr");
+
+                    b.Property<string>("RCurr1")
+                        .HasMaxLength(100)
+                        .HasColumnType("nvarchar(100)")
+                        .HasColumnName("rcurr1");
+
+                    b.Property<string>("RCurr2")
+                        .HasMaxLength(100)
+                        .HasColumnType("nvarchar(100)")
+                        .HasColumnName("rcurr2");
+
+                    b.Property<string>("RVol1")
+                        .HasMaxLength(100)
+                        .HasColumnType("nvarchar(100)")
+                        .HasColumnName("rvol1");
+
+                    b.Property<string>("RVol2")
+                        .HasMaxLength(100)
+                        .HasColumnType("nvarchar(100)")
+                        .HasColumnName("rvol2");
+
+                    b.Property<int?>("Radiators")
+                        .HasColumnType("int")
+                        .HasColumnName("Radiators");
+
+                    b.Property<string>("Rating")
+                        .HasMaxLength(50)
+                        .HasColumnType("nvarchar(50)")
+                        .HasColumnName("rating");
+
+                    b.Property<string>("Shutdown1")
+                        .HasMaxLength(150)
+                        .HasColumnType("nvarchar(150)")
+                        .HasColumnName("shutdown1");
+
+                    b.Property<string>("Shutdown2")
+                        .HasMaxLength(150)
+                        .HasColumnType("nvarchar(150)")
+                        .HasColumnName("shutdown2");
+
+                    b.Property<string>("Shutdown3")
+                        .HasMaxLength(150)
+                        .HasColumnType("nvarchar(150)")
+                        .HasColumnName("shutdown3");
+
+                    b.Property<string>("SymGv")
+                        .HasMaxLength(50)
+                        .HasColumnType("nvarchar(50)")
+                        .HasColumnName("sym_gv");
+
+                    b.Property<float?>("TFrq")
+                        .HasColumnType("real")
+                        .HasColumnName("tfrq");
+
+                    b.Property<string>("TapDesg")
+                        .HasMaxLength(50)
+                        .HasColumnType("nvarchar(50)")
+                        .HasColumnName("tapdesg");
+
+                    b.Property<string>("Tcp")
+                        .HasMaxLength(50)
+                        .HasColumnType("nvarchar(50)")
+                        .HasColumnName("tcp");
+
+                    b.Property<DateTime?>("TestDate")
+                        .HasColumnType("datetime2")
+                        .HasColumnName("testdate");
+
+                    b.Property<bool?>("TestPassedCheck")
+                        .HasColumnType("bit")
+                        .HasColumnName("TestPassedCheck");
+
+                    b.Property<string>("Tll")
+                        .HasMaxLength(50)
+                        .HasColumnType("nvarchar(50)")
+                        .HasColumnName("tll");
+
+                    b.Property<string>("Totr")
+                        .HasMaxLength(50)
+                        .HasColumnType("nvarchar(50)")
+                        .HasColumnName("totr");
+
+                    b.Property<string>("TrSrNo")
+                        .HasMaxLength(50)
+                        .HasColumnType("nvarchar(50)")
+                        .HasColumnName("trsrno");
+
+                    b.Property<int?>("TxtCb")
+                        .HasColumnType("int")
+                        .HasColumnName("txtCB");
+
+                    b.Property<int?>("TxtFiber")
+                        .HasColumnType("int")
+                        .HasColumnName("txtfiber");
+
+                    b.Property<int?>("TxtMb")
+                        .HasColumnType("int")
+                        .HasColumnName("txtMB");
+
+                    b.Property<byte[]>("UploadedImage")
+                        .HasColumnType("varbinary(max)")
+                        .HasColumnName("UploadedImage");
+
+                    b.Property<bool?>("W2Meter")
+                        .HasColumnType("bit")
+                        .HasColumnName("w2meter");
+
+                    b.Property<string>("WType")
+                        .HasMaxLength(20)
+                        .HasColumnType("nvarchar(20)")
+                        .HasColumnName("wtype");
+
+                    b.Property<bool?>("Water")
+                        .HasColumnType("bit")
+                        .HasColumnName("water");
+
+                    b.Property<string>("Wh1")
+                        .HasMaxLength(50)
+                        .HasColumnType("nvarchar(50)")
+                        .HasColumnName("wh1");
+
+                    b.Property<string>("Wh2")
+                        .HasMaxLength(50)
+                        .HasColumnType("nvarchar(50)")
+                        .HasColumnName("wh2");
+
+                    b.Property<string>("Wh3")
+                        .HasMaxLength(50)
+                        .HasColumnType("nvarchar(50)")
+                        .HasColumnName("wh3");
+
+                    b.Property<string>("Wh4")
+                        .HasMaxLength(50)
+                        .HasColumnType("nvarchar(50)")
+                        .HasColumnName("wh4");
+
+                    b.Property<string>("WindShortCir")
+                        .HasMaxLength(50)
+                        .HasColumnType("nvarchar(50)")
+                        .HasColumnName("wind_short_cir");
+
+                    b.Property<string>("WindSupp")
+                        .HasMaxLength(50)
+                        .HasColumnType("nvarchar(50)")
+                        .HasColumnName("wind_supp");
+
+                    b.Property<float?>("WlFlag")
+                        .HasColumnType("real")
+                        .HasColumnName("wlflag");
+
+                    b.Property<float?>("Wo")
+                        .HasColumnType("real")
+                        .HasColumnName("wo");
+
+                    b.Property<string>("WtRes")
+                        .HasMaxLength(50)
+                        .HasColumnType("nvarchar(50)")
+                        .HasColumnName("wtres");
+
+                    b.Property<string>("WtRes1")
+                        .HasMaxLength(50)
+                        .HasColumnType("nvarchar(50)")
+                        .HasColumnName("wtres1");
+
+                    b.Property<string>("WtRes2")
+                        .HasMaxLength(50)
+                        .HasColumnType("nvarchar(50)")
+                        .HasColumnName("wtres2");
+
+                    b.Property<float?>("YrlyAvgTmp")
+                        .HasColumnType("real")
+                        .HasColumnName("YrlyAvgTmp");
+
+                    b.HasKey("Id");
+
+                    b.ToTable("trt_header");
+                });
+
+            modelBuilder.Entity("Transformer.Domain.Entities.TrtImage", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("int");
+
+                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("Id"));
+
+                    b.Property<string>("CoolC")
+                        .HasMaxLength(200)
+                        .HasColumnType("nvarchar(200)")
+                        .HasColumnName("coolc");
+
+                    b.Property<string>("CoolType")
+                        .HasMaxLength(200)
+                        .HasColumnType("nvarchar(200)")
+                        .HasColumnName("cool_type");
+
+                    b.Property<byte[]>("Image")
+                        .HasColumnType("varbinary(max)")
+                        .HasColumnName("image");
+
+                    b.Property<string>("LlKey")
+                        .HasMaxLength(200)
+                        .HasColumnType("nvarchar(200)")
+                        .HasColumnName("llkey");
+
+                    b.Property<string>("Phase")
+                        .HasMaxLength(150)
+                        .HasColumnType("nvarchar(150)")
+                        .HasColumnName("phase");
+
+                    b.Property<string>("TrSrNo")
+                        .HasMaxLength(50)
+                        .HasColumnType("nvarchar(50)")
+                        .HasColumnName("trsrno");
+
+                    b.HasKey("Id");
+
+                    b.ToTable("Trt_image");
+                });
+
+            modelBuilder.Entity("Transformer.Domain.Entities.TrtUploadImage", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("int");
+
+                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("Id"));
+
+                    b.Property<DateTime?>("AddedDate")
+                        .HasColumnType("datetime2")
+                        .HasColumnName("AddedDate");
+
+                    b.Property<string>("FileName")
+                        .HasMaxLength(50)
+                        .HasColumnType("nvarchar(50)")
+                        .HasColumnName("fileName");
+
+                    b.Property<string>("LlKey")
+                        .HasMaxLength(50)
+                        .HasColumnType("nvarchar(50)")
+                        .HasColumnName("llkey");
+
+                    b.Property<string>("TrSrNo")
+                        .HasMaxLength(50)
+                        .HasColumnType("nvarchar(50)")
+                        .HasColumnName("trsrno");
+
+                    b.Property<byte[]>("UploadedImage")
+                        .HasColumnType("varbinary(max)")
+                        .HasColumnName("UploadedImage");
+
+                    b.HasKey("Id");
+
+                    b.ToTable("trt_UploadImage");
                 });
 
             modelBuilder.Entity("Transformer.Domain.Entities.TypeMaster", b =>

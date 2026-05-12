@@ -38,10 +38,26 @@ namespace Transformer.Infrastructure.Data
         public DbSet<HVTestResult> HVTestResult { get; set; }
         public DbSet<TemperatureRiseTest> TemperatureRiseTests { get; set; }
         public DbSet<TemperatureRiseTestReading> TemperatureRiseTestReadings { get; set; }
+        public DbSet<TrtHeader> TrtHeaders { get; set; }
         public DbSet<ResistanceMeasurement> ResistanceMeasurements { get; set; }
         public DbSet<ResistanceMeasurementReading> ResistanceMeasurementReadings { get; set; }
         public DbSet<TemperatureDetermination> TemperatureDeterminations { get; set; }
         public DbSet<TemperatureDeterminationReading> TemperatureDeterminationReadings { get; set; }
+
+        // Legacy tables (exact names from old VB app — required by RDLS reports)
+        public DbSet<TrtDetail> TrtDetails { get; set; }
+        public DbSet<TrtDgvHeader> TrtDgvHeaders { get; set; }
+        public DbSet<TrtCoolCurve> TrtCoolCurves { get; set; }
+        public DbSet<TrtDetailsDet> TrtDetailsDets { get; set; }
+        public DbSet<TrtDetailsForReport> TrtDetailsForReports { get; set; }
+        public DbSet<TrtImage> TrtImages { get; set; }
+        public DbSet<TrtUploadImage> TrtUploadImages { get; set; }
+        public DbSet<TrTest> TrTests { get; set; }
+        public DbSet<ShrtTrtHeader> ShrtTrtHeaders { get; set; }
+        public DbSet<ShrtTrtDetail> ShrtTrtDetails { get; set; }
+        public DbSet<TempTrtHeader> TempTrtHeaders { get; set; }
+        public DbSet<TempTrtDet> TempTrtDets { get; set; }
+        public DbSet<TempTrtDetail> TempTrtDetails { get; set; }
         public DbSet<AllTestDataDto> VWAlltestdata1 { get; set; }
 
         // System Configuration Entities

@@ -1,5 +1,6 @@
 ﻿Imports Microsoft.Data.SqlClient
 Imports System.Text
+Imports System.IO
 
 Module Module1
     Public tsql As String
@@ -574,4 +575,31 @@ Module Module1
         Loop
         CountStrings = Count
     End Function
+
+#Region "Log file"
+    Public Function WriteLog(ByVal ex As Exception, ByVal Name As String) As Boolean
+        Try
+            Dim objFileName As String = "ErrorLog.txt"
+            If Not File.Exists(objFileName) Then
+                File.Create(objFileName).Dispose()
+            End If
+            Using sw As New StreamWriter(File.Open(objFileName, FileMode.Append))
+                Dim line = Environment.NewLine + Environment.NewLine
+                Dim Errormsg As String = Convert.ToString(ex.Message)
+                Dim ErrorDetail As String = Convert.ToString(ex.StackTrace)
+                sw.WriteLine("-----------Exception Details on " & " " + DateTime.Now.ToString() & "-----------------")
+                sw.WriteLine("-------------------------------------------------------------------------------------")
+                sw.WriteLine("Form Name : " & " " & Name & line)
+                sw.WriteLine("Error : " & " " & Errormsg & line)
+                sw.WriteLine("Error Detail : " & " " & ErrorDetail)
+                sw.WriteLine("--------------------------------*End*------------------------------------------")
+                sw.WriteLine(line)
+            End Using
+            Return True
+        Catch exr As Exception
+            MsgBox(Convert.ToString(exr.Message))
+            Return False
+        End Try
+    End Function
+#End Region
 End Module

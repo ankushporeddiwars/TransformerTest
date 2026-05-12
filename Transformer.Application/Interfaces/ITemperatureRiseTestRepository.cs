@@ -33,5 +33,10 @@ namespace Transformer.Applications.Interfaces
         Task UpdateTemperatureDeterminationAsync(TemperatureDetermination det);
         Task AddTemperatureDeterminationReadingAsync(TemperatureDeterminationReading reading);
         Task DeleteTemperatureDeterminationReadingsAsync(int determinationId);
+
+        // Image upload
+        Task<bool> UpdateImageAsync(int id, string fileName, byte[] imageData);
+        Task<(string? FileName, byte[]? ImageData)> GetImageAsync(int id);
+        Task<TemperatureRiseTest?> GetByTestKeyAsync(int transformerTestId, string testKey);
     }
 }
