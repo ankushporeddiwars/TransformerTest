@@ -1,4 +1,4 @@
-﻿using Communication;
+using Communication;
 using MaterialSkin;
 using MaterialSkin.Controls;
 using Microsoft.EntityFrameworkCore;
@@ -2918,6 +2918,62 @@ namespace Transformer
 
                 GrpChannelSelect.Visible = false;
                 CmbHSfact.Text = "1.3";
+
+                // -- Default data from TransformerTest --
+                if (_transformerTest != null)
+                {
+                    if (_transformerTest.Frequency > 0)
+                        Txtfreq.Text = _transformerTest.Frequency.ToString("G");
+
+                    string tempRiseOil  = _transformerTest.TempRise ?? string.Empty;
+                    string tempRiseCoil = _transformerTest.TemperatureWinding ?? string.Empty;
+                    if (!Drytype)
+                    {
+                        if (string.IsNullOrWhiteSpace(Txttemp1.Text))
+                            Txttemp1.Text = tempRiseOil.Contains("/") ? tempRiseOil.Split("/")[0] : tempRiseOil;
+                        if (string.IsNullOrWhiteSpace(Txttemp2.Text))
+                            Txttemp2.Text = tempRiseCoil.Contains("/") ? tempRiseCoil.Split("/")[0] : tempRiseCoil;
+                    }
+                    else
+                    {
+                        if (string.IsNullOrWhiteSpace(Txttemp1.Text))
+                            Txttemp1.Text = tempRiseOil.Contains("/") ? tempRiseOil.Split("/")[0] : tempRiseOil;
+                    }
+
+                    if (_transformerTest.PrimaryCurrent > 0 && string.IsNullOrWhiteSpace(cmbRatedCurrent.Text))
+                        cmbRatedCurrent.Text = _transformerTest.PrimaryCurrent.ToString("G");
+                }
+
+                // -- Static option lists --
+                if (CmbHSfact.Items.Count == 0)
+                    CmbHSfact.Items.AddRange(new object[] { "1.3", "1.6", "2.0" });
+
+                if (CmbWType.Items.Count == 0)
+                    CmbWType.Items.AddRange(new object[] { "3P4W", "3P3W", "1P2W" });
+                if (string.IsNullOrWhiteSpace(CmbWType.Text) && CmbWType.Items.Count > 0)
+                    CmbWType.Text = "3P4W";
+
+                if (CmbUnit.Items.Count == 0)
+                    CmbUnit.Items.AddRange(new object[] { "Ohms", "mOhms", "ÂµOhms" });
+                if (string.IsNullOrWhiteSpace(CmbUnit.Text)) CmbUnit.Text = "Ohms";
+
+                if (cmbUnitTab2.Items.Count == 0)
+                    cmbUnitTab2.Items.AddRange(new object[] { "Ohms", "mOhms", "ÂµOhms" });
+                if (string.IsNullOrWhiteSpace(cmbUnitTab2.Text)) cmbUnitTab2.Text = "Ohms";
+
+                if (CmbCurrent.Items.Count == 0)
+                    CmbCurrent.Items.AddRange(new object[] { "1A", "10A", "10mA", "100mA" });
+
+                if (CmbResCh1.Items.Count == 0)
+                    CmbResCh1.Items.AddRange(new object[] { "2 Ohm", "20 Ohm", "200 Ohm", "2K Ohm", "2m Ohm", "20m Ohm", "200m Ohm" });
+
+                if (CmbResCH2.Items.Count == 0)
+                    CmbResCH2.Items.AddRange(new object[] { "2 Ohm", "20 Ohm", "200 Ohm", "2K Ohm", "2m Ohm", "20m Ohm", "200m Ohm" });
+
+                if (cmbHVConnection.Items.Count == 0)
+                    cmbHVConnection.Items.AddRange(new object[] { "Ph - Ph", "Ph - N" });
+                if (cmbLVConnection.Items.Count == 0)
+                    cmbLVConnection.Items.AddRange(new object[] { "Ph - Ph", "Ph - N" });
 
                 // VB: DgTrt.ContextMenuStrip = ContextMenuStrip1 — ContextMenuStrip1 not in current designer
 
