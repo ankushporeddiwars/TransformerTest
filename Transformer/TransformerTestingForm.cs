@@ -203,12 +203,12 @@ namespace Transformer
         {
             InitializeComponent();
             SetupMaterialDesign();
-            lblTrip1 = lblTrip1 ?? new LabelMsg { Visible = false, Msg = "Emergency Stopped", AutoSize = true };
-            lblTrip2 = lblTrip2 ?? new LabelMsg { Visible = false, Msg = "Emergency Stopped", AutoSize = true };
-            lblconnect1 = lblconnect1 ?? new LabelMsg { Visible = false, AutoSize = true };
-            lblconnect2 = lblconnect2 ?? new LabelMsg { Visible = false, AutoSize = true };
-            lblVoltDecreasing = lblVoltDecreasing ?? new LabelMsg { Visible = false, AutoSize = true };
-            LblVG = LblVG ?? new LabelMsg { Visible = false, AutoSize = true };
+            lblTrip1 = lblTrip1 ?? new LabelMsg { Visible = false, Msg = "Emergency Stopped", AutoSize = false, Size = new Size(367, 41) };
+            lblTrip2 = lblTrip2 ?? new LabelMsg { Visible = false, Msg = "Emergency Stopped", AutoSize = false, Size = new Size(367, 41) };
+            lblconnect1 = lblconnect1 ?? new LabelMsg { Visible = false, AutoSize = false, Size = new Size(367, 41) };
+            lblconnect2 = lblconnect2 ?? new LabelMsg { Visible = false, AutoSize = false, Size = new Size(367, 41) };
+            lblVoltDecreasing = lblVoltDecreasing ?? new LabelMsg { Visible = false, AutoSize = false, Size = new Size(320, 41) };
+            LblVG = LblVG ?? new LabelMsg { Visible = false, AutoSize = false, Size = new Size(367, 41) };
 
             pnlLeft.Controls.Add(lblTrip1);
             lblTrip1.Location = new Point(10, 20);
@@ -1600,7 +1600,7 @@ namespace Transformer
                         plc.writeword("40008", plcCtValue);
 
                         lblmsg2.Visible = true;
-                        // lblmsg2.Start = true; -- Start property not found on lblmsg2
+                        lblmsg2.Start = true;
 
                         plc.writeword("40005", 1);
                         plc.modcom.TCPClose();
