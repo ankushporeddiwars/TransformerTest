@@ -22,6 +22,7 @@ namespace Transformer
         private bool isFormLoaded = false;
         private bool ChngTemplate = false;
         private bool _isEditMode = false;
+        public int? TransformerIdToLoad { get; set; }
         private MaterialSkin.Controls.MaterialButton _btnEditBottom;
         private Button _hEdit;
         private const int _btnHb = 44;
@@ -67,9 +68,9 @@ namespace Transformer
             );
             // ── TITLE BAR BUTTONS ──
             // Use regular Buttons so BackColor is respected (MaterialButton ignores it).
-            int btnH = 30;
+            int btnH = 26;   // fits inside the 30px title bar (Padding.Top = 30)
             int btnW = 90;
-            int btnY0 = 27;  // aligns top edge with the title text
+            int btnY0 = 2;   // centres within the 30px title bar
             int gap = 6;
 
             Button MakeTitleBtn(string text, Color back) => new Button
@@ -109,6 +110,8 @@ namespace Transformer
             }
 
             this.Controls.AddRange(new Control[] { hSave, _hEdit, hNext, hClose });
+            foreach (var b in new Control[] { hSave, _hEdit, hNext, hClose })
+                b.BringToFront();
             this.Resize += (s, e) => LayoutTitleBtns();
             LayoutTitleBtns();
 
@@ -182,6 +185,9 @@ namespace Transformer
             isFormLoaded = false;
             await LoadDefaultValues();
             isFormLoaded = true;
+
+            if (TransformerIdToLoad.HasValue)
+                await LoadTransformerAsync(TransformerIdToLoad.Value);
         }
 
         protected override void OnShown(EventArgs e)
@@ -462,8 +468,17 @@ namespace Transformer
             cmbPONo.Text = "";
             cmbManufacturer.Text = "";
             SetEditLock(locked: false);
-            if (_btnEditBottom != null) { _btnEditBottom.Enabled = false; _btnEditBottom.Text = "Edit"; }
-            if (_hEdit != null)         { _hEdit.Enabled = false;         _hEdit.Text = "✏ Edit"; }
+
+            if (_btnEditBottom != null) 
+            { 
+                _btnEditBottom.Enabled = false; 
+                _btnEditBottom.Text = "Edit"; 
+            }
+            if (_hEdit != null)         
+            {
+                _hEdit.Enabled = false;  
+                _hEdit.Text = "✏ Edit";
+            }
 
             // Set default values for all dropdowns
             //if (cmbTransformerType.Items.Count > 0) cmbTransformerType.SelectedIndex = 0;
@@ -1242,6 +1257,7 @@ namespace Transformer
 
         private void cmbDesignData_SelectedIndexChanged(object sender, EventArgs e)
         {
+            if (!isFormLoaded) return;
             if (cmbDesignData == null || cmbDesignData.Items.Count <= 0) return;
             if (cmbDesignData.SelectedItem is not Dropdown selected || selected.Id == 0) return;
             LoadTransformerAsync(selected.Id);

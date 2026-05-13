@@ -40,7 +40,7 @@ namespace Transformer
 
         private void SetupMaterialDesign()
         {
-            // ── MaterialSkin green theme (same as NewTransformerForm) ──
+            // ── MaterialSkin green theme ──
             var mgr = MaterialSkin.MaterialSkinManager.Instance;
             mgr.Theme = MaterialSkin.MaterialSkinManager.Themes.LIGHT;
             mgr.ColorScheme = new MaterialSkin.ColorScheme(
@@ -48,29 +48,29 @@ namespace Transformer
                 MaterialSkin.Primary.Green200, MaterialSkin.Accent.Green200,
                 MaterialSkin.TextShade.WHITE);
 
-            // ── Title bar buttons (plain Button, same as NewTransformerForm) ──
-            int btnW = 90, btnH = 30, btnY = 27, gap = 6;
+            // ── Title bar buttons — fit inside the 30 px title band ──
+            int btnW = 90, btnH = 26, btnY = 2, gap = 6;
 
             Button MakeTitleBtn(string text, Color back) => new Button
             {
-                Text                    = text,
-                Size                    = new Size(btnW, btnH),
-                BackColor               = back,
-                ForeColor               = Color.White,
-                FlatStyle               = FlatStyle.Flat,
-                Font                    = new Font("Segoe UI", 9F, FontStyle.Bold),
-                Cursor                  = Cursors.Hand,
-                Anchor                  = AnchorStyles.Top | AnchorStyles.Right,
+                Text = text,
+                Size = new Size(btnW, btnH),
+                BackColor = back,
+                ForeColor = Color.White,
+                FlatStyle = FlatStyle.Flat,
+                Font = new Font("Segoe UI", 9F, FontStyle.Bold),
+                Cursor = Cursors.Hand,
+                Anchor = AnchorStyles.Top | AnchorStyles.Right,
                 UseVisualStyleBackColor = false,
-                FlatAppearance          = { BorderSize = 0, MouseOverBackColor = Color.Transparent }
+                FlatAppearance = { BorderSize = 0, MouseOverBackColor = Color.Transparent }
             };
 
-            var hSave  = MakeTitleBtn("💾 Save",  Color.FromArgb(67, 160, 71));
-            var hEdit  = MakeTitleBtn("✏️ Edit",  Color.FromArgb(33, 150, 243));
+            var hSave = MakeTitleBtn("💾 Save", Color.FromArgb(67, 160, 71));
+            var hEdit = MakeTitleBtn("✏️ Edit", Color.FromArgb(33, 150, 243));
             var hClose = MakeTitleBtn("✖ Close", Color.FromArgb(244, 67, 54));
 
-            hSave.Click  += btnSave_Click;
-            hEdit.Click  += btnEdit_Click;
+            hSave.Click += btnSave_Click;
+            hEdit.Click += btnEdit_Click;
             hClose.Click += btnClose_Click;
 
             void LayoutTitleBtns()
@@ -85,57 +85,92 @@ namespace Transformer
             }
 
             this.Controls.AddRange(new Control[] { hSave, hEdit, hClose });
+            foreach (var b in new Control[] { hSave, hEdit, hClose })
+                b.BringToFront();
             this.Resize += (s, e) => LayoutTitleBtns();
             LayoutTitleBtns();
 
-            // ── Stack panels flush with no gap (same as NewTransformerForm) ──
-            pnlSecond.Location = new Point(pnlSecond.Location.X, pnlHeader.Bottom + 6);
-            pnlThird.Location  = new Point(pnlThird.Location.X,  pnlSecond.Bottom + 6);
+            // ── Shrink the header band — it was 103 px, 55 px is enough ──
+            pnlHeader.Height = 55;
 
-            // ── Bottom MaterialButtons (Save / Edit / Close) ──
+            // ── pnlMain: fills everything below pnlHeader, like NewTransformerForm ──
+            var pnlMain = new Panel
+            {
+                BackColor = Color.FromArgb(248, 250, 252),
+                Dock = DockStyle.Fill,
+                AutoScroll = true,
+                Name = "pnlMain"
+            };
+
+            // Move pnlSecond and pnlThird from the form into pnlMain
+            this.Controls.Remove(pnlSecond);
+            this.Controls.Remove(pnlThird);
+
+            // Fix pnlThird height — was 0 in the designer
+           // pnlThird.Height = 420;
+
+            // Place panels inside pnlMain (widths set by ResizeContent below)
+            pnlSecond.Location = new Point(9, 6);
+            pnlThird.Location = new Point(9, pnlSecond.Bottom + 6);
+
+            pnlMain.Controls.Add(pnlSecond);
+            pnlMain.Controls.Add(pnlThird);
+
+            this.Controls.Add(pnlMain);
+            pnlMain.BringToFront();
+
+            // ── Bottom MaterialButtons inside pnlMain ──
             int btnWb = 120, btnHb = 44, gapB = 6;
 
-            var mbSave  = new MaterialSkin.Controls.MaterialButton
+            var mbSave = new MaterialSkin.Controls.MaterialButton
             {
-                Text         = "Save",
-                Size         = new Size(btnWb, btnHb),
+                Text = "Save",
+                Size = new Size(btnWb, btnHb),
                 HighEmphasis = true,
-                Type         = MaterialSkin.Controls.MaterialButton.MaterialButtonType.Contained,
+                Type = MaterialSkin.Controls.MaterialButton.MaterialButtonType.Contained,
                 UseAccentColor = false,
-                MouseState   = MaterialSkin.MouseState.HOVER,
-                Visible      = true
+                MouseState = MaterialSkin.MouseState.HOVER,
+                Visible = true
             };
-            var mbEdit  = new MaterialSkin.Controls.MaterialButton
+            var mbEdit = new MaterialSkin.Controls.MaterialButton
             {
-                Text         = "Edit",
-                Size         = new Size(btnWb, btnHb),
+                Text = "Edit",
+                Size = new Size(btnWb, btnHb),
                 HighEmphasis = true,
-                Type         = MaterialSkin.Controls.MaterialButton.MaterialButtonType.Contained,
+                Type = MaterialSkin.Controls.MaterialButton.MaterialButtonType.Contained,
                 UseAccentColor = false,
-                MouseState   = MaterialSkin.MouseState.HOVER,
-                Visible      = true
+                MouseState = MaterialSkin.MouseState.HOVER,
+                Visible = true
             };
             var mbClose = new MaterialSkin.Controls.MaterialButton
             {
-                Text         = "Close",
-                Size         = new Size(btnWb, btnHb),
+                Text = "Close",
+                Size = new Size(btnWb, btnHb),
                 HighEmphasis = true,
-                Type         = MaterialSkin.Controls.MaterialButton.MaterialButtonType.Contained,
+                Type = MaterialSkin.Controls.MaterialButton.MaterialButtonType.Contained,
                 UseAccentColor = false,
-                MouseState   = MaterialSkin.MouseState.HOVER,
-                Visible      = true
+                MouseState = MaterialSkin.MouseState.HOVER,
+                Visible = true
             };
 
-            mbSave.Click  += btnSave_Click;
-            mbEdit.Click  += btnEdit_Click;
+            mbSave.Click += btnSave_Click;
+            mbEdit.Click += btnEdit_Click;
             mbClose.Click += btnClose_Click;
 
-            int bottomY = pnlThird.Bottom + 16;
+            pnlMain.Controls.AddRange(new Control[] { mbSave, mbEdit, mbClose });
 
-            void LayoutBottomBtns()
+            // ── Resize helper — keeps panels and bottom buttons fitted to pnlMain ──
+            void ResizeContent()
             {
-                int right = this.ClientSize.Width - gapB;
-                int y     = pnlThird.Bottom + 16;
+                if (pnlMain.ClientSize.Width < 10) return;
+
+                int w = pnlMain.ClientSize.Width - 18; // 9 px margin each side
+                pnlSecond.Width = w;
+                pnlThird.Width = w;
+                pnlThird.Location = new Point(9, pnlSecond.Bottom + 6);
+
+                int right = pnlMain.ClientSize.Width - gapB;
+                int y = pnlThird.Bottom + 16;
                 foreach (var b in new Control[] { mbClose, mbEdit, mbSave })
                 {
                     right -= b.Width;
@@ -144,13 +179,12 @@ namespace Transformer
                 }
             }
 
-            this.Controls.AddRange(new Control[] { mbSave, mbEdit, mbClose });
-            this.Resize += (s, e) => LayoutBottomBtns();
-            LayoutBottomBtns();
+            pnlMain.Resize += (s, e) => ResizeContent();
+            this.Shown += (s, e) => ResizeContent(); // fires after maximize takes effect
 
-            // ── Font: preserve Bold/Italic, only change size to 10F ──
+            // ── Font ──
             SetFontRecursive(pnlSecond, 10F);
-            SetFontRecursive(pnlThird,  10F);
+            SetFontRecursive(pnlThird, 10F);
         }
 
         private static void SetFontRecursive(Control parent, float size)
@@ -158,7 +192,7 @@ namespace Transformer
             foreach (Control c in parent.Controls)
             {
                 if (c is MaterialSkin.Controls.MaterialButton ||
-                    c is MaterialSkin.Controls.MaterialLabel  ||
+                    c is MaterialSkin.Controls.MaterialLabel ||
                     c is MaterialSkin.Controls.MaterialTextBox)
                     continue;
                 var savedSize = c.Size;
@@ -546,7 +580,7 @@ namespace Transformer
                     txtNotes.Text = designData.Notes ?? "";
 
                     // Labels
-                    lblPrim.Text      = designData.lblPrim      ?? "-";
+                    lblPrim.Text = designData.lblPrim ?? "-";
                     lblSecondary.Text = designData.lblSecondary ?? "-";
                 }
             }
@@ -675,7 +709,7 @@ namespace Transformer
                 designData.Notes = txtNotes.Text;
 
                 //Labels
-                designData.lblPrim      = lblPrim.Text;
+                designData.lblPrim = lblPrim.Text;
                 designData.lblSecondary = lblSecondary.Text;
 
                 #endregion
@@ -725,14 +759,14 @@ namespace Transformer
             var vectorName = (cmbVectorGroup.SelectedItem as Dropdown)?.Value;
             if (string.IsNullOrEmpty(vectorName) || vectorName == "Select One")
             {
-                lblPrim.Text      = "-";
+                lblPrim.Text = "-";
                 lblSecondary.Text = "-";
                 return;
             }
             try
             {
                 var result = await _masterDataService.GetVectorConnectionsAsync(vectorName);
-                lblPrim.Text      = result?.Conn1 ?? "-";
+                lblPrim.Text = result?.Conn1 ?? "-";
                 lblSecondary.Text = result?.Conn2 ?? "-";
             }
             catch (Exception ex)
@@ -741,18 +775,23 @@ namespace Transformer
             }
         }
 
+        private void label13_Click(object sender, EventArgs e)
+        {
+
+        }
+
         public static void BindComboBox<T>(ComboBox comboBox, IList<T> data, string displayMember, string valueMember)
         {
             if (data != null && data.Any())
             {
                 // Clear existing DataSource and Items first to avoid
                 // "Items collection cannot be modified when DataSource is set"
-                comboBox.DataSource    = null;
+                comboBox.DataSource = null;
                 comboBox.Items.Clear();
 
-                comboBox.DataSource    = data.ToList();
+                comboBox.DataSource = data.ToList();
                 comboBox.DisplayMember = displayMember;
-                comboBox.ValueMember   = valueMember;
+                comboBox.ValueMember = valueMember;
 
                 if (comboBox.Items.Count > 1)
                     comboBox.SelectedIndex = 1;

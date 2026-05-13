@@ -3831,11 +3831,8 @@ namespace Transformer
                 frmEdit.Location = workArea.Location;
                 frmEdit.WindowState = FormWindowState.Maximized;
 
-                // Load existing transformer data before showing
-                frmEdit.Load += async (s, ev) =>
-                {
-                    await frmEdit.LoadTransformerAsync(GlobalState.BulkMainID);
-                };
+                // Load existing transformer data after defaults finish (set before Show so Load event sequences correctly)
+                frmEdit.TransformerIdToLoad = GlobalState.BulkMainID;
 
                 // When edit form closes, bring TransformerTestingForm back to front
                 frmEdit.FormClosed += (s, ev) =>

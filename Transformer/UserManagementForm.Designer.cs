@@ -19,9 +19,6 @@ namespace Transformer
             lblTitle = new Label();
             pnlMain = new Panel();
             pnlUserDetails = new Panel();
-            cmbexistingUser = new ComboBox();
-            label7 = new Label();
-            label2 = new Label();
             groupBox2 = new GroupBox();
             rdbFemale = new RadioButton();
             rdbMale = new RadioButton();
@@ -41,6 +38,9 @@ namespace Transformer
             cmbRole = new ComboBox();
             lblRole = new Label();
             txtEmail = new TextBox();
+            cmbexistingUser = new ComboBox();
+            label7 = new Label();
+            label2 = new Label();
             groupBox1 = new GroupBox();
             lblUsername = new Label();
             txtUsername = new TextBox();
@@ -120,39 +120,6 @@ namespace Transformer
             pnlUserDetails.Name = "pnlUserDetails";
             pnlUserDetails.Size = new Size(616, 522);
             pnlUserDetails.TabIndex = 2;
-            // 
-            // cmbexistingUser
-            // 
-            cmbexistingUser.DropDownStyle = ComboBoxStyle.DropDownList;
-            cmbexistingUser.Font = new Font("Segoe UI", 10F);
-            cmbexistingUser.FormattingEnabled = true;
-            cmbexistingUser.Location = new Point(175, 61);
-            cmbexistingUser.Margin = new Padding(6);
-            cmbexistingUser.Name = "cmbexistingUser";
-            cmbexistingUser.Size = new Size(514, 25);
-            cmbexistingUser.TabIndex = 15;
-            // 
-            // label7
-            // 
-            label7.AutoSize = true;
-            label7.Font = new Font("Segoe UI", 10F, FontStyle.Bold);
-            label7.Location = new Point(160, 36);
-            label7.Margin = new Padding(6, 0, 6, 0);
-            label7.Name = "label7";
-            label7.Size = new Size(417, 19);
-            label7.TabIndex = 14;
-            label7.Text = "Administrator Can Add New User or Edit Existing User Profile";
-            // 
-            // label2
-            // 
-            label2.AutoSize = true;
-            label2.Font = new Font("Segoe UI", 10F, FontStyle.Bold);
-            label2.Location = new Point(35, 63);
-            label2.Margin = new Padding(6, 0, 6, 0);
-            label2.Name = "label2";
-            label2.Size = new Size(112, 19);
-            label2.TabIndex = 14;
-            label2.Text = "Existance User :";
             // 
             // groupBox2
             // 
@@ -375,6 +342,39 @@ namespace Transformer
             txtEmail.Name = "txtEmail";
             txtEmail.Size = new Size(272, 25);
             txtEmail.TabIndex = 8;
+            // 
+            // cmbexistingUser
+            // 
+            cmbexistingUser.DropDownStyle = ComboBoxStyle.DropDownList;
+            cmbexistingUser.Font = new Font("Segoe UI", 10F);
+            cmbexistingUser.FormattingEnabled = true;
+            cmbexistingUser.Location = new Point(175, 61);
+            cmbexistingUser.Margin = new Padding(6);
+            cmbexistingUser.Name = "cmbexistingUser";
+            cmbexistingUser.Size = new Size(514, 25);
+            cmbexistingUser.TabIndex = 15;
+            // 
+            // label7
+            // 
+            label7.AutoSize = true;
+            label7.Font = new Font("Segoe UI", 10F, FontStyle.Bold);
+            label7.Location = new Point(160, 36);
+            label7.Margin = new Padding(6, 0, 6, 0);
+            label7.Name = "label7";
+            label7.Size = new Size(417, 19);
+            label7.TabIndex = 14;
+            label7.Text = "Administrator Can Add New User or Edit Existing User Profile";
+            // 
+            // label2
+            // 
+            label2.AutoSize = true;
+            label2.Font = new Font("Segoe UI", 10F, FontStyle.Bold);
+            label2.Location = new Point(35, 63);
+            label2.Margin = new Padding(6, 0, 6, 0);
+            label2.Name = "label2";
+            label2.Size = new Size(112, 19);
+            label2.TabIndex = 14;
+            label2.Text = "Existance User :";
             // 
             // groupBox1
             // 
@@ -608,7 +608,6 @@ namespace Transformer
             Name = "UserManagementForm";
             StartPosition = FormStartPosition.CenterScreen;
             Text = "User Management - Transformer Test System";
-            WindowState = FormWindowState.Maximized;
             pnlHeader.ResumeLayout(false);
             pnlHeader.PerformLayout();
             pnlMain.ResumeLayout(false);

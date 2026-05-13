@@ -275,7 +275,7 @@ namespace Transformer
             btnClose.Depth = 0;
             btnClose.HighEmphasis = true;
             btnClose.Icon = null;
-            btnClose.Location = new Point(1305, 133);
+            btnClose.Location = new Point(1305, 159);
             btnClose.Margin = new Padding(2, 3, 2, 3);
             btnClose.MouseState = MaterialSkin.MouseState.HOVER;
             btnClose.Name = "btnClose";
@@ -315,7 +315,7 @@ namespace Transformer
             materialButton1.Depth = 0;
             materialButton1.HighEmphasis = true;
             materialButton1.Icon = null;
-            materialButton1.Location = new Point(1305, 75);
+            materialButton1.Location = new Point(1305, 49);
             materialButton1.Margin = new Padding(2, 3, 2, 3);
             materialButton1.MouseState = MaterialSkin.MouseState.HOVER;
             materialButton1.Name = "materialButton1";
@@ -1876,7 +1876,7 @@ namespace Transformer
             groupBox5.Controls.Add(txtlltrip_W);
             groupBox5.Controls.Add(txtlltrip_V);
             groupBox5.Controls.Add(txtlltrip_U);
-            groupBox5.Location = new Point(640, 126);
+            groupBox5.Location = new Point(640, 123);
             groupBox5.Margin = new Padding(2, 1, 2, 1);
             groupBox5.Name = "groupBox5";
             groupBox5.Padding = new Padding(2, 1, 2, 1);

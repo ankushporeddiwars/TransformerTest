@@ -133,7 +133,7 @@
             pnlHeader.Dock = DockStyle.Top;
             pnlHeader.Location = new Point(3, 64);
             pnlHeader.Name = "pnlHeader";
-            pnlHeader.Size = new Size(1245, 38);
+            pnlHeader.Size = new Size(1290, 38);
             pnlHeader.TabIndex = 0;
             // 
             // lblTitle
@@ -156,8 +156,8 @@
             pnlMain.Dock = DockStyle.Fill;
             pnlMain.Location = new Point(3, 102);
             pnlMain.Name = "pnlMain";
-            pnlMain.Padding = new Padding(20, 20, 20, 20);
-            pnlMain.Size = new Size(1245, 588);
+            pnlMain.Padding = new Padding(20);
+            pnlMain.Size = new Size(1290, 588);
             pnlMain.TabIndex = 1;
             // 
             // btnSave
@@ -213,7 +213,7 @@
             pnlSettingsDetails.Controls.Add(lblSettingsDetails);
             pnlSettingsDetails.Location = new Point(10, 6);
             pnlSettingsDetails.Name = "pnlSettingsDetails";
-            pnlSettingsDetails.Size = new Size(1170, 460);
+            pnlSettingsDetails.Size = new Size(1277, 460);
             pnlSettingsDetails.TabIndex = 2;
             // 
             // ChkAuto
@@ -1094,7 +1094,7 @@
             // 
             AutoScaleDimensions = new SizeF(7F, 15F);
             AutoScaleMode = AutoScaleMode.Font;
-            ClientSize = new Size(1251, 693);
+            ClientSize = new Size(1296, 693);
             Controls.Add(pnlMain);
             Controls.Add(pnlHeader);
             MaximizeBox = false;

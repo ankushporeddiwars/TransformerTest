@@ -67,7 +67,7 @@ namespace Transformer
             pnlHeader.Dock = DockStyle.Top;
             pnlHeader.Location = new Point(2, 30);
             pnlHeader.Name = "pnlHeader";
-            pnlHeader.Size = new Size(1244, 54);
+            pnlHeader.Size = new Size(1382, 54);
             pnlHeader.TabIndex = 0;
             // 
             // lblTitle
@@ -90,8 +90,8 @@ namespace Transformer
             pnlMain.Dock = DockStyle.Fill;
             pnlMain.Location = new Point(2, 84);
             pnlMain.Name = "pnlMain";
-            pnlMain.Padding = new Padding(20, 20, 20, 20);
-            pnlMain.Size = new Size(1244, 550);
+            pnlMain.Padding = new Padding(20);
+            pnlMain.Size = new Size(1382, 589);
             pnlMain.TabIndex = 1;
             // 
             // pnlInstrumentDetails
@@ -427,9 +427,9 @@ namespace Transformer
             pnlButtons.Controls.Add(btnEdit);
             pnlButtons.Controls.Add(btnNew);
             pnlButtons.Dock = DockStyle.Bottom;
-            pnlButtons.Location = new Point(20, 470);
+            pnlButtons.Location = new Point(20, 509);
             pnlButtons.Name = "pnlButtons";
-            pnlButtons.Size = new Size(1204, 60);
+            pnlButtons.Size = new Size(1342, 60);
             pnlButtons.TabIndex = 0;
             // 
             // btnCancel
@@ -506,7 +506,7 @@ namespace Transformer
             // 
             AutoScaleDimensions = new SizeF(7F, 15F);
             AutoScaleMode = AutoScaleMode.Font;
-            ClientSize = new Size(1248, 635);
+            ClientSize = new Size(1386, 674);
             Controls.Add(pnlMain);
             Controls.Add(pnlHeader);
             FormBorderStyle = FormBorderStyle.FixedSingle;
