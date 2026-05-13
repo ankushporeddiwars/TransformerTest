@@ -152,7 +152,7 @@ namespace Transformer
         }
 
         // ── IOVT timer tick ───────────────────────────────────────────────────
-        private async void TimerPLC_IOVT_Tick(CancellationToken ct)
+        private async Task TimerPLC_IOVT_Tick(CancellationToken ct)
         {
             try
             {
@@ -162,12 +162,12 @@ namespace Transformer
                 if (!IOVTLoad)
                 {
                     GlobalState.RTDMsgDisplay = true;
-                    //while (!(GlobalState.RTDMsgDisplay == false && GlobalState.RTDMsgDisplayMsg == 2))
-                    //{
-                    //    Application.DoEvents();
-                    //    Thread.Sleep(100);
-                    //}
-                    Thread.Sleep(1000);
+                    await Task.Run(() => {
+                        while (!(GlobalState.RTDMsgDisplay == false && GlobalState.RTDMsgDisplayMsg == 2))
+                        {
+                            Thread.Sleep(100);
+                        }
+                    });
                     IOVTLoad = true;
                 }
                 else if (!IOVTLoadStarted)

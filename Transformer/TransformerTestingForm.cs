@@ -1,4 +1,4 @@
-﻿using Transformer.Applications.Services;
+using Transformer.Applications.Services;
 using Transformer.Domain.Entities;
 using System.Data;
 using Transformer.Utility;
@@ -1449,10 +1449,7 @@ namespace Transformer
                     plcload.writeword("40014", (int)(HVratedCurrA * 100.0));
                     plcload.writeword("40005", 4);
 
-                    // 4. Handle LLCT Logic
-                    var ctPanelData = await _trippingSettingsService.GetCTPanelAsync();
-                    string llctValue = ctPanelData?.TestLeadResist ?? "";
-                    int plcValue = llctValue switch
+                    int plcCTValue = CTRatioLL switch
                     {
                         "5/5" => 8,
                         "10/5" => 16,
@@ -1460,7 +1457,7 @@ namespace Transformer
                         "40/5" => 64,
                         _ => 0
                     };
-                    plcload.writeword("40008", 8);
+                    plcload.writeword("40008", plcCTValue);
 
                     // 5. Close PLC connection and cleanup
                     plcload.modcom.TCPClose();
@@ -1582,15 +1579,23 @@ namespace Transformer
                     if (PanelOn)
                     {
                         if (transformer.CTRatio.HasValue)
-                            txtctr.Text = transformer.CTRatio.Value.ToString();
+                        {
+                            var ctVal = await DbScopeAsync(sp =>
+                                (sp?.GetRequiredService<MasterDataService>() ?? _masterDataService).GetMasterValueById(transformer.CTRatio.Value));
+                            txtctr.Text = ctVal;
+                        }
 
                         if (transformer.PTRatio.HasValue)
-                            txtptr.Text = transformer.PTRatio.Value.ToString();
+                        {
+                            var ptVal = await DbScopeAsync(sp =>
+                                (sp?.GetRequiredService<MasterDataService>() ?? _masterDataService).GetMasterValueById(transformer.PTRatio.Value));
+                            txtptr.Text = ptVal;
+                        }
 
 
                         plc.writeword("40013", (int)secRatedVol);
 
-                        string nllct = transformer.CTRatio?.ToString() ?? "";
+                        string nllct = txtctr.Text;
                         int plcCtValue = nllct == "5/5" ? 1 : nllct == "10/5" ? 2 : nllct == "20/5" ? 4 : (transformer.CTRatio ?? 0);
                         plc.writeword("40008", plcCtValue);
 
@@ -1683,7 +1688,7 @@ namespace Transformer
                     testData.NoLoadLossTests = nllTests;
                 }
 
-                PopulateHVGrids(testData);
+                await PopulateHVGrids(testData);
             }
             catch (Exception ex)
             {
@@ -1705,7 +1710,7 @@ namespace Transformer
                 _savedLoadLossId = testData.LoadLossTests?.FirstOrDefault()?.Id ?? 0;
                 _savedInducedOverVoltageId = testData.InducedOverVoltageTests?.FirstOrDefault()?.Id ?? 0;
                 _savedHighVoltageId = testData.HighVoltageTests?.FirstOrDefault()?.Id ?? 0;
-                PopulateFormWithTestData(testData);
+                await PopulateFormWithTestData(testData);
             }
             catch (Exception ex)
             {
@@ -1713,10 +1718,10 @@ namespace Transformer
             }
         }
 
-        private void PopulateFormWithTestData(TestData testData)
+        private async Task PopulateFormWithTestData(TestData testData)
         {
             PopulateLVGrids(testData);
-            PopulateHVGrids(testData);
+            await PopulateHVGrids(testData);
         }
 
         private void PopulateLVGrids(TestData testData)
@@ -1766,7 +1771,7 @@ namespace Transformer
             }
         }
 
-        private void PopulateHVGrids(TestData testData)
+        private async Task PopulateHVGrids(TestData testData)
         {
             if (testData.WindingResistanceTests?.Any() == true)
             {
@@ -1812,8 +1817,18 @@ namespace Transformer
             if (testData.NoLoadLossTests?.Any() == true)
             {
                 var noLoadTest = testData.NoLoadLossTests.First();
-                txtptr.Text = noLoadTest.PTRatio?.ToString();
-                txtctr.Text = noLoadTest.CTRatio?.ToString();
+                if (noLoadTest.PTRatio.HasValue)
+                {
+                    var ptVal = await DbScopeAsync(sp =>
+                        (sp?.GetRequiredService<MasterDataService>() ?? _masterDataService).GetMasterValueById(noLoadTest.PTRatio.Value));
+                    txtptr.Text = ptVal;
+                }
+                if (noLoadTest.CTRatio.HasValue)
+                {
+                    var ctVal = await DbScopeAsync(sp =>
+                        (sp?.GetRequiredService<MasterDataService>() ?? _masterDataService).GetMasterValueById(noLoadTest.CTRatio.Value));
+                    txtctr.Text = ctVal;
+                }
                 txtTapNo.Text = noLoadTest.TapNo?.ToString();
                 txtFrequency.Text = noLoadTest.Frequency?.ToString();
                 if (dgvNoloadLoss.Rows.Count > 0)
@@ -1842,8 +1857,18 @@ namespace Transformer
             if (testData.LoadLossTests?.Any() == true)
             {
                 var loadTest = testData.LoadLossTests.First();
-                txtLoadLossptr.Text = loadTest.PTRatio?.ToString();
-                txtLoadLossctr.Text = loadTest.CTRatio?.ToString();
+                if (loadTest.PTRatio.HasValue)
+                {
+                    var ptVal = await DbScopeAsync(sp =>
+                        (sp?.GetRequiredService<MasterDataService>() ?? _masterDataService).GetMasterValueById(loadTest.PTRatio.Value));
+                    txtLoadLossptr.Text = ptVal;
+                }
+                if (loadTest.CTRatio.HasValue)
+                {
+                    var ctVal = await DbScopeAsync(sp =>
+                        (sp?.GetRequiredService<MasterDataService>() ?? _masterDataService).GetMasterValueById(loadTest.CTRatio.Value));
+                    txtLoadLossctr.Text = ctVal;
+                }
                 txtLoadLossTap.Text = loadTest.Tap?.ToString();
                 txtLoadLossFreq.Text = loadTest.Freq?.ToString();
                 if (dgvLoadLoss.Rows.Count > 0)
@@ -1864,8 +1889,18 @@ namespace Transformer
                 var inducedTest = testData.InducedOverVoltageTests.First();
                 txtInducedFreq.Text = inducedTest.Frequency?.ToString();
                 txtInducedTime.Text = inducedTest.Time?.ToString();
-                txtinducedctr.Text = inducedTest.CTRatio?.ToString();
-                txtinducedptr.Text = inducedTest.PTRatio?.ToString();
+                if (inducedTest.CTRatio.HasValue)
+                {
+                    var ctVal = await DbScopeAsync(sp =>
+                        (sp?.GetRequiredService<MasterDataService>() ?? _masterDataService).GetMasterValueById(inducedTest.CTRatio.Value));
+                    txtinducedctr.Text = ctVal;
+                }
+                if (inducedTest.PTRatio.HasValue)
+                {
+                    var ptVal = await DbScopeAsync(sp =>
+                        (sp?.GetRequiredService<MasterDataService>() ?? _masterDataService).GetMasterValueById(inducedTest.PTRatio.Value));
+                    txtinducedptr.Text = ptVal;
+                }
                 txtInducedVoltage.Text = inducedTest.AppliedVoltage;
             }
 
@@ -6837,7 +6872,7 @@ namespace Transformer
                 {
                     await Load_IOVTData();
                     _iovt = new CancellationTokenSource();
-                    await Task.Run(() => TimerPLC_IOVT_Tick(_iovt.Token), _iovt.Token);
+                    await Task.Run(async () => await TimerPLC_IOVT_Tick(_iovt.Token), _iovt.Token);
                 }
 
                 // HV Test
