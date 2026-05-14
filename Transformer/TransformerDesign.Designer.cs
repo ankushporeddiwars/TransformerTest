@@ -340,7 +340,7 @@
             groupBox1.Location = new Point(309, 214);
             groupBox1.Name = "groupBox1";
             groupBox1.Size = new Size(868, 55);
-            groupBox1.TabIndex = 26;
+            groupBox1.TabIndex = 29;
             groupBox1.TabStop = false;
             groupBox1.Text = "Voltage Variation";
             // 
@@ -353,7 +353,7 @@
             cmbWindingVariation.Margin = new Padding(6);
             cmbWindingVariation.Name = "cmbWindingVariation";
             cmbWindingVariation.Size = new Size(71, 23);
-            cmbWindingVariation.TabIndex = 15;
+            cmbWindingVariation.TabIndex = 1;
             // 
             // label12
             // 
@@ -375,7 +375,7 @@
             cmbTapProvided.Margin = new Padding(6);
             cmbTapProvided.Name = "cmbTapProvided";
             cmbTapProvided.Size = new Size(57, 23);
-            cmbTapProvided.TabIndex = 15;
+            cmbTapProvided.TabIndex = 0;
             // 
             // label11
             // 
@@ -484,7 +484,7 @@
             txtVoltageSteps.Margin = new Padding(6);
             txtVoltageSteps.Name = "txtVoltageSteps";
             txtVoltageSteps.Size = new Size(60, 23);
-            txtVoltageSteps.TabIndex = 6;
+            txtVoltageSteps.TabIndex = 5;
             // 
             // txtVoltageIn
             // 
@@ -493,7 +493,7 @@
             txtVoltageIn.Margin = new Padding(6);
             txtVoltageIn.Name = "txtVoltageIn";
             txtVoltageIn.Size = new Size(49, 23);
-            txtVoltageIn.TabIndex = 6;
+            txtVoltageIn.TabIndex = 4;
             // 
             // txtVoltageto
             // 
@@ -502,7 +502,7 @@
             txtVoltageto.Margin = new Padding(6);
             txtVoltageto.Name = "txtVoltageto";
             txtVoltageto.Size = new Size(56, 23);
-            txtVoltageto.TabIndex = 6;
+            txtVoltageto.TabIndex = 3;
             // 
             // txtVoltage
             // 
@@ -511,7 +511,7 @@
             txtVoltage.Margin = new Padding(6);
             txtVoltage.Name = "txtVoltage";
             txtVoltage.Size = new Size(52, 23);
-            txtVoltage.TabIndex = 6;
+            txtVoltage.TabIndex = 2;
             // 
             // label9
             // 
@@ -538,8 +538,9 @@
             txtWinding.Margin = new Padding(6);
             txtWinding.Name = "txtWinding";
             txtWinding.Size = new Size(92, 23);
-            txtWinding.TabIndex = 2;
-            // 
+            txtWinding.TabIndex = 21;
+            txtWinding.TextChanged += txtWinding_TextChanged;
+            //
             // txtTempRise
             // 
             txtTempRise.Font = new Font("Segoe UI", 9F);
@@ -547,8 +548,9 @@
             txtTempRise.Margin = new Padding(6);
             txtTempRise.Name = "txtTempRise";
             txtTempRise.Size = new Size(90, 23);
-            txtTempRise.TabIndex = 2;
-            // 
+            txtTempRise.TabIndex = 20;
+            txtTempRise.TextChanged += txtTempRise_TextChanged;
+            //
             // txtSecondaryFour
             // 
             txtSecondaryFour.Font = new Font("Segoe UI", 9F);
@@ -556,7 +558,7 @@
             txtSecondaryFour.Margin = new Padding(6);
             txtSecondaryFour.Name = "txtSecondaryFour";
             txtSecondaryFour.Size = new Size(41, 23);
-            txtSecondaryFour.TabIndex = 2;
+            txtSecondaryFour.TabIndex = 18;
             // 
             // label8
             // 
@@ -587,7 +589,7 @@
             txtSecondaryThree.Margin = new Padding(6);
             txtSecondaryThree.Name = "txtSecondaryThree";
             txtSecondaryThree.Size = new Size(41, 23);
-            txtSecondaryThree.TabIndex = 2;
+            txtSecondaryThree.TabIndex = 17;
             // 
             // txtOilQty
             // 
@@ -596,7 +598,7 @@
             txtOilQty.Margin = new Padding(6);
             txtOilQty.Name = "txtOilQty";
             txtOilQty.Size = new Size(124, 23);
-            txtOilQty.TabIndex = 4;
+            txtOilQty.TabIndex = 22;
             // 
             // txtPrimaryFour
             // 
@@ -605,7 +607,7 @@
             txtPrimaryFour.Margin = new Padding(6);
             txtPrimaryFour.Name = "txtPrimaryFour";
             txtPrimaryFour.Size = new Size(41, 23);
-            txtPrimaryFour.TabIndex = 2;
+            txtPrimaryFour.TabIndex = 12;
             // 
             // label2
             // 
@@ -625,7 +627,7 @@
             txtSecondaryTwo.Margin = new Padding(6);
             txtSecondaryTwo.Name = "txtSecondaryTwo";
             txtSecondaryTwo.Size = new Size(41, 23);
-            txtSecondaryTwo.TabIndex = 2;
+            txtSecondaryTwo.TabIndex = 16;
             // 
             // txtPrimaryThree
             // 
@@ -634,7 +636,7 @@
             txtPrimaryThree.Margin = new Padding(6);
             txtPrimaryThree.Name = "txtPrimaryThree";
             txtPrimaryThree.Size = new Size(41, 23);
-            txtPrimaryThree.TabIndex = 2;
+            txtPrimaryThree.TabIndex = 11;
             // 
             // txtSecondaryOne
             // 
@@ -643,7 +645,7 @@
             txtSecondaryOne.Margin = new Padding(6);
             txtSecondaryOne.Name = "txtSecondaryOne";
             txtSecondaryOne.Size = new Size(41, 23);
-            txtSecondaryOne.TabIndex = 2;
+            txtSecondaryOne.TabIndex = 15;
             // 
             // txtPrimaryTwo
             // 
@@ -652,7 +654,7 @@
             txtPrimaryTwo.Margin = new Padding(6);
             txtPrimaryTwo.Name = "txtPrimaryTwo";
             txtPrimaryTwo.Size = new Size(41, 23);
-            txtPrimaryTwo.TabIndex = 2;
+            txtPrimaryTwo.TabIndex = 10;
             // 
             // txtPrimaryOne
             // 
@@ -661,7 +663,7 @@
             txtPrimaryOne.Margin = new Padding(6);
             txtPrimaryOne.Name = "txtPrimaryOne";
             txtPrimaryOne.Size = new Size(41, 23);
-            txtPrimaryOne.TabIndex = 2;
+            txtPrimaryOne.TabIndex = 9;
             // 
             // grpSecondary
             // 
@@ -676,7 +678,7 @@
             grpSecondary.Location = new Point(982, 38);
             grpSecondary.Name = "grpSecondary";
             grpSecondary.Size = new Size(216, 142);
-            grpSecondary.TabIndex = 23;
+            grpSecondary.TabIndex = 7;
             grpSecondary.TabStop = false;
             grpSecondary.Text = "Secondary";
             // 
@@ -687,8 +689,9 @@
             txtSecondaryKVA.Margin = new Padding(6);
             txtSecondaryKVA.Name = "txtSecondaryKVA";
             txtSecondaryKVA.Size = new Size(69, 23);
-            txtSecondaryKVA.TabIndex = 9;
-            // 
+            txtSecondaryKVA.TabIndex = 0;
+            txtSecondaryKVA.TextChanged += txtSecondaryKVA_TextChanged;
+            //
             // lblSecondaryKVA
             // 
             lblSecondaryKVA.AutoSize = true;
@@ -718,8 +721,9 @@
             txtSecondaryVoltage.Margin = new Padding(6);
             txtSecondaryVoltage.Name = "txtSecondaryVoltage";
             txtSecondaryVoltage.Size = new Size(69, 23);
-            txtSecondaryVoltage.TabIndex = 11;
-            // 
+            txtSecondaryVoltage.TabIndex = 1;
+            txtSecondaryVoltage.TextChanged += txtSecondaryVoltage_TextChanged;
+            //
             // lblSecondaryVoltage
             // 
             lblSecondaryVoltage.AutoSize = true;
@@ -738,7 +742,7 @@
             txtSecondaryCurrent.Margin = new Padding(6);
             txtSecondaryCurrent.Name = "txtSecondaryCurrent";
             txtSecondaryCurrent.Size = new Size(69, 23);
-            txtSecondaryCurrent.TabIndex = 13;
+            txtSecondaryCurrent.TabIndex = 2;
             // 
             // lblconnectionsec
             // 
@@ -773,7 +777,7 @@
             grpPrimary.Location = new Point(755, 38);
             grpPrimary.Name = "grpPrimary";
             grpPrimary.Size = new Size(216, 142);
-            grpPrimary.TabIndex = 22;
+            grpPrimary.TabIndex = 6;
             grpPrimary.TabStop = false;
             grpPrimary.Text = "Primary";
             // 
@@ -784,8 +788,9 @@
             txtPrimaryKVA.Margin = new Padding(6);
             txtPrimaryKVA.Name = "txtPrimaryKVA";
             txtPrimaryKVA.Size = new Size(69, 23);
-            txtPrimaryKVA.TabIndex = 2;
-            // 
+            txtPrimaryKVA.TabIndex = 0;
+            txtPrimaryKVA.TextChanged += txtPrimaryKVA_TextChanged;
+            //
             // lblPrimaryKVA
             // 
             lblPrimaryKVA.AutoSize = true;
@@ -804,8 +809,9 @@
             txtPrimaryVoltage.Margin = new Padding(6);
             txtPrimaryVoltage.Name = "txtPrimaryVoltage";
             txtPrimaryVoltage.Size = new Size(69, 23);
-            txtPrimaryVoltage.TabIndex = 4;
-            // 
+            txtPrimaryVoltage.TabIndex = 1;
+            txtPrimaryVoltage.TextChanged += txtPrimaryVoltage_TextChanged;
+            //
             // lblPrimaryVoltage
             // 
             lblPrimaryVoltage.AutoSize = true;
@@ -835,7 +841,7 @@
             txtPrimaryCurrent.Margin = new Padding(6);
             txtPrimaryCurrent.Name = "txtPrimaryCurrent";
             txtPrimaryCurrent.Size = new Size(69, 23);
-            txtPrimaryCurrent.TabIndex = 6;
+            txtPrimaryCurrent.TabIndex = 2;
             // 
             // lblPrimaryConn
             // 
@@ -877,7 +883,7 @@
             cmbCoolingType.Margin = new Padding(6);
             cmbCoolingType.Name = "cmbCoolingType";
             cmbCoolingType.Size = new Size(97, 23);
-            cmbCoolingType.TabIndex = 21;
+            cmbCoolingType.TabIndex = 27;
             // 
             // cmbTransformerType
             // 
@@ -888,7 +894,7 @@
             cmbTransformerType.Margin = new Padding(6);
             cmbTransformerType.Name = "cmbTransformerType";
             cmbTransformerType.Size = new Size(293, 23);
-            cmbTransformerType.TabIndex = 1;
+            cmbTransformerType.TabIndex = 4;
             // 
             // lblRefStandard
             // 
@@ -921,7 +927,7 @@
             cmbTemplateList.Margin = new Padding(6);
             cmbTemplateList.Name = "cmbTemplateList";
             cmbTemplateList.Size = new Size(293, 23);
-            cmbTemplateList.TabIndex = 3;
+            cmbTemplateList.TabIndex = 0;
             cmbTemplateList.Visible = false;
             cmbTemplateList.SelectedIndexChanged += cmbTemplateList_SelectedIndexChanged;
             // 
@@ -934,7 +940,7 @@
             cmbRefStandard.Margin = new Padding(6);
             cmbRefStandard.Name = "cmbRefStandard";
             cmbRefStandard.Size = new Size(117, 23);
-            cmbRefStandard.TabIndex = 3;
+            cmbRefStandard.TabIndex = 23;
             // 
             // lblJobRating
             // 
@@ -955,7 +961,7 @@
             txtStarRating.Margin = new Padding(6);
             txtStarRating.Name = "txtStarRating";
             txtStarRating.Size = new Size(137, 23);
-            txtStarRating.TabIndex = 5;
+            txtStarRating.TabIndex = 3;
             // 
             // txtJobRating
             // 
@@ -964,7 +970,7 @@
             txtJobRating.Margin = new Padding(6);
             txtJobRating.Name = "txtJobRating";
             txtJobRating.Size = new Size(147, 23);
-            txtJobRating.TabIndex = 5;
+            txtJobRating.TabIndex = 24;
             // 
             // lblStarRating
             // 
@@ -997,7 +1003,7 @@
             cmbFrequency.Margin = new Padding(6);
             cmbFrequency.Name = "cmbFrequency";
             cmbFrequency.Size = new Size(116, 23);
-            cmbFrequency.TabIndex = 9;
+            cmbFrequency.TabIndex = 25;
             cmbFrequency.SelectedIndexChanged += cmbFrequency_SelectedIndexChanged;
             // 
             // label4
@@ -1042,8 +1048,9 @@
             cmbPhase.Margin = new Padding(6);
             cmbPhase.Name = "cmbPhase";
             cmbPhase.Size = new Size(119, 23);
-            cmbPhase.TabIndex = 11;
-            // 
+            cmbPhase.TabIndex = 1;
+            cmbPhase.SelectedValueChanged += cmbPhase_SelectedValueChanged;
+            //
             // lblWinding
             // 
             lblWinding.AutoSize = true;
@@ -1064,7 +1071,7 @@
             cmbWindingMaterial.Margin = new Padding(6);
             cmbWindingMaterial.Name = "cmbWindingMaterial";
             cmbWindingMaterial.Size = new Size(124, 23);
-            cmbWindingMaterial.TabIndex = 15;
+            cmbWindingMaterial.TabIndex = 19;
             // 
             // cmbRoot
             // 
@@ -1075,7 +1082,7 @@
             cmbRoot.Margin = new Padding(6);
             cmbRoot.Name = "cmbRoot";
             cmbRoot.Size = new Size(119, 23);
-            cmbRoot.TabIndex = 15;
+            cmbRoot.TabIndex = 13;
             // 
             // cmbRefTemp
             // 
@@ -1086,7 +1093,7 @@
             cmbRefTemp.Margin = new Padding(6);
             cmbRefTemp.Name = "cmbRefTemp";
             cmbRefTemp.Size = new Size(147, 23);
-            cmbRefTemp.TabIndex = 15;
+            cmbRefTemp.TabIndex = 26;
             // 
             // cmbTapChanger
             // 
@@ -1097,8 +1104,9 @@
             cmbTapChanger.Margin = new Padding(6);
             cmbTapChanger.Name = "cmbTapChanger";
             cmbTapChanger.Size = new Size(145, 23);
-            cmbTapChanger.TabIndex = 15;
-            // 
+            cmbTapChanger.TabIndex = 28;
+            cmbTapChanger.SelectedIndexChanged += cmbTapChanger_SelectedIndexChanged;
+            //
             // cmbVectorGroup
             // 
             cmbVectorGroup.DropDownStyle = ComboBoxStyle.DropDownList;
@@ -1108,7 +1116,7 @@
             cmbVectorGroup.Margin = new Padding(6);
             cmbVectorGroup.Name = "cmbVectorGroup";
             cmbVectorGroup.Size = new Size(119, 23);
-            cmbVectorGroup.TabIndex = 15;
+            cmbVectorGroup.TabIndex = 5;
             cmbVectorGroup.SelectedIndexChanged += cmbVectorGroup_SelectedIndexChanged;
             // 
             // lblWindingMaterial
@@ -1131,8 +1139,9 @@
             cmbwindingSecondary.Margin = new Padding(6);
             cmbwindingSecondary.Name = "cmbwindingSecondary";
             cmbwindingSecondary.Size = new Size(90, 23);
-            cmbwindingSecondary.TabIndex = 13;
-            // 
+            cmbwindingSecondary.TabIndex = 14;
+            cmbwindingSecondary.SelectedIndexChanged += cmbwindingSecondary_SelectedIndexChanged;
+            //
             // lblRoot
             // 
             lblRoot.AutoSize = true;
@@ -1153,8 +1162,9 @@
             cmbwindingPrimary.Margin = new Padding(6);
             cmbwindingPrimary.Name = "cmbwindingPrimary";
             cmbwindingPrimary.Size = new Size(90, 23);
-            cmbwindingPrimary.TabIndex = 13;
-            // 
+            cmbwindingPrimary.TabIndex = 8;
+            cmbwindingPrimary.SelectedIndexChanged += cmbwindingPrimary_SelectedIndexChanged;
+            //
             // label10
             // 
             label10.AutoSize = true;
@@ -1175,7 +1185,7 @@
             cmbWinding.Margin = new Padding(6);
             cmbWinding.Name = "cmbWinding";
             cmbWinding.Size = new Size(135, 23);
-            cmbWinding.TabIndex = 13;
+            cmbWinding.TabIndex = 2;
             // 
             // label6
             // 
@@ -1369,7 +1379,8 @@
             txtlv1u.TabIndex = 2;
             txtlv1u.Text = "1";
             txtlv1u.TextAlign = HorizontalAlignment.Center;
-            // 
+            txtlv1u.TextChanged += txtlv1u_TextChanged;
+            //
             // txthv1u
             // 
             txthv1u.Font = new Font("Segoe UI", 9F);
@@ -1379,7 +1390,8 @@
             txthv1u.TabIndex = 2;
             txthv1u.Text = "1";
             txthv1u.TextAlign = HorizontalAlignment.Center;
-            // 
+            txthv1u.TextChanged += txthv1u_TextChanged;
+            //
             // txtlv1v
             // 
             txtlv1v.Font = new Font("Segoe UI", 9F);
@@ -2244,7 +2256,8 @@
             txtFreqiovt.Size = new Size(109, 23);
             txtFreqiovt.TabIndex = 41;
             txtFreqiovt.Text = "150";
-            // 
+            txtFreqiovt.TextChanged += txtFreqiovt_TextChanged;
+            //
             // label46
             // 
             label46.AutoSize = true;
