@@ -1124,11 +1124,11 @@ namespace Transformer
                     HVVoltage = decimal.TryParse(dgvVoltageRatio.Rows[0].Cells[4].Value?.ToString(), out var hv) ? hv : 0,
                     LVVoltage = decimal.TryParse(dgvVoltageRatio.Rows[0].Cells[5].Value?.ToString(), out var lv) ? lv : 0,
                     Ratio = decimal.TryParse(dgvVoltageRatio.Rows[0].Cells[6].Value?.ToString(), out var ratio) ? ratio : 0,
-                    UPhaseInput = headersList.Count > 0 ? headersList[0].Header1 : null,
-                    VPhaseInput = headersList.Count > 0 ? headersList[0].Header2 : null,
-                    WPhaseInput = headersList.Count > 0 ? headersList[0].Header3 : null,
-                    CalRatio = calratio,
-                    accCritData = transformer?.AcceptanceTolerence,
+                    UPhaseInput = (headersList.Count > 0 ? headersList[0].Header1 : null) ?? string.Empty,
+                    VPhaseInput = (headersList.Count > 0 ? headersList[0].Header2 : null) ?? string.Empty,
+                    WPhaseInput = (headersList.Count > 0 ? headersList[0].Header3 : null) ?? string.Empty,
+                    CalRatio = calratio ?? string.Empty,
+                    accCritData = transformer?.AcceptanceTolerence ?? string.Empty,
                     Result = result,
                     VectorDetected = vectorDetectedStr
                 };
