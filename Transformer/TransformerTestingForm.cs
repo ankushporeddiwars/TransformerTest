@@ -1041,7 +1041,7 @@ namespace Transformer
                     TransformerTestId = GlobalState.BulkMainID,
                     LotId = _currentLotId,
                     SerialNumber = _currentSerialNumber,
-                    Tap = dgvWindingResistance.Rows[0].Cells[0].Value?.ToString(),
+                    Tap = dgvWindingResistance.Rows[0].Cells[0].Value?.ToString() ?? string.Empty,
                     Temperature = (int)temp,
                     HV_1U = dgvWindingResistance.Rows[0].Cells["HVU"].Value?.ToString(),
                     HV_1V = dgvWindingResistance.Rows[0].Cells["HVVW"].Value?.ToString(),

@@ -5,7 +5,7 @@ namespace Transformer.Domain.Entities
     public class WindingResistanceTest
     {
         public int Id { get; set; }
-        public string? Tap { get; set; }
+        public string Tap { get; set; } = string.Empty;
         public int Temperature { get; set; }
         public int TransformerTestId { get; set; }
         public int LotId { get; set; }
