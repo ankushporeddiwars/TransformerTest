@@ -209,6 +209,7 @@ namespace Transformer
             lblconnect2 = lblconnect2 ?? new LabelMsg { Visible = false, AutoSize = false, Size = new Size(367, 41) };
             lblVoltDecreasing = lblVoltDecreasing ?? new LabelMsg { Visible = false, AutoSize = false, Size = new Size(320, 41) };
             LblVG = LblVG ?? new LabelMsg { Visible = false, AutoSize = false, Size = new Size(367, 41) };
+            lblmsg2 = lblmsg2 ?? new LabelMsg { Visible = false, Msg = "Test In Progress", AutoSize = false, Size = new Size(367, 41) };
 
             pnlLeft.Controls.Add(lblTrip1);
             lblTrip1.Location = new Point(10, 20);
@@ -229,6 +230,10 @@ namespace Transformer
             pnlRight.Controls.Add(lblVoltDecreasing);
             lblVoltDecreasing.Location = new Point(10, 100);
             lblVoltDecreasing.BringToFront();
+
+            pnlRight.Controls.Add(lblmsg2);
+            lblmsg2.Location = new Point(10, 140);
+            lblmsg2.BringToFront();
 
             pnlLeft.Controls.Add(LblVG);
             LblVG.Location = new Point(10, 140);
