@@ -4272,6 +4272,7 @@ namespace Transformer
                         GrpSelectHV.Visible = false;
                     }
 
+                    if (lblconnect1 != null) lblconnect1.Visible = false;
                     if (lblconnect2 != null) lblconnect2.Visible = false;
                 }
                 else
@@ -4301,14 +4302,15 @@ namespace Transformer
 
                 if (dead_switch)
                 {
-                    errorMsg = "Dead Man Switch Open";
+                    // VB: entire dead_switch block is commented out — do nothing, skip all interlock checks
                 }
                 else if (GlobalState.RTDMsgDisplay)
                 {
+                    // VB: neither RTD case sets Me.Enabled = False
+                    shouldDisable = false;
                     if (GlobalState.RTDMsgDisplayMsg == 1)
                     {
                         errorMsg = "Make sure about RTD is not connected on TUT.";
-                        shouldDisable = false; // Based on your original logic not setting Me.Enabled = False here
                     }
                     else
                     {
@@ -4318,6 +4320,13 @@ namespace Transformer
                 else if (_partition) { errorMsg = "Partition Closed"; }
                 else if (_Crane) { errorMsg = "Crane In Tetsing Area"; }
                 else if (_system_curr) { errorMsg = "System Over Current Trip"; }
+                else if (_system_Volt_Decreasing)
+                {
+                    // VB: short-circuits remaining trip checks when voltage is decreasing
+                    lblVoltDecreasing.Msg = "Decreasing Voltage......";
+                    lblVoltDecreasing.Visible = true;
+                    return;
+                }
                 else if (_system_over_temp) { errorMsg = "External Emergency Pressed"; }
                 else if (_system_volt) { errorMsg = "System Over Voltage Trip"; }
                 else if (_over_load) { errorMsg = $"Over load Relay No. {_overload_no} Trip"; }
@@ -4331,28 +4340,28 @@ namespace Transformer
                 }
                 else
                 {
-                    // No errors found � close popup if open
+                    // No errors found — hide popup if open
                     this.Enabled = true;
                     var openMsg = Application.OpenForms.OfType<FrmLVMessgaeBox>().FirstOrDefault();
                     if (openMsg != null && openMsg.Visible)
-                        openMsg.Close();
+                        openMsg.Hide();
                     shouldDisable = false;
                 }
+
+                lblVoltDecreasing.Visible = false;
 
                 // --- 4. Apply UI Updates ---
                 if (!string.IsNullOrEmpty(errorMsg))
                 {
                     this.Enabled = !shouldDisable;
 
+                    if (msgbox == null || msgbox.IsDisposed)
+                        msgbox = new FrmLVMessgaeBox();
                     msgbox.lblMessage.Text = errorMsg;
                     if (!msgbox.Visible)
                         msgbox.Show(this);
                     msgbox.BringToFront();
                 }
-
-                // Voltage Decreasing Logic (Independant of trips)
-                lblVoltDecreasing.Msg = "Decreasing Voltage......";
-                lblVoltDecreasing.Visible = _system_Volt_Decreasing;
 
 
             }
@@ -5735,7 +5744,12 @@ namespace Transformer
                         var faultSvcLL3 = _scopeFactory?.CreateScope().ServiceProvider.GetRequiredService<FaultDataService>();
                         faultSvcLL3?.LogFaultAsync(GlobalState.SerialNo1, faultType, tripPhase ?? string.Empty, transformer?.PrimaryCurrent.ToString(), transformer?.PrimaryVoltage.ToString(), tripCurrent.ToString(), perError, "Load Loss Test").GetAwaiter().GetResult();
 
-                        hvmsgBox.Label1.Text = tripPhase; // FrmHVMessageBox not found � commented
+                        this.BeginInvoke(() =>
+                        {
+                            if (hvmsgBox == null || hvmsgBox.IsDisposed)
+                                hvmsgBox = new FrmHVMessageBox();
+                            hvmsgBox.Label1.Text = tripPhase;
+                        });
                         SaveLLTestResultAsync("LL", "Fail");
                         SaveHVLoadLossAsync();
 
@@ -5792,7 +5806,12 @@ namespace Transformer
                             double perError = ((currenttrip_U - primRated) / primRated) * 100;
                             var faultSvcLL1 = _scopeFactory?.CreateScope().ServiceProvider.GetRequiredService<FaultDataService>();
                             faultSvcLL1?.LogFaultAsync(GlobalState.SerialNo1, "Current", "Over Current Trip", transformer?.PrimaryCurrent.ToString(), transformer?.PrimaryVoltage.ToString(), currenttrip_U.ToString(), perError, "Load Loss Test").GetAwaiter().GetResult();
-                            hvmsgBox.Label1.Text = "Over Current Trip"; // not found � commented
+                            this.BeginInvoke(() =>
+                            {
+                                if (hvmsgBox == null || hvmsgBox.IsDisposed)
+                                    hvmsgBox = new FrmHVMessageBox();
+                                hvmsgBox.Label1.Text = "Over Current Trip";
+                            });
                             SaveLLTestResultAsync("LL", "Fail");
                             SaveHVLoadLossAsync();
 
@@ -6077,11 +6096,16 @@ namespace Transformer
                         if (pa != null) pa.tmctl.Finish(0);
                         // TimerPLC.Stop();
                         PLCNoload.writeword("40005", 2);
-                        if (!msgbox.Visible)
+                        this.BeginInvoke(() =>
                         {
-                            msgbox.Show(this);
-                            msgbox.BringToFront();
-                        }
+                            if (msgbox == null || msgbox.IsDisposed)
+                                msgbox = new FrmLVMessgaeBox();
+                            if (!msgbox.Visible)
+                            {
+                                msgbox.Show(this);
+                                msgbox.BringToFront();
+                            }
+                        });
                     }
                 }
                 else
@@ -6121,14 +6145,19 @@ namespace Transformer
                 //        GlobalState.SerialNo1 + "','" + ((voltagetrip_U - Convert.ToDouble(DTMAIN1.Rows[0]["Sec_ratedVol"])) / Convert.ToDouble(DTMAIN1.Rows[0]["Sec_ratedVol"])) * 100 + "','No Load Loss')";
                 //}
                 //UpdateData(strsql);
-                hvmsgBox.Label1.Text = "Over Voltage Trip";
+                this.BeginInvoke(() =>
+                {
+                    if (hvmsgBox == null || hvmsgBox.IsDisposed)
+                        hvmsgBox = new FrmHVMessageBox();
+                    hvmsgBox.Label1.Text = "Over Voltage Trip";
+                    if (!hvmsgBox.Visible)
+                    {
+                        hvmsgBox.Show(this);
+                        hvmsgBox.BringToFront();
+                    }
+                });
                 SaveNLLTestResultAsync("NLL", "Fail");
                 SaveHVNoLoadLossAsync();
-                if (!hvmsgBox.Visible)
-                {
-                    hvmsgBox.Show(this);
-                    hvmsgBox.BringToFront();
-                }
                 _discharge_HV = false;
                 Nllthreadcompleted = true;
                 nllcompleted = true;
@@ -6168,7 +6197,12 @@ namespace Transformer
                         double nllPerError3 = setValue != 0 ? ((overCurrent - setValue) / setValue) * 100 : 0;
                         var faultSvc3 = _scopeFactory?.CreateScope().ServiceProvider.GetRequiredService<FaultDataService>();
                         faultSvc3?.LogFaultAsync(GlobalState.SerialNo1, "Current", tripDesc, nllRating3.ToString(), setValue.ToString(), overCurrent.ToString(), nllPerError3, "No Load Loss").GetAwaiter().GetResult();
-                        hvmsgBox.Label1.Text = tripDesc;
+                        this.BeginInvoke(() =>
+                        {
+                            if (hvmsgBox == null || hvmsgBox.IsDisposed)
+                                hvmsgBox = new FrmHVMessageBox();
+                            hvmsgBox.Label1.Text = tripDesc;
+                        });
                     }
                     else
                     {

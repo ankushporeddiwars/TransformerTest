@@ -44,14 +44,16 @@ public class PLCEthernetReadWrite : IDisposable
     {
         try
         {
-            // Implementation logic here
-            // modcom.WritePLCtcp(mbus, value, 2);
+            modcom.WritePLCtcp(mbus, value, 2);
         }
         catch (Exception ex)
         {
             Console.WriteLine($"Write Error: {ex.Message}");
         }
     }
+
+    // VB-compatible lowercase alias — callers in migrated code use writeword(...)
+    public void writeword(string mbus, int value) => WriteWord(mbus, value);
 
     public string ReadWord(string mbus)
     {

@@ -118,6 +118,10 @@ namespace Transformer
 
                 workcompleted = false;
 
+                // Give PLC time to process the 40009=2 command and set 40103=1.
+                // VB had Thread.Sleep(450) here (commented out in frmbulkseperate_Load line 43).
+                await Task.Delay(500, ct);
+
                 do
                 {
                     // MCB / winding current trip check (VB: ReadWord("40130") = 1)
@@ -134,10 +138,10 @@ namespace Transformer
                             pass_fail = false;
                         }
 
-                        // BtnSave_Click -- save HV test result
+                        // VB: BtnSave_Click sets HV_save_complete=True only on successful save
+                        HV_save_complete = false;
                         await SaveHVHighVoltageAsync();
-                        HV_save_complete = true;
-
+                        // SaveHVHighVoltageAsync sets HV_save_complete=true internally on success
                         if (HV_save_complete)
                             _mcbcurrent = true;
                     }
@@ -278,6 +282,10 @@ namespace Transformer
                         GlobalState.HVCompleted = true;
                     }
 
+                    // Throttle PLC polling — prevents flooding TCP stack (VB: thread context-switch provided natural pacing)
+                    if (!workcompleted)
+                        await Task.Delay(200, ct);
+
                 } while (!workcompleted);
 
                 workcompleted = false;
@@ -342,10 +350,14 @@ namespace Transformer
                     _currentLotId.ToString(),
                     GlobalState.UpdatedReportNo);
 
-                HV_save_complete = true;
+                HV_save_complete = true;  // VB: set at end of BtnSave_Click (line 752) only on success
                 HVTestTime = 0;
             }
-            catch (Exception ex) { _logger.LogError("Error saving HV High Voltage", ex); }
+            catch (Exception ex)
+            {
+                HV_save_complete = false;  // VB: stays false if exception occurred mid-save
+                _logger.LogError("Error saving HV High Voltage", ex);
+            }
             finally { _isSaving = false; }
         }
     }

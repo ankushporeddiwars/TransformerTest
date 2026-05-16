@@ -64,7 +64,7 @@ namespace Transformer
                     GlobalState.RTDMsgDisplayMsg = 2;
                     lblMessage.Text = "";
                     GlobalState.RTDMsgDisplay = false;
-                    this.Close();
+                    this.Hide();
                 }
                 else
                 {
@@ -86,7 +86,7 @@ namespace Transformer
                     else
                     {
                         // FrmBulkMain.Enabled = true;
-                        this.Close();
+                        this.Hide();
                     }
                 }
             }
