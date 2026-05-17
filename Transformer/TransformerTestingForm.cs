@@ -3054,7 +3054,7 @@ namespace Transformer
                 }
 
                 chkAll2.CheckState = i == total ? CheckState.Checked
-                                   : i == 0     ? CheckState.Unchecked
+                                   : i == 0 ? CheckState.Unchecked
                                                 : CheckState.Indeterminate;
             }
             catch (Exception ex)
@@ -4106,25 +4106,31 @@ namespace Transformer
                     }
                 }
 
-                var transformer = await _transformerService.GetByIdAsync(GlobalState.BulkMainID);
-                if (transformer != null)
+                var _transformer = await _transformerService.GetByIdAsync(GlobalState.BulkMainID);
+                if (_transformer != null)
                 {
-                    transformer.NoLoadLoass = txtGuarNoLoadLoss.Text;
-                    transformer.NoLoadCurrent = txtGuarNoLoadLossCurr.Text;
-                    transformer.CTRatio = chkctpt.Checked ? GetSelectedId(cmbctRatio) : 0;
-                    transformer.PTRatio = chkctpt.Checked ? GetSelectedId(cmbptRatio) : 0;
-                    transformer.GuaranteedLoadLoss100 = decimal.Parse(txtLoadLossGuar.Text);
-                    transformer.CTRatioLoadLoss = chkctptLoadLoss.Checked ? GetSelectedId(cmbctRatioLoadLoss) : 0;
-                    transformer.PTRatioLoadLoss = chkctptLoadLoss.Checked ? GetSelectedId(cmbptRatioLoadLoss) : 0;
-                    transformer.CTRatioIOVT = chkctptInduced.Checked ? GetSelectedId(cmbctRatioInduced) : 0;
-                    transformer.PTRatioIOVT = chkctptInduced.Checked ? GetSelectedId(cmbptRatioInduced) : 0;
-                    transformer.FrqIOVT = decimal.Parse(txtInducedFreq.Text);
-                    transformer.Time = decimal.Parse(txtInducedTime.Text);
-                    transformer.TimeVoltageTest = GetSelectedId(cmbTimeSourceTest);
-                    transformer.HV_IOVT = decimal.Parse(txtSourcehv.Text);
-                    transformer.LV_IOVT = decimal.Parse(txtSourcelv.Text);
+                    _transformer.NoLoadLoass = txtGuarNoLoadLoss.Text;
+                    _transformer.NoLoadCurrent = txtGuarNoLoadLossCurr.Text;
+                    _transformer.CTRatio = chkctpt.Checked ? GetSelectedId(cmbctRatio) : 0;
+                    _transformer.PTRatio = chkctpt.Checked ? GetSelectedId(cmbptRatio) : 0;
+                    _transformer.GuaranteedLoadLoss100 = decimal.Parse(txtLoadLossGuar.Text);
+                    _transformer.CTRatioLoadLoss = chkctptLoadLoss.Checked ? GetSelectedId(cmbctRatioLoadLoss) : 0;
+                    _transformer.PTRatioLoadLoss = chkctptLoadLoss.Checked ? GetSelectedId(cmbptRatioLoadLoss) : 0;
+                    _transformer.CTRatioIOVT = chkctptInduced.Checked ? GetSelectedId(cmbctRatioInduced) : 0;
+                    _transformer.PTRatioIOVT = chkctptInduced.Checked ? GetSelectedId(cmbptRatioInduced) : 0;
+                    _transformer.FrqIOVT = decimal.Parse(txtInducedFreq.Text);
+                    _transformer.Time = decimal.Parse(txtInducedTime.Text);
+                    _transformer.TimeVoltageTest = GetSelectedId(cmbTimeSourceTest);
+                    _transformer.HV_IOVT = decimal.Parse(txtSourcehv.Text);
+                    _transformer.LV_IOVT = decimal.Parse(txtSourcelv.Text);
 
-                    await _transformerService.UpdateAsync(transformer);
+                    await _transformerService.UpdateAsync(_transformer);
+                }
+                var updatedData = await DbScopeAsync(sp =>
+                  (sp?.GetRequiredService<TransformerService>() ?? _transformerService).GetByIdAsync(GlobalState.BulkMainID));
+                if (updatedData != null)
+                {
+                    transformer = updatedData;
                 }
 
                 pnlHvTestParameters.Visible = false;
@@ -4329,6 +4335,7 @@ namespace Transformer
                     // VB: short-circuits remaining trip checks when voltage is decreasing
                     lblVoltDecreasing.Msg = "Decreasing Voltage......";
                     lblVoltDecreasing.Visible = true;
+                    lblVoltDecreasing.BringToFront();
                     return;
                 }
                 else if (_system_over_temp) { errorMsg = "External Emergency Pressed"; }

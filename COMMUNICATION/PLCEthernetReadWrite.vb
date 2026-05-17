@@ -62,10 +62,8 @@ Public Class PLCEthernetReadWrite
         Try
             Dim result As Short = modcom.WritePLCtcp(mbusRef, valObj, sizeRef, ioTypeRef)
         Catch
-            ' TCP connection dropped — do NOT call TCPClose (hangs on a broken socket).
-            ' Replace modcom instance and retry once.
             Try
-                Reconnect()
+                ConnectPLC()
                 Dim result As Short = modcom.WritePLCtcp(mbusRef, valObj, sizeRef, ioTypeRef)
             Catch
             End Try
