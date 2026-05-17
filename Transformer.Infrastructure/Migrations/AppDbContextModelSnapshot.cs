@@ -2336,16 +2336,16 @@ namespace Transformer.Infrastructure.Migrations
                     b.Property<int?>("MainID")
                         .HasColumnType("int");
 
-                    b.Property<string>("Note1")
+                    b.Property<string>("note1")
                         .HasColumnType("nvarchar(max)");
 
-                    b.Property<string>("Note2")
+                    b.Property<string>("note2")
                         .HasColumnType("nvarchar(max)");
 
-                    b.Property<string>("Note3")
+                    b.Property<string>("note3")
                         .HasColumnType("nvarchar(max)");
 
-                    b.Property<string>("Note4")
+                    b.Property<string>("note4")
                         .HasColumnType("nvarchar(max)");
 
                     b.Property<string>("SampleCode")
