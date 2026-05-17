@@ -203,6 +203,11 @@ namespace Transformer
                                         // BtnSave_Click -- save HV winding result
                                         await SaveHVHighVoltageAsync();
 
+                                        // Re-establish TCP after async DB save — Modbus TCP
+                                        // times out (~10 s) while awaiting the database round-trip.
+                                        try { PLCHv.modcom.TCPClose(); } catch { }
+                                        PLCHv.ConnectPLC();
+
                                         PLCHv.writeword("40009", 4);
 
                                         // Wait for PLC word 40105 = 1
@@ -225,6 +230,9 @@ namespace Transformer
 
                                         // BtnSave_Click -- save LV winding result
                                         await SaveHVHighVoltageAsync();
+
+                                        try { PLCHv.modcom.TCPClose(); } catch { }
+                                        PLCHv.ConnectPLC();
 
                                         PLCHv.writeword("40009", 16);
 

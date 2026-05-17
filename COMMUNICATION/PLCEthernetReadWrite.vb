@@ -50,7 +50,20 @@ Public Class PLCEthernetReadWrite
         Dim sizeRef As Short = 2 ' DLL asks for Short
         Dim ioTypeRef As Short = 0
 
-        Dim result As Short = modcom.WritePLCtcp(mbusRef, valObj, sizeRef, ioTypeRef)
+        Try
+            Dim result As Short = modcom.WritePLCtcp(mbusRef, valObj, sizeRef, ioTypeRef)
+        Catch
+            ' TCP connection dropped (e.g. PLC timeout during async gap) — reconnect and retry once
+            Try
+                modcom.TCPClose()
+            Catch
+            End Try
+            Try
+                ConnectPLC()
+                Dim result As Short = modcom.WritePLCtcp(mbusRef, valObj, sizeRef, ioTypeRef)
+            Catch
+            End Try
+        End Try
     End Sub
 #End Region
 #Region "Read Word"
