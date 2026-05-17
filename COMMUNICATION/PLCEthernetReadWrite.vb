@@ -53,11 +53,6 @@ Public Class PLCEthernetReadWrite
         Try
             Dim result As Short = modcom.WritePLCtcp(mbusRef, valObj, sizeRef, ioTypeRef)
         Catch
-            ' TCP connection dropped (e.g. PLC timeout during async gap) — reconnect and retry once
-            Try
-                modcom.TCPClose()
-            Catch
-            End Try
             Try
                 ConnectPLC()
                 Dim result As Short = modcom.WritePLCtcp(mbusRef, valObj, sizeRef, ioTypeRef)
