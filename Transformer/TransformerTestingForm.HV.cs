@@ -120,7 +120,7 @@ namespace Transformer
 
                 // Give PLC time to process the 40009=2 command and set 40103=1.
                 // VB had Thread.Sleep(450) here (commented out in frmbulkseperate_Load line 43).
-                await Task.Delay(500, ct);
+               // await Task.Delay(500, ct);
 
                 do
                 {
@@ -193,8 +193,8 @@ namespace Transformer
                                     }
                                 }
 
-                                // Test complete check (PLC word 40111 = 1)
-                                if (PLCHv.ReadWord("40111") == "1")
+                                // Replaced with timer finsihed Flag
+                                if (test_complte1)  //PLCHv.ReadWord("40111") == "1")
                                 {
                                     if (Curr_Windng == "HV")
                                     {
@@ -283,8 +283,8 @@ namespace Transformer
                     }
 
                     // Throttle PLC polling — prevents flooding TCP stack (VB: thread context-switch provided natural pacing)
-                    if (!workcompleted)
-                        await Task.Delay(200, ct);
+                    //if (!workcompleted)
+                    //    await Task.Delay(200, ct);
 
                 } while (!workcompleted);
 
