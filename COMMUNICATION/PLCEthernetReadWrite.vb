@@ -34,6 +34,15 @@ Public Class PLCEthernetReadWrite
         modcom.TCPconnect()
         modcom.TriggerSendRecMessageEvent = False
     End Sub
+
+    ''' <summary>
+    ''' Replaces the modcom instance and reconnects without calling TCPClose,
+    ''' which blocks indefinitely on a broken/timed-out connection.
+    ''' </summary>
+    Public Sub Reconnect()
+        modcom = New ModComTCP.ModComTCP()
+        ConnectPLC()
+    End Sub
 #Region "Write Word"
     ''' <summary>
     ''' This Function is to Write Word Register in PLC
