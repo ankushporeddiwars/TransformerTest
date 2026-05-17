@@ -1778,7 +1778,11 @@ namespace Transformer
 
         private async Task PopulateHVGrids(TestData testData)
         {
-            if (testData.WindingResistanceTests?.Any() == true)
+            // For each summary grid: only load saved LV data when the corresponding
+            // test checkbox is NOT checked (test will not re-run, so show previous result).
+            // When the checkbox IS checked the test will produce fresh data — leave grid blank.
+
+            if (!ChkWinding.Checked && testData.WindingResistanceTests?.Any() == true)
             {
                 var windingTest = testData.WindingResistanceTests.First();
                 if (dgvHVWindingResistance.Rows.Count > 0)
@@ -1794,7 +1798,7 @@ namespace Transformer
                 }
             }
 
-            if (testData.VoltageRatioTests?.Any() == true)
+            if (!ChkVoltage.Checked && testData.VoltageRatioTests?.Any() == true)
             {
                 var voltageTest = testData.VoltageRatioTests.First();
                 if (dgvHVVoltRatio.Rows.Count > 0)
@@ -1806,7 +1810,7 @@ namespace Transformer
                 }
             }
 
-            if (testData.InsulationTests?.Any() == true)
+            if (!ChkInsulation.Checked && testData.InsulationTests?.Any() == true)
             {
                 var insulationTest = testData.InsulationTests.First();
                 if (dgvHVIR.Rows.Count > 0)
@@ -4693,6 +4697,9 @@ namespace Transformer
                 txthv_templatename.Text = templateData?.TemplateName ?? "";
 
                 GlobalState.SerialNo1 = cmbHVsrno.Text;
+                _currentSerialNumber = cmbHVsrno.Text;
+                if (cmbHVsrno.SelectedValue is int hvLotId && hvLotId != 0)
+                    _currentLotId = hvLotId;
 
                 // VB: If Not GlobalState.SerialNo1 = "" Then / If Not txthv_templatename.Text = "" Then
                 if (!string.IsNullOrEmpty(GlobalState.SerialNo1))

@@ -6,7 +6,7 @@ namespace Transformer.Applications.DTOs
         public int       TransformerTestId { get; set; }
         public string?   SerialNumber      { get; set; }
         public DateTime  CreatedDate       { get; set; }
-        public int?      Temp              { get; set; }
+        public double?   Temp              { get; set; }
         public decimal?  LVE               { get; set; }
         public decimal?  HVE               { get; set; }
         public decimal?  HVLV              { get; set; }

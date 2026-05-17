@@ -38,7 +38,7 @@ namespace Transformer
             pnlHeader.Dock = DockStyle.Top;
             pnlHeader.Location = new Point(3, 64);
             pnlHeader.Name = "pnlHeader";
-            pnlHeader.Size = new Size(1182, 60);
+            pnlHeader.Size = new Size(1182, 42);
             pnlHeader.TabIndex = 0;
             // 
             // lblTitle
@@ -46,7 +46,7 @@ namespace Transformer
             lblTitle.AutoSize = true;
             lblTitle.Font = new Font("Segoe UI", 12F, FontStyle.Bold);
             lblTitle.ForeColor = Color.White;
-            lblTitle.Location = new Point(16, 16);
+            lblTitle.Location = new Point(16, 9);
             lblTitle.Name = "lblTitle";
             lblTitle.Size = new Size(136, 21);
             lblTitle.TabIndex = 0;
@@ -62,7 +62,7 @@ namespace Transformer
             btnClose.ForeColor = Color.White;
             btnClose.Location = new Point(1049, 7);
             btnClose.Name = "btnClose";
-            btnClose.Size = new Size(117, 40);
+            btnClose.Size = new Size(117, 29);
             btnClose.TabIndex = 1;
             btnClose.Text = "✖ Close";
             btnClose.UseVisualStyleBackColor = false;
@@ -75,10 +75,10 @@ namespace Transformer
             pnlMain.Controls.Add(grpSerialNo);
             pnlMain.Controls.Add(btnPrint);
             pnlMain.Dock = DockStyle.Fill;
-            pnlMain.Location = new Point(3, 124);
+            pnlMain.Location = new Point(3, 106);
             pnlMain.Name = "pnlMain";
             pnlMain.Padding = new Padding(12);
-            pnlMain.Size = new Size(1182, 661);
+            pnlMain.Size = new Size(1182, 679);
             pnlMain.TabIndex = 1;
             // 
             // bClose
@@ -99,7 +99,7 @@ namespace Transformer
             grpCustomer.Font = new Font("Segoe UI", 10F, FontStyle.Bold);
             grpCustomer.Location = new Point(81, 12);
             grpCustomer.Name = "grpCustomer";
-            grpCustomer.Size = new Size(1000, 82);
+            grpCustomer.Size = new Size(1000, 74);
             grpCustomer.TabIndex = 0;
             grpCustomer.TabStop = false;
             grpCustomer.Text = "Customer";
@@ -130,7 +130,7 @@ namespace Transformer
             grpSerialNo.Font = new Font("Segoe UI", 10F, FontStyle.Bold);
             grpSerialNo.Location = new Point(81, 92);
             grpSerialNo.Name = "grpSerialNo";
-            grpSerialNo.Size = new Size(1000, 525);
+            grpSerialNo.Size = new Size(986, 444);
             grpSerialNo.TabIndex = 1;
             grpSerialNo.TabStop = false;
             grpSerialNo.Text = "Serial Number";
@@ -142,7 +142,7 @@ namespace Transformer
             lstSrNo.ItemHeight = 17;
             lstSrNo.Location = new Point(3, 21);
             lstSrNo.Name = "lstSrNo";
-            lstSrNo.Size = new Size(994, 501);
+            lstSrNo.Size = new Size(980, 420);
             lstSrNo.TabIndex = 2;
             lstSrNo.Click += lstSrNo_Click;
             // 
@@ -153,7 +153,7 @@ namespace Transformer
             btnPrint.FlatStyle = FlatStyle.Flat;
             btnPrint.Font = new Font("Segoe UI", 11F, FontStyle.Bold);
             btnPrint.ForeColor = Color.White;
-            btnPrint.Location = new Point(575, 687);
+            btnPrint.Location = new Point(495, 558);
             btnPrint.Name = "btnPrint";
             btnPrint.Size = new Size(147, 63);
             btnPrint.TabIndex = 4;

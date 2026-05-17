@@ -96,7 +96,7 @@ namespace Transformer.Applications.DTOs
         public int?    TestSrno    { get; set; }
         public string? TestDetails { get; set; }
         public string? TestSpec    { get; set; }
-        public string? Showdata    { get; set; }
+        public bool?   Showdata    { get; set; }  // SQL BIT column
     }
 
     // SELECT ISNULL(SampleRemark, '') AS Expr1
