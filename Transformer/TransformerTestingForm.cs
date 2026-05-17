@@ -7265,27 +7265,23 @@ namespace Transformer
                         if (test_started1)
                         {
                             test_started1 = false;
-                            //Ptimer.BringToFront();
-                            //Ptimer.Visible = true;
                             HVTestSetTime = Convert.ToDouble(transformer?.TimeVoltageTest ?? 0);
-                            _stopWatch1.SetTime = (int)HVTestSetTime;
-                            _stopWatch1.CurrentTest = CurrentTest1;
-                            _stopWatch1.OnTick = (testKey, remaining) =>
+                            _stopWatchHV.SetTime = (int)HVTestSetTime;
+                            _stopWatchHV.CurrentTest = CurrentTest1;
+                            _stopWatchHV.OnTick = (testKey, remaining) =>
                             {
                                 HVTestTime = HVTestSetTime - remaining;
                             };
-                            _stopWatch1.Visible = true;
-                            _stopWatch1.BringToFront();
-                            _stopWatch1.Running = true;
+                            _stopWatchHV.Visible = true;
+                            _stopWatchHV.BringToFront();
+                            _stopWatchHV.Running = true;
                         }
-                        if (_stopWatch1.IsCompleted)
+                        if (_stopWatchHV.IsCompleted)
                         {
-                            //Ptimer.Visible = false;
-
-                            _stopWatch1.Running = false;
-                            _stopWatch1.Visible = false;
+                            _stopWatchHV.Running = false;
+                            _stopWatchHV.Visible = false;
                             test_complte1 = true;
-                            _stopWatch1.IsCompleted = false;
+                            _stopWatchHV.IsCompleted = false;
                         }
                         IOVHV();
                         if (GlobalState.HVCompleted)
