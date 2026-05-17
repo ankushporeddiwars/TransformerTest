@@ -34,6 +34,15 @@ Public Class PLCEthernetReadWrite
         modcom.TCPconnect()
         modcom.TriggerSendRecMessageEvent = False
     End Sub
+
+    ''' <summary>
+    ''' Replaces the modcom instance and reconnects without calling TCPClose,
+    ''' which blocks indefinitely on a broken/timed-out connection.
+    ''' </summary>
+    Public Sub Reconnect()
+        modcom = New ModComTCP.ModComTCP()
+        ConnectPLC()
+    End Sub
 #Region "Write Word"
     ''' <summary>
     ''' This Function is to Write Word Register in PLC
@@ -53,13 +62,10 @@ Public Class PLCEthernetReadWrite
         Try
             Dim result As Short = modcom.WritePLCtcp(mbusRef, valObj, sizeRef, ioTypeRef)
         Catch
-            ' TCP connection dropped (e.g. PLC timeout during async gap) — reconnect and retry once
+            ' TCP connection dropped — do NOT call TCPClose (hangs on a broken socket).
+            ' Replace modcom instance and retry once.
             Try
-                modcom.TCPClose()
-            Catch
-            End Try
-            Try
-                ConnectPLC()
+                Reconnect()
                 Dim result As Short = modcom.WritePLCtcp(mbusRef, valObj, sizeRef, ioTypeRef)
             Catch
             End Try
