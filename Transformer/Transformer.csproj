@@ -87,6 +87,7 @@
     </EmbeddedResource>
     <!-- Exclude partial-class resx files that collide with TransformerTestingForm.resx -->
     <EmbeddedResource Remove="TransformerTestingForm.IOVT.resx" />
+    <EmbeddedResource Remove="TransformerTestingForm.HV.resx" />
     <EmbeddedResource Update="TransformerTestingForm.resx">
       <DependentUpon>TransformerTestingForm.cs</DependentUpon>
     </EmbeddedResource>
