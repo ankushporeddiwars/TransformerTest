@@ -29,14 +29,24 @@ namespace Transformer.Infrastructure.Repositories
             try
             {
                 return await _dbSet
-                    .Join(_context.LotTransformers, w => w.LotId, lt => lt.LotId, (w, lt) => new { w, lt })
-                    .Join(_context.Lots, x => x.lt.LotId, l => l.Id, (x, l) => new { x.w, x.lt, l })
-                    .Where(x => x.w.TransformerTestId == mainId
-                             && x.w.LotId == lotId
-                             && x.w.Tap == tap
-                             && x.l.MainID == mainId)
-                    .Select(x => x.w)
-                    .FirstOrDefaultAsync();
+                  .Join(_context.LotTransformers, w => w.LotId, lt => lt.LotId, (w, lt) => new { w, lt })
+                  .Join(_context.Lots, x => x.lt.LotId, l => l.Id, (x, l) => new { x.w, x.lt, l })
+                  .Where(x => x.w.TransformerTestId == mainId
+                           && x.w.LotId == lotId
+                           && x.w.Tap == tap
+                           && x.l.MainID == mainId)
+                  .Select(x => x.w)
+                  .FirstOrDefaultAsync();
+                //var validLotIds = _context.Lots
+                //    .Where(l => l.MainID == mainId)
+                //    .Select(l => l.Id);
+
+                //return await _dbSet
+                //    .Where(w => w.TransformerTestId == mainId
+                //             && w.LotId == lotId
+                //             //&& int.TryParse(tap, out var tapInt) && w.Tap == tapInt
+                //             && validLotIds.Contains(w.LotId))
+                //    .FirstOrDefaultAsync();
             }
             catch (Exception ex) { _logger.LogError($"WindingResistanceTest: GetByTapWithLotAsync failed", ex); throw; }
         }

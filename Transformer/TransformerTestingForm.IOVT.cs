@@ -87,8 +87,13 @@ namespace Transformer
                         (sp?.GetRequiredService<MasterDataService>() ?? _masterDataService)
                             .GetMasterValueById(transformer.Phase));
                 }
-
-                IOVTTestTime = Convert.ToDouble(transformer?.Time ?? 0);
+                if (transformer?.Time != 0)
+                {
+                    var iovtTime = await DbScopeAsync(sp =>
+                          (sp?.GetRequiredService<MasterDataService>() ?? _masterDataService).GetMasterValueById(Convert.ToInt32(transformer.Time)));
+                    IOVTTestSetTime = Convert.ToDouble(iovtTime);
+                    IOVTTestTime= Convert.ToDouble(iovtTime);
+                }
 
                 // TxtIndVol -- build default induced voltage description (vwbulkseperate.induceddesc not in current architecture)
                 string iovtFreq = transformer?.FrqIOVT.ToString() ?? "";

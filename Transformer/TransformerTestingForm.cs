@@ -1303,8 +1303,9 @@ namespace Transformer
                 //LVavgResNormaltap = (double)(windResNormalTap?.lvavg ?? 0);
 
                 // Validate winding resistance at current tap exists
+                var sTap = GlobalState._TapNo2.ToString();
                 var windResTapData = await _testManager.GetWindingResistanceByTapWithLotAsync(
-                    (int)GlobalState.BulkMainID, _currentLotId, GlobalState._TapNo2.ToString());
+                    (int)GlobalState.BulkMainID, _currentLotId, sTap);
 
                 root3 = Convert.ToDouble(root);
 
@@ -7139,7 +7140,7 @@ namespace Transformer
                             test_started1 = false;
                             //Ptimer.BringToFront();
                             //Ptimer.Visible = true;
-                            IOVTTestSetTime = Convert.ToDouble(transformer?.Time ?? 0);
+                            //IOVTTestSetTime = Convert.ToDouble(transformer?.Time ?? 0);
                             _stopWatch1.SetTime = (int)IOVTTestSetTime;
                             _stopWatch1.CurrentTest = CurrentTest1;
                             _stopWatch1.OnTick = (testKey, remaining) =>
@@ -7226,7 +7227,7 @@ namespace Transformer
                             test_started1 = false;
                             //Ptimer.BringToFront();
                             //Ptimer.Visible = true;
-                            HVTestSetTime = Convert.ToDouble(transformer?.TimeVoltageTest ?? 0);
+                           // HVTestSetTime = Convert.ToDouble(transformer?.TimeVoltageTest ?? 0);
                             _stopWatch1.SetTime = (int)HVTestSetTime;
                             _stopWatch1.CurrentTest = CurrentTest1;
                             _stopWatch1.OnTick = (testKey, remaining) =>

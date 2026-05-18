@@ -8,7 +8,7 @@ namespace Transformer.Infrastructure.Data
         public AppDbContext CreateDbContext(string[] args)
         {
             var optionsBuilder = new DbContextOptionsBuilder<AppDbContext>();
-            optionsBuilder.UseSqlServer("Server=localhost;Database=TransformerDB;Trusted_Connection=True;TrustServerCertificate=True;");
+            optionsBuilder.UseSqlServer("Server=NTL-PC138\\SQLEXPRESS;Database=TransformerDB;User Id=sa;Password=Bhopal@2026;TrustServerCertificate=True;MultipleActiveResultSets=True");
             
             return new AppDbContext(optionsBuilder.Options);
         }

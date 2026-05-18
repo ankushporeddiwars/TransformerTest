@@ -105,6 +105,10 @@ namespace Transformer.Infrastructure.Data
                 .WithMany()
                 .HasForeignKey(w => w.TransformerTestId);
 
+            modelBuilder.Entity<WindingResistanceTest>()
+                .Property(w => w.Tap)
+                .HasColumnType("nvarchar(max)");
+
             modelBuilder.Entity<VoltageRatioTest>()
                 .HasOne(v => v.TransformerTest)
                 .WithMany()

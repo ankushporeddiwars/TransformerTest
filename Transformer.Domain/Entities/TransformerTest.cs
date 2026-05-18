@@ -118,10 +118,10 @@ namespace Transformer.Domain.Entities
 
         //IOVT
         public decimal? FrqIOVT { get; set; }
-        public decimal? Time { get; set; }
+        public decimal Time { get; set; }
         public int CTRatioIOVT { get; set; }
         public int PTRatioIOVT { get; set; }
-        public int? TimeVoltageTest { get; set; }
+        public int TimeVoltageTest { get; set; }
         public decimal? HV_IOVT { get; set; }
         public decimal? LV_IOVT { get; set; }
 

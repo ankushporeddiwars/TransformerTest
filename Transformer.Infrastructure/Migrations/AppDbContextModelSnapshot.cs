@@ -189,7 +189,7 @@ namespace Transformer.Infrastructure.Migrations
 
                     b.HasKey("Id");
 
-                    b.ToTable("AllTest_UploadImage_TAT");
+                    b.ToTable("AllTest_UploadImage_TAT", (string)null);
                 });
 
             modelBuilder.Entity("Transformer.Domain.Entities.ConnectionMaster", b =>
@@ -210,7 +210,7 @@ namespace Transformer.Infrastructure.Migrations
 
                     b.HasKey("ConnectID");
 
-                    b.ToTable("ConnectionMasters");
+                    b.ToTable("ConnectionMasters", (string)null);
                 });
 
             modelBuilder.Entity("Transformer.Domain.Entities.DesignDataEntity", b =>
@@ -513,7 +513,7 @@ namespace Transformer.Infrastructure.Migrations
 
                     b.HasKey("DesignId");
 
-                    b.ToTable("DesignDataEntities");
+                    b.ToTable("DesignDataEntities", (string)null);
                 });
 
             modelBuilder.Entity("Transformer.Domain.Entities.FaultData", b =>
@@ -570,7 +570,7 @@ namespace Transformer.Infrastructure.Migrations
 
                     b.HasKey("Id");
 
-                    b.ToTable("FaultData");
+                    b.ToTable("FaultData", (string)null);
                 });
 
             modelBuilder.Entity("Transformer.Domain.Entities.FreezeData", b =>
@@ -607,7 +607,7 @@ namespace Transformer.Infrastructure.Migrations
 
                     b.HasKey("AutoReportNo");
 
-                    b.ToTable("FreezeData");
+                    b.ToTable("FreezeData", (string)null);
                 });
 
             modelBuilder.Entity("Transformer.Domain.Entities.GenerateULRno", b =>
@@ -638,7 +638,7 @@ namespace Transformer.Infrastructure.Migrations
 
                     b.HasKey("Id");
 
-                    b.ToTable("GenerateULRno");
+                    b.ToTable("GenerateULRno", (string)null);
                 });
 
             modelBuilder.Entity("Transformer.Domain.Entities.HVTestResult", b =>
@@ -690,7 +690,7 @@ namespace Transformer.Infrastructure.Migrations
 
                     b.HasIndex("TransformerTestID");
 
-                    b.ToTable("HVTestResult");
+                    b.ToTable("HVTestResult", (string)null);
                 });
 
             modelBuilder.Entity("Transformer.Domain.Entities.HighVoltageTest", b =>
@@ -738,7 +738,7 @@ namespace Transformer.Infrastructure.Migrations
 
                     b.HasIndex("TransformerTestId");
 
-                    b.ToTable("HighVoltageTests");
+                    b.ToTable("HighVoltageTests", (string)null);
                 });
 
             modelBuilder.Entity("Transformer.Domain.Entities.IOVTTestResult", b =>
@@ -775,7 +775,7 @@ namespace Transformer.Infrastructure.Migrations
 
                     b.HasKey("Id");
 
-                    b.ToTable("IOVTTestResult");
+                    b.ToTable("IOVTTestResult", (string)null);
                 });
 
             modelBuilder.Entity("Transformer.Domain.Entities.InducedOverVoltageTest", b =>
@@ -844,7 +844,7 @@ namespace Transformer.Infrastructure.Migrations
 
                     b.HasIndex("TransformerTestId");
 
-                    b.ToTable("InducedOverVoltageTests");
+                    b.ToTable("InducedOverVoltageTests", (string)null);
                 });
 
             modelBuilder.Entity("Transformer.Domain.Entities.InstrumentSettings", b =>
@@ -907,7 +907,7 @@ namespace Transformer.Infrastructure.Migrations
 
                     b.HasKey("Id");
 
-                    b.ToTable("InstrumentSettings");
+                    b.ToTable("InstrumentSettings", (string)null);
                 });
 
             modelBuilder.Entity("Transformer.Domain.Entities.InsulationTest", b =>
@@ -964,7 +964,7 @@ namespace Transformer.Infrastructure.Migrations
 
                     b.HasIndex("TransformerTestId");
 
-                    b.ToTable("InsulationTests");
+                    b.ToTable("InsulationTests", (string)null);
                 });
 
             modelBuilder.Entity("Transformer.Domain.Entities.LLTestResult", b =>
@@ -1001,7 +1001,7 @@ namespace Transformer.Infrastructure.Migrations
 
                     b.HasKey("Id");
 
-                    b.ToTable("LLTestResult");
+                    b.ToTable("LLTestResult", (string)null);
                 });
 
             modelBuilder.Entity("Transformer.Domain.Entities.LoadLossTest", b =>
@@ -1127,7 +1127,7 @@ namespace Transformer.Infrastructure.Migrations
 
                     b.HasIndex("TransformerTestId");
 
-                    b.ToTable("LoadLossTests");
+                    b.ToTable("LoadLossTests", (string)null);
                 });
 
             modelBuilder.Entity("Transformer.Domain.Entities.Lot", b =>
@@ -1168,7 +1168,7 @@ namespace Transformer.Infrastructure.Migrations
 
                     b.HasKey("Id");
 
-                    b.ToTable("Lots");
+                    b.ToTable("Lots", (string)null);
                 });
 
             modelBuilder.Entity("Transformer.Domain.Entities.LotTransformer", b =>
@@ -1205,7 +1205,7 @@ namespace Transformer.Infrastructure.Migrations
 
                     b.HasIndex("TransformerTestId");
 
-                    b.ToTable("LotTransformers");
+                    b.ToTable("LotTransformers", (string)null);
                 });
 
             modelBuilder.Entity("Transformer.Domain.Entities.MasterData", b =>
@@ -1241,7 +1241,7 @@ namespace Transformer.Infrastructure.Migrations
 
                     b.HasKey("Id");
 
-                    b.ToTable("MasterData");
+                    b.ToTable("MasterData", (string)null);
                 });
 
             modelBuilder.Entity("Transformer.Domain.Entities.MetalMaster", b =>
@@ -1264,7 +1264,7 @@ namespace Transformer.Infrastructure.Migrations
 
                     b.HasKey("MetalId");
 
-                    b.ToTable("METALMASTER");
+                    b.ToTable("METALMASTER", (string)null);
                 });
 
             modelBuilder.Entity("Transformer.Domain.Entities.NLLTestResult", b =>
@@ -1301,7 +1301,7 @@ namespace Transformer.Infrastructure.Migrations
 
                     b.HasKey("Id");
 
-                    b.ToTable("NLLTestResult");
+                    b.ToTable("NLLTestResult", (string)null);
                 });
 
             modelBuilder.Entity("Transformer.Domain.Entities.NoLoadLossTest", b =>
@@ -1400,7 +1400,7 @@ namespace Transformer.Infrastructure.Migrations
 
                     b.HasIndex("TransformerTestId");
 
-                    b.ToTable("NoLoadLossTests");
+                    b.ToTable("NoLoadLossTests", (string)null);
                 });
 
             modelBuilder.Entity("Transformer.Domain.Entities.OrderSampleDetailTAT", b =>
@@ -1431,7 +1431,7 @@ namespace Transformer.Infrastructure.Migrations
 
                     b.HasKey("Id");
 
-                    b.ToTable("OrderSampleDetail_TAT");
+                    b.ToTable("OrderSampleDetail_TAT", (string)null);
                 });
 
             modelBuilder.Entity("Transformer.Domain.Entities.OrderTestDetailTAT", b =>
@@ -1465,7 +1465,7 @@ namespace Transformer.Infrastructure.Migrations
 
                     b.HasKey("Id");
 
-                    b.ToTable("OrderTestDetail_TAT");
+                    b.ToTable("OrderTestDetail_TAT", (string)null);
                 });
 
             modelBuilder.Entity("Transformer.Domain.Entities.PhaseMaster", b =>
@@ -1486,7 +1486,7 @@ namespace Transformer.Infrastructure.Migrations
 
                     b.HasKey("PhaseID");
 
-                    b.ToTable("PhaseMasters");
+                    b.ToTable("PhaseMasters", (string)null);
                 });
 
             modelBuilder.Entity("Transformer.Domain.Entities.ReportHeader", b =>
@@ -1637,7 +1637,7 @@ namespace Transformer.Infrastructure.Migrations
 
                     b.HasKey("Id");
 
-                    b.ToTable("ReportHeaders");
+                    b.ToTable("ReportHeaders", (string)null);
                 });
 
             modelBuilder.Entity("Transformer.Domain.Entities.ResistanceMeasurement", b =>
@@ -1744,7 +1744,7 @@ namespace Transformer.Infrastructure.Migrations
 
                     b.HasIndex("TemperatureRiseTestId");
 
-                    b.ToTable("ResistanceMeasurements");
+                    b.ToTable("ResistanceMeasurements", (string)null);
                 });
 
             modelBuilder.Entity("Transformer.Domain.Entities.ResistanceMeasurementReading", b =>
@@ -1781,7 +1781,7 @@ namespace Transformer.Infrastructure.Migrations
 
                     b.HasIndex("ResistanceMeasurementId");
 
-                    b.ToTable("ResistanceMeasurementReadings");
+                    b.ToTable("ResistanceMeasurementReadings", (string)null);
                 });
 
             modelBuilder.Entity("Transformer.Domain.Entities.ShrtTrtDetail", b =>
@@ -2010,7 +2010,7 @@ namespace Transformer.Infrastructure.Migrations
 
                     b.HasKey("Id");
 
-                    b.ToTable("shrt_trt_detail");
+                    b.ToTable("shrt_trt_detail", (string)null);
                 });
 
             modelBuilder.Entity("Transformer.Domain.Entities.ShrtTrtHeader", b =>
@@ -2301,7 +2301,7 @@ namespace Transformer.Infrastructure.Migrations
 
                     b.HasKey("Id");
 
-                    b.ToTable("shrt_trt_header");
+                    b.ToTable("shrt_trt_header", (string)null);
                 });
 
             modelBuilder.Entity("Transformer.Domain.Entities.TOrderTAT", b =>
@@ -2407,7 +2407,7 @@ namespace Transformer.Infrastructure.Migrations
 
                     b.HasKey("Id");
 
-                    b.ToTable("torder_TAT");
+                    b.ToTable("torder_TAT", (string)null);
                 });
 
             modelBuilder.Entity("Transformer.Domain.Entities.TblCTPanel", b =>
@@ -2750,7 +2750,7 @@ namespace Transformer.Infrastructure.Migrations
 
                     b.HasKey("Srno");
 
-                    b.ToTable("TblCTPanel");
+                    b.ToTable("TblCTPanel", (string)null);
                 });
 
             modelBuilder.Entity("Transformer.Domain.Entities.TblChanel", b =>
@@ -2811,7 +2811,7 @@ namespace Transformer.Infrastructure.Migrations
 
                     b.HasKey("Id");
 
-                    b.ToTable("chanel");
+                    b.ToTable("chanel", (string)null);
                 });
 
             modelBuilder.Entity("Transformer.Domain.Entities.TblScanner", b =>
@@ -2891,7 +2891,7 @@ namespace Transformer.Infrastructure.Migrations
 
                     b.HasIndex("InstrumentID");
 
-                    b.ToTable("scanner");
+                    b.ToTable("scanner", (string)null);
                 });
 
             modelBuilder.Entity("Transformer.Domain.Entities.TempTrtDet", b =>
@@ -3101,7 +3101,7 @@ namespace Transformer.Infrastructure.Migrations
 
                     b.HasKey("Id");
 
-                    b.ToTable("temp_trt_det");
+                    b.ToTable("temp_trt_det", (string)null);
                 });
 
             modelBuilder.Entity("Transformer.Domain.Entities.TempTrtDetail", b =>
@@ -3466,7 +3466,7 @@ namespace Transformer.Infrastructure.Migrations
 
                     b.HasKey("Id");
 
-                    b.ToTable("temp_trt_detail");
+                    b.ToTable("temp_trt_detail", (string)null);
                 });
 
             modelBuilder.Entity("Transformer.Domain.Entities.TempTrtHeader", b =>
@@ -3974,7 +3974,7 @@ namespace Transformer.Infrastructure.Migrations
 
                     b.HasKey("Id");
 
-                    b.ToTable("temp_trt_header");
+                    b.ToTable("temp_trt_header", (string)null);
                 });
 
             modelBuilder.Entity("Transformer.Domain.Entities.TemperatureDetermination", b =>
@@ -4020,7 +4020,7 @@ namespace Transformer.Infrastructure.Migrations
 
                     b.HasIndex("TemperatureRiseTestId");
 
-                    b.ToTable("TemperatureDeterminations");
+                    b.ToTable("TemperatureDeterminations", (string)null);
                 });
 
             modelBuilder.Entity("Transformer.Domain.Entities.TemperatureDeterminationReading", b =>
@@ -4077,7 +4077,7 @@ namespace Transformer.Infrastructure.Migrations
 
                     b.HasIndex("TemperatureDeterminationId");
 
-                    b.ToTable("TemperatureDeterminationReadings");
+                    b.ToTable("TemperatureDeterminationReadings", (string)null);
                 });
 
             modelBuilder.Entity("Transformer.Domain.Entities.TemperatureRiseTest", b =>
@@ -4241,7 +4241,7 @@ namespace Transformer.Infrastructure.Migrations
 
                     b.HasIndex("TransformerTestId");
 
-                    b.ToTable("TemperatureRiseTests");
+                    b.ToTable("TemperatureRiseTests", (string)null);
                 });
 
             modelBuilder.Entity("Transformer.Domain.Entities.TemperatureRiseTestReading", b =>
@@ -4341,7 +4341,7 @@ namespace Transformer.Infrastructure.Migrations
 
                     b.HasIndex("TemperatureRiseTestId");
 
-                    b.ToTable("TemperatureRiseTestReadings");
+                    b.ToTable("TemperatureRiseTestReadings", (string)null);
                 });
 
             modelBuilder.Entity("Transformer.Domain.Entities.TrTest", b =>
@@ -4380,7 +4380,7 @@ namespace Transformer.Infrastructure.Migrations
 
                     b.HasKey("Id");
 
-                    b.ToTable("trtest");
+                    b.ToTable("trtest", (string)null);
                 });
 
             modelBuilder.Entity("Transformer.Domain.Entities.TransformerTest", b =>
@@ -4699,7 +4699,7 @@ namespace Transformer.Infrastructure.Migrations
 
                     b.HasKey("Id");
 
-                    b.ToTable("TransformerTests");
+                    b.ToTable("TransformerTests", (string)null);
                 });
 
             modelBuilder.Entity("Transformer.Domain.Entities.TrippingSettings", b =>
@@ -4787,7 +4787,7 @@ namespace Transformer.Infrastructure.Migrations
 
                     b.HasKey("Id");
 
-                    b.ToTable("trip_settings");
+                    b.ToTable("trip_settings", (string)null);
                 });
 
             modelBuilder.Entity("Transformer.Domain.Entities.TrtCoolCurve", b =>
@@ -4920,7 +4920,7 @@ namespace Transformer.Infrastructure.Migrations
 
                     b.HasKey("Id");
 
-                    b.ToTable("trt_cool_curve");
+                    b.ToTable("trt_cool_curve", (string)null);
                 });
 
             modelBuilder.Entity("Transformer.Domain.Entities.TrtDetail", b =>
@@ -5286,7 +5286,7 @@ namespace Transformer.Infrastructure.Migrations
 
                     b.HasKey("Id");
 
-                    b.ToTable("trt_detail");
+                    b.ToTable("trt_detail", (string)null);
                 });
 
             modelBuilder.Entity("Transformer.Domain.Entities.TrtDetailsDet", b =>
@@ -5405,7 +5405,7 @@ namespace Transformer.Infrastructure.Migrations
 
                     b.HasKey("ID");
 
-                    b.ToTable("trt_details_det");
+                    b.ToTable("trt_details_det", (string)null);
                 });
 
             modelBuilder.Entity("Transformer.Domain.Entities.TrtDetailsForReport", b =>
@@ -5473,7 +5473,7 @@ namespace Transformer.Infrastructure.Migrations
 
                     b.HasKey("Id");
 
-                    b.ToTable("trt_details_for_Report");
+                    b.ToTable("trt_details_for_Report", (string)null);
                 });
 
             modelBuilder.Entity("Transformer.Domain.Entities.TrtDgvHeader", b =>
@@ -5796,7 +5796,7 @@ namespace Transformer.Infrastructure.Migrations
 
                     b.HasKey("Id");
 
-                    b.ToTable("trt_dgv_header");
+                    b.ToTable("trt_dgv_header", (string)null);
                 });
 
             modelBuilder.Entity("Transformer.Domain.Entities.TrtHeader", b =>
@@ -6204,7 +6204,7 @@ namespace Transformer.Infrastructure.Migrations
 
                     b.HasKey("Id");
 
-                    b.ToTable("trt_header");
+                    b.ToTable("trt_header", (string)null);
                 });
 
             modelBuilder.Entity("Transformer.Domain.Entities.TrtImage", b =>
@@ -6246,7 +6246,7 @@ namespace Transformer.Infrastructure.Migrations
 
                     b.HasKey("Id");
 
-                    b.ToTable("Trt_image");
+                    b.ToTable("Trt_image", (string)null);
                 });
 
             modelBuilder.Entity("Transformer.Domain.Entities.TrtUploadImage", b =>
@@ -6282,7 +6282,7 @@ namespace Transformer.Infrastructure.Migrations
 
                     b.HasKey("Id");
 
-                    b.ToTable("trt_UploadImage");
+                    b.ToTable("trt_UploadImage", (string)null);
                 });
 
             modelBuilder.Entity("Transformer.Domain.Entities.TypeMaster", b =>
@@ -6303,7 +6303,7 @@ namespace Transformer.Infrastructure.Migrations
 
                     b.HasKey("TypeID");
 
-                    b.ToTable("TypeMasters");
+                    b.ToTable("TypeMasters", (string)null);
                 });
 
             modelBuilder.Entity("Transformer.Domain.Entities.User", b =>
@@ -6369,7 +6369,7 @@ namespace Transformer.Infrastructure.Migrations
 
                     b.HasKey("Id");
 
-                    b.ToTable("Users");
+                    b.ToTable("Users", (string)null);
                 });
 
             modelBuilder.Entity("Transformer.Domain.Entities.VectorMaster", b =>
@@ -6420,7 +6420,7 @@ namespace Transformer.Infrastructure.Migrations
 
                     b.HasKey("VectorID");
 
-                    b.ToTable("VectorMasters");
+                    b.ToTable("VectorMasters", (string)null);
                 });
 
             modelBuilder.Entity("Transformer.Domain.Entities.VoltageRatioTest", b =>
@@ -6499,7 +6499,7 @@ namespace Transformer.Infrastructure.Migrations
 
                     b.HasIndex("TransformerTestId");
 
-                    b.ToTable("VoltageRatioTests");
+                    b.ToTable("VoltageRatioTests", (string)null);
                 });
 
             modelBuilder.Entity("Transformer.Domain.Entities.WindingResistanceTest", b =>
@@ -6603,7 +6603,7 @@ namespace Transformer.Infrastructure.Migrations
 
                     b.HasIndex("TransformerTestId");
 
-                    b.ToTable("WindingResistanceTests");
+                    b.ToTable("WindingResistanceTests", (string)null);
                 });
 
             modelBuilder.Entity("Transformer.Domain.Entities.HVTestResult", b =>

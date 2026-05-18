@@ -77,11 +77,11 @@ namespace Transformer
                     // Add HV StopWatch to pnlHV so it renders on UI
                     if (_stopWatchHV.Parent == null)
                     {
-                        _stopWatchHV.Size     = new System.Drawing.Size(160, 50);
+                        _stopWatchHV.Size = new System.Drawing.Size(160, 50);
                         _stopWatchHV.Location = new System.Drawing.Point(
-                            (pnlHV.Width  - 160) / 2,
-                            (pnlHV.Height - 50)  / 2);
-                        _stopWatchHV.Text    = "00:00:000";
+                            (pnlHV.Width - 160) / 2,
+                            (pnlHV.Height - 50) / 2);
+                        _stopWatchHV.Text = "00:00:000";
                         _stopWatchHV.Visible = false;
                         pnlHV.Controls.Add(_stopWatchHV);
                         _stopWatchHV.BringToFront();
@@ -111,7 +111,12 @@ namespace Transformer
 
                 string hvKv = transformer?.HV_IOVT?.ToString() ?? string.Empty;
                 string lvKv = transformer?.LV_IOVT?.ToString() ?? string.Empty;
-                HVTestTime = Convert.ToDouble(transformer?.TimeVoltageTest ?? 0);
+                if (transformer.TimeVoltageTest != 0)
+                {
+                    var time = await DbScopeAsync(sp =>
+                        (sp?.GetRequiredService<MasterDataService>() ?? _masterDataService).GetMasterValueById(transformer.TimeVoltageTest));
+                    HVTestTime = Convert.ToDouble(time);
+                }
 
                 string plcIp = UtilityClass.GetConfig("PlcIP");
                 var PLCHv = new PLCEthernetReadWrite(plcIp, "502");
