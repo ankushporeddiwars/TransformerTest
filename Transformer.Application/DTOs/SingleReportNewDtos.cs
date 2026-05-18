@@ -31,10 +31,10 @@ namespace Transformer.Applications.DTOs
         public DateTime? ToTestDate     { get; set; }
         public DateTime? WoIdate        { get; set; }
         public string?   CustAddr       { get; set; }
-        public string?   Note1          { get; set; }
-        public string?   Note2          { get; set; }
-        public string?   Note3          { get; set; }
-        public string?   Note4          { get; set; }
+        public string?   note1          { get; set; }
+        public string?   note2          { get; set; }
+        public string?   note3          { get; set; }
+        public string?   note4          { get; set; }
         public string?   WoId           { get; set; }
         public string?   Make           { get; set; }
         public int?      ReferenceStandard { get; set; }
@@ -96,7 +96,7 @@ namespace Transformer.Applications.DTOs
         public int?    TestSrno    { get; set; }
         public string? TestDetails { get; set; }
         public string? TestSpec    { get; set; }
-        public string? Showdata    { get; set; }
+        public bool?   Showdata    { get; set; }  // SQL BIT column
     }
 
     // SELECT ISNULL(SampleRemark, '') AS Expr1

@@ -40,18 +40,35 @@ public class PLCEthernetReadWrite : IDisposable
         modcom.TriggerSendRecMessageEvent = false;
     }
 
+    // Replaces the modcom instance and reconnects without calling TCPClose,
+    // which blocks indefinitely on a broken/timed-out connection.
+    public void Reconnect()
+    {
+        modcom = new ModComTCP.ModComTCP();
+        ConnectPLC();
+    }
+
     public void WriteWord(string mbus, int value)
     {
         try
         {
-            // Implementation logic here
-            // modcom.WritePLCtcp(mbus, value, 2);
+            modcom.WritePLCtcp(mbus, value, 2);
         }
-        catch (Exception ex)
+        catch
         {
-            Console.WriteLine($"Write Error: {ex.Message}");
+            // TCP connection dropped — do NOT call TCPClose (hangs on a broken socket).
+            // Replace modcom instance and retry once.
+            try
+            {
+                Reconnect();
+                modcom.WritePLCtcp(mbus, value, 2);
+            }
+            catch { }
         }
     }
+
+    // VB-compatible lowercase alias — callers in migrated code use writeword(...)
+    public void writeword(string mbus, int value) => WriteWord(mbus, value);
 
     public string ReadWord(string mbus)
     {
@@ -96,8 +113,5 @@ public class PLCEthernetReadWrite : IDisposable
         File.WriteAllLines(path, lines);
     }
 
-    public void Dispose()
-    {
-        modcom?.TCPClose();
-    }
+    public void Dispose() { /* TCPClose can hang on a broken socket — omit */ }
 }

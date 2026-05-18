@@ -34,6 +34,15 @@ Public Class PLCEthernetReadWrite
         modcom.TCPconnect()
         modcom.TriggerSendRecMessageEvent = False
     End Sub
+
+    ''' <summary>
+    ''' Replaces the modcom instance and reconnects without calling TCPClose,
+    ''' which blocks indefinitely on a broken/timed-out connection.
+    ''' </summary>
+    Public Sub Reconnect()
+        modcom = New ModComTCP.ModComTCP()
+        ConnectPLC()
+    End Sub
 #Region "Write Word"
     ''' <summary>
     ''' This Function is to Write Word Register in PLC
@@ -50,7 +59,15 @@ Public Class PLCEthernetReadWrite
         Dim sizeRef As Short = 2 ' DLL asks for Short
         Dim ioTypeRef As Short = 0
 
-        Dim result As Short = modcom.WritePLCtcp(mbusRef, valObj, sizeRef, ioTypeRef)
+        Try
+            Dim result As Short = modcom.WritePLCtcp(mbusRef, valObj, sizeRef, ioTypeRef)
+        Catch
+            Try
+                ConnectPLC()
+                Dim result As Short = modcom.WritePLCtcp(mbusRef, valObj, sizeRef, ioTypeRef)
+            Catch
+            End Try
+        End Try
     End Sub
 #End Region
 #Region "Read Word"
