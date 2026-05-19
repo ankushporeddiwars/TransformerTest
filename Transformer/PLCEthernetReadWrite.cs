@@ -56,11 +56,13 @@ public class PLCEthernetReadWrite : IDisposable
         }
         catch
         {
-            // TCP connection dropped — do NOT call TCPClose (hangs on a broken socket).
-            // Replace modcom instance and retry once.
+            // TCP connection dropped — reconnect and retry once (mirrors VB ConnectPLC pattern).
+            // Thread.Sleep gives the socket time to establish before the retry;
+            // without it the retry fires immediately and fails the same way at runtime.
             try
             {
-                Reconnect();
+                ConnectPLC();
+                Thread.Sleep(300);
                 modcom.WritePLCtcp(mbus, value, 2);
             }
             catch { }
