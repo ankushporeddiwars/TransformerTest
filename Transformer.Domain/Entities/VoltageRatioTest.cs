@@ -8,7 +8,7 @@ namespace Transformer.Domain.Entities
         public int TransformerTestId { get; set; }
         public int LotId { get; set; }
         public string? SerialNumber { get; set; }
-        public int? TapNumber { get; set; }
+        public string? TapNumber { get; set; }
         public decimal? UV { get; set; }
         public decimal? VW { get; set; }
         public decimal? WU { get; set; }

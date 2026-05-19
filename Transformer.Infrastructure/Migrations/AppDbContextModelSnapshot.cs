@@ -31,8 +31,8 @@ namespace Transformer.Infrastructure.Migrations
                         .IsRequired()
                         .HasColumnType("nvarchar(max)");
 
-                    b.Property<int?>("Tap")
-                        .HasColumnType("int");
+                    b.Property<string?>("Tap")
+                        .HasColumnType("nvarchar(max)");
 
                     b.ToTable((string)null);
 
@@ -6460,8 +6460,8 @@ namespace Transformer.Infrastructure.Migrations
                     b.Property<string>("SerialNumber")
                         .HasColumnType("nvarchar(max)");
 
-                    b.Property<int?>("TapNumber")
-                        .HasColumnType("int");
+                    b.Property<string?>("TapNumber")
+                        .HasColumnType("nvarchar(max)");
 
                     b.Property<int>("TransformerTestId")
                         .HasColumnType("int");

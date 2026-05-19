@@ -1,0 +1,8 @@
+﻿Changes on 18-May
+Execute this query on all server. FOr TapNumber
+-- Apply the migration
+ALTER TABLE [VoltageRatioTests] ALTER COLUMN [TapNumber] NVARCHAR(MAX) NULL;
+
+-- Mark it as applied so EF doesn't try to run it again
+INSERT INTO [__EFMigrationsHistory] ([MigrationId], [ProductVersion])
+VALUES ('20260518140000_VoltageRatioTapNumberToString', '9.0.10');

@@ -24,7 +24,7 @@ namespace Transformer.Applications.DTOs
         public string?   mratio4           { get; set; }
         public string?   mratio5           { get; set; }
         public string?   mratio6           { get; set; }
-        public int?      TapNumber         { get; set; }
+        public string?   TapNumber         { get; set; }
         public decimal?  HVVoltage         { get; set; }
         public decimal?  LVVoltage         { get; set; }
         public decimal?  Ratio             { get; set; }

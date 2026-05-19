@@ -1122,7 +1122,7 @@ namespace Transformer
                     TransformerTestId = GlobalState.BulkMainID,
                     LotId = _currentLotId,
                     SerialNumber = _currentSerialNumber,
-                    TapNumber = Convert.ToInt32(dgvVoltageRatio.Rows[0].Cells[0].Value),
+                    TapNumber = dgvVoltageRatio.Rows[0].Cells[0].Value?.ToString(),
                     UV = Convert.ToDecimal(dgvVoltageRatio.Rows[0].Cells[1].Value),
                     VW = Convert.ToDecimal(dgvVoltageRatio.Rows[0].Cells[2].Value),
                     WU = Convert.ToDecimal(dgvVoltageRatio.Rows[0].Cells[3].Value),
@@ -1732,58 +1732,45 @@ namespace Transformer
 
         private void PopulateLVGrids(TestData testData)
         {
-            if (testData.WindingResistanceTests?.Any() == true)
+            if (testData.WindingResistanceTests?.Any() == true && dgvWindingResistance.Rows.Count > 0)
             {
                 var windingTest = testData.WindingResistanceTests.First();
-                if (dgvWindingResistance.Rows.Count > 0)
-                {
-                    dgvWindingResistance.Rows[0].Cells[0].Value = windingTest.Tap;
-                    dgvWindingResistance.Rows[0].Cells[1].Value = windingTest.Temperature;
-                    dgvWindingResistance.Rows[0].Cells[2].Value = windingTest.HV_1U;
-                    dgvWindingResistance.Rows[0].Cells[3].Value = windingTest.HV_1V;
-                    dgvWindingResistance.Rows[0].Cells[4].Value = windingTest.HV_1W;
-                    dgvWindingResistance.Rows[0].Cells[5].Value = windingTest.LV_1U;
-                    dgvWindingResistance.Rows[0].Cells[6].Value = windingTest.LV_1V;
-                    dgvWindingResistance.Rows[0].Cells[7].Value = windingTest.LV_1W;
-                }
+                dgvWindingResistance.Rows[0].Cells[0].Value = windingTest.Tap;
+                dgvWindingResistance.Rows[0].Cells[1].Value = windingTest.Temperature;
+                dgvWindingResistance.Rows[0].Cells[2].Value = windingTest.HV_1U;
+                dgvWindingResistance.Rows[0].Cells[3].Value = windingTest.HV_1V;
+                dgvWindingResistance.Rows[0].Cells[4].Value = windingTest.HV_1W;
+                dgvWindingResistance.Rows[0].Cells[5].Value = windingTest.LV_1U;
+                dgvWindingResistance.Rows[0].Cells[6].Value = windingTest.LV_1V;
+                dgvWindingResistance.Rows[0].Cells[7].Value = windingTest.LV_1W;
             }
 
-            if (testData.VoltageRatioTests?.Any() == true)
+            if (testData.VoltageRatioTests?.Any() == true && dgvVoltageRatio.Rows.Count > 0)
             {
                 var voltageTest = testData.VoltageRatioTests.First();
-                if (dgvVoltageRatio.Rows.Count > 0)
-                {
-                    dgvVoltageRatio.Rows[0].Cells[0].Value = voltageTest.TapNumber;
-                    dgvVoltageRatio.Rows[0].Cells[1].Value = voltageTest.UV;
-                    dgvVoltageRatio.Rows[0].Cells[2].Value = voltageTest.VW;
-                    dgvVoltageRatio.Rows[0].Cells[3].Value = voltageTest.WU;
-                    dgvVoltageRatio.Rows[0].Cells[4].Value = voltageTest.HVVoltage;
-                    dgvVoltageRatio.Rows[0].Cells[5].Value = voltageTest.LVVoltage;
-                    dgvVoltageRatio.Rows[0].Cells[6].Value = voltageTest.Ratio;
-                }
+                dgvVoltageRatio.Rows[0].Cells[0].Value = voltageTest.TapNumber;
+                dgvVoltageRatio.Rows[0].Cells[1].Value = voltageTest.UV;
+                dgvVoltageRatio.Rows[0].Cells[2].Value = voltageTest.VW;
+                dgvVoltageRatio.Rows[0].Cells[3].Value = voltageTest.WU;
+                dgvVoltageRatio.Rows[0].Cells[4].Value = voltageTest.HVVoltage;
+                dgvVoltageRatio.Rows[0].Cells[5].Value = voltageTest.LVVoltage;
+                dgvVoltageRatio.Rows[0].Cells[6].Value = voltageTest.Ratio;
             }
 
-            if (testData.InsulationTests?.Any() == true)
+            if (testData.InsulationTests?.Any() == true && dgvInsulationResistance.Rows.Count > 0)
             {
                 var insulationTest = testData.InsulationTests.First();
-                if (dgvInsulationResistance.Rows.Count > 0)
-                {
-                    dgvInsulationResistance.Rows[0].Cells[0].Value = insulationTest.InsulationTime;
-                    dgvInsulationResistance.Rows[0].Cells[1].Value = insulationTest.HVE;
-                    dgvInsulationResistance.Rows[0].Cells[2].Value = insulationTest.LVE;
-                    dgvInsulationResistance.Rows[0].Cells[3].Value = insulationTest.HVLV;
-                    dgvInsulationResistance.Rows[0].Cells[4].Value = insulationTest.Temp;
-                }
+                dgvInsulationResistance.Rows[0].Cells[0].Value = insulationTest.InsulationTime;
+                dgvInsulationResistance.Rows[0].Cells[1].Value = insulationTest.HVE;
+                dgvInsulationResistance.Rows[0].Cells[2].Value = insulationTest.LVE;
+                dgvInsulationResistance.Rows[0].Cells[3].Value = insulationTest.HVLV;
+                dgvInsulationResistance.Rows[0].Cells[4].Value = insulationTest.Temp;
             }
         }
 
         private async Task PopulateHVGrids(TestData testData)
         {
-            // For each summary grid: only load saved LV data when the corresponding
-            // test checkbox is NOT checked (test will not re-run, so show previous result).
-            // When the checkbox IS checked the test will produce fresh data — leave grid blank.
-
-            if (!ChkWinding.Checked && testData.WindingResistanceTests?.Any() == true)
+            if (testData.WindingResistanceTests?.Any() == true)
             {
                 var windingTest = testData.WindingResistanceTests.First();
                 if (dgvHVWindingResistance.Rows.Count > 0)
@@ -1799,7 +1786,7 @@ namespace Transformer
                 }
             }
 
-            if (!ChkVoltage.Checked && testData.VoltageRatioTests?.Any() == true)
+            if (testData.VoltageRatioTests?.Any() == true)
             {
                 var voltageTest = testData.VoltageRatioTests.First();
                 if (dgvHVVoltRatio.Rows.Count > 0)
@@ -1811,7 +1798,7 @@ namespace Transformer
                 }
             }
 
-            if (!ChkInsulation.Checked && testData.InsulationTests?.Any() == true)
+            if (testData.InsulationTests?.Any() == true)
             {
                 var insulationTest = testData.InsulationTests.First();
                 if (dgvHVIR.Rows.Count > 0)
@@ -1827,6 +1814,7 @@ namespace Transformer
             if (testData.NoLoadLossTests?.Any() == true)
             {
                 var noLoadTest = testData.NoLoadLossTests.First();
+                // Input/config fields always restored regardless of re-test
                 if (noLoadTest.PTRatio.HasValue)
                 {
                     var ptVal = await DbScopeAsync(sp =>
@@ -1841,7 +1829,14 @@ namespace Transformer
                 }
                 txtTapNo.Text = noLoadTest.TapNo?.ToString();
                 txtFrequency.Text = noLoadTest.Frequency?.ToString();
-                if (dgvNoloadLoss.Rows.Count > 0)
+                // Device measurement grid: clear for re-test, restore otherwise
+                if (chkNoLoadLoss.Checked)
+                {
+                    foreach (DataGridViewRow row in dgvNoloadLoss.Rows)
+                        foreach (DataGridViewCell cell in row.Cells)
+                            cell.Value = null;
+                }
+                else if (dgvNoloadLoss.Rows.Count > 0)
                 {
                     var row = dgvNoloadLoss.Rows[0];
                     row.Cells[0].Value = noLoadTest.Vms;
@@ -1867,6 +1862,7 @@ namespace Transformer
             if (testData.LoadLossTests?.Any() == true)
             {
                 var loadTest = testData.LoadLossTests.First();
+                // Input/config fields always restored regardless of re-test
                 if (loadTest.PTRatio.HasValue)
                 {
                     var ptVal = await DbScopeAsync(sp =>
@@ -1881,7 +1877,14 @@ namespace Transformer
                 }
                 txtLoadLossTap.Text = loadTest.Tap?.ToString();
                 txtLoadLossFreq.Text = loadTest.Freq?.ToString();
-                if (dgvLoadLoss.Rows.Count > 0)
+                // Device measurement grid: clear for re-test, restore otherwise
+                if (chkll.Checked)
+                {
+                    foreach (DataGridViewRow row in dgvLoadLoss.Rows)
+                        foreach (DataGridViewCell cell in row.Cells)
+                            cell.Value = null;
+                }
+                else if (dgvLoadLoss.Rows.Count > 0)
                 {
                     var row = dgvLoadLoss.Rows[0];
                     row.Cells[0].Value = loadTest.Temprature;
@@ -1896,6 +1899,7 @@ namespace Transformer
 
             if (testData.InducedOverVoltageTests?.Any() == true)
             {
+                // All IOV fields are user inputs — always restore, nothing to clear
                 var inducedTest = testData.InducedOverVoltageTests.First();
                 txtInducedFreq.Text = inducedTest.Frequency?.ToString();
                 txtInducedTime.Text = inducedTest.Time?.ToString();
@@ -1916,8 +1920,11 @@ namespace Transformer
 
             if (testData.HighVoltageTests?.Any() == true)
             {
-                var hvTest = testData.HighVoltageTests.First();
-                TxtHV.Text = hvTest.Remarks;
+                // TxtHV shows test result remarks — clear for re-test, restore otherwise
+                if (ChkHV.Checked)
+                    TxtHV.Text = string.Empty;
+                else
+                    TxtHV.Text = testData.HighVoltageTests.First().Remarks;
             }
         }
         private void SlideTimer_Tick(object sender, EventArgs e)
@@ -2752,7 +2759,7 @@ namespace Transformer
                     LotId = _currentLotId,
                     SerialNumber = _currentSerialNumber,
                     TestType = "AC",
-                    TestDuration = 60,
+                    TestDuration = (int)HVTestTime,
                     Passed = true,
                     Remarks = TxtHV.Text
                 };
@@ -3035,15 +3042,6 @@ namespace Transformer
         {
             try
             {
-                if (sender is System.Windows.Forms.CheckBox changedChk && changedChk.Checked)
-                {
-                    foreach (Control cnt in PnlHvSelectedTest2.Controls)
-                        if (cnt is System.Windows.Forms.CheckBox chk && chk.Enabled)
-                            chk.Checked = true;
-                    chkAll2.CheckState = CheckState.Checked;
-                    return;
-                }
-
                 int i = 0, total = 0;
                 foreach (Control cnt in PnlHvSelectedTest2.Controls)
                 {
@@ -3055,7 +3053,7 @@ namespace Transformer
                 }
 
                 chkAll2.CheckState = i == total ? CheckState.Checked
-                                   : i == 0 ? CheckState.Unchecked
+                                   : i == 0     ? CheckState.Unchecked
                                                 : CheckState.Indeterminate;
             }
             catch (Exception ex)
@@ -3684,7 +3682,7 @@ namespace Transformer
                 if (pnlRightSlider.SelectedItems.Count > 0)
                 {
                     GlobalState.SerialNo1 = pnlRightSlider.SelectedItems[0].Text;
-
+                    _currentSerialNumber = GlobalState.SerialNo1;
                     // Update ListView2 Image Indexes
                     foreach (ListViewItem L in pnlRightSlider.Items)
                     {
@@ -4706,8 +4704,8 @@ namespace Transformer
 
                 GlobalState.SerialNo1 = cmbHVsrno.Text;
                 _currentSerialNumber = cmbHVsrno.Text;
-                if (cmbHVsrno.SelectedValue is int hvLotId && hvLotId != 0)
-                    _currentLotId = hvLotId;
+                //if (cmbHVsrno.SelectedValue is int hvLotId && hvLotId != 0)
+                //    _currentLotId = hvLotId;
 
                 // VB: If Not GlobalState.SerialNo1 = "" Then / If Not txthv_templatename.Text = "" Then
                 if (!string.IsNullOrEmpty(GlobalState.SerialNo1))
@@ -4763,7 +4761,7 @@ namespace Transformer
                     }
                     btnSelectTestHv.Visible = true;
                     fil_Test_paramter(txthv_templatename.Text, "HV");
-                    btnTestingParameter2_Click(btnTestingParameter2, EventArgs.Empty);
+                    //btnTestingParameter2_Click(btnTestingParameter2, EventArgs.Empty);
                     chkAll2.CheckState = CheckState.Unchecked;
                     chkAll2.CheckState = CheckState.Checked;
                 }
@@ -6388,6 +6386,10 @@ namespace Transformer
             {
                 if (btnAquire.Text == "Aquire")
                 {
+                    foreach (DataGridViewRow row in dgvWindingResistance.Rows)
+                        foreach (DataGridViewCell cell in row.Cells)
+                            cell.Value = null;
+
                     if (UtilityClass.IsPlcConnected())
                     {
                         string plcIp = UtilityClass.GetConfig("PlcIP");
@@ -6618,6 +6620,10 @@ namespace Transformer
         {
             try
             {
+                foreach (DataGridViewRow row in dgvVoltageRatio.Rows)
+                    foreach (DataGridViewCell cell in row.Cells)
+                        cell.Value = null;
+
                 VectorDetected = "";
                 string VectorGrp = Phase_hv == "Single"
                     ? _vectorSingle ?? ""
@@ -7005,6 +7011,9 @@ namespace Transformer
             ChkWinding.CheckedChanged += ChkWinding_PanelChanged;
             ChkVoltage.CheckedChanged += ChkVoltage_PanelChanged;
             ChkInsulation.CheckedChanged += ChkInsulation_PanelChanged;
+            // Keep ChkAll1 in sync when individual LV checkboxes change
+            ChkVoltage.CheckedChanged += ChkWinding_CheckedChanged;
+            ChkInsulation.CheckedChanged += ChkWinding_CheckedChanged;
 
             // HV side
             chkNoLoadLoss.CheckedChanged += chkNoLoadLoss_PanelChanged;
@@ -7094,6 +7103,10 @@ namespace Transformer
         {
             if (btnAquireIR.Text == "Aquire")
             {
+                foreach (DataGridViewRow row in dgvInsulationResistance.Rows)
+                    foreach (DataGridViewCell cell in row.Cells)
+                        cell.Value = null;
+
                 MeterTime = 0;
                 MT_metrelstring = string.Empty;
                 int instid = 0;

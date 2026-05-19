@@ -4,6 +4,6 @@ namespace Transformer.Applications.DTOs
     {
         public string SerialNumber { get; set; }
         public bool IsCompleted { get; set; }
-        public int? Tap { get; set; }
+        public string? Tap { get; set; }
     }
 }
