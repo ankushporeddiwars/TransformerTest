@@ -64,7 +64,7 @@ namespace Transformer
                 IOVTTestTime = 0;
                 GlobalState.IOVComplted = false;
                 GlobalState.IOVTPageLoadCalled = false;
-                GlobalState.RTDMsgDisplay=false;
+                GlobalState.RTDMsgDisplay = false;
                 GlobalState.RTDMsgDisplayMsg = 2;
                 loopcontinous = false;
                 test_complte1 = false;
@@ -87,14 +87,15 @@ namespace Transformer
                         (sp?.GetRequiredService<MasterDataService>() ?? _masterDataService)
                             .GetMasterValueById(transformer.Phase));
                 }
-                if (transformer?.Time != 0)
-                {
-                    var iovtTime = await DbScopeAsync(sp =>
-                          (sp?.GetRequiredService<MasterDataService>() ?? _masterDataService).GetMasterValueById(Convert.ToInt32(transformer.Time)));
-                    IOVTTestSetTime = Convert.ToDouble(iovtTime);
-                    IOVTTestTime= Convert.ToDouble(iovtTime);
-                }
-
+                //if (transformer?.Time != 0)
+                //{
+                //    var iovtTime = await DbScopeAsync(sp =>
+                //          (sp?.GetRequiredService<MasterDataService>() ?? _masterDataService).GetMasterValueById(Convert.ToInt32(transformer.Time)));
+                //    IOVTTestSetTime = Convert.ToDouble(iovtTime);
+                //    IOVTTestTime = Convert.ToDouble(iovtTime);
+                //}
+                IOVTTestSetTime = Convert.ToDouble(transformer.Time);
+                IOVTTestTime = Convert.ToDouble(transformer.Time);
                 // TxtIndVol -- build default induced voltage description (vwbulkseperate.induceddesc not in current architecture)
                 string iovtFreq = transformer?.FrqIOVT.ToString() ?? "";
                 int winDescG1 = transformer.WindingPrimary;
@@ -135,11 +136,11 @@ namespace Transformer
                     // Add StopWatch to pnlHV so it renders on UI
                     if (_stopWatch1.Parent == null)
                     {
-                        _stopWatch1.Size     = new System.Drawing.Size(160, 50);
+                        _stopWatch1.Size = new System.Drawing.Size(160, 50);
                         _stopWatch1.Location = new System.Drawing.Point(
-                            (pnlHV.Width  - 160) / 2,
-                            (pnlHV.Height - 50)  / 2);
-                        _stopWatch1.Text    = "00:00:000";
+                            (pnlHV.Width - 160) / 2,
+                            (pnlHV.Height - 50) / 2);
+                        _stopWatch1.Text = "00:00:000";
                         _stopWatch1.Visible = false;
                         pnlHV.Controls.Add(_stopWatch1);
                         _stopWatch1.BringToFront();
@@ -167,7 +168,8 @@ namespace Transformer
                 if (!IOVTLoad)
                 {
                     GlobalState.RTDMsgDisplay = true;
-                    await Task.Run(() => {
+                    await Task.Run(() =>
+                    {
                         while (!(GlobalState.RTDMsgDisplay == false && GlobalState.RTDMsgDisplayMsg == 2))
                         {
                             Thread.Sleep(100);
@@ -232,7 +234,7 @@ namespace Transformer
                                 {
                                     pa?.GetData_wt230();
                                     IOV_Voltage = Phase_hv == "Three" ? Convert.ToDouble(pa?.get_Vavg(Root3)) : Convert.ToDouble(pa?.V1);
-                                    IOV_Frq     = Convert.ToDouble(pa?.Frq);
+                                    IOV_Frq = Convert.ToDouble(pa?.Frq);
                                     if (double.TryParse(pa?.C1?.ToString(), out double c1) && c1 != 0) IOV_Curr1 = c1;
                                     if (double.TryParse(pa?.C2?.ToString(), out double c2) && c2 != 0) IOV_Curr2 = c2;
                                     if (double.TryParse(pa?.C3?.ToString(), out double c3) && c3 != 0) IOV_curr3 = c3;
@@ -241,10 +243,10 @@ namespace Transformer
                                 {
                                     // PA not connected — hardcoded test values for instrument-free testing
                                     IOV_Voltage = Phase_hv == "Three" ? 415.0 : 240.0;
-                                    IOV_Frq     = 100.0;
-                                    IOV_Curr1   = 1.5;
-                                    IOV_Curr2   = 1.5;
-                                    IOV_curr3   = 1.5;
+                                    IOV_Frq = 100.0;
+                                    IOV_Curr1 = 1.5;
+                                    IOV_Curr2 = 1.5;
+                                    IOV_curr3 = 1.5;
                                 }
 
                                 if (test_complte1)

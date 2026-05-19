@@ -1480,6 +1480,7 @@ namespace Transformer
         }
         private async Task Load_NLLData()
         {
+            nllcompleted = false;
             int count = 0;
             PLCEthernetReadWrite plc = null;
             try
@@ -4311,7 +4312,7 @@ namespace Transformer
 
                 if (dead_switch)
                 {
-                    // VB: entire dead_switch block is commented out — do nothing, skip all interlock checks
+                    errorMsg = "Dead Man Switch Open";
                 }
                 else if (GlobalState.RTDMsgDisplay)
                 {
@@ -5461,6 +5462,7 @@ namespace Transformer
                             {
                                 if (!llcompleted)
                                 {
+                                    Thread.Sleep(500);
                                     if (Convert.ToDouble(plcload.ReadWord("40107")) == 1)
                                     {
                                         if (!workcompleted)
@@ -5468,8 +5470,8 @@ namespace Transformer
                                             bool paDataValid = Convert.ToString(pa.C1) != "9.91E+37" && Convert.ToString(pa.W1) != "9.91E+37"
                                                                     && Convert.ToString(pa.V1) != "9.91E+37" && Convert.ToString(pa.Frq) != "9.91E+37";
 
-                                            double cell7 = Convert.ToDouble(dgvLoadLoss.Rows[index].Cells[2].Value); // I1 (Col 2)
-                                            double cell8 = Convert.ToDouble(dgvLoadLoss.Rows[index].Cells[3].Value); // I2 (Col 3)
+                                            double cell7 = Convert.ToDouble(dgvLoadLoss.Rows[index].Cells[1].Value); // I1 (Col 2)
+                                            double cell8 = Convert.ToDouble(dgvLoadLoss.Rows[index].Cells[2].Value); // I2 (Col 3)
                                             bool voltageInRange = Math.Abs(cell7 - cell8) > 2;
 
                                             if (paDataValid && voltageInRange)
@@ -5864,7 +5866,8 @@ namespace Transformer
             PLCNoload = new PLCEthernetReadWrite(plcIp, "502");
 
             var con1 = new SqlConnection(strcon);
-            CTR = 2;
+            CTR = PtrCtr(txtctr.Text);
+            PTR = PtrCtr(txtptr.Text);
             Thread.Sleep(250);
             var pa = new PowerAnalyser(con1);
             Thread.Sleep(500);
@@ -7286,7 +7289,7 @@ namespace Transformer
                         if (test_started1)
                         {
                             test_started1 = false;
-                            HVTestSetTime = Convert.ToDouble(transformer?.TimeVoltageTest ?? 0);
+                            //HVTestSetTime = Convert.ToDouble(transformer?.TimeVoltageTest ?? 0);
                             _stopWatchHV.SetTime = (int)HVTestSetTime;
                             _stopWatchHV.CurrentTest = CurrentTest1;
                             _stopWatchHV.OnTick = (testKey, remaining) =>
