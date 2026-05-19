@@ -1418,10 +1418,18 @@ namespace Transformer
                 }
 
                 // Set CTR / PTR
-                if (CTRatioLL != null)
-                    txtLoadLossctr.Text = CTRatioLL;
-                if (PTRatioLL != null)
-                    txtLoadLossptr.Text = PTRatioLL;
+                if (transformer.PTRatioLoadLoss != 0)
+                {
+                    var ptVal = await DbScopeAsync(sp =>
+                        (sp?.GetRequiredService<MasterDataService>() ?? _masterDataService).GetMasterValueById(transformer.PTRatioLoadLoss));
+                    txtLoadLossptr.Text = ptVal ?? "";
+                }
+                if (transformer.CTRatioLoadLoss != 0)
+                {
+                    var ctVal = await DbScopeAsync(sp =>
+                        (sp?.GetRequiredService<MasterDataService>() ?? _masterDataService).GetMasterValueById(transformer.CTRatioLoadLoss));
+                    txtLoadLossctr.Text = ctVal ?? "";
+                }
                 if (PanelOn)
                 {
                     // 1. Read Temperature from PLC
@@ -1583,23 +1591,22 @@ namespace Transformer
                     formloaded = true;
                     _discharge_HV = false;
 
+                    if (transformer.CTRatio.HasValue)
+                    {
+                        var ctVal = await DbScopeAsync(sp =>
+                            (sp?.GetRequiredService<MasterDataService>() ?? _masterDataService).GetMasterValueById(transformer.CTRatio.Value));
+                        txtctr.Text = ctVal;
+                    }
+
+                    if (transformer.PTRatio.HasValue)
+                    {
+                        var ptVal = await DbScopeAsync(sp =>
+                            (sp?.GetRequiredService<MasterDataService>() ?? _masterDataService).GetMasterValueById(transformer.PTRatio.Value));
+                        txtptr.Text = ptVal;
+                    }
+
                     if (PanelOn)
                     {
-                        if (transformer.CTRatio.HasValue)
-                        {
-                            var ctVal = await DbScopeAsync(sp =>
-                                (sp?.GetRequiredService<MasterDataService>() ?? _masterDataService).GetMasterValueById(transformer.CTRatio.Value));
-                            txtctr.Text = ctVal;
-                        }
-
-                        if (transformer.PTRatio.HasValue)
-                        {
-                            var ptVal = await DbScopeAsync(sp =>
-                                (sp?.GetRequiredService<MasterDataService>() ?? _masterDataService).GetMasterValueById(transformer.PTRatio.Value));
-                            txtptr.Text = ptVal;
-                        }
-
-
                         plc.writeword("40013", (int)secRatedVol);
 
                         string nllct = txtctr.Text;
@@ -6324,6 +6331,10 @@ namespace Transformer
                             pa.Wavg = DBNull.Value.Equals(dtScaner.Ch12) ? "0" : Convert.ToString(dtScaner.Ch12);
 
                             frq = Convert.ToDouble(dtScaner.Ch13);
+                            if (InvokeRequired)
+                                BeginInvoke(() => txtFrequency.Text = frq.ToString("0.##"));
+                            else
+                                txtFrequency.Text = frq.ToString("0.##");
                         }
                     }
                     else
@@ -6357,6 +6368,10 @@ namespace Transformer
                             dgvNoloadLoss.Rows[index].Cells[16].Value = dtScaner.Ch9;
                             pa.Wavg = DBNull.Value.Equals(dtScaner.Ch9) ? "0" : Convert.ToString(dtScaner.Ch9);
                             frq = Convert.ToDouble(dtScaner.Ch13);
+                            if (InvokeRequired)
+                                BeginInvoke(() => txtFrequency.Text = frq.ToString("0.##"));
+                            else
+                                txtFrequency.Text = frq.ToString("0.##");
                         }
                     }
 
