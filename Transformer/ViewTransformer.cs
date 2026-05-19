@@ -355,7 +355,7 @@ namespace Transformer
                 try { _currentBulkDetail = await _transformerService.GetBulkMainDetailAsync(_currentTransformer.Id, _currentSerialNumber); }
                 catch { _currentBulkDetail = null; }
 
-                await ResolveWindingDescriptionsAsync();
+                await ResolveWindingDescriptionsAsync(testData);
 
                 ClearFormFields();
                 PopulateFormFields(_currentTransformer);
@@ -373,12 +373,23 @@ namespace Transformer
         private decimal? _hvLoadedTestVoltage  = null;
         private int?     _hvLoadedTestDuration = null;
 
-        private async Task ResolveWindingDescriptionsAsync()
+        // Master-table IDs (saved to DB) and resolved display strings (shown in textboxes)
+        private int?   _nlPtrId   = null; private string _nlPtrStr  = "";
+        private int?   _nlCtrId   = null; private string _nlCtrStr  = "";
+        private int?   _llPtrId   = null; private string _llPtrStr  = "";
+        private int?   _llCtrId   = null; private string _llCtrStr  = "";
+        private int?   _iovPtrId  = null; private string _iovPtrStr = "";
+        private int?   _iovCtrId  = null; private string _iovCtrStr = "";
+
+        private async Task ResolveWindingDescriptionsAsync(TestData testData = null)
         {
             if (_currentTransformer == null) return;
             if (_currentBulkDetail == null) _currentBulkDetail = new BulkMainDetailDto();
 
             _hvTestTime = "";
+            _nlPtrStr = ""; _nlCtrStr = "";
+            _llPtrStr = ""; _llCtrStr = "";
+            _iovPtrStr = ""; _iovCtrStr = "";
 
             try
             {
@@ -392,6 +403,25 @@ namespace Transformer
 
                 if (_currentTransformer.TimeVoltageTest != 0)
                     _hvTestTime = await mds.GetMasterValueById(_currentTransformer.TimeVoltageTest);
+
+                // Determine IDs — test-entity value takes priority over transformer design value
+                var nl  = testData?.NoLoadLossTests?.FirstOrDefault();
+                var ll  = testData?.LoadLossTests?.OrderBy(l => l.Percentage50_100).FirstOrDefault();
+                var iov = testData?.InducedOverVoltageTests?.FirstOrDefault();
+
+                _nlPtrId  = nl?.PTRatio  ?? _currentTransformer.PTRatio;
+                _nlCtrId  = nl?.CTRatio  ?? _currentTransformer.CTRatio;
+                _llPtrId  = ll?.PTRatio  ?? (_currentTransformer.PTRatioLoadLoss != 0 ? _currentTransformer.PTRatioLoadLoss : (int?)null);
+                _llCtrId  = ll?.CTRatio  ?? (_currentTransformer.CTRatioLoadLoss != 0 ? _currentTransformer.CTRatioLoadLoss : (int?)null);
+                _iovPtrId = iov?.PTRatio ?? (_currentTransformer.PTRatioIOVT != 0 ? _currentTransformer.PTRatioIOVT : (int?)null);
+                _iovCtrId = iov?.CTRatio ?? (_currentTransformer.CTRatioIOVT != 0 ? _currentTransformer.CTRatioIOVT : (int?)null);
+
+                if (_nlPtrId > 0)  _nlPtrStr  = await mds.GetMasterValueById(_nlPtrId.Value);
+                if (_nlCtrId > 0)  _nlCtrStr  = await mds.GetMasterValueById(_nlCtrId.Value);
+                if (_llPtrId > 0)  _llPtrStr  = await mds.GetMasterValueById(_llPtrId.Value);
+                if (_llCtrId > 0)  _llCtrStr  = await mds.GetMasterValueById(_llCtrId.Value);
+                if (_iovPtrId > 0) _iovPtrStr = await mds.GetMasterValueById(_iovPtrId.Value);
+                if (_iovCtrId > 0) _iovCtrStr = await mds.GetMasterValueById(_iovCtrId.Value);
             }
             catch (Exception ex)
             {
@@ -402,11 +432,11 @@ namespace Transformer
         private void PopulateFormFields(TransformerTest transformer)
         {
             txtTemprature.Text          = transformer.RefTemprature.ToString() ?? "";
-            txtNoLoadLossPTR.Text        = transformer.PTRatio?.ToString()       ?? "";
-            txtNoLoadLossCTR.Text        = transformer.CTRatio?.ToString()       ?? "";
+            txtNoLoadLossPTR.Text        = _nlPtrStr;
+            txtNoLoadLossCTR.Text        = _nlCtrStr;
             txtNoLoadLossFrequency.Text  = transformer.Frequency.ToString();
-            txtInducedPTR.Text           = transformer.PTRatioIOVT.ToString();
-            txtInducedCTR.Text           = transformer.CTRatioIOVT.ToString();
+            txtInducedPTR.Text           = _iovPtrStr;
+            txtInducedCTR.Text           = _iovCtrStr;
             txtInducedOverVoltage.Text   = transformer.Notes                     ?? "";
             // HV/LV narrative text is set by PopulateGrids (requires resolved winding descriptions)
         }
@@ -452,8 +482,8 @@ namespace Transformer
                 _nlId = nl.Id;
                 dgvNoLoadLoss.Rows.Clear();
                 dgvNoLoadLoss.Rows.Add(nl.Vms, nl.VMean, nl.I1, nl.I2, nl.I3, nl.IAvg, nl.W1, nl.W2, nl.W3);
-                txtNoLoadLossPTR.Text       = nl.PTRatio?.ToString() ?? "";
-                txtNoLoadLossCTR.Text       = nl.CTRatio?.ToString() ?? "";
+                txtNoLoadLossPTR.Text       = _nlPtrStr;
+                txtNoLoadLossCTR.Text       = _nlCtrStr;
                 txtNoLoadLossFrequency.Text = nl.Frequency?.ToString() ?? "";
             }
             ApplyRowStyle(dgvNoLoadLoss);
@@ -513,8 +543,8 @@ namespace Transformer
             if (iov != null)
             {
                 _iovId = iov.Id;
-                txtInducedPTR.Text = iov.PTRatio?.ToString() ?? "";
-                txtInducedCTR.Text = iov.CTRatio?.ToString() ?? "";
+                txtInducedPTR.Text = _iovPtrStr;
+                txtInducedCTR.Text = _iovCtrStr;
 
                 var secVol    = (double)(_currentTransformer?.SecondaryVoltage ?? 0);
                 var iovtFreq  = iov.Frequency?.ToString() ?? (_currentTransformer?.FrqIOVT?.ToString() ?? "");
@@ -721,8 +751,8 @@ namespace Transformer
                     W1                = ParseDecimal(r.Cells[6].Value),
                     W2                = ParseDecimal(r.Cells[7].Value),
                     W3                = ParseDecimal(r.Cells[8].Value),
-                    PTRatio           = ParseInt(txtNoLoadLossPTR.Text),
-                    CTRatio           = ParseInt(txtNoLoadLossCTR.Text),
+                    PTRatio           = _nlPtrId,
+                    CTRatio           = _nlCtrId,
                     Frequency         = ParseDecimal(txtNoLoadLossFrequency.Text),
                 };
                 var saved = await _testManager.SaveNoLoadLossAsync(mainId, lotId, srNo, test);
@@ -751,6 +781,8 @@ namespace Transformer
                     W1                = ParseDecimal(r.Cells[6].Value) ?? 0,
                     W2                = ParseDecimal(r.Cells[7].Value) ?? 0,
                     W3                = ParseDecimal(r.Cells[8].Value) ?? 0,
+                    PTRatio           = _llPtrId,
+                    CTRatio           = _llCtrId,
                 };
                 var saved = await _testManager.SaveLoadLossAsync(mainId, lotId, srNo, test);
                 if (k == 0) _llId = saved.Id;
@@ -797,8 +829,8 @@ namespace Transformer
                     LotId             = lotId,
                     SerialNumber      = srNo,
                     AppliedVoltage    = txtInducedOverVoltage.Text,
-                    PTRatio           = ParseInt(txtInducedPTR.Text),
-                    CTRatio           = ParseInt(txtInducedCTR.Text),
+                    PTRatio           = _iovPtrId,
+                    CTRatio           = _iovCtrId,
                 };
                 var saved = await _testManager.SaveInducedOverVoltageAsync(mainId, lotId, srNo, test);
                 _iovId = saved.Id;
@@ -858,20 +890,16 @@ namespace Transformer
             if (int.TryParse(txtTemprature.Text, out int temp))
                 transformer.RefTemprature = temp;
 
-            if (int.TryParse(txtNoLoadLossPTR.Text, out int ptrNoLoad))
-                transformer.PTRatio = ptrNoLoad;
-
-            if (int.TryParse(txtNoLoadLossCTR.Text, out int ctrNoLoad))
-                transformer.CTRatio = ctrNoLoad;
+            transformer.PTRatio = _nlPtrId;
+            transformer.CTRatio = _nlCtrId;
 
             if (decimal.TryParse(txtNoLoadLossFrequency.Text, out decimal freq))
                 transformer.Frequency = freq;
 
-            if (int.TryParse(txtInducedPTR.Text, out int ptrInduced))
-                transformer.PTRatioIOVT = ptrInduced;
-
-            if (int.TryParse(txtInducedCTR.Text, out int ctrInduced))
-                transformer.CTRatioIOVT = ctrInduced;
+            if (_llPtrId.HasValue)  transformer.PTRatioLoadLoss = _llPtrId.Value;
+            if (_llCtrId.HasValue)  transformer.CTRatioLoadLoss = _llCtrId.Value;
+            if (_iovPtrId.HasValue) transformer.PTRatioIOVT     = _iovPtrId.Value;
+            if (_iovCtrId.HasValue) transformer.CTRatioIOVT     = _iovCtrId.Value;
 
             transformer.Notes = txtInducedOverVoltage.Text;
 
@@ -902,10 +930,11 @@ namespace Transformer
             dgvLoadLoss.Rows.Clear();
 
             _wrId = 0; _vrId = 0; _irId = 0; _nlId = 0; _llId = 0; _llId2 = 0; _iovId = 0; _hvId = 0;
-            _hvNarrativeTemplate  = "";
-            _lvNarrativeTemplate  = "";
-            _hvLoadedTestVoltage  = null;
-            _hvLoadedTestDuration = null;
+            _hvNarrativeTemplate  = ""; _lvNarrativeTemplate  = "";
+            _hvLoadedTestVoltage  = null; _hvLoadedTestDuration = null;
+            _nlPtrId  = null; _nlCtrId  = null; _nlPtrStr  = ""; _nlCtrStr  = "";
+            _llPtrId  = null; _llCtrId  = null; _llPtrStr  = ""; _llCtrStr  = "";
+            _iovPtrId = null; _iovCtrId = null; _iovPtrStr = ""; _iovCtrStr = "";
         }
 
         private async void DeleteItem_Click(object sender, EventArgs e)

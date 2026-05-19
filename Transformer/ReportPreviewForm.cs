@@ -25,6 +25,10 @@ namespace Transformer
         {
             try
             {
+                this.WindowState = FormWindowState.Maximized;
+                this.BringToFront();
+
+                reportViewer.LocalReport.EnableExternalImages = true;
                 reportViewer.LocalReport.DataSources.Clear();
 
                 // Load main report from stream — avoids .rdlc lookup for subreports
@@ -52,7 +56,11 @@ namespace Transformer
                         reportViewer.LocalReport.LoadSubreportDefinition(subName, stream);
                     }
 
+                    reportViewer.SetDisplayMode(DisplayMode.PrintLayout);
+                    reportViewer.ZoomMode    = ZoomMode.Percent;
+                    reportViewer.ZoomPercent = 100;
                     reportViewer.LocalReport.Refresh();
+                    reportViewer.LocalReport.EnableExternalImages = true;
                     reportViewer.RefreshReport();
                 }
                 finally
