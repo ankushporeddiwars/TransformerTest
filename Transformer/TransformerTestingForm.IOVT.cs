@@ -123,10 +123,20 @@ namespace Transformer
                     voltagetrip2_W = double.TryParse(tripSettings.Iov_W_Curr, out var wc) ? wc : 0;
                 }
 
-                string iovtCT = CTIOVT.ToString() ?? "";
-                string iovtPT = PTIOVT.ToString() ?? "";
-                CTR = PtrCtr(iovtCT);
-                PTR = PtrCtr(iovtPT);
+                if (transformer.PTRatioIOVT != 0)
+                {
+                    var ptVal = await DbScopeAsync(sp =>
+                        (sp?.GetRequiredService<MasterDataService>() ?? _masterDataService).GetMasterValueById(transformer.PTRatioIOVT));
+                    txtinducedptr.Text = ptVal ?? "";
+                }
+                if (transformer.CTRatioIOVT != 0)
+                {
+                    var ctVal = await DbScopeAsync(sp =>
+                        (sp?.GetRequiredService<MasterDataService>() ?? _masterDataService).GetMasterValueById(transformer.CTRatioIOVT));
+                    txtinducedctr.Text = ctVal ?? "";
+                }
+                PTR = PtrCtr(txtinducedptr.Text);
+                CTR = PtrCtr(txtinducedctr.Text);
 
                 if (PanelOn)
                 {
@@ -194,8 +204,8 @@ namespace Transformer
                 // Instrument setup
                 var instrumentSettings = await _instrumentSettingsService.GetAllInstrumentSettingsAsync();
                 var paInstrument = instrumentSettings.FirstOrDefault(x => x.IsEnabled && x.InstrumentType == "Power Analyzer");
-                PTR = 10;
-                CTR = 2;
+                PTR = PtrCtr(txtinducedptr.Text);
+                CTR = PtrCtr(txtinducedctr.Text);
                 if (paInstrument != null)
                 {
                     switch (paInstrument.InstrumentType)
