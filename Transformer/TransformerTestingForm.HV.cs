@@ -10,6 +10,7 @@ namespace Transformer
     public partial class TransformerTestingForm
     {
         private bool HV_save_complete = false;
+        private bool _hvPendingSave = false;
         public double HVLV_Voltage = 0;
         public double HVLV_leakage = 0;
         private double HVTestTime = 0;
@@ -125,7 +126,7 @@ namespace Transformer
 
                 // Give PLC time to process the 40009=2 command and set 40103=1.
                 // VB had Thread.Sleep(450) here (commented out in frmbulkseperate_Load line 43).
-               // await Task.Delay(500, ct);
+                // await Task.Delay(500, ct);
 
                 do
                 {
@@ -205,19 +206,18 @@ namespace Transformer
                                     {
                                         HVSeparate1Text = $"a) {hvKv} kV was applied on {winDescG1} side, keeping {winDescG2} side shorted and earthed for {HVTestTime} seconds.";
 
-                                        // BtnSave_Click -- save HV winding result
-                                        await SaveHVHighVoltageAsync();
-
                                         // Re-establish TCP after async DB save — Modbus TCP
                                         // times out (~10 s) while awaiting the database round-trip.
-                                        try { PLCHv.modcom.TCPClose(); } catch { }
-                                        PLCHv.ConnectPLC();
-
+                                        //try { PLCHv.modcom.TCPClose(); } catch { }
+                                        //PLCHv.ConnectPLC();
+                                        Thread.Sleep(1000);
                                         PLCHv.writeword("40009", 4);
+
+                                        Thread.Sleep(1000);
 
                                         // Wait for PLC word 40105 = 1
                                         while (PLCHv.ReadWord("40105") != "1")
-                                            Thread.Sleep(100);
+                                            Thread.Sleep(1000);
 
                                         // procwatch1 = Nothing -- not in current architecture
                                         Curr_Windng = "LV";
@@ -226,6 +226,7 @@ namespace Transformer
                                         PLCHv.writeword("40009", 8);
                                         timestart = true;
                                         test_complte1 = false;
+                                        // HV winding done — defer save until LV completes
                                     }
                                     else if (Curr_Windng == "LV")
                                     {
@@ -233,24 +234,23 @@ namespace Transformer
 
                                         pass_fail = true;
 
-                                        // BtnSave_Click -- save LV winding result
-                                        await SaveHVHighVoltageAsync();
-
                                         // Re-establish TCP after async DB save — Modbus TCP
                                         // times out (~10 s) while awaiting the database round-trip.
-                                        try { PLCHv.modcom.TCPClose(); } catch { }
-                                        PLCHv.ConnectPLC();
-
+                                        //try { PLCHv.modcom.TCPClose(); } catch { }
+                                        //PLCHv.ConnectPLC();
+                                        Thread.Sleep(1000);
                                         PLCHv.writeword("40009", 16);
 
                                         while (PLCHv.ReadWord("40105") != "1")
-                                            Thread.Sleep(100);
-
+                                            Thread.Sleep(1000);
+                                        Thread.Sleep(1000);
                                         PLCHv.writeword("40009", 32);
-                                        GlobalState._TestNo2 += 1;
-                                        PLCHv.modcom.TCPClose();
 
-                                        // CurrentForm1.Name = "" -- not in current architecture
+                                        GlobalState._TestNo2 += 1;
+                                        try { PLCHv.modcom.TCPClose(); } catch { }
+
+                                        // All PLC writes done — defer save to after loop
+                                        _hvPendingSave = true;
                                         timestart = true;
                                         test_complte1 = false;
                                         workcompleted = true;
@@ -261,11 +261,13 @@ namespace Transformer
                             }
                             else
                             {
-                                // PLC 40103 != 1 -- voltage not applied
+                                Thread.Sleep(1000);
                                 PLCHv.writeword("40009", 8);
+                                Thread.Sleep(500);
                                 PLCHv.writeword("40009", 32);
+                                Thread.Sleep(500);
                                 PLCHv.writeword("40009", 0);
-                                PLCHv.modcom.TCPClose();
+                                try { PLCHv.modcom.TCPClose(); } catch { }
                                 _con2 = true;
                                 timestart = true;
                                 test_complte1 = false;
@@ -275,11 +277,12 @@ namespace Transformer
                         }
                         else
                         {
+                            Thread.Sleep(1000);
+                            PLCHv.writeword("40009", 0);
                             // Safety interlock tripped
                             pass_fail = false;
                             await SaveHVHighVoltageAsync();
-                            PLCHv.writeword("40009", 0);
-                            PLCHv.modcom.TCPClose();
+                            try { PLCHv.modcom.TCPClose(); } catch { }
                             timestart = true;
                             test_complte1 = false;
                             workcompleted = true;
@@ -289,8 +292,9 @@ namespace Transformer
                     else
                     {
                         // Emergency / dead-switch
+                        Thread.Sleep(1000);
                         PLCHv.writeword("40009", 0);
-                        PLCHv.modcom.TCPClose();
+                        try { PLCHv.modcom.TCPClose(); } catch { }
                         timestart = true;
                         test_complte1 = false;
                         workcompleted = true;
@@ -304,6 +308,13 @@ namespace Transformer
                 } while (!workcompleted);
 
                 workcompleted = false;
+
+                // Deferred save: all PLC writes are complete, TCP is closed — no conflict
+                if (_hvPendingSave)
+                {
+                    _hvPendingSave = false;
+                    await SaveHVHighVoltageAsync();
+                }
             }
             catch (Exception ex)
             {
