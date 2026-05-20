@@ -117,6 +117,7 @@ namespace Transformer
                     var time = await DbScopeAsync(sp =>
                         (sp?.GetRequiredService<MasterDataService>() ?? _masterDataService).GetMasterValueById(transformer.TimeVoltageTest));
                     HVTestTime = Convert.ToDouble(time);
+                    HVTestSetTime = Convert.ToDouble(time);
                 }
 
                 string plcIp = UtilityClass.GetConfig("PlcIP");
