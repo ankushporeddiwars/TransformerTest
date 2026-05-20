@@ -273,25 +273,27 @@ namespace Transformer
 
                                 if (test_complte1)
                                 {
+                                    Thread.Sleep(1000);
                                     PLCIov.writeword("40005", 32);
                                     pass_fail = true;
                                     varstring = $"Applied {IOV_Voltage:F2} volts at {IOV_Frq} HZ for {IOVTTestTime} seconds.";
-
-                                    await Save_AllTestResultIOVT("IOVT", "Pass");
-                                    await SaveHVInducedOverVoltageAsync();
-
+                                    Thread.Sleep(500);
                                     pa?.senddata(":INPUT:VOLTAGE:RANGE 600.0E+00");
-                                    Thread.Sleep(100);
+                                    Thread.Sleep(500);
                                     TimerPLC_IOVT.Stop();
                                     GlobalState._TestNo2 += 1;
-
+                                    Thread.Sleep(1000);
                                     while (PLCIov.ReadWord("40105") != "1")
-                                        Thread.Sleep(100);
+                                        Thread.Sleep(500);
 
                                     pa?.senddata(":INPUT:VOLTAGE:RANGE 600.0E+00");
                                     pa?.senddata(":INPUT:SCALING:SFACtor:ALL 1");
                                     pa?.tmctl.Finish(0);
+                                    Thread.Sleep(500);
                                     PLCIov.writeword("40005", 0);
+
+                                    await Save_AllTestResultIOVT("IOVT", "Pass");
+                                    await SaveHVInducedOverVoltageAsync();
 
                                     timestart = true;
                                     test_complte1 = false;
@@ -362,7 +364,9 @@ namespace Transformer
                             }
                             else
                             {
+                                Thread.Sleep(500);
                                 PLCIov.writeword("40005", 32);
+                                Thread.Sleep(500);
                                 PLCIov.writeword("40005", 0);
                                 timestart = true;
                                 test_complte1 = false;
@@ -375,9 +379,10 @@ namespace Transformer
                         else
                         {
                             pass_fail = false;
+                            Thread.Sleep(500);
+                            PLCIov.writeword("40005", 0);
                             await Save_AllTestResultIOVT("IOVT", "Fail");
                             await SaveHVInducedOverVoltageAsync();
-                            PLCIov.writeword("40005", 0);
                             timestart = true;
                             test_complte1 = false;
                             loopcontinous = true;
@@ -387,6 +392,7 @@ namespace Transformer
                     }
                     else
                     {
+                        Thread.Sleep(500);
                         PLCIov.writeword("40005", 0);
                         timestart = true;
                         test_complte1 = false;

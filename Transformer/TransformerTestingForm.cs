@@ -3071,7 +3071,7 @@ namespace Transformer
                 }
 
                 chkAll2.CheckState = i == total ? CheckState.Checked
-                                   : i == 0     ? CheckState.Unchecked
+                                   : i == 0 ? CheckState.Unchecked
                                                 : CheckState.Indeterminate;
             }
             catch (Exception ex)
@@ -5673,7 +5673,7 @@ namespace Transformer
                     double PfCorrfactor = (TotalLeadloss / Wavg50) * 100;
                     string raw = Convert.ToString((100 - PfCorrfactor) / 100);
                     string ScaleFactor = raw.Length > 5 ? raw.Substring(0, 5) : raw;
-                    Thread.Sleep(200);
+                    Thread.Sleep(500);
                     pa.senddata(":INPUT:SCALING:SFACtor:ALL " + ScaleFactor);
                     Thread.Sleep(500);
                     pa.GetData_wt230();
@@ -5716,6 +5716,7 @@ namespace Transformer
                 {
                     if (index == 0)
                     {
+                        Thread.Sleep(500);
                         plcload.writeword("40005", 16384);
                         currenttrip_U = currenttrip_U100;
                         currenttrip_V = currenttrip_V100;
@@ -5756,6 +5757,7 @@ namespace Transformer
 
                     if (paOverCurrent)
                     {
+                        Thread.Sleep(200);
                         plcload.writeword("40010", 1);
                         GlobalState.vbtrip = true;
                         GlobalState._lltrip = true;
@@ -5830,6 +5832,7 @@ namespace Transformer
                     {
                         if (paValidFull)
                         {
+                            Thread.Sleep(200);
                             plcload.writeword("40010", 1);
                             GlobalState.vbtrip = true;
                             GlobalState._lltrip = true;
@@ -5872,310 +5875,325 @@ namespace Transformer
 
         private void TimerPLC_TickNLL(CancellationToken ct)
         {
-            string strcon = UtilityClass.GetConfig("ConnectionString");
-            int noloadcount = 0;
 
             PLCEthernetReadWrite PLCNoload = null;
-            index = 0;
-            dgvNoloadLoss.Rows[index].Cells[5].Value = "";
-
-            string plcIp = UtilityClass.GetConfig("PlcIP");
-            PLCNoload = new PLCEthernetReadWrite(plcIp, "502");
-
-            var con1 = new SqlConnection(strcon);
-            CTR = PtrCtr(txtctr.Text);
-            PTR = PtrCtr(txtptr.Text);
-            _logger.LogInfo($"NLL: TimerPLC_TickNLL starting — SrNo={GlobalState.SerialNo1} MainID={GlobalState.BulkMainID} Phase={Phase_hv} PTR={PTR} CTR={CTR}");
-            Thread.Sleep(250);
-            var pa = new PowerAnalyser(con1);
-            Thread.Sleep(500);
-            pa.senddata(Phase_hv == "Single" ? ":INPUT:WIRING P1W3" : ":INPUT:WIRING P3W4");
-            Thread.Sleep(250);
-            pa.senddata(":INPUT:VOLTAGE:AUTO 1");
-            Thread.Sleep(250);
-            pa.senddata(":INPUT:SCALING:VT:ALL " + PTR);
-            Thread.Sleep(250);
-            pa.senddata(":INPUT:SCALING:CT:ALL " + CTR);
-            Thread.Sleep(1000);
-            pa.senddata(":INPUT:SCALING:SFACtor:ALL 1");
-            Thread.Sleep(300);
-
-            do
+            try
             {
-                if (!emer && !dead_switch && !_isolator && !_contactor && !_barricade && !_Crane && !_partition && !_system_over_temp)
+                string strcon = UtilityClass.GetConfig("ConnectionString");
+                int noloadcount = 0;
+                index = 0;
+                dgvNoloadLoss.Rows[index].Cells[5].Value = "";
+
+                string plcIp = UtilityClass.GetConfig("PlcIP");
+                PLCNoload = new PLCEthernetReadWrite(plcIp, "502");
+
+                var con1 = new SqlConnection(strcon);
+                CTR = PtrCtr(txtctr.Text);
+                PTR = PtrCtr(txtptr.Text);
+                _logger.LogInfo($"NLL: TimerPLC_TickNLL starting — SrNo={GlobalState.SerialNo1} MainID={GlobalState.BulkMainID} Phase={Phase_hv} PTR={PTR} CTR={CTR}");
+                Thread.Sleep(250);
+                var pa = new PowerAnalyser(con1);
+                Thread.Sleep(500);
+                pa.senddata(Phase_hv == "Single" ? ":INPUT:WIRING P1W3" : ":INPUT:WIRING P3W4");
+                Thread.Sleep(250);
+                pa.senddata(":INPUT:VOLTAGE:AUTO 1");
+                Thread.Sleep(250);
+                pa.senddata(":INPUT:SCALING:VT:ALL " + PTR);
+                Thread.Sleep(250);
+                pa.senddata(":INPUT:SCALING:CT:ALL " + CTR);
+                Thread.Sleep(1000);
+                pa.senddata(":INPUT:SCALING:SFACtor:ALL 1");
+                Thread.Sleep(300);
+
+                do
                 {
-                    if (!_system_curr && !_system_volt && !_over_load && !GlobalState._HVTrip && !GlobalState._LVTrip && !_mcbcurrent && !_mastercurrent)
+                    if (!emer && !dead_switch && !_isolator && !_contactor && !_barricade && !_Crane && !_partition && !_system_over_temp)
                     {
-                        double plc40103 = Convert.ToDouble(PLCNoload.ReadWord("40103"));
-                        _logger.LogInfo($"NLL: loop tick — index={index} PLC[40103]={plc40103} nllcompleted={nllcompleted}");
-                        if (plc40103 == 1)
+                        if (!_system_curr && !_system_volt && !_over_load && !GlobalState._HVTrip && !GlobalState._LVTrip && !_mcbcurrent && !_mastercurrent)
                         {
-                            if (dgvNoloadLoss.Rows[index].Cells[5] != null)
+                            double plc40103 = Convert.ToDouble(PLCNoload.ReadWord("40103"));
+                            _logger.LogInfo($"NLL: loop tick — index={index} PLC[40103]={plc40103} nllcompleted={nllcompleted}");
+                            if (plc40103 == 1)
                             {
-                                if (!Convert.IsDBNull(dgvNoloadLoss.Rows[index].Cells[5].Value))
+                                if (dgvNoloadLoss.Rows[index].Cells[5] != null)
                                 {
-                                    double plc40104 = Convert.ToDouble(PLCNoload.ReadWord("40104"));
-                                    _logger.LogInfo($"NLL: PLC[40104]={plc40104}");
-                                    if (plc40104 == 1)
+                                    if (!Convert.IsDBNull(dgvNoloadLoss.Rows[index].Cells[5].Value))
                                     {
-                                        if (Convert.ToString(_tblPanel.NLLChkTestLeadResist) == "1")
+                                        double plc40104 = Convert.ToDouble(PLCNoload.ReadWord("40104"));
+                                        _logger.LogInfo($"NLL: PLC[40104]={plc40104}");
+                                        if (plc40104 == 1)
                                         {
-                                            double Iavg100, Wavg100, TotalLeadloss, PfCorrfactor, ScaleFactor;
-                                            if (Phase_hv == "Three")
+                                            if (Convert.ToString(_tblPanel.NLLChkTestLeadResist) == "1")
                                             {
-                                                Iavg100 = Convert.ToDouble(pa.Cavg);
-                                                TotalLeadloss = 3 * Iavg100 * Iavg100 * (Convert.ToDouble(_tblPanel.NLLTestLeadResist) / 1000000);
-                                                Wavg100 = Convert.ToDouble(pa.Wavg);
-                                                PfCorrfactor = (TotalLeadloss / Wavg100) * 100;
-                                            }
-                                            else
-                                            {
-                                                Iavg100 = Convert.ToDouble(pa.Cavg);
-                                                TotalLeadloss = 2 * Iavg100 * Iavg100 * (Convert.ToDouble(_tblPanel.NLLTestLeadResist) / 1000000);
-                                                Wavg100 = Convert.ToDouble(pa.Wavg);
-                                                PfCorrfactor = (TotalLeadloss / Wavg100) * 100;
-                                            }
-                                            string scaleFacStr = Convert.ToString((100 - PfCorrfactor) / 100);
-                                            ScaleFactor = Convert.ToDouble(scaleFacStr.Length > 5 ? scaleFacStr.Substring(0, 5) : scaleFacStr);
-                                            Thread.Sleep(200);
-                                            pa.senddata(":INPUT:SCALING:SFACtor:ALL " + ScaleFactor);
-                                            Thread.Sleep(500);
-                                        }
-
-                                        if (pa.V1.ToString() != pa.C1.ToString())
-                                        {
-                                            if ((Phase_hv == "Single" && Convert.ToDouble(pa.C1) < Current_U) ||
-                                                (Convert.ToDouble(pa.C1) < Current_U && Convert.ToDouble(pa.C2) < Current_V && Convert.ToDouble(pa.C3) < Current_W))
-                                            {
-                                                if ((Phase_hv == "Single" && Convert.ToDouble(pa.V1) < voltagetrip_U) || Convert.ToDouble(pa.get_Vavg()) < voltagetrip_AvgVolt)
+                                                double Iavg100, Wavg100, TotalLeadloss, PfCorrfactor, ScaleFactor;
+                                                if (Phase_hv == "Three")
                                                 {
-                                                    if (!nllcompleted)
+                                                    Iavg100 = Convert.ToDouble(pa.Cavg);
+                                                    TotalLeadloss = 3 * Iavg100 * Iavg100 * (Convert.ToDouble(_tblPanel.NLLTestLeadResist) / 1000000);
+                                                    Wavg100 = Convert.ToDouble(pa.Wavg);
+                                                    PfCorrfactor = (TotalLeadloss / Wavg100) * 100;
+                                                }
+                                                else
+                                                {
+                                                    Iavg100 = Convert.ToDouble(pa.Cavg);
+                                                    TotalLeadloss = 2 * Iavg100 * Iavg100 * (Convert.ToDouble(_tblPanel.NLLTestLeadResist) / 1000000);
+                                                    Wavg100 = Convert.ToDouble(pa.Wavg);
+                                                    PfCorrfactor = (TotalLeadloss / Wavg100) * 100;
+                                                }
+                                                string scaleFacStr = Convert.ToString((100 - PfCorrfactor) / 100);
+                                                ScaleFactor = Convert.ToDouble(scaleFacStr.Length > 5 ? scaleFacStr.Substring(0, 5) : scaleFacStr);
+                                                Thread.Sleep(200);
+                                                pa.senddata(":INPUT:SCALING:SFACtor:ALL " + ScaleFactor);
+                                                Thread.Sleep(500);
+                                            }
+
+                                            if (pa.V1.ToString() != pa.C1.ToString())
+                                            {
+                                                if ((Phase_hv == "Single" && Convert.ToDouble(pa.C1) < Current_U) ||
+                                                    (Convert.ToDouble(pa.C1) < Current_U && Convert.ToDouble(pa.C2) < Current_V && Convert.ToDouble(pa.C3) < Current_W))
+                                                {
+                                                    if ((Phase_hv == "Single" && Convert.ToDouble(pa.V1) < voltagetrip_U) || Convert.ToDouble(pa.get_Vavg()) < voltagetrip_AvgVolt)
                                                     {
-                                                        if ((Phase_hv == "Single" && pa.C1.ToString() != "9.91E+37" && pa.W1.ToString() != "9.91E+37" && pa.V1.ToString() != "9.91E+37") ||
-                                                            (pa.C1.ToString() != "9.91E+37" && pa.W1.ToString() != "9.91E+37" && pa.V1.ToString() != "9.91E+37" && pa.Frq.ToString() != "9.91E+37"))
+                                                        if (!nllcompleted)
                                                         {
-                                                            _logger.LogInfo($"NLL: PA data valid — V1={pa.V1} C1={pa.C1} W1={pa.W1} Frq={pa.Frq}. Saving result.");
-                                                            Thread.Sleep(500);
-                                                            SaveNLLTestResultAsync("NLL", "Pass");
-                                                            _logger.LogInfo("NLL: SaveNLLTestResultAsync complete. Calling SaveHVNoLoadLossAsync.");
-                                                            SaveHVNoLoadLossAsync();
-                                                            _logger.LogInfo("NLL: SaveHVNoLoadLossAsync complete.");
-                                                            PLCNoload.writeword("40005", 2);
-                                                            Thread.Sleep(1000);
-                                                            pa.senddata(":INPUT:VOLTAGE:RANGE 600.0E+00");
-                                                            Thread.Sleep(100);
-                                                            pa.senddata(":INPUT:SCALING:SFACtor:ALL 1");
-                                                            Thread.Sleep(100);
-
-                                                            if (Convert.ToDouble(PLCNoload.ReadWord("40105")) == 0)
+                                                            if ((Phase_hv == "Single" && pa.C1.ToString() != "9.91E+37" && pa.W1.ToString() != "9.91E+37" && pa.V1.ToString() != "9.91E+37") ||
+                                                                (pa.C1.ToString() != "9.91E+37" && pa.W1.ToString() != "9.91E+37" && pa.V1.ToString() != "9.91E+37" && pa.Frq.ToString() != "9.91E+37"))
                                                             {
-                                                                _logger.LogInfo("NLL: Waiting for PLC[40105]=1 (next-tap trigger)…");
-                                                                int waitTicks = 0;
-                                                                while (Convert.ToDouble(PLCNoload.ReadWord("40105")) != 1)
-                                                                {
-                                                                    Thread.Sleep(50);
-                                                                    //waitTicks++;
-                                                                    //if (waitTicks >= 200) // 10-second hard timeout
-                                                                    //{
-                                                                    //    _logger.LogError($"NLL: Timeout — PLC[40105] never reached 1 after {waitTicks * 50}ms. Proceeding.");
-                                                                    //    break;
-                                                                    //}
-                                                                }
-                                                                _logger.LogInfo($"NLL: PLC[40105] wait done after {waitTicks} ticks.");
-                                                            }
-
-                                                            if (Convert.ToDouble(PLCNoload.ReadWord("40105")) == 1)
-                                                            {
+                                                                _logger.LogInfo($"NLL: PA data valid — V1={pa.V1} C1={pa.C1} W1={pa.W1} Frq={pa.Frq}. Saving result.");
+                                                                Thread.Sleep(500);
+                                                                SaveNLLTestResultAsync("NLL", "Pass");
+                                                                _logger.LogInfo("NLL: SaveNLLTestResultAsync complete. Calling SaveHVNoLoadLossAsync.");
+                                                                SaveHVNoLoadLossAsync();
+                                                                _logger.LogInfo("NLL: SaveHVNoLoadLossAsync complete.");
+                                                                PLCNoload.writeword("40005", 2);
+                                                                Thread.Sleep(1000);
                                                                 pa.senddata(":INPUT:VOLTAGE:RANGE 600.0E+00");
                                                                 Thread.Sleep(100);
                                                                 pa.senddata(":INPUT:SCALING:SFACtor:ALL 1");
                                                                 Thread.Sleep(100);
-                                                            }
 
-                                                            bool flagrahul = false;
-                                                            do
-                                                            {
-                                                                if (Convert.ToDouble(PLCNoload.ReadWord("40106")) == 1)
+                                                                if (Convert.ToDouble(PLCNoload.ReadWord("40105")) == 0)
                                                                 {
-                                                                    GlobalState._TestNo2++;
-                                                                    flagrahul = true;
-                                                                    if (HTHT.Count > GlobalState._TestNo2 || HTHT.Count != GlobalState._TestNo2)
+                                                                    _logger.LogInfo("NLL: Waiting for PLC[40105]=1 (next-tap trigger)…");
+                                                                    int waitTicks = 0;
+                                                                    while (Convert.ToDouble(PLCNoload.ReadWord("40105")) != 1)
                                                                     {
-                                                                        _discharge_HV = false;
-                                                                        Nllthreadcompleted = true;
-                                                                        NLLPageLoadCalled = true;
-                                                                        if (pa != null) pa.tmctl.Finish(0);
-                                                                        //PLCNoload.modcom.TCPClose();
-                                                                        //PLCNoload = null;
+                                                                        Thread.Sleep(50);
+                                                                        //waitTicks++;
+                                                                        //if (waitTicks >= 200) // 10-second hard timeout
+                                                                        //{
+                                                                        //    _logger.LogError($"NLL: Timeout — PLC[40105] never reached 1 after {waitTicks * 50}ms. Proceeding.");
+                                                                        //    break;
+                                                                        //}
                                                                     }
-                                                                    else
-                                                                    {
-                                                                        _discharge_HV = false;
-                                                                        // CurrentForm1.Name = "";
-                                                                        Nllthreadcompleted = true;
-                                                                        nllcompleted = true;
-                                                                        PLCNoload.writeword("40005", 0);
-                                                                        if (pa != null) pa.tmctl.Finish(0);
-                                                                        PLCNoload.modcom.TCPClose();
-                                                                        PLCNoload = null;
-                                                                    }
+                                                                    _logger.LogInfo($"NLL: PLC[40105] wait done after {waitTicks} ticks.");
                                                                 }
-                                                            } while (Convert.ToDouble(PLCNoload?.ReadWord("40106")) != 1);
 
-                                                            //if (Convert.ToDouble(PLCNoload?.ReadWord("40106")) == 1 && !flagrahul)
-                                                            //{
-                                                            //    GlobalState._TestNo2++;
-                                                            //    if (HTHT.Count > GlobalState._TestNo2 || HTHT.Count != GlobalState._TestNo2)
-                                                            //    {
-                                                            //        _discharge_HV = false;
-                                                            //        Nllthreadcompleted = true;
-                                                            //        NLLPageLoadCalled = true;
-                                                            //        PLCNoload.modcom.TCPClose();
-                                                            //        if (pa != null) pa.tmctl.Finish(0);
-                                                            //        PLCNoload = null;
-                                                            //    }
-                                                            //    else
-                                                            //    {
-                                                            //        _discharge_HV = false;
-                                                            //        //CurrentForm1.Name = "";
-                                                            //        Nllthreadcompleted = true;
-                                                            //        nllcompleted = true;
-                                                            //        PLCNoload.writeword("40005", 0);
-                                                            //        if (pa != null) pa.tmctl.Finish(0);
-                                                            //        PLCNoload.modcom.TCPClose();
-                                                            //        PLCNoload = null;
-                                                            //    }
-                                                            //}
+                                                                if (Convert.ToDouble(PLCNoload.ReadWord("40105")) == 1)
+                                                                {
+                                                                    pa.senddata(":INPUT:VOLTAGE:RANGE 600.0E+00");
+                                                                    Thread.Sleep(100);
+                                                                    pa.senddata(":INPUT:SCALING:SFACtor:ALL 1");
+                                                                    Thread.Sleep(100);
+                                                                }
+
+                                                                bool flagrahul = false;
+                                                                do
+                                                                {
+                                                                    if (Convert.ToDouble(PLCNoload.ReadWord("40106")) == 1)
+                                                                    {
+                                                                        GlobalState._TestNo2++;
+                                                                        flagrahul = true;
+                                                                        if (HTHT.Count > GlobalState._TestNo2 || HTHT.Count != GlobalState._TestNo2)
+                                                                        {
+                                                                            _discharge_HV = false;
+                                                                            Nllthreadcompleted = true;
+                                                                            NLLPageLoadCalled = true;
+                                                                            if (pa != null) pa.tmctl.Finish(0);
+                                                                            //PLCNoload.modcom.TCPClose();
+                                                                            //PLCNoload = null;
+                                                                        }
+                                                                        else
+                                                                        {
+                                                                            _discharge_HV = false;
+                                                                            // CurrentForm1.Name = "";
+                                                                            Nllthreadcompleted = true;
+                                                                            nllcompleted = true;
+                                                                            PLCNoload.writeword("40005", 0);
+                                                                            if (pa != null) pa.tmctl.Finish(0);
+                                                                            PLCNoload.modcom.TCPClose();
+                                                                            PLCNoload = null;
+                                                                        }
+                                                                    }
+                                                                } while (Convert.ToDouble(PLCNoload?.ReadWord("40106")) != 1);
+
+                                                                //if (Convert.ToDouble(PLCNoload?.ReadWord("40106")) == 1 && !flagrahul)
+                                                                //{
+                                                                //    GlobalState._TestNo2++;
+                                                                //    if (HTHT.Count > GlobalState._TestNo2 || HTHT.Count != GlobalState._TestNo2)
+                                                                //    {
+                                                                //        _discharge_HV = false;
+                                                                //        Nllthreadcompleted = true;
+                                                                //        NLLPageLoadCalled = true;
+                                                                //        PLCNoload.modcom.TCPClose();
+                                                                //        if (pa != null) pa.tmctl.Finish(0);
+                                                                //        PLCNoload = null;
+                                                                //    }
+                                                                //    else
+                                                                //    {
+                                                                //        _discharge_HV = false;
+                                                                //        //CurrentForm1.Name = "";
+                                                                //        Nllthreadcompleted = true;
+                                                                //        nllcompleted = true;
+                                                                //        PLCNoload.writeword("40005", 0);
+                                                                //        if (pa != null) pa.tmctl.Finish(0);
+                                                                //        PLCNoload.modcom.TCPClose();
+                                                                //        PLCNoload = null;
+                                                                //    }
+                                                                //}
+                                                            }
+                                                            else
+                                                            {
+                                                                NLLp1(ref PLCNoload, ref pa); //goto pa1;
+                                                            }
                                                         }
                                                         else
                                                         {
-                                                            NLLp1(ref PLCNoload, ref pa); //goto pa1;
+                                                            _discharge_HV = true;
                                                         }
+
+                                                        //if (rated_power + 3 < Convert.ToDouble(dgvNoloadLoss.Rows[index].Cells[5].Value))
+                                                        //{
+                                                        //    if (noloadcount >= 40)
+                                                        //    {
+                                                        //        if (!nllcompleted)
+                                                        //        {
+                                                        //            PLCNoload.writeword("40005", 2);
+                                                        //            Thread.Sleep(1000);
+                                                        //            pa.senddata(":INPUT:VOLTAGE:RANGE 600.0E+00");
+                                                        //            Thread.Sleep(100);
+                                                        //        }
+                                                        //        else _discharge_HV = true;
+                                                        //    }
+                                                        //    else
+                                                        //    {
+                                                        //        noloadcount++;
+                                                        //        NLLp1(ref PLCNoload, ref pa);  //goto pa1; 
+                                                        //    }
+                                                        //}
+                                                        //else
+                                                        //{
+                                                        //    NLLp1(ref PLCNoload, ref pa); //goto pa1;
+                                                        //}
                                                     }
                                                     else
                                                     {
-                                                        _discharge_HV = true;
+                                                        NLLVoltageTrip(ref PLCNoload, ref pa);
                                                     }
-
-                                                    //if (rated_power + 3 < Convert.ToDouble(dgvNoloadLoss.Rows[index].Cells[5].Value))
-                                                    //{
-                                                    //    if (noloadcount >= 40)
-                                                    //    {
-                                                    //        if (!nllcompleted)
-                                                    //        {
-                                                    //            PLCNoload.writeword("40005", 2);
-                                                    //            Thread.Sleep(1000);
-                                                    //            pa.senddata(":INPUT:VOLTAGE:RANGE 600.0E+00");
-                                                    //            Thread.Sleep(100);
-                                                    //        }
-                                                    //        else _discharge_HV = true;
-                                                    //    }
-                                                    //    else
-                                                    //    {
-                                                    //        noloadcount++;
-                                                    //        NLLp1(ref PLCNoload, ref pa);  //goto pa1; 
-                                                    //    }
-                                                    //}
-                                                    //else
-                                                    //{
-                                                    //    NLLp1(ref PLCNoload, ref pa); //goto pa1;
-                                                    //}
                                                 }
                                                 else
                                                 {
-                                                    NLLVoltageTrip(ref PLCNoload, ref pa);
+                                                    NllCurrentTrip(ref PLCNoload, ref pa);
                                                 }
                                             }
                                             else
                                             {
-                                                NllCurrentTrip(ref PLCNoload, ref pa);
+                                                NLLp1(ref PLCNoload, ref pa);// goto pa1;
+                                            }
+                                        }
+                                        else if (Convert.ToDouble(PLCNoload.ReadWord("00324")) == 1)
+                                        {
+                                            nllint = 0;
+                                            GlobalState._TestNo2++;
+                                            if (pa != null) pa.tmctl.Finish(0);
+                                            pa = null;
+                                            if (HTHT.Count > GlobalState._TestNo2 || HTHT.Count != GlobalState._TestNo2)
+                                            {
+                                                // t1.Stop();
+                                                //Timer1.Enabled = false;
+                                                _discharge_HV = false;
+                                                Nllthreadcompleted = true;
+                                                NLLPageLoadCalled = true;
+                                            }
+                                            else
+                                            {
+                                                _discharge_HV = false;
+                                                //CurrentForm1.Name = "";
+                                                Nllthreadcompleted = true;
+                                                nllcompleted = true;
                                             }
                                         }
                                         else
                                         {
-                                            NLLp1(ref PLCNoload, ref pa);// goto pa1;
+                                            NLLp1(ref PLCNoload, ref pa);
                                         }
-                                    }
-                                    else if (Convert.ToDouble(PLCNoload.ReadWord("00324")) == 1)
-                                    {
-                                        nllint = 0;
-                                        GlobalState._TestNo2++;
-                                        if (pa != null) pa.tmctl.Finish(0);
-                                        pa = null;
-                                        if (HTHT.Count > GlobalState._TestNo2 || HTHT.Count != GlobalState._TestNo2)
-                                        {
-                                            // t1.Stop();
-                                            //Timer1.Enabled = false;
-                                            _discharge_HV = false;
-                                            Nllthreadcompleted = true;
-                                            NLLPageLoadCalled = true;
-                                        }
-                                        else
-                                        {
-                                            _discharge_HV = false;
-                                            //CurrentForm1.Name = "";
-                                            Nllthreadcompleted = true;
-                                            nllcompleted = true;
-                                        }
-                                    }
-                                    else
-                                    {
-                                        NLLp1(ref PLCNoload, ref pa);
                                     }
                                 }
+                            }
+                            else
+                            {
+                                _discharge_HV = false;
+                                //CurrentForm1.Name = "";
+                                Nllthreadcompleted = true;
+                                nllcompleted = true;
+                                if (pa != null) pa.tmctl.Finish(0);
+                                //TimerPLC.Stop();
+                                PLCNoload.writeword("40005", 2);
+                                PLCNoload.writeword("40005", 0);
+                                _con2 = true;
                             }
                         }
                         else
                         {
+                            SaveNLLTestResultAsync("NLL", "Fail");
+                            SaveHVNoLoadLossAsync();
                             _discharge_HV = false;
-                            //CurrentForm1.Name = "";
+                            // CurrentForm1.Name = "";
                             Nllthreadcompleted = true;
                             nllcompleted = true;
                             if (pa != null) pa.tmctl.Finish(0);
-                            //TimerPLC.Stop();
+                            // TimerPLC.Stop();
                             PLCNoload.writeword("40005", 2);
-                            PLCNoload.writeword("40005", 0);
-                            _con2 = true;
+                            this.BeginInvoke(() =>
+                            {
+                                if (msgbox == null || msgbox.IsDisposed)
+                                    msgbox = new FrmLVMessgaeBox();
+                                if (!msgbox.Visible)
+                                {
+                                    msgbox.Show(this);
+                                    msgbox.BringToFront();
+                                }
+                            });
                         }
                     }
                     else
                     {
-                        SaveNLLTestResultAsync("NLL", "Fail");
-                        SaveHVNoLoadLossAsync();
                         _discharge_HV = false;
-                        // CurrentForm1.Name = "";
+                        //CurrentForm1.Name = "";
                         Nllthreadcompleted = true;
                         nllcompleted = true;
+                        PLCNoload.writeword("40005", 0);
+                        // t1.Stop();
                         if (pa != null) pa.tmctl.Finish(0);
-                        // TimerPLC.Stop();
-                        PLCNoload.writeword("40005", 2);
-                        this.BeginInvoke(() =>
-                        {
-                            if (msgbox == null || msgbox.IsDisposed)
-                                msgbox = new FrmLVMessgaeBox();
-                            if (!msgbox.Visible)
-                            {
-                                msgbox.Show(this);
-                                msgbox.BringToFront();
-                            }
-                        });
+                        //TimerPLC.Stop();
                     }
-                }
-                else
-                {
-                    _discharge_HV = false;
-                    //CurrentForm1.Name = "";
-                    Nllthreadcompleted = true;
-                    nllcompleted = true;
-                    PLCNoload.writeword("40005", 0);
-                    // t1.Stop();
-                    if (pa != null) pa.tmctl.Finish(0);
-                    //TimerPLC.Stop();
-                }
-            } while (!Nllthreadcompleted);
+                } while (!Nllthreadcompleted);
 
-            _logger.LogInfo($"NLL: TimerPLC_TickNLL loop exited. nllcompleted={nllcompleted}");
-            Nllthreadcompleted = false;
+                _logger.LogInfo($"NLL: TimerPLC_TickNLL loop exited. nllcompleted={nllcompleted}");
+                Nllthreadcompleted = false;
+            }
+            catch
+            {
+                _discharge_HV = false;
+                //CurrentForm1.Name = "";
+                Nllthreadcompleted = true;
+                nllcompleted = true;
+                if (pa != null) pa.tmctl.Finish(0);
+                //TimerPLC.Stop();
+                PLCNoload.writeword("40005", 2);
+                PLCNoload.writeword("40005", 0);
+                _con2 = true;
+            }
         }
 
         private void NLLVoltageTrip(ref PLCEthernetReadWrite PLCNoload, ref PowerAnalyser? pa)
@@ -6301,6 +6319,7 @@ namespace Transformer
             if (pa != null)
             {
                 _logger.LogInfo($"NLL: NLLp1 — calling GetData_wt230 (index={index} Phase={Phase_hv})");
+                Thread.Sleep(550);
                 if (Phase_hv == "Three")
                     pa.GetData_wt230(Root3);
                 else
