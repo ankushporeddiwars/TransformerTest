@@ -1823,20 +1823,24 @@ namespace Transformer
             {
                 var noLoadTest = testData.NoLoadLossTests.First();
                 // Input/config fields always restored regardless of re-test
-                if (noLoadTest.PTRatio.HasValue)
+                int? nllPtrId = noLoadTest.PTRatio ?? (this.transformer?.PTRatio);
+                if (nllPtrId.HasValue && nllPtrId.Value != 0)
                 {
                     var ptVal = await DbScopeAsync(sp =>
-                        (sp?.GetRequiredService<MasterDataService>() ?? _masterDataService).GetMasterValueById(noLoadTest.PTRatio.Value));
+                        (sp?.GetRequiredService<MasterDataService>() ?? _masterDataService).GetMasterValueById(nllPtrId.Value));
                     txtptr.Text = ptVal;
                 }
-                if (noLoadTest.CTRatio.HasValue)
+                int? nllCtrId = noLoadTest.CTRatio ?? (this.transformer?.CTRatio);
+                if (nllCtrId.HasValue && nllCtrId.Value != 0)
                 {
                     var ctVal = await DbScopeAsync(sp =>
-                        (sp?.GetRequiredService<MasterDataService>() ?? _masterDataService).GetMasterValueById(noLoadTest.CTRatio.Value));
+                        (sp?.GetRequiredService<MasterDataService>() ?? _masterDataService).GetMasterValueById(nllCtrId.Value));
                     txtctr.Text = ctVal;
                 }
                 txtTapNo.Text = noLoadTest.TapNo?.ToString();
-                txtFrequency.Text = noLoadTest.Frequency?.ToString();
+                txtFrequency.Text = noLoadTest.Frequency.HasValue
+                    ? noLoadTest.Frequency.Value.ToString("0.##")
+                    : this.transformer?.Frequency.ToString();
                 // Device measurement grid: clear for re-test, restore otherwise
                 if (chkNoLoadLoss.Checked)
                 {
@@ -1871,16 +1875,18 @@ namespace Transformer
             {
                 var loadTest = testData.LoadLossTests.First();
                 // Input/config fields always restored regardless of re-test
-                if (loadTest.PTRatio.HasValue)
+                int? llPtrId = loadTest.PTRatio ?? (this.transformer?.PTRatioLoadLoss != 0 ? (int?)this.transformer.PTRatioLoadLoss : null);
+                if (llPtrId.HasValue && llPtrId.Value != 0)
                 {
                     var ptVal = await DbScopeAsync(sp =>
-                        (sp?.GetRequiredService<MasterDataService>() ?? _masterDataService).GetMasterValueById(loadTest.PTRatio.Value));
+                        (sp?.GetRequiredService<MasterDataService>() ?? _masterDataService).GetMasterValueById(llPtrId.Value));
                     txtLoadLossptr.Text = ptVal;
                 }
-                if (loadTest.CTRatio.HasValue)
+                int? llCtrId = loadTest.CTRatio ?? (this.transformer?.CTRatioLoadLoss != 0 ? (int?)this.transformer.CTRatioLoadLoss : null);
+                if (llCtrId.HasValue && llCtrId.Value != 0)
                 {
                     var ctVal = await DbScopeAsync(sp =>
-                        (sp?.GetRequiredService<MasterDataService>() ?? _masterDataService).GetMasterValueById(loadTest.CTRatio.Value));
+                        (sp?.GetRequiredService<MasterDataService>() ?? _masterDataService).GetMasterValueById(llCtrId.Value));
                     txtLoadLossctr.Text = ctVal;
                 }
                 txtLoadLossTap.Text = loadTest.Tap?.ToString();
@@ -1911,16 +1917,18 @@ namespace Transformer
                 var inducedTest = testData.InducedOverVoltageTests.First();
                 txtInducedFreq.Text = inducedTest.Frequency?.ToString();
                 txtInducedTime.Text = inducedTest.Time?.ToString();
-                if (inducedTest.CTRatio.HasValue)
+                int? iovtCtrId = inducedTest.CTRatio ?? (this.transformer?.CTRatioIOVT != 0 ? (int?)this.transformer.CTRatioIOVT : null);
+                if (iovtCtrId.HasValue && iovtCtrId.Value != 0)
                 {
                     var ctVal = await DbScopeAsync(sp =>
-                        (sp?.GetRequiredService<MasterDataService>() ?? _masterDataService).GetMasterValueById(inducedTest.CTRatio.Value));
+                        (sp?.GetRequiredService<MasterDataService>() ?? _masterDataService).GetMasterValueById(iovtCtrId.Value));
                     txtinducedctr.Text = ctVal;
                 }
-                if (inducedTest.PTRatio.HasValue)
+                int? iovtPtrId = inducedTest.PTRatio ?? (this.transformer?.PTRatioIOVT != 0 ? (int?)this.transformer.PTRatioIOVT : null);
+                if (iovtPtrId.HasValue && iovtPtrId.Value != 0)
                 {
                     var ptVal = await DbScopeAsync(sp =>
-                        (sp?.GetRequiredService<MasterDataService>() ?? _masterDataService).GetMasterValueById(inducedTest.PTRatio.Value));
+                        (sp?.GetRequiredService<MasterDataService>() ?? _masterDataService).GetMasterValueById(iovtPtrId.Value));
                     txtinducedptr.Text = ptVal;
                 }
                 txtInducedVoltage.Text = inducedTest.AppliedVoltage;
@@ -2319,8 +2327,8 @@ namespace Transformer
                     TransformerTestId = GlobalState.BulkMainID,
                     LotId = _currentLotId,
                     SerialNumber = _currentSerialNumber,
-                    PTRatio = int.TryParse(ptrText, out var ptr) ? ptr : null,
-                    CTRatio = int.TryParse(ctrText, out var ctr) ? ctr : null,
+                    PTRatio = transformer?.PTRatio,
+                    CTRatio = transformer?.CTRatio,
                     TapNo = int.TryParse(tapNoText, out var tapNo) ? tapNo : null,
                     Frequency = decimal.TryParse(freqText, out var freq) ? freq : null,
                     Vms = decimal.TryParse(nllCells[0], out var vms) ? vms : 0,
@@ -2539,8 +2547,8 @@ namespace Transformer
                         TransformerTestId = GlobalState.BulkMainID,
                         LotId = _currentLotId,
                         SerialNumber = _currentSerialNumber,
-                        PTRatio = int.TryParse(llPtrText, out var ptr) ? ptr : null,
-                        CTRatio = int.TryParse(llCtrText, out var ctr) ? ctr : null,
+                        PTRatio = transformer?.PTRatioLoadLoss != 0 ? (int?)transformer.PTRatioLoadLoss : null,
+                        CTRatio = transformer?.CTRatioLoadLoss != 0 ? (int?)transformer.CTRatioLoadLoss : null,
                         Tap = (int)GlobalState._TapNo2,
                         Freq = (int)frq,
                         Temprature = (decimal)temp,
@@ -2614,8 +2622,8 @@ namespace Transformer
                     SerialNumber = _currentSerialNumber,
                     Frequency = decimal.TryParse(freqText, out var freq) ? freq : null,
                     Time = decimal.TryParse(timeText, out var time) ? time : null,
-                    CTRatio = int.TryParse(ctrText, out var ctr) ? ctr : null,
-                    PTRatio = int.TryParse(ptrText, out var ptr) ? ptr : null,
+                    CTRatio = this.transformer?.CTRatioIOVT != 0 ? (int?)this.transformer.CTRatioIOVT : null,
+                    PTRatio = this.transformer?.PTRatioIOVT != 0 ? (int?)this.transformer.PTRatioIOVT : null,
                     AppliedVoltage = voltageText
                 };
                 var saved = await _testManager.SaveInducedOverVoltageAsync(GlobalState.BulkMainID, _currentLotId, _currentSerialNumber, test);
@@ -2654,8 +2662,10 @@ namespace Transformer
                     TransformerTestId = GlobalState.BulkMainID,
                     LotId = _currentLotId,
                     SerialNumber = _currentSerialNumber,
-                    PTRatio = int.TryParse(txtptr.Text, out var ptr) ? ptr : null,
-                    CTRatio = int.TryParse(txtctr.Text, out var ctr) ? ctr : null,
+                    PTRatio = this.transformer?.PTRatio,
+                    CTRatio = this.transformer?.CTRatio,
+                    TapNo = int.TryParse(txtTapNo.Text, out var tapNo) ? tapNo : null,
+                    Frequency = decimal.TryParse(txtFrequency.Text, out var nllFreq) ? nllFreq : null,
 
                     Vms = (decimal)dgvNoloadLoss.Rows[0].Cells[0].Value,
                     VMean = (decimal)dgvNoloadLoss.Rows[0].Cells[1].Value,
@@ -2701,8 +2711,8 @@ namespace Transformer
                     TransformerTestId = GlobalState.BulkMainID,
                     LotId = _currentLotId,
                     SerialNumber = _currentSerialNumber,
-                    PTRatio = int.TryParse(txtLoadLossptr.Text, out var ptr) ? ptr : null,
-                    CTRatio = int.TryParse(txtLoadLossctr.Text, out var ctr) ? ctr : null,
+                    PTRatio = this.transformer?.PTRatioLoadLoss != 0 ? (int?)this.transformer.PTRatioLoadLoss : null,
+                    CTRatio = this.transformer?.CTRatioLoadLoss != 0 ? (int?)this.transformer.CTRatioLoadLoss : null,
                     Tap = int.TryParse(row.Cells[0].Value?.ToString(), out var tap) ? tap : null,
                     Freq = int.TryParse(row.Cells[1].Value?.ToString(), out var freq) ? freq : null,
                     Temprature = decimal.TryParse(row.Cells[2].Value?.ToString(), out var temp) ? temp : 0,
@@ -7247,8 +7257,6 @@ namespace Transformer
                         if (splitContainer?.Panel2 != null)
                             splitContainer.Panel2.AutoScrollPosition = new System.Drawing.Point(0, 500);
 
-                        if (k == 1) IOVHV();
-
                         // VB: If IOVComplted Then
                         if (GlobalState.IOVComplted)
                         {
@@ -7322,7 +7330,6 @@ namespace Transformer
                             test_complte1 = true;
                             _stopWatchHV.IsCompleted = false;
                         }
-                        IOVHV();
                         if (GlobalState.HVCompleted)
                         {
                             test_started1 = false;
@@ -7360,53 +7367,7 @@ namespace Transformer
         }
 
 
-        private void IOVHV()
-        {
-            try
-            {
-                void SetUI(Action a)
-                {
-                    if (InvokeRequired) BeginInvoke(a);
-                    else a();
-                }
-
-                // VB: lblLVVolt / lblLVCurr / Label41 / Label39 / lblLV -- not in current designer; skipped
-                SetUI(() => TxtLV.Visible = true);
-
-                if (_testName == "IOV")
-                {
-                    SetUI(() => txtInducedVoltage.Text = varstring);
-                    SetUI(() => lbl_iov_curr1.Text = IOV_Curr1.ToString("0.000"));
-                    SetUI(() => lbl_iov_curr2.Text = IOV_Curr2.ToString("0.000"));
-                    SetUI(() => lbl_iov_curr3.Text = IOV_curr3.ToString("0.000"));
-                }
-                else if (_testName == "HV")
-                {
-                    if (Curr_Windng == "HV")
-                    {
-                        label71.Text = Convert.ToString(HVLV_Voltage);
-                        label72.Text = Convert.ToString(HVLV_leakage); //-- not in current designer; skipped
-                        h1 = 0;
-                    }
-                    else if (Curr_Windng == "LV")
-                    {
-                        label36.Text = Convert.ToString(HVLV_Voltage);
-                        label37.Text = Convert.ToString(HVLV_leakage); //-- not in current designer; skipped
-                    }
-
-                    // frmbulkseperate merged -- use HVSeparate1Text / HVSeparate2Text
-                    SetUI(() =>
-                    {
-                        TxtHV.Text = HVSeparate1Text;
-                        TxtLV.Text = HVSeparate2Text;
-                    });
-                }
-            }
-            catch (Exception ex)
-            {
-                _logger.LogError("TransformerTestingForm.IOVHV", ex);
-            }
-        }
+        // UI updates for IOVT and HV tests are now done inline in TimerPLC_IOVT_Tick and TimerHV.
 
         private void lbl100_Click(object sender, EventArgs e)
         {
