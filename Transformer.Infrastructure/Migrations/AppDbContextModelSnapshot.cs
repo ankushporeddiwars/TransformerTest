@@ -1539,6 +1539,9 @@ namespace Transformer.Infrastructure.Migrations
                     b.Property<bool>("IsPageFormat123")
                         .HasColumnType("bit");
 
+                    b.Property<byte[]>("Logo1Data")
+                        .HasColumnType("varbinary(max)");
+
                     b.Property<decimal?>("Logo1MarginLeft")
                         .HasColumnType("decimal(18,2)");
 
@@ -1547,6 +1550,9 @@ namespace Transformer.Infrastructure.Migrations
 
                     b.Property<string>("Logo1Path")
                         .HasColumnType("nvarchar(max)");
+
+                    b.Property<byte[]>("Logo2Data")
+                        .HasColumnType("varbinary(max)");
 
                     b.Property<decimal?>("Logo2MarginLeft")
                         .HasColumnType("decimal(18,2)");

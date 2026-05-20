@@ -146,10 +146,8 @@ namespace Transformer
                 var reportHeaders = rhTask.Result.ToList();
                 foreach (var rh in reportHeaders)
                 {
-                    if (!string.IsNullOrEmpty(rh.Logo1Path) && File.Exists(rh.Logo1Path))
-                        rh.Logo1Path = new Uri(rh.Logo1Path).AbsoluteUri;
-                    if (!string.IsNullOrEmpty(rh.Logo2Path) && File.Exists(rh.Logo2Path))
-                        rh.Logo2Path = new Uri(rh.Logo2Path).AbsoluteUri;
+                    rh.Logo1Path = ResolveLogoUri(rh.Logo1Data, rh.Logo1Path);
+                    rh.Logo2Path = ResolveLogoUri(rh.Logo2Data, rh.Logo2Path);
                 }
                 _cache.ReportHeaders = reportHeaders;
 
@@ -305,6 +303,25 @@ namespace Transformer
         }
 
         private void btnClose_Click(object sender, EventArgs e) => this.Close();
+
+        // Writes logo bytes to a temp file and returns a file:/// URI.
+        // Falls back to converting the stored path if no bytes are present.
+        private static string? ResolveLogoUri(byte[]? data, string? path)
+        {
+            if (data != null && data.Length > 0)
+            {
+                try
+                {
+                    string tmp = Path.Combine(Path.GetTempPath(), $"logo_{Guid.NewGuid():N}.png");
+                    File.WriteAllBytes(tmp, data);
+                    return new Uri(tmp).AbsoluteUri;
+                }
+                catch { }
+            }
+            if (!string.IsNullOrEmpty(path) && File.Exists(path))
+                return new Uri(path).AbsoluteUri;
+            return path;
+        }
     }
 
     internal class SubReportDataCache

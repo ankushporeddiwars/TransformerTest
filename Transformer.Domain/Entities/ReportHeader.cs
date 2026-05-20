@@ -24,6 +24,7 @@ namespace Transformer.Domain.Entities
 
         // Logo 1
         public string? Logo1Path { get; set; }
+        public byte[]? Logo1Data { get; set; }
         public bool ShowCertNo { get; set; }
         public string? CertNo { get; set; }
         public decimal? Logo1MarginLeft { get; set; }
@@ -31,6 +32,7 @@ namespace Transformer.Domain.Entities
 
         // Logo 2
         public string? Logo2Path { get; set; }
+        public byte[]? Logo2Data { get; set; }
         public bool ShowTagLine { get; set; }
         public string? TagLine { get; set; }
         public decimal? Logo2MarginLeft { get; set; }

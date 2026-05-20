@@ -15,6 +15,8 @@ namespace Transformer
         private readonly ILogger _logger;
         private ReportHeader _currentReportHeader;
         private bool _isEditMode = false;
+        private byte[]? _logo1Bytes = null;
+        private byte[]? _logo2Bytes = null;
 
         public ReportDetails(ReportHeaderService reportHeaderService, ILogger logger)
         {
@@ -175,9 +177,12 @@ namespace Transformer
                 {
                     try
                     {
+                        var bytes = File.ReadAllBytes(openFileDialog.FileName);
                         pictureBox.Image = Image.FromFile(openFileDialog.FileName);
                         pictureBox.SizeMode = PictureBoxSizeMode.StretchImage;
                         pictureBox.Tag = openFileDialog.FileName;
+                        if (pictureBox == pbLogo1) _logo1Bytes = bytes;
+                        else if (pictureBox == pbLogo2) _logo2Bytes = bytes;
                     }
                     catch (Exception ex)
                     {
@@ -191,6 +196,8 @@ namespace Transformer
         {
             pictureBox.Image = null;
             pictureBox.Tag = null;
+            if (pictureBox == pbLogo1) _logo1Bytes = null;
+            else if (pictureBox == pbLogo2) _logo2Bytes = null;
         }
 
         private bool ValidateForm()
@@ -248,6 +255,10 @@ namespace Transformer
                 _currentReportHeader.FooterText = txtAuthSignatureTitle.Text.Trim();
                 _currentReportHeader.Logo1Path = pbLogo1.Tag?.ToString();
                 _currentReportHeader.Logo2Path = pbLogo2.Tag?.ToString();
+                if (_logo1Bytes != null) _currentReportHeader.Logo1Data = _logo1Bytes;
+                else if (pbLogo1.Tag == null) _currentReportHeader.Logo1Data = null;
+                if (_logo2Bytes != null) _currentReportHeader.Logo2Data = _logo2Bytes;
+                else if (pbLogo2.Tag == null) _currentReportHeader.Logo2Data = null;
 
                 if (_isEditMode)
                 {
@@ -309,22 +320,34 @@ namespace Transformer
             rbFormatXofN.Checked = !reportHeader.IsPageFormat123;
             chkShowWitnessDesignation.Checked = reportHeader.ShowWitnessDesignation;
             txtAuthSignatureTitle.Text = reportHeader.AuthSignatureTitle;
-            LoadLogoFromPath(pbLogo1, reportHeader.Logo1Path);
-            LoadLogoFromPath(pbLogo2, reportHeader.Logo2Path);
+            LoadLogoFromBytesOrPath(pbLogo1, reportHeader.Logo1Data, reportHeader.Logo1Path, ref _logo1Bytes);
+            LoadLogoFromBytesOrPath(pbLogo2, reportHeader.Logo2Data, reportHeader.Logo2Path, ref _logo2Bytes);
         }
 
-        private void LoadLogoFromPath(PictureBox pictureBox, string? path)
+        private void LoadLogoFromBytesOrPath(PictureBox pictureBox, byte[]? data, string? path, ref byte[]? logoBytes)
         {
-            if (string.IsNullOrEmpty(path) || !System.IO.File.Exists(path)) return;
             try
             {
-                pictureBox.Image = Image.FromFile(path);
-                pictureBox.SizeMode = PictureBoxSizeMode.StretchImage;
-                pictureBox.Tag = path;
+                if (data != null && data.Length > 0)
+                {
+                    using var ms = new System.IO.MemoryStream(data);
+                    pictureBox.Image = Image.FromStream(ms);
+                    pictureBox.SizeMode = PictureBoxSizeMode.StretchImage;
+                    pictureBox.Tag = path;
+                    logoBytes = data;
+                }
+                else if (!string.IsNullOrEmpty(path) && File.Exists(path))
+                {
+                    var bytes = File.ReadAllBytes(path);
+                    pictureBox.Image = Image.FromFile(path);
+                    pictureBox.SizeMode = PictureBoxSizeMode.StretchImage;
+                    pictureBox.Tag = path;
+                    logoBytes = bytes;
+                }
             }
             catch (Exception ex)
             {
-                _logger.LogError("ReportDetails: Error loading logo from path", ex);
+                _logger.LogError("ReportDetails: Error loading logo", ex);
             }
         }
     }
