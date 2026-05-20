@@ -13,3 +13,105 @@ ALTER TABLE [ReportHeaders] ADD [Logo2Data] VARBINARY(MAX) NULL;
 -- Mark it as applied so EF doesn't try to run it again
 INSERT INTO [__EFMigrationsHistory] ([MigrationId], [ProductVersion])
 VALUES ('20260520000001_AddLogoData', '9.0.10');
+
+--===================================
+-- ----------------------------------------------------------------
+-- LLTestResult — table is completely missing; create it.
+-- ----------------------------------------------------------------
+IF NOT EXISTS (SELECT 1 FROM sys.tables WHERE name = 'LLTestResult' AND type = 'U')
+BEGIN
+    CREATE TABLE [LLTestResult] (
+        [Id]         int            IDENTITY(1,1) NOT NULL,
+        [MainID]     int            NULL,
+        [Srno]       nvarchar(max)  NULL,
+        [Lot]        nvarchar(max)  NULL,
+        [TestType]   nvarchar(max)  NULL,
+        [TapNo]      int            NULL,
+        [Result]     nvarchar(max)  NULL,
+        [Remark]     nvarchar(max)  NULL,
+        [Conclusion] nvarchar(max)  NULL,
+        CONSTRAINT [PK_LLTestResult] PRIMARY KEY ([Id])
+    );
+END
+
+-- ----------------------------------------------------------------
+-- IOVTTestResult — create if absent.
+-- ----------------------------------------------------------------
+IF NOT EXISTS (SELECT 1 FROM sys.tables WHERE name = 'IOVTTestResult' AND type = 'U')
+BEGIN
+    CREATE TABLE [IOVTTestResult] (
+        [Id]         int            IDENTITY(1,1) NOT NULL,
+        [MainID]     int            NULL,
+        [Srno]       nvarchar(max)  NULL,
+        [Lot]        nvarchar(max)  NULL,
+        [TestType]   nvarchar(max)  NULL,
+        [TapNo]      int            NULL,
+        [Result]     nvarchar(max)  NULL,
+        [Remark]     nvarchar(max)  NULL,
+        [Conclusion] nvarchar(max)  NULL,
+        CONSTRAINT [PK_IOVTTestResult] PRIMARY KEY ([Id])
+    );
+END
+
+-- ----------------------------------------------------------------
+-- NLLTestResult — rebuild with Id column if missing, preserving rows.
+-- ----------------------------------------------------------------
+IF EXISTS (SELECT 1 FROM sys.tables WHERE name = 'NLLTestResult' AND type = 'U')
+   AND NOT EXISTS (
+       SELECT 1 FROM sys.columns c
+       JOIN   sys.tables t ON t.object_id = c.object_id
+       WHERE  t.name = 'NLLTestResult' AND c.name = 'Id'
+   )
+BEGIN
+    SELECT
+        ISNULL(CAST(MainID     AS int),          NULL) AS MainID,
+        ISNULL(CAST(Srno       AS nvarchar(max)), NULL) AS Srno,
+        CAST(NULL              AS nvarchar(max))        AS Lot,
+        ISNULL(CAST(TestType   AS nvarchar(max)), NULL) AS TestType,
+        ISNULL(CAST(TapNo      AS int),          NULL) AS TapNo,
+        ISNULL(CAST([Result]   AS nvarchar(max)), NULL) AS [Result],
+        ISNULL(CAST(Remark     AS nvarchar(max)), NULL) AS Remark,
+        ISNULL(CAST(Conclusion AS nvarchar(max)), NULL) AS Conclusion
+    INTO [NLLTestResult_Migration_Backup]
+    FROM [NLLTestResult];
+
+    DROP TABLE [NLLTestResult];
+
+    CREATE TABLE [NLLTestResult] (
+        [Id]         int            IDENTITY(1,1) NOT NULL,
+        [MainID]     int            NULL,
+        [Srno]       nvarchar(max)  NULL,
+        [Lot]        nvarchar(max)  NULL,
+        [TestType]   nvarchar(max)  NULL,
+        [TapNo]      int            NULL,
+        [Result]     nvarchar(max)  NULL,
+        [Remark]     nvarchar(max)  NULL,
+        [Conclusion] nvarchar(max)  NULL,
+        CONSTRAINT [PK_NLLTestResult] PRIMARY KEY ([Id])
+    );
+
+    INSERT INTO [NLLTestResult] (MainID, Srno, Lot, TestType, TapNo, [Result], Remark, Conclusion)
+    SELECT MainID, Srno, Lot, TestType, TapNo, [Result], Remark, Conclusion
+    FROM [NLLTestResult_Migration_Backup];
+
+    DROP TABLE [NLLTestResult_Migration_Backup];
+END
+ELSE IF NOT EXISTS (SELECT 1 FROM sys.tables WHERE name = 'NLLTestResult' AND type = 'U')
+BEGIN
+    CREATE TABLE [NLLTestResult] (
+        [Id]         int            IDENTITY(1,1) NOT NULL,
+        [MainID]     int            NULL,
+        [Srno]       nvarchar(max)  NULL,
+        [Lot]        nvarchar(max)  NULL,
+        [TestType]   nvarchar(max)  NULL,
+        [TapNo]      int            NULL,
+        [Result]     nvarchar(max)  NULL,
+        [Remark]     nvarchar(max)  NULL,
+        [Conclusion] nvarchar(max)  NULL,
+        CONSTRAINT [PK_NLLTestResult] PRIMARY KEY ([Id])
+    );
+END
+
+-- Mark as applied so EF doesn't try to run it again
+INSERT INTO [__EFMigrationsHistory] ([MigrationId], [ProductVersion])
+VALUES ('20260520100000_FixResultTables', '9.0.10');

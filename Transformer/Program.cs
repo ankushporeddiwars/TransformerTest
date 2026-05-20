@@ -73,6 +73,16 @@ namespace Transformer
             services.AddScoped<ScannerService>();
             services.AddScoped<FaultDataService>();
             var provider = services.BuildServiceProvider();
+
+            // Apply any pending EF Core migrations automatically on startup.
+            // This ensures new tables (LLTestResult, NLLTestResult schema fix, etc.)
+            // are created on every machine without a manual `dotnet ef database update`.
+            using (var scope = provider.CreateScope())
+            {
+                var db = scope.ServiceProvider.GetRequiredService<AppDbContext>();
+                db.Database.Migrate();
+            }
+
             Application.SetHighDpiMode(HighDpiMode.PerMonitorV2);
             Application.EnableVisualStyles();
             Application.SetCompatibleTextRenderingDefault(false);

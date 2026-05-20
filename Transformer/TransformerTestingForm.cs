@@ -5887,87 +5887,107 @@ namespace Transformer
                 string plcIp = UtilityClass.GetConfig("PlcIP");
                 PLCNoload = new PLCEthernetReadWrite(plcIp, "502");
 
-                var con1 = new SqlConnection(strcon);
-                CTR = PtrCtr(txtctr.Text);
-                PTR = PtrCtr(txtptr.Text);
-                Thread.Sleep(250);
-                var pa = new PowerAnalyser(con1);
-                Thread.Sleep(500);
-                pa.senddata(Phase_hv == "Single" ? ":INPUT:WIRING P1W3" : ":INPUT:WIRING P3W4");
-                Thread.Sleep(250);
-                pa.senddata(":INPUT:VOLTAGE:AUTO 1");
-                Thread.Sleep(250);
-                pa.senddata(":INPUT:SCALING:VT:ALL " + PTR);
-                Thread.Sleep(250);
-                pa.senddata(":INPUT:SCALING:CT:ALL " + CTR);
-                Thread.Sleep(1000);
-                pa.senddata(":INPUT:SCALING:SFACtor:ALL 1");
-                Thread.Sleep(300);
+            var con1 = new SqlConnection(strcon);
+            CTR = PtrCtr(txtctr.Text);
+            PTR = PtrCtr(txtptr.Text);
+            _logger.LogInfo($"NLL: TimerPLC_TickNLL starting — SrNo={GlobalState.SerialNo1} MainID={GlobalState.BulkMainID} Phase={Phase_hv} PTR={PTR} CTR={CTR}");
+            Thread.Sleep(250);
+            var pa = new PowerAnalyser(con1);
+            Thread.Sleep(500);
+            pa.senddata(Phase_hv == "Single" ? ":INPUT:WIRING P1W3" : ":INPUT:WIRING P3W4");
+            Thread.Sleep(250);
+            pa.senddata(":INPUT:VOLTAGE:AUTO 1");
+            Thread.Sleep(250);
+            pa.senddata(":INPUT:SCALING:VT:ALL " + PTR);
+            Thread.Sleep(250);
+            pa.senddata(":INPUT:SCALING:CT:ALL " + CTR);
+            Thread.Sleep(1000);
+            pa.senddata(":INPUT:SCALING:SFACtor:ALL 1");
+            Thread.Sleep(300);
 
-                do
+            do
+            {
+                if (!emer && !dead_switch && !_isolator && !_contactor && !_barricade && !_Crane && !_partition && !_system_over_temp)
                 {
-                    if (!emer && !dead_switch && !_isolator && !_contactor && !_barricade && !_Crane && !_partition && !_system_over_temp)
+                    if (!_system_curr && !_system_volt && !_over_load && !GlobalState._HVTrip && !GlobalState._LVTrip && !_mcbcurrent && !_mastercurrent)
                     {
-                        if (!_system_curr && !_system_volt && !_over_load && !GlobalState._HVTrip && !GlobalState._LVTrip && !_mcbcurrent && !_mastercurrent)
+                        double plc40103 = Convert.ToDouble(PLCNoload.ReadWord("40103"));
+                        _logger.LogInfo($"NLL: loop tick — index={index} PLC[40103]={plc40103} nllcompleted={nllcompleted}");
+                        if (plc40103 == 1)
                         {
-                            if (Convert.ToDouble(PLCNoload.ReadWord("40103")) == 1)
+                            if (dgvNoloadLoss.Rows[index].Cells[5] != null)
                             {
-                                if (dgvNoloadLoss.Rows[index].Cells[5] != null)
+                                if (!Convert.IsDBNull(dgvNoloadLoss.Rows[index].Cells[5].Value))
                                 {
-                                    if (!Convert.IsDBNull(dgvNoloadLoss.Rows[index].Cells[5].Value))
+                                    double plc40104 = Convert.ToDouble(PLCNoload.ReadWord("40104"));
+                                    _logger.LogInfo($"NLL: PLC[40104]={plc40104}");
+                                    if (plc40104 == 1)
                                     {
-                                        if (Convert.ToDouble(PLCNoload.ReadWord("40104")) == 1)
+                                        if (Convert.ToString(_tblPanel.NLLChkTestLeadResist) == "1")
                                         {
-                                            if (Convert.ToString(_tblPanel.NLLChkTestLeadResist) == "1")
+                                            double Iavg100, Wavg100, TotalLeadloss, PfCorrfactor, ScaleFactor;
+                                            if (Phase_hv == "Three")
                                             {
-                                                double Iavg100, Wavg100, TotalLeadloss, PfCorrfactor, ScaleFactor;
-                                                if (Phase_hv == "Three")
-                                                {
-                                                    Iavg100 = Convert.ToDouble(pa.Cavg);
-                                                    TotalLeadloss = 3 * Iavg100 * Iavg100 * (Convert.ToDouble(_tblPanel.NLLTestLeadResist) / 1000000);
-                                                    Wavg100 = Convert.ToDouble(pa.Wavg);
-                                                    PfCorrfactor = (TotalLeadloss / Wavg100) * 100;
-                                                }
-                                                else
-                                                {
-                                                    Iavg100 = Convert.ToDouble(pa.Cavg);
-                                                    TotalLeadloss = 2 * Iavg100 * Iavg100 * (Convert.ToDouble(_tblPanel.NLLTestLeadResist) / 1000000);
-                                                    Wavg100 = Convert.ToDouble(pa.Wavg);
-                                                    PfCorrfactor = (TotalLeadloss / Wavg100) * 100;
-                                                }
-                                                string scaleFacStr = Convert.ToString((100 - PfCorrfactor) / 100);
-                                                ScaleFactor = Convert.ToDouble(scaleFacStr.Length > 5 ? scaleFacStr.Substring(0, 5) : scaleFacStr);
-                                                Thread.Sleep(200);
-                                                pa.senddata(":INPUT:SCALING:SFACtor:ALL " + ScaleFactor);
-                                                Thread.Sleep(500);
+                                                Iavg100 = Convert.ToDouble(pa.Cavg);
+                                                TotalLeadloss = 3 * Iavg100 * Iavg100 * (Convert.ToDouble(_tblPanel.NLLTestLeadResist) / 1000000);
+                                                Wavg100 = Convert.ToDouble(pa.Wavg);
+                                                PfCorrfactor = (TotalLeadloss / Wavg100) * 100;
                                             }
-
-                                            if (pa.V1.ToString() != pa.C1.ToString())
+                                            else
                                             {
-                                                if ((Phase_hv == "Single" && Convert.ToDouble(pa.C1) < Current_U) ||
-                                                    (Convert.ToDouble(pa.C1) < Current_U && Convert.ToDouble(pa.C2) < Current_V && Convert.ToDouble(pa.C3) < Current_W))
-                                                {
-                                                    if ((Phase_hv == "Single" && Convert.ToDouble(pa.V1) < voltagetrip_U) || Convert.ToDouble(pa.get_Vavg()) < voltagetrip_AvgVolt)
-                                                    {
-                                                        if (!nllcompleted)
-                                                        {
-                                                            if ((Phase_hv == "Single" && pa.C1.ToString() != "9.91E+37" && pa.W1.ToString() != "9.91E+37" && pa.V1.ToString() != "9.91E+37") ||
-                                                                (pa.C1.ToString() != "9.91E+37" && pa.W1.ToString() != "9.91E+37" && pa.V1.ToString() != "9.91E+37" && pa.Frq.ToString() != "9.91E+37"))
-                                                            {
-                                                                Thread.Sleep(500);
-                                                                SaveNLLTestResultAsync("NLL", "Pass");
-                                                                SaveHVNoLoadLossAsync();
-                                                                PLCNoload.writeword("40005", 2);
-                                                                Thread.Sleep(1000);
-                                                                pa.senddata(":INPUT:VOLTAGE:RANGE 600.0E+00");
-                                                                Thread.Sleep(100);
-                                                                pa.senddata(":INPUT:SCALING:SFACtor:ALL 1");
-                                                                Thread.Sleep(100);
+                                                Iavg100 = Convert.ToDouble(pa.Cavg);
+                                                TotalLeadloss = 2 * Iavg100 * Iavg100 * (Convert.ToDouble(_tblPanel.NLLTestLeadResist) / 1000000);
+                                                Wavg100 = Convert.ToDouble(pa.Wavg);
+                                                PfCorrfactor = (TotalLeadloss / Wavg100) * 100;
+                                            }
+                                            string scaleFacStr = Convert.ToString((100 - PfCorrfactor) / 100);
+                                            ScaleFactor = Convert.ToDouble(scaleFacStr.Length > 5 ? scaleFacStr.Substring(0, 5) : scaleFacStr);
+                                            Thread.Sleep(200);
+                                            pa.senddata(":INPUT:SCALING:SFACtor:ALL " + ScaleFactor);
+                                            Thread.Sleep(500);
+                                        }
 
-                                                                if (Convert.ToDouble(PLCNoload.ReadWord("40105")) == 0)
+                                        if (pa.V1.ToString() != pa.C1.ToString())
+                                        {
+                                            if ((Phase_hv == "Single" && Convert.ToDouble(pa.C1) < Current_U) ||
+                                                (Convert.ToDouble(pa.C1) < Current_U && Convert.ToDouble(pa.C2) < Current_V && Convert.ToDouble(pa.C3) < Current_W))
+                                            {
+                                                if ((Phase_hv == "Single" && Convert.ToDouble(pa.V1) < voltagetrip_U) || Convert.ToDouble(pa.get_Vavg()) < voltagetrip_AvgVolt)
+                                                {
+                                                    if (!nllcompleted)
+                                                    {
+                                                        if ((Phase_hv == "Single" && pa.C1.ToString() != "9.91E+37" && pa.W1.ToString() != "9.91E+37" && pa.V1.ToString() != "9.91E+37") ||
+                                                            (pa.C1.ToString() != "9.91E+37" && pa.W1.ToString() != "9.91E+37" && pa.V1.ToString() != "9.91E+37" && pa.Frq.ToString() != "9.91E+37"))
+                                                        {
+                                                            _logger.LogInfo($"NLL: PA data valid — V1={pa.V1} C1={pa.C1} W1={pa.W1} Frq={pa.Frq}. Saving result.");
+                                                            Thread.Sleep(500);
+                                                            SaveNLLTestResultAsync("NLL", "Pass");
+                                                            _logger.LogInfo("NLL: SaveNLLTestResultAsync complete. Calling SaveHVNoLoadLossAsync.");
+                                                            SaveHVNoLoadLossAsync();
+                                                            _logger.LogInfo("NLL: SaveHVNoLoadLossAsync complete.");
+                                                            PLCNoload.writeword("40005", 2);
+                                                            Thread.Sleep(1000);
+                                                            pa.senddata(":INPUT:VOLTAGE:RANGE 600.0E+00");
+                                                            Thread.Sleep(100);
+                                                            pa.senddata(":INPUT:SCALING:SFACtor:ALL 1");
+                                                            Thread.Sleep(100);
+
+                                                            if (Convert.ToDouble(PLCNoload.ReadWord("40105")) == 0)
+                                                            {
+                                                                _logger.LogInfo("NLL: Waiting for PLC[40105]=1 (next-tap trigger)…");
+                                                                int waitTicks = 0;
+                                                                while (Convert.ToDouble(PLCNoload.ReadWord("40105")) != 1)
                                                                 {
-                                                                    while (Convert.ToDouble(PLCNoload.ReadWord("40105")) != 1) { }
+                                                                    Thread.Sleep(50);
+                                                                    //waitTicks++;
+                                                                    //if (waitTicks >= 200) // 10-second hard timeout
+                                                                    //{
+                                                                    //    _logger.LogError($"NLL: Timeout — PLC[40105] never reached 1 after {waitTicks * 50}ms. Proceeding.");
+                                                                    //    break;
+                                                                    //}
                                                                 }
+                                                                _logger.LogInfo($"NLL: PLC[40105] wait done after {waitTicks} ticks.");
+                                                            }
 
                                                                 if (Convert.ToDouble(PLCNoload.ReadWord("40105")) == 1)
                                                                 {
@@ -6159,6 +6179,9 @@ namespace Transformer
                     }
                 } while (!Nllthreadcompleted);
 
+            _logger.LogInfo($"NLL: TimerPLC_TickNLL loop exited. nllcompleted={nllcompleted}");
+            Nllthreadcompleted = false;
+        }
                 Nllthreadcompleted = false;
             }
             catch
@@ -6297,6 +6320,7 @@ namespace Transformer
         {
             if (pa != null)
             {
+                _logger.LogInfo($"NLL: NLLp1 — calling GetData_wt230 (index={index} Phase={Phase_hv})");
                 Thread.Sleep(550);
                 if (Phase_hv == "Three")
                     pa.GetData_wt230(Root3);
@@ -6305,8 +6329,11 @@ namespace Transformer
                     Root3 = 1;
                     pa.GetData_wt230(Root3);
                 }
+                _logger.LogInfo($"NLL: NLLp1 — GetData_wt230 returned. V1={pa.V1} C1={pa.C1} W1={pa.W1} Frq={pa.Frq}");
                 Thread.Sleep(550);
+                _logger.LogInfo("NLL: NLLp1 — fetching scanner data from DB...");
                 var dtScaner = _scannerService.GetLatestScannerAsync().GetAwaiter().GetResult();
+                _logger.LogInfo($"NLL: NLLp1 — scanner fetch done. HasData={dtScaner != null}");
                 if (dtScaner != null)
                 {
                     if (Phase_hv == "Three")
@@ -6741,6 +6768,7 @@ namespace Transformer
         {
             try
             {
+                _logger.LogInfo($"LL: SaveLLTestResultAsync — MainID={GlobalState.BulkMainID} Srno={GlobalState.SerialNo1} TapNo={GlobalState._TapNo2} TestType={testType} Result={result}");
                 using var scope = _scopeFactory.CreateScope();
                 var testService = scope.ServiceProvider.GetRequiredService<TransformerTestService>();
 
@@ -6757,6 +6785,7 @@ namespace Transformer
                 };
 
                 testService.SaveLLTestResultAsync(llResult).GetAwaiter().GetResult();
+                _logger.LogInfo($"LL: SaveLLTestResultAsync complete — Id={llResult.Id}");
             }
             catch (Exception ex)
             {
@@ -6767,6 +6796,7 @@ namespace Transformer
         {
             try
             {
+                _logger.LogInfo($"NLL: SaveNLLTestResultAsync — MainID={GlobalState.BulkMainID} Srno={GlobalState.SerialNo1} TapNo={GlobalState._TapNo2} TestType={testType} Result={result}");
                 using var scope = _scopeFactory.CreateScope();
                 var testService = scope.ServiceProvider.GetRequiredService<TransformerTestService>();
 
@@ -6783,6 +6813,7 @@ namespace Transformer
                 };
 
                 testService.SaveNLLTestResultAsync(nllResult).GetAwaiter().GetResult();
+                _logger.LogInfo($"NLL: SaveNLLTestResultAsync complete — Id={nllResult.Id}");
             }
             catch (Exception ex)
             {
