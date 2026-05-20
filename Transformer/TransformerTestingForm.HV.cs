@@ -98,6 +98,8 @@ namespace Transformer
             }
         }
 
+        private void SetUIHV(Action a) { if (InvokeRequired) BeginInvoke(a); else a(); }
+
         private async Task TimerHV(CancellationToken ct)
         {
             try
@@ -178,6 +180,13 @@ namespace Transformer
                                     {
                                         HVSeparate1Text = $"a) {HVLV_Voltage} kV was applied on {winDescG1} side, keeping {winDescG2} side shorted and earthed for {HVTestTime} seconds.";
                                     }
+                                    SetUIHV(() =>
+                                    {
+                                        TxtLV.Visible = true;
+                                        label71.Text = HVLV_Voltage.ToString();
+                                        label72.Text = HVLV_leakage.ToString();
+                                        TxtHV.Text = HVSeparate1Text;
+                                    });
                                 }
                                 else if (Curr_Windng == "LV")
                                 {
@@ -197,6 +206,13 @@ namespace Transformer
                                     {
                                         HVSeparate2Text = $"b) {HVLV_Voltage} kV was applied on {winDescG2} side, keeping {winDescG1} side shorted and earthed for {HVTestTime} seconds.";
                                     }
+                                    SetUIHV(() =>
+                                    {
+                                        TxtLV.Visible = true;
+                                        label36.Text = HVLV_Voltage.ToString();
+                                        label37.Text = HVLV_leakage.ToString();
+                                        TxtLV.Text = HVSeparate2Text;
+                                    });
                                 }
 
                                 // Replaced with timer finsihed Flag
