@@ -65,11 +65,13 @@ namespace Transformer.Applications.DTOs
         public string?  ReportDate             { get; set; }
         public bool     IsJobRating            { get; set; }
         public string?  Logo1Path              { get; set; }
+        public byte[]?  Logo1Data              { get; set; }
         public bool     ShowCertNo             { get; set; }
         public string?  CertNo                 { get; set; }
         public decimal? Logo1MarginLeft        { get; set; }
         public decimal? Logo1MarginTop         { get; set; }
         public string?  Logo2Path              { get; set; }
+        public byte[]?  Logo2Data              { get; set; }
         public bool     ShowTagLine            { get; set; }
         public string?  TagLine                { get; set; }
         public decimal? Logo2MarginLeft        { get; set; }

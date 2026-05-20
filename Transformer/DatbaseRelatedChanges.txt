@@ -6,3 +6,10 @@ ALTER TABLE [VoltageRatioTests] ALTER COLUMN [TapNumber] NVARCHAR(MAX) NULL;
 -- Mark it as applied so EF doesn't try to run it again
 INSERT INTO [__EFMigrationsHistory] ([MigrationId], [ProductVersion])
 VALUES ('20260518140000_VoltageRatioTapNumberToString', '9.0.10');
+
+ALTER TABLE [ReportHeaders] ADD [Logo1Data] VARBINARY(MAX) NULL;
+ALTER TABLE [ReportHeaders] ADD [Logo2Data] VARBINARY(MAX) NULL;
+
+-- Mark it as applied so EF doesn't try to run it again
+INSERT INTO [__EFMigrationsHistory] ([MigrationId], [ProductVersion])
+VALUES ('20260520000001_AddLogoData', '9.0.10');
