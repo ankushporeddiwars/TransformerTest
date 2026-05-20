@@ -5885,6 +5885,7 @@ namespace Transformer
             var con1 = new SqlConnection(strcon);
             CTR = PtrCtr(txtctr.Text);
             PTR = PtrCtr(txtptr.Text);
+            _logger.LogInfo($"NLL: TimerPLC_TickNLL starting — SrNo={GlobalState.SerialNo1} MainID={GlobalState.BulkMainID} Phase={Phase_hv} PTR={PTR} CTR={CTR}");
             Thread.Sleep(250);
             var pa = new PowerAnalyser(con1);
             Thread.Sleep(500);
@@ -5905,13 +5906,17 @@ namespace Transformer
                 {
                     if (!_system_curr && !_system_volt && !_over_load && !GlobalState._HVTrip && !GlobalState._LVTrip && !_mcbcurrent && !_mastercurrent)
                     {
-                        if (Convert.ToDouble(PLCNoload.ReadWord("40103")) == 1)
+                        double plc40103 = Convert.ToDouble(PLCNoload.ReadWord("40103"));
+                        _logger.LogInfo($"NLL: loop tick — index={index} PLC[40103]={plc40103} nllcompleted={nllcompleted}");
+                        if (plc40103 == 1)
                         {
                             if (dgvNoloadLoss.Rows[index].Cells[5] != null)
                             {
                                 if (!Convert.IsDBNull(dgvNoloadLoss.Rows[index].Cells[5].Value))
                                 {
-                                    if (Convert.ToDouble(PLCNoload.ReadWord("40104")) == 1)
+                                    double plc40104 = Convert.ToDouble(PLCNoload.ReadWord("40104"));
+                                    _logger.LogInfo($"NLL: PLC[40104]={plc40104}");
+                                    if (plc40104 == 1)
                                     {
                                         if (Convert.ToString(_tblPanel.NLLChkTestLeadResist) == "1")
                                         {
@@ -5949,9 +5954,12 @@ namespace Transformer
                                                         if ((Phase_hv == "Single" && pa.C1.ToString() != "9.91E+37" && pa.W1.ToString() != "9.91E+37" && pa.V1.ToString() != "9.91E+37") ||
                                                             (pa.C1.ToString() != "9.91E+37" && pa.W1.ToString() != "9.91E+37" && pa.V1.ToString() != "9.91E+37" && pa.Frq.ToString() != "9.91E+37"))
                                                         {
+                                                            _logger.LogInfo($"NLL: PA data valid — V1={pa.V1} C1={pa.C1} W1={pa.W1} Frq={pa.Frq}. Saving result.");
                                                             Thread.Sleep(500);
                                                             SaveNLLTestResultAsync("NLL", "Pass");
+                                                            _logger.LogInfo("NLL: SaveNLLTestResultAsync complete. Calling SaveHVNoLoadLossAsync.");
                                                             SaveHVNoLoadLossAsync();
+                                                            _logger.LogInfo("NLL: SaveHVNoLoadLossAsync complete.");
                                                             PLCNoload.writeword("40005", 2);
                                                             Thread.Sleep(1000);
                                                             pa.senddata(":INPUT:VOLTAGE:RANGE 600.0E+00");
@@ -5961,7 +5969,19 @@ namespace Transformer
 
                                                             if (Convert.ToDouble(PLCNoload.ReadWord("40105")) == 0)
                                                             {
-                                                                while (Convert.ToDouble(PLCNoload.ReadWord("40105")) != 1) { }
+                                                                _logger.LogInfo("NLL: Waiting for PLC[40105]=1 (next-tap trigger)…");
+                                                                int waitTicks = 0;
+                                                                while (Convert.ToDouble(PLCNoload.ReadWord("40105")) != 1)
+                                                                {
+                                                                    Thread.Sleep(50);
+                                                                    //waitTicks++;
+                                                                    //if (waitTicks >= 200) // 10-second hard timeout
+                                                                    //{
+                                                                    //    _logger.LogError($"NLL: Timeout — PLC[40105] never reached 1 after {waitTicks * 50}ms. Proceeding.");
+                                                                    //    break;
+                                                                    //}
+                                                                }
+                                                                _logger.LogInfo($"NLL: PLC[40105] wait done after {waitTicks} ticks.");
                                                             }
 
                                                             if (Convert.ToDouble(PLCNoload.ReadWord("40105")) == 1)
@@ -6154,6 +6174,7 @@ namespace Transformer
                 }
             } while (!Nllthreadcompleted);
 
+            _logger.LogInfo($"NLL: TimerPLC_TickNLL loop exited. nllcompleted={nllcompleted}");
             Nllthreadcompleted = false;
         }
 
@@ -6279,6 +6300,7 @@ namespace Transformer
         {
             if (pa != null)
             {
+                _logger.LogInfo($"NLL: NLLp1 — calling GetData_wt230 (index={index} Phase={Phase_hv})");
                 if (Phase_hv == "Three")
                     pa.GetData_wt230(Root3);
                 else
@@ -6286,8 +6308,11 @@ namespace Transformer
                     Root3 = 1;
                     pa.GetData_wt230(Root3);
                 }
+                _logger.LogInfo($"NLL: NLLp1 — GetData_wt230 returned. V1={pa.V1} C1={pa.C1} W1={pa.W1} Frq={pa.Frq}");
                 Thread.Sleep(550);
+                _logger.LogInfo("NLL: NLLp1 — fetching scanner data from DB...");
                 var dtScaner = _scannerService.GetLatestScannerAsync().GetAwaiter().GetResult();
+                _logger.LogInfo($"NLL: NLLp1 — scanner fetch done. HasData={dtScaner != null}");
                 if (dtScaner != null)
                 {
                     if (Phase_hv == "Three")
@@ -6722,6 +6747,7 @@ namespace Transformer
         {
             try
             {
+                _logger.LogInfo($"LL: SaveLLTestResultAsync — MainID={GlobalState.BulkMainID} Srno={GlobalState.SerialNo1} TapNo={GlobalState._TapNo2} TestType={testType} Result={result}");
                 using var scope = _scopeFactory.CreateScope();
                 var testService = scope.ServiceProvider.GetRequiredService<TransformerTestService>();
 
@@ -6738,6 +6764,7 @@ namespace Transformer
                 };
 
                 testService.SaveLLTestResultAsync(llResult).GetAwaiter().GetResult();
+                _logger.LogInfo($"LL: SaveLLTestResultAsync complete — Id={llResult.Id}");
             }
             catch (Exception ex)
             {
@@ -6748,6 +6775,7 @@ namespace Transformer
         {
             try
             {
+                _logger.LogInfo($"NLL: SaveNLLTestResultAsync — MainID={GlobalState.BulkMainID} Srno={GlobalState.SerialNo1} TapNo={GlobalState._TapNo2} TestType={testType} Result={result}");
                 using var scope = _scopeFactory.CreateScope();
                 var testService = scope.ServiceProvider.GetRequiredService<TransformerTestService>();
 
@@ -6764,6 +6792,7 @@ namespace Transformer
                 };
 
                 testService.SaveNLLTestResultAsync(nllResult).GetAwaiter().GetResult();
+                _logger.LogInfo($"NLL: SaveNLLTestResultAsync complete — Id={nllResult.Id}");
             }
             catch (Exception ex)
             {
