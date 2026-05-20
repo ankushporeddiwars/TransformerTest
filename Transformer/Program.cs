@@ -1,4 +1,5 @@
 using Microsoft.EntityFrameworkCore;
+using Microsoft.EntityFrameworkCore.Diagnostics;
 using Microsoft.Extensions.DependencyInjection;
 using Transformer.Applications.Interfaces;
 using Transformer.Applications.Services;
@@ -20,10 +21,12 @@ namespace Transformer
             var services = new ServiceCollection();
 
             services.AddDbContext<AppDbContext>(options =>
-                options.UseSqlServer("Server=HP;Database=TransformerDB;User Id=sa;Password=Ankush1993;TrustServerCertificate=True;MultipleActiveResultSets=True"));
+                options.UseSqlServer("Server=HP;Database=TransformerDB;User Id=sa;Password=Ankush1993;TrustServerCertificate=True;MultipleActiveResultSets=True")
+                       .ConfigureWarnings(w => w.Ignore(RelationalEventId.PendingModelChangesWarning)));
 
             services.AddDbContextFactory<AppDbContext>(options =>
-                options.UseSqlServer("Server=HP;Database=TransformerDB;User Id=sa;Password=Ankush1993;TrustServerCertificate=True;MultipleActiveResultSets=True"));
+                options.UseSqlServer("Server=HP;Database=TransformerDB;User Id=sa;Password=Ankush1993;TrustServerCertificate=True;MultipleActiveResultSets=True")
+                       .ConfigureWarnings(w => w.Ignore(RelationalEventId.PendingModelChangesWarning)));
 
             services.AddSingleton<ILogger, FileLogger>();
 
