@@ -209,4 +209,61 @@ ELSE
     PRINT 'Table TemperatureDeterminationReadings already exists';
 GO
 
+-- 7. trt_cool_curve (legacy resistance extrapolation data — read by RDLS reports)
+IF NOT EXISTS (SELECT 1 FROM sys.objects WHERE object_id = OBJECT_ID(N'[dbo].[trt_cool_curve]') AND type = 'U')
+BEGIN
+    CREATE TABLE [dbo].[trt_cool_curve] (
+        [Id]        int            NOT NULL IDENTITY(1,1),
+        [trsrno]    nvarchar(50)   NULL,
+        [supp]      nvarchar(50)   NULL,
+        [short]     nvarchar(50)   NULL,
+        [cool_type] nvarchar(200)  NULL,
+        [mcurr]     nvarchar(50)   NULL,
+        [tap_pos]   nvarchar(50)   NULL,
+        [t_loss]    nvarchar(50)   NULL,
+        [min1]      nvarchar(50)   NULL,
+        [sec]       nvarchar(50)   NULL,
+        [res]       nvarchar(200)  NULL,
+        [ex_res]    nvarchar(200)  NULL,
+        [rindex]    real           NULL,
+        [coolc]     nvarchar(50)   NULL,
+        [tnote]     nvarchar(250)  NULL,
+        [testdate]  datetime2      NULL,
+        [windres]   nvarchar(50)   NULL,
+        [windtemp]  nvarchar(50)   NULL,
+        [dry]       nvarchar(10)   NULL,
+        [amb]       nvarchar(50)   NULL,
+        [R0]        float          NULL,
+        [volt]      float          NULL,
+        [curr]      float          NULL,
+        [phase]     nvarchar(50)   NULL,
+        [ll_key]    nvarchar(100)  NULL,
+        [cool_unit] nvarchar(20)   NULL,
+        CONSTRAINT [PK_trt_cool_curve] PRIMARY KEY ([Id])
+    );
+    PRINT 'Created table trt_cool_curve';
+END
+ELSE
+    PRINT 'Table trt_cool_curve already exists';
+GO
+
+-- 8. Trt_image (cooling-curve graph images — note capital T, matches legacy VB table name)
+IF NOT EXISTS (SELECT 1 FROM sys.objects WHERE object_id = OBJECT_ID(N'[dbo].[Trt_image]') AND type = 'U')
+BEGIN
+    CREATE TABLE [dbo].[Trt_image] (
+        [Id]        int             NOT NULL IDENTITY(1,1),
+        [trsrno]    nvarchar(50)    NULL,
+        [llkey]     nvarchar(200)   NULL,
+        [image]     varbinary(max)  NULL,
+        [coolc]     nvarchar(200)   NULL,
+        [cool_type] nvarchar(200)   NULL,
+        [phase]     nvarchar(150)   NULL,
+        CONSTRAINT [PK_Trt_image] PRIMARY KEY ([Id])
+    );
+    PRINT 'Created table Trt_image';
+END
+ELSE
+    PRINT 'Table Trt_image already exists';
+GO
+
 PRINT 'Done.';

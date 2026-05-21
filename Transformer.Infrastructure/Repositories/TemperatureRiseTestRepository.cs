@@ -214,5 +214,65 @@ namespace Transformer.Infrastructure.Repositories
                     t.TransformerTestId == transformerTestId &&
                     t.TestKey == testKey);
         }
+
+        // ---- trt_cool_curve ----
+
+        public async Task DeleteCoolCurvesAsync(string serialNo, string supp, string shortCircuit,
+            string coolType, string phase, IEnumerable<string> windings, string dry, bool filterByDry)
+        {
+            var windingList = windings.ToList();
+            var query = _context.TrtCoolCurves.Where(c =>
+                c.TrSrNo == serialNo &&
+                c.Supp == supp &&
+                c.Short == shortCircuit &&
+                c.CoolType == coolType &&
+                c.Phase == phase &&
+                windingList.Contains(c.CoolC!));
+            if (filterByDry)
+                query = query.Where(c => c.Dry == dry);
+            var rows = await query.ToListAsync();
+            if (rows.Count > 0)
+            {
+                _context.TrtCoolCurves.RemoveRange(rows);
+                await _context.SaveChangesAsync();
+            }
+        }
+
+        public async Task AddCoolCurveAsync(TrtCoolCurve entry)
+        {
+            _context.TrtCoolCurves.Add(entry);
+            await _context.SaveChangesAsync();
+        }
+
+        public async Task<string?> GetCoolCurveWindResAsync(string serialNo, string coolC,
+            string supp, string shortCircuit, string phase)
+        {
+            return await _context.TrtCoolCurves
+                .Where(c => c.TrSrNo == serialNo && c.CoolC == coolC &&
+                            c.Supp == supp && c.Short == shortCircuit && c.Phase == phase)
+                .Select(c => c.WindRes)
+                .FirstOrDefaultAsync();
+        }
+
+        // ---- Trt_image ----
+
+        public async Task DeleteCoolCurveImageAsync(string serialNo, string llKey, string coolC, string phase)
+        {
+            var rows = await _context.TrtImages
+                .Where(i => i.TrSrNo == serialNo && i.LlKey == llKey &&
+                            i.CoolC == coolC && i.Phase == phase)
+                .ToListAsync();
+            if (rows.Count > 0)
+            {
+                _context.TrtImages.RemoveRange(rows);
+                await _context.SaveChangesAsync();
+            }
+        }
+
+        public async Task AddCoolCurveImageAsync(TrtImage img)
+        {
+            _context.TrtImages.Add(img);
+            await _context.SaveChangesAsync();
+        }
     }
 }
