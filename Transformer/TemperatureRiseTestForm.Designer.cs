@@ -31,8 +31,10 @@ namespace Transformer
         private void InitializeComponent()
         {
             components = new System.ComponentModel.Container();
-            ChartArea chartArea1 = new ChartArea();
-            Series series1 = new Series();
+            DataGridViewCellStyle dataGridViewCellStyle7 = new DataGridViewCellStyle();
+            DataGridViewCellStyle dataGridViewCellStyle8 = new DataGridViewCellStyle();
+            ChartArea chartArea4 = new ChartArea();
+            Series series4 = new Series();
             grpMain = new GroupBox();
             lblDate = new Label();
             SSTab1 = new TabControl();
@@ -124,6 +126,12 @@ namespace Transformer
             label36 = new Label();
             label33 = new Label();
             CmbWType = new ComboBox();
+            PnlFODetails = new Panel();
+            label56 = new Label();
+            BtnFODetOk = new Button();
+            DGVFODetails = new DataGridView();
+            Column67 = new DataGridViewTextBoxColumn();
+            Column68 = new DataGridViewTextBoxColumn();
             pnlButtons = new Panel();
             BtnNew1 = new Button();
             BtnDelRow1 = new Button();
@@ -144,19 +152,12 @@ namespace Transformer
             TxtTotalPageNo = new TextBox();
             ChkEditPage = new CheckBox();
             panel1 = new Panel();
-            PnlRated = new Panel();
-            BtnClosePnlRated = new Button();
-            label25 = new Label();
-            label24 = new Label();
-            label23 = new Label();
-            Cmbratedcurr2d = new ComboBox();
-            Cmbratedcurr1d = new ComboBox();
-            label29 = new Label();
-            label27 = new Label();
-            Cmbratedvtg2d = new ComboBox();
-            label28 = new Label();
-            Cmbratedvtg1d = new ComboBox();
-            label26 = new Label();
+            cmbSerialNumber = new ComboBox();
+            label59 = new Label();
+            cmbLot = new ComboBox();
+            label58 = new Label();
+            cmbTransformer = new ComboBox();
+            label57 = new Label();
             BtnShowRatedP = new Button();
             PnlHotLosses = new Panel();
             GrpHotLoss = new GroupBox();
@@ -270,16 +271,23 @@ namespace Transformer
             Supply = new Label();
             cmbKey = new ComboBox();
             label1 = new Label();
+            PnlRated = new Panel();
+            BtnClosePnlRated = new Button();
+            label25 = new Label();
+            label24 = new Label();
+            label23 = new Label();
+            Cmbratedcurr2d = new ComboBox();
+            Cmbratedcurr1d = new ComboBox();
+            label29 = new Label();
+            label27 = new Label();
+            Cmbratedvtg2d = new ComboBox();
+            label28 = new Label();
+            Cmbratedvtg1d = new ComboBox();
+            label26 = new Label();
             chkTestPassed = new CheckBox();
             label41 = new Label();
             chkAccCriteria = new CheckBox();
             txtAcceptance = new TextBox();
-            PnlFODetails = new Panel();
-            label56 = new Label();
-            BtnFODetOk = new Button();
-            DGVFODetails = new DataGridView();
-            Column67 = new DataGridViewTextBoxColumn();
-            Column68 = new DataGridViewTextBoxColumn();
             _SSTab1_TabPage1 = new TabPage();
             PnlAutoWind = new Panel();
             pnlHVLVConnection = new Label();
@@ -375,7 +383,6 @@ namespace Transformer
             dtpDate = new DateTimePicker();
             comboBox2 = new ComboBox();
             label22 = new Label();
-            lblTitle = new Label();
             toolTip1 = new ToolTip(components);
             GrpChannelSelect = new GroupBox();
             BtnCancelChannel = new Button();
@@ -405,15 +412,15 @@ namespace Transformer
             GrpTempDetails.SuspendLayout();
             ((System.ComponentModel.ISupportInitialize)dgTrt).BeginInit();
             panel3.SuspendLayout();
+            PnlFODetails.SuspendLayout();
+            ((System.ComponentModel.ISupportInitialize)DGVFODetails).BeginInit();
             pnlButtons.SuspendLayout();
             panel4.SuspendLayout();
             panel1.SuspendLayout();
-            PnlRated.SuspendLayout();
             PnlHotLosses.SuspendLayout();
             GrpHotLoss.SuspendLayout();
             panel7.SuspendLayout();
-            PnlFODetails.SuspendLayout();
-            ((System.ComponentModel.ISupportInitialize)DGVFODetails).BeginInit();
+            PnlRated.SuspendLayout();
             _SSTab1_TabPage1.SuspendLayout();
             PnlAutoWind.SuspendLayout();
             pnlHVLVConnection.SuspendLayout();
@@ -440,16 +447,17 @@ namespace Transformer
             grpMain.Controls.Add(dtpDate);
             grpMain.Controls.Add(comboBox2);
             grpMain.Controls.Add(label22);
-            grpMain.Location = new Point(-1, 0);
+            grpMain.Dock = DockStyle.Fill;
+            grpMain.Location = new Point(2, 24);
             grpMain.Name = "grpMain";
-            grpMain.Size = new Size(1382, 673);
+            grpMain.Size = new Size(1349, 763);
             grpMain.TabIndex = 0;
             grpMain.TabStop = false;
             // 
             // lblDate
             // 
             lblDate.AutoSize = true;
-            lblDate.Location = new Point(1037, 12);
+            lblDate.Location = new Point(1037, 0);
             lblDate.Name = "lblDate";
             lblDate.Size = new Size(61, 15);
             lblDate.TabIndex = 0;
@@ -460,10 +468,10 @@ namespace Transformer
             SSTab1.Controls.Add(_SSTab1_TabPage0);
             SSTab1.Controls.Add(_SSTab1_TabPage1);
             SSTab1.Controls.Add(_SSTab1_TabPage2);
-            SSTab1.Location = new Point(3, 30);
+            SSTab1.Location = new Point(3, 24);
             SSTab1.Name = "SSTab1";
             SSTab1.SelectedIndex = 0;
-            SSTab1.Size = new Size(1350, 644);
+            SSTab1.Size = new Size(1350, 690);
             SSTab1.TabIndex = 0;
             // 
             // _SSTab1_TabPage0
@@ -476,11 +484,10 @@ namespace Transformer
             _SSTab1_TabPage0.Controls.Add(label41);
             _SSTab1_TabPage0.Controls.Add(chkAccCriteria);
             _SSTab1_TabPage0.Controls.Add(txtAcceptance);
-            _SSTab1_TabPage0.Controls.Add(PnlFODetails);
             _SSTab1_TabPage0.Location = new Point(4, 24);
             _SSTab1_TabPage0.Name = "_SSTab1_TabPage0";
             _SSTab1_TabPage0.Padding = new Padding(3);
-            _SSTab1_TabPage0.Size = new Size(1342, 616);
+            _SSTab1_TabPage0.Size = new Size(1342, 662);
             _SSTab1_TabPage0.TabIndex = 0;
             _SSTab1_TabPage0.Text = "Temperature Rise Test";
             _SSTab1_TabPage0.UseVisualStyleBackColor = true;
@@ -505,7 +512,8 @@ namespace Transformer
             GrpTempDetails.Controls.Add(label36);
             GrpTempDetails.Controls.Add(label33);
             GrpTempDetails.Controls.Add(CmbWType);
-            GrpTempDetails.Location = new Point(10, 185);
+            GrpTempDetails.Controls.Add(PnlFODetails);
+            GrpTempDetails.Location = new Point(10, 223);
             GrpTempDetails.Margin = new Padding(2, 1, 2, 1);
             GrpTempDetails.Name = "GrpTempDetails";
             GrpTempDetails.Padding = new Padding(2, 1, 2, 1);
@@ -531,18 +539,35 @@ namespace Transformer
             dgTrt.AllowUserToResizeRows = false;
             dgTrt.BackgroundColor = Color.White;
             dgTrt.ColumnHeadersBorderStyle = DataGridViewHeaderBorderStyle.Single;
-            dgTrt.ColumnHeadersHeight = 46;
+            dataGridViewCellStyle7.Alignment = DataGridViewContentAlignment.MiddleCenter;
+            dataGridViewCellStyle7.BackColor = SystemColors.Control;
+            dataGridViewCellStyle7.Font = new Font("Segoe UI", 10F, FontStyle.Bold);
+            dataGridViewCellStyle7.ForeColor = SystemColors.WindowText;
+            dataGridViewCellStyle7.SelectionBackColor = SystemColors.Highlight;
+            dataGridViewCellStyle7.SelectionForeColor = SystemColors.HighlightText;
+            dataGridViewCellStyle7.WrapMode = DataGridViewTriState.True;
+            dgTrt.ColumnHeadersDefaultCellStyle = dataGridViewCellStyle7;
+            dgTrt.ColumnHeadersHeight = 30;
             dgTrt.ColumnHeadersHeightSizeMode = DataGridViewColumnHeadersHeightSizeMode.DisableResizing;
             dgTrt.Columns.AddRange(new DataGridViewColumn[] { Column1, Column2, Column3, Column4, Column5, Column6, Column7, Column8, Column9, Column10, Column11, Column12, Column13, Column14, Column15, Column16, Column17, Column18, Column19, Column20, Column21, Column22, Column23, Column24, Column25, Column26, Column27, Column28, Column29, Column30, Column31, Column32, Column33, Column34, Column35, Column36, Column37, Column38, Column39, Column40, Column41, Column42, Column43, Column44, Column45, Column46, Column47, Column48, Column49, Column50, Column51, Column52, Column53, Column54, Column55, Column56, Column57, Column58, Column59, Column60 });
             dgTrt.EditMode = DataGridViewEditMode.EditOnKeystroke;
             dgTrt.EnableHeadersVisualStyles = false;
             dgTrt.GridColor = SystemColors.ControlDark;
-            dgTrt.Location = new Point(9, 19);
+            dgTrt.Location = new Point(9, 14);
             dgTrt.Name = "dgTrt";
+            dataGridViewCellStyle8.Alignment = DataGridViewContentAlignment.MiddleCenter;
+            dataGridViewCellStyle8.BackColor = SystemColors.Control;
+            dataGridViewCellStyle8.Font = new Font("Segoe UI", 12F, FontStyle.Bold);
+            dataGridViewCellStyle8.ForeColor = SystemColors.WindowText;
+            dataGridViewCellStyle8.SelectionBackColor = SystemColors.Highlight;
+            dataGridViewCellStyle8.SelectionForeColor = SystemColors.HighlightText;
+            dataGridViewCellStyle8.WrapMode = DataGridViewTriState.True;
+            dgTrt.RowHeadersDefaultCellStyle = dataGridViewCellStyle8;
             dgTrt.RowHeadersVisible = false;
             dgTrt.RowHeadersWidth = 100;
+            dgTrt.RowHeadersWidthSizeMode = DataGridViewRowHeadersWidthSizeMode.DisableResizing;
             dgTrt.SelectionMode = DataGridViewSelectionMode.CellSelect;
-            dgTrt.Size = new Size(1331, 202);
+            dgTrt.Size = new Size(1256, 202);
             dgTrt.TabIndex = 9;
             // 
             // Column1
@@ -550,420 +575,420 @@ namespace Transformer
             Column1.HeaderText = "Hour";
             Column1.MinimumWidth = 10;
             Column1.Name = "Column1";
-            Column1.Width = 200;
+            Column1.Width = 80;
             // 
             // Column2
             // 
             Column2.HeaderText = "KW";
             Column2.MinimumWidth = 10;
             Column2.Name = "Column2";
-            Column2.Width = 200;
+            Column2.Width = 80;
             // 
             // Column3
             // 
             Column3.HeaderText = "Avg KV";
             Column3.MinimumWidth = 10;
             Column3.Name = "Column3";
-            Column3.Width = 200;
+            Column3.Width = 80;
             // 
             // Column4
             // 
             Column4.HeaderText = "Avg A";
             Column4.MinimumWidth = 10;
             Column4.Name = "Column4";
-            Column4.Width = 200;
+            Column4.Width = 80;
             // 
             // Column5
             // 
             Column5.HeaderText = "t1";
             Column5.MinimumWidth = 10;
             Column5.Name = "Column5";
-            Column5.Width = 200;
+            Column5.Width = 80;
             // 
             // Column6
             // 
             Column6.HeaderText = "t2";
             Column6.MinimumWidth = 10;
             Column6.Name = "Column6";
-            Column6.Width = 200;
+            Column6.Width = 80;
             // 
             // Column7
             // 
             Column7.HeaderText = "t3";
             Column7.MinimumWidth = 10;
             Column7.Name = "Column7";
-            Column7.Width = 200;
+            Column7.Width = 80;
             // 
             // Column8
             // 
             Column8.HeaderText = "t4";
             Column8.MinimumWidth = 10;
             Column8.Name = "Column8";
-            Column8.Width = 200;
+            Column8.Width = 80;
             // 
             // Column9
             // 
             Column9.HeaderText = "tAvg";
             Column9.MinimumWidth = 10;
             Column9.Name = "Column9";
-            Column9.Width = 200;
+            Column9.Width = 80;
             // 
             // Column10
             // 
             Column10.HeaderText = "I/L1";
             Column10.MinimumWidth = 10;
             Column10.Name = "Column10";
-            Column10.Width = 200;
+            Column10.Width = 80;
             // 
             // Column11
             // 
             Column11.HeaderText = "O/L1";
             Column11.MinimumWidth = 10;
             Column11.Name = "Column11";
-            Column11.Width = 200;
+            Column11.Width = 80;
             // 
             // Column12
             // 
             Column12.HeaderText = "I/L2";
             Column12.MinimumWidth = 10;
             Column12.Name = "Column12";
-            Column12.Width = 200;
+            Column12.Width = 80;
             // 
             // Column13
             // 
             Column13.HeaderText = "O/L2";
             Column13.MinimumWidth = 10;
             Column13.Name = "Column13";
-            Column13.Width = 200;
+            Column13.Width = 80;
             // 
             // Column14
             // 
             Column14.HeaderText = "I/L3";
             Column14.MinimumWidth = 10;
             Column14.Name = "Column14";
-            Column14.Width = 200;
+            Column14.Width = 80;
             // 
             // Column15
             // 
             Column15.HeaderText = "O/L3";
             Column15.MinimumWidth = 10;
             Column15.Name = "Column15";
-            Column15.Width = 200;
+            Column15.Width = 80;
             // 
             // Column16
             // 
             Column16.HeaderText = "Top Oil";
             Column16.MinimumWidth = 10;
             Column16.Name = "Column16";
-            Column16.Width = 200;
+            Column16.Width = 80;
             // 
             // Column17
             // 
             Column17.HeaderText = "Top Oil 2";
             Column17.MinimumWidth = 10;
             Column17.Name = "Column17";
-            Column17.Width = 200;
+            Column17.Width = 50;
             // 
             // Column18
             // 
             Column18.HeaderText = "Top Oil 3";
             Column18.MinimumWidth = 10;
             Column18.Name = "Column18";
-            Column18.Width = 200;
+            Column18.Width = 50;
             // 
             // Column19
             // 
             Column19.HeaderText = "Avg. Top Oil";
             Column19.MinimumWidth = 10;
             Column19.Name = "Column19";
-            Column19.Width = 200;
+            Column19.Width = 50;
             // 
             // Column20
             // 
             Column20.HeaderText = "Top Oil Rise";
             Column20.MinimumWidth = 10;
             Column20.Name = "Column20";
-            Column20.Width = 200;
+            Column20.Width = 80;
             // 
             // Column21
             // 
             Column21.HeaderText = "OTI";
             Column21.MinimumWidth = 10;
             Column21.Name = "Column21";
-            Column21.Width = 200;
+            Column21.Width = 50;
             // 
             // Column22
             // 
             Column22.HeaderText = "WTI[1]";
             Column22.MinimumWidth = 10;
             Column22.Name = "Column22";
-            Column22.Width = 200;
+            Column22.Width = 50;
             // 
             // Column23
             // 
             Column23.HeaderText = "WTI[2]";
             Column23.MinimumWidth = 10;
             Column23.Name = "Column23";
-            Column23.Width = 200;
+            Column23.Width = 50;
             // 
             // Column24
             // 
             Column24.HeaderText = "WTI[3]";
             Column24.MinimumWidth = 10;
             Column24.Name = "Column24";
-            Column24.Width = 200;
+            Column24.Width = 50;
             // 
             // Column25
             // 
             Column25.HeaderText = "WTI[4]";
             Column25.MinimumWidth = 10;
             Column25.Name = "Column25";
-            Column25.Width = 200;
+            Column25.Width = 50;
             // 
             // Column26
             // 
             Column26.HeaderText = "WTI[5]";
             Column26.MinimumWidth = 10;
             Column26.Name = "Column26";
-            Column26.Width = 200;
+            Column26.Width = 50;
             // 
             // Column27
             // 
             Column27.HeaderText = "WTI[6]";
             Column27.MinimumWidth = 10;
             Column27.Name = "Column27";
-            Column27.Width = 200;
+            Column27.Width = 50;
             // 
             // Column28
             // 
             Column28.HeaderText = "Vrms";
             Column28.MinimumWidth = 10;
             Column28.Name = "Column28";
-            Column28.Width = 200;
+            Column28.Width = 50;
             // 
             // Column29
             // 
             Column29.HeaderText = "ct1";
             Column29.MinimumWidth = 10;
             Column29.Name = "Column29";
-            Column29.Width = 200;
+            Column29.Width = 50;
             // 
             // Column30
             // 
             Column30.HeaderText = "ct2";
             Column30.MinimumWidth = 10;
             Column30.Name = "Column30";
-            Column30.Width = 200;
+            Column30.Width = 50;
             // 
             // Column31
             // 
             Column31.HeaderText = "ct3";
             Column31.MinimumWidth = 10;
             Column31.Name = "Column31";
-            Column31.Width = 200;
+            Column31.Width = 50;
             // 
             // Column32
             // 
             Column32.HeaderText = "w1";
             Column32.MinimumWidth = 10;
             Column32.Name = "Column32";
-            Column32.Width = 200;
+            Column32.Width = 50;
             // 
             // Column33
             // 
             Column33.HeaderText = "w2";
             Column33.MinimumWidth = 10;
             Column33.Name = "Column33";
-            Column33.Width = 200;
+            Column33.Width = 50;
             // 
             // Column34
             // 
             Column34.HeaderText = "w3";
             Column34.MinimumWidth = 10;
             Column34.Name = "Column34";
-            Column34.Width = 200;
+            Column34.Width = 50;
             // 
             // Column35
             // 
             Column35.HeaderText = "";
             Column35.MinimumWidth = 10;
             Column35.Name = "Column35";
-            Column35.Width = 200;
+            Column35.Width = 50;
             // 
             // Column36
             // 
             Column36.HeaderText = "fo1";
             Column36.MinimumWidth = 10;
             Column36.Name = "Column36";
-            Column36.Width = 200;
+            Column36.Width = 50;
             // 
             // Column37
             // 
             Column37.HeaderText = "fo2";
             Column37.MinimumWidth = 10;
             Column37.Name = "Column37";
-            Column37.Width = 200;
+            Column37.Width = 50;
             // 
             // Column38
             // 
             Column38.HeaderText = "fo3";
             Column38.MinimumWidth = 10;
             Column38.Name = "Column38";
-            Column38.Width = 200;
+            Column38.Width = 50;
             // 
             // Column39
             // 
             Column39.HeaderText = "fo4";
             Column39.MinimumWidth = 10;
             Column39.Name = "Column39";
-            Column39.Width = 200;
+            Column39.Width = 50;
             // 
             // Column40
             // 
             Column40.HeaderText = "fo5";
             Column40.MinimumWidth = 10;
             Column40.Name = "Column40";
-            Column40.Width = 200;
+            Column40.Width = 50;
             // 
             // Column41
             // 
             Column41.HeaderText = "fo6";
             Column41.MinimumWidth = 10;
             Column41.Name = "Column41";
-            Column41.Width = 200;
+            Column41.Width = 50;
             // 
             // Column42
             // 
             Column42.HeaderText = "fo7";
             Column42.MinimumWidth = 10;
             Column42.Name = "Column42";
-            Column42.Width = 200;
+            Column42.Width = 50;
             // 
             // Column43
             // 
             Column43.HeaderText = "fo8";
             Column43.MinimumWidth = 10;
             Column43.Name = "Column43";
-            Column43.Width = 200;
+            Column43.Width = 50;
             // 
             // Column44
             // 
             Column44.HeaderText = "fo9";
             Column44.MinimumWidth = 10;
             Column44.Name = "Column44";
-            Column44.Width = 200;
+            Column44.Width = 50;
             // 
             // Column45
             // 
             Column45.HeaderText = "fo10";
             Column45.MinimumWidth = 10;
             Column45.Name = "Column45";
-            Column45.Width = 200;
+            Column45.Width = 50;
             // 
             // Column46
             // 
             Column46.HeaderText = "fo11";
             Column46.MinimumWidth = 10;
             Column46.Name = "Column46";
-            Column46.Width = 200;
+            Column46.Width = 50;
             // 
             // Column47
             // 
             Column47.HeaderText = "fo12";
             Column47.MinimumWidth = 10;
             Column47.Name = "Column47";
-            Column47.Width = 200;
+            Column47.Width = 50;
             // 
             // Column48
             // 
             Column48.HeaderText = "fo13";
             Column48.MinimumWidth = 10;
             Column48.Name = "Column48";
-            Column48.Width = 200;
+            Column48.Width = 50;
             // 
             // Column49
             // 
             Column49.HeaderText = "fo14";
             Column49.MinimumWidth = 10;
             Column49.Name = "Column49";
-            Column49.Width = 200;
+            Column49.Width = 50;
             // 
             // Column50
             // 
             Column50.HeaderText = "fo15";
             Column50.MinimumWidth = 10;
             Column50.Name = "Column50";
-            Column50.Width = 200;
+            Column50.Width = 50;
             // 
             // Column51
             // 
             Column51.HeaderText = "fo16";
             Column51.MinimumWidth = 10;
             Column51.Name = "Column51";
-            Column51.Width = 200;
+            Column51.Width = 50;
             // 
             // Column52
             // 
             Column52.HeaderText = "MB1";
             Column52.MinimumWidth = 10;
             Column52.Name = "Column52";
-            Column52.Width = 200;
+            Column52.Width = 50;
             // 
             // Column53
             // 
             Column53.HeaderText = "MB2";
             Column53.MinimumWidth = 10;
             Column53.Name = "Column53";
-            Column53.Width = 200;
+            Column53.Width = 50;
             // 
             // Column54
             // 
             Column54.HeaderText = "CB1";
             Column54.MinimumWidth = 10;
             Column54.Name = "Column54";
-            Column54.Width = 200;
+            Column54.Width = 50;
             // 
             // Column55
             // 
             Column55.HeaderText = "CB2";
             Column55.MinimumWidth = 10;
             Column55.Name = "Column55";
-            Column55.Width = 200;
+            Column55.Width = 50;
             // 
             // Column56
             // 
             Column56.HeaderText = "CB3";
             Column56.MinimumWidth = 10;
             Column56.Name = "Column56";
-            Column56.Width = 200;
+            Column56.Width = 50;
             // 
             // Column57
             // 
             Column57.HeaderText = "W/I 1";
             Column57.MinimumWidth = 10;
             Column57.Name = "Column57";
-            Column57.Width = 200;
+            Column57.Width = 50;
             // 
             // Column58
             // 
             Column58.HeaderText = "W/O 1";
             Column58.MinimumWidth = 10;
             Column58.Name = "Column58";
-            Column58.Width = 200;
+            Column58.Width = 50;
             // 
             // Column59
             // 
             Column59.HeaderText = "W/I 2";
             Column59.MinimumWidth = 10;
             Column59.Name = "Column59";
-            Column59.Width = 200;
+            Column59.Width = 50;
             // 
             // Column60
             // 
             Column60.HeaderText = "W/O 2";
             Column60.MinimumWidth = 10;
             Column60.Name = "Column60";
-            Column60.Width = 200;
+            Column60.Width = 50;
             // 
             // chkRemoveImages
             // 
@@ -985,10 +1010,10 @@ namespace Transformer
             panel3.Controls.Add(label34);
             panel3.Controls.Add(btnOk);
             panel3.Controls.Add(CmbWind);
-            panel3.Location = new Point(8, 254);
+            panel3.Location = new Point(8, 249);
             panel3.Margin = new Padding(2, 1, 2, 1);
             panel3.Name = "panel3";
-            panel3.Size = new Size(465, 46);
+            panel3.Size = new Size(465, 51);
             panel3.TabIndex = 10;
             // 
             // BtnCancel
@@ -1088,7 +1113,7 @@ namespace Transformer
             // 
             CmbHSfact.DropDownStyle = ComboBoxStyle.DropDownList;
             CmbHSfact.FormattingEnabled = true;
-            CmbHSfact.Location = new Point(386, 226);
+            CmbHSfact.Location = new Point(386, 223);
             CmbHSfact.Name = "CmbHSfact";
             CmbHSfact.Size = new Size(77, 23);
             CmbHSfact.TabIndex = 9;
@@ -1096,7 +1121,7 @@ namespace Transformer
             // ChkMLAndAOT
             // 
             ChkMLAndAOT.AutoSize = true;
-            ChkMLAndAOT.Location = new Point(487, 293);
+            ChkMLAndAOT.Location = new Point(487, 289);
             ChkMLAndAOT.Name = "ChkMLAndAOT";
             ChkMLAndAOT.Size = new Size(15, 14);
             ChkMLAndAOT.TabIndex = 0;
@@ -1105,7 +1130,7 @@ namespace Transformer
             // label32
             // 
             label32.AutoSize = true;
-            label32.Location = new Point(96, 227);
+            label32.Location = new Point(96, 224);
             label32.Name = "label32";
             label32.Size = new Size(85, 15);
             label32.TabIndex = 0;
@@ -1113,7 +1138,7 @@ namespace Transformer
             // 
             // Txttemp3
             // 
-            Txttemp3.Location = new Point(199, 225);
+            Txttemp3.Location = new Point(199, 222);
             Txttemp3.Name = "Txttemp3";
             Txttemp3.Size = new Size(77, 23);
             Txttemp3.TabIndex = 4;
@@ -1121,7 +1146,7 @@ namespace Transformer
             // Check6
             // 
             Check6.AutoSize = true;
-            Check6.Location = new Point(10, 225);
+            Check6.Location = new Point(10, 222);
             Check6.Name = "Check6";
             Check6.Size = new Size(73, 19);
             Check6.TabIndex = 0;
@@ -1131,7 +1156,7 @@ namespace Transformer
             // ChkPtrCtr
             // 
             ChkPtrCtr.AutoSize = true;
-            ChkPtrCtr.Location = new Point(487, 274);
+            ChkPtrCtr.Location = new Point(487, 270);
             ChkPtrCtr.Name = "ChkPtrCtr";
             ChkPtrCtr.Size = new Size(178, 19);
             ChkPtrCtr.TabIndex = 0;
@@ -1141,7 +1166,7 @@ namespace Transformer
             // LblYrAvgVal
             // 
             LblYrAvgVal.AutoSize = true;
-            LblYrAvgVal.Location = new Point(473, 227);
+            LblYrAvgVal.Location = new Point(473, 224);
             LblYrAvgVal.Name = "LblYrAvgVal";
             LblYrAvgVal.Size = new Size(303, 15);
             LblYrAvgVal.TabIndex = 2;
@@ -1150,7 +1175,7 @@ namespace Transformer
             // Chk2watt
             // 
             Chk2watt.AutoSize = true;
-            Chk2watt.Location = new Point(487, 252);
+            Chk2watt.Location = new Point(487, 248);
             Chk2watt.Name = "Chk2watt";
             Chk2watt.Size = new Size(94, 19);
             Chk2watt.TabIndex = 0;
@@ -1159,7 +1184,7 @@ namespace Transformer
             // 
             // TxtNote4
             // 
-            TxtNote4.Location = new Point(58, 309);
+            TxtNote4.Location = new Point(58, 306);
             TxtNote4.Multiline = true;
             TxtNote4.Name = "TxtNote4";
             TxtNote4.Size = new Size(985, 28);
@@ -1175,7 +1200,7 @@ namespace Transformer
             // label36
             // 
             label36.AutoSize = true;
-            label36.Location = new Point(5, 312);
+            label36.Location = new Point(5, 310);
             label36.Name = "label36";
             label36.Size = new Size(33, 15);
             label36.TabIndex = 2;
@@ -1184,7 +1209,7 @@ namespace Transformer
             // label33
             // 
             label33.AutoSize = true;
-            label33.Location = new Point(284, 226);
+            label33.Location = new Point(284, 223);
             label33.Name = "label33";
             label33.Size = new Size(90, 15);
             label33.TabIndex = 2;
@@ -1194,10 +1219,60 @@ namespace Transformer
             // 
             CmbWType.DropDownStyle = ComboBoxStyle.DropDownList;
             CmbWType.FormattingEnabled = true;
-            CmbWType.Location = new Point(599, 252);
+            CmbWType.Location = new Point(599, 242);
             CmbWType.Name = "CmbWType";
             CmbWType.Size = new Size(77, 23);
             CmbWType.TabIndex = 9;
+            // 
+            // PnlFODetails
+            // 
+            PnlFODetails.Controls.Add(label56);
+            PnlFODetails.Controls.Add(BtnFODetOk);
+            PnlFODetails.Controls.Add(DGVFODetails);
+            PnlFODetails.Location = new Point(853, 250);
+            PnlFODetails.Name = "PnlFODetails";
+            PnlFODetails.Size = new Size(564, 241);
+            PnlFODetails.TabIndex = 11;
+            PnlFODetails.Visible = false;
+            // 
+            // label56
+            // 
+            label56.AutoSize = true;
+            label56.Font = new Font("Microsoft Sans Serif", 11.25F, FontStyle.Bold);
+            label56.Location = new Point(206, 4);
+            label56.Name = "label56";
+            label56.Size = new Size(157, 18);
+            label56.TabIndex = 1;
+            label56.Text = "Fibre Optics Details";
+            // 
+            // BtnFODetOk
+            // 
+            BtnFODetOk.Location = new Point(6, 210);
+            BtnFODetOk.Name = "BtnFODetOk";
+            BtnFODetOk.Size = new Size(75, 23);
+            BtnFODetOk.TabIndex = 0;
+            BtnFODetOk.Text = "Okay";
+            BtnFODetOk.UseVisualStyleBackColor = true;
+            BtnFODetOk.Click += BtnBack1_Click;
+            // 
+            // DGVFODetails
+            // 
+            DGVFODetails.ColumnHeadersHeightSizeMode = DataGridViewColumnHeadersHeightSizeMode.AutoSize;
+            DGVFODetails.Columns.AddRange(new DataGridViewColumn[] { Column67, Column68 });
+            DGVFODetails.Location = new Point(13, 27);
+            DGVFODetails.Name = "DGVFODetails";
+            DGVFODetails.Size = new Size(470, 168);
+            DGVFODetails.TabIndex = 0;
+            // 
+            // Column67
+            // 
+            Column67.HeaderText = "F.O. No.";
+            Column67.Name = "Column67";
+            // 
+            // Column68
+            // 
+            Column68.HeaderText = "Details";
+            Column68.Name = "Column68";
             // 
             // pnlButtons
             // 
@@ -1214,9 +1289,9 @@ namespace Transformer
             pnlButtons.Controls.Add(BtnSave1);
             pnlButtons.Controls.Add(BtnPrint1);
             pnlButtons.Controls.Add(BtnShutDown);
-            pnlButtons.Location = new Point(10, 578);
+            pnlButtons.Location = new Point(10, 601);
             pnlButtons.Name = "pnlButtons";
-            pnlButtons.Size = new Size(1093, 36);
+            pnlButtons.Size = new Size(1093, 47);
             pnlButtons.TabIndex = 1;
             // 
             // BtnNew1
@@ -1342,11 +1417,12 @@ namespace Transformer
             panel4.Controls.Add(label38);
             panel4.Controls.Add(TxtTotalPageNo);
             panel4.Controls.Add(ChkEditPage);
-            panel4.Location = new Point(20, 528);
+            panel4.Location = new Point(20, 564);
             panel4.Margin = new Padding(2, 1, 2, 1);
             panel4.Name = "panel4";
-            panel4.Size = new Size(356, 31);
+            panel4.Size = new Size(370, 33);
             panel4.TabIndex = 9;
+            panel4.Visible = false;
             // 
             // TxtStartPageNo
             // 
@@ -1391,6 +1467,12 @@ namespace Transformer
             // 
             // panel1
             // 
+            panel1.Controls.Add(cmbSerialNumber);
+            panel1.Controls.Add(label59);
+            panel1.Controls.Add(cmbLot);
+            panel1.Controls.Add(label58);
+            panel1.Controls.Add(cmbTransformer);
+            panel1.Controls.Add(label57);
             panel1.Controls.Add(BtnShowRatedP);
             panel1.Controls.Add(PnlHotLosses);
             panel1.Controls.Add(cmbmem);
@@ -1459,159 +1541,79 @@ namespace Transformer
             panel1.Controls.Add(cmbKey);
             panel1.Controls.Add(label1);
             panel1.Controls.Add(PnlRated);
-            panel1.Location = new Point(10, 4);
+            panel1.Controls.Add(GrpChannelSelect);
+            panel1.Location = new Point(9, 4);
             panel1.Margin = new Padding(2, 1, 2, 1);
             panel1.Name = "panel1";
-            panel1.Size = new Size(1313, 180);
+            panel1.Size = new Size(1266, 221);
             panel1.TabIndex = 10;
             // 
-            // PnlRated
+            // cmbSerialNumber
             // 
-            PnlRated.Controls.Add(BtnClosePnlRated);
-            PnlRated.Controls.Add(label25);
-            PnlRated.Controls.Add(label24);
-            PnlRated.Controls.Add(label23);
-            PnlRated.Controls.Add(Cmbratedcurr2d);
-            PnlRated.Controls.Add(Cmbratedcurr1d);
-            PnlRated.Controls.Add(label29);
-            PnlRated.Controls.Add(label27);
-            PnlRated.Controls.Add(Cmbratedvtg2d);
-            PnlRated.Controls.Add(label28);
-            PnlRated.Controls.Add(Cmbratedvtg1d);
-            PnlRated.Controls.Add(label26);
-            PnlRated.Location = new Point(43, 71);
-            PnlRated.Margin = new Padding(2, 1, 2, 1);
-            PnlRated.Name = "PnlRated";
-            PnlRated.Size = new Size(474, 86);
-            PnlRated.TabIndex = 10;
+            cmbSerialNumber.FormattingEnabled = true;
+            cmbSerialNumber.Location = new Point(533, 6);
+            cmbSerialNumber.Name = "cmbSerialNumber";
+            cmbSerialNumber.Size = new Size(174, 23);
+            cmbSerialNumber.TabIndex = 12;
             // 
-            // BtnClosePnlRated
+            // label59
             // 
-            BtnClosePnlRated.BackgroundImageLayout = ImageLayout.Stretch;
-            BtnClosePnlRated.Font = new Font("Microsoft Sans Serif", 11.25F, FontStyle.Bold);
-            BtnClosePnlRated.ForeColor = Color.DarkRed;
-            BtnClosePnlRated.Location = new Point(433, 4);
-            BtnClosePnlRated.Margin = new Padding(2, 1, 2, 1);
-            BtnClosePnlRated.Name = "BtnClosePnlRated";
-            BtnClosePnlRated.Size = new Size(29, 25);
-            BtnClosePnlRated.TabIndex = 4;
-            BtnClosePnlRated.Text = "X";
-            BtnClosePnlRated.UseVisualStyleBackColor = true;
-            BtnClosePnlRated.Click += BtnClosePnlRated_Click;
+            label59.AutoSize = true;
+            label59.Location = new Point(443, 9);
+            label59.Name = "label59";
+            label59.Size = new Size(82, 15);
+            label59.TabIndex = 11;
+            label59.Text = "Serial Number";
             // 
-            // label25
+            // cmbLot
             // 
-            label25.AutoSize = true;
-            label25.Location = new Point(341, 11);
-            label25.Name = "label25";
-            label25.Size = new Size(19, 15);
-            label25.TabIndex = 0;
-            label25.Text = "LV";
+            cmbLot.FormattingEnabled = true;
+            cmbLot.Location = new Point(320, 6);
+            cmbLot.Name = "cmbLot";
+            cmbLot.Size = new Size(103, 23);
+            cmbLot.TabIndex = 12;
             // 
-            // label24
+            // label58
             // 
-            label24.AutoSize = true;
-            label24.Location = new Point(16, 14);
-            label24.Name = "label24";
-            label24.Size = new Size(23, 15);
-            label24.TabIndex = 0;
-            label24.Text = "HV";
+            label58.AutoSize = true;
+            label58.Location = new Point(287, 9);
+            label58.Name = "label58";
+            label58.Size = new Size(24, 15);
+            label58.TabIndex = 11;
+            label58.Text = "Lot";
             // 
-            // label23
+            // cmbTransformer
             // 
-            label23.AutoSize = true;
-            label23.Location = new Point(187, 5);
-            label23.Name = "label23";
-            label23.Size = new Size(99, 15);
-            label23.TabIndex = 0;
-            label23.Text = "Rated Parameters";
+            cmbTransformer.FormattingEnabled = true;
+            cmbTransformer.Location = new Point(84, 7);
+            cmbTransformer.Name = "cmbTransformer";
+            cmbTransformer.Size = new Size(174, 23);
+            cmbTransformer.TabIndex = 12;
             // 
-            // Cmbratedcurr2d
+            // label57
             // 
-            Cmbratedcurr2d.DropDownStyle = ComboBoxStyle.DropDownList;
-            Cmbratedcurr2d.FormattingEnabled = true;
-            Cmbratedcurr2d.Location = new Point(373, 58);
-            Cmbratedcurr2d.Name = "Cmbratedcurr2d";
-            Cmbratedcurr2d.Size = new Size(97, 23);
-            Cmbratedcurr2d.TabIndex = 3;
-            // 
-            // Cmbratedcurr1d
-            // 
-            Cmbratedcurr1d.DropDownStyle = ComboBoxStyle.DropDownList;
-            Cmbratedcurr1d.FormattingEnabled = true;
-            Cmbratedcurr1d.Location = new Point(130, 60);
-            Cmbratedcurr1d.Name = "Cmbratedcurr1d";
-            Cmbratedcurr1d.Size = new Size(97, 23);
-            Cmbratedcurr1d.TabIndex = 3;
-            // 
-            // label29
-            // 
-            label29.AutoSize = true;
-            label29.Location = new Point(250, 60);
-            label29.Name = "label29";
-            label29.Size = new Size(99, 15);
-            label29.TabIndex = 2;
-            label29.Text = "Rated Current [A]";
-            // 
-            // label27
-            // 
-            label27.AutoSize = true;
-            label27.Location = new Point(8, 63);
-            label27.Name = "label27";
-            label27.Size = new Size(99, 15);
-            label27.TabIndex = 2;
-            label27.Text = "Rated Current [A]";
-            // 
-            // Cmbratedvtg2d
-            // 
-            Cmbratedvtg2d.DropDownStyle = ComboBoxStyle.DropDownList;
-            Cmbratedvtg2d.FormattingEnabled = true;
-            Cmbratedvtg2d.Location = new Point(373, 34);
-            Cmbratedvtg2d.Name = "Cmbratedvtg2d";
-            Cmbratedvtg2d.Size = new Size(97, 23);
-            Cmbratedvtg2d.TabIndex = 3;
-            // 
-            // label28
-            // 
-            label28.AutoSize = true;
-            label28.Location = new Point(250, 36);
-            label28.Name = "label28";
-            label28.Size = new Size(103, 15);
-            label28.TabIndex = 2;
-            label28.Text = "Rated Voltage [kV]";
-            // 
-            // Cmbratedvtg1d
-            // 
-            Cmbratedvtg1d.DropDownStyle = ComboBoxStyle.DropDownList;
-            Cmbratedvtg1d.FormattingEnabled = true;
-            Cmbratedvtg1d.Location = new Point(130, 36);
-            Cmbratedvtg1d.Name = "Cmbratedvtg1d";
-            Cmbratedvtg1d.Size = new Size(97, 23);
-            Cmbratedvtg1d.TabIndex = 3;
-            // 
-            // label26
-            // 
-            label26.AutoSize = true;
-            label26.Location = new Point(8, 38);
-            label26.Name = "label26";
-            label26.Size = new Size(103, 15);
-            label26.TabIndex = 2;
-            label26.Text = "Rated Voltage [kV]";
+            label57.AutoSize = true;
+            label57.Location = new Point(7, 10);
+            label57.Name = "label57";
+            label57.Size = new Size(71, 15);
+            label57.TabIndex = 11;
+            label57.Text = "Transformer";
             // 
             // BtnShowRatedP
             // 
-            BtnShowRatedP.Location = new Point(55, 111);
+            BtnShowRatedP.Location = new Point(40, 194);
             BtnShowRatedP.Name = "BtnShowRatedP";
             BtnShowRatedP.Size = new Size(143, 23);
             BtnShowRatedP.TabIndex = 0;
             BtnShowRatedP.Text = "Show Rated Parameter";
             BtnShowRatedP.UseVisualStyleBackColor = true;
+            BtnShowRatedP.Visible = false;
             BtnShowRatedP.Click += BtnShowRatedP_Click;
             // 
             // PnlHotLosses
             // 
             PnlHotLosses.Controls.Add(GrpHotLoss);
-            PnlHotLosses.Location = new Point(640, 140);
+            PnlHotLosses.Location = new Point(640, 220);
             PnlHotLosses.Margin = new Padding(2, 1, 2, 1);
             PnlHotLosses.Name = "PnlHotLosses";
             PnlHotLosses.Size = new Size(485, 467);
@@ -1663,7 +1665,7 @@ namespace Transformer
             GrpHotLoss.Controls.Add(checkBox12);
             GrpHotLoss.Controls.Add(checkBox21);
             GrpHotLoss.Controls.Add(Check9);
-            GrpHotLoss.Location = new Point(10, 5);
+            GrpHotLoss.Location = new Point(10, 7);
             GrpHotLoss.Margin = new Padding(2, 1, 2, 1);
             GrpHotLoss.Name = "GrpHotLoss";
             GrpHotLoss.Padding = new Padding(2, 1, 2, 1);
@@ -2068,16 +2070,16 @@ namespace Transformer
             // 
             cmbmem.DropDownStyle = ComboBoxStyle.DropDownList;
             cmbmem.FormattingEnabled = true;
-            cmbmem.Location = new Point(1118, 11);
+            cmbmem.Location = new Point(1040, 35);
             cmbmem.Name = "cmbmem";
             cmbmem.Size = new Size(108, 23);
             cmbmem.TabIndex = 1;
             // 
             // BtnSelectChannel
             // 
-            BtnSelectChannel.Location = new Point(701, 131);
+            BtnSelectChannel.Location = new Point(747, 168);
             BtnSelectChannel.Name = "BtnSelectChannel";
-            BtnSelectChannel.Size = new Size(76, 34);
+            BtnSelectChannel.Size = new Size(61, 39);
             BtnSelectChannel.TabIndex = 0;
             BtnSelectChannel.Text = "Select Channels";
             BtnSelectChannel.UseVisualStyleBackColor = true;
@@ -2086,7 +2088,7 @@ namespace Transformer
             // label19
             // 
             label19.AutoSize = true;
-            label19.Location = new Point(886, 12);
+            label19.Location = new Point(882, 36);
             label19.Name = "label19";
             label19.Size = new Size(37, 15);
             label19.TabIndex = 2;
@@ -2095,7 +2097,7 @@ namespace Transformer
             // txtTime
             // 
             txtTime.BackColor = SystemColors.Window;
-            txtTime.Location = new Point(1006, 10);
+            txtTime.Location = new Point(933, 34);
             txtTime.Name = "txtTime";
             txtTime.ReadOnly = true;
             txtTime.Size = new Size(80, 23);
@@ -2103,9 +2105,9 @@ namespace Transformer
             // 
             // BtnInstrument
             // 
-            BtnInstrument.Location = new Point(619, 131);
+            BtnInstrument.Location = new Point(665, 168);
             BtnInstrument.Name = "BtnInstrument";
-            BtnInstrument.Size = new Size(76, 34);
+            BtnInstrument.Size = new Size(78, 39);
             BtnInstrument.TabIndex = 0;
             BtnInstrument.Text = "Instrument";
             BtnInstrument.UseVisualStyleBackColor = true;
@@ -2114,7 +2116,7 @@ namespace Transformer
             // TxtCB
             // 
             TxtCB.BackColor = SystemColors.Window;
-            TxtCB.Location = new Point(1006, 150);
+            TxtCB.Location = new Point(1027, 187);
             TxtCB.Name = "TxtCB";
             TxtCB.ReadOnly = true;
             TxtCB.Size = new Size(52, 23);
@@ -2123,7 +2125,7 @@ namespace Transformer
             // txtMB
             // 
             txtMB.BackColor = SystemColors.Window;
-            txtMB.Location = new Point(1006, 127);
+            txtMB.Location = new Point(1027, 164);
             txtMB.Name = "txtMB";
             txtMB.ReadOnly = true;
             txtMB.Size = new Size(52, 23);
@@ -2132,7 +2134,7 @@ namespace Transformer
             // txtfiber
             // 
             txtfiber.BackColor = SystemColors.Window;
-            txtfiber.Location = new Point(1006, 104);
+            txtfiber.Location = new Point(1027, 141);
             txtfiber.Name = "txtfiber";
             txtfiber.ReadOnly = true;
             txtfiber.Size = new Size(52, 23);
@@ -2141,7 +2143,7 @@ namespace Transformer
             // TxtWti
             // 
             TxtWti.BackColor = SystemColors.Window;
-            TxtWti.Location = new Point(1006, 82);
+            TxtWti.Location = new Point(1027, 119);
             TxtWti.Name = "TxtWti";
             TxtWti.ReadOnly = true;
             TxtWti.Size = new Size(52, 23);
@@ -2150,7 +2152,7 @@ namespace Transformer
             // txtCooler
             // 
             txtCooler.BackColor = SystemColors.Window;
-            txtCooler.Location = new Point(1006, 61);
+            txtCooler.Location = new Point(1027, 98);
             txtCooler.Name = "txtCooler";
             txtCooler.ReadOnly = true;
             txtCooler.Size = new Size(52, 23);
@@ -2159,7 +2161,7 @@ namespace Transformer
             // TxtFactor
             // 
             TxtFactor.BackColor = SystemColors.Window;
-            TxtFactor.Location = new Point(1006, 39);
+            TxtFactor.Location = new Point(1027, 76);
             TxtFactor.Name = "TxtFactor";
             TxtFactor.ReadOnly = true;
             TxtFactor.Size = new Size(52, 23);
@@ -2167,9 +2169,9 @@ namespace Transformer
             // 
             // BtnLog1
             // 
-            BtnLog1.Location = new Point(555, 131);
+            BtnLog1.Location = new Point(601, 168);
             BtnLog1.Name = "BtnLog1";
-            BtnLog1.Size = new Size(57, 32);
+            BtnLog1.Size = new Size(61, 39);
             BtnLog1.TabIndex = 0;
             BtnLog1.Text = "Log";
             BtnLog1.UseVisualStyleBackColor = true;
@@ -2177,9 +2179,9 @@ namespace Transformer
             // 
             // BtnAcquire1
             // 
-            BtnAcquire1.Location = new Point(487, 133);
+            BtnAcquire1.Location = new Point(535, 168);
             BtnAcquire1.Name = "BtnAcquire1";
-            BtnAcquire1.Size = new Size(57, 32);
+            BtnAcquire1.Size = new Size(61, 39);
             BtnAcquire1.TabIndex = 0;
             BtnAcquire1.Text = "Aquire";
             BtnAcquire1.UseVisualStyleBackColor = true;
@@ -2187,7 +2189,7 @@ namespace Transformer
             // 
             // BtnHotLosses
             // 
-            BtnHotLosses.Location = new Point(4, 35);
+            BtnHotLosses.Location = new Point(4, 60);
             BtnHotLosses.Name = "BtnHotLosses";
             BtnHotLosses.Size = new Size(75, 23);
             BtnHotLosses.TabIndex = 0;
@@ -2197,7 +2199,7 @@ namespace Transformer
             // label12
             // 
             label12.AutoSize = true;
-            label12.Location = new Point(487, 35);
+            label12.Location = new Point(510, 72);
             label12.Name = "label12";
             label12.Size = new Size(87, 15);
             label12.TabIndex = 0;
@@ -2206,7 +2208,7 @@ namespace Transformer
             // label18
             // 
             label18.AutoSize = true;
-            label18.Location = new Point(689, 90);
+            label18.Location = new Point(730, 127);
             label18.Name = "label18";
             label18.Size = new Size(64, 15);
             label18.TabIndex = 0;
@@ -2215,7 +2217,7 @@ namespace Transformer
             // ChkCB
             // 
             ChkCB.AutoSize = true;
-            ChkCB.Location = new Point(892, 151);
+            ChkCB.Location = new Point(933, 188);
             ChkCB.Name = "ChkCB";
             ChkCB.Size = new Size(41, 19);
             ChkCB.TabIndex = 6;
@@ -2225,7 +2227,7 @@ namespace Transformer
             // chkWater
             // 
             chkWater.AutoSize = true;
-            chkWater.Location = new Point(1132, 127);
+            chkWater.Location = new Point(1117, 164);
             chkWater.Name = "chkWater";
             chkWater.Size = new Size(57, 19);
             chkWater.TabIndex = 6;
@@ -2235,7 +2237,7 @@ namespace Transformer
             // ChkNoCooler
             // 
             ChkNoCooler.AutoSize = true;
-            ChkNoCooler.Location = new Point(1132, 104);
+            ChkNoCooler.Location = new Point(1117, 141);
             ChkNoCooler.Name = "ChkNoCooler";
             ChkNoCooler.Size = new Size(80, 19);
             ChkNoCooler.TabIndex = 6;
@@ -2245,7 +2247,7 @@ namespace Transformer
             // ChkMB
             // 
             ChkMB.AutoSize = true;
-            ChkMB.Location = new Point(892, 128);
+            ChkMB.Location = new Point(933, 165);
             ChkMB.Name = "ChkMB";
             ChkMB.Size = new Size(44, 19);
             ChkMB.TabIndex = 6;
@@ -2255,7 +2257,7 @@ namespace Transformer
             // ChkPa
             // 
             ChkPa.AutoSize = true;
-            ChkPa.Location = new Point(1132, 61);
+            ChkPa.Location = new Point(1117, 98);
             ChkPa.Name = "ChkPa";
             ChkPa.Size = new Size(44, 19);
             ChkPa.TabIndex = 6;
@@ -2265,7 +2267,7 @@ namespace Transformer
             // ChkFiber
             // 
             ChkFiber.AutoSize = true;
-            ChkFiber.Location = new Point(892, 105);
+            ChkFiber.Location = new Point(933, 142);
             ChkFiber.Name = "ChkFiber";
             ChkFiber.Size = new Size(84, 19);
             ChkFiber.TabIndex = 6;
@@ -2275,7 +2277,7 @@ namespace Transformer
             // chkt4
             // 
             chkt4.AutoSize = true;
-            chkt4.Location = new Point(1132, 82);
+            chkt4.Location = new Point(1117, 119);
             chkt4.Name = "chkt4";
             chkt4.Size = new Size(39, 19);
             chkt4.TabIndex = 6;
@@ -2285,7 +2287,7 @@ namespace Transformer
             // ChkCooler
             // 
             ChkCooler.AutoSize = true;
-            ChkCooler.Location = new Point(892, 63);
+            ChkCooler.Location = new Point(933, 100);
             ChkCooler.Name = "ChkCooler";
             ChkCooler.Size = new Size(61, 19);
             ChkCooler.TabIndex = 6;
@@ -2295,7 +2297,7 @@ namespace Transformer
             // chkauto
             // 
             chkauto.AutoSize = true;
-            chkauto.Location = new Point(1132, 39);
+            chkauto.Location = new Point(1117, 76);
             chkauto.Name = "chkauto";
             chkauto.Size = new Size(52, 19);
             chkauto.TabIndex = 6;
@@ -2305,7 +2307,7 @@ namespace Transformer
             // Chkwti
             // 
             Chkwti.AutoSize = true;
-            Chkwti.Location = new Point(892, 83);
+            Chkwti.Location = new Point(933, 120);
             Chkwti.Name = "Chkwti";
             Chkwti.Size = new Size(70, 19);
             Chkwti.TabIndex = 6;
@@ -2316,7 +2318,7 @@ namespace Transformer
             // ChkFactor
             // 
             ChkFactor.AutoSize = true;
-            ChkFactor.Location = new Point(892, 40);
+            ChkFactor.Location = new Point(933, 77);
             ChkFactor.Name = "ChkFactor";
             ChkFactor.Size = new Size(80, 19);
             ChkFactor.TabIndex = 6;
@@ -2326,7 +2328,7 @@ namespace Transformer
             // label17
             // 
             label17.AutoSize = true;
-            label17.Location = new Point(689, 64);
+            label17.Location = new Point(702, 101);
             label17.Name = "label17";
             label17.Size = new Size(92, 15);
             label17.TabIndex = 0;
@@ -2335,7 +2337,7 @@ namespace Transformer
             // label16
             // 
             label16.AutoSize = true;
-            label16.Location = new Point(689, 37);
+            label16.Location = new Point(700, 74);
             label16.Name = "label16";
             label16.Size = new Size(94, 15);
             label16.TabIndex = 0;
@@ -2344,7 +2346,7 @@ namespace Transformer
             // label15
             // 
             label15.AutoSize = true;
-            label15.Location = new Point(689, 10);
+            label15.Location = new Point(681, 34);
             label15.Name = "label15";
             label15.Size = new Size(82, 15);
             label15.TabIndex = 0;
@@ -2353,7 +2355,7 @@ namespace Transformer
             // label11
             // 
             label11.AutoSize = true;
-            label11.Location = new Point(487, 9);
+            label11.Location = new Point(434, 33);
             label11.Name = "label11";
             label11.Size = new Size(100, 15);
             label11.TabIndex = 0;
@@ -2362,7 +2364,7 @@ namespace Transformer
             // ChkThirdTopOil
             // 
             ChkThirdTopOil.AutoSize = true;
-            ChkThirdTopOil.Location = new Point(216, 142);
+            ChkThirdTopOil.Location = new Point(216, 179);
             ChkThirdTopOil.Name = "ChkThirdTopOil";
             ChkThirdTopOil.Size = new Size(73, 19);
             ChkThirdTopOil.TabIndex = 1;
@@ -2371,42 +2373,42 @@ namespace Transformer
             // 
             // Txtll
             // 
-            Txtll.Location = new Point(606, 35);
+            Txtll.Location = new Point(611, 72);
             Txtll.Name = "Txtll";
             Txtll.Size = new Size(77, 23);
             Txtll.TabIndex = 4;
             // 
             // TxtFans
             // 
-            TxtFans.Location = new Point(792, 88);
+            TxtFans.Location = new Point(813, 125);
             TxtFans.Name = "TxtFans";
             TxtFans.Size = new Size(77, 23);
             TxtFans.TabIndex = 4;
             // 
             // TxtRadiators
             // 
-            TxtRadiators.Location = new Point(792, 61);
+            TxtRadiators.Location = new Point(813, 98);
             TxtRadiators.Name = "TxtRadiators";
             TxtRadiators.Size = new Size(77, 23);
             TxtRadiators.TabIndex = 4;
             // 
             // txtival
             // 
-            txtival.Location = new Point(792, 34);
+            txtival.Location = new Point(813, 71);
             txtival.Name = "txtival";
             txtival.Size = new Size(77, 23);
             txtival.TabIndex = 4;
             // 
             // Txtfreq
             // 
-            Txtfreq.Location = new Point(792, 8);
+            Txtfreq.Location = new Point(788, 32);
             Txtfreq.Name = "Txtfreq";
             Txtfreq.Size = new Size(77, 23);
             Txtfreq.TabIndex = 4;
             // 
             // Txtnll
             // 
-            Txtnll.Location = new Point(606, 9);
+            Txtnll.Location = new Point(598, 33);
             Txtnll.Name = "Txtnll";
             Txtnll.Size = new Size(77, 23);
             Txtnll.TabIndex = 4;
@@ -2415,7 +2417,7 @@ namespace Transformer
             // 
             CmbTap2.DropDownStyle = ComboBoxStyle.DropDownList;
             CmbTap2.FormattingEnabled = true;
-            CmbTap2.Location = new Point(606, 88);
+            CmbTap2.Location = new Point(611, 125);
             CmbTap2.Name = "CmbTap2";
             CmbTap2.Size = new Size(77, 23);
             CmbTap2.TabIndex = 9;
@@ -2424,7 +2426,7 @@ namespace Transformer
             // 
             cmbTap.DropDownStyle = ComboBoxStyle.DropDownList;
             cmbTap.FormattingEnabled = true;
-            cmbTap.Location = new Point(606, 63);
+            cmbTap.Location = new Point(611, 100);
             cmbTap.Name = "cmbTap";
             cmbTap.Size = new Size(77, 23);
             cmbTap.TabIndex = 9;
@@ -2432,7 +2434,7 @@ namespace Transformer
             // ChkExtTopOilRise
             // 
             ChkExtTopOilRise.AutoSize = true;
-            ChkExtTopOilRise.Location = new Point(124, 142);
+            ChkExtTopOilRise.Location = new Point(124, 179);
             ChkExtTopOilRise.Name = "ChkExtTopOilRise";
             ChkExtTopOilRise.Size = new Size(73, 19);
             ChkExtTopOilRise.TabIndex = 0;
@@ -2442,15 +2444,15 @@ namespace Transformer
             // comboBox1
             // 
             comboBox1.FormattingEnabled = true;
-            comboBox1.Location = new Point(316, 11);
+            comboBox1.Location = new Point(320, 35);
             comboBox1.Name = "comboBox1";
-            comboBox1.Size = new Size(128, 23);
+            comboBox1.Size = new Size(103, 23);
             comboBox1.TabIndex = 8;
             // 
             // CmbCTR
             // 
             CmbCTR.FormattingEnabled = true;
-            CmbCTR.Location = new Point(335, 141);
+            CmbCTR.Location = new Point(365, 178);
             CmbCTR.Name = "CmbCTR";
             CmbCTR.Size = new Size(100, 23);
             CmbCTR.TabIndex = 8;
@@ -2458,7 +2460,7 @@ namespace Transformer
             // CmbPTR
             // 
             CmbPTR.FormattingEnabled = true;
-            CmbPTR.Location = new Point(334, 113);
+            CmbPTR.Location = new Point(364, 150);
             CmbPTR.Name = "CmbPTR";
             CmbPTR.Size = new Size(100, 23);
             CmbPTR.TabIndex = 8;
@@ -2466,7 +2468,7 @@ namespace Transformer
             // label8
             // 
             label8.AutoSize = true;
-            label8.Location = new Point(21, 142);
+            label8.Location = new Point(6, 179);
             label8.Name = "label8";
             label8.Size = new Size(71, 15);
             label8.TabIndex = 0;
@@ -2475,7 +2477,7 @@ namespace Transformer
             // label10
             // 
             label10.AutoSize = true;
-            label10.Location = new Point(300, 142);
+            label10.Location = new Point(318, 179);
             label10.Name = "label10";
             label10.Size = new Size(29, 15);
             label10.TabIndex = 4;
@@ -2484,7 +2486,7 @@ namespace Transformer
             // label4
             // 
             label4.AutoSize = true;
-            label4.Location = new Point(19, 113);
+            label4.Location = new Point(12, 150);
             label4.Name = "label4";
             label4.Size = new Size(99, 15);
             label4.TabIndex = 0;
@@ -2493,7 +2495,7 @@ namespace Transformer
             // label9
             // 
             label9.AutoSize = true;
-            label9.Location = new Point(299, 115);
+            label9.Location = new Point(319, 152);
             label9.Name = "label9";
             label9.Size = new Size(28, 15);
             label9.TabIndex = 4;
@@ -2502,16 +2504,17 @@ namespace Transformer
             // label14
             // 
             label14.AutoSize = true;
-            label14.Location = new Point(487, 87);
+            label14.Location = new Point(510, 124);
             label14.Name = "label14";
             label14.Size = new Size(87, 15);
             label14.TabIndex = 2;
             label14.Text = "LV Tap Position";
+            label14.Click += label14_Click;
             // 
             // lblCooling
             // 
             lblCooling.AutoSize = true;
-            lblCooling.Location = new Point(233, 85);
+            lblCooling.Location = new Point(256, 125);
             lblCooling.Name = "lblCooling";
             lblCooling.Size = new Size(91, 15);
             lblCooling.TabIndex = 4;
@@ -2520,7 +2523,7 @@ namespace Transformer
             // label13
             // 
             label13.AutoSize = true;
-            label13.Location = new Point(487, 62);
+            label13.Location = new Point(506, 99);
             label13.Name = "label13";
             label13.Size = new Size(91, 15);
             label13.TabIndex = 2;
@@ -2529,7 +2532,7 @@ namespace Transformer
             // label7
             // 
             label7.AutoSize = true;
-            label7.Location = new Point(243, 65);
+            label7.Location = new Point(265, 91);
             label7.Name = "label7";
             label7.Size = new Size(82, 15);
             label7.TabIndex = 2;
@@ -2539,7 +2542,7 @@ namespace Transformer
             // 
             cmbCooling.DropDownStyle = ComboBoxStyle.DropDownList;
             cmbCooling.FormattingEnabled = true;
-            cmbCooling.Location = new Point(334, 84);
+            cmbCooling.Location = new Point(364, 122);
             cmbCooling.Name = "cmbCooling";
             cmbCooling.Size = new Size(142, 23);
             cmbCooling.TabIndex = 5;
@@ -2547,7 +2550,7 @@ namespace Transformer
             // lblShortCircuit
             // 
             lblShortCircuit.AutoSize = true;
-            lblShortCircuit.Location = new Point(243, 41);
+            lblShortCircuit.Location = new Point(271, 66);
             lblShortCircuit.Name = "lblShortCircuit";
             lblShortCircuit.Size = new Size(76, 15);
             lblShortCircuit.TabIndex = 2;
@@ -2556,7 +2559,7 @@ namespace Transformer
             // label6
             // 
             label6.AutoSize = true;
-            label6.Location = new Point(19, 88);
+            label6.Location = new Point(13, 125);
             label6.Name = "label6";
             label6.Size = new Size(98, 15);
             label6.TabIndex = 0;
@@ -2566,7 +2569,7 @@ namespace Transformer
             // 
             CmbShort.DropDownStyle = ComboBoxStyle.DropDownList;
             CmbShort.FormattingEnabled = true;
-            CmbShort.Location = new Point(334, 62);
+            CmbShort.Location = new Point(364, 90);
             CmbShort.Name = "CmbShort";
             CmbShort.Size = new Size(110, 23);
             CmbShort.TabIndex = 3;
@@ -2575,7 +2578,7 @@ namespace Transformer
             // 
             cmbShortCircuit.DropDownStyle = ComboBoxStyle.DropDownList;
             cmbShortCircuit.FormattingEnabled = true;
-            cmbShortCircuit.Location = new Point(334, 38);
+            cmbShortCircuit.Location = new Point(364, 61);
             cmbShortCircuit.Name = "cmbShortCircuit";
             cmbShortCircuit.Size = new Size(110, 23);
             cmbShortCircuit.TabIndex = 3;
@@ -2584,30 +2587,31 @@ namespace Transformer
             // 
             cmbSupply.DropDownStyle = ComboBoxStyle.DropDownList;
             cmbSupply.FormattingEnabled = true;
-            cmbSupply.Location = new Point(134, 38);
+            cmbSupply.Location = new Point(128, 61);
             cmbSupply.Name = "cmbSupply";
-            cmbSupply.Size = new Size(100, 23);
+            cmbSupply.Size = new Size(121, 23);
             cmbSupply.TabIndex = 1;
             // 
             // TxtTotalLoss
             // 
-            TxtTotalLoss.Location = new Point(134, 88);
+            TxtTotalLoss.Location = new Point(128, 120);
             TxtTotalLoss.Name = "TxtTotalLoss";
-            TxtTotalLoss.Size = new Size(100, 23);
+            TxtTotalLoss.Size = new Size(121, 23);
             TxtTotalLoss.TabIndex = 4;
             // 
             // cmbSuppVolt
             // 
             cmbSuppVolt.FormattingEnabled = true;
-            cmbSuppVolt.Location = new Point(134, 65);
+            cmbSuppVolt.Location = new Point(128, 90);
             cmbSuppVolt.Name = "cmbSuppVolt";
-            cmbSuppVolt.Size = new Size(100, 23);
+            cmbSuppVolt.Size = new Size(121, 23);
             cmbSuppVolt.TabIndex = 8;
+            cmbSuppVolt.SelectedIndexChanged += cmbSuppVolt_SelectedIndexChanged;
             // 
             // label5
             // 
             label5.AutoSize = true;
-            label5.Location = new Point(25, 66);
+            label5.Location = new Point(26, 91);
             label5.Name = "label5";
             label5.Size = new Size(85, 15);
             label5.TabIndex = 0;
@@ -2616,15 +2620,15 @@ namespace Transformer
             // cmbRatedCurrent
             // 
             cmbRatedCurrent.FormattingEnabled = true;
-            cmbRatedCurrent.Location = new Point(134, 113);
+            cmbRatedCurrent.Location = new Point(128, 150);
             cmbRatedCurrent.Name = "cmbRatedCurrent";
-            cmbRatedCurrent.Size = new Size(100, 23);
+            cmbRatedCurrent.Size = new Size(121, 23);
             cmbRatedCurrent.TabIndex = 7;
             // 
             // Supply
             // 
             Supply.AutoSize = true;
-            Supply.Location = new Point(83, 39);
+            Supply.Location = new Point(68, 62);
             Supply.Name = "Supply";
             Supply.Size = new Size(43, 15);
             Supply.TabIndex = 0;
@@ -2633,7 +2637,7 @@ namespace Transformer
             // cmbKey
             // 
             cmbKey.FormattingEnabled = true;
-            cmbKey.Location = new Point(134, 11);
+            cmbKey.Location = new Point(81, 35);
             cmbKey.Name = "cmbKey";
             cmbKey.Size = new Size(174, 23);
             cmbKey.TabIndex = 8;
@@ -2641,16 +2645,150 @@ namespace Transformer
             // label1
             // 
             label1.AutoSize = true;
-            label1.Location = new Point(66, 12);
+            label1.Location = new Point(13, 36);
             label1.Name = "label1";
             label1.Size = new Size(56, 15);
             label1.TabIndex = 0;
             label1.Text = "Test Type";
             // 
+            // PnlRated
+            // 
+            PnlRated.Controls.Add(BtnClosePnlRated);
+            PnlRated.Controls.Add(label25);
+            PnlRated.Controls.Add(label24);
+            PnlRated.Controls.Add(label23);
+            PnlRated.Controls.Add(Cmbratedcurr2d);
+            PnlRated.Controls.Add(Cmbratedcurr1d);
+            PnlRated.Controls.Add(label29);
+            PnlRated.Controls.Add(label27);
+            PnlRated.Controls.Add(Cmbratedvtg2d);
+            PnlRated.Controls.Add(label28);
+            PnlRated.Controls.Add(Cmbratedvtg1d);
+            PnlRated.Controls.Add(label26);
+            PnlRated.Location = new Point(780, 87);
+            PnlRated.Margin = new Padding(2, 1, 2, 1);
+            PnlRated.Name = "PnlRated";
+            PnlRated.Size = new Size(474, 86);
+            PnlRated.TabIndex = 10;
+            PnlRated.Visible = false;
+            // 
+            // BtnClosePnlRated
+            // 
+            BtnClosePnlRated.BackgroundImageLayout = ImageLayout.Stretch;
+            BtnClosePnlRated.Font = new Font("Microsoft Sans Serif", 11.25F, FontStyle.Bold);
+            BtnClosePnlRated.ForeColor = Color.DarkRed;
+            BtnClosePnlRated.Location = new Point(433, 4);
+            BtnClosePnlRated.Margin = new Padding(2, 1, 2, 1);
+            BtnClosePnlRated.Name = "BtnClosePnlRated";
+            BtnClosePnlRated.Size = new Size(29, 25);
+            BtnClosePnlRated.TabIndex = 4;
+            BtnClosePnlRated.Text = "X";
+            BtnClosePnlRated.UseVisualStyleBackColor = true;
+            BtnClosePnlRated.Click += BtnClosePnlRated_Click;
+            // 
+            // label25
+            // 
+            label25.AutoSize = true;
+            label25.Location = new Point(341, 11);
+            label25.Name = "label25";
+            label25.Size = new Size(19, 15);
+            label25.TabIndex = 0;
+            label25.Text = "LV";
+            // 
+            // label24
+            // 
+            label24.AutoSize = true;
+            label24.Location = new Point(16, 14);
+            label24.Name = "label24";
+            label24.Size = new Size(23, 15);
+            label24.TabIndex = 0;
+            label24.Text = "HV";
+            // 
+            // label23
+            // 
+            label23.AutoSize = true;
+            label23.Location = new Point(187, 5);
+            label23.Name = "label23";
+            label23.Size = new Size(99, 15);
+            label23.TabIndex = 0;
+            label23.Text = "Rated Parameters";
+            // 
+            // Cmbratedcurr2d
+            // 
+            Cmbratedcurr2d.DropDownStyle = ComboBoxStyle.DropDownList;
+            Cmbratedcurr2d.FormattingEnabled = true;
+            Cmbratedcurr2d.Location = new Point(373, 58);
+            Cmbratedcurr2d.Name = "Cmbratedcurr2d";
+            Cmbratedcurr2d.Size = new Size(97, 23);
+            Cmbratedcurr2d.TabIndex = 3;
+            // 
+            // Cmbratedcurr1d
+            // 
+            Cmbratedcurr1d.DropDownStyle = ComboBoxStyle.DropDownList;
+            Cmbratedcurr1d.FormattingEnabled = true;
+            Cmbratedcurr1d.Location = new Point(130, 60);
+            Cmbratedcurr1d.Name = "Cmbratedcurr1d";
+            Cmbratedcurr1d.Size = new Size(97, 23);
+            Cmbratedcurr1d.TabIndex = 3;
+            // 
+            // label29
+            // 
+            label29.AutoSize = true;
+            label29.Location = new Point(250, 60);
+            label29.Name = "label29";
+            label29.Size = new Size(99, 15);
+            label29.TabIndex = 2;
+            label29.Text = "Rated Current [A]";
+            // 
+            // label27
+            // 
+            label27.AutoSize = true;
+            label27.Location = new Point(8, 63);
+            label27.Name = "label27";
+            label27.Size = new Size(99, 15);
+            label27.TabIndex = 2;
+            label27.Text = "Rated Current [A]";
+            // 
+            // Cmbratedvtg2d
+            // 
+            Cmbratedvtg2d.DropDownStyle = ComboBoxStyle.DropDownList;
+            Cmbratedvtg2d.FormattingEnabled = true;
+            Cmbratedvtg2d.Location = new Point(373, 34);
+            Cmbratedvtg2d.Name = "Cmbratedvtg2d";
+            Cmbratedvtg2d.Size = new Size(97, 23);
+            Cmbratedvtg2d.TabIndex = 3;
+            // 
+            // label28
+            // 
+            label28.AutoSize = true;
+            label28.Location = new Point(250, 36);
+            label28.Name = "label28";
+            label28.Size = new Size(103, 15);
+            label28.TabIndex = 2;
+            label28.Text = "Rated Voltage [kV]";
+            // 
+            // Cmbratedvtg1d
+            // 
+            Cmbratedvtg1d.DropDownStyle = ComboBoxStyle.DropDownList;
+            Cmbratedvtg1d.FormattingEnabled = true;
+            Cmbratedvtg1d.Location = new Point(130, 36);
+            Cmbratedvtg1d.Name = "Cmbratedvtg1d";
+            Cmbratedvtg1d.Size = new Size(97, 23);
+            Cmbratedvtg1d.TabIndex = 3;
+            // 
+            // label26
+            // 
+            label26.AutoSize = true;
+            label26.Location = new Point(8, 38);
+            label26.Name = "label26";
+            label26.Size = new Size(103, 15);
+            label26.TabIndex = 2;
+            label26.Text = "Rated Voltage [kV]";
+            // 
             // chkTestPassed
             // 
             chkTestPassed.AutoSize = true;
-            chkTestPassed.Location = new Point(670, 530);
+            chkTestPassed.Location = new Point(672, 575);
             chkTestPassed.Name = "chkTestPassed";
             chkTestPassed.RightToLeft = RightToLeft.Yes;
             chkTestPassed.Size = new Size(150, 19);
@@ -2661,7 +2799,7 @@ namespace Transformer
             // label41
             // 
             label41.AutoSize = true;
-            label41.Location = new Point(393, 529);
+            label41.Location = new Point(395, 574);
             label41.Name = "label41";
             label41.Size = new Size(110, 15);
             label41.TabIndex = 0;
@@ -2670,7 +2808,7 @@ namespace Transformer
             // chkAccCriteria
             // 
             chkAccCriteria.AutoSize = true;
-            chkAccCriteria.Location = new Point(612, 532);
+            chkAccCriteria.Location = new Point(614, 577);
             chkAccCriteria.Name = "chkAccCriteria";
             chkAccCriteria.Size = new Size(15, 14);
             chkAccCriteria.TabIndex = 0;
@@ -2678,59 +2816,10 @@ namespace Transformer
             // 
             // txtAcceptance
             // 
-            txtAcceptance.Location = new Point(516, 528);
+            txtAcceptance.Location = new Point(518, 573);
             txtAcceptance.Name = "txtAcceptance";
             txtAcceptance.Size = new Size(77, 23);
             txtAcceptance.TabIndex = 4;
-            // 
-            // PnlFODetails
-            // 
-            PnlFODetails.Controls.Add(label56);
-            PnlFODetails.Controls.Add(BtnFODetOk);
-            PnlFODetails.Controls.Add(DGVFODetails);
-            PnlFODetails.Location = new Point(27, 331);
-            PnlFODetails.Name = "PnlFODetails";
-            PnlFODetails.Size = new Size(564, 241);
-            PnlFODetails.TabIndex = 11;
-            // 
-            // label56
-            // 
-            label56.AutoSize = true;
-            label56.Font = new Font("Microsoft Sans Serif", 11.25F, FontStyle.Bold);
-            label56.Location = new Point(206, 4);
-            label56.Name = "label56";
-            label56.Size = new Size(157, 18);
-            label56.TabIndex = 1;
-            label56.Text = "Fibre Optics Details";
-            // 
-            // BtnFODetOk
-            // 
-            BtnFODetOk.Location = new Point(6, 210);
-            BtnFODetOk.Name = "BtnFODetOk";
-            BtnFODetOk.Size = new Size(75, 23);
-            BtnFODetOk.TabIndex = 0;
-            BtnFODetOk.Text = "Okay";
-            BtnFODetOk.UseVisualStyleBackColor = true;
-            BtnFODetOk.Click += BtnBack1_Click;
-            // 
-            // DGVFODetails
-            // 
-            DGVFODetails.ColumnHeadersHeightSizeMode = DataGridViewColumnHeadersHeightSizeMode.AutoSize;
-            DGVFODetails.Columns.AddRange(new DataGridViewColumn[] { Column67, Column68 });
-            DGVFODetails.Location = new Point(13, 27);
-            DGVFODetails.Name = "DGVFODetails";
-            DGVFODetails.Size = new Size(470, 168);
-            DGVFODetails.TabIndex = 0;
-            // 
-            // Column67
-            // 
-            Column67.HeaderText = "F.O. No.";
-            Column67.Name = "Column67";
-            // 
-            // Column68
-            // 
-            Column68.HeaderText = "Details";
-            Column68.Name = "Column68";
             // 
             // _SSTab1_TabPage1
             // 
@@ -2745,7 +2834,7 @@ namespace Transformer
             _SSTab1_TabPage1.Location = new Point(4, 24);
             _SSTab1_TabPage1.Name = "_SSTab1_TabPage1";
             _SSTab1_TabPage1.Padding = new Padding(3);
-            _SSTab1_TabPage1.Size = new Size(1342, 616);
+            _SSTab1_TabPage1.Size = new Size(1342, 662);
             _SSTab1_TabPage1.TabIndex = 0;
             _SSTab1_TabPage1.Text = "Resistance Measurement";
             _SSTab1_TabPage1.UseVisualStyleBackColor = true;
@@ -3162,15 +3251,15 @@ namespace Transformer
             // 
             chart1.BorderlineColor = Color.Black;
             chart1.BorderlineDashStyle = ChartDashStyle.Solid;
-            chartArea1.Name = "ChartArea1";
-            chart1.ChartAreas.Add(chartArea1);
+            chartArea4.Name = "ChartArea1";
+            chart1.ChartAreas.Add(chartArea4);
             chart1.Location = new Point(604, 99);
             chart1.Name = "chart1";
-            series1.ChartArea = "ChartArea1";
-            series1.ChartType = SeriesChartType.Line;
-            series1.Color = Color.FromArgb(0, 192, 192);
-            series1.Name = "Series1";
-            chart1.Series.Add(series1);
+            series4.ChartArea = "ChartArea1";
+            series4.ChartType = SeriesChartType.Line;
+            series4.Color = Color.FromArgb(0, 192, 192);
+            series4.Name = "Series1";
+            chart1.Series.Add(series4);
             chart1.Size = new Size(567, 372);
             chart1.TabIndex = 4;
             chart1.Text = "Chart1";
@@ -3473,7 +3562,7 @@ namespace Transformer
             _SSTab1_TabPage2.Location = new Point(4, 24);
             _SSTab1_TabPage2.Name = "_SSTab1_TabPage2";
             _SSTab1_TabPage2.Padding = new Padding(3);
-            _SSTab1_TabPage2.Size = new Size(1342, 616);
+            _SSTab1_TabPage2.Size = new Size(1342, 662);
             _SSTab1_TabPage2.TabIndex = 1;
             _SSTab1_TabPage2.Text = "Temperature Determination";
             _SSTab1_TabPage2.UseVisualStyleBackColor = true;
@@ -3632,7 +3721,7 @@ namespace Transformer
             // dtpDate
             // 
             dtpDate.Format = DateTimePickerFormat.Short;
-            dtpDate.Location = new Point(1111, 10);
+            dtpDate.Location = new Point(1111, -2);
             dtpDate.Name = "dtpDate";
             dtpDate.Size = new Size(100, 23);
             dtpDate.TabIndex = 1;
@@ -3640,7 +3729,7 @@ namespace Transformer
             // comboBox2
             // 
             comboBox2.FormattingEnabled = true;
-            comboBox2.Location = new Point(894, 10);
+            comboBox2.Location = new Point(894, -2);
             comboBox2.Name = "comboBox2";
             comboBox2.Size = new Size(121, 23);
             comboBox2.TabIndex = 8;
@@ -3648,22 +3737,11 @@ namespace Transformer
             // label22
             // 
             label22.AutoSize = true;
-            label22.Location = new Point(796, 12);
+            label22.Location = new Point(796, 2);
             label22.Name = "label22";
             label22.Size = new Size(83, 15);
             label22.TabIndex = 0;
             label22.Text = "Ref. Standard :";
-            // 
-            // lblTitle
-            // 
-            lblTitle.Anchor = AnchorStyles.Top | AnchorStyles.Left | AnchorStyles.Right;
-            lblTitle.Font = new Font("Segoe UI", 12F, FontStyle.Bold);
-            lblTitle.Location = new Point(12, 9);
-            lblTitle.Name = "lblTitle";
-            lblTitle.Size = new Size(1927, 23);
-            lblTitle.TabIndex = 2;
-            lblTitle.Text = "Temperature Rise Test";
-            lblTitle.TextAlign = ContentAlignment.MiddleCenter;
             // 
             // GrpChannelSelect
             // 
@@ -3687,11 +3765,11 @@ namespace Transformer
             GrpChannelSelect.Controls.Add(label43);
             GrpChannelSelect.Controls.Add(Cmbch1);
             GrpChannelSelect.Controls.Add(label39);
-            GrpChannelSelect.Location = new Point(12, 96);
+            GrpChannelSelect.Location = new Point(443, 67);
             GrpChannelSelect.Margin = new Padding(2, 1, 2, 1);
             GrpChannelSelect.Name = "GrpChannelSelect";
             GrpChannelSelect.Padding = new Padding(2, 1, 2, 1);
-            GrpChannelSelect.Size = new Size(269, 299);
+            GrpChannelSelect.Size = new Size(302, 299);
             GrpChannelSelect.TabIndex = 3;
             GrpChannelSelect.TabStop = false;
             GrpChannelSelect.Text = "Channel Selection";
@@ -3709,7 +3787,7 @@ namespace Transformer
             // BtnOkChannel
             // 
             BtnOkChannel.Anchor = AnchorStyles.Top | AnchorStyles.Right;
-            BtnOkChannel.Location = new Point(125, 258);
+            BtnOkChannel.Location = new Point(158, 258);
             BtnOkChannel.Name = "BtnOkChannel";
             BtnOkChannel.Size = new Size(53, 30);
             BtnOkChannel.TabIndex = 6;
@@ -3720,6 +3798,7 @@ namespace Transformer
             // 
             Cmbch8.DropDownStyle = ComboBoxStyle.DropDownList;
             Cmbch8.FormattingEnabled = true;
+            Cmbch8.Items.AddRange(new object[] { "CH1", "CH2", "CH3", "CH4", "CH5", "CH6", "CH7", "CH8", "CH9", "CH10", "CH11", "CH12", "CH13", "CH14", "CH15", "CH16" });
             Cmbch8.Location = new Point(209, 108);
             Cmbch8.Name = "Cmbch8";
             Cmbch8.Size = new Size(45, 23);
@@ -3738,6 +3817,7 @@ namespace Transformer
             // 
             Cmbch6.DropDownStyle = ComboBoxStyle.DropDownList;
             Cmbch6.FormattingEnabled = true;
+            Cmbch6.Items.AddRange(new object[] { "CH1", "CH2", "CH3", "CH4", "CH5", "CH6", "CH7", "CH8", "CH9", "CH10", "CH11", "CH12", "CH13", "CH14", "CH15", "CH16" });
             Cmbch6.Location = new Point(209, 80);
             Cmbch6.Name = "Cmbch6";
             Cmbch6.Size = new Size(45, 23);
@@ -3756,6 +3836,7 @@ namespace Transformer
             // 
             Cmbch9.DropDownStyle = ComboBoxStyle.DropDownList;
             Cmbch9.FormattingEnabled = true;
+            Cmbch9.Items.AddRange(new object[] { "CH1", "CH2", "CH3", "CH4", "CH5", "CH6", "CH7", "CH8", "CH9", "CH10", "CH11", "CH12", "CH13", "CH14", "CH15", "CH16" });
             Cmbch9.Location = new Point(88, 134);
             Cmbch9.Name = "Cmbch9";
             Cmbch9.Size = new Size(45, 23);
@@ -3765,6 +3846,7 @@ namespace Transformer
             // 
             Cmbch4.DropDownStyle = ComboBoxStyle.DropDownList;
             Cmbch4.FormattingEnabled = true;
+            Cmbch4.Items.AddRange(new object[] { "CH1", "CH2", "CH3", "CH4", "CH5", "CH6", "CH7", "CH8", "CH9", "CH10", "CH11", "CH12", "CH13", "CH14", "CH15", "CH16" });
             Cmbch4.Location = new Point(209, 52);
             Cmbch4.Name = "Cmbch4";
             Cmbch4.Size = new Size(45, 23);
@@ -3774,6 +3856,7 @@ namespace Transformer
             // 
             Cmbch7.DropDownStyle = ComboBoxStyle.DropDownList;
             Cmbch7.FormattingEnabled = true;
+            Cmbch7.Items.AddRange(new object[] { "CH1", "CH2", "CH3", "CH4", "CH5", "CH6", "CH7", "CH8", "CH9", "CH10", "CH11", "CH12", "CH13", "CH14", "CH15", "CH16" });
             Cmbch7.Location = new Point(88, 106);
             Cmbch7.Name = "Cmbch7";
             Cmbch7.Size = new Size(45, 23);
@@ -3792,6 +3875,7 @@ namespace Transformer
             // 
             Cmbch5.DropDownStyle = ComboBoxStyle.DropDownList;
             Cmbch5.FormattingEnabled = true;
+            Cmbch5.Items.AddRange(new object[] { "CH1", "CH2", "CH3", "CH4", "CH5", "CH6", "CH7", "CH8", "CH9", "CH10", "CH11", "CH12", "CH13", "CH14", "CH15", "CH16" });
             Cmbch5.Location = new Point(88, 78);
             Cmbch5.Name = "Cmbch5";
             Cmbch5.Size = new Size(45, 23);
@@ -3810,6 +3894,7 @@ namespace Transformer
             // 
             Cmbch2.DropDownStyle = ComboBoxStyle.DropDownList;
             Cmbch2.FormattingEnabled = true;
+            Cmbch2.Items.AddRange(new object[] { "CH1", "CH2", "CH3", "CH4", "CH5", "CH6", "CH7", "CH8", "CH9", "CH10", "CH11", "CH12", "CH13", "CH14", "CH15", "CH16" });
             Cmbch2.Location = new Point(209, 23);
             Cmbch2.Name = "Cmbch2";
             Cmbch2.Size = new Size(45, 23);
@@ -3828,6 +3913,7 @@ namespace Transformer
             // 
             Cmbch3.DropDownStyle = ComboBoxStyle.DropDownList;
             Cmbch3.FormattingEnabled = true;
+            Cmbch3.Items.AddRange(new object[] { "CH1", "CH2", "CH3", "CH4", "CH5", "CH6", "CH7", "CH8", "CH9", "CH10", "CH11", "CH12", "CH13", "CH14", "CH15", "CH16" });
             Cmbch3.Location = new Point(88, 51);
             Cmbch3.Name = "Cmbch3";
             Cmbch3.Size = new Size(45, 23);
@@ -3864,6 +3950,7 @@ namespace Transformer
             // 
             Cmbch1.DropDownStyle = ComboBoxStyle.DropDownList;
             Cmbch1.FormattingEnabled = true;
+            Cmbch1.Items.AddRange(new object[] { "CH1", "CH2", "CH3", "CH4", "CH5", "CH6", "CH7", "CH8", "CH9", "CH10", "CH11", "CH12", "CH13", "CH14", "CH15", "CH16" });
             Cmbch1.Location = new Point(88, 23);
             Cmbch1.Name = "Cmbch1";
             Cmbch1.Size = new Size(45, 23);
@@ -3886,15 +3973,13 @@ namespace Transformer
             // 
             AutoScaleDimensions = new SizeF(7F, 15F);
             AutoScaleMode = AutoScaleMode.Font;
-            ClientSize = new Size(1316, 788);
-            Controls.Add(lblTitle);
+            ClientSize = new Size(1353, 788);
             Controls.Add(grpMain);
-            Controls.Add(GrpChannelSelect);
+            MaximizeBox = false;
             Name = "TemperatureRiseTestForm";
-            Padding = new Padding(2, 30, 2, 1);
+            Padding = new Padding(2, 24, 2, 1);
             StartPosition = FormStartPosition.CenterScreen;
             Text = "Temperature Rise Test";
-            WindowState = FormWindowState.Maximized;
             Load += TemperatureRiseTestForm_Load;
             grpMain.ResumeLayout(false);
             grpMain.PerformLayout();
@@ -3906,21 +3991,21 @@ namespace Transformer
             ((System.ComponentModel.ISupportInitialize)dgTrt).EndInit();
             panel3.ResumeLayout(false);
             panel3.PerformLayout();
+            PnlFODetails.ResumeLayout(false);
+            PnlFODetails.PerformLayout();
+            ((System.ComponentModel.ISupportInitialize)DGVFODetails).EndInit();
             pnlButtons.ResumeLayout(false);
             panel4.ResumeLayout(false);
             panel4.PerformLayout();
             panel1.ResumeLayout(false);
             panel1.PerformLayout();
-            PnlRated.ResumeLayout(false);
-            PnlRated.PerformLayout();
             PnlHotLosses.ResumeLayout(false);
             GrpHotLoss.ResumeLayout(false);
             GrpHotLoss.PerformLayout();
             panel7.ResumeLayout(false);
             panel7.PerformLayout();
-            PnlFODetails.ResumeLayout(false);
-            PnlFODetails.PerformLayout();
-            ((System.ComponentModel.ISupportInitialize)DGVFODetails).EndInit();
+            PnlRated.ResumeLayout(false);
+            PnlRated.PerformLayout();
             _SSTab1_TabPage1.ResumeLayout(false);
             PnlAutoWind.ResumeLayout(false);
             PnlAutoWind.PerformLayout();
@@ -4029,7 +4114,6 @@ namespace Transformer
         private System.Windows.Forms.Button BtnPrint1;
         private System.Windows.Forms.Button btnOk;
         private System.Windows.Forms.Button btnCancel;
-        private System.Windows.Forms.Label lblTitle;
         private System.Windows.Forms.ToolTip toolTip1;
         private Label label1;
         private Panel panel1;
@@ -4100,66 +4184,6 @@ namespace Transformer
         private ComboBox Cmbratedvtg2d;
         private Label label28;
         private Button BtnClosePnlRated;
-        private DataGridViewTextBoxColumn Column1;
-        private DataGridViewTextBoxColumn Column2;
-        private DataGridViewTextBoxColumn Column3;
-        private DataGridViewTextBoxColumn Column4;
-        private DataGridViewTextBoxColumn Column5;
-        private DataGridViewTextBoxColumn Column6;
-        private DataGridViewTextBoxColumn Column7;
-        private DataGridViewTextBoxColumn Column8;
-        private DataGridViewTextBoxColumn Column9;
-        private DataGridViewTextBoxColumn Column10;
-        private DataGridViewTextBoxColumn Column11;
-        private DataGridViewTextBoxColumn Column12;
-        private DataGridViewTextBoxColumn Column13;
-        private DataGridViewTextBoxColumn Column14;
-        private DataGridViewTextBoxColumn Column15;
-        private DataGridViewTextBoxColumn Column16;
-        private DataGridViewTextBoxColumn Column17;
-        private DataGridViewTextBoxColumn Column18;
-        private DataGridViewTextBoxColumn Column19;
-        private DataGridViewTextBoxColumn Column20;
-        private DataGridViewTextBoxColumn Column21;
-        private DataGridViewTextBoxColumn Column22;
-        private DataGridViewTextBoxColumn Column23;
-        private DataGridViewTextBoxColumn Column24;
-        private DataGridViewTextBoxColumn Column25;
-        private DataGridViewTextBoxColumn Column26;
-        private DataGridViewTextBoxColumn Column27;
-        private DataGridViewTextBoxColumn Column28;
-        private DataGridViewTextBoxColumn Column29;
-        private DataGridViewTextBoxColumn Column30;
-        private DataGridViewTextBoxColumn Column31;
-        private DataGridViewTextBoxColumn Column32;
-        private DataGridViewTextBoxColumn Column33;
-        private DataGridViewTextBoxColumn Column34;
-        private DataGridViewTextBoxColumn Column35;
-        private DataGridViewTextBoxColumn Column36;
-        private DataGridViewTextBoxColumn Column37;
-        private DataGridViewTextBoxColumn Column38;
-        private DataGridViewTextBoxColumn Column39;
-        private DataGridViewTextBoxColumn Column40;
-        private DataGridViewTextBoxColumn Column41;
-        private DataGridViewTextBoxColumn Column42;
-        private DataGridViewTextBoxColumn Column43;
-        private DataGridViewTextBoxColumn Column44;
-        private DataGridViewTextBoxColumn Column45;
-        private DataGridViewTextBoxColumn Column46;
-        private DataGridViewTextBoxColumn Column47;
-        private DataGridViewTextBoxColumn Column48;
-        private DataGridViewTextBoxColumn Column49;
-        private DataGridViewTextBoxColumn Column50;
-        private DataGridViewTextBoxColumn Column51;
-        private DataGridViewTextBoxColumn Column52;
-        private DataGridViewTextBoxColumn Column53;
-        private DataGridViewTextBoxColumn Column54;
-        private DataGridViewTextBoxColumn Column55;
-        private DataGridViewTextBoxColumn Column56;
-        private DataGridViewTextBoxColumn Column57;
-        private DataGridViewTextBoxColumn Column58;
-        private DataGridViewTextBoxColumn Column59;
-        private DataGridViewTextBoxColumn Column60;
         private GroupBox GrpTempDetails;
         private Panel PnlAutoWind;
         private Label LblPnlAutoWind;
@@ -4320,5 +4344,71 @@ namespace Transformer
         private Label lblHVConnection;
         private ComboBox cmbLVConnection;
         private ComboBox cmbHVConnection;
+        private ComboBox cmbSerialNumber;
+        private Label label59;
+        private ComboBox cmbLot;
+        private Label label58;
+        private ComboBox cmbTransformer;
+        private Label label57;
+        private DataGridViewTextBoxColumn Column1;
+        private DataGridViewTextBoxColumn Column2;
+        private DataGridViewTextBoxColumn Column3;
+        private DataGridViewTextBoxColumn Column4;
+        private DataGridViewTextBoxColumn Column5;
+        private DataGridViewTextBoxColumn Column6;
+        private DataGridViewTextBoxColumn Column7;
+        private DataGridViewTextBoxColumn Column8;
+        private DataGridViewTextBoxColumn Column9;
+        private DataGridViewTextBoxColumn Column10;
+        private DataGridViewTextBoxColumn Column11;
+        private DataGridViewTextBoxColumn Column12;
+        private DataGridViewTextBoxColumn Column13;
+        private DataGridViewTextBoxColumn Column14;
+        private DataGridViewTextBoxColumn Column15;
+        private DataGridViewTextBoxColumn Column16;
+        private DataGridViewTextBoxColumn Column17;
+        private DataGridViewTextBoxColumn Column18;
+        private DataGridViewTextBoxColumn Column19;
+        private DataGridViewTextBoxColumn Column20;
+        private DataGridViewTextBoxColumn Column21;
+        private DataGridViewTextBoxColumn Column22;
+        private DataGridViewTextBoxColumn Column23;
+        private DataGridViewTextBoxColumn Column24;
+        private DataGridViewTextBoxColumn Column25;
+        private DataGridViewTextBoxColumn Column26;
+        private DataGridViewTextBoxColumn Column27;
+        private DataGridViewTextBoxColumn Column28;
+        private DataGridViewTextBoxColumn Column29;
+        private DataGridViewTextBoxColumn Column30;
+        private DataGridViewTextBoxColumn Column31;
+        private DataGridViewTextBoxColumn Column32;
+        private DataGridViewTextBoxColumn Column33;
+        private DataGridViewTextBoxColumn Column34;
+        private DataGridViewTextBoxColumn Column35;
+        private DataGridViewTextBoxColumn Column36;
+        private DataGridViewTextBoxColumn Column37;
+        private DataGridViewTextBoxColumn Column38;
+        private DataGridViewTextBoxColumn Column39;
+        private DataGridViewTextBoxColumn Column40;
+        private DataGridViewTextBoxColumn Column41;
+        private DataGridViewTextBoxColumn Column42;
+        private DataGridViewTextBoxColumn Column43;
+        private DataGridViewTextBoxColumn Column44;
+        private DataGridViewTextBoxColumn Column45;
+        private DataGridViewTextBoxColumn Column46;
+        private DataGridViewTextBoxColumn Column47;
+        private DataGridViewTextBoxColumn Column48;
+        private DataGridViewTextBoxColumn Column49;
+        private DataGridViewTextBoxColumn Column50;
+        private DataGridViewTextBoxColumn Column51;
+        private DataGridViewTextBoxColumn Column52;
+        private DataGridViewTextBoxColumn Column53;
+        private DataGridViewTextBoxColumn Column54;
+        private DataGridViewTextBoxColumn Column55;
+        private DataGridViewTextBoxColumn Column56;
+        private DataGridViewTextBoxColumn Column57;
+        private DataGridViewTextBoxColumn Column58;
+        private DataGridViewTextBoxColumn Column59;
+        private DataGridViewTextBoxColumn Column60;
     }
 }
