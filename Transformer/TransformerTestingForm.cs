@@ -192,6 +192,8 @@ namespace Transformer
         private FrmHVMessageBox hvmsgBox;
         private FrmLVMessgaeBox msgbox;
         private int tcount;
+        private Label lblHvTestFailed;
+        private string _hvTestError = null;
         // strsql -- VB: used for raw SQL inserts into faultdata; UpdateData not in current project
         // private string strsql = string.Empty;
 
@@ -218,6 +220,21 @@ namespace Transformer
             pnlRight.Controls.Add(lblTrip2);
             lblTrip2.Location = new Point(10, 20);
             lblTrip2.BringToFront();
+
+            // Failure label shown on Test Selection screen when an HV test aborts with an exception
+            lblHvTestFailed = new Label
+            {
+                Visible = false,
+                AutoSize = false,
+                Size = new Size(417, 36),
+                ForeColor = Color.Red,
+                Font = new Font("Segoe UI", 10F, FontStyle.Bold),
+                TextAlign = ContentAlignment.MiddleCenter,
+                BackColor = Color.Transparent,
+                Location = new Point(109, 376)  // just below GrpSelectHV (109,137 + height 237 = 374)
+            };
+            pnlRight.Controls.Add(lblHvTestFailed);
+            lblHvTestFailed.BringToFront();
 
             pnlLeft.Controls.Add(lblconnect1);
             lblconnect1.Location = new Point(10, 60);
@@ -4975,6 +4992,9 @@ namespace Transformer
         {
             try
             {
+                _hvTestError = null;
+                lblHvTestFailed.Visible = false;
+
                 setHVGridColumns();
                 await LoadHVTestDataAsync();
                 GlobalState._TestNo2 = 0;
@@ -6980,66 +7000,118 @@ namespace Transformer
         private void ChkHV_PanelChanged(object sender, EventArgs e) => ApplyHVCheckboxPanelState();
 
         // ── HV test sequence respecting checkbox selections ───────────────────────
+
+        // True when emer or footswitch (dead_switch) or any hardware trip is active.
+        // The individual timer loops already stop themselves on these flags;
+        // this helper prevents the NEXT test from starting after an abort.
+        private bool HVSequenceShouldStop() =>
+            emer || !dead_switch || _system_curr || _system_volt || _over_load ||
+            GlobalState._HVTrip || GlobalState._LVTrip ||
+            _mcbcurrent || _mastercurrent;
+
         private async Task StartHVTestsWithCheckboxFilter()
         {
             try
             {
-                // No Load Loss
-                if (chkNoLoadLoss.Checked && !emer)
+                // No Load Loss — runs first; abort remaining tests on any trip/emergency
+                if (chkNoLoadLoss.Checked && !HVSequenceShouldStop())
                 {
-                    await Load_NLLData();
-                    _nllCts = new CancellationTokenSource();
-                    await Task.Run(() => TimerPLC_TickNLL(_nllCts.Token), _nllCts.Token);
+                    try
+                    {
+                        await Load_NLLData();
+                        _nllCts = new CancellationTokenSource();
+                        await Task.Run(() => TimerPLC_TickNLL(_nllCts.Token), _nllCts.Token);
+                    }
+                    catch (Exception ex)
+                    {
+                        _hvTestError = "No Load Loss Test stopped due to an error";
+                        _logger.LogError("NLL test exception", ex);
+                        return;
+                    }
                 }
 
-                // Load Loss
-                if (chkll.Checked && !emer)
+                // Load Loss — skipped if NLL was aborted by emer, footswitch, or exception
+                if (chkll.Checked && !HVSequenceShouldStop())
                 {
-                    await Load_LLData();
-                    _llCts = new CancellationTokenSource();
-                    await Task.Run(() => TimerPLC_Tick(_llCts.Token), _llCts.Token);
+                    try
+                    {
+                        await Load_LLData();
+                        _llCts = new CancellationTokenSource();
+                        await Task.Run(() => TimerPLC_Tick(_llCts.Token), _llCts.Token);
+                    }
+                    catch (Exception ex)
+                    {
+                        _hvTestError = "Load Loss Test stopped due to an error";
+                        _logger.LogError("LL test exception", ex);
+                        return;
+                    }
                 }
 
-                // IOV
-                if (chkiov.Checked && !emer)
+                // IOV — skipped if LL was aborted
+                if (chkiov.Checked && !HVSequenceShouldStop())
                 {
-                    await Load_IOVTData();
-                    _iovt = new CancellationTokenSource();
-                    await Task.Run(async () => await TimerPLC_IOVT_Tick(_iovt.Token), _iovt.Token);
+                    try
+                    {
+                        await Load_IOVTData();
+                        _iovt = new CancellationTokenSource();
+                        await Task.Run(async () => await TimerPLC_IOVT_Tick(_iovt.Token), _iovt.Token);
+                    }
+                    catch (Exception ex)
+                    {
+                        _hvTestError = "Induced Over Voltage Test stopped due to an error";
+                        _logger.LogError("IOVT test exception", ex);
+                        return;
+                    }
                 }
 
-                // HV Test
-                if (ChkHV.Checked && !emer)
+                // HV Test — skipped if IOV was aborted
+                if (ChkHV.Checked && !HVSequenceShouldStop())
                 {
-                    await LoadHVAsync();
-                    _hv = new CancellationTokenSource();
-                    await Task.Run(() => TimerHV(_hv.Token), _hv.Token);
+                    try
+                    {
+                        await LoadHVAsync();
+                        _hv = new CancellationTokenSource();
+                        await Task.Run(() => TimerHV(_hv.Token), _hv.Token);
+                    }
+                    catch (Exception ex)
+                    {
+                        _hvTestError = "High Voltage Test stopped due to an error";
+                        _logger.LogError("HV test exception", ex);
+                        return;
+                    }
                 }
             }
             catch (Exception ex)
             {
+                _hvTestError = "HV test sequence stopped due to an unexpected error";
                 _logger.LogError("StartHVTestsWithCheckboxFilter failed", ex);
             }
             finally
             {
-                // Redirect back to test selection screen when all tests complete or emer trips
-                if (InvokeRequired)
-                    BeginInvoke(() =>
-                    {
-                        pnlHV.Visible = false;
-                        GrpSelectHV.Visible = true;
-                        GrpSelectHV.BringToFront();
-                        if (pnlLvTests.Visible)
-                            PnlSelectTest1.Visible = true;
-                    });
-                else
+                // Always return to Test Selection screen — normal completion, emer/footswitch abort, or exception.
+                void ReturnToTestSelection()
                 {
                     pnlHV.Visible = false;
                     GrpSelectHV.Visible = true;
                     GrpSelectHV.BringToFront();
-                    if (pnlLvTests.Visible)
-                        PnlSelectTest1.Visible = true;
+                    PnlSelectTest1.Visible = true;
+
+                    if (!string.IsNullOrEmpty(_hvTestError))
+                    {
+                        lblHvTestFailed.Text = _hvTestError;
+                        lblHvTestFailed.Visible = true;
+                        lblHvTestFailed.BringToFront();
+                    }
+                    else
+                    {
+                        lblHvTestFailed.Visible = false;
+                    }
                 }
+
+                if (InvokeRequired)
+                    BeginInvoke(ReturnToTestSelection);
+                else
+                    ReturnToTestSelection();
             }
         }
 
