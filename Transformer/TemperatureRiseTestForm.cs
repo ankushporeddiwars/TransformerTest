@@ -39,6 +39,7 @@ namespace Transformer
         private readonly InstrumentSettingsService _instrumentSettingsService;
         private readonly ITblChanelRepository _chanelRepository;
         private readonly ILogger _logger;
+        private readonly ScannerService _scannerService;
         private int _tempId, _paId;
         private string _strFirstShutdown, _strSecondShutdown, _selectedShortCircuit;
         private double _windt, _windr;
@@ -195,7 +196,8 @@ namespace Transformer
             MasterDataService masterDataService,
             InstrumentSettingsService instrumentSettingsService,
             ITblChanelRepository chanelRepository,
-            ILogger logger)
+            ILogger logger,
+            ScannerService scannerService)
         {
             InitializeComponent();
             SetupMaterialDesign();
@@ -208,6 +210,7 @@ namespace Transformer
             _instrumentSettingsService = instrumentSettingsService;
             _chanelRepository = chanelRepository;
             _logger = logger;
+            _scannerService = scannerService;
 
             // Transformer / Lot / SerialNumber cascade
             cmbTransformer.SelectedIndexChanged += cmbTransformer_SelectedIndexChanged;
@@ -1304,9 +1307,6 @@ namespace Transformer
 
                 Thread.Sleep(250);
 
-                string strcon = UtilityClass.GetConfig("ConnectionString");
-                var con1 = new Microsoft.Data.SqlClient.SqlConnection(strcon);
-
                 string instName = _paInstrument?.InstrumentName ?? string.Empty;
 
                 if (instName == "Veer")
@@ -1364,23 +1364,50 @@ namespace Transformer
                 }
                 else
                 {
-                    // Power Analyser branch
-                    if (pa == null) pa = new Communication.PowerAnalyser(con1);
+                    // Power Analyser branch — pa is created once in SetupPowerAnalyser, reused each tick
+                    if (pa == null) return;
                     Application.DoEvents();
-                    pa.GetData();
+                    pa.GetData();                          // sends command; PA writes result to scanner table
                     Application.DoEvents();
-                    C1 = double.Parse(pa.C1); C2 = double.Parse(pa.C2); C3 = double.Parse(pa.C3);
-                    if (RatingUnit == "MVA")
+                    Thread.Sleep(250);                     // allow DB write to complete
+
+                    // Read from scanner table (same pattern as TransformerTestingForm.pa1)
+                    var scanner = _scannerService.GetLatestScannerAsync().GetAwaiter().GetResult();
+                    if (scanner == null) return;
+
+                    string instName2 = _paInstrument?.InstrumentName ?? string.Empty;
+                    bool isWT = instName2.Contains("YOKOGAWA") || instName2.Contains("WT");
+
+                    // Channel layout written by PowerAnalyserWT230.GetData_wt230:
+                    //   Ch1=V1, Ch2=V2, Ch3=V3, Ch4=Vrms, Ch5=I1, Ch6=I2, Ch7=I3,
+                    //   Ch8=Iavg, Ch9=W1, Ch10=W2, Ch11=W3, Ch13=Freq
+                    // Channel layout written by PowerAnalyser.GetData (basic):
+                    //   Ch1=V1, Ch2=V2, Ch3=V3, Ch4=C1, Ch5=C2, Ch6=C3,
+                    //   Ch7=W1, Ch8=W2, Ch9=W3, Ch10=Freq
+                    double scale = RatingUnit == "MVA" ? 1.0 / 1000.0 : 1.0;
+                    V1 = (scanner.Ch1 ?? 0) * scale;
+                    V2 = (scanner.Ch2 ?? 0) * scale;
+                    V3 = (scanner.Ch3 ?? 0) * scale;
+                    if (isWT)
                     {
-                        V1 = double.Parse(pa.V1) / 1000;
-                        W1 = double.Parse(pa.W1) / 1000;
+                        C1 = scanner.Ch5 ?? 0;
+                        C2 = scanner.Ch6 ?? 0;
+                        C3 = scanner.Ch7 ?? 0;
+                        W1 = (scanner.Ch9  ?? 0) * scale;
+                        W2 = (scanner.Ch10 ?? 0) * scale;
+                        W3 = (scanner.Ch11 ?? 0) * scale;
+                        frequency = scanner.Ch13 ?? 0;
                     }
                     else
                     {
-                        V1 = double.Parse(pa.V1);
-                        W1 = double.Parse(pa.W1);
+                        C1 = scanner.Ch4 ?? 0;
+                        C2 = scanner.Ch5 ?? 0;
+                        C3 = scanner.Ch6 ?? 0;
+                        W1 = (scanner.Ch7 ?? 0) * scale;
+                        W2 = (scanner.Ch8 ?? 0) * scale;
+                        W3 = (scanner.Ch9 ?? 0) * scale;
+                        frequency = scanner.Ch10 ?? 0;
                     }
-                    pa = null;
                 }
 
                 GetDataCnt = 0;
