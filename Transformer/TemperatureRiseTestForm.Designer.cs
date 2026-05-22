@@ -31,10 +31,10 @@ namespace Transformer
         private void InitializeComponent()
         {
             components = new System.ComponentModel.Container();
-            DataGridViewCellStyle dataGridViewCellStyle3 = new DataGridViewCellStyle();
-            DataGridViewCellStyle dataGridViewCellStyle4 = new DataGridViewCellStyle();
-            ChartArea chartArea2 = new ChartArea();
-            Series series2 = new Series();
+            DataGridViewCellStyle dataGridViewCellStyle1 = new DataGridViewCellStyle();
+            DataGridViewCellStyle dataGridViewCellStyle2 = new DataGridViewCellStyle();
+            ChartArea chartArea1 = new ChartArea();
+            Series series1 = new Series();
             grpMain = new GroupBox();
             lblDate = new Label();
             dtpDate = new DateTimePicker();
@@ -459,7 +459,7 @@ namespace Transformer
             lblDate.AutoSize = true;
             lblDate.Location = new Point(1037, 20);
             lblDate.Name = "lblDate";
-            lblDate.Size = new Size(61, 15);
+            lblDate.Size = new Size(60, 15);
             lblDate.TabIndex = 0;
             lblDate.Text = "Test Date :";
             // 
@@ -501,6 +501,7 @@ namespace Transformer
             // 
             // _SSTab1_TabPage0
             // 
+            _SSTab1_TabPage0.Controls.Add(GrpChannelSelect);
             _SSTab1_TabPage0.Controls.Add(GrpTempDetails);
             _SSTab1_TabPage0.Controls.Add(pnlButtons);
             _SSTab1_TabPage0.Controls.Add(panel4);
@@ -564,14 +565,14 @@ namespace Transformer
             dgTrt.AllowUserToResizeRows = false;
             dgTrt.BackgroundColor = Color.White;
             dgTrt.ColumnHeadersBorderStyle = DataGridViewHeaderBorderStyle.Single;
-            dataGridViewCellStyle3.Alignment = DataGridViewContentAlignment.MiddleCenter;
-            dataGridViewCellStyle3.BackColor = SystemColors.Control;
-            dataGridViewCellStyle3.Font = new Font("Segoe UI", 10F, FontStyle.Bold);
-            dataGridViewCellStyle3.ForeColor = SystemColors.WindowText;
-            dataGridViewCellStyle3.SelectionBackColor = SystemColors.Highlight;
-            dataGridViewCellStyle3.SelectionForeColor = SystemColors.HighlightText;
-            dataGridViewCellStyle3.WrapMode = DataGridViewTriState.True;
-            dgTrt.ColumnHeadersDefaultCellStyle = dataGridViewCellStyle3;
+            dataGridViewCellStyle1.Alignment = DataGridViewContentAlignment.MiddleCenter;
+            dataGridViewCellStyle1.BackColor = SystemColors.Control;
+            dataGridViewCellStyle1.Font = new Font("Segoe UI", 10F, FontStyle.Bold);
+            dataGridViewCellStyle1.ForeColor = SystemColors.WindowText;
+            dataGridViewCellStyle1.SelectionBackColor = SystemColors.Highlight;
+            dataGridViewCellStyle1.SelectionForeColor = SystemColors.HighlightText;
+            dataGridViewCellStyle1.WrapMode = DataGridViewTriState.True;
+            dgTrt.ColumnHeadersDefaultCellStyle = dataGridViewCellStyle1;
             dgTrt.ColumnHeadersHeight = 30;
             dgTrt.ColumnHeadersHeightSizeMode = DataGridViewColumnHeadersHeightSizeMode.DisableResizing;
             dgTrt.Columns.AddRange(new DataGridViewColumn[] { Column1, Column2, Column3, Column4, Column5, Column6, Column7, Column8, Column9, Column10, Column11, Column12, Column13, Column14, Column15, Column16, Column17, Column18, Column19, Column20, Column21, Column22, Column23, Column24, Column25, Column26, Column27, Column28, Column29, Column30, Column31, Column32, Column33, Column34, Column35, Column36, Column37, Column38, Column39, Column40, Column41, Column42, Column43, Column44, Column45, Column46, Column47, Column48, Column49, Column50, Column51, Column52, Column53, Column54, Column55, Column56, Column57, Column58, Column59, Column60 });
@@ -580,14 +581,14 @@ namespace Transformer
             dgTrt.GridColor = SystemColors.ControlDark;
             dgTrt.Location = new Point(9, 14);
             dgTrt.Name = "dgTrt";
-            dataGridViewCellStyle4.Alignment = DataGridViewContentAlignment.MiddleCenter;
-            dataGridViewCellStyle4.BackColor = SystemColors.Control;
-            dataGridViewCellStyle4.Font = new Font("Segoe UI", 12F, FontStyle.Bold);
-            dataGridViewCellStyle4.ForeColor = SystemColors.WindowText;
-            dataGridViewCellStyle4.SelectionBackColor = SystemColors.Highlight;
-            dataGridViewCellStyle4.SelectionForeColor = SystemColors.HighlightText;
-            dataGridViewCellStyle4.WrapMode = DataGridViewTriState.True;
-            dgTrt.RowHeadersDefaultCellStyle = dataGridViewCellStyle4;
+            dataGridViewCellStyle2.Alignment = DataGridViewContentAlignment.MiddleCenter;
+            dataGridViewCellStyle2.BackColor = SystemColors.Control;
+            dataGridViewCellStyle2.Font = new Font("Segoe UI", 12F, FontStyle.Bold);
+            dataGridViewCellStyle2.ForeColor = SystemColors.WindowText;
+            dataGridViewCellStyle2.SelectionBackColor = SystemColors.Highlight;
+            dataGridViewCellStyle2.SelectionForeColor = SystemColors.HighlightText;
+            dataGridViewCellStyle2.WrapMode = DataGridViewTriState.True;
+            dgTrt.RowHeadersDefaultCellStyle = dataGridViewCellStyle2;
             dgTrt.RowHeadersVisible = false;
             dgTrt.RowHeadersWidth = 100;
             dgTrt.RowHeadersWidthSizeMode = DataGridViewRowHeadersWidthSizeMode.DisableResizing;
@@ -1159,7 +1160,7 @@ namespace Transformer
             label32.AutoSize = true;
             label32.Location = new Point(96, 226);
             label32.Name = "label32";
-            label32.Size = new Size(85, 15);
+            label32.Size = new Size(84, 15);
             label32.TabIndex = 0;
             label32.Text = "Temp Rise [°C]";
             // 
@@ -1195,7 +1196,7 @@ namespace Transformer
             LblYrAvgVal.AutoSize = true;
             LblYrAvgVal.Location = new Point(479, 224);
             LblYrAvgVal.Name = "LblYrAvgVal";
-            LblYrAvgVal.Size = new Size(303, 15);
+            LblYrAvgVal.Size = new Size(302, 15);
             LblYrAvgVal.TabIndex = 2;
             LblYrAvgVal.Text = "Yearly Avg. Ambient Temp. for Hot Spot calculation [ºC]";
             // 
@@ -1472,7 +1473,7 @@ namespace Transformer
             label38.AutoSize = true;
             label38.Location = new Point(172, 8);
             label38.Name = "label38";
-            label38.Size = new Size(84, 15);
+            label38.Size = new Size(83, 15);
             label38.TabIndex = 0;
             label38.Text = "Total Page No.";
             // 
@@ -1568,7 +1569,6 @@ namespace Transformer
             panel1.Controls.Add(Supply);
             panel1.Controls.Add(cmbKey);
             panel1.Controls.Add(label1);
-            panel1.Controls.Add(GrpChannelSelect);
             panel1.Location = new Point(9, 4);
             panel1.Margin = new Padding(2, 1, 2, 1);
             panel1.Name = "panel1";
@@ -1756,7 +1756,7 @@ namespace Transformer
             label57.AutoSize = true;
             label57.Location = new Point(39, 9);
             label57.Name = "label57";
-            label57.Size = new Size(71, 15);
+            label57.Size = new Size(70, 15);
             label57.TabIndex = 11;
             label57.Text = "Transformer";
             // 
@@ -1869,7 +1869,7 @@ namespace Transformer
             opttl.AutoSize = true;
             opttl.Location = new Point(3, 3);
             opttl.Name = "opttl";
-            opttl.Size = new Size(68, 19);
+            opttl.Size = new Size(67, 19);
             opttl.TabIndex = 0;
             opttl.Text = "% Of TL";
             opttl.UseVisualStyleBackColor = true;
@@ -1905,7 +1905,7 @@ namespace Transformer
             label68.AutoSize = true;
             label68.Location = new Point(10, 217);
             label68.Name = "label68";
-            label68.Size = new Size(107, 15);
+            label68.Size = new Size(106, 15);
             label68.TabIndex = 9;
             label68.Text = "LL Specified For TR";
             // 
@@ -1914,7 +1914,7 @@ namespace Transformer
             label67.AutoSize = true;
             label67.Location = new Point(10, 193);
             label67.Name = "label67";
-            label67.Size = new Size(38, 15);
+            label67.Size = new Size(37, 15);
             label67.TabIndex = 9;
             label67.Text = "LL Tol";
             // 
@@ -1932,7 +1932,7 @@ namespace Transformer
             label65.AutoSize = true;
             label65.Location = new Point(10, 141);
             label65.Name = "label65";
-            label65.Size = new Size(156, 15);
+            label65.Size = new Size(154, 15);
             label65.TabIndex = 9;
             label65.Text = "LL Measured @ 75 @ TR Tap";
             // 
@@ -1941,7 +1941,7 @@ namespace Transformer
             label64.AutoSize = true;
             label64.Location = new Point(10, 86);
             label64.Name = "label64";
-            label64.Size = new Size(47, 15);
+            label64.Size = new Size(46, 15);
             label64.TabIndex = 9;
             label64.Text = "NLL Tol";
             // 
@@ -2182,7 +2182,7 @@ namespace Transformer
             checkBox14.AutoSize = true;
             checkBox14.Location = new Point(10, 358);
             checkBox14.Name = "checkBox14";
-            checkBox14.Size = new Size(166, 19);
+            checkBox14.Size = new Size(167, 19);
             checkBox14.TabIndex = 0;
             checkBox14.Text = "Guaranteed Auxilary losses";
             checkBox14.UseVisualStyleBackColor = true;
@@ -2192,7 +2192,7 @@ namespace Transformer
             checkBox18.AutoSize = true;
             checkBox18.Location = new Point(10, 334);
             checkBox18.Name = "checkBox18";
-            checkBox18.Size = new Size(148, 19);
+            checkBox18.Size = new Size(147, 19);
             checkBox18.TabIndex = 0;
             checkBox18.Text = "Losses Specified For TR";
             checkBox18.UseVisualStyleBackColor = true;
@@ -2212,7 +2212,7 @@ namespace Transformer
             checkBox21.AutoSize = true;
             checkBox21.Location = new Point(8, 279);
             checkBox21.Name = "checkBox21";
-            checkBox21.Size = new Size(138, 19);
+            checkBox21.Size = new Size(137, 19);
             checkBox21.TabIndex = 0;
             checkBox21.Text = "LL Considered For TR";
             checkBox21.UseVisualStyleBackColor = true;
@@ -2222,7 +2222,7 @@ namespace Transformer
             Check9.AutoSize = true;
             Check9.Location = new Point(10, 115);
             Check9.Name = "Check9";
-            Check9.Size = new Size(141, 19);
+            Check9.Size = new Size(140, 19);
             Check9.TabIndex = 0;
             Check9.Text = "NL Considered For TR";
             Check9.UseVisualStyleBackColor = true;
@@ -2251,7 +2251,7 @@ namespace Transformer
             label19.AutoSize = true;
             label19.Location = new Point(933, 34);
             label19.Name = "label19";
-            label19.Size = new Size(37, 15);
+            label19.Size = new Size(36, 15);
             label19.TabIndex = 2;
             label19.Text = "Time:";
             // 
@@ -2440,7 +2440,7 @@ namespace Transformer
             chkt4.AutoSize = true;
             chkt4.Location = new Point(1117, 119);
             chkt4.Name = "chkt4";
-            chkt4.Size = new Size(39, 19);
+            chkt4.Size = new Size(38, 19);
             chkt4.TabIndex = 6;
             chkt4.Text = "T4";
             chkt4.UseVisualStyleBackColor = true;
@@ -2470,7 +2470,7 @@ namespace Transformer
             Chkwti.AutoSize = true;
             Chkwti.Location = new Point(933, 120);
             Chkwti.Name = "Chkwti";
-            Chkwti.Size = new Size(70, 19);
+            Chkwti.Size = new Size(68, 19);
             Chkwti.TabIndex = 6;
             Chkwti.Text = "WTI/OTI";
             toolTip1.SetToolTip(Chkwti, "Winding Temprature Indicator / Oil Temprature Indicator");
@@ -2509,7 +2509,7 @@ namespace Transformer
             label15.AutoSize = true;
             label15.Location = new Point(726, 34);
             label15.Name = "label15";
-            label15.Size = new Size(82, 15);
+            label15.Size = new Size(81, 15);
             label15.TabIndex = 0;
             label15.Text = "Test Freq. (Hz)";
             // 
@@ -2527,7 +2527,7 @@ namespace Transformer
             ChkThirdTopOil.AutoSize = true;
             ChkThirdTopOil.Location = new Point(216, 179);
             ChkThirdTopOil.Name = "ChkThirdTopOil";
-            ChkThirdTopOil.Size = new Size(73, 19);
+            ChkThirdTopOil.Size = new Size(72, 19);
             ChkThirdTopOil.TabIndex = 1;
             ChkThirdTopOil.Text = "Top Oil 3";
             ChkThirdTopOil.UseVisualStyleBackColor = true;
@@ -2597,7 +2597,7 @@ namespace Transformer
             ChkExtTopOilRise.AutoSize = true;
             ChkExtTopOilRise.Location = new Point(124, 179);
             ChkExtTopOilRise.Name = "ChkExtTopOilRise";
-            ChkExtTopOilRise.Size = new Size(73, 19);
+            ChkExtTopOilRise.Size = new Size(72, 19);
             ChkExtTopOilRise.TabIndex = 0;
             ChkExtTopOilRise.Text = "Top Oil 2";
             ChkExtTopOilRise.UseVisualStyleBackColor = true;
@@ -2633,7 +2633,7 @@ namespace Transformer
             label8.AutoSize = true;
             label8.Location = new Point(6, 179);
             label8.Name = "label8";
-            label8.Size = new Size(71, 15);
+            label8.Size = new Size(70, 15);
             label8.TabIndex = 0;
             label8.Text = "Temprature ";
             // 
@@ -2642,7 +2642,7 @@ namespace Transformer
             label10.AutoSize = true;
             label10.Location = new Point(323, 179);
             label10.Name = "label10";
-            label10.Size = new Size(29, 15);
+            label10.Size = new Size(28, 15);
             label10.TabIndex = 4;
             label10.Text = "CTR";
             // 
@@ -2660,7 +2660,7 @@ namespace Transformer
             label9.AutoSize = true;
             label9.Location = new Point(324, 152);
             label9.Name = "label9";
-            label9.Size = new Size(28, 15);
+            label9.Size = new Size(27, 15);
             label9.TabIndex = 4;
             label9.Text = "PTR";
             // 
@@ -2669,7 +2669,7 @@ namespace Transformer
             label14.AutoSize = true;
             label14.Location = new Point(513, 125);
             label14.Name = "label14";
-            label14.Size = new Size(87, 15);
+            label14.Size = new Size(86, 15);
             label14.TabIndex = 2;
             label14.Text = "LV Tap Position";
             label14.Click += label14_Click;
@@ -2679,7 +2679,7 @@ namespace Transformer
             lblCooling.AutoSize = true;
             lblCooling.Location = new Point(261, 125);
             lblCooling.Name = "lblCooling";
-            lblCooling.Size = new Size(91, 15);
+            lblCooling.Size = new Size(90, 15);
             lblCooling.TabIndex = 4;
             lblCooling.Text = "Type of Cooling";
             // 
@@ -2688,7 +2688,7 @@ namespace Transformer
             label13.AutoSize = true;
             label13.Location = new Point(509, 91);
             label13.Name = "label13";
-            label13.Size = new Size(91, 15);
+            label13.Size = new Size(90, 15);
             label13.TabIndex = 2;
             label13.Text = "HV Tap Position";
             // 
@@ -2724,7 +2724,7 @@ namespace Transformer
             label6.AutoSize = true;
             label6.Location = new Point(12, 121);
             label6.Name = "label6";
-            label6.Size = new Size(98, 15);
+            label6.Size = new Size(97, 15);
             label6.TabIndex = 0;
             label6.Text = "Total Losses [kW]";
             // 
@@ -2810,7 +2810,7 @@ namespace Transformer
             label1.AutoSize = true;
             label1.Location = new Point(54, 37);
             label1.Name = "label1";
-            label1.Size = new Size(56, 15);
+            label1.Size = new Size(54, 15);
             label1.TabIndex = 0;
             label1.Text = "Test Type";
             // 
@@ -2836,11 +2836,11 @@ namespace Transformer
             GrpChannelSelect.Controls.Add(label43);
             GrpChannelSelect.Controls.Add(Cmbch1);
             GrpChannelSelect.Controls.Add(label39);
-            GrpChannelSelect.Location = new Point(481, 210);
+            GrpChannelSelect.Location = new Point(220, 1);
             GrpChannelSelect.Margin = new Padding(2, 1, 2, 1);
             GrpChannelSelect.Name = "GrpChannelSelect";
             GrpChannelSelect.Padding = new Padding(2, 1, 2, 1);
-            GrpChannelSelect.Size = new Size(302, 299);
+            GrpChannelSelect.Size = new Size(302, 245);
             GrpChannelSelect.TabIndex = 3;
             GrpChannelSelect.TabStop = false;
             GrpChannelSelect.Text = "Channel Selection";
@@ -2848,7 +2848,7 @@ namespace Transformer
             // 
             // BtnCancelChannel
             // 
-            BtnCancelChannel.Location = new Point(68, 258);
+            BtnCancelChannel.Location = new Point(74, 197);
             BtnCancelChannel.Name = "BtnCancelChannel";
             BtnCancelChannel.Size = new Size(53, 30);
             BtnCancelChannel.TabIndex = 0;
@@ -2858,7 +2858,7 @@ namespace Transformer
             // BtnOkChannel
             // 
             BtnOkChannel.Anchor = AnchorStyles.Top | AnchorStyles.Right;
-            BtnOkChannel.Location = new Point(158, 258);
+            BtnOkChannel.Location = new Point(189, 197);
             BtnOkChannel.Name = "BtnOkChannel";
             BtnOkChannel.Size = new Size(53, 30);
             BtnOkChannel.TabIndex = 6;
@@ -2938,7 +2938,7 @@ namespace Transformer
             label44.AutoSize = true;
             label44.Location = new Point(181, 51);
             label44.Name = "label44";
-            label44.Size = new Size(20, 15);
+            label44.Size = new Size(19, 15);
             label44.TabIndex = 0;
             label44.Text = "T4";
             // 
@@ -2995,7 +2995,7 @@ namespace Transformer
             label51.AutoSize = true;
             label51.Location = new Point(53, 80);
             label51.Name = "label51";
-            label51.Size = new Size(19, 15);
+            label51.Size = new Size(18, 15);
             label51.TabIndex = 0;
             label51.Text = "Ty";
             // 
@@ -3004,7 +3004,7 @@ namespace Transformer
             label40.AutoSize = true;
             label40.Location = new Point(181, 25);
             label40.Name = "label40";
-            label40.Size = new Size(20, 15);
+            label40.Size = new Size(19, 15);
             label40.TabIndex = 0;
             label40.Text = "T2";
             // 
@@ -3013,7 +3013,7 @@ namespace Transformer
             label43.AutoSize = true;
             label43.Location = new Point(52, 51);
             label43.Name = "label43";
-            label43.Size = new Size(20, 15);
+            label43.Size = new Size(19, 15);
             label43.TabIndex = 0;
             label43.Text = "T3";
             // 
@@ -3032,7 +3032,7 @@ namespace Transformer
             label39.AutoSize = true;
             label39.Location = new Point(52, 24);
             label39.Name = "label39";
-            label39.Size = new Size(20, 15);
+            label39.Size = new Size(19, 15);
             label39.TabIndex = 0;
             label39.Text = "T1";
             // 
@@ -3042,7 +3042,7 @@ namespace Transformer
             chkTestPassed.Location = new Point(672, 573);
             chkTestPassed.Name = "chkTestPassed";
             chkTestPassed.RightToLeft = RightToLeft.Yes;
-            chkTestPassed.Size = new Size(150, 19);
+            chkTestPassed.Size = new Size(149, 19);
             chkTestPassed.TabIndex = 0;
             chkTestPassed.Text = "Test Passed Satisfactory";
             chkTestPassed.UseVisualStyleBackColor = true;
@@ -3193,7 +3193,7 @@ namespace Transformer
             RdoTwoCh.Location = new Point(221, 5);
             RdoTwoCh.Margin = new Padding(2, 1, 2, 1);
             RdoTwoCh.Name = "RdoTwoCh";
-            RdoTwoCh.Size = new Size(94, 19);
+            RdoTwoCh.Size = new Size(93, 19);
             RdoTwoCh.TabIndex = 0;
             RdoTwoCh.TabStop = true;
             RdoTwoCh.Text = "Two Channel";
@@ -3416,7 +3416,7 @@ namespace Transformer
             label49.AutoSize = true;
             label49.Location = new Point(17, 33);
             label49.Name = "label49";
-            label49.Size = new Size(97, 15);
+            label49.Size = new Size(96, 15);
             label49.TabIndex = 3;
             label49.Text = "Enter Start Time :";
             // 
@@ -3503,15 +3503,15 @@ namespace Transformer
             // 
             chart1.BorderlineColor = Color.Black;
             chart1.BorderlineDashStyle = ChartDashStyle.Solid;
-            chartArea2.Name = "ChartArea1";
-            chart1.ChartAreas.Add(chartArea2);
+            chartArea1.Name = "ChartArea1";
+            chart1.ChartAreas.Add(chartArea1);
             chart1.Location = new Point(604, 99);
             chart1.Name = "chart1";
-            series2.ChartArea = "ChartArea1";
-            series2.ChartType = SeriesChartType.Line;
-            series2.Color = Color.FromArgb(0, 192, 192);
-            series2.Name = "Series1";
-            chart1.Series.Add(series2);
+            series1.ChartArea = "ChartArea1";
+            series1.ChartType = SeriesChartType.Line;
+            series1.Color = Color.FromArgb(0, 192, 192);
+            series1.Name = "Series1";
+            chart1.Series.Add(series1);
             chart1.Size = new Size(567, 372);
             chart1.TabIndex = 4;
             chart1.Text = "Chart1";
@@ -3732,7 +3732,7 @@ namespace Transformer
             label20.AutoSize = true;
             label20.Location = new Point(174, 20);
             label20.Name = "label20";
-            label20.Size = new Size(29, 15);
+            label20.Size = new Size(28, 15);
             label20.TabIndex = 16;
             label20.Text = "Tap:";
             // 
@@ -3962,7 +3962,7 @@ namespace Transformer
             label3_0.AutoSize = true;
             label3_0.Location = new Point(325, 22);
             label3_0.Name = "label3_0";
-            label3_0.Size = new Size(166, 15);
+            label3_0.Size = new Size(165, 15);
             label3_0.TabIndex = 2;
             label3_0.Text = "Mean Winding Temp Rise [°C]";
             // 
@@ -3971,7 +3971,7 @@ namespace Transformer
             label2.AutoSize = true;
             label2.Location = new Point(66, 19);
             label2.Name = "label2";
-            label2.Size = new Size(126, 15);
+            label2.Size = new Size(124, 15);
             label2.TabIndex = 1;
             label2.Text = "Top Oil Temp Rise [°C]";
             // 
