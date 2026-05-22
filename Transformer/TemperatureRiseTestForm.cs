@@ -39,6 +39,7 @@ namespace Transformer
         private readonly InstrumentSettingsService _instrumentSettingsService;
         private readonly ITblChanelRepository _chanelRepository;
         private readonly ILogger _logger;
+        private readonly ScannerService _scannerService;
         private int _tempId, _paId;
         private string _strFirstShutdown, _strSecondShutdown, _selectedShortCircuit;
         private double _windt, _windr;
@@ -70,7 +71,6 @@ namespace Transformer
         private bool _fromTabIndex1 = false;
         private System.Data.DataTable _dtTemp;
         private int _varTapTemp;
-        private DataSet _dsFetchPTCT;
         private bool _trtnl;
         private string _selectedMVA;
         private bool _flg;
@@ -196,7 +196,8 @@ namespace Transformer
             MasterDataService masterDataService,
             InstrumentSettingsService instrumentSettingsService,
             ITblChanelRepository chanelRepository,
-            ILogger logger)
+            ILogger logger,
+            ScannerService scannerService)
         {
             InitializeComponent();
             SetupMaterialDesign();
@@ -209,6 +210,7 @@ namespace Transformer
             _instrumentSettingsService = instrumentSettingsService;
             _chanelRepository = chanelRepository;
             _logger = logger;
+            _scannerService = scannerService;
 
             // Transformer / Lot / SerialNumber cascade
             cmbTransformer.SelectedIndexChanged += cmbTransformer_SelectedIndexChanged;
@@ -609,6 +611,40 @@ namespace Transformer
                 Timer1.Enabled = false;
                 Timer2.Enabled = false;
                 Timer4.Enabled = false;
+
+                if (isEdit)
+                {
+                    var ans = MessageBox.Show("Please save the test again before leaving.",
+                        "TTP", MessageBoxButtons.YesNo, MessageBoxIcon.Question);
+                    if (ans == DialogResult.No)
+                    {
+                        this.Hide();
+                        this.Close();
+                    }
+                    // Yes = stay on form; either way, do not proceed further
+                    return;
+                }
+
+                string lastListItem = list.Count > 0 ? list[list.Count - 1]?.ToString() ?? "" : "";
+                if (lastListItem != "Save" && lastListItem != "FrmLoad")
+                {
+                    if (BtnSave1.Enabled)
+                    {
+                        var ans = MessageBox.Show("Do you want to save Data?",
+                            "TTP", MessageBoxButtons.YesNo, MessageBoxIcon.Question);
+                        if (ans == DialogResult.Yes)
+                        {
+                            BtnSave1_Click(sender, e);
+                            if (isError) return;
+                        }
+                    }
+                }
+
+                if (pa != null)
+                {
+                    if (pa.MSComm1.IsOpen) { pa.MSComm1.Close(); pa.MSComm1.Dispose(); }
+                    pa = null;
+                }
                 this.Hide();
                 this.Close();
             }
@@ -619,102 +655,103 @@ namespace Transformer
             }
         }
 
-        private void BtnNew1_Click(object sender, EventArgs e)
+        private async void BtnNew1_Click(object sender, EventArgs e)
         {
             try
             {
                 list.Add("BtnNew1_Click");
-                // Clear Text and Visibility
+
                 cmbKey.Text = "";
                 cmbKey.Visible = false;
-                label1.Visible = false;
+                label19.Visible = false;
                 CmbShort.Text = "";
                 cmbSupply.Text = "";
                 cmbShortCircuit.Text = "";
                 cmbTap.Text = "";
                 cmbCooling.Text = "";
 
-                // Clear Grid
                 dgTrt.RowCount = 0;
 
                 Txtnll.Text = "";
                 Txtll.Text = "";
                 cmbRatedCurrent.Text = "";
+                cmbTap.Text = "";
                 CmbPTR.Text = "";
                 CmbCTR.Text = "";
 
-                // Clear Collections
                 CmbShort.Items.Clear();
                 cmbShortCircuit.Items.Clear();
                 CmbHSfact.Text = "";
 
-                // Logic for Dry Type
                 if (Drytype)
-                {
                     BtnShutDown.Enabled = true;
-                }
                 else
-                {
                     BtnShutDown.Visible = false;
-                }
-
                 BtnShutDown.Enabled = true;
+
                 rowidentifier = "B";
                 FlagNew = true;
 
-                // PT Master Data Binding
-                if (CTData != null)
+                // Reload PTR/CTR via MasterDataService, pre-select from parent TransformerTest
+                var ptData = (await _masterDataService.GetDropdownValuesAsync("PTRatio")).ToList();
+                var ctData = (await _masterDataService.GetDropdownValuesAsync("CTRatio")).ToList();
+
+                if (ptData.Any())
                 {
-                    UtilityClass.BindComboBox<Dropdown>(CmbCTR,
-                    (IList<Dropdown>)_masterDataService.GetDropdownValuesAsync("TransformerType"),
-                    "Value", "Id");
+                    CmbPTR.DataSource    = ptData;
+                    CmbPTR.ValueMember   = "Id";
+                    CmbPTR.DisplayMember = "Value";
+                    if (_transformerTest?.PTRatio > 0)
+                        CmbPTR.SelectedValue = _transformerTest.PTRatio;
+                    else
+                        CmbPTR.SelectedIndex = 0;
+                }
+                if (ctData.Any())
+                {
+                    CmbCTR.DataSource    = ctData;
+                    CmbCTR.ValueMember   = "Id";
+                    CmbCTR.DisplayMember = "Value";
+                    if (_transformerTest?.CTRatio > 0)
+                        CmbCTR.SelectedValue = _transformerTest.CTRatio;
+                    else
+                        CmbCTR.SelectedIndex = 0;
                 }
 
-                // CT Master Data Binding
-                if (PTData != null)
-                {
-                    UtilityClass.BindComboBox<Dropdown>(CmbPTR,
-                   (IList<Dropdown>)_masterDataService.GetDropdownValuesAsync("TransformerType"),
-                   "Value", "Id");
-                }
-
-                // Refreshing checkboxes (Added for bug No 4724)
-                // Hidden controls — reset commented out (see HideUnusedControls):
-                //Chkwti.Checked = false;
-                //ChkMB.Checked = false;
-                //ChkFactor.Checked = false;
-                //ChkCB.Checked = false;
+                // Reset visible checkboxes (hidden controls stay false by design)
                 ChkCooler.Checked = false;
-                chkauto.Checked = false;
-                //ChkPa.Checked = false;
-                //chkt4.Checked = false;
-                //ChkNoCooler.Checked = false;
-                //ChkFiber.Checked = false;
-                //chkWater.Checked = false;
-                //ChkExtTopOilRise.Checked = false;
-                //ChkThirdTopOil.Checked = false;
+                chkauto.Checked   = false;
 
-                // Map values from Module1 DataTables
-                //if (Module1.DTTParm.Rows.Count > 0)
-                // {
-                Txtfreq.Text = "Need to Setup DB Call"; //Convert.ToString(Module1.DTTParm.Rows[0]["freq"]);
-                                                        // }
+                // Freq from TTP parameters table
+                Txtfreq.Text = DTTParm?.Rows.Count > 0
+                    ? DTTParm.Rows[0]["freq"]?.ToString() ?? ""
+                    : "";
 
                 txtival.Text = "30";
-                //TxtRadiators.Text = "";    // hidden — see HideUnusedControls
-                //TxtFans.Text = "";         // hidden
-                txtCooler.Text = "";
+                txtCooler.Text    = "";
                 txtCooler.Visible = false;
             }
             catch (Exception ex)
             {
                 _logger.LogError("TemperatureRiseTestForm.BtnNew1_Click", ex);
+                MessageBox.Show(ex.Message);
             }
         }
+        private bool RequireCustomerSelected()
+        {
+            if (cmbSerialNumber.SelectedIndex < 0 || string.IsNullOrWhiteSpace(GlobalState.SerialNo1))
+            {
+                MessageBox.Show("Please select Transformer, Lot and Serial Number first.",
+                    "Customer Not Selected", MessageBoxButtons.OK, MessageBoxIcon.Warning);
+                return false;
+            }
+            return true;
+        }
+
         private async void BtnSave1_Click(object sender, EventArgs e)
         {
             try
             {
+                if (!RequireCustomerSelected()) return;
                 isError = false;
 
                 if (!ValidateSave(out var validationMessage))
@@ -1016,6 +1053,7 @@ namespace Transformer
         {
             try
             {
+                if (!RequireCustomerSelected()) return;
                 Timer1.Enabled = false;
 
                 if (_tempId == 46)
@@ -1058,6 +1096,7 @@ namespace Transformer
         {
             try
             {
+                if (!RequireCustomerSelected()) return;
                 // list.Add("BtnAcquire1_Click"); -- list not initialised in current arch; commented
 
                 // funInstID -- VB module function; not in current architecture
@@ -1268,9 +1307,6 @@ namespace Transformer
 
                 Thread.Sleep(250);
 
-                string strcon = UtilityClass.GetConfig("ConnectionString");
-                var con1 = new Microsoft.Data.SqlClient.SqlConnection(strcon);
-
                 string instName = _paInstrument?.InstrumentName ?? string.Empty;
 
                 if (instName == "Veer")
@@ -1328,23 +1364,50 @@ namespace Transformer
                 }
                 else
                 {
-                    // Power Analyser branch
-                    if (pa == null) pa = new Communication.PowerAnalyser(con1);
+                    // Power Analyser branch — pa is created once in SetupPowerAnalyser, reused each tick
+                    if (pa == null) return;
                     Application.DoEvents();
-                    pa.GetData();
+                    pa.GetData();                          // sends command; PA writes result to scanner table
                     Application.DoEvents();
-                    C1 = double.Parse(pa.C1); C2 = double.Parse(pa.C2); C3 = double.Parse(pa.C3);
-                    if (RatingUnit == "MVA")
+                    Thread.Sleep(250);                     // allow DB write to complete
+
+                    // Read from scanner table (same pattern as TransformerTestingForm.pa1)
+                    var scanner = _scannerService.GetLatestScannerAsync().GetAwaiter().GetResult();
+                    if (scanner == null) return;
+
+                    string instName2 = _paInstrument?.InstrumentName ?? string.Empty;
+                    bool isWT = instName2.Contains("YOKOGAWA") || instName2.Contains("WT");
+
+                    // Channel layout written by PowerAnalyserWT230.GetData_wt230:
+                    //   Ch1=V1, Ch2=V2, Ch3=V3, Ch4=Vrms, Ch5=I1, Ch6=I2, Ch7=I3,
+                    //   Ch8=Iavg, Ch9=W1, Ch10=W2, Ch11=W3, Ch13=Freq
+                    // Channel layout written by PowerAnalyser.GetData (basic):
+                    //   Ch1=V1, Ch2=V2, Ch3=V3, Ch4=C1, Ch5=C2, Ch6=C3,
+                    //   Ch7=W1, Ch8=W2, Ch9=W3, Ch10=Freq
+                    double scale = RatingUnit == "MVA" ? 1.0 / 1000.0 : 1.0;
+                    V1 = (scanner.Ch1 ?? 0) * scale;
+                    V2 = (scanner.Ch2 ?? 0) * scale;
+                    V3 = (scanner.Ch3 ?? 0) * scale;
+                    if (isWT)
                     {
-                        V1 = double.Parse(pa.V1) / 1000;
-                        W1 = double.Parse(pa.W1) / 1000;
+                        C1 = scanner.Ch5 ?? 0;
+                        C2 = scanner.Ch6 ?? 0;
+                        C3 = scanner.Ch7 ?? 0;
+                        W1 = (scanner.Ch9  ?? 0) * scale;
+                        W2 = (scanner.Ch10 ?? 0) * scale;
+                        W3 = (scanner.Ch11 ?? 0) * scale;
+                        frequency = scanner.Ch13 ?? 0;
                     }
                     else
                     {
-                        V1 = double.Parse(pa.V1);
-                        W1 = double.Parse(pa.W1);
+                        C1 = scanner.Ch4 ?? 0;
+                        C2 = scanner.Ch5 ?? 0;
+                        C3 = scanner.Ch6 ?? 0;
+                        W1 = (scanner.Ch7 ?? 0) * scale;
+                        W2 = (scanner.Ch8 ?? 0) * scale;
+                        W3 = (scanner.Ch9 ?? 0) * scale;
+                        frequency = scanner.Ch10 ?? 0;
                     }
-                    pa = null;
                 }
 
                 GetDataCnt = 0;
@@ -1619,6 +1682,7 @@ namespace Transformer
         private void dgTrt_CellEndEdit(object sender, DataGridViewCellEventArgs e)
         {
             if (e.RowIndex < 0) return;
+            if (!_boolFormLoad) return;
 
             try
             {
@@ -1643,11 +1707,8 @@ namespace Transformer
                     double t1 = ParseDouble(row.Cells[(int)ColumnIndex.t1_4].Value?.ToString());
                     double t2 = ParseDouble(row.Cells[(int)ColumnIndex.t2_5].Value?.ToString());
                     double t3 = ParseDouble(row.Cells[(int)ColumnIndex.t3_6].Value?.ToString());
-                    double t4 = ParseDouble(row.Cells[(int)ColumnIndex.t4_7].Value?.ToString());
-                    // chkt4 hidden — always use 3-sensor average
-                    //double t4 = ParseDouble(row.Cells[(int)ColumnIndex.t4_7].Value?.ToString());
-                    //double avg = chkt4.Checked ? (t1 + t2 + t3 + t4) / 4.0 : (t1 + t2 + t3) / 3.0;
-                    double avg = (t1 + t2 + t3 + t4) / 4.0;
+                    // chkt4 hidden — always use 3-sensor average (VB: If chkt4.Visible Then /4 Else /3)
+                    double avg = (t1 + t2 + t3) / 3.0;
                     row.Cells[(int)ColumnIndex.tAvg_8].Value = avg.ToString("#0.#0");
 
                     double topOil = ParseDouble(row.Cells[(int)ColumnIndex.TOPOil_13].Value?.ToString());
@@ -1733,6 +1794,17 @@ namespace Transformer
                         ? (PTCT ? ct2 : ct2 * ctr)
                         : (PTCT ? (ct2 + ct3 + w1c) / 3.0 : (ct2 + ct3 + w1c) * ctr / 3.0);
                     row.Cells[(int)ColumnIndex.AVGA_3].Value = avga.ToString("###0.##0");
+
+                    // Detect over-rated condition (VB: ByPassDownRated = True)
+                    if (e.RowIndex >= 3)
+                    {
+                        if (double.TryParse(cmbRatedCurrent.Text, NumberStyles.Any, CultureInfo.InvariantCulture, out double ratedCurr)
+                            && ratedCurr > 0 && avga / ratedCurr > 1)
+                        {
+                            ByPassDownRated = true;
+                            BtnDownRated.Visible = true;
+                        }
+                    }
                 }
 
                 // ── Block 8: TOPOil/TopOil2/TopOil3 → AvgTopOil (multi-scanner) ──────
@@ -1747,16 +1819,9 @@ namespace Transformer
                         double topOil3 = ParseDouble(row.Cells[(int)ColumnIndex.TopOil3_13_55].Value?.ToString());
                         double tAvg = ParseDouble(row.Cells[(int)ColumnIndex.tAvg_8].Value?.ToString());
 
-                        // ChkExtTopOilRise/ChkThirdTopOil hidden — always use single top-oil
-                        //if (ChkExtTopOilRise.Checked && ChkThirdTopOil.Checked) { ... }
-                        //else if (ChkExtTopOilRise.Checked && !ChkThirdTopOil.Checked) { ... }
-                        //else
-                        {
-                            if (Drytype && comboBox1.Text == "NL")
-                                row.Cells[(int)ColumnIndex.TOPOILRISE_14].Value = (topOil - tAvg).ToString("##0.#0");
-                            else
-                                row.Cells[(int)ColumnIndex.TOPOILRISE_14].Value = (topOil - tAvg).ToString("##0.#0");
-                        }
+                        // ChkExtTopOilRise/ChkThirdTopOil hidden — AvgTopOil always equals TopOil (VB: else branch)
+                        row.Cells[(int)ColumnIndex.AvgTopOil_13_56].Value = topOil.ToString("##0.#0");
+                        row.Cells[(int)ColumnIndex.TOPOILRISE_14].Value = (topOil - tAvg).ToString("##0.#0");
                     }
                 }
 
@@ -3229,7 +3294,7 @@ namespace Transformer
         {
             try
             {
-                // list.Add -- not initialised in current arch
+                if (!RequireCustomerSelected()) return;
 
                 // VB: ratedcap1 = Cooling (resolved master-data string, e.g. "AN", "ONAN", "ONAF")
                 // ratedcap2 is always "" per mapping → treat as empty
@@ -3908,6 +3973,7 @@ namespace Transformer
         {
             try
             {
+                if (!RequireCustomerSelected()) return;
                 list.Add("BtnDelRow1_Click");
                 x = 0;
                 if (dgTrt.RowCount == 1)
@@ -3982,6 +4048,7 @@ namespace Transformer
         {
             try
             {
+                if (!RequireCustomerSelected()) return;
                 list.Add("BtnDownRated_Click");
                 if (ByPassDownRated)
                 {
@@ -4103,6 +4170,7 @@ namespace Transformer
         {
             try
             {
+                if (!RequireCustomerSelected()) return;
                 list.Add("BtnShutDown_Click");
                 if (TrafoType == "13")
                 {
@@ -4124,6 +4192,7 @@ namespace Transformer
         {
             try
             {
+                if (!RequireCustomerSelected()) return;
                 list.Add("BtnProcedure_Click");
                 // Dim obj As New FrmProcedure - commented as FrmProcedure not in current arch
                 // obj.ShowDialog();
@@ -4139,6 +4208,7 @@ namespace Transformer
         {
             try
             {
+                if (!RequireCustomerSelected()) return;
                 list.Add("BtnDiagram_Click"); // Added by Rohini on 11 Jan 2018 to maintain the list of events fired in Form
                 isEdit = true;
                 //TestKey = cmbKey.Text;
@@ -4153,6 +4223,7 @@ namespace Transformer
 
         private void BtnBrowse1_Click(object sender, EventArgs e)
         {
+            if (!RequireCustomerSelected()) return;
             list.Add("BtnBrowse1_Click"); // Added by Rohini on 11 Jan 2018 to maintain the list of events fired in Form
             _hshCells.Clear();
             _hshCells.Add(1, "A");
@@ -4808,6 +4879,7 @@ namespace Transformer
         {
             try
             {
+                if (!RequireCustomerSelected()) return;
                 if (dgTrt.Rows.Count > 1 && !string.IsNullOrWhiteSpace(txtival.Text))
                 {
                     var prevRow = dgTrt.Rows[dgTrt.Rows.Count - 2];
@@ -5113,6 +5185,12 @@ namespace Transformer
         {
             try
             {
+                if (SSTab1.SelectedIndex != 0 && !RequireCustomerSelected())
+                {
+                    SSTab1.SelectedIndex = 0;
+                    return;
+                }
+
                 if (SSTab1.SelectedIndex == 2 && _fromTabIndex1)
                 {
                     // ── Tab 3: Temperature Determination (arrived from Tab 2) ─────────────
@@ -6079,6 +6157,7 @@ namespace Transformer
         {
             try
             {
+                if (!RequireCustomerSelected()) return;
                 list.Add("BtnAddRow2_Click");
 
                 // Default interval to 30 if Txtres is not yet filled
@@ -6119,6 +6198,7 @@ namespace Transformer
         {
             try
             {
+                if (!RequireCustomerSelected()) return;
                 if (dgTrt2.Rows.Count > 1)
                 {
                     int lastDataRow = dgTrt2.Rows.Count - 1;
@@ -6138,6 +6218,7 @@ namespace Transformer
         {
             try
             {
+                if (!RequireCustomerSelected()) return;
                 int n = 0;
                 double xa = 0, ya = 0, xy = 0, xsa = 0, xsya = 0, xca = 0, xfa = 0;
 
@@ -6260,6 +6341,7 @@ namespace Transformer
         {
             try
             {
+                if (!RequireCustomerSelected()) return;
                 list.Add("BtnGraph2_Click");
                 if (dgTrt2.RowCount == 0) return;
 
@@ -6421,6 +6503,7 @@ namespace Transformer
 
         private async void BtnSave2_Click(object sender, EventArgs e)
         {
+            if (!RequireCustomerSelected()) return;
             list.Add("BtnSave2_Click");
             UseWaitCursor = true;
             try
@@ -6676,12 +6759,16 @@ namespace Transformer
         {
             try
             {
-                if (BtnSave2.Enabled && dgTrt2.Rows.Count > 1)
+                list.Add("BtnBack2_Click");
+                if (BtnSave2.Enabled)
                 {
-                    var result = MessageBox.Show("Save resistance extrapolation before going back?", "Save?",
-                        MessageBoxButtons.YesNo, MessageBoxIcon.Question);
-                    if (result == DialogResult.Yes)
-                        BtnSave2_Click(sender, e);
+                    var ans = MessageBox.Show("Do you want to save Data?",
+                        "TTP", MessageBoxButtons.YesNo, MessageBoxIcon.Question);
+                    if (ans == DialogResult.Yes)
+                    {
+                        BtnSave2_Click(sender, new EventArgs());
+                        if (isError) return;
+                    }
                 }
                 SSTab1.SelectedIndex = 0;
             }
@@ -6689,6 +6776,7 @@ namespace Transformer
             {
                 SSTab1.SelectedIndex = 0;
                 _logger.LogError("TemperatureRiseTestForm.BtnBack2_Click", ex);
+                MessageBox.Show(ex.Message);
             }
         }
 
@@ -6696,6 +6784,7 @@ namespace Transformer
         {
             try
             {
+                if (!RequireCustomerSelected()) return;
                 MessageBox.Show("Print Tab 2 report — wire to ReportViewer.",
                     "Not Implemented", MessageBoxButtons.OK, MessageBoxIcon.Information);
             }
@@ -6768,6 +6857,7 @@ namespace Transformer
         {
             try
             {
+                if (!RequireCustomerSelected()) return;
                 pnlStartTime.Visible = false;
                 _acquireStartTime2 = DateTime.Now;
 
@@ -6967,6 +7057,7 @@ namespace Transformer
 
         private void BtnResetGraph2_Click(object sender, EventArgs e)
         {
+            if (!RequireCustomerSelected()) return;
             list.Add("BtnResetGraph2_Click");
             BtnGraph2_Click(sender, new EventArgs());
         }
@@ -6975,6 +7066,7 @@ namespace Transformer
         {
             try
             {
+                if (!RequireCustomerSelected()) return;
                 list.Add("BtnLog2_Click");
 
                 // autotrolley=True branch is always False — skipped entirely
@@ -7021,6 +7113,7 @@ namespace Transformer
         {
             try
             {
+                if (!RequireCustomerSelected()) return;
                 if (_flagAcquire2)
                 {
                     Timer2.Enabled = false;
@@ -7166,6 +7259,7 @@ namespace Transformer
         {
             try
             {
+                if (!RequireCustomerSelected()) return;
                 list.Add("btnBrowseData_Click");
                 if (cmbWinding.Text == "")
                 {
@@ -7185,6 +7279,7 @@ namespace Transformer
         {
             try
             {
+                if (!RequireCustomerSelected()) return;
                 list.Add("BtnChange_Click");
 
                 if (!_flagExtrapolate)
@@ -7281,6 +7376,7 @@ namespace Transformer
         {
             try
             {
+                if (!RequireCustomerSelected()) return;
                 list.Add("BtnOkAutoWind_Click");
 
                 var reInstrument = _allInstruments
@@ -7664,6 +7760,7 @@ namespace Transformer
         {
             try
             {
+                if (!RequireCustomerSelected()) return;
                 string testKey = cmbKey.Text.Trim();
                 var tests = await _temperatureRiseTestRepository.GetByTransformerTestIdAsync(GlobalState.BulkMainID);
                 var header = tests.FirstOrDefault(t =>
@@ -7737,19 +7834,13 @@ namespace Transformer
         {
             try
             {
-                if (dgTrt3.Rows.Count > 0)
-                {
-                    var result = MessageBox.Show("Save temperature determination before going back?", "Save?",
-                        MessageBoxButtons.YesNo, MessageBoxIcon.Question);
-                    if (result == DialogResult.Yes)
-                        BtnSave3_Click(sender, e);
-                }
-                SSTab1.SelectedIndex = 1;
+                list.Add("BtnBack3_Click");
+                SSTab1.SelectedIndex = 0;
             }
             catch (Exception ex)
             {
-                SSTab1.SelectedIndex = 1;
                 _logger.LogError("TemperatureRiseTestForm.BtnBack3_Click", ex);
+                MessageBox.Show(ex.Message);
             }
         }
 
@@ -7757,6 +7848,7 @@ namespace Transformer
         {
             try
             {
+                if (!RequireCustomerSelected()) return;
                 list.Add("BtnPrint3_Click");
 
                 // -- Update TemperatureDetermination page-number settings --
@@ -8148,6 +8240,7 @@ namespace Transformer
         {
             try
             {
+                if (!RequireCustomerSelected()) return;
                 list.Add("BtnShowRatedP_Click");
                 if (BtnShowRatedP.Text.Contains("Show"))
                 {
@@ -8169,6 +8262,7 @@ namespace Transformer
         {
             try
             {
+                if (!RequireCustomerSelected()) return;
                 list.Add("BtnFODetails_Click");
                 PnlFODetails.Visible = true;
                 DGVFODetails.Columns[0].DefaultCellStyle.Alignment = DataGridViewContentAlignment.MiddleCenter;
@@ -8202,6 +8296,7 @@ namespace Transformer
         {
             try
             {
+                if (!RequireCustomerSelected()) return;
                 list.Add("btnUploadImage_Click");
                 isEdit = true;
                 openFileDialog1.Filter = "Adobe Pdf Files (*.pdf)|*.pdf|JPEG|*.jpeg;*.jpg;*.jpe;*.jfif|PNG|*.png|GIF|*.gif|BITMAP|*.bmp|TIFF|*.tif;*.tiff|HEIC|*.heic";
