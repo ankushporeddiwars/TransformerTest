@@ -1363,18 +1363,23 @@ namespace Transformer
                     // Power Analyser branch — pa is created once in SetupPowerAnalyser, reused each tick
                     if (pa == null) return;
                     Application.DoEvents();
-                    pa.GetData();
+                    pa.GetDataTRT();   // TRT-only fixed parse (PowerAnalyserWT3000TRT.vb)
                     Application.DoEvents();
-                    C1 = double.Parse(pa.C1); C2 = double.Parse(pa.C2); C3 = double.Parse(pa.C3);
+                    if (!double.TryParse(pa.C1TRT, out double _c1)) _c1 = 0;
+                    if (!double.TryParse(pa.C2TRT, out double _c2)) _c2 = 0;
+                    if (!double.TryParse(pa.C3TRT, out double _c3)) _c3 = 0;
+                    C1 = _c1; C2 = _c2; C3 = _c3;
+                    if (!double.TryParse(pa.V1TRT, out double _v1)) _v1 = 0;
+                    if (!double.TryParse(pa.W1TRT, out double _w1)) _w1 = 0;
                     if (RatingUnit == "MVA")
                     {
-                        V1 = double.Parse(pa.V1) / 1000;
-                        W1 = double.Parse(pa.W1) / 1000;
+                        V1 = _v1 / 1000;
+                        W1 = _w1 / 1000;
                     }
                     else
                     {
-                        V1 = double.Parse(pa.V1);
-                        W1 = double.Parse(pa.W1);
+                        V1 = _v1;
+                        W1 = _w1;
                     }
                     // pa stays alive — do NOT null it here; it was initialised once in SetupPowerAnalyser
                 }
