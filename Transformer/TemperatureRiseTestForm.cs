@@ -104,7 +104,7 @@ namespace Transformer
         private string[] _strWindComb;
         private string _rating;
         private double _pCurrent, _sCurrent, _lCurr;
-        private System.Data.DataTable _dtChannel, _dtScanner;
+        private System.Data.DataTable _dtChannel;
         private int _chanelFlag;
         private int _clmindx;
         private System.Windows.Forms.TextBox _txtHeaderChange;
@@ -1706,26 +1706,25 @@ namespace Transformer
         private string GetScannerChannel(string? chName)
         {
             if (string.IsNullOrEmpty(chName) || tempScan == null) return "0";
-            // TempScanRadix exposes Ch1..Ch16 via ScannerValue after tempscan()
-            // Mapping done via scanner table read; return from _dtScanner if available
             return chName switch
             {
-                "CH1" => _dtScanner?.Rows.Count > 0 ? _dtScanner.Rows[0]["Ch1"]?.ToString() ?? "0" : "0",
-                "CH2" => _dtScanner?.Rows.Count > 0 ? _dtScanner.Rows[0]["Ch2"]?.ToString() ?? "0" : "0",
-                "CH3" => _dtScanner?.Rows.Count > 0 ? _dtScanner.Rows[0]["Ch3"]?.ToString() ?? "0" : "0",
-                "CH4" => _dtScanner?.Rows.Count > 0 ? _dtScanner.Rows[0]["Ch4"]?.ToString() ?? "0" : "0",
-                "CH5" => _dtScanner?.Rows.Count > 0 ? _dtScanner.Rows[0]["Ch5"]?.ToString() ?? "0" : "0",
-                "CH6" => _dtScanner?.Rows.Count > 0 ? _dtScanner.Rows[0]["Ch6"]?.ToString() ?? "0" : "0",
-                "CH7" => _dtScanner?.Rows.Count > 0 ? _dtScanner.Rows[0]["Ch7"]?.ToString() ?? "0" : "0",
-                "CH8" => _dtScanner?.Rows.Count > 0 ? _dtScanner.Rows[0]["Ch8"]?.ToString() ?? "0" : "0",
-                "CH9" => _dtScanner?.Rows.Count > 0 ? _dtScanner.Rows[0]["Ch9"]?.ToString() ?? "0" : "0",
-                "CH10" => _dtScanner?.Rows.Count > 0 ? _dtScanner.Rows[0]["Ch10"]?.ToString() ?? "0" : "0",
-                "CH11" => _dtScanner?.Rows.Count > 0 ? _dtScanner.Rows[0]["Ch11"]?.ToString() ?? "0" : "0",
-                "CH12" => _dtScanner?.Rows.Count > 0 ? _dtScanner.Rows[0]["Ch12"]?.ToString() ?? "0" : "0",
-                "CH13" => _dtScanner?.Rows.Count > 0 ? _dtScanner.Rows[0]["Ch13"]?.ToString() ?? "0" : "0",
-                "CH14" => _dtScanner?.Rows.Count > 0 ? _dtScanner.Rows[0]["Ch14"]?.ToString() ?? "0" : "0",
-                "CH15" => _dtScanner?.Rows.Count > 0 ? _dtScanner.Rows[0]["Ch15"]?.ToString() ?? "0" : "0",
-                _ => "0"
+                "CH1"  => tempScan.Ch1,
+                "CH2"  => tempScan.Ch2,
+                "CH3"  => tempScan.Ch3,
+                "CH4"  => tempScan.Ch4,
+                "CH5"  => tempScan.Ch5,
+                "CH6"  => tempScan.Ch6,
+                "CH7"  => tempScan.Ch7,
+                "CH8"  => tempScan.Ch8,
+                "CH9"  => tempScan.Ch9,
+                "CH10" => tempScan.Ch10,
+                "CH11" => tempScan.Ch11,
+                "CH12" => tempScan.Ch12,
+                "CH13" => tempScan.Ch13,
+                "CH14" => tempScan.Ch14,
+                "CH15" => tempScan.Ch15,
+                "CH16" => tempScan.Ch16,
+                _      => "0"
             };
         }
 
