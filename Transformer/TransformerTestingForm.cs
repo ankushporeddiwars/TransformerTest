@@ -5961,7 +5961,7 @@ namespace Transformer
                                                             {
                                                                 _logger.LogInfo($"NLL: PA data valid — V1={pa.V1} C1={pa.C1} W1={pa.W1} Frq={pa.Frq}. Saving result.");
                                                                 Thread.Sleep(500);
-                                                                SaveNLLTestResultAsync("NLL", "Pass");
+                                                                //SaveNLLTestResultAsync("NLL", "Pass");
                                                                 _logger.LogInfo("NLL: SaveNLLTestResultAsync complete. Calling SaveHVNoLoadLossAsync.");
                                                                 SaveHVNoLoadLossAsync();
                                                                 _logger.LogInfo("NLL: SaveHVNoLoadLossAsync complete.");
@@ -6145,7 +6145,7 @@ namespace Transformer
                         }
                         else
                         {
-                            SaveNLLTestResultAsync("NLL", "Fail");
+                            //SaveNLLTestResultAsync("NLL", "Fail");
                             SaveHVNoLoadLossAsync();
                             _discharge_HV = false;
                             // CurrentForm1.Name = "";
@@ -6228,7 +6228,7 @@ namespace Transformer
                         hvmsgBox.BringToFront();
                     }
                 });
-                SaveNLLTestResultAsync("NLL", "Fail");
+                //SaveNLLTestResultAsync("NLL", "Fail");
                 SaveHVNoLoadLossAsync();
                 _discharge_HV = false;
                 Nllthreadcompleted = true;
@@ -6284,7 +6284,7 @@ namespace Transformer
                         var faultSvc1 = _scopeFactory?.CreateScope().ServiceProvider.GetRequiredService<FaultDataService>();
                         faultSvc1?.LogFaultAsync(GlobalState.SerialNo1, "Current", "Over Current Trip", nllRating1.ToString(), transformer?.SecondaryVoltage.ToString(), Current_U.ToString(), nllPerError1, "No Load Loss").GetAwaiter().GetResult();
                     }
-                    SaveNLLTestResultAsync("NLL", "Fail");
+                    //SaveNLLTestResultAsync("NLL", "Fail");
                     SaveHVNoLoadLossAsync();
                     //if (!hvmsgBox.Visible)
                     //{
