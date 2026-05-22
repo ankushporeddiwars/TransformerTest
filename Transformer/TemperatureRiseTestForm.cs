@@ -305,6 +305,7 @@ namespace Transformer
             btnPrint3.Click += BtnPrint3_Click;
 
             // Timers
+            Timer1.Tick += Timer1_Tick;
             Timer4.Interval = 1000;
             Timer4.Tick += Timer4_Tick;
             Timer2.Tick += Timer2_Tick;
