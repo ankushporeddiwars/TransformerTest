@@ -1114,7 +1114,7 @@ namespace Transformer
                     return;
                 }
 
-                await SelChannel();
+                SelChannel();
 
                 if (txtival.Text.Length > 0)
                     Timer1.Interval = (int)(double.Parse(txtival.Text) * 60000);
@@ -1219,67 +1219,65 @@ namespace Transformer
             return double.TryParse(ratioText, out double val) ? val : 1;
         }
 
-        private async Task SelChannel()
+        private void SelChannel()
         {
             try
             {
-                // VB: ratedcap1 = Cooling (resolved master-data string, e.g. "AN", "ONAN", "ONAF")
-                // ratedcap2 is always "" per mapping → treat as empty
-                string ratedCap1 = _coolingValue;
-                string ratedCap2 = string.Empty;
+                bool isAnType = _coolingValue is "AN" or "ANAN" or "ANAF";
 
-                bool isAnType = ratedCap1 is "AN" or "ANAN" or "ANAF"
-                             || ratedCap2 is "AN" or "ANAN" or "ANAF";
-
+                string sql;
                 if (isAnType)
                 {
-                    // NLL or LL branch based on trtnl + Drytype flags
-                    string testKey = (_trtnl && Drytype) ? "NLL"
-                                   : (!_trtnl && Drytype) ? "LL"
-                                   : null;
-
-                    var row = await _chanelRepository.GetByTestAsync(testKey);
-                    if (row != null)
-                    {
-                        if (testKey == "NLL")
-                        {
-                            Cmbch1.Text = row.CH1 ?? string.Empty;
-                            Cmbch2.Text = row.CH2 ?? string.Empty;
-                            Cmbch3.Text = row.CH3 ?? string.Empty;
-                            // Cmbch4.Text = row.CH13 ?? string.Empty;
-                        }
-                        else if (testKey == "LL")
-                        {
-                            Cmbch1.Text = row.CH1 ?? string.Empty;
-                            Cmbch2.Text = row.CH2 ?? string.Empty;
-                            Cmbch3.Text = row.CH3 ?? string.Empty;
-                            // Cmbch4.Text = row.CH13 ?? string.Empty;
-                            Cmbch4.Text = row.CH4 ?? string.Empty;
-                            Cmbch6.Text = row.CH6 ?? string.Empty;
-                        }
-                    }
+                    if (_trtnl && Drytype)
+                        sql = "SELECT * FROM chanel WHERE test='NLL'";
+                    else if (!_trtnl && Drytype)
+                        sql = "SELECT * FROM chanel WHERE test='LL'";
+                    else
+                        return;
                 }
                 else
                 {
-                    var row = await _chanelRepository.GetByTestAsync(null);
-                    if (row != null)
-                    {
-                        Cmbch1.Text = row.CH1 ?? string.Empty;
-                        Cmbch2.Text = row.CH2 ?? string.Empty;
-                        Cmbch3.Text = row.CH3 ?? string.Empty;
-                        Cmbch4.Text = row.CH4 ?? string.Empty;
-                        Cmbch5.Text = row.CH5 ?? string.Empty;
-                        Cmbch6.Text = row.CH6 ?? string.Empty;
-                        Cmbch7.Text = row.CH7 ?? string.Empty;
-                        Cmbch8.Text = row.CH8 ?? string.Empty;
-                        Cmbch9.Text = row.CH9 ?? string.Empty;
-                        // Cmbch10.Text = row.CH10 ?? string.Empty;  -- commented: only up to CH9 used
-                        // Cmbch11.Text = row.CH11 ?? string.Empty;
-                        // Cmbch12.Text = row.CH12 ?? string.Empty;
-                        // Cmbch4.Text = row.CH13 ?? string.Empty;
-                        // Cmbch14.Text = row.CH14 ?? string.Empty;
-                        // Cmbch15.Text = row.CH15 ?? string.Empty;
-                    }
+                    sql = "SELECT * FROM chanel WHERE test IS NULL OR test=''";
+                }
+
+                // Fetch raw DataTable — stored globally so Timer1_Tick can read channel assignments
+                _dtChannel = QueryDataTable(sql);
+                if (_dtChannel == null || _dtChannel.Rows.Count == 0) return;
+
+                string Col(string name) => _dtChannel.Rows[0][name] == DBNull.Value
+                    ? string.Empty
+                    : _dtChannel.Rows[0][name]?.ToString() ?? string.Empty;
+
+                // Cmbch10–Cmbch15 and Cmbch13 were not migrated to C# designer;
+                // _dtChannel carries all columns so Timer1_Tick still has full CH1–CH15 data.
+                if (isAnType && _trtnl && Drytype)          // NLL branch
+                {
+                    Cmbch1.Text = Col("CH1");
+                    Cmbch2.Text = Col("CH2");
+                    Cmbch3.Text = Col("CH3");
+                    // Cmbch13 not in C# designer — VB: DtChannel.Rows(0)(3) → Cmbch13
+                }
+                else if (isAnType && !_trtnl && Drytype)    // LL branch
+                {
+                    Cmbch1.Text = Col("CH1");
+                    Cmbch2.Text = Col("CH2");
+                    Cmbch3.Text = Col("CH3");
+                    // Cmbch13 not in C# designer — VB: DtChannel.Rows(0)(3) → Cmbch13
+                    Cmbch4.Text = Col("CH4");
+                    Cmbch6.Text = Col("CH6");
+                }
+                else                                         // standard oil / default branch
+                {
+                    Cmbch1.Text = Col("CH1");
+                    Cmbch2.Text = Col("CH2");
+                    Cmbch3.Text = Col("CH3");
+                    Cmbch4.Text = Col("CH4");
+                    Cmbch5.Text = Col("CH5");
+                    Cmbch6.Text = Col("CH6");
+                    Cmbch7.Text = Col("CH7");
+                    Cmbch8.Text = Col("CH8");
+                    Cmbch9.Text = Col("CH9");
+                    // Cmbch10–Cmbch15 not in C# designer
                 }
             }
             catch (Exception ex)
@@ -1570,14 +1568,90 @@ namespace Transformer
                     dgTrt.Rows[row].Cells[(int)ColumnIndex.w3_27].Value = ((PTCT ? W3 : W3 * ptr * ctr) * MVAKVAval).ToString("0.00");
                 }
 
-                BtnSave1_Click(sender, e);
+                // Auto-save without blocking success dialog — fire async save and continue
+                _ = AutoSaveAsync();
                 btnvisiblity();
-                // TextBox1.Text = string.Empty;
             }
             catch (Exception ex)
             {
                 _logger.LogError("TemperatureRiseTestForm.Timer1_Tick", ex);
                 MessageBox.Show(ex.Message);
+            }
+        }
+
+        private async Task AutoSaveAsync()
+        {
+            try
+            {
+                isError = false;
+
+                if (!ValidateSave(out var validationMessage))
+                {
+                    _logger.LogError($"Timer auto-save validation failed: {validationMessage}", null);
+                    isError = true;
+                    return;
+                }
+
+                string testKey = BuildTestKey();
+                if (string.IsNullOrWhiteSpace(testKey))
+                {
+                    isError = true;
+                    return;
+                }
+
+                var existingTests = (await _temperatureRiseTestRepository.GetByTransformerTestIdAsync(GlobalState.BulkMainID))
+                    .OrderBy(x => x.TestKey)
+                    .ToList();
+
+                var existingTest = existingTests
+                    .FirstOrDefault(x => string.Equals(x.TestKey, testKey, StringComparison.OrdinalIgnoreCase));
+
+                if (existingTest != null)
+                {
+                    existingTest.TestDate = DateTime.Now;
+                    MapFormToHeader(existingTest);
+                    await RemoveExistingReadingsAsync(existingTest.Id);
+                    foreach (DataGridViewRow row in dgTrt.Rows)
+                    {
+                        if (row.IsNewRow) continue;
+                        var reading = CreateReadingFromRow(row);
+                        if (string.IsNullOrWhiteSpace(reading.ReadingTime) && reading.PowerKW == 0
+                            && reading.AverageVoltage == 0 && reading.AverageCurrent == 0) continue;
+                        reading.TemperatureRiseTestId = existingTest.Id;
+                        await _temperatureRiseTestRepository.AddReadingAsync(reading);
+                    }
+                    await _temperatureRiseTestRepository.UpdateAsync(existingTest);
+                }
+                else
+                {
+                    var newTest = new TemperatureRiseTest
+                    {
+                        TransformerTestId = GlobalState.BulkMainID,
+                        TestDate = DateTime.Now,
+                        TestKey = testKey
+                    };
+                    MapFormToHeader(newTest);
+                    foreach (DataGridViewRow row in dgTrt.Rows)
+                    {
+                        if (row.IsNewRow) continue;
+                        var reading = CreateReadingFromRow(row);
+                        if (string.IsNullOrWhiteSpace(reading.ReadingTime) && reading.PowerKW == 0
+                            && reading.AverageVoltage == 0 && reading.AverageCurrent == 0) continue;
+                        newTest.TestReadings.Add(reading);
+                    }
+                    await _temperatureRiseTestRepository.AddAsync(newTest);
+                }
+
+                await RefreshTestKeysAsync(testKey);
+                list.Add("Save");
+                isEdit = false;
+                FlagNew = false;
+                // No MessageBox — auto-save is silent
+            }
+            catch (Exception ex)
+            {
+                _logger.LogError("TemperatureRiseTestForm.AutoSaveAsync", ex);
+                isError = true;
             }
         }
 
@@ -3347,7 +3421,7 @@ namespace Transformer
                 }
 
                 // Populate channel comboboxes from DB
-                await SelChannel();
+                SelChannel();
 
                 // Centre and show the channel selection group
                 GrpChannelSelect.Location = new Point(
