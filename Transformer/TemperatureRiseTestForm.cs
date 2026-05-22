@@ -1161,7 +1161,7 @@ namespace Transformer
 
             switch (instName)
             {
-                case "YOKOGAWA - WT333":
+                case "Yokogawa":
                     BtnAcquire1.Enabled = false;
                     Thread.Sleep(350);
                     pa.senddata($"INPUT:SCALING:VT:ALL {ptr}");
@@ -3331,6 +3331,8 @@ namespace Transformer
         private void TemperatureRiseTestForm_Load(object sender, EventArgs e)
         {
             LoadAllTransformersAsync();
+            var instrumentSettings = _instrumentSettingsService.GetAllInstrumentSettingsAsync();
+            //var activeInstrument = instrumentSettings.FirstOrDefault(x => x.IsEnabled && x.InstrumentType == "RE");
         }
 
         private async Task InitializeFormDataAsync()
@@ -3343,8 +3345,8 @@ namespace Transformer
                 // Load CT Panel — isolated try-catch so a config/connection failure doesn't abort init
                 try
                 {
-                    var connStr = "Server=HP;Database=TransformerDB;User Id=sa;Password=Ankush1993;TrustServerCertificate=True;MultipleActiveResultSets=True";
-                    var ctRepo = new Transformer.Infrastructure.Repositories.TrippingSettingsRepository(
+                    string strcon = UtilityClass.GetConfig("ConnectionString");
+                    var connStr = new Microsoft.Data.SqlClient.SqlConnection(strcon);var ctRepo = new Transformer.Infrastructure.Repositories.TrippingSettingsRepository(
                         new Transformer.Infrastructure.Data.AppDbContext(
                             new Microsoft.EntityFrameworkCore.DbContextOptionsBuilder<Transformer.Infrastructure.Data.AppDbContext>()
                                 .UseSqlServer(connStr)
@@ -3739,7 +3741,7 @@ namespace Transformer
                 {
                     var allInstruments = await _instrumentSettingsService.GetAllInstrumentSettingsAsync();
                     _allInstruments = allInstruments;
-                    _paInstrument = allInstruments.FirstOrDefault(i => i.InstrumentType == "PA" && i.IsEnabled);
+                    _paInstrument = allInstruments.FirstOrDefault(i => i.InstrumentType == "Power Analyzer" && i.IsEnabled);
 
                     _transformerTest = await _transformerRepository.GetByIdAsync(GlobalState.BulkMainID);
 
