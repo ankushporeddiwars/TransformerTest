@@ -26,7 +26,7 @@ Public Class TempScanRadix
     Public Sub New(ByVal _con1 As SqlConnection)
         Try
             con1 = _con1
-            DTSettings = GetDataTable("select * from InstrumentSettings where InstrumentType in ('Temprature Scanner','Ratio meter')")
+            DTSettings = GetDataTable("select * from InstrumentSettings where InstrumentType in ('Temprature Scanner','PLC')")
             If DTSettings.Rows.Count > 0 Then
                 varinstid = DTSettings.Rows(0)("Id")
                 If varinstid = 55 Then
@@ -48,7 +48,7 @@ Public Class TempScanRadix
                         MSComm1.StopBits = DTSettings.Rows(0)("StopBits")
                         MSComm1.Handshake = Handshake.None
                     ElseIf DTSettings.Rows(0)("ConnectionString") = "Ethernet" Then
-                        plctemp = New PLCEthernetReadWrite(DTSettings.Rows(0)("id"))
+                        plctemp = New PLCEthernetReadWrite(DTSettings.Rows(0)("ComPort"), "502")
                     Else
                         MsgBox("Temperature Scanner Not Found Using " & DTSettings.Rows(0)("ConnectionString") & ".")
                         Exit Sub
@@ -64,7 +64,7 @@ Public Class TempScanRadix
                         MSComm1.PortName = DTSettings.Rows(0)("id")
                         MSComm1.ReadTimeout = 30000
                     Else
-                        plctemp = New PLCEthernetReadWrite(DTSettings.Rows(0)("id"))
+                        plctemp = New PLCEthernetReadWrite(DTSettings.Rows(0)("ComPort"), "502")
                     End If
                 End If
             End If
@@ -924,7 +924,7 @@ Public Class TempScanRadix
                 MSComm1.Dispose()
             Else
                 ' Ethernet / PLC path
-                plctemp = New PLCEthernetReadWrite(DTSettings.Rows(0)("id"))
+                plctemp = New PLCEthernetReadWrite(DTSettings.Rows(0)("ComPort"), "502")
                 Dim str As String
                 str = "delete from scanner where InstrumentID='" & varinstid.ToString & "';"
                 str += "insert into scanner ( InstrumentID, TimeStamp,Ch1,Ch2,Ch3,Ch4,Ch5,Ch6,Ch7,Ch8,Ch9,Ch10,Ch11,Ch12,Ch13,Ch14,Ch15,Ch16) values ('" + varinstid.ToString + "',getdate(),'" _

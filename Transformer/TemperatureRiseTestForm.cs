@@ -1132,7 +1132,7 @@ namespace Transformer
 
                     string strcon = UtilityClass.GetConfig("ConnectionString");
                     var con2 = new Microsoft.Data.SqlClient.SqlConnection(strcon);
-
+                    tempScan = new TempScanRadix(con2);
                     if (port == "Ethernet")
                     {
                         bool pingOk = false;
@@ -3430,9 +3430,9 @@ namespace Transformer
                 SelChannel();
 
                 // Centre and show the channel selection group
-                GrpChannelSelect.Location = new Point(
-                    (this.Width - GrpChannelSelect.Width) / 2,
-                    (this.Height - GrpChannelSelect.Height) / 2);
+                //GrpChannelSelect.Location = new Point(
+                    //(this.Width - GrpChannelSelect.Width) / 3,
+                    //((this.Height - GrpChannelSelect.Height) / 2)-200);
                 GrpChannelSelect.BringToFront();
                 GrpChannelSelect.Show();
             }

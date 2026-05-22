@@ -91,7 +91,7 @@ namespace Transformer
             pnlMain.Location = new Point(2, 84);
             pnlMain.Name = "pnlMain";
             pnlMain.Padding = new Padding(20);
-            pnlMain.Size = new Size(1382, 589);
+            pnlMain.Size = new Size(1382, 628);
             pnlMain.TabIndex = 1;
             // 
             // pnlInstrumentDetails
@@ -223,7 +223,7 @@ namespace Transformer
             cmbConnectionString.DropDownStyle = ComboBoxStyle.DropDownList;
             cmbConnectionString.Font = new Font("Segoe UI", 10F);
             cmbConnectionString.FormattingEnabled = true;
-            cmbConnectionString.Items.AddRange(new object[] { "RS-232", "USB" });
+            cmbConnectionString.Items.AddRange(new object[] { "RS-232", "USB", "Ethernet" });
             cmbConnectionString.Location = new Point(180, 110);
             cmbConnectionString.Name = "cmbConnectionString";
             cmbConnectionString.Size = new Size(350, 25);
@@ -427,7 +427,7 @@ namespace Transformer
             pnlButtons.Controls.Add(btnEdit);
             pnlButtons.Controls.Add(btnNew);
             pnlButtons.Dock = DockStyle.Bottom;
-            pnlButtons.Location = new Point(20, 509);
+            pnlButtons.Location = new Point(20, 548);
             pnlButtons.Name = "pnlButtons";
             pnlButtons.Size = new Size(1342, 60);
             pnlButtons.TabIndex = 0;
@@ -506,7 +506,7 @@ namespace Transformer
             // 
             AutoScaleDimensions = new SizeF(7F, 15F);
             AutoScaleMode = AutoScaleMode.Font;
-            ClientSize = new Size(1386, 674);
+            ClientSize = new Size(1386, 713);
             Controls.Add(pnlMain);
             Controls.Add(pnlHeader);
             FormBorderStyle = FormBorderStyle.FixedSingle;
