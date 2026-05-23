@@ -36,6 +36,7 @@ namespace Transformer
         private readonly ITrtHeaderRepository _trtHeaderRepository;
         private readonly ITransformerRepository _transformerRepository;
         private readonly ILotRepository _lotRepository;
+        private readonly IWindingResistanceTestRepository _windingResistanceTestRepository;
         private readonly MasterDataService _masterDataService;
         private readonly InstrumentSettingsService _instrumentSettingsService;
         private readonly ITblChanelRepository _chanelRepository;
@@ -194,6 +195,7 @@ namespace Transformer
             ITrtHeaderRepository trtHeaderRepository,
             ITransformerRepository transformerRepository,
             ILotRepository lotRepository,
+            IWindingResistanceTestRepository windingResistanceTestRepository,
             MasterDataService masterDataService,
             InstrumentSettingsService instrumentSettingsService,
             ITblChanelRepository chanelRepository,
@@ -206,6 +208,7 @@ namespace Transformer
             _trtHeaderRepository = trtHeaderRepository;
             _transformerRepository = transformerRepository;
             _lotRepository = lotRepository;
+            _windingResistanceTestRepository = windingResistanceTestRepository;
             _masterDataService = masterDataService;
             _instrumentSettingsService = instrumentSettingsService;
             _chanelRepository = chanelRepository;
@@ -504,13 +507,6 @@ namespace Transformer
                 cmbPhase.Items.Add("B");
             }
             if (cmbPhase.Items.Count > 0) cmbPhase.SelectedIndex = 0;
-
-            // cmbUnitTab2: resistance unit options for Tab 2
-            if (cmbUnitTab2.Items.Count == 0)
-            {
-                cmbUnitTab2.Items.AddRange(new object[] { "Ohms", "mOhms", "µOhms" });
-                cmbUnitTab2.Text = "Ohms";
-            }
 
             // CmbCurrent / CmbResCh1 / CmbResCH2: resistance meter current level selections
             string[] currentLevels = { "100mA", "200mA", "500mA", "1A", "2A", "5A", "10A", "25A", "50A", "100A", "200A" };
@@ -3618,10 +3614,6 @@ namespace Transformer
                 if (CmbUnit.Items.Count == 0)
                     CmbUnit.Items.AddRange(new object[] { "Ohms", "mOhms", "ÂµOhms" });
                 if (string.IsNullOrWhiteSpace(CmbUnit.Text)) CmbUnit.Text = "Ohms";
-
-                if (cmbUnitTab2.Items.Count == 0)
-                    cmbUnitTab2.Items.AddRange(new object[] { "Ohms", "mOhms", "ÂµOhms" });
-                if (string.IsNullOrWhiteSpace(cmbUnitTab2.Text)) cmbUnitTab2.Text = "Ohms";
 
                 if (CmbCurrent.Items.Count == 0)
                     CmbCurrent.Items.AddRange(new object[] { "1A", "10A", "10mA", "100mA" });
@@ -6930,7 +6922,37 @@ namespace Transformer
 
             string winding = cmbWinding.Text.Trim();
             string phase = cmbPhase.Text.Trim();
+            check7.Checked = false;
+            // Load design values from WindingResistanceTest
+            int lotId = cmbLot.SelectedValue is int lid ? lid : 0;
+            if (lotId > 0)
+            {
+                var wrTest = await _windingResistanceTestRepository.GetByCompositeKeyAsync(
+                    GlobalState.BulkMainID, lotId, GlobalState.SerialNo1 ?? string.Empty);
 
+                if (wrTest != null)
+                {
+                    string? hvVal = phase switch
+                    {
+                        "Y" => wrTest.HV_1V,
+                        "B" => wrTest.HV_1W,
+                        _   => wrTest.HV_1U,
+                    };
+                    string? lvVal = phase switch
+                    {
+                        "Y" => wrTest.LV_1V,
+                        "B" => wrTest.LV_1W,
+                        _   => wrTest.LV_1U,
+                    };
+                    txtCoolRes2.Text = hvVal ?? string.Empty;
+                    txtCoolRes3.Text = lvVal ?? string.Empty;
+                    if (!string.IsNullOrWhiteSpace(wrTest.ResistanceType))
+                        CmbUnit.Text = wrTest.ResistanceType;
+                    Txtres.Text = wrTest.Temperature.ToString();
+                }
+            }
+
+            txtTapNo.Text = string.Equals(_tap, "NONE", StringComparison.OrdinalIgnoreCase) ? "-" : _tap;
             var rm = await _temperatureRiseTestRepository.GetResistanceMeasurementAsync(header.Id, winding, phase);
             dgTrt2.Rows.Clear();
             _r0 = 0;

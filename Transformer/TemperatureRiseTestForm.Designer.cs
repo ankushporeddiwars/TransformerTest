@@ -31,10 +31,10 @@ namespace Transformer
         private void InitializeComponent()
         {
             components = new System.ComponentModel.Container();
-            DataGridViewCellStyle dataGridViewCellStyle1 = new DataGridViewCellStyle();
-            DataGridViewCellStyle dataGridViewCellStyle2 = new DataGridViewCellStyle();
-            ChartArea chartArea1 = new ChartArea();
-            Series series1 = new Series();
+            DataGridViewCellStyle dataGridViewCellStyle3 = new DataGridViewCellStyle();
+            DataGridViewCellStyle dataGridViewCellStyle4 = new DataGridViewCellStyle();
+            ChartArea chartArea2 = new ChartArea();
+            Series series2 = new Series();
             grpMain = new GroupBox();
             lblDate = new Label();
             dtpDate = new DateTimePicker();
@@ -42,6 +42,7 @@ namespace Transformer
             label22 = new Label();
             SSTab1 = new TabControl();
             _SSTab1_TabPage0 = new TabPage();
+            GrpTempDetails = new GroupBox();
             GrpChannelSelect = new GroupBox();
             BtnCancelChannel = new Button();
             BtnOkChannel = new Button();
@@ -63,7 +64,6 @@ namespace Transformer
             label43 = new Label();
             Cmbch1 = new ComboBox();
             label39 = new Label();
-            GrpTempDetails = new GroupBox();
             btnUploadImage = new Button();
             chkRemoveImages = new CheckBox();
             panel3 = new Panel();
@@ -357,7 +357,7 @@ namespace Transformer
             chart1 = new Chart();
             grpHeader2 = new GroupBox();
             BtnBrowse2 = new Button();
-            cmbUnitTab2 = new ComboBox();
+            cmbresinterval = new ComboBox();
             label21 = new Label();
             label1_21 = new Label();
             BtnChange = new Button();
@@ -409,8 +409,8 @@ namespace Transformer
             grpMain.SuspendLayout();
             SSTab1.SuspendLayout();
             _SSTab1_TabPage0.SuspendLayout();
-            GrpChannelSelect.SuspendLayout();
             GrpTempDetails.SuspendLayout();
+            GrpChannelSelect.SuspendLayout();
             panel3.SuspendLayout();
             PnlFODetails.SuspendLayout();
             ((System.ComponentModel.ISupportInitialize)DGVFODetails).BeginInit();
@@ -516,6 +516,37 @@ namespace Transformer
             _SSTab1_TabPage0.TabIndex = 0;
             _SSTab1_TabPage0.Text = "Temperature Rise Test";
             _SSTab1_TabPage0.UseVisualStyleBackColor = true;
+            // 
+            // GrpTempDetails
+            // 
+            GrpTempDetails.Controls.Add(GrpChannelSelect);
+            GrpTempDetails.Controls.Add(btnUploadImage);
+            GrpTempDetails.Controls.Add(chkRemoveImages);
+            GrpTempDetails.Controls.Add(panel3);
+            GrpTempDetails.Controls.Add(BtnFODetails);
+            GrpTempDetails.Controls.Add(CmbHSfact);
+            GrpTempDetails.Controls.Add(ChkMLAndAOT);
+            GrpTempDetails.Controls.Add(label32);
+            GrpTempDetails.Controls.Add(Txttemp3);
+            GrpTempDetails.Controls.Add(Check6);
+            GrpTempDetails.Controls.Add(ChkPtrCtr);
+            GrpTempDetails.Controls.Add(LblYrAvgVal);
+            GrpTempDetails.Controls.Add(Chk2watt);
+            GrpTempDetails.Controls.Add(TxtNote4);
+            GrpTempDetails.Controls.Add(TxtYrlyAvgTemp);
+            GrpTempDetails.Controls.Add(label36);
+            GrpTempDetails.Controls.Add(label33);
+            GrpTempDetails.Controls.Add(CmbWType);
+            GrpTempDetails.Controls.Add(PnlFODetails);
+            GrpTempDetails.Controls.Add(dgTrt);
+            GrpTempDetails.Location = new Point(10, 223);
+            GrpTempDetails.Margin = new Padding(2, 1, 2, 1);
+            GrpTempDetails.Name = "GrpTempDetails";
+            GrpTempDetails.Padding = new Padding(2, 1, 2, 1);
+            GrpTempDetails.Size = new Size(1313, 340);
+            GrpTempDetails.TabIndex = 11;
+            GrpTempDetails.TabStop = false;
+            GrpTempDetails.Text = "Temperature (°C)";
             // 
             // GrpChannelSelect
             // 
@@ -738,37 +769,6 @@ namespace Transformer
             label39.Size = new Size(20, 15);
             label39.TabIndex = 0;
             label39.Text = "T1";
-            // 
-            // GrpTempDetails
-            // 
-            GrpTempDetails.Controls.Add(GrpChannelSelect);
-            GrpTempDetails.Controls.Add(btnUploadImage);
-            GrpTempDetails.Controls.Add(chkRemoveImages);
-            GrpTempDetails.Controls.Add(panel3);
-            GrpTempDetails.Controls.Add(BtnFODetails);
-            GrpTempDetails.Controls.Add(CmbHSfact);
-            GrpTempDetails.Controls.Add(ChkMLAndAOT);
-            GrpTempDetails.Controls.Add(label32);
-            GrpTempDetails.Controls.Add(Txttemp3);
-            GrpTempDetails.Controls.Add(Check6);
-            GrpTempDetails.Controls.Add(ChkPtrCtr);
-            GrpTempDetails.Controls.Add(LblYrAvgVal);
-            GrpTempDetails.Controls.Add(Chk2watt);
-            GrpTempDetails.Controls.Add(TxtNote4);
-            GrpTempDetails.Controls.Add(TxtYrlyAvgTemp);
-            GrpTempDetails.Controls.Add(label36);
-            GrpTempDetails.Controls.Add(label33);
-            GrpTempDetails.Controls.Add(CmbWType);
-            GrpTempDetails.Controls.Add(PnlFODetails);
-            GrpTempDetails.Controls.Add(dgTrt);
-            GrpTempDetails.Location = new Point(10, 223);
-            GrpTempDetails.Margin = new Padding(2, 1, 2, 1);
-            GrpTempDetails.Name = "GrpTempDetails";
-            GrpTempDetails.Padding = new Padding(2, 1, 2, 1);
-            GrpTempDetails.Size = new Size(1313, 340);
-            GrpTempDetails.TabIndex = 11;
-            GrpTempDetails.TabStop = false;
-            GrpTempDetails.Text = "Temperature (°C)";
             // 
             // btnUploadImage
             // 
@@ -1076,14 +1076,14 @@ namespace Transformer
             dgTrt.AllowUserToResizeRows = false;
             dgTrt.BackgroundColor = Color.White;
             dgTrt.ColumnHeadersBorderStyle = DataGridViewHeaderBorderStyle.Single;
-            dataGridViewCellStyle1.Alignment = DataGridViewContentAlignment.MiddleCenter;
-            dataGridViewCellStyle1.BackColor = SystemColors.Control;
-            dataGridViewCellStyle1.Font = new Font("Segoe UI", 10F, FontStyle.Bold);
-            dataGridViewCellStyle1.ForeColor = SystemColors.WindowText;
-            dataGridViewCellStyle1.SelectionBackColor = SystemColors.Highlight;
-            dataGridViewCellStyle1.SelectionForeColor = SystemColors.HighlightText;
-            dataGridViewCellStyle1.WrapMode = DataGridViewTriState.True;
-            dgTrt.ColumnHeadersDefaultCellStyle = dataGridViewCellStyle1;
+            dataGridViewCellStyle3.Alignment = DataGridViewContentAlignment.MiddleCenter;
+            dataGridViewCellStyle3.BackColor = SystemColors.Control;
+            dataGridViewCellStyle3.Font = new Font("Segoe UI", 10F, FontStyle.Bold);
+            dataGridViewCellStyle3.ForeColor = SystemColors.WindowText;
+            dataGridViewCellStyle3.SelectionBackColor = SystemColors.Highlight;
+            dataGridViewCellStyle3.SelectionForeColor = SystemColors.HighlightText;
+            dataGridViewCellStyle3.WrapMode = DataGridViewTriState.True;
+            dgTrt.ColumnHeadersDefaultCellStyle = dataGridViewCellStyle3;
             dgTrt.ColumnHeadersHeight = 30;
             dgTrt.ColumnHeadersHeightSizeMode = DataGridViewColumnHeadersHeightSizeMode.DisableResizing;
             dgTrt.Columns.AddRange(new DataGridViewColumn[] { Column1, Column2, Column3, Column4, Column5, Column6, Column7, Column8, Column9, Column10, Column11, Column12, Column13, Column14, Column15, Column16, Column17, Column18, Column19, Column20, Column21, Column22, Column23, Column24, Column25, Column26, Column27, Column28, Column29, Column30, Column31, Column32, Column33, Column34, Column35, Column36, Column37, Column38, Column39, Column40, Column41, Column42, Column43, Column44, Column45, Column46, Column47, Column48, Column49, Column50, Column51, Column52, Column53, Column54, Column55, Column56, Column57, Column58, Column59, Column60 });
@@ -1092,14 +1092,14 @@ namespace Transformer
             dgTrt.GridColor = SystemColors.ControlDark;
             dgTrt.Location = new Point(9, 14);
             dgTrt.Name = "dgTrt";
-            dataGridViewCellStyle2.Alignment = DataGridViewContentAlignment.MiddleCenter;
-            dataGridViewCellStyle2.BackColor = SystemColors.Control;
-            dataGridViewCellStyle2.Font = new Font("Segoe UI", 12F, FontStyle.Bold);
-            dataGridViewCellStyle2.ForeColor = SystemColors.WindowText;
-            dataGridViewCellStyle2.SelectionBackColor = SystemColors.Highlight;
-            dataGridViewCellStyle2.SelectionForeColor = SystemColors.HighlightText;
-            dataGridViewCellStyle2.WrapMode = DataGridViewTriState.True;
-            dgTrt.RowHeadersDefaultCellStyle = dataGridViewCellStyle2;
+            dataGridViewCellStyle4.Alignment = DataGridViewContentAlignment.MiddleCenter;
+            dataGridViewCellStyle4.BackColor = SystemColors.Control;
+            dataGridViewCellStyle4.Font = new Font("Segoe UI", 12F, FontStyle.Bold);
+            dataGridViewCellStyle4.ForeColor = SystemColors.WindowText;
+            dataGridViewCellStyle4.SelectionBackColor = SystemColors.Highlight;
+            dataGridViewCellStyle4.SelectionForeColor = SystemColors.HighlightText;
+            dataGridViewCellStyle4.WrapMode = DataGridViewTriState.True;
+            dgTrt.RowHeadersDefaultCellStyle = dataGridViewCellStyle4;
             dgTrt.RowHeadersVisible = false;
             dgTrt.RowHeadersWidth = 100;
             dgTrt.RowHeadersWidthSizeMode = DataGridViewRowHeadersWidthSizeMode.DisableResizing;
@@ -3515,15 +3515,15 @@ namespace Transformer
             // 
             chart1.BorderlineColor = Color.Black;
             chart1.BorderlineDashStyle = ChartDashStyle.Solid;
-            chartArea1.Name = "ChartArea1";
-            chart1.ChartAreas.Add(chartArea1);
+            chartArea2.Name = "ChartArea1";
+            chart1.ChartAreas.Add(chartArea2);
             chart1.Location = new Point(604, 99);
             chart1.Name = "chart1";
-            series1.ChartArea = "ChartArea1";
-            series1.ChartType = SeriesChartType.Line;
-            series1.Color = Color.FromArgb(0, 192, 192);
-            series1.Name = "Series1";
-            chart1.Series.Add(series1);
+            series2.ChartArea = "ChartArea1";
+            series2.ChartType = SeriesChartType.Line;
+            series2.Color = Color.FromArgb(0, 192, 192);
+            series2.Name = "Series1";
+            chart1.Series.Add(series2);
             chart1.Size = new Size(567, 372);
             chart1.TabIndex = 4;
             chart1.Text = "Chart1";
@@ -3531,7 +3531,7 @@ namespace Transformer
             // grpHeader2
             // 
             grpHeader2.Controls.Add(BtnBrowse2);
-            grpHeader2.Controls.Add(cmbUnitTab2);
+            grpHeader2.Controls.Add(cmbresinterval);
             grpHeader2.Controls.Add(label21);
             grpHeader2.Controls.Add(label1_21);
             grpHeader2.Controls.Add(BtnChange);
@@ -3570,18 +3570,18 @@ namespace Transformer
             BtnBrowse2.Text = "Browse";
             BtnBrowse2.UseVisualStyleBackColor = true;
             // 
-            // cmbUnitTab2
+            // cmbresinterval
             // 
-            cmbUnitTab2.Items.AddRange(new object[] { "15", "25", "30", "45", "50" });
-            cmbUnitTab2.Location = new Point(829, 21);
-            cmbUnitTab2.Name = "cmbUnitTab2";
-            cmbUnitTab2.Size = new Size(70, 23);
-            cmbUnitTab2.TabIndex = 23;
+            cmbresinterval.Items.AddRange(new object[] { "15", "25", "30", "45", "50" });
+            cmbresinterval.Location = new Point(829, 21);
+            cmbresinterval.Name = "cmbresinterval";
+            cmbresinterval.Size = new Size(70, 23);
+            cmbresinterval.TabIndex = 23;
             // 
             // label21
             // 
             label21.AutoSize = true;
-            label21.Location = new Point(711, 20);
+            label21.Location = new Point(735, 20);
             label21.Name = "label21";
             label21.Size = new Size(20, 15);
             label21.TabIndex = 22;
@@ -3590,7 +3590,7 @@ namespace Transformer
             // label1_21
             // 
             label1_21.AutoSize = true;
-            label1_21.Location = new Point(620, 21);
+            label1_21.Location = new Point(644, 20);
             label1_21.Name = "label1_21";
             label1_21.Size = new Size(17, 15);
             label1_21.TabIndex = 22;
@@ -3607,14 +3607,14 @@ namespace Transformer
             // 
             // TxtR0
             // 
-            TxtR0.Location = new Point(211, 42);
+            TxtR0.Location = new Point(203, 42);
             TxtR0.Name = "TxtR0";
             TxtR0.Size = new Size(35, 23);
             TxtR0.TabIndex = 1;
             // 
             // label3
             // 
-            label3.Location = new Point(174, 44);
+            label3.Location = new Point(166, 44);
             label3.Name = "label3";
             label3.Size = new Size(25, 15);
             label3.TabIndex = 2;
@@ -3623,7 +3623,7 @@ namespace Transformer
             // CmbUnit
             // 
             CmbUnit.Items.AddRange(new object[] { "Ohms", "milli Ohms", "micro Ohms" });
-            CmbUnit.Location = new Point(526, 19);
+            CmbUnit.Location = new Point(553, 19);
             CmbUnit.Name = "CmbUnit";
             CmbUnit.Size = new Size(80, 23);
             CmbUnit.TabIndex = 3;
@@ -3654,14 +3654,14 @@ namespace Transformer
             // 
             // txtCoolRes3
             // 
-            txtCoolRes3.Location = new Point(446, 19);
+            txtCoolRes3.Location = new Point(475, 19);
             txtCoolRes3.Name = "txtCoolRes3";
             txtCoolRes3.Size = new Size(70, 23);
             txtCoolRes3.TabIndex = 20;
             // 
             // txtCoolRes2
             // 
-            txtCoolRes2.Location = new Point(371, 19);
+            txtCoolRes2.Location = new Point(399, 19);
             txtCoolRes2.Name = "txtCoolRes2";
             txtCoolRes2.Size = new Size(70, 23);
             txtCoolRes2.TabIndex = 19;
@@ -3676,21 +3676,21 @@ namespace Transformer
             // 
             // Txtres
             // 
-            Txtres.Location = new Point(646, 19);
+            Txtres.Location = new Point(670, 19);
             Txtres.Name = "Txtres";
             Txtres.Size = new Size(60, 23);
             Txtres.TabIndex = 8;
             // 
             // txtCoolRes1
             // 
-            txtCoolRes1.Location = new Point(338, 19);
+            txtCoolRes1.Location = new Point(324, 19);
             txtCoolRes1.Name = "txtCoolRes1";
-            txtCoolRes1.Size = new Size(28, 23);
+            txtCoolRes1.Size = new Size(70, 23);
             txtCoolRes1.TabIndex = 9;
             // 
             // txtTapNo
             // 
-            txtTapNo.Location = new Point(211, 19);
+            txtTapNo.Location = new Point(203, 19);
             txtTapNo.Name = "txtTapNo";
             txtTapNo.Size = new Size(35, 23);
             txtTapNo.TabIndex = 10;
@@ -3733,7 +3733,7 @@ namespace Transformer
             // label42
             // 
             label42.AutoSize = true;
-            label42.Location = new Point(266, 17);
+            label42.Location = new Point(254, 20);
             label42.Name = "label42";
             label42.Size = new Size(59, 15);
             label42.TabIndex = 16;
@@ -3742,7 +3742,7 @@ namespace Transformer
             // label20
             // 
             label20.AutoSize = true;
-            label20.Location = new Point(174, 20);
+            label20.Location = new Point(166, 20);
             label20.Name = "label20";
             label20.Size = new Size(29, 15);
             label20.TabIndex = 16;
@@ -3751,7 +3751,7 @@ namespace Transformer
             // label1_19
             // 
             label1_19.AutoSize = true;
-            label1_19.Location = new Point(773, 23);
+            label1_19.Location = new Point(773, 20);
             label1_19.Name = "label1_19";
             label1_19.Size = new Size(46, 15);
             label1_19.TabIndex = 18;
@@ -4008,10 +4008,10 @@ namespace Transformer
             SSTab1.ResumeLayout(false);
             _SSTab1_TabPage0.ResumeLayout(false);
             _SSTab1_TabPage0.PerformLayout();
-            GrpChannelSelect.ResumeLayout(false);
-            GrpChannelSelect.PerformLayout();
             GrpTempDetails.ResumeLayout(false);
             GrpTempDetails.PerformLayout();
+            GrpChannelSelect.ResumeLayout(false);
+            GrpChannelSelect.PerformLayout();
             panel3.ResumeLayout(false);
             panel3.PerformLayout();
             PnlFODetails.ResumeLayout(false);
@@ -4074,7 +4074,7 @@ namespace Transformer
         private System.Windows.Forms.DataVisualization.Charting.Chart chart1;
         private System.Windows.Forms.GroupBox grpHeader2;
         private System.Windows.Forms.Button BtnBrowse2;
-        private System.Windows.Forms.ComboBox cmbUnitTab2;
+        private System.Windows.Forms.ComboBox cmbresinterval;
         private System.Windows.Forms.Label label1_21;
         private System.Windows.Forms.Button BtnChange;
         private System.Windows.Forms.TextBox TxtR0;
