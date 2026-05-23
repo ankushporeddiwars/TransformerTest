@@ -5548,21 +5548,15 @@ namespace Transformer
                                                     Thread.Sleep(100);
                                                 }
 
-                                                while (Convert.ToDouble(plcload.ReadWord("40106")) != 1)
+                                                do
                                                 {
                                                     if (Convert.ToDouble(plcload.ReadWord("40106")) == 1)
                                                     {
                                                         GlobalState._TestNo2 += 1;
-                                                        flagrahul = true;
                                                         AdvanceOrCompleteTest(plcload, pa, ref workcompleted);
                                                     }
-                                                }
+                                                } while (Convert.ToDouble(plcload.ReadWord("40106")) != 1);
 
-                                                if (Convert.ToDouble(plcload.ReadWord("40106")) == 1 && !flagrahul)
-                                                {
-                                                    GlobalState._TestNo2 += 1;
-                                                    AdvanceOrCompleteTest(plcload, pa, ref workcompleted);
-                                                }
                                             }
                                             else if (!paDataValid || !voltageInRange)
                                             {
@@ -5658,21 +5652,12 @@ namespace Transformer
         {
             try
             {
-                if (HTHT.Count != 0 && HTHT.Count > GlobalState._TestNo2)
-                {
-                    _discharge_HV = false;
-                    workcompleted = false;
-                    // LLPageLoadCalled = true; // not found � commented
-                }
-                else
-                {
-                    _discharge_HV = false;
-                    // CurrentForm1.Name = ""; // not found � commented
-                    workcompleted = true;
-                    llcompleted = true;
-                    plcload.writeword("40005", 0);
-                    pa?.tmctl?.Finish(0);
-                }
+                _discharge_HV = false;
+                // CurrentForm1.Name = ""; // not found � commented
+                workcompleted = true;
+                llcompleted = true;
+                plcload.writeword("40005", 0);
+                pa?.tmctl?.Finish(0);
             }
             catch (Exception ex)
             {

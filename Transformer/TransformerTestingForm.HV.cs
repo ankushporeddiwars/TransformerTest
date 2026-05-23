@@ -109,8 +109,8 @@ namespace Transformer
                 var bulkDetail = await _transformerService.GetBulkMainDetailAsync(
                     GlobalState.BulkMainID, _currentSerialNumber);
 
-                string winDescG1 = _WindingPrimary ?? string.Empty;
-                string winDescG2 = _WindingSecondary ?? string.Empty;
+                string winDescG1 = (_WindingPrimary).ToUpper() ?? string.Empty;
+                string winDescG2 = (_WindingSecondary).ToUpper() ?? string.Empty;
 
                 string hvKv = transformer?.HV_IOVT?.ToString() ?? string.Empty;
                 string lvKv = transformer?.LV_IOVT?.ToString() ?? string.Empty;

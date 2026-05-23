@@ -4479,7 +4479,6 @@ namespace Transformer
             label75.Size = new Size(27, 15);
             label75.TabIndex = 58;
             label75.Text = "mA";
-            label75.Visible = false;
             // 
             // label72
             // 
@@ -4490,7 +4489,6 @@ namespace Transformer
             label72.Size = new Size(12, 15);
             label72.TabIndex = 58;
             label72.Text = "-";
-            label72.Visible = false;
             // 
             // label74
             // 
@@ -4502,7 +4500,6 @@ namespace Transformer
             label74.Size = new Size(22, 15);
             label74.TabIndex = 57;
             label74.Text = "kV";
-            label74.Visible = false;
             // 
             // label71
             // 
@@ -4513,7 +4510,6 @@ namespace Transformer
             label71.Size = new Size(12, 15);
             label71.TabIndex = 57;
             label71.Text = "-";
-            label71.Visible = false;
             // 
             // label78
             // 
@@ -4525,7 +4521,6 @@ namespace Transformer
             label78.Size = new Size(27, 15);
             label78.TabIndex = 0;
             label78.Text = "mA";
-            label78.Visible = false;
             // 
             // label37
             // 
@@ -4536,7 +4531,6 @@ namespace Transformer
             label37.Size = new Size(12, 15);
             label37.TabIndex = 0;
             label37.Text = "-";
-            label37.Visible = false;
             // 
             // label77
             // 
@@ -4548,7 +4542,6 @@ namespace Transformer
             label77.Size = new Size(22, 15);
             label77.TabIndex = 56;
             label77.Text = "kV";
-            label77.Visible = false;
             // 
             // label36
             // 
@@ -4559,7 +4552,6 @@ namespace Transformer
             label36.Size = new Size(12, 15);
             label36.TabIndex = 56;
             label36.Text = "-";
-            label36.Visible = false;
             // 
             // lblLVCurr
             // 
@@ -4751,7 +4743,6 @@ namespace Transformer
             // 
             // lblA3
             // 
-            lblA3.AutoSize = true;
             lblA3.Font = new Font("Microsoft Sans Serif", 9F, FontStyle.Bold);
             lblA3.ForeColor = Color.Black;
             lblA3.Location = new Point(275, 22);
@@ -4765,7 +4756,6 @@ namespace Transformer
             // 
             // lblA2
             // 
-            lblA2.AutoSize = true;
             lblA2.Font = new Font("Microsoft Sans Serif", 9F, FontStyle.Bold);
             lblA2.ForeColor = Color.Black;
             lblA2.Location = new Point(182, 22);
@@ -4779,7 +4769,6 @@ namespace Transformer
             // 
             // lblA1
             // 
-            lblA1.AutoSize = true;
             lblA1.Font = new Font("Microsoft Sans Serif", 9F, FontStyle.Bold);
             lblA1.ForeColor = Color.Black;
             lblA1.Location = new Point(85, 22);

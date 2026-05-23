@@ -98,8 +98,8 @@ namespace Transformer
                 IOVTTestTime = Convert.ToDouble(transformer.Time);
                 // TxtIndVol -- build default induced voltage description (vwbulkseperate.induceddesc not in current architecture)
                 string iovtFreq = transformer?.FrqIOVT.ToString() ?? "";
-                string winDescG1 = _WindingPrimary ?? string.Empty;
-                string winDescG2 = _WindingSecondary ?? string.Empty;
+                string winDescG1 = (_WindingPrimary).ToUpper() ?? string.Empty;
+                string winDescG2 = (_WindingSecondary).ToUpper() ?? string.Empty;
                 txtInducedVoltage.Text = $"{secRatedVol * 2} volts at {iovtFreq} HZ was applied on {winDescG1} side, keeping {winDescG2} side open for {IOVTTestTime:0.000} seconds. Transformer Withstood the test.";
                 // DtpTestDate.Value -- startdate from vwbulkseperate not in current architecture
 
