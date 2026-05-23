@@ -33,7 +33,6 @@ namespace Transformer.Infrastructure.Repositories
                   .Join(_context.Lots, x => x.lt.LotId, l => l.Id, (x, l) => new { x.w, x.lt, l })
                   .Where(x => x.w.TransformerTestId == mainId
                            && x.w.LotId == lotId
-                           && x.w.Tap == tap
                            && x.l.MainID == mainId)
                   .Select(x => x.w)
                   .FirstOrDefaultAsync();
