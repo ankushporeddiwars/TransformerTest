@@ -98,9 +98,9 @@ namespace Transformer
                 IOVTTestTime = Convert.ToDouble(transformer.Time);
                 // TxtIndVol -- build default induced voltage description (vwbulkseperate.induceddesc not in current architecture)
                 string iovtFreq = transformer?.FrqIOVT.ToString() ?? "";
-                int winDescG1 = transformer.WindingPrimary;
-                int winDescG2 = transformer.WindingSecondary;
-                txtInducedVoltage.Text = $"{secRatedVol * 2} volts at {iovtFreq} HZ was applied on {winDescG1} side, keeping {winDescG2} side open for {IOVTTestTime} seconds. Transformer Withstood the test.";
+                string winDescG1 = _WindingPrimary ?? string.Empty;
+                string winDescG2 = _WindingSecondary ?? string.Empty;
+                txtInducedVoltage.Text = $"{secRatedVol * 2} volts at {iovtFreq} HZ was applied on {winDescG1} side, keeping {winDescG2} side open for {IOVTTestTime:0.000} seconds. Transformer Withstood the test.";
                 // DtpTestDate.Value -- startdate from vwbulkseperate not in current architecture
 
                 var tripSettings = (await _trippingSettingsService.GetAllTrippingSettingsAsync()).FirstOrDefault();
@@ -276,7 +276,7 @@ namespace Transformer
                                     Thread.Sleep(1000);
                                     PLCIov.writeword("40005", 32);
                                     pass_fail = true;
-                                    varstring = $"Applied {IOV_Voltage:F2} volts at {IOV_Frq} HZ for {IOVTTestTime} seconds.";
+                                    varstring = $"Applied {IOV_Voltage:F2} volts at {IOV_Frq} HZ for {IOVTTestTime:0.000} seconds.";
                                     Thread.Sleep(500);
                                     pa?.senddata(":INPUT:VOLTAGE:RANGE 600.0E+00");
                                     Thread.Sleep(500);
@@ -337,7 +337,7 @@ namespace Transformer
                                             if (uAvgForTripping < voltagetrip1_AvgVolt_IOVT)
                                             {
                                                 if (IOV_Voltage > 0)
-                                                    varstring = $"Applied {IOV_Voltage:F2} volts at {IOV_Frq} HZ for {IOVTTestTime} seconds.";
+                                                    varstring = $"Applied {IOV_Voltage:F2} volts at {IOV_Frq} HZ for {IOVTTestTime:0.000} seconds.";
                                             }
                                             else
                                                 await HandleOverVoltageTrip_Three(PLCIov, uAvgForTripping);
@@ -352,7 +352,7 @@ namespace Transformer
                                             if (uAvgForTripping < voltagetrip1_U)
                                             {
                                                 if (IOV_Voltage > 0)
-                                                    varstring = $"Applied {IOV_Voltage:F2} volts at {IOV_Frq} HZ for {IOVTTestTime} seconds.";
+                                                    varstring = $"Applied {IOV_Voltage:F2} volts at {IOV_Frq} HZ for {IOVTTestTime:0.000} seconds.";
                                             }
                                             else
                                                 await HandleOverVoltageTrip_Single(PLCIov);

@@ -194,6 +194,9 @@ namespace Transformer
         private int tcount;
         private Label lblHvTestFailed;
         private string _hvTestError = null;
+        private string _WindingPrimary;
+        private string _WindingSecondary;
+
         // strsql -- VB: used for raw SQL inserts into faultdata; UpdateData not in current project
         // private string strsql = string.Empty;
 
@@ -205,21 +208,23 @@ namespace Transformer
         {
             InitializeComponent();
             SetupMaterialDesign();
-            lblTrip1 = lblTrip1 ?? new LabelMsg { Visible = false, Msg = "Emergency Stopped", AutoSize = false, Size = new Size(367, 41) };
-            lblTrip2 = lblTrip2 ?? new LabelMsg { Visible = false, Msg = "Emergency Stopped", AutoSize = false, Size = new Size(367, 41) };
-            lblconnect1 = lblconnect1 ?? new LabelMsg { Visible = false, AutoSize = false, Size = new Size(367, 41) };
-            lblconnect2 = lblconnect2 ?? new LabelMsg { Visible = false, AutoSize = false, Size = new Size(367, 41) };
-            lblVoltDecreasing = lblVoltDecreasing ?? new LabelMsg { Visible = false, AutoSize = false, Size = new Size(320, 41) };
-            LblVG = LblVG ?? new LabelMsg { Visible = false, AutoSize = false, Size = new Size(367, 41) };
-            lblmsg2 = lblmsg2 ?? new LabelMsg { Visible = false, Msg = "Test In Progress", AutoSize = false, Size = new Size(367, 41) };
+            var statusFont = new Font("Segoe UI", 12F, FontStyle.Bold);
 
-            pnlLeft.Controls.Add(lblTrip1);
-            lblTrip1.Location = new Point(10, 20);
-            lblTrip1.BringToFront();
+            lblTrip1         = lblTrip1         ?? new LabelMsg { Visible = false, Msg = "Emergency Stopped",   AutoSize = true, ForeColor = Color.Red,        Font = statusFont };
+            lblTrip2         = lblTrip2         ?? new LabelMsg { Visible = false, Msg = "Emergency Stopped",   AutoSize = true, ForeColor = Color.Red,        Font = statusFont };
+            lblconnect1      = lblconnect1      ?? new LabelMsg { Visible = false,                              AutoSize = true, ForeColor = Color.DarkOrange, Font = statusFont };
+            lblconnect2      = lblconnect2      ?? new LabelMsg { Visible = false,                              AutoSize = true, ForeColor = Color.DarkOrange, Font = statusFont };
+            lblVoltDecreasing= lblVoltDecreasing?? new LabelMsg { Visible = false,                              AutoSize = true, ForeColor = Color.Goldenrod,  Font = statusFont };
+            LblVG            = LblVG            ?? new LabelMsg { Visible = false, AutoSize = false, Size = new Size(367, 41) };
+            lblmsg2          = lblmsg2          ?? new LabelMsg { Visible = false, Msg = "Test In Progress",    AutoSize = true, ForeColor = Color.Red };
 
-            pnlRight.Controls.Add(lblTrip2);
-            lblTrip2.Location = new Point(10, 20);
-            lblTrip2.BringToFront();
+            // All status labels in pnlHV — positions set at Load after layout is complete
+            pnlHV.Controls.Add(lblTrip1);
+            pnlHV.Controls.Add(lblTrip2);
+            pnlHV.Controls.Add(lblconnect1);
+            pnlHV.Controls.Add(lblconnect2);
+            pnlHV.Controls.Add(lblVoltDecreasing);
+            pnlHV.Controls.Add(lblmsg2);
 
             // Failure label shown on Test Selection screen when an HV test aborts with an exception
             lblHvTestFailed = new Label
@@ -236,21 +241,20 @@ namespace Transformer
             pnlRight.Controls.Add(lblHvTestFailed);
             lblHvTestFailed.BringToFront();
 
-            pnlLeft.Controls.Add(lblconnect1);
-            lblconnect1.Location = new Point(10, 60);
-            lblconnect1.BringToFront();
+            this.Load += (_, __) =>
+            {
+                // Stack status labels vertically at left of pnlHV, 36 px apart
+                lblTrip1.Location          = new Point(10, 10);
+                lblTrip2.Location          = new Point(10, 46);
+                lblconnect1.Location       = new Point(10, 82);
+                lblconnect2.Location       = new Point(10, 118);
+                lblVoltDecreasing.Location = new Point(10, 154);
+                // lblmsg2 anchored just below label120 (Sr. No. label)
+                lblmsg2.Location           = new Point(label120.Left, label120.Bottom);
 
-            pnlRight.Controls.Add(lblconnect2);
-            lblconnect2.Location = new Point(10, 60);
-            lblconnect2.BringToFront();
-
-            pnlRight.Controls.Add(lblVoltDecreasing);
-            lblVoltDecreasing.Location = new Point(10, 100);
-            lblVoltDecreasing.BringToFront();
-
-            pnlRight.Controls.Add(lblmsg2);
-            lblmsg2.Location = new Point(10, 140);
-            lblmsg2.BringToFront();
+                foreach (Control c in new Control[] { lblTrip1, lblTrip2, lblconnect1, lblconnect2, lblVoltDecreasing, lblmsg2 })
+                    c.BringToFront();
+            };
 
             pnlLeft.Controls.Add(LblVG);
             LblVG.Location = new Point(10, 140);
@@ -509,6 +513,18 @@ namespace Transformer
                     var winding = await DbScopeAsync(sp =>
                         (sp?.GetRequiredService<MasterDataService>() ?? _masterDataService).GetMasterValueById(transformer.WindingMaterial));
                     _Winding = winding;
+                }
+                if (transformer.WindingPrimary != 0)
+                {
+                    var windingP = await DbScopeAsync(sp =>
+                        (sp?.GetRequiredService<MasterDataService>() ?? _masterDataService).GetMasterValueById(transformer.WindingPrimary));
+                    _WindingPrimary = windingP;
+                }
+                if (transformer.WindingSecondary != 0)
+                {
+                    var windingS = await DbScopeAsync(sp =>
+                        (sp?.GetRequiredService<MasterDataService>() ?? _masterDataService).GetMasterValueById(transformer.WindingSecondary));
+                    _WindingSecondary = windingS;
                 }
                 if (transformer.RefTemprature != 0)
                 {
