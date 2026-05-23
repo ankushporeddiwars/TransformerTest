@@ -1001,9 +1001,9 @@ namespace Transformer
             pnlLeft.Controls.Add(btnSelectTest);
             pnlLeft.Controls.Add(btnTestingParameter);
             pnlLeft.Controls.Add(pnlStartLVTest);
-            pnlLeft.Controls.Add(pnlSelectTest);
             pnlLeft.Controls.Add(pnlLvTests);
             pnlLeft.Controls.Add(pnlTestParameter);
+            pnlLeft.Controls.Add(pnlSelectTest);
             pnlLeft.Dock = DockStyle.Fill;
             pnlLeft.Location = new Point(0, 0);
             pnlLeft.Margin = new Padding(3, 2, 3, 2);

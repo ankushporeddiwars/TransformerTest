@@ -58,7 +58,7 @@ namespace Transformer.Domain.Entities
         public string? OilQuantity { get; set; }
         public int? TemplateID { get; set; }
 
-        public int? TapChanger { get; set; }
+        public int TapChanger { get; set; }
         public int? TapProvided { get; set; }
         public int? WindingVariation { get; set; }
         public string? Voltage { get; set; }

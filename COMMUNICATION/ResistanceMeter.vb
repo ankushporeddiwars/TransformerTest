@@ -9,6 +9,7 @@ Public Class ResistanceMeter
     Dim mscomdata As String
     Public MSComm1 As New SerialPort("Com4", 19200, Parity.None, 8, StopBits.One)
     Dim data1 As String
+    Dim data2 As String
     Public Meter_Connected As Boolean = True
     Dim hT_RAYTECH As New Hashtable
     Dim HT As New Hashtable
@@ -157,6 +158,8 @@ AcqAgain:
                         Return IIf(data1.Split(",")(2) = "", 0.0, data1.Split(",")(2))
                     End If
                 End If
+            ElseIf instid = 34 Then
+                Return If(data2, "")
             End If
         End Get
 
@@ -262,6 +265,7 @@ AcqAgain:
                                 ''    data1 = objXWRM.RCH1_Measured
                                 ''End If
                                 data1 = objXWRM.RCH1_Measured
+                                data2 = objXWRM.RCH2_Measured
                             End If
 
                         ElseIf msg = "STOP" Then

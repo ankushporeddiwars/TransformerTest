@@ -112,7 +112,8 @@ namespace Transformer
                 "Winding Resistance",
                 "Power Analyzer",
                 "Ratio meter",
-                "Insulation Resistance"
+                "Insulation Resistance",
+                "PLC"
             });
         }
 
@@ -370,18 +371,24 @@ namespace Transformer
 
         private void cmbConnectionString_SelectedIndexChanged(object sender, EventArgs e)
         {
-            if (cmbConnectionString.Text == "USB") 
+            if (cmbConnectionString.Text == "USB")
             {
                 cmbComPort.Items.Add(1);
             }
+            else if (cmbConnectionString.Text == "Ethernet")
+            {
+                cmbComPort.Items.Add("190.100.100.1");
+                cmbComPort.Items.Add("190.100.100.2");
+                cmbComPort.Items.Add("190.100.100.3");
+            }
             else
             {
-                if(cmbComPort.Items.Contains(1))
+                if (cmbComPort.Items.Contains(1))
                 {
                     cmbComPort.Items.Remove(1);
                 }
             }
-            
+
         }
     }
 }

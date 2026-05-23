@@ -34,9 +34,20 @@ namespace Transformer.Applications.Interfaces
         Task AddTemperatureDeterminationReadingAsync(TemperatureDeterminationReading reading);
         Task DeleteTemperatureDeterminationReadingsAsync(int determinationId);
 
-        // Image upload
+        // Image upload (TemperatureRiseTest.UploadedImage)
         Task<bool> UpdateImageAsync(int id, string fileName, byte[] imageData);
         Task<(string? FileName, byte[]? ImageData)> GetImageAsync(int id);
         Task<TemperatureRiseTest?> GetByTestKeyAsync(int transformerTestId, string testKey);
+
+        // trt_cool_curve operations (legacy table, read by RDLS reports)
+        Task DeleteCoolCurvesAsync(string serialNo, string supp, string shortCircuit,
+            string coolType, string phase, IEnumerable<string> windings, string dry, bool filterByDry);
+        Task AddCoolCurveAsync(TrtCoolCurve entry);
+        Task<string?> GetCoolCurveWindResAsync(string serialNo, string coolC,
+            string supp, string shortCircuit, string phase);
+
+        // Trt_image operations (legacy table, stores cooling-curve chart PNG)
+        Task DeleteCoolCurveImageAsync(string serialNo, string llKey, string coolC, string phase);
+        Task AddCoolCurveImageAsync(TrtImage img);
     }
 }

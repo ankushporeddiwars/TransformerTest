@@ -1318,7 +1318,7 @@ namespace Transformer
 
                 var tapChangerValue = await DbScopeAsync(sp =>
                     (sp?.GetRequiredService<MasterDataService>() ?? _masterDataService)
-                        .GetMasterValueById(transformer.TapChanger ?? 0));
+                        .GetMasterValueById(transformer.TapChanger));
 
                 var root = await DbScopeAsync(sp =>
                     (sp?.GetRequiredService<MasterDataService>() ?? _masterDataService)
@@ -1542,10 +1542,10 @@ namespace Transformer
                     (sp?.GetRequiredService<TransformerService>() ?? _transformerService)
                         .GetVoltageRatioBySerialNoAsync(GlobalState.SerialNo));
 
-                var tapChangerMasterValue = transformer?.TapChanger.HasValue == true
+                var tapChangerMasterValue = transformer?.TapChanger != 0
                     ? await DbScopeAsync(sp =>
                         (sp?.GetRequiredService<MasterDataService>() ?? _masterDataService)
-                            .GetMasterValueById(transformer.TapChanger.Value))
+                            .GetMasterValueById(transformer.TapChanger))
                     : "NONE";
 
                 // VB: If Dtmain.Rows(0)("tap_changer") = "NONE" Then _Tap_Normal = 0
@@ -4772,8 +4772,8 @@ namespace Transformer
                         if (nomnl2_hv == "0" || nomnl2_hv == "")
                         {
                             // VB: tap_changer from bulkmain (TransformerTest.TapChanger -> master value)
-                            var tapChangerValue = transformer.TapChanger.HasValue && transformer.TapChanger.Value != 0
-                                ? await DbScopeAsync(sp => (sp?.GetRequiredService<MasterDataService>() ?? _masterDataService).GetMasterValueById(transformer.TapChanger.Value))
+                            var tapChangerValue = transformer.TapChanger != 0
+                                ? await DbScopeAsync(sp => (sp?.GetRequiredService<MasterDataService>() ?? _masterDataService).GetMasterValueById(transformer.TapChanger))
                                 : "NONE";
 
                             if (tapChangerValue != "NONE")
@@ -4872,8 +4872,8 @@ namespace Transformer
                         {
                             // VB: select tap_changer from bulkmain JOIN TemplateMaster JOIN bulkmaindet WHERE SrNo=Txt_Trafosrno.Text
                             var transformer = await DbScopeAsync(sp => (sp?.GetRequiredService<TransformerService>() ?? _transformerService).GetByIdAsync(GlobalState.BulkMainID));
-                            var tapChangerValue2 = transformer?.TapChanger.HasValue == true && transformer.TapChanger.Value != 0
-                                ? await DbScopeAsync(sp => (sp?.GetRequiredService<MasterDataService>() ?? _masterDataService).GetMasterValueById(transformer.TapChanger.Value))
+                            var tapChangerValue2 = transformer?.TapChanger != 0
+                                ? await DbScopeAsync(sp => (sp?.GetRequiredService<MasterDataService>() ?? _masterDataService).GetMasterValueById(transformer.TapChanger))
                                 : "NONE";
 
                             if (tapChangerValue2 != "NONE")
