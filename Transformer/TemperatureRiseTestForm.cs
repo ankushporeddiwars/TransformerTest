@@ -1036,29 +1036,15 @@ namespace Transformer
                 if (!RequireCustomerSelected()) return;
                 Timer1.Enabled = false;
 
-                if (_tempId == 46)
+                if (tempScan != null)
                 {
-                    //if (tempScan != null)
-                    //tempScan.Capt_Temp = false;
+                    tempScan = null;
                 }
-                else if (_tempId == 9 || _tempId == 52)  // Radix or Massibus RS-485
-                {
-                    if (tempScan != null)
-                    {
-                        // tempscan.MSComm1.Close() -- MSComm not in current arch; use Disconnect
-                        //tempScan.Disconnect();
-                        tempScan = null;
-                    }
-                }
-
-                // Disconnect power analyser or serial port
-                string instName = _paInstrument?.InstrumentName ?? string.Empty;
 
                 if (pa != null)
                 {
-                    if (pa.MSComm1.IsOpen) { pa.MSComm1.Close(); pa.MSComm1.Dispose(); }
-                    else //pa.disconnect();
-                        pa = null;
+                    pa?.tmctl?.Finish(0);
+                    pa = null;
                 }
 
                 counter = 0;
@@ -1114,7 +1100,7 @@ namespace Transformer
 
                     string strcon = UtilityClass.GetConfig("ConnectionString");
                     var con2 = new Microsoft.Data.SqlClient.SqlConnection(strcon);
-
+                    tempScan = new TempScanRadix(con2);
                     if (port == "Ethernet")
                     {
                         bool pingOk = false;
@@ -1439,30 +1425,30 @@ namespace Transformer
                 {
                     if (_dtChannel?.Rows.Count > 0 && tempScan != null)
                     {
-                        VarCh1 = GetScannerChannel(_dtChannel.Rows[0][0]?.ToString());
-                        VarCh2 = GetScannerChannel(_dtChannel.Rows[0][1]?.ToString());
-                        VarCh3 = GetScannerChannel(_dtChannel.Rows[0][2]?.ToString());
-                        VarCh4 = GetScannerChannel(_dtChannel.Rows[0][3]?.ToString());
-                        VarCh5 = GetScannerChannel(_dtChannel.Rows[0][4]?.ToString());
-                        VarCh6 = GetScannerChannel(_dtChannel.Rows[0][5]?.ToString());
-                        VarCh7 = GetScannerChannel(_dtChannel.Rows[0][6]?.ToString());
-                        VarCh8 = GetScannerChannel(_dtChannel.Rows[0][7]?.ToString());
-                        VarCh9 = GetScannerChannel(_dtChannel.Rows[0][8]?.ToString());
-                        VarCh10 = GetScannerChannel(_dtChannel.Rows[0][9]?.ToString());
-                        VarCh11 = GetScannerChannel(_dtChannel.Rows[0][10]?.ToString());
-                        VarCh12 = GetScannerChannel(_dtChannel.Rows[0][11]?.ToString());
+                        VarCh1 = GetScannerChannel(_dtChannel.Rows[0][2]?.ToString());
+                        VarCh2 = GetScannerChannel(_dtChannel.Rows[0][3]?.ToString());
+                        VarCh3 = GetScannerChannel(_dtChannel.Rows[0][4]?.ToString());
+                        VarCh4 = GetScannerChannel(_dtChannel.Rows[0][5]?.ToString());
+                        VarCh5 = GetScannerChannel(_dtChannel.Rows[0][6]?.ToString());
+                        VarCh6 = GetScannerChannel(_dtChannel.Rows[0][7]?.ToString());
+                        VarCh7 = GetScannerChannel(_dtChannel.Rows[0][8]?.ToString());
+                        VarCh8 = GetScannerChannel(_dtChannel.Rows[0][9]?.ToString());
+                        VarCh9 = GetScannerChannel(_dtChannel.Rows[0][10]?.ToString());
+                        VarCh10 = GetScannerChannel(_dtChannel.Rows[0][11]?.ToString());
+                        VarCh11 = GetScannerChannel(_dtChannel.Rows[0][12]?.ToString());
+                        VarCh12 = GetScannerChannel(_dtChannel.Rows[0][13]?.ToString());
 
-                        VarCh13 = _dtChannel.Rows[0][13] == DBNull.Value
+                        VarCh13 = _dtChannel.Rows[0][14] == DBNull.Value
                             ? "0"
                             : GetScannerChannel(_dtChannel.Rows[0][13]?.ToString());
 
-                        VarCh14 = _dtChannel.Rows[0]["CH14"] == DBNull.Value
+                        VarCh14 = _dtChannel.Rows[0]["CH15"] == DBNull.Value
                             ? "0"
-                            : GetScannerChannel(_dtChannel.Rows[0]["CH14"]?.ToString());
+                            : GetScannerChannel(_dtChannel.Rows[0]["CH15"]?.ToString());
 
-                        VarCh15 = _dtChannel.Rows[0][15] == DBNull.Value
+                        VarCh15 = _dtChannel.Rows[0][16] == DBNull.Value
                             ? "0"
-                            : GetScannerChannel(_dtChannel.Rows[0][15]?.ToString());
+                            : GetScannerChannel(_dtChannel.Rows[0][16]?.ToString());
                     }
                 }
 
@@ -3406,9 +3392,9 @@ namespace Transformer
                 SelChannel();
 
                 // Centre and show the channel selection group
-                GrpChannelSelect.Location = new Point(
-                    (this.Width - GrpChannelSelect.Width) / 2,
-                    (this.Height - GrpChannelSelect.Height) / 2);
+                //GrpChannelSelect.Location = new Point(
+                //(this.Width - GrpChannelSelect.Width) / 3,
+                //((this.Height - GrpChannelSelect.Height) / 2)-200);
                 GrpChannelSelect.BringToFront();
                 GrpChannelSelect.Show();
             }
