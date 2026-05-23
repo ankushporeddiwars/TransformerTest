@@ -7021,7 +7021,7 @@ namespace Transformer
         // The individual timer loops already stop themselves on these flags;
         // this helper prevents the NEXT test from starting after an abort.
         private bool HVSequenceShouldStop() =>
-            emer || !dead_switch || _system_curr || _system_volt || _over_load ||
+            emer || dead_switch || _system_curr || _system_volt || _over_load ||
             GlobalState._HVTrip || GlobalState._LVTrip ||
             _mcbcurrent || _mastercurrent;
 
@@ -7036,7 +7036,7 @@ namespace Transformer
                     {
                         await Load_NLLData();
                         _nllCts = new CancellationTokenSource();
-                        await Task.Run(() => TimerPLC_TickNLL(_nllCts.Token), _nllCts.Token);
+                          await Task.Run(() => TimerPLC_TickNLL(_nllCts.Token), _nllCts.Token);
                     }
                     catch (Exception ex)
                     {
