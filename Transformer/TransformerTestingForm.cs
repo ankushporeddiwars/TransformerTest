@@ -208,22 +208,19 @@ namespace Transformer
         {
             InitializeComponent();
             SetupMaterialDesign();
-            var statusFont = new Font("Segoe UI", 12F, FontStyle.Bold);
+            var statusFont = new Font("Segoe UI", 13F, FontStyle.Bold);
 
-            lblTrip1         = lblTrip1         ?? new LabelMsg { Visible = false, Msg = "Emergency Stopped",   AutoSize = true, ForeColor = Color.Red,        Font = statusFont };
-            lblTrip2         = lblTrip2         ?? new LabelMsg { Visible = false, Msg = "Emergency Stopped",   AutoSize = true, ForeColor = Color.Red,        Font = statusFont };
-            lblconnect1      = lblconnect1      ?? new LabelMsg { Visible = false,                              AutoSize = true, ForeColor = Color.DarkOrange, Font = statusFont };
-            lblconnect2      = lblconnect2      ?? new LabelMsg { Visible = false,                              AutoSize = true, ForeColor = Color.DarkOrange, Font = statusFont };
-            lblVoltDecreasing= lblVoltDecreasing?? new LabelMsg { Visible = false,                              AutoSize = true, ForeColor = Color.Goldenrod,  Font = statusFont };
-            LblVG            = LblVG            ?? new LabelMsg { Visible = false, AutoSize = false, Size = new Size(367, 41) };
-            lblmsg2          = lblmsg2          ?? new LabelMsg { Visible = false, Msg = "Test In Progress",    AutoSize = true, ForeColor = Color.Red };
+            lblTrip1         = lblTrip1         ?? new LabelMsg { Visible = false, Msg = "⚠ Emergency Stopped",       AutoSize = true, ForeColor = Color.Red,        Font = statusFont, BackColor = Color.Transparent };
+            lblTrip2         = lblTrip2         ?? new LabelMsg { Visible = false, Msg = "⚠ Emergency Stopped",       AutoSize = true, ForeColor = Color.OrangeRed,   Font = statusFont, BackColor = Color.Transparent };
+            lblconnect1      = lblconnect1      ?? new LabelMsg { Visible = false,                                     AutoSize = true, ForeColor = Color.DarkOrange,  Font = statusFont, BackColor = Color.Transparent };
+            lblconnect2      = lblconnect2      ?? new LabelMsg { Visible = false,                                     AutoSize = true, ForeColor = Color.Orange,      Font = statusFont, BackColor = Color.Transparent };
+            lblVoltDecreasing= lblVoltDecreasing?? new LabelMsg { Visible = false,                                     AutoSize = true, ForeColor = Color.Yellow,      Font = statusFont, BackColor = Color.Transparent };
+            LblVG            = LblVG            ?? new LabelMsg { Visible = false,                                     AutoSize = true, ForeColor = Color.LimeGreen,   Font = statusFont, BackColor = Color.Transparent };
+            lblmsg2          = lblmsg2          ?? new LabelMsg { Visible = false, Msg = "Test In Progress",           AutoSize = true, ForeColor = Color.Red };
 
-            // All status labels in pnlHV — positions set at Load after layout is complete
-            pnlHV.Controls.Add(lblTrip1);
-            pnlHV.Controls.Add(lblTrip2);
-            pnlHV.Controls.Add(lblconnect1);
-            pnlHV.Controls.Add(lblconnect2);
-            pnlHV.Controls.Add(lblVoltDecreasing);
+            // Status labels are parented to the form so they span full width for centering
+            foreach (Control lbl in new Control[] { lblTrip1, lblTrip2, lblconnect1, lblconnect2, lblVoltDecreasing, LblVG })
+                this.Controls.Add(lbl);
             pnlHV.Controls.Add(lblmsg2);
 
             // Failure label shown on Test Selection screen when an HV test aborts with an exception
@@ -243,22 +240,30 @@ namespace Transformer
 
             this.Load += (_, __) =>
             {
-                // Stack status labels vertically at left of pnlHV, 36 px apart
-                lblTrip1.Location          = new Point(10, 10);
-                lblTrip2.Location          = new Point(10, 46);
-                lblconnect1.Location       = new Point(10, 82);
-                lblconnect2.Location       = new Point(10, 118);
-                lblVoltDecreasing.Location = new Point(10, 154);
-                // lblmsg2 anchored just below label120 (Sr. No. label)
-                lblmsg2.Location           = new Point(label120.Left, label120.Bottom);
+                // Convert pnlHV top-left to form client coordinates
+                Point hvOrigin = this.PointToClient(pnlHV.PointToScreen(Point.Empty));
+                int startY  = hvOrigin.Y + 10;
+                int centerX = this.ClientSize.Width / 2;
+                int rowH    = 40;
 
-                foreach (Control c in new Control[] { lblTrip1, lblTrip2, lblconnect1, lblconnect2, lblVoltDecreasing, lblmsg2 })
+                void CenterLabel(Control lbl, int row)
+                {
+                    lbl.Location = new Point(centerX - lbl.Width / 2, startY + row * rowH);
+                }
+
+                CenterLabel(lblTrip1,          0);
+                CenterLabel(lblTrip2,          1);
+                CenterLabel(lblconnect1,       2);
+                CenterLabel(lblconnect2,       3);
+                CenterLabel(lblVoltDecreasing, 4);
+                CenterLabel(LblVG,             5);
+
+                // lblmsg2 stays below label120 inside pnlHV
+                lblmsg2.Location = new Point(label120.Left, label120.Bottom);
+
+                foreach (Control c in new Control[] { lblTrip1, lblTrip2, lblconnect1, lblconnect2, lblVoltDecreasing, LblVG, lblmsg2 })
                     c.BringToFront();
             };
-
-            pnlLeft.Controls.Add(LblVG);
-            LblVG.Location = new Point(10, 140);
-            LblVG.BringToFront();
 
             _transformerService = transformerService;
             _masterDataService = masterDataService;
@@ -718,7 +723,7 @@ namespace Transformer
 
                 foreach (Control cnt in PnlHvSelectedTest2.Controls)
                 {
-                    if (htauto.ContainsKey(cnt.TabIndex))
+                    if (cnt is System.Windows.Forms.CheckBox chk && chk.Checked && htauto.ContainsKey(cnt.TabIndex))
                         HTHT.Add(cnt.TabIndex, htauto[cnt.TabIndex]);
                 }
 
@@ -7029,6 +7034,8 @@ namespace Transformer
         {
             try
             {
+                _hvTestError = string.Empty;
+                lblHvTestFailed.Visible = false;
                 // No Load Loss — runs first; abort remaining tests on any trip/emergency
                 if (chkNoLoadLoss.Checked && !HVSequenceShouldStop())
                 {
