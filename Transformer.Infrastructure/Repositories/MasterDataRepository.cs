@@ -143,7 +143,7 @@ namespace Transformer.Infrastructure.Repositories
                 using var context = _contextFactory.CreateDbContext();
                 var metal = await context.MetalMasters
                             .FirstOrDefaultAsync(m => m.MetalName == winding);
-                return metal?.MetalVal ?? 234.5;
+                return metal?.MetalVal ?? 0;
             }
             catch (Exception ex)
             {

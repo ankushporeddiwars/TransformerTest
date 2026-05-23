@@ -1388,7 +1388,7 @@ namespace Transformer
                 // Fetch MetalVal from METALMASTER using transformer.WindingMaterial
                 if (!string.IsNullOrEmpty(_Winding))
                 {
-                    var metalVal = await DbScopeAsync(sp =>
+                    var metalVal = await DbScopeAsync(sp =>btn
                         (sp?.GetRequiredService<MasterDataService>() ?? _masterDataService).GetMetalValAsync(_Winding));
                     valmaterial = metalVal;
                 }
