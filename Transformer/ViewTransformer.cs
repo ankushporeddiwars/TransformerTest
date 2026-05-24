@@ -204,6 +204,16 @@ namespace Transformer
                 dgvWindingResistance.Columns[5].Width = label10.Width;
                 dgvWindingResistance.ScrollBars = ScrollBars.None;
 
+                lblLVmilliohms.Text = $"Avg Resi. @{temp} °C";
+                dgvWindingLV.AllowUserToAddRows = false;
+                dgvWindingLV.Columns[0].Width = label17.Width;
+                dgvWindingLV.Columns[1].Width = label20.Width;
+                dgvWindingLV.Columns[2].Width = label23.Width;
+                dgvWindingLV.Columns[3].Width = label24.Width;
+                dgvWindingLV.Columns[4].Width = lblLVmilliohms.Width;
+                dgvWindingLV.Columns[5].Width = label21.Width;
+                dgvWindingLV.ScrollBars = ScrollBars.None;
+
 
                 dgvInsulationRes.AllowUserToAddRows = false;
                 dgvInsulationRes.Columns[0].Width = label25.Width;
@@ -238,17 +248,16 @@ namespace Transformer
                 dgvNoLoadLoss.Columns[8].Width = noLoadLossWidth;
                 dgvNoLoadLoss.ScrollBars = ScrollBars.None;
 
-                var loadLossWidth = label63.Width;
                 dgvLoadLoss.AllowUserToAddRows = false;
-                dgvLoadLoss.Columns[0].Width = noLoadLossWidth;
-                dgvLoadLoss.Columns[1].Width = noLoadLossWidth;
-                dgvLoadLoss.Columns[2].Width = noLoadLossWidth;
-                dgvLoadLoss.Columns[3].Width = noLoadLossWidth;
-                dgvLoadLoss.Columns[4].Width = noLoadLossWidth;
-                dgvLoadLoss.Columns[5].Width = noLoadLossWidth;
-                dgvLoadLoss.Columns[6].Width = noLoadLossWidth;
-                dgvLoadLoss.Columns[7].Width = noLoadLossWidth;
-                dgvLoadLoss.Columns[8].Width = noLoadLossWidth;
+                dgvLoadLoss.Columns[0].Width = label63.Width;  // TAP
+                dgvLoadLoss.Columns[1].Width = label58.Width;  // Temp
+                dgvLoadLoss.Columns[2].Width = label56.Width;  // V
+                dgvLoadLoss.Columns[3].Width = label64.Width;  // I1
+                dgvLoadLoss.Columns[4].Width = label57.Width;  // I2
+                dgvLoadLoss.Columns[5].Width = label62.Width;  // I3
+                dgvLoadLoss.Columns[6].Width = label61.Width;  // W1
+                dgvLoadLoss.Columns[7].Width = label60.Width;  // W2
+                dgvLoadLoss.Columns[8].Width = label59.Width;  // W3
                 dgvLoadLoss.ScrollBars = ScrollBars.None;
 
 
@@ -451,9 +460,12 @@ namespace Transformer
             {
                 _wrId = wr.Id;
                 dgvWindingResistance.Rows.Clear();
-                dgvWindingResistance.Rows.Add(wr.Tap, wr.Temperature, wr.HV_1U, wr.HV_1V, wr.HV_1W, "");
+                dgvWindingResistance.Rows.Add(wr.Tap, wr.Temperature, wr.HV_1U, wr.HV_1V, wr.HV_1W, wr.hv75.ToString("0.000"));
+                dgvWindingLV.Rows.Clear();
+                dgvWindingLV.Rows.Add(wr.Tap, wr.Temperature, wr.LV_1U, wr.LV_1V, wr.LV_1W, wr.lv75.ToString("0.000"));
             }
             ApplyRowStyle(dgvWindingResistance);
+            ApplyRowStyle(dgvWindingLV);
 
             // Voltage Ratio
             var vr = testData.VoltageRatioTests?.FirstOrDefault();
@@ -471,7 +483,7 @@ namespace Transformer
             {
                 _irId = ir.Id;
                 dgvInsulationRes.Rows.Clear();
-                dgvInsulationRes.Rows.Add(ir.InsulationTime, ir.HVE, ir.LVE, ir.HVLV);
+                dgvInsulationRes.Rows.Add(ir.InsulationTime, ir.HVE, ir.LVE, ir.HVLV,ir.Temp);
             }
             ApplyRowStyle(dgvInsulationRes);
 
@@ -572,6 +584,7 @@ namespace Transformer
         {
             // Add empty editable rows — no dummy data
             if (dgvWindingResistance.Rows.Count == 0) dgvWindingResistance.Rows.Add();
+            if (dgvWindingLV.Rows.Count == 0)         dgvWindingLV.Rows.Add();
             if (dgvVoltageRatio.Rows.Count == 0)      dgvVoltageRatio.Rows.Add();
             if (dgvInsulationRes.Rows.Count == 0)     dgvInsulationRes.Rows.Add();
             if (dgvVectorVoltage.Rows.Count == 0)     dgvVectorVoltage.Rows.Add();
@@ -923,6 +936,7 @@ namespace Transformer
             txtLVVoltage.Clear();
 
             dgvWindingResistance.Rows.Clear();
+            dgvWindingLV.Rows.Clear();
             dgvVoltageRatio.Rows.Clear();
             dgvInsulationRes.Rows.Clear();
             dgvVectorVoltage.Rows.Clear();
@@ -986,6 +1000,7 @@ namespace Transformer
             txtLVVoltage.Enabled            = editMode;
 
             dgvWindingResistance.Enabled    = editMode;
+            dgvWindingLV.Enabled            = editMode;
             dgvVoltageRatio.Enabled         = editMode;
             dgvInsulationRes.Enabled        = editMode;
             dgvVectorVoltage.Enabled        = editMode;

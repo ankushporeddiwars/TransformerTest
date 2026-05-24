@@ -1260,7 +1260,133 @@ namespace Transformer
             if (!isFormLoaded) return;
             if (cmbDesignData == null || cmbDesignData.Items.Count <= 0) return;
             if (cmbDesignData.SelectedItem is not Dropdown selected || selected.Id == 0) return;
-            LoadTransformerAsync(selected.Id);
+            _ = FillFromTemplateAsync(selected.Id);
+        }
+
+        private async Task FillFromTemplateAsync(int templateId)
+        {
+            bool wasLoaded = isFormLoaded;
+            isFormLoaded = false;
+            try
+            {
+                var t = await _designDataService.GetByIdAsync(templateId);
+                if (t == null) return;
+
+                // Section 2
+                cmbTransformerType.SelectedValue   = t.Type;
+                cmbRefStandard.SelectedValue        = t.ReferenceStandard;
+                txtJobRating.Text                   = t.Rating > 0 ? t.Rating.ToString() : "";
+                txtStarRating.Text                  = t.StarRating ?? "";
+                cmbFrequency.SelectedValue          = (int)t.Frequency;
+                cmbPhase.SelectedValue              = t.Phase;
+                if (t.Winding.HasValue)  cmbWinding.SelectedValue = t.Winding;
+                cmbVectorGroup.SelectedValue        = t.Vector;
+                cmbCoolingType.SelectedValue        = t.Cooling;
+
+                cmbwindingPrimary.SelectedValue     = t.WindingPrimary;
+                txtPrimaryOne.Text                  = t.PrimaryOne   ?? "1U";
+                txtPrimaryTwo.Text                  = t.PrimaryTwo   ?? "1V";
+                txtPrimaryThree.Text                = t.PrimaryThree ?? "1W";
+                txtPrimaryFour.Text                 = t.PrimaryFour  ?? "-";
+
+                cmbwindingSecondary.SelectedValue   = t.WindingSecondary;
+                txtSecondaryOne.Text                = t.SecondaryOne   ?? "2U";
+                txtSecondaryTwo.Text                = t.SecondaryTwo   ?? "2V";
+                txtSecondaryThree.Text              = t.SecondaryThree ?? "2W";
+                txtSecondaryFour.Text               = t.SecondaryFour  ?? "2N";
+
+                txtPrimaryKVA.Text      = t.KVA > 0             ? t.KVA.ToString()             : "";
+                txtPrimaryVoltage.Text  = t.PrimaryVoltage > 0  ? t.PrimaryVoltage.ToString()  : "";
+                txtPrimaryCurrent.Text  = t.PrimaryCurrent > 0  ? t.PrimaryCurrent.ToString()  : "";
+                txtSecondaryKVA.Text    = t.SecondaryKVA > 0    ? t.SecondaryKVA.ToString()    : "";
+                txtSecondaryVoltage.Text= t.SecondaryVoltage > 0? t.SecondaryVoltage.ToString(): "";
+                txtSecondaryCurrent.Text= t.SecondaryCurrent > 0? t.SecondaryCurrent.ToString(): "";
+
+                // Section 3 — Winding Resistance
+                txthv1u.Text = t.HV_1U ?? "";
+                txthv1v.Text = t.HV_1V ?? "";
+                txthv1w.Text = t.HV_1W ?? "";
+                if (t.HV_Unit.HasValue)       cmbHvUnit.SelectedValue   = t.HV_Unit;
+                txtlv1u.Text = t.LV_1U ?? "";
+                txtlv1v.Text = t.LV_1V ?? "";
+                txtlv1w.Text = t.LV_1W ?? "";
+                if (t.LV_Unit.HasValue)       cmbLvUnit.SelectedValue   = t.LV_Unit;
+                txtAcceptanceLimitTolerence.Text = t.AcceptanceTolerence ?? "";
+                if (t.HV_TestCurrent > 0)     cmbhvCurrent.SelectedValue = t.HV_TestCurrent;
+                if (t.LV_TestCurrent > 0)     cmblvCurrent.SelectedValue = t.LV_TestCurrent;
+                rdbPh.Checked  = t.ResistanceType == "Ph-Ph";
+                rdbPhn.Checked = t.ResistanceType == "Ph-N";
+
+                if (t.Root.HasValue)           cmbRoot.SelectedValue           = t.Root;
+                if (t.WindingMaterial.HasValue) cmbWindingMaterial.SelectedValue = t.WindingMaterial;
+                txtTempRise.Text  = t.TempRise            ?? "";
+                txtWinding.Text   = t.TemperatureWinding  ?? "";
+                if (t.RefTemprature.HasValue)  cmbRefTemp.SelectedValue        = t.RefTemprature;
+
+                txtOilQty.Text = t.OilQuantity ?? "";
+                if (t.TapChanger.HasValue)      cmbTapChanger.SelectedValue      = t.TapChanger;
+                if (t.TapProvided.HasValue)     cmbTapProvided.SelectedValue     = t.TapProvided;
+                if (t.WindingVariation.HasValue) cmbWindingVariation.SelectedValue = t.WindingVariation;
+                txtVoltage.Text      = t.Voltage      ?? "";
+                txtVoltageto.Text    = t.VoltageTo    ?? "";
+                txtVoltageIn.Text    = t.VoltageIn    ?? "";
+                txtVoltageSteps.Text = t.VoltageSteps ?? "";
+
+                // Insulation Resistance
+                if (t.InsulationTime.HasValue) cmbTime.SelectedValue   = t.InsulationTime;
+                if (t.HvtoE.HasValue)          CmbHVtoE.SelectedValue  = t.HvtoE;
+                if (t.LVtoE.HasValue)          CmbLVtoE.SelectedValue  = t.LVtoE;
+                if (t.HVtoLV.HasValue)         CmbHVtoLV.SelectedValue = t.HVtoLV;
+
+                // Voltage Ratio
+                txtAcceptanceCriteria.Text = t.AcceptanceCriteriavoltageRatio ?? "";
+                vector.Checked             = t.VectorVoltageRatio ?? false;
+                if (t.VectorSingle.HasValue) CmbVectorSingle.SelectedValue = t.VectorSingle;
+
+                // No Load Loss
+                txtNoLoadLoss.Text    = t.NoLoadLoass    ?? "";
+                txtNoLoadCurrent.Text = t.NoLoadCurrent  ?? "";
+                if (t.CTRatio.HasValue) cmbCTRatio.SelectedValue = t.CTRatio;
+                if (t.PTRatio.HasValue) cmbPTRatio.SelectedValue = t.PTRatio;
+
+                // Load Loss
+                Rdo1.Checked        = t.CalculationMethod == 1;
+                radioButton2.Checked = t.CalculationMethod == 2;
+                Rdo3.Checked        = t.CalculationMethod == 3;
+                txtlltrip_U.Text    = t.LLTrip_U ?? "";
+                txtlltrip_V.Text    = t.LLTrip_V ?? "";
+                txtlltrip_W.Text    = t.LLTrip_W ?? "";
+                txtGuaranteedLoadLoss50.Text  = t.GuaranteedLoadLoss50?.ToString()  ?? "";
+                txtGuaranteedLoadLoss100.Text = t.GuaranteedLoadLoss100?.ToString() ?? "";
+                txtGuaranteedImpedence.Text   = t.GuaranteedImpedence?.ToString()   ?? "";
+                txtTolerenceImpedence.Text    = t.TolerenceImpedence?.ToString()    ?? "";
+                if (t.CTRatioLoadLoss.HasValue) cmbCTRatioLoadLoss.SelectedValue = t.CTRatioLoadLoss;
+                if (t.PTRatioLoadLoss.HasValue) cmbPTRatioLoadLoss.SelectedValue = t.PTRatioLoadLoss;
+                chkTotalLoss100.Checked = t.TotalLossCheckBox100;
+                chkTotalLoss75.Checked  = t.TotalLossCheckBox75;
+
+                // IOVT
+                txtFreqiovt.Text = t.FrqIOVT?.ToString() ?? "";
+                txtTimeiovt.Text = t.Time?.ToString()    ?? "";
+                if (t.CTRatioIOVT.HasValue)      cmbCtRatioiovt.SelectedValue = t.CTRatioIOVT;
+                if (t.PTRatioIOVT.HasValue)      cmbPtRatioiovt.SelectedValue = t.PTRatioIOVT;
+                if (t.TimeVoltageTest.HasValue)  cmbTimeiovt.SelectedValue    = t.TimeVoltageTest;
+                txtHviovt.Text = t.HV_IOVT?.ToString() ?? "";
+                txtLviovt.Text = t.LV_IOVT?.ToString() ?? "";
+
+                // Notes & labels
+                txtNotes.Text         = t.Notes         ?? "";
+                lblPrim.Text          = t.lblPrim        ?? "-";
+                lblSecondary.Text     = t.lblSecondary   ?? "-";
+            }
+            catch (Exception ex)
+            {
+                _logger.LogError("NewTransformerForm: Error filling from template", ex);
+            }
+            finally
+            {
+                isFormLoaded = wasLoaded;
+            }
         }
 
         private void btnClear_Click(object sender, EventArgs e)

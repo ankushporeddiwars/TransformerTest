@@ -409,11 +409,11 @@ namespace Transformer
             groupBox1.Controls.Add(txtVoltageto);
             groupBox1.Controls.Add(txtVoltage);
             groupBox1.Font = new Font("Microsoft Sans Serif", 8.25F, FontStyle.Bold);
-            groupBox1.Location = new Point(232, 164);
+            groupBox1.Location = new Point(220, 164);
             groupBox1.Margin = new Padding(2, 1, 2, 1);
             groupBox1.Name = "groupBox1";
             groupBox1.Padding = new Padding(2, 1, 2, 1);
-            groupBox1.Size = new Size(887, 48);
+            groupBox1.Size = new Size(969, 48);
             groupBox1.TabIndex = 26;
             groupBox1.TabStop = false;
             groupBox1.Text = "Voltage Variation";
@@ -423,7 +423,7 @@ namespace Transformer
             cmbWindingVariation.DropDownStyle = ComboBoxStyle.DropDownList;
             cmbWindingVariation.Font = new Font("Microsoft Sans Serif", 9F, FontStyle.Bold);
             cmbWindingVariation.FormattingEnabled = true;
-            cmbWindingVariation.Location = new Point(327, 18);
+            cmbWindingVariation.Location = new Point(348, 18);
             cmbWindingVariation.Name = "cmbWindingVariation";
             cmbWindingVariation.Size = new Size(73, 23);
             cmbWindingVariation.TabIndex = 3;
@@ -432,7 +432,7 @@ namespace Transformer
             // 
             label12.AutoSize = true;
             label12.Font = new Font("Microsoft Sans Serif", 8.25F, FontStyle.Bold);
-            label12.Location = new Point(192, 21);
+            label12.Location = new Point(211, 21);
             label12.Name = "label12";
             label12.Size = new Size(127, 13);
             label12.TabIndex = 2;
@@ -443,7 +443,7 @@ namespace Transformer
             cmbTapProvided.DropDownStyle = ComboBoxStyle.DropDownList;
             cmbTapProvided.Font = new Font("Microsoft Sans Serif", 9F, FontStyle.Bold);
             cmbTapProvided.FormattingEnabled = true;
-            cmbTapProvided.Location = new Point(105, 18);
+            cmbTapProvided.Location = new Point(117, 18);
             cmbTapProvided.Name = "cmbTapProvided";
             cmbTapProvided.Size = new Size(80, 23);
             cmbTapProvided.TabIndex = 1;
@@ -452,7 +452,7 @@ namespace Transformer
             // 
             label11.AutoSize = true;
             label11.Font = new Font("Microsoft Sans Serif", 8.25F, FontStyle.Bold);
-            label11.Location = new Point(2, 21);
+            label11.Location = new Point(0, 21);
             label11.Name = "label11";
             label11.Size = new Size(103, 13);
             label11.TabIndex = 0;
@@ -462,7 +462,7 @@ namespace Transformer
             // 
             label15.AutoSize = true;
             label15.Font = new Font("Microsoft Sans Serif", 8.25F, FontStyle.Bold);
-            label15.Location = new Point(525, 21);
+            label15.Location = new Point(558, 21);
             label15.Name = "label15";
             label15.Size = new Size(22, 13);
             label15.TabIndex = 7;
@@ -472,7 +472,7 @@ namespace Transformer
             // 
             label20.AutoSize = true;
             label20.Font = new Font("Microsoft Sans Serif", 8.25F, FontStyle.Bold);
-            label20.Location = new Point(832, 21);
+            label20.Location = new Point(908, 21);
             label20.Name = "label20";
             label20.Size = new Size(39, 13);
             label20.TabIndex = 15;
@@ -482,7 +482,7 @@ namespace Transformer
             // 
             label19.AutoSize = true;
             label19.Font = new Font("Microsoft Sans Serif", 8.25F, FontStyle.Bold);
-            label19.Location = new Point(745, 21);
+            label19.Location = new Point(800, 21);
             label19.Name = "label19";
             label19.Size = new Size(39, 13);
             label19.TabIndex = 13;
@@ -492,7 +492,7 @@ namespace Transformer
             // 
             label17.AutoSize = true;
             label17.Font = new Font("Microsoft Sans Serif", 8.25F, FontStyle.Bold);
-            label17.Location = new Point(638, 21);
+            label17.Location = new Point(681, 21);
             label17.Name = "label17";
             label17.Size = new Size(18, 13);
             label17.TabIndex = 10;
@@ -502,7 +502,7 @@ namespace Transformer
             // 
             label18.AutoSize = true;
             label18.Font = new Font("Microsoft Sans Serif", 8.25F, FontStyle.Bold);
-            label18.Location = new Point(722, 21);
+            label18.Location = new Point(772, 21);
             label18.Name = "label18";
             label18.Size = new Size(16, 13);
             label18.TabIndex = 12;
@@ -512,7 +512,7 @@ namespace Transformer
             // 
             label16.AutoSize = true;
             label16.Font = new Font("Microsoft Sans Serif", 8.25F, FontStyle.Bold);
-            label16.Location = new Point(615, 21);
+            label16.Location = new Point(650, 21);
             label16.Name = "label16";
             label16.Size = new Size(16, 13);
             label16.TabIndex = 9;
@@ -522,7 +522,7 @@ namespace Transformer
             // 
             label14.AutoSize = true;
             label14.Font = new Font("Microsoft Sans Serif", 8.25F, FontStyle.Bold);
-            label14.Location = new Point(505, 21);
+            label14.Location = new Point(531, 21);
             label14.Name = "label14";
             label14.Size = new Size(16, 13);
             label14.TabIndex = 6;
@@ -532,7 +532,7 @@ namespace Transformer
             // 
             label13.AutoSize = true;
             label13.Font = new Font("Microsoft Sans Serif", 8.25F, FontStyle.Bold);
-            label13.Location = new Point(403, 21);
+            label13.Location = new Point(426, 21);
             label13.Name = "label13";
             label13.Size = new Size(50, 13);
             label13.TabIndex = 4;
@@ -541,7 +541,7 @@ namespace Transformer
             // txtVoltageSteps
             // 
             txtVoltageSteps.Font = new Font("Microsoft Sans Serif", 9F, FontStyle.Bold);
-            txtVoltageSteps.Location = new Point(783, 18);
+            txtVoltageSteps.Location = new Point(855, 18);
             txtVoltageSteps.Name = "txtVoltageSteps";
             txtVoltageSteps.Size = new Size(44, 21);
             txtVoltageSteps.TabIndex = 14;
@@ -550,7 +550,7 @@ namespace Transformer
             // 
             txtVoltageIn.BorderStyle = BorderStyle.FixedSingle;
             txtVoltageIn.Font = new Font("Microsoft Sans Serif", 9F, FontStyle.Bold);
-            txtVoltageIn.Location = new Point(662, 18);
+            txtVoltageIn.Location = new Point(710, 18);
             txtVoltageIn.Name = "txtVoltageIn";
             txtVoltageIn.Size = new Size(57, 21);
             txtVoltageIn.TabIndex = 11;
@@ -559,7 +559,7 @@ namespace Transformer
             // 
             txtVoltageto.BorderStyle = BorderStyle.FixedSingle;
             txtVoltageto.Font = new Font("Microsoft Sans Serif", 9F, FontStyle.Bold);
-            txtVoltageto.Location = new Point(557, 18);
+            txtVoltageto.Location = new Point(590, 18);
             txtVoltageto.Name = "txtVoltageto";
             txtVoltageto.Size = new Size(57, 21);
             txtVoltageto.TabIndex = 8;
@@ -568,7 +568,7 @@ namespace Transformer
             // 
             txtVoltage.BorderStyle = BorderStyle.FixedSingle;
             txtVoltage.Font = new Font("Microsoft Sans Serif", 9F, FontStyle.Bold);
-            txtVoltage.Location = new Point(460, 18);
+            txtVoltage.Location = new Point(485, 18);
             txtVoltage.Name = "txtVoltage";
             txtVoltage.Size = new Size(43, 21);
             txtVoltage.TabIndex = 5;
