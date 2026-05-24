@@ -1629,17 +1629,17 @@ namespace Transformer
                     formloaded = true;
                     _discharge_HV = false;
 
-                    if (transformer.CTRatio.HasValue)
+                    if (transformer.CTRatio > 0)
                     {
                         var ctVal = await DbScopeAsync(sp =>
-                            (sp?.GetRequiredService<MasterDataService>() ?? _masterDataService).GetMasterValueById(transformer.CTRatio.Value));
+                            (sp?.GetRequiredService<MasterDataService>() ?? _masterDataService).GetMasterValueById(transformer.CTRatio));
                         txtctr.Text = ctVal;
                     }
 
-                    if (transformer.PTRatio.HasValue)
+                    if (transformer.PTRatio > 0)
                     {
                         var ptVal = await DbScopeAsync(sp =>
-                            (sp?.GetRequiredService<MasterDataService>() ?? _masterDataService).GetMasterValueById(transformer.PTRatio.Value));
+                            (sp?.GetRequiredService<MasterDataService>() ?? _masterDataService).GetMasterValueById(transformer.PTRatio));
                         txtptr.Text = ptVal;
                     }
 
@@ -1648,7 +1648,7 @@ namespace Transformer
                         plc.writeword("40013", (int)secRatedVol);
 
                         string nllct = txtctr.Text;
-                        int plcCtValue = nllct == "5/5" ? 1 : nllct == "10/5" ? 2 : nllct == "20/5" ? 4 : (transformer.CTRatio ?? 0);
+                        int plcCtValue = nllct == "5/5" ? 1 : nllct == "10/5" ? 2 : nllct == "20/5" ? 4 : transformer.CTRatio;
                         plc.writeword("40008", plcCtValue);
 
                         lblmsg2.Visible = true;

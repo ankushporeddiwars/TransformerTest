@@ -74,7 +74,7 @@ namespace Transformer
             );
 
             // Title bar buttons — plain Buttons so BackColor is respected
-            const int btnH = 26, btnW = 96, btnY0 = 2, gap = 6;
+            const int btnH = 26, btnW = 96, btnY0 = 10, gap = 6;
 
             Button MakeTitleBtn(string text, Color back) => new Button
             {
@@ -106,7 +106,7 @@ namespace Transformer
                 foreach (var b in new Control[] { hClose, hSave, hEdit, hNew })
                 {
                     x -= b.Width;
-                    b.Location = new Point(x, btnY0);
+                    b.Location = new Point(x, 20);
                     x -= gap;
                 }
             }
@@ -890,8 +890,8 @@ namespace Transformer
             if (int.TryParse(txtTemprature.Text, out int temp))
                 transformer.RefTemprature = temp;
 
-            transformer.PTRatio = _nlPtrId;
-            transformer.CTRatio = _nlCtrId;
+            transformer.PTRatio = _nlPtrId ?? 0;
+            transformer.CTRatio = _nlCtrId ?? 0;
 
             if (decimal.TryParse(txtNoLoadLossFrequency.Text, out decimal freq))
                 transformer.Frequency = freq;

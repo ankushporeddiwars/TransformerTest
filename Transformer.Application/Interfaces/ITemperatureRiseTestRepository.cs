@@ -11,6 +11,7 @@ namespace Transformer.Applications.Interfaces
         Task DeleteAsync(int id);
         Task<TemperatureRiseTest?> GetByIdAsync(int id);
         Task<IEnumerable<TemperatureRiseTest>> GetByTransformerTestIdAsync(int transformerTestId);
+        Task<IEnumerable<TemperatureRiseTest>> GetByKeyAsync(int transformerTestId, int lotId, string serialNo);
         Task<IEnumerable<TemperatureRiseTest>> GetAllAsync();
         Task<bool> ExistsAsync(int id);
         

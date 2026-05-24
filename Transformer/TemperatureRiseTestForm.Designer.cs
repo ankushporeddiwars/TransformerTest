@@ -31,14 +31,14 @@ namespace Transformer
         private void InitializeComponent()
         {
             components = new System.ComponentModel.Container();
-            DataGridViewCellStyle dataGridViewCellStyle5 = new DataGridViewCellStyle();
-            DataGridViewCellStyle dataGridViewCellStyle6 = new DataGridViewCellStyle();
-            ChartArea chartArea3 = new ChartArea();
-            Series series3 = new Series();
+            DataGridViewCellStyle dataGridViewCellStyle1 = new DataGridViewCellStyle();
+            DataGridViewCellStyle dataGridViewCellStyle2 = new DataGridViewCellStyle();
+            ChartArea chartArea1 = new ChartArea();
+            Series series1 = new Series();
             grpMain = new GroupBox();
             lblDate = new Label();
             dtpDate = new DateTimePicker();
-            comboBox2 = new ComboBox();
+            CmbRefStanderd = new ComboBox();
             label22 = new Label();
             SSTab1 = new TabControl();
             _SSTab1_TabPage0 = new TabPage();
@@ -444,7 +444,7 @@ namespace Transformer
             // 
             grpMain.Controls.Add(lblDate);
             grpMain.Controls.Add(dtpDate);
-            grpMain.Controls.Add(comboBox2);
+            grpMain.Controls.Add(CmbRefStanderd);
             grpMain.Controls.Add(label22);
             grpMain.Controls.Add(SSTab1);
             grpMain.Dock = DockStyle.Fill;
@@ -471,13 +471,13 @@ namespace Transformer
             dtpDate.Size = new Size(100, 23);
             dtpDate.TabIndex = 1;
             // 
-            // comboBox2
+            // CmbRefStanderd
             // 
-            comboBox2.FormattingEnabled = true;
-            comboBox2.Location = new Point(894, 18);
-            comboBox2.Name = "comboBox2";
-            comboBox2.Size = new Size(121, 23);
-            comboBox2.TabIndex = 8;
+            CmbRefStanderd.FormattingEnabled = true;
+            CmbRefStanderd.Location = new Point(894, 18);
+            CmbRefStanderd.Name = "CmbRefStanderd";
+            CmbRefStanderd.Size = new Size(121, 23);
+            CmbRefStanderd.TabIndex = 8;
             // 
             // label22
             // 
@@ -778,6 +778,7 @@ namespace Transformer
             btnUploadImage.TabIndex = 0;
             btnUploadImage.Text = "Upload Files";
             btnUploadImage.UseVisualStyleBackColor = true;
+            btnUploadImage.Visible = false;
             // 
             // chkRemoveImages
             // 
@@ -788,6 +789,7 @@ namespace Transformer
             chkRemoveImages.TabIndex = 0;
             chkRemoveImages.Text = "Remove All Files Uploaded";
             chkRemoveImages.UseVisualStyleBackColor = true;
+            chkRemoveImages.Visible = false;
             // 
             // panel3
             // 
@@ -1076,14 +1078,14 @@ namespace Transformer
             dgTrt.AllowUserToResizeRows = false;
             dgTrt.BackgroundColor = Color.White;
             dgTrt.ColumnHeadersBorderStyle = DataGridViewHeaderBorderStyle.Single;
-            dataGridViewCellStyle5.Alignment = DataGridViewContentAlignment.MiddleCenter;
-            dataGridViewCellStyle5.BackColor = SystemColors.Control;
-            dataGridViewCellStyle5.Font = new Font("Segoe UI", 10F, FontStyle.Bold);
-            dataGridViewCellStyle5.ForeColor = SystemColors.WindowText;
-            dataGridViewCellStyle5.SelectionBackColor = SystemColors.Highlight;
-            dataGridViewCellStyle5.SelectionForeColor = SystemColors.HighlightText;
-            dataGridViewCellStyle5.WrapMode = DataGridViewTriState.True;
-            dgTrt.ColumnHeadersDefaultCellStyle = dataGridViewCellStyle5;
+            dataGridViewCellStyle1.Alignment = DataGridViewContentAlignment.MiddleCenter;
+            dataGridViewCellStyle1.BackColor = SystemColors.Control;
+            dataGridViewCellStyle1.Font = new Font("Segoe UI", 10F, FontStyle.Bold);
+            dataGridViewCellStyle1.ForeColor = SystemColors.WindowText;
+            dataGridViewCellStyle1.SelectionBackColor = SystemColors.Highlight;
+            dataGridViewCellStyle1.SelectionForeColor = SystemColors.HighlightText;
+            dataGridViewCellStyle1.WrapMode = DataGridViewTriState.True;
+            dgTrt.ColumnHeadersDefaultCellStyle = dataGridViewCellStyle1;
             dgTrt.ColumnHeadersHeight = 30;
             dgTrt.ColumnHeadersHeightSizeMode = DataGridViewColumnHeadersHeightSizeMode.DisableResizing;
             dgTrt.Columns.AddRange(new DataGridViewColumn[] { Column1, Column2, Column3, Column4, Column5, Column6, Column7, Column8, Column9, Column10, Column11, Column12, Column13, Column14, Column15, Column16, Column17, Column18, Column19, Column20, Column21, Column22, Column23, Column24, Column25, Column26, Column27, Column28, Column29, Column30, Column31, Column32, Column33, Column34, Column35, Column36, Column37, Column38, Column39, Column40, Column41, Column42, Column43, Column44, Column45, Column46, Column47, Column48, Column49, Column50, Column51, Column52, Column53, Column54, Column55, Column56, Column57, Column58, Column59, Column60 });
@@ -1092,14 +1094,14 @@ namespace Transformer
             dgTrt.GridColor = SystemColors.ControlDark;
             dgTrt.Location = new Point(9, 14);
             dgTrt.Name = "dgTrt";
-            dataGridViewCellStyle6.Alignment = DataGridViewContentAlignment.MiddleCenter;
-            dataGridViewCellStyle6.BackColor = SystemColors.Control;
-            dataGridViewCellStyle6.Font = new Font("Segoe UI", 12F, FontStyle.Bold);
-            dataGridViewCellStyle6.ForeColor = SystemColors.WindowText;
-            dataGridViewCellStyle6.SelectionBackColor = SystemColors.Highlight;
-            dataGridViewCellStyle6.SelectionForeColor = SystemColors.HighlightText;
-            dataGridViewCellStyle6.WrapMode = DataGridViewTriState.True;
-            dgTrt.RowHeadersDefaultCellStyle = dataGridViewCellStyle6;
+            dataGridViewCellStyle2.Alignment = DataGridViewContentAlignment.MiddleCenter;
+            dataGridViewCellStyle2.BackColor = SystemColors.Control;
+            dataGridViewCellStyle2.Font = new Font("Segoe UI", 12F, FontStyle.Bold);
+            dataGridViewCellStyle2.ForeColor = SystemColors.WindowText;
+            dataGridViewCellStyle2.SelectionBackColor = SystemColors.Highlight;
+            dataGridViewCellStyle2.SelectionForeColor = SystemColors.HighlightText;
+            dataGridViewCellStyle2.WrapMode = DataGridViewTriState.True;
+            dgTrt.RowHeadersDefaultCellStyle = dataGridViewCellStyle2;
             dgTrt.RowHeadersVisible = false;
             dgTrt.RowHeadersWidth = 100;
             dgTrt.RowHeadersWidthSizeMode = DataGridViewRowHeadersWidthSizeMode.DisableResizing;
@@ -2326,6 +2328,7 @@ namespace Transformer
             cmbmem.Name = "cmbmem";
             cmbmem.Size = new Size(108, 23);
             cmbmem.TabIndex = 1;
+            cmbmem.Visible = false;
             // 
             // BtnSelectChannel
             // 
@@ -2701,6 +2704,7 @@ namespace Transformer
             comboBox1.Name = "comboBox1";
             comboBox1.Size = new Size(110, 23);
             comboBox1.TabIndex = 8;
+            comboBox1.Visible = false;
             // 
             // CmbCTR
             // 
@@ -3515,15 +3519,15 @@ namespace Transformer
             // 
             chart1.BorderlineColor = Color.Black;
             chart1.BorderlineDashStyle = ChartDashStyle.Solid;
-            chartArea3.Name = "ChartArea1";
-            chart1.ChartAreas.Add(chartArea3);
+            chartArea1.Name = "ChartArea1";
+            chart1.ChartAreas.Add(chartArea1);
             chart1.Location = new Point(604, 99);
             chart1.Name = "chart1";
-            series3.ChartArea = "ChartArea1";
-            series3.ChartType = SeriesChartType.Line;
-            series3.Color = Color.FromArgb(0, 192, 192);
-            series3.Name = "Series1";
-            chart1.Series.Add(series3);
+            series1.ChartArea = "ChartArea1";
+            series1.ChartType = SeriesChartType.Line;
+            series1.Color = Color.FromArgb(0, 192, 192);
+            series1.Name = "Series1";
+            chart1.Series.Add(series1);
             chart1.Size = new Size(567, 372);
             chart1.TabIndex = 4;
             chart1.Text = "Chart1";
@@ -4192,7 +4196,7 @@ namespace Transformer
         private CheckBox ChkPa;
         private CheckBox chkt4;
         private CheckBox chkauto;
-        private ComboBox comboBox2;
+        private ComboBox CmbRefStanderd;
         private Label label22;
         private Panel PnlRated;
         private Label label23;

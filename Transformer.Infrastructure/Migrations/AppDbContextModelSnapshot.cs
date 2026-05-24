@@ -4151,6 +4151,9 @@ namespace Transformer.Infrastructure.Migrations
                     b.Property<decimal>("LoadLoss")
                         .HasColumnType("decimal(18,4)");
 
+                    b.Property<int>("LotId")
+                        .HasColumnType("int");
+
                     b.Property<string>("ModifiedBy")
                         .IsRequired()
                         .HasMaxLength(100)
@@ -4174,6 +4177,11 @@ namespace Transformer.Infrastructure.Migrations
                         .IsRequired()
                         .HasMaxLength(100)
                         .HasColumnType("nvarchar(100)");
+
+                    b.Property<string>("SerialNumber")
+                        .IsRequired()
+                        .HasMaxLength(50)
+                        .HasColumnType("nvarchar(50)");
 
                     b.Property<string>("ShortCircuitWinding")
                         .IsRequired()
@@ -4403,7 +4411,7 @@ namespace Transformer.Infrastructure.Migrations
                     b.Property<string>("AcceptanceTolerence")
                         .HasColumnType("nvarchar(max)");
 
-                    b.Property<int?>("CTRatio")
+                    b.Property<int>("CTRatio")
                         .HasColumnType("int");
 
                     b.Property<int>("CTRatioIOVT")
@@ -4529,7 +4537,7 @@ namespace Transformer.Infrastructure.Migrations
                     b.Property<DateOnly>("PODate")
                         .HasColumnType("date");
 
-                    b.Property<int?>("PTRatio")
+                    b.Property<int>("PTRatio")
                         .HasColumnType("int");
 
                     b.Property<int>("PTRatioIOVT")
@@ -4607,7 +4615,7 @@ namespace Transformer.Infrastructure.Migrations
                     b.Property<string>("StarRating")
                         .HasColumnType("nvarchar(max)");
 
-                    b.Property<int?>("TapChanger")
+                    b.Property<int>("TapChanger")
                         .HasColumnType("int");
 
                     b.Property<int?>("TapProvided")

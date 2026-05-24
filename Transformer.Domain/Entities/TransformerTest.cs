@@ -99,8 +99,8 @@ namespace Transformer.Domain.Entities
         //No Load Loss
         public string? NoLoadLoass { get; set; }
         public string? NoLoadCurrent { get; set; }
-        public int? PTRatio { get; set; }
-        public int? CTRatio { get; set; }
+        public int PTRatio { get; set; }
+        public int CTRatio { get; set; }
 
         //Load Loss - Calculation Method (1=Direct, 2=I²R, 3=I²R+Direct)
         public int? CalculationMethod { get; set; }

@@ -58,6 +58,17 @@ namespace Transformer.Infrastructure.Repositories
                 .ToListAsync();
         }
 
+        public async Task<IEnumerable<TemperatureRiseTest>> GetByKeyAsync(int transformerTestId, int lotId, string serialNo)
+        {
+            return await _context.TemperatureRiseTests
+                .Include(t => t.TestReadings)
+                .Where(t => t.TransformerTestId == transformerTestId
+                         && t.LotId == lotId
+                         && t.SerialNumber == serialNo)
+                .OrderBy(t => t.CreatedDate)
+                .ToListAsync();
+        }
+
         public async Task<IEnumerable<TemperatureRiseTest>> GetAllAsync()
         {
             return await _context.TemperatureRiseTests

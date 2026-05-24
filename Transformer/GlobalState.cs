@@ -5,6 +5,7 @@ namespace Transformer
     public static class GlobalState
     {
         public static int BulkMainID { get; set; }
+        public static int LotId { get; set; }
         public static Hashtable htauto = new Hashtable();
         public static int _TestNo2 = 0;
         public static int _TestNo1 = 0;

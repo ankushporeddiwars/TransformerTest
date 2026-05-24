@@ -13,6 +13,11 @@ namespace Transformer.Domain.Entities
         [Required]
         public int TransformerTestId { get; set; }
 
+        public int LotId { get; set; }
+
+        [StringLength(50)]
+        public string SerialNumber { get; set; } = string.Empty;
+
         [Required]
         [StringLength(50)]
         public string TestKey { get; set; } = string.Empty;

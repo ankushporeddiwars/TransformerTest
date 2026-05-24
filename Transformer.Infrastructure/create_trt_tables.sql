@@ -1,12 +1,25 @@
 -- Run this script in SSMS against TransformerDB to create missing TRT tables.
 -- Safe to run multiple times; uses IF NOT EXISTS guards.
 
+-- Migration: add LotId + SerialNumber to existing TemperatureRiseTests table
+IF EXISTS (SELECT 1 FROM sys.objects WHERE object_id = OBJECT_ID(N'[dbo].[TemperatureRiseTests]') AND type = 'U')
+BEGIN
+    IF NOT EXISTS (SELECT 1 FROM sys.columns WHERE object_id = OBJECT_ID(N'[dbo].[TemperatureRiseTests]') AND name = 'LotId')
+        ALTER TABLE [dbo].[TemperatureRiseTests] ADD [LotId] int NOT NULL DEFAULT 0;
+    IF NOT EXISTS (SELECT 1 FROM sys.columns WHERE object_id = OBJECT_ID(N'[dbo].[TemperatureRiseTests]') AND name = 'SerialNumber')
+        ALTER TABLE [dbo].[TemperatureRiseTests] ADD [SerialNumber] nvarchar(50) NOT NULL DEFAULT '';
+    PRINT 'Migrated TemperatureRiseTests: LotId + SerialNumber columns ensured';
+END
+GO
+
 -- 1. TemperatureRiseTests
 IF NOT EXISTS (SELECT 1 FROM sys.objects WHERE object_id = OBJECT_ID(N'[dbo].[TemperatureRiseTests]') AND type = 'U')
 BEGIN
     CREATE TABLE [dbo].[TemperatureRiseTests] (
         [Id]                   int             NOT NULL IDENTITY(1,1),
         [TransformerTestId]    int             NOT NULL,
+        [LotId]                int             NOT NULL DEFAULT 0,
+        [SerialNumber]         nvarchar(50)    NOT NULL DEFAULT '',
         [TestKey]              nvarchar(50)    NOT NULL,
         [TestDate]             datetime2       NOT NULL,
         [SupplyWinding]        nvarchar(50)    NOT NULL,

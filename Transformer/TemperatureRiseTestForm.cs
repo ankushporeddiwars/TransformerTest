@@ -1,4 +1,4 @@
-using Communication;
+﻿using Communication;
 using MaterialSkin;
 using MaterialSkin.Controls;
 using Microsoft.EntityFrameworkCore;
@@ -17,6 +17,8 @@ using System.Threading;
 using System.Threading.Tasks;
 using System.Windows.Forms;
 using System.Windows.Forms.DataVisualization.Charting;
+using System.Xml.Linq;
+
 //using Microsoft.Office.Interop.Excel;
 using Transformer.Applications.DTOs;
 using Transformer.Applications.Interfaces;
@@ -116,7 +118,10 @@ namespace Transformer
         private string _windingPrimaryValue = string.Empty;
         private string _windingSecondaryValue = string.Empty;
         private string _windingMaterialValue = string.Empty;
+        private List<Dropdown> _secondaryWdgList = new List<Dropdown>();
         private string _tap = string.Empty;
+        private object _pt;
+        private object _ct;
         private bool _tabLoaded = false;
         private string _decimalPlaces = "";
         private bool _gradientCorrAtLesserGreaterIavg = false;
@@ -565,10 +570,12 @@ namespace Transformer
             {
                 _refStdValue = await _masterDataService.GetMasterValueById(_transformerTest.ReferenceStandard);
                 _coolingValue = await _masterDataService.GetMasterValueById(_transformerTest.Cooling);
-                _windingPrimaryValue   = await _masterDataService.GetMasterValueById(_transformerTest.WindingPrimary);
+                _windingPrimaryValue = await _masterDataService.GetMasterValueById(_transformerTest.WindingPrimary);
                 _windingSecondaryValue = await _masterDataService.GetMasterValueById(_transformerTest.WindingSecondary);
-                _windingMaterialValue  = await _masterDataService.GetMasterValueById(_transformerTest.WindingMaterial);
+                _windingMaterialValue = await _masterDataService.GetMasterValueById(_transformerTest.WindingMaterial);
                 _tap = await _masterDataService.GetMasterValueById(_transformerTest.TapChanger);
+                _pt = await _masterDataService.GetMasterValueById(_transformerTest.PTRatio);
+                _ct = await _masterDataService.GetMasterValueById(_transformerTest.CTRatio);
             }
             DefineRecord();
         }
@@ -581,11 +588,122 @@ namespace Transformer
             return (wdg1, wdg2, string.Empty);
         }
 
+        // Returns all valid short-circuit winding options for the given supply winding.
+        // Mirrors the logic in cmbSupply_SelectedIndexChanged so it can be called without UI events.
+        private List<string> GetShortCircuitOptions(string supply)
+        {
+            var (wdg1, wdg2, wdg3) = GetWindingDescriptions();
+            var options = new List<string>();
+
+            if (supply == wdg1)
+            {
+                if (!string.IsNullOrWhiteSpace(wdg2)) options.Add(wdg2);
+                if (!string.IsNullOrWhiteSpace(wdg3) && wdg3 != "-")
+                {
+                    options.Add(wdg3);
+                    options.Add(wdg2 + "+" + wdg3);
+                }
+            }
+            else if (supply == wdg2)
+            {
+                if (!string.IsNullOrWhiteSpace(wdg1)) options.Add(wdg1);
+                if (!string.IsNullOrWhiteSpace(wdg3) && wdg3 != "-")
+                {
+                    options.Add(wdg3);
+                    options.Add(wdg2 + "+" + wdg3);
+                }
+            }
+            else if (supply == wdg3)
+            {
+                if (!string.IsNullOrWhiteSpace(wdg1)) options.Add(wdg1);
+                if (!string.IsNullOrWhiteSpace(wdg2)) options.Add(wdg2);
+                if (!string.IsNullOrWhiteSpace(wdg3) && wdg3 != "-")
+                    options.Add(wdg2 + "+" + wdg3);
+            }
+
+            if (_transformerTest?.Type == 13) options.Add("RE");
+            return options;
+        }
+
+        // Fills cmbShortCircuit: all secondary winding options from master data first,
+        // then compound options (e.g. "LV+TV") computed for the given supply, then selects selectValue.
+        private void FillShortCircuitCombo(string supply, string selectValue)
+        {
+            cmbShortCircuit.Items.Clear();
+
+            // Base winding options from master list
+            foreach (var item in _secondaryWdgList)
+                if (!string.IsNullOrWhiteSpace(item.Value))
+                    cmbShortCircuit.Items.Add(item.Value);
+
+            // Computed/compound options not already present
+            foreach (var opt in GetShortCircuitOptions(supply))
+                if (!cmbShortCircuit.Items.Contains(opt))
+                    cmbShortCircuit.Items.Add(opt);
+
+            // Select default
+            if (!string.IsNullOrWhiteSpace(selectValue) && cmbShortCircuit.Items.Contains(selectValue))
+                cmbShortCircuit.Text = selectValue;
+            else if (cmbShortCircuit.Items.Count > 0)
+                cmbShortCircuit.SelectedIndex = 0;
+        }
+
+        // Generates cmbKey items from every Supply × ShortCircuit × Cooling combination.
+        // Must be called after cmbCooling.Items is populated (call FillCoolingCombo first).
+        private void GenerateCmbKeyItems()
+        {
+            var (wdg1, wdg2, wdg3) = GetWindingDescriptions();
+            var supplies = new List<string>();
+            if (!string.IsNullOrWhiteSpace(wdg1)) supplies.Add(wdg1);
+            if (!string.IsNullOrWhiteSpace(wdg2)) supplies.Add(wdg2);
+            if (!string.IsNullOrWhiteSpace(wdg3) && wdg3 != "-") supplies.Add(wdg3);
+
+            var coolingItems = cmbCooling.Items.Cast<object>()
+                .Select(x => x?.ToString() ?? "")
+                .Where(s => !string.IsNullOrWhiteSpace(s))
+                .ToList();
+
+            cmbKey.Items.Clear();
+            foreach (var supply in supplies)
+            {
+                foreach (var sc in GetShortCircuitOptions(supply))
+                {
+                    foreach (var cooling in coolingItems)
+                    {
+                        if (Drytype)
+                        {
+                            cmbKey.Items.Add($"{supply}/{sc}/{cooling}/NL");
+                            cmbKey.Items.Add($"{supply}/{sc}/{cooling}/LL");
+                        }
+                        else
+                        {
+                            cmbKey.Items.Add($"{supply}/{sc}/{cooling}");
+                        }
+                    }
+                }
+            }
+        }
+
+        // Returns the default key built from the TransformerTest's primary winding, secondary winding, and cooling.
+        private string GetDefaultKey()
+        {
+            var (wdg1, wdg2, _) = GetWindingDescriptions();
+            string supply = !string.IsNullOrWhiteSpace(wdg1) ? wdg1 : string.Empty;
+            string sc = GetShortCircuitOptions(supply).FirstOrDefault()
+                     ?? (!string.IsNullOrWhiteSpace(wdg2) ? wdg2 : string.Empty);
+            string cooling = cmbCooling.Items.Count > 0
+                ? cmbCooling.Items[0]?.ToString() ?? string.Empty
+                : string.Empty;
+            string key = $"{supply}/{sc}/{cooling}";
+            if (Drytype) key += "/NL";
+            return key;
+        }
+
         private async Task LoadCmbKeyAsync() => await PopulateCmbKeyAsync();
 
         private async Task PopulateCmbKeyAsync(string? selectedKey = null)
         {
-            var tests = (await _temperatureRiseTestRepository.GetByTransformerTestIdAsync(GlobalState.BulkMainID))
+            var tests = (await _temperatureRiseTestRepository.GetByKeyAsync(GlobalState.BulkMainID, GlobalState.LotId, GlobalState.SerialNo1))
                 .OrderBy(x => x.TestKey)
                 .ToList();
 
@@ -604,6 +722,128 @@ namespace Transformer
                 else
                     cmbKey.SelectedIndex = selectedKey == null ? 1 : 0;
             }
+        }
+
+        /// <summary>
+        /// Fully populates all Tab-1 form fields from a saved TRT record.
+        /// Called on serial-number selection (existing data) and on cmbKey change.
+        /// </summary>
+        private async Task PopulateFromExistingTrtAsync(TemperatureRiseTest header)
+        {
+            _intervalFlag = true;
+
+            // Transformer-level defaults first (winding names, rated values, etc.)
+            await PopulateFromTransformerTestAsync();
+
+            // Override every saved field with TRT-stored values
+            cmbSupply.Text = header.SupplyWinding;
+            cmbShortCircuit.Text = header.ShortCircuitWinding;
+            _selectedShortCircuit = header.ShortCircuitWinding;
+            cmbCooling.Text = header.CoolingType;
+            cmbTap.Text = header.TapPosition;
+
+            if (header.RatedCurrent > 0)
+                cmbRatedCurrent.Text = header.RatedCurrent.ToString("G");
+
+            Txttemp1.Text = Drytype
+                ? header.WindingRiseLimit.ToString("G")
+                : header.TopOilRiseLimit.ToString("G");
+            if (!Drytype)
+                Txttemp2.Text = header.WindingRiseLimit.ToString("G");
+
+            if (header.NoLoadLoss > 0) Txtnll.Text = header.NoLoadLoss.ToString("G");
+            if (header.LoadLoss > 0) Txtll.Text = header.LoadLoss.ToString("G");
+            if (header.TotalLoss > 0) TxtTotalLoss.Text = header.TotalLoss.ToString("G");
+
+            if (!string.IsNullOrWhiteSpace(header.PTRatio)) CmbPTR.Text = header.PTRatio;
+            if (!string.IsNullOrWhiteSpace(header.CTRatio)) CmbCTR.Text = header.CTRatio;
+            if (header.Frequency > 0) Txtfreq.Text = header.Frequency.ToString("G");
+
+            CmbHSfact.Text = header.HotSpotFactor > 0 ? header.HotSpotFactor.ToString("G") : "1.3";
+            CmbWType.Text = !string.IsNullOrWhiteSpace(header.WiringType) ? header.WiringType : "3P4W";
+            txtival.Text = header.TestInterval > 0 ? header.TestInterval.ToString() : "30";
+            txtCooler.Text = header.CoolerCount > 0 ? header.CoolerCount.ToString() : "1";
+
+            if (Drytype)
+                comboBox1.Text = header.TestKey?.Contains("NL") == true ? "NL" : "LL";
+
+            if (header.TestDate != default)
+                dtpDate.Value = header.TestDate;
+
+            chkTestPassed.Checked = header.TestPassed;
+            chkAccCriteria.Checked = header.AcceptanceCheck;
+            txtAcceptance.Text = header.AcceptanceCriteria ?? string.Empty;
+            if (!string.IsNullOrWhiteSpace(header.ReferenceStandard))
+            {
+                TxtNote4.Text = header.ReferenceStandard;
+                CmbRefStanderd.SelectedValue = header.ReferenceStandard;
+            }
+            // Page editing panels
+            if (header.EditPageNumbers)
+            {
+                panel4.Visible = true;
+                pnlEditPageNo2.Visible = true;
+                pnlEditPageNo3.Visible = true;
+                ChkEditPage.Checked = true;
+                TxtStartPageNo.Text = header.StartPageNumber > 0 ? header.StartPageNumber.ToString() : "4";
+                TxtTotalPageNo.Text = header.TotalPageNumbers ?? string.Empty;
+                chkEditPage2.Checked = true;
+                txtStartPageNo2.Text = "5";
+                txtTotalPageNo2.Text = string.Empty;
+                chkEditPage3.Checked = true;
+                txtStartPageNo3.Text = "7";
+                txtTotalPageNo3.Text = string.Empty;
+            }
+            else
+            {
+                panel4.Visible = false;
+                pnlEditPageNo2.Visible = false;
+                pnlEditPageNo3.Visible = false;
+                ChkEditPage.Checked = false;
+                chkEditPage2.Checked = false;
+                chkEditPage3.Checked = false;
+            }
+
+            // Column visibility based on type and cooler count
+            ApplyColumnVisibility();
+            if (!Drytype)
+                ApplyCoolerColumnVisibility(header.CoolerCount, header.HasNoCooler);
+
+            // Load grid readings
+            var readings = (await _temperatureRiseTestRepository.GetReadingsByTestIdAsync(header.Id)).ToList();
+            PopulateGrid(readings, header);
+
+            // Populate shutdown/downrated winding selector
+            CmbWind.Items.Clear();
+            CmbWind.Items.Add(cmbSupply.Text);
+            if (!string.IsNullOrEmpty(cmbShortCircuit.Text) && cmbShortCircuit.Text.Contains("+"))
+                foreach (var p in cmbShortCircuit.Text.Split('+'))
+                    CmbWind.Items.Add(p.Trim());
+            if (!string.IsNullOrEmpty(cmbShortCircuit.Text))
+                CmbWind.Items.Add(cmbShortCircuit.Text);
+            if (!string.IsNullOrEmpty(cmbSupply.Text) && !string.IsNullOrEmpty(cmbShortCircuit.Text))
+                CmbWind.Items.Add(cmbSupply.Text + "/" + cmbShortCircuit.Text);
+        }
+
+        /// <summary>
+        /// Resets Tab-1 to a blank form populated only from TransformerTest defaults.
+        /// Called on serial-number selection when no TRT record exists yet.
+        /// </summary>
+        private async Task SetFreshFormDefaultsAsync()
+        {
+            _intervalFlag = false;
+            await PopulateFromTransformerTestAsync();
+
+            dgTrt.Rows.Clear();
+
+            panel4.Visible = false;
+            pnlEditPageNo2.Visible = false;
+            pnlEditPageNo3.Visible = false;
+            ChkEditPage.Checked = false;
+            chkEditPage2.Checked = false;
+            chkEditPage3.Checked = false;
+
+            if (Drytype) comboBox1.Text = "NL";
         }
         #endregion
 
@@ -706,7 +946,7 @@ namespace Transformer
                     CmbPTR.ValueMember = "Id";
                     CmbPTR.DisplayMember = "Value";
                     if (_transformerTest?.PTRatio > 0)
-                        CmbPTR.SelectedValue = _transformerTest.PTRatio;
+                        CmbPTR.SelectedValue = _pt;
                     else
                         CmbPTR.SelectedIndex = 0;
                 }
@@ -716,7 +956,7 @@ namespace Transformer
                     CmbCTR.ValueMember = "Id";
                     CmbCTR.DisplayMember = "Value";
                     if (_transformerTest?.CTRatio > 0)
-                        CmbCTR.SelectedValue = _transformerTest.CTRatio;
+                        CmbCTR.SelectedValue = _ct;
                     else
                         CmbCTR.SelectedIndex = 0;
                 }
@@ -771,7 +1011,7 @@ namespace Transformer
                     return;
                 }
 
-                var existingTests = (await _temperatureRiseTestRepository.GetByTransformerTestIdAsync(GlobalState.BulkMainID))
+                var existingTests = (await _temperatureRiseTestRepository.GetByKeyAsync(GlobalState.BulkMainID, GlobalState.LotId, GlobalState.SerialNo1))
                     .OrderBy(x => x.TestKey)
                     .ToList();
 
@@ -928,6 +1168,8 @@ namespace Transformer
         private void MapFormToHeader(TemperatureRiseTest header)
         {
             header.TestKey = BuildTestKey();
+            header.LotId = GlobalState.LotId;
+            header.SerialNumber = GlobalState.SerialNo1 ?? string.Empty;
             header.SupplyWinding = cmbSupply.Text.Trim();
             header.ShortCircuitWinding = cmbShortCircuit.Text.Trim();
             header.CoolingType = cmbCooling.Text.Trim();
@@ -1569,7 +1811,7 @@ namespace Transformer
                     return;
                 }
 
-                var existingTests = (await _temperatureRiseTestRepository.GetByTransformerTestIdAsync(GlobalState.BulkMainID))
+                var existingTests = (await _temperatureRiseTestRepository.GetByKeyAsync(GlobalState.BulkMainID, GlobalState.LotId, GlobalState.SerialNo1))
                     .OrderBy(x => x.TestKey)
                     .ToList();
 
@@ -2044,52 +2286,18 @@ namespace Transformer
                     return;
                 }
 
-                cmbShortCircuit.Items.Clear();
                 cmbSuppVolt.Visible = false;
 
                 bool hasSecondVoltage = _transformerTest?.PrimaryTwo != null && _transformerTest.PrimaryVoltage > 0;
-
-                if (cmbSupply.Text == wdg1)
+                if (cmbSupply.Text == wdg1 && hasSecondVoltage)
                 {
-                    if (hasSecondVoltage)
-                    {
-                        cmbSuppVolt.Items.Clear();
-                        cmbSuppVolt.Items.Add(_transformerTest!.PrimaryVoltage.ToString());
-                        cmbSuppVolt.SelectedIndex = 0;
-                        // cmbSuppVolt permanently hidden
-                    }
-                    if (!string.IsNullOrWhiteSpace(wdg2)) cmbShortCircuit.Items.Add(wdg2);
-                    if (!string.IsNullOrWhiteSpace(wdg3) && wdg3 != "-")
-                    {
-                        cmbShortCircuit.Items.Add(wdg3);
-                        cmbShortCircuit.Items.Add(wdg2 + "+" + wdg3);
-                    }
-                }
-                else if (cmbSupply.Text == wdg2)
-                {
-                    if (!string.IsNullOrWhiteSpace(wdg1)) cmbShortCircuit.Items.Add(wdg1);
-                    if (!string.IsNullOrWhiteSpace(wdg3) && wdg3 != "-")
-                    {
-                        cmbShortCircuit.Items.Add(wdg3);
-                        cmbShortCircuit.Items.Add(wdg2 + "+" + wdg3);
-                    }
-                }
-                else if (cmbSupply.Text == wdg3)
-                {
-                    if (!string.IsNullOrWhiteSpace(wdg1)) cmbShortCircuit.Items.Add(wdg1);
-                    if (!string.IsNullOrWhiteSpace(wdg2)) cmbShortCircuit.Items.Add(wdg2);
-                    if (!string.IsNullOrWhiteSpace(wdg3) && wdg3 != "-")
-                        cmbShortCircuit.Items.Add(wdg2 + "+" + wdg3);
+                    cmbSuppVolt.Items.Clear();
+                    cmbSuppVolt.Items.Add(_transformerTest!.PrimaryVoltage.ToString());
+                    cmbSuppVolt.SelectedIndex = 0;
                 }
 
-                if (_transformerTest?.Type == 13)
-                {
-                    cmbShortCircuit.Items.Add("RE");
-                    cmbShortCircuit.SelectedIndex = 0;
-                }
-                if (cmbShortCircuit.Items.Count > 0)
-                    cmbShortCircuit.SelectedIndex = 0;
-                //cmbShortCircuit.Text = string.Empty;
+                string defaultSc = GetShortCircuitOptions(cmbSupply.Text).FirstOrDefault() ?? "";
+                FillShortCircuitCombo(cmbSupply.Text, defaultSc);
                 Txtll.Text = _transformerTest.GuaranteedLoadLoss50.ToString();
                 Txtnll.Text = _transformerTest.NoLoadLoass.ToString();
 
@@ -2221,6 +2429,8 @@ namespace Transformer
 
             if (cmbLot.SelectedValue is not int lotId) return;
 
+            GlobalState.LotId = lotId;
+
             try
             {
                 var items = (await _lotRepository.GetLotTransformersAsync(lotId)).ToList();
@@ -2248,12 +2458,6 @@ namespace Transformer
         {
             if (_transformerTest == null) return;
 
-            // VB mapping:
-            //   ratedcap1     → _coolingValue  (resolved from _transformerTest.Cooling, e.g. "ONAN", "AN")
-            //   rated_cap1_p  → _transformerTest.KVA          (PrimaryMVA)
-            //   rated_cap1_s  → _transformerTest.SecondaryKVA (SecondaryMVA)
-            //   rated_cap1_t  → always 0  → skipped
-            //   ratedcap2/3/4 → always "" → entire blocks skipped
             string cap1 = _coolingValue.Trim();
             if (string.IsNullOrWhiteSpace(cap1)) return;
 
@@ -2265,10 +2469,6 @@ namespace Transformer
                 if (!string.IsNullOrWhiteSpace(val) && !cmbCooling.Items.Contains(val))
                     cmbCooling.Items.Add(val);
             }
-
-            // For ANSI: VB splits the capacity string by ":" and adds each part separately.
-            // In C# KVA is decimal (no colon), so both ANSI and non-ANSI reduce to the same
-            // single-value add. The split is kept for structural correctness.
             void AddCapacity(decimal kva)
             {
                 if (kva <= 0) return;
@@ -2540,97 +2740,52 @@ namespace Transformer
 
             try
             {
-                var tests = await _temperatureRiseTestRepository.GetByTransformerTestIdAsync(GlobalState.BulkMainID);
-                var header = tests.FirstOrDefault(t =>
+                // Parse "Supply/ShortCircuit/Cooling[/NL|LL]"
+                // Supply and ShortCircuit never contain "/"; Cooling may (e.g. "ONAN/25000").
+                // For dry-type, the last segment is "NL" or "LL".
+                string[] parts = cmbKey.Text.Split('/');
+                if (parts.Length < 3) return;
+
+                string supply = parts[0];
+                string sc = parts[1];
+                bool hasDry = parts[^1] == "NL" || parts[^1] == "LL";
+                string nlll = hasDry ? parts[^1] : string.Empty;
+                string cooling = string.Join("/", hasDry ? parts[2..^1] : parts[2..]);
+
+                // Drive cmbSupply / cmbShortCircuit / cmbCooling from the selected key
+                cmbSupply.Text = supply;
+
+                FillShortCircuitCombo(supply, sc);
+                _selectedShortCircuit = cmbShortCircuit.Text;
+
+                cmbCooling.Items.Clear();
+                FillCoolingCombo();
+                cmbCooling.Text = cooling;
+
+                if (Drytype && !string.IsNullOrWhiteSpace(nlll))
+                    comboBox1.Text = nlll;
+
+                // Look up a saved TRT record for this exact key
+                var allTests = await _temperatureRiseTestRepository
+                    .GetByKeyAsync(GlobalState.BulkMainID, GlobalState.LotId, GlobalState.SerialNo1);
+                var header = allTests.FirstOrDefault(t =>
                     string.Equals(t.TestKey, cmbKey.Text, StringComparison.OrdinalIgnoreCase));
 
-                if (tests == null)
+                if (header != null)
+                {
+                    await PopulateFromExistingTrtAsync(header);
+                }
+                else
                 {
                     ClearFormForNewEntry();
-                    await PopulateFromTransformerTestAsync();
-                    // comboBox1 = VB ComboBox1: NL/LL selector for dry-type AN
-                    if (Drytype) comboBox1.Text = "NL";
-                    _intervalFlag = false;
-                    return;
+                    await SetFreshFormDefaultsAsync();
+                    // Restore combo texts overwritten by PopulateFromTransformerTestAsync
+                    cmbSupply.Text = supply;
+                    cmbShortCircuit.Text = sc;
+                    cmbCooling.Text = cooling;
+                    if (Drytype && !string.IsNullOrWhiteSpace(nlll))
+                        comboBox1.Text = nlll;
                 }
-
-                // VB: intervalflag = True (marks that existing data is loaded — governs Save behaviour)
-                _intervalFlag = true;
-
-                // Populate specification fields from TransformerTest (source of truth)
-                await PopulateFromTransformerTestAsync();
-
-                // Override with test-specific saved values from existing record
-                cmbSupply.Text = header.SupplyWinding;
-                cmbShortCircuit.Text = header.ShortCircuitWinding;
-                // VB: selectedShortCircuit = CmbShort.Text (saved for re-selection after supply change)
-                _selectedShortCircuit = header.ShortCircuitWinding;
-                cmbTap.Text = header.TapPosition;
-
-                // VB: hsfact from Drheader → CmbHSfact
-                CmbHSfact.Text = header.HotSpotFactor.ToString("G");
-                // VB: hstr → Txttemp3 (hot-spot rise limit, mapped to TxtCB in C#)
-                //TxtCB.Text = header.HotSpotRiseLimit > 0 ? header.HotSpotRiseLimit.ToString("G") : string.Empty; // TxtCB hidden
-
-                // VB: cooler count logic — ChkNoCooler hidden so always use CoolerCount directly
-                int coolerCount = header.CoolerCount;
-                txtCooler.Text = coolerCount.ToString();
-
-                //chkt4.Checked = header.HasT4Sensor;       // chkt4 hidden
-                //ChkPa.Checked = header.UsePowerAnalyzer;  // ChkPa hidden
-                //Chk2watt.Checked = header.Use2WattMeter;  // Chk2watt hidden
-                //chkWater.Checked = header.HasWaterCooling; // chkWater hidden
-                //ChkNoCooler.Checked = header.HasNoCooler; // ChkNoCooler hidden
-                chkTestPassed.Checked = header.TestPassed;
-                chkAccCriteria.Checked = header.AcceptanceCheck;
-                txtAcceptance.Text = header.AcceptanceCriteria ?? string.Empty;
-
-                // comboBox1 = VB ComboBox1: "NL"/"LL" encoded in TestKey for dry-type AN
-                if (Drytype)
-                    comboBox1.Text = (header.TestKey?.Contains("NL") == true) ? "NL" : "LL";
-
-                if (header.TestDate != default)
-                    dtpDate.Value = header.TestDate;
-
-                ApplyColumnVisibility();
-                // Cooler inlet/outlet columns apply to oil type only;
-                // dry-type AN column set is driven by HideAndSetDryTypeControls (called inside ApplyColumnVisibility)
-                if (!Drytype)
-                    ApplyCoolerColumnVisibility(coolerCount, header.HasNoCooler);
-
-                //dgTrt.Columns[(int)ColumnIndex.t4_7].Visible = chkt4.Checked;  // chkt4 hidden — column always hidden
-                //dgTrt.Columns[(int)ColumnIndex.TopOil2_13_54].Visible = chkWater.Checked; // chkWater hidden
-                //dgTrt.Columns[(int)ColumnIndex.TopOil3_13_55].Visible = ChkThirdTopOil.Checked; // ChkThirdTopOil hidden
-                //dgTrt.Columns[(int)ColumnIndex.AvgTopOil_13_56].Visible = ChkExtTopOilRise.Checked || ChkThirdTopOil.Checked; // hidden
-                //dgTrt.Columns[(int)ColumnIndex.WI2_52].Visible = chkWater.Checked; // chkWater hidden
-                //dgTrt.Columns[(int)ColumnIndex.WO2_53].Visible = chkWater.Checked; // chkWater hidden
-
-                var readings = await _temperatureRiseTestRepository.GetReadingsByTestIdAsync(header.Id);
-                var readingList = readings.ToList();
-                PopulateGrid(readingList, header);
-
-                // VB: chkTopOil2/chkTopOil3 — ChkExtTopOilRise/ChkThirdTopOil hidden, columns stay hidden
-                //bool hasTopOil2 = readingList.Any(r => r.TopOilTemperature2.HasValue && r.TopOilTemperature2 != 0);
-                //bool hasTopOil3 = readingList.Any(r => r.TopOilTemperature3.HasValue && r.TopOilTemperature3 != 0);
-                //ChkExtTopOilRise.Checked = hasTopOil2;
-                //ChkThirdTopOil.Checked = hasTopOil3;
-                //dgTrt.Columns[(int)ColumnIndex.TopOil2_13_54].Visible = hasTopOil2;
-                //dgTrt.Columns[(int)ColumnIndex.TopOil3_13_55].Visible = hasTopOil3;
-                //dgTrt.Columns[(int)ColumnIndex.AvgTopOil_13_56].Visible = hasTopOil2 || hasTopOil3;
-
-                // VB: populate CmbWind (panel3) with supply/shortcircuit options for shutdown/downrated
-                CmbWind.Items.Clear();
-                CmbWind.Items.Add(cmbSupply.Text);
-                if (!string.IsNullOrEmpty(cmbShortCircuit.Text) && cmbShortCircuit.Text.Contains("+"))
-                {
-                    string[] parts = cmbShortCircuit.Text.Split('+');
-                    foreach (var p in parts)
-                        CmbWind.Items.Add(p.Trim());
-                }
-                if (!string.IsNullOrEmpty(cmbShortCircuit.Text))
-                    CmbWind.Items.Add(cmbShortCircuit.Text);
-                if (!string.IsNullOrEmpty(cmbSupply.Text) && !string.IsNullOrEmpty(cmbShortCircuit.Text))
-                    CmbWind.Items.Add(cmbSupply.Text + "/" + cmbShortCircuit.Text);
             }
             catch (Exception ex)
             {
@@ -2659,10 +2814,10 @@ namespace Transformer
             TxtTotalLoss.Text = (Convert.ToDouble(Txtnll.Text) + Convert.ToDouble(Txtll.Text)).ToString();
 
             // PT/CT ratio — stored as master-data IDs, resolve to display string
-            if (_transformerTest.PTRatio.HasValue && _transformerTest.PTRatio.Value > 0)
-                CmbPTR.Text = await _masterDataService.GetMasterValueById(_transformerTest.PTRatio.Value);
-            if (_transformerTest.CTRatio.HasValue && _transformerTest.CTRatio.Value > 0)
-                CmbCTR.Text = await _masterDataService.GetMasterValueById(_transformerTest.CTRatio.Value);
+            if (_transformerTest.PTRatio > 0 && _transformerTest.PTRatio > 0)
+                CmbPTR.Text = await _masterDataService.GetMasterValueById(_transformerTest.PTRatio);
+            if (_transformerTest.CTRatio > 0 && _transformerTest.CTRatio > 0)
+                CmbCTR.Text = await _masterDataService.GetMasterValueById(_transformerTest.CTRatio);
 
             Txtfreq.Text = _transformerTest.Frequency.ToString("G");
             txtival.Text = "30";
@@ -3544,25 +3699,43 @@ namespace Transformer
                 // Load PT/CT ratios via MasterDataService
                 try
                 {
-                    var ptData = (await _masterDataService.GetDropdownValuesAsync("PTRatio")).ToList();
-                    var ctData = (await _masterDataService.GetDropdownValuesAsync("CTRatio")).ToList();
+                    var ptData = (await _masterDataService.GetDropdownValuesAsync("PT")).ToList();
+                    var ctData = (await _masterDataService.GetDropdownValuesAsync("CT")).ToList();
                     if (ptData.Any())
                     {
                         CmbPTR.DataSource = ptData;
                         CmbPTR.ValueMember = "Id";
                         CmbPTR.DisplayMember = "Value";
-                        CmbPTR.SelectedIndex = 0;
+                        if (_transformerTest?.PTRatio > 0)
+                            CmbPTR.SelectedValue = _pt;
+                        else
+                            CmbPTR.SelectedIndex = 0;
                     }
                     if (ctData.Any())
                     {
                         CmbCTR.DataSource = ctData;
                         CmbCTR.ValueMember = "Id";
                         CmbCTR.DisplayMember = "Value";
-                        CmbCTR.SelectedIndex = 0;
+                        if (_transformerTest?.CTRatio > 0)
+                            CmbCTR.SelectedValue = _ct;
+                        else
+                            CmbCTR.SelectedIndex = 0;
                     }
+                }
+                catch
+                {
 
-                    // Load reference standards as AutoComplete suggestions for TxtNote4
-                    var refData = (await _masterDataService.GetDropdownValuesAsync("ReferenceStandard")).ToList();
+                }
+
+                // VB: CmbHSfact.Text = "1.3" comes immediately after PTR/CTR, before reference standard
+                if (CmbHSfact.Items.Count == 0)
+                    CmbHSfact.Items.AddRange(new object[] { "1.3", "1.6", "2.0" });
+                CmbHSfact.Text = "1.3";
+
+                // Load reference standards as AutoComplete suggestions for TxtNote4 (VB: dtcombox CmbRefStanderd after CmbHSfact)
+                try
+                {
+                    var refData = (await _masterDataService.GetDropdownValuesAsync("RefStandard")).ToList();
                     if (refData.Any())
                     {
                         var ac = new AutoCompleteStringCollection();
@@ -3570,12 +3743,32 @@ namespace Transformer
                         TxtNote4.AutoCompleteMode = AutoCompleteMode.SuggestAppend;
                         TxtNote4.AutoCompleteSource = AutoCompleteSource.CustomSource;
                         TxtNote4.AutoCompleteCustomSource = ac;
+                        TxtNote4.Text = _refStdValue;
+
+                        CmbRefStanderd.DataSource = refData;
+                        CmbRefStanderd.ValueMember = "Id";
+                        CmbRefStanderd.DisplayMember = "Value";
+                        if (_transformerTest?.ReferenceStandard > 0)
+                            CmbRefStanderd.SelectedValue = _transformerTest.ReferenceStandard;
+                        if (CmbRefStanderd.SelectedIndex < 0)
+                            CmbRefStanderd.SelectedIndex = 0;
+
+                    }
+                    var tapChanger = (await _masterDataService.GetDropdownValuesAsync("TAPCHANGER")).ToList();
+                    if (tapChanger.Any())
+                    {
+                        cmbTap.DataSource = tapChanger;
+                        cmbTap.ValueMember = "Id";
+                        cmbTap.DisplayMember = "Value";
+                        if (_transformerTest?.TapChanger > 0)
+                            cmbTap.SelectedValue = _transformerTest.TapChanger;
+                        else
+                            cmbTap.SelectedIndex = 0;
                     }
                 }
                 catch { }
 
                 GrpChannelSelect.Visible = false;
-                CmbHSfact.Text = "1.3";
 
                 // -- Default data from TransformerTest --
                 if (_transformerTest != null)
@@ -3599,20 +3792,17 @@ namespace Transformer
                     }
 
                     if (_transformerTest.PrimaryCurrent > 0 && string.IsNullOrWhiteSpace(cmbRatedCurrent.Text))
-                        cmbRatedCurrent.Text = _transformerTest.PrimaryCurrent.ToString("G");
+                        cmbRatedCurrent.Text = _transformerTest.PrimaryCurrent.ToString();
                 }
 
                 // -- Static option lists --
-                if (CmbHSfact.Items.Count == 0)
-                    CmbHSfact.Items.AddRange(new object[] { "1.3", "1.6", "2.0" });
-
                 if (CmbWType.Items.Count == 0)
                     CmbWType.Items.AddRange(new object[] { "3P4W", "3P3W", "1P2W" });
                 if (string.IsNullOrWhiteSpace(CmbWType.Text) && CmbWType.Items.Count > 0)
                     CmbWType.Text = "3P4W";
 
                 if (CmbUnit.Items.Count == 0)
-                    CmbUnit.Items.AddRange(new object[] { "Ohms", "mOhms", "ÂµOhms" });
+                    CmbUnit.Items.AddRange(new object[] { "Ohms", "mOhms" });
                 if (string.IsNullOrWhiteSpace(CmbUnit.Text)) CmbUnit.Text = "Ohms";
 
                 if (CmbCurrent.Items.Count == 0)
@@ -3659,15 +3849,16 @@ namespace Transformer
                 dgTrt.Columns[(int)ColumnIndex.AVGKV_2].HeaderText = (RatingUnit == "KVA") ? "Avg Volts" : "Avg KV";
 
 
-                var primaryWdg = (await _masterDataService.GetDropdownValuesAsync("WindingPrimary")).ToList();
-                var secondaryWdg = (await _masterDataService.GetDropdownValuesAsync("WindingSecondary")).ToList();
+                var primaryWdg = (await _masterDataService.GetDropdownValuesAsync("WindingPri")).ToList();
+                var secondaryWdg = (await _masterDataService.GetDropdownValuesAsync("WindingSec")).ToList();
+                _secondaryWdgList = secondaryWdg;
                 foreach (var item in primaryWdg.Concat(secondaryWdg))
                 {
                     if (!string.IsNullOrWhiteSpace(item.Value))
                         cmbSupply.Items.Add(item.Value);
                 }
                 if (cmbSupply.Items.Count > 0 && Drytype)
-                    cmbSupply.SelectedIndex = 0;
+                    cmbSupply.SelectedValue = _windingPrimaryValue;
 
                 // Phase radio button labels
                 if (Phase == "Three")
@@ -3683,124 +3874,52 @@ namespace Transformer
                     Opt3.Visible = false;
                 }
 
-                CmbWType.Text = "3P4W";
                 panel3.Visible = false;
                 dgTrt.Columns[(int)ColumnIndex.tAvg_8].ReadOnly = true;
                 dgTrt.Columns[(int)ColumnIndex.TOPOILRISE_14].ReadOnly = true;
 
                 // Load existing TRT header for this serial number
-                // VarPrint / BoolFormLoad / ComboFill / cmbKey_SelectedIndexChanged
-                // are legacy VB module globals - replaced with repository call
+                // Build cmbKey from all Supply × ShortCircuit × Cooling combinations,
+                // select the default key (from TransformerTest master values),
+                // then populate the form from a saved TRT record if one exists.
                 try
                 {
-                    var existingTests = await _temperatureRiseTestRepository
-                        .GetByTransformerTestIdAsync(GlobalState.BulkMainID);
-                    var testList = existingTests.OrderBy(x => x.TestKey).ToList();
-
                     dgTrt.Columns[dgTrt.ColumnCount - 1].Visible = false;
 
-                    if (testList.Count > 0)
-                        cmbKey.Items.Clear();
+                    // Populate cmbCooling items first so GenerateCmbKeyItems can use them
+                    cmbCooling.Items.Clear();
+                    FillCoolingCombo();
 
-                    foreach (var test in testList)
-                        cmbKey.Items.Add(test.TestKey);
+                    GenerateCmbKeyItems();
 
+                    cmbKey.Visible = cmbKey.Items.Count > 1;
+                    label19.Visible = cmbKey.Items.Count > 1;
+
+                    // Determine default key from TransformerTest's default winding/cooling values
+                    string defaultKey = GetDefaultKey();
+
+                    // Fetch all saved TRT records for this transformer + lot + serial
+                    var allTests = (await _temperatureRiseTestRepository
+                        .GetByKeyAsync(GlobalState.BulkMainID, GlobalState.LotId, GlobalState.SerialNo1))
+                        .ToList();
+
+                    // Select default key without firing the handler (handler is guarded by _boolFormLoad)
+                    _boolFormLoad = false;
+                    if (cmbKey.Items.Contains(defaultKey))
+                        cmbKey.SelectedItem = defaultKey;
+                    else if (cmbKey.Items.Count > 0)
+                        cmbKey.SelectedIndex = 0;
                     _boolFormLoad = true;
 
-                    if (testList.Count > 0)
-                    {
-                        cmbKey.Visible = true;
-                        label19.Visible = true;
-                    }
+                    // Populate form from saved record for the selected key, or fresh defaults
+                    string selectedKey = cmbKey.Text;
+                    var matchedTest = allTests.FirstOrDefault(t =>
+                        string.Equals(t.TestKey, selectedKey, StringComparison.OrdinalIgnoreCase));
+
+                    if (matchedTest != null)
+                        await PopulateFromExistingTrtAsync(matchedTest);
                     else
-                    {
-                        cmbKey.Visible = false;
-                        label19.Visible = false;
-                    }
-
-                    // Load header data (totr, mwtr, wlflag, TestPassedCheck, etc.)
-                    var header = testList.FirstOrDefault();
-                    if (header != null)
-                    {
-                        if (Drytype)
-                            Txttemp1.Text = Convert.ToString(header.WindingRiseLimit);
-                        else
-                        {
-                            Txttemp1.Text = Convert.ToString(header.TopOilRiseLimit);
-                            Txttemp2.Text = Convert.ToString(header.WindingRiseLimit);
-                        }
-
-                        if (Drytype)
-                            comboBox1.Text = (cmbKey.Text?.Contains("NL") == true) ? "NL" : "LL";
-
-                        chkTestPassed.Checked = header.TestPassed;
-                        chkAccCriteria.Checked = header.AcceptanceCheck;
-                        txtAcceptance.Text = header.AcceptanceCriteria;
-
-                        // VB: DTCTPanel.Rows(0)("ReportEditPageNo") -- not in TblCTPanel entity
-                        // Mapped to TemperatureRiseTest.EditPageNumbers
-                        if (!header.EditPageNumbers)
-                        {
-                            header.EditPageNumbers = false;
-                            header.StartPageNumber = 1;
-                            header.TotalPageNumbers = "";
-                            await _temperatureRiseTestRepository.UpdateAsync(header);
-
-                            panel4.Visible = false;
-                            pnlEditPageNo2.Visible = false;
-                            pnlEditPageNo3.Visible = false;
-                            ChkEditPage.Checked = false;
-                            chkEditPage2.Checked = false;
-                            chkEditPage3.Checked = false;
-                        }
-                        else
-                        {
-                            panel4.Visible = true;
-                            pnlEditPageNo2.Visible = true;
-                            pnlEditPageNo3.Visible = true;
-
-                            ChkEditPage.Checked = true;
-                            TxtStartPageNo.Text = header.StartPageNumber > 0
-                                ? header.StartPageNumber.ToString() : "4";
-                            TxtTotalPageNo.Text = header.TotalPageNumbers ?? "";
-
-                            chkEditPage2.Checked = true;
-                            txtStartPageNo2.Text = "5";
-                            txtTotalPageNo2.Text = "";
-
-                            chkEditPage3.Checked = true;
-                            txtStartPageNo3.Text = "7";
-                            txtTotalPageNo3.Text = "";
-                        }
-                    }
-                    else
-                    {
-                        // No header -- hide edit-page panels by default
-                        panel4.Visible = false;
-                        pnlEditPageNo2.Visible = false;
-                        pnlEditPageNo3.Visible = false;
-                        ChkEditPage.Checked = false;
-                        chkEditPage2.Checked = false;
-                        chkEditPage3.Checked = false;
-
-                        // No existing header - load guaranteed values from TransformerTest
-                        // VB: temp_rise_oil/coil from DTTParm → TransformerTest.TempRise/TemperatureWinding
-                        try
-                        {
-                            if (Drytype)
-                                comboBox1.Text = "NL";
-
-                            if (_transformerTest != null)
-                            {
-                                string tempRiseOil = _transformerTest.TempRise ?? "";
-                                string tempRiseCoil = _transformerTest.TemperatureWinding ?? "";
-
-                                Txttemp1.Text = tempRiseOil.Contains("/") ? tempRiseOil.Split('/')[0] : tempRiseOil;
-                                Txttemp2.Text = tempRiseCoil.Contains("/") ? tempRiseCoil.Split('/')[0] : tempRiseCoil;
-                            }
-                        }
-                        catch { }
-                    }
+                        await SetFreshFormDefaultsAsync();
                 }
                 catch { }
 
@@ -3853,7 +3972,7 @@ namespace Transformer
                 try
                 {
                     var existingTests = await _temperatureRiseTestRepository
-                        .GetByTransformerTestIdAsync(GlobalState.BulkMainID);
+                        .GetByKeyAsync(GlobalState.BulkMainID, GlobalState.LotId, GlobalState.SerialNo1);
                     var header = existingTests.OrderBy(x => x.TestKey).FirstOrDefault();
 
                     if (header != null)
@@ -3953,10 +4072,7 @@ namespace Transformer
                 _formLoaded = true;
                 list.Add("FrmLoad");
 
-                // Select first saved test key here — AFTER all init DB calls — to avoid
-                // DbContext concurrency (cmbKey_SelectedIndexChanged also queries the DB).
-                if (cmbKey.Visible && cmbKey.Items.Count > 0)
-                    cmbKey.SelectedIndex = 0;
+                // cmbKey selection is handled by PopulateFromExistingTrtAsync — no trigger needed here
             }
             catch (Exception ex)
             {
@@ -5196,7 +5312,7 @@ namespace Transformer
         {
             var row = dgTrt.Rows[e.RowIndex];
             string rowType = row.Cells[(int)ColumnIndex.x_28].Value?.ToString() ?? string.Empty;
-            string avga   = row.Cells[(int)ColumnIndex.AVGA_3].Value?.ToString() ?? string.Empty;
+            string avga = row.Cells[(int)ColumnIndex.AVGA_3].Value?.ToString() ?? string.Empty;
 
             if (string.IsNullOrWhiteSpace(avga)) return;
 
@@ -6609,7 +6725,7 @@ namespace Transformer
                 bool isPolyGraph = (_ctPanel?.TrtPolygraph ?? 0) == 1;
 
                 // Resolve the TemperatureRiseTest header (needed for ResistanceMeasurement FK)
-                var tests = await _temperatureRiseTestRepository.GetByTransformerTestIdAsync(GlobalState.BulkMainID);
+                var tests = await _temperatureRiseTestRepository.GetByKeyAsync(GlobalState.BulkMainID, GlobalState.LotId, GlobalState.SerialNo1);
                 var header = tests.FirstOrDefault(t =>
                     string.Equals(t.TestKey, testKey, StringComparison.OrdinalIgnoreCase));
 
@@ -6915,7 +7031,7 @@ namespace Transformer
             string testKey = cmbKey.Text.Trim();
             if (string.IsNullOrWhiteSpace(testKey)) return;
 
-            var tests = await _temperatureRiseTestRepository.GetByTransformerTestIdAsync(GlobalState.BulkMainID);
+            var tests = await _temperatureRiseTestRepository.GetByKeyAsync(GlobalState.BulkMainID, GlobalState.LotId, GlobalState.SerialNo1);
             var header = tests.FirstOrDefault(t =>
                 string.Equals(t.TestKey, testKey, StringComparison.OrdinalIgnoreCase));
             if (header == null) return;
@@ -6936,13 +7052,13 @@ namespace Transformer
                     {
                         "Y" => wrTest.HV_1V,
                         "B" => wrTest.HV_1W,
-                        _   => wrTest.HV_1U,
+                        _ => wrTest.HV_1U,
                     };
                     string? lvVal = phase switch
                     {
                         "Y" => wrTest.LV_1V,
                         "B" => wrTest.LV_1W,
-                        _   => wrTest.LV_1U,
+                        _ => wrTest.LV_1U,
                     };
                     txtCoolRes2.Text = hvVal ?? string.Empty;
                     txtCoolRes3.Text = lvVal ?? string.Empty;
@@ -7724,7 +7840,7 @@ namespace Transformer
                 dgTrt3.Rows.Clear();
 
                 string testKey = cmbKey.Text.Trim();
-                var tests = await _temperatureRiseTestRepository.GetByTransformerTestIdAsync(GlobalState.BulkMainID);
+                var tests = await _temperatureRiseTestRepository.GetByKeyAsync(GlobalState.BulkMainID, GlobalState.LotId, GlobalState.SerialNo1);
                 var header = tests.FirstOrDefault(t =>
                     string.Equals(t.TestKey, testKey, StringComparison.OrdinalIgnoreCase));
 
@@ -7882,7 +7998,7 @@ namespace Transformer
             {
                 if (!RequireCustomerSelected()) return;
                 string testKey = cmbKey.Text.Trim();
-                var tests = await _temperatureRiseTestRepository.GetByTransformerTestIdAsync(GlobalState.BulkMainID);
+                var tests = await _temperatureRiseTestRepository.GetByKeyAsync(GlobalState.BulkMainID, GlobalState.LotId, GlobalState.SerialNo1);
                 var header = tests.FirstOrDefault(t =>
                     string.Equals(t.TestKey, testKey, StringComparison.OrdinalIgnoreCase));
 
@@ -7973,7 +8089,7 @@ namespace Transformer
 
                 // -- Update TemperatureDetermination page-number settings --
                 string testKey = cmbKey.Text.Trim();
-                var tests = await _temperatureRiseTestRepository.GetByTransformerTestIdAsync(GlobalState.BulkMainID);
+                var tests = await _temperatureRiseTestRepository.GetByKeyAsync(GlobalState.BulkMainID, GlobalState.LotId, GlobalState.SerialNo1);
                 var header = tests.FirstOrDefault(t =>
                     string.Equals(t.TestKey, testKey, StringComparison.OrdinalIgnoreCase));
 
