@@ -148,7 +148,7 @@ namespace Transformer.Domain.Entities
         [StringLength(20)]
         public string ReadingTime { get; set; } = string.Empty;
 
-        [StringLength(10)]
+        [StringLength(50)]
         public string ReadingType { get; set; } = "C"; // C = Continuous, D = Down-rated
 
         [Column(TypeName = "decimal(18,4)")]

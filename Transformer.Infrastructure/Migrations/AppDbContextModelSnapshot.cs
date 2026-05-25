@@ -4349,8 +4349,8 @@ namespace Transformer.Infrastructure.Migrations
 
                     b.Property<string>("ReadingType")
                         .IsRequired()
-                        .HasMaxLength(10)
-                        .HasColumnType("nvarchar(10)");
+                        .HasMaxLength(50)
+                        .HasColumnType("nvarchar(50)");
 
                     b.Property<decimal>("Temperature1")
                         .HasColumnType("decimal(18,4)");

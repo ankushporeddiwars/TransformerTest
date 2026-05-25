@@ -255,6 +255,21 @@ namespace Transformer.Infrastructure.Repositories
             await _context.SaveChangesAsync();
         }
 
+        public async Task<IEnumerable<TrtCoolCurve>> GetCoolCurvesAsync(string serialNo, string supp,
+            string shortCircuit, string winding, string phase, string dry, string coolType)
+        {
+            return await _context.TrtCoolCurves
+                .Where(c => c.TrSrNo == serialNo
+                         && c.Supp == supp
+                         && c.Short == shortCircuit
+                         && c.CoolC == winding
+                         && c.Phase == phase
+                         && c.Dry == dry
+                         && c.CoolType == coolType)
+                .OrderBy(c => c.RIndex)
+                .ToListAsync();
+        }
+
         public async Task<string?> GetCoolCurveWindResAsync(string serialNo, string coolC,
             string supp, string shortCircuit, string phase)
         {

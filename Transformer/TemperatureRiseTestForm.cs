@@ -1080,7 +1080,8 @@ namespace Transformer
             catch (Exception ex)
             {
                 _logger.LogError("TemperatureRiseTestForm.BtnSave1_Click", ex);
-                MessageBox.Show($"Unable to save temperature rise test. {ex.Message}", "Save Failed", MessageBoxButtons.OK, MessageBoxIcon.Error);
+                var detail = ex.InnerException?.Message ?? ex.Message;
+                MessageBox.Show($"Unable to save temperature rise test. {detail}", "Save Failed", MessageBoxButtons.OK, MessageBoxIcon.Error);
                 isError = true;
             }
         }
@@ -7268,9 +7269,7 @@ namespace Transformer
             if (string.IsNullOrWhiteSpace(testKey)) return;
 
             var tests = await _temperatureRiseTestRepository.GetByKeyAsync(GlobalState.BulkMainID, GlobalState.LotId, GlobalState.SerialNo1);
-            var header = tests.FirstOrDefault(t =>
-                string.Equals(t.TestKey, testKey, StringComparison.OrdinalIgnoreCase));
-            if (header == null) return;
+            if (!tests.Any(t => string.Equals(t.TestKey, testKey, StringComparison.OrdinalIgnoreCase))) return;
 
             string winding = cmbWinding.Text.Trim();
             string phase = cmbPhase.Text.Trim();
@@ -7283,7 +7282,7 @@ namespace Transformer
             }
 
             check7.Checked = false;
-            // Load design values from WindingResistanceTest
+            // Load design values from WindingResistanceTest (fallback / reference values)
             int lotId = cmbLot.SelectedValue is int lid ? lid : 0;
             if (lotId > 0)
             {
@@ -7316,28 +7315,57 @@ namespace Transformer
             }
 
             txtTapNo.Text = string.Equals(_tap, "NONE", StringComparison.OrdinalIgnoreCase) ? "-" : _tap;
-            var rm = await _temperatureRiseTestRepository.GetResistanceMeasurementAsync(header.Id, winding, phase);
+
+            // Load cool-down resistance readings from trt_cool_curve (same table used by BtnSave2)
+            string supp = cmbSupply.Text.Trim();
+            string shortCircuit = cmbShortCircuit.Text.Trim();
+            string coolType = cmbCooling.Text.Trim();
+            string dry = comboBox1.Text.Trim();
+
+            var rows = (await _temperatureRiseTestRepository.GetCoolCurvesAsync(
+                GlobalState.SerialNo1, supp, shortCircuit, winding, phase, dry, coolType)).ToList();
+
             dgTrt2.Rows.Clear();
             _r0 = 0;
             TxtR0.Text = string.Empty;
 
-            if (rm == null)
+            if (rows.Count == 0)
             {
                 BtnExtraPolate.Enabled = false;
                 BtnSave2.Enabled = false;
                 return;
             }
 
-            _r0 = (double)rm.R0Value;
+            // Restore row-0 metadata saved alongside the cool-curve data
+            var first = rows[0];
+            if (!string.IsNullOrEmpty(first.WindTemp))
+                Txtres.Text = first.WindTemp;
+            if (!string.IsNullOrEmpty(first.CoolUnit))
+                CmbUnit.Text = first.CoolUnit;
+            _r0 = first.R0 ?? 0;
             TxtR0.Text = _r0.ToString("0.000000");
 
-            foreach (var r in rm.Readings.OrderBy(x => x.Id))
+            // Fill the grid — column layout mirrors BtnSave2_Click
+            for (int i = 0; i < rows.Count; i++)
             {
+                var r = rows[i];
                 int idx = dgTrt2.Rows.Add();
-                dgTrt2.Rows[idx].Cells[0].Value = r.ReadingTime;
-                dgTrt2.Rows[idx].Cells[1].Value = r.Temperature.ToString("0");
-                dgTrt2.Rows[idx].Cells[2].Value = r.ResistanceValue.ToString("0.000000");
-                dgTrt2.Rows[idx].Cells[3].Value = r.Remarks;
+                dgTrt2.Rows[idx].Cells[0].Value = r.Min1;
+                dgTrt2.Rows[idx].Cells[1].Value = r.Sec;
+                if (_resistVI)
+                {
+                    // V/I mode: col2=Volt, col3=Curr, col4=Res, col5=ExRes
+                    dgTrt2.Rows[idx].Cells[2].Value = r.Volt?.ToString("0.000000");
+                    dgTrt2.Rows[idx].Cells[3].Value = r.Curr?.ToString("0.000000");
+                    dgTrt2.Rows[idx].Cells[4].Value = r.Res;
+                    dgTrt2.Rows[idx].Cells[5].Value = r.ExRes;
+                }
+                else
+                {
+                    // Resistance-only mode: col2=Res, col3=ExRes
+                    dgTrt2.Rows[idx].Cells[2].Value = r.Res;
+                    dgTrt2.Rows[idx].Cells[3].Value = r.ExRes;
+                }
             }
 
             bool hasRows = dgTrt2.RowCount > 0;

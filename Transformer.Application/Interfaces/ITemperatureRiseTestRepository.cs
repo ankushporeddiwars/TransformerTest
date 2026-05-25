@@ -44,6 +44,8 @@ namespace Transformer.Applications.Interfaces
         Task DeleteCoolCurvesAsync(string serialNo, string supp, string shortCircuit,
             string coolType, string phase, IEnumerable<string> windings, string dry, bool filterByDry);
         Task AddCoolCurveAsync(TrtCoolCurve entry);
+        Task<IEnumerable<TrtCoolCurve>> GetCoolCurvesAsync(string serialNo, string supp,
+            string shortCircuit, string winding, string phase, string dry, string coolType);
         Task<string?> GetCoolCurveWindResAsync(string serialNo, string coolC,
             string supp, string shortCircuit, string phase);
 
