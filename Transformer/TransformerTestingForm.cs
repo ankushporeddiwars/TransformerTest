@@ -6718,9 +6718,14 @@ namespace Transformer
         {
             try
             {
+
                 foreach (DataGridViewRow row in dgvVoltageRatio.Rows)
                     foreach (DataGridViewCell cell in row.Cells)
                         cell.Value = null;
+
+                dgvVoltageRatio.Rows[index].Cells[4].Value = "11000";
+                dgvVoltageRatio.Rows[index].Cells[5].Value = "433";
+                dgvVoltageRatio.Rows[index].Cells[6].Value = "44";
 
                 VectorDetected = "";
                 string VectorGrp = Phase_hv == "Single"
@@ -6752,9 +6757,9 @@ namespace Transformer
                     else if (!string.IsNullOrEmpty(Ra.WVoltage) && VBVal.Val(Ra.WVoltage) != 0)
                     {
                         VectorDetected = Ra.VectorGroup_msg;
-                        dgvVoltageRatio.Rows[index].Cells[2].Value = Ra.UVoltage;
-                        dgvVoltageRatio.Rows[index].Cells[3].Value = Ra.VVoltage;
-                        dgvVoltageRatio.Rows[index].Cells[4].Value = Ra.WVoltage;
+                        dgvVoltageRatio.Rows[index].Cells[1].Value = Ra.UVoltage;
+                        dgvVoltageRatio.Rows[index].Cells[2].Value = Ra.VVoltage;
+                        dgvVoltageRatio.Rows[index].Cells[3].Value = Ra.WVoltage;
                         valuechk = false;
                         SaveVoltageRatioTestAsync();
                         Ra.MSComm1.Close();

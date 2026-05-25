@@ -6588,10 +6588,10 @@ namespace Transformer
                 list.Add("BtnAddRow2_Click");
 
                 // Default interval to 30 if Txtres is not yet filled
-                if (string.IsNullOrWhiteSpace(Txtres.Text))
-                    Txtres.Text = "30";
+                if (string.IsNullOrWhiteSpace(cmbresinterval.Text))
+                    cmbresinterval.Text = "30";
 
-                if (!double.TryParse(Txtres.Text, out double interval) || interval <= 0)
+                if (!double.TryParse(cmbresinterval.Text, out double interval) || interval <= 0)
                 {
                     MessageBox.Show("Select Time interval");
                     return;

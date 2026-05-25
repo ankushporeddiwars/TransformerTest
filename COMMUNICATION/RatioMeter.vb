@@ -72,7 +72,9 @@ Public Class RatioMeter
                 Case 4
                     MSComm1.PortName = DTSettings.Rows(0)("ComPort")
                     MSComm1.BaudRate = DTSettings.Rows(0)("BaudRate")
-                    MSComm1.Parity = DTSettings.Rows(0)("Parity")
+                    If DTSettings.Rows(0)("Parity") = "None" Then
+                        MSComm1.Parity = 0
+                    End If
                     MSComm1.DataBits = DTSettings.Rows(0)("DataBits")
                     MSComm1.StopBits = DTSettings.Rows(0)("StopBits")
                     MSComm1.Handshake = 0
@@ -589,7 +591,7 @@ flag:
                             End If
                         End If
                     End If
-                Case 47
+                Case 4
                     If Not MSComData Is Nothing Then
                         If MSComData.Length >= 32 Then
                             Return MSComData.Split(",")(0).Substring(10, 6).ToString
@@ -623,7 +625,7 @@ flag:
                             End If
                         End If
                     End If
-                Case 47
+                Case 4
                     If Not MSComData Is Nothing Then
                         If MSComData.Length >= 32 Then
                             Return MSComData.Split(",")(1).Substring(4, 6).ToString
@@ -657,7 +659,7 @@ flag:
                             End If
                         End If
                     End If
-                Case 47
+                Case 4
                     If Not MSComData Is Nothing Then
                         If MSComData.Length >= 32 Then
                             'If MSComData.Split(",")(0) = "MA" Then
