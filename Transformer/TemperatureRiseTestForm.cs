@@ -270,8 +270,6 @@ namespace Transformer
 
             // Row management — Tab 1
             BtnAddRow1.Click += BtnAddRow1_Click;
-            BtnDownRated.Click += BtnDownRated_Click;
-            BtnShutDown.Click += BtnShutDown_Click;
             //BtnDiagram.Click += BtnDiagram_Click;       // hidden — see HideUnusedControls
             dgTrt.Paint += DgTrt_Paint;
             dgTrt.RowPostPaint += DgTrt_RowPostPaint;
@@ -5331,20 +5329,31 @@ namespace Transformer
             if (double.TryParse(avga, System.Globalization.NumberStyles.Any,
                 System.Globalization.CultureInfo.InvariantCulture, out _)) return;
 
+            // When RowHeadersVisible=false the header width is not rendered;
+            // using RowHeadersWidth here would shift the paint right and leave the first column uncovered.
+            int headerOffset = dgTrt.RowHeadersVisible ? dgTrt.RowHeadersWidth : 0;
+
             var rowRect = new Rectangle(
-                e.RowBounds.Left + dgTrt.RowHeadersWidth,
+                e.RowBounds.Left + headerOffset,
                 e.RowBounds.Top,
-                e.RowBounds.Width - dgTrt.RowHeadersWidth,
+                e.RowBounds.Width - headerOffset,
                 e.RowBounds.Height);
 
+            // Fill the entire row with background colour to cover all cell contents
             using var bgBrush = new SolidBrush(dgTrt.DefaultCellStyle.BackColor);
             e.Graphics.FillRectangle(bgBrush, rowRect);
 
+            // Draw a border around the full merged row
+            using var borderPen = new Pen(Color.FromArgb(140, 140, 140), 1);
+            e.Graphics.DrawRectangle(borderPen,
+                new Rectangle(rowRect.X, rowRect.Y, rowRect.Width - 1, rowRect.Height - 1));
+
+            // Draw the message text
             TextRenderer.DrawText(
                 e.Graphics,
                 avga,
                 dgTrt.DefaultCellStyle.Font ?? dgTrt.Font,
-                Rectangle.Inflate(rowRect, -4, -1),
+                Rectangle.Inflate(rowRect, -6, -1),
                 dgTrt.DefaultCellStyle.ForeColor,
                 TextFormatFlags.Left | TextFormatFlags.VerticalCenter | TextFormatFlags.EndEllipsis);
         }
