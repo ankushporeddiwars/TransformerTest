@@ -507,13 +507,13 @@ namespace Transformer
                 cmbWinding.Items.Add(wdg1 + "/" + wdg3);
             if (cmbWinding.Items.Count > 0) cmbWinding.SelectedIndex = 0;
 
-            // cmbPhase: R / Y / B (or just R for single-phase)
+            // cmbPhase: 1 / 2 / 3 (or just 1 for single-phase)
             cmbPhase.Items.Clear();
-            cmbPhase.Items.Add("R");
+            cmbPhase.Items.Add("1");
             if (Phase == "Three")
             {
-                cmbPhase.Items.Add("Y");
-                cmbPhase.Items.Add("B");
+                cmbPhase.Items.Add("2");
+                cmbPhase.Items.Add("3");
             }
             if (cmbPhase.Items.Count > 0) cmbPhase.SelectedIndex = 0;
 
@@ -6552,13 +6552,30 @@ namespace Transformer
 
         private void InitializeDgTrt2ColumnHeaders()
         {
-            // Column61="Min.", Column62="Sec.", Column63=R_measured, Column64=R_extrapolated
-            if (dgTrt2.Columns.Count >= 4)
+            if (dgTrt2.Columns.Count < 6) return;
+            string unit = CmbUnit.Text.Trim();
+            if (string.IsNullOrWhiteSpace(unit)) unit = "Ω";
+            string label = string.IsNullOrWhiteSpace(_tnot) ? string.Empty : _tnot + " ";
+
+            if (_resistVI)
             {
                 dgTrt2.Columns[0].HeaderText = "Time";
                 dgTrt2.Columns[1].HeaderText = "Sec.";
-                dgTrt2.Columns[2].HeaderText = "R Measured (Ω)";
-                dgTrt2.Columns[3].HeaderText = "R Extrapolated (Ω)";
+                dgTrt2.Columns[2].HeaderText = "Voltage (V)";
+                dgTrt2.Columns[3].HeaderText = "Current (A)";
+                dgTrt2.Columns[4].HeaderText = label + "R (" + unit + ")";
+                dgTrt2.Columns[5].HeaderText = label + "Ex. R (" + unit + ")";
+                dgTrt2.Columns[4].Visible = true;
+                dgTrt2.Columns[5].Visible = true;
+            }
+            else
+            {
+                dgTrt2.Columns[0].HeaderText = "Time";
+                dgTrt2.Columns[1].HeaderText = "Sec.";
+                dgTrt2.Columns[2].HeaderText = label + "R (" + unit + ")";
+                dgTrt2.Columns[3].HeaderText = label + "Ex. R (" + unit + ")";
+                dgTrt2.Columns[4].Visible = false;
+                dgTrt2.Columns[5].Visible = false;
             }
         }
 
@@ -7216,6 +7233,10 @@ namespace Transformer
             try
             {
                 if (!_boolFormLoad) return;
+                list.Add("cmbWinding_SelectedIndexChanged");
+                _tnot = cmbWinding.Text.Trim() +
+                        (string.IsNullOrWhiteSpace(cmbPhase.Text) ? string.Empty : "-" + cmbPhase.Text.Trim());
+                InitializeDgTrt2ColumnHeaders();
                 await LoadTab2DataAsync();
             }
             catch (Exception ex)
@@ -7229,6 +7250,10 @@ namespace Transformer
             try
             {
                 if (!_boolFormLoad) return;
+                list.Add("cmbPhase_SelectedIndexChanged");
+                _tnot = cmbWinding.Text.Trim() +
+                        (string.IsNullOrWhiteSpace(cmbPhase.Text) ? string.Empty : "-" + cmbPhase.Text.Trim());
+                InitializeDgTrt2ColumnHeaders();
                 await LoadTab2DataAsync();
             }
             catch (Exception ex)
@@ -7249,6 +7274,14 @@ namespace Transformer
 
             string winding = cmbWinding.Text.Trim();
             string phase = cmbPhase.Text.Trim();
+
+            // Sync _tnot with current selection (needed when called directly, not via combo handler)
+            if (string.IsNullOrWhiteSpace(_tnot) || _tnot != winding + (string.IsNullOrWhiteSpace(phase) ? string.Empty : "-" + phase))
+            {
+                _tnot = winding + (string.IsNullOrWhiteSpace(phase) ? string.Empty : "-" + phase);
+                InitializeDgTrt2ColumnHeaders();
+            }
+
             check7.Checked = false;
             // Load design values from WindingResistanceTest
             int lotId = cmbLot.SelectedValue is int lid ? lid : 0;
@@ -7261,20 +7294,23 @@ namespace Transformer
                 {
                     string? hvVal = phase switch
                     {
-                        "Y" => wrTest.HV_1V,
-                        "B" => wrTest.HV_1W,
+                        "2" => wrTest.HV_1V,
+                        "3" => wrTest.HV_1W,
                         _ => wrTest.HV_1U,
                     };
                     string? lvVal = phase switch
                     {
-                        "Y" => wrTest.LV_1V,
-                        "B" => wrTest.LV_1W,
+                        "2" => wrTest.LV_1V,
+                        "3" => wrTest.LV_1W,
                         _ => wrTest.LV_1U,
                     };
                     txtCoolRes2.Text = hvVal ?? string.Empty;
                     txtCoolRes3.Text = lvVal ?? string.Empty;
                     if (!string.IsNullOrWhiteSpace(wrTest.ResistanceType))
+                    {
                         CmbUnit.Text = wrTest.ResistanceType;
+                        InitializeDgTrt2ColumnHeaders(); // refresh header with updated unit
+                    }
                     Txtres.Text = wrTest.Temperature.ToString();
                 }
             }
@@ -7285,7 +7321,12 @@ namespace Transformer
             _r0 = 0;
             TxtR0.Text = string.Empty;
 
-            if (rm == null) return;
+            if (rm == null)
+            {
+                BtnExtraPolate.Enabled = false;
+                BtnSave2.Enabled = false;
+                return;
+            }
 
             _r0 = (double)rm.R0Value;
             TxtR0.Text = _r0.ToString("0.000000");
@@ -7298,6 +7339,12 @@ namespace Transformer
                 dgTrt2.Rows[idx].Cells[2].Value = r.ResistanceValue.ToString("0.000000");
                 dgTrt2.Rows[idx].Cells[3].Value = r.Remarks;
             }
+
+            bool hasRows = dgTrt2.RowCount > 0;
+            BtnExtraPolate.Enabled = hasRows;
+            BtnSave2.Enabled = hasRows;
+            if (hasRows)
+                BtnGraph2_Click(BtnGraph2, EventArgs.Empty);
         }
 
         private void BtnStartTimeOk_Click(object sender, EventArgs e)
