@@ -310,6 +310,9 @@ namespace Transformer
             BtnDelRow2.Click += BtnDelRow2_Click;
             BtnBack2.Click += BtnBack2_Click;
             BtnPrint2.Click += BtnPrint2_Click;
+            BtnExtraPolate.Click += BtnExtraPolate_Click;
+            BtnGraph2.Click += BtnGraph2_Click;
+            BtnSave2.Click += BtnSave2_Click;
             cmbWinding.SelectedIndexChanged += cmbWinding_SelectedIndexChanged;
             cmbPhase.SelectedIndexChanged += cmbPhase_SelectedIndexChanged;
             btnTimeOK.Click += BtnStartTimeOk_Click;
