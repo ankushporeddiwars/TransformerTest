@@ -60,6 +60,7 @@ namespace Transformer
             services.AddScoped<IAllTestUploadImageTATRepository, AllTestUploadImageTATRepository>();
             services.AddScoped<ITblChanelRepository, TblChanelRepository>();
             services.AddScoped<ITrtHeaderRepository, TrtHeaderRepository>();
+            services.AddScoped<ITempTrtReportRepository, TempTrtReportRepository>();
             // Services
             services.AddScoped<AuthService>();
             services.AddScoped<TransformerService>();

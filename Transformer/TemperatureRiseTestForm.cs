@@ -36,6 +36,7 @@ namespace Transformer
         #region Fields
         private readonly ITemperatureRiseTestRepository _temperatureRiseTestRepository;
         private readonly ITrtHeaderRepository _trtHeaderRepository;
+        private readonly ITempTrtReportRepository _tempTrtReportRepository;
         private readonly ITransformerRepository _transformerRepository;
         private readonly ILotRepository _lotRepository;
         private readonly IWindingResistanceTestRepository _windingResistanceTestRepository;
@@ -198,6 +199,7 @@ namespace Transformer
         public TemperatureRiseTestForm(
             ITemperatureRiseTestRepository temperatureRiseTestRepository,
             ITrtHeaderRepository trtHeaderRepository,
+            ITempTrtReportRepository tempTrtReportRepository,
             ITransformerRepository transformerRepository,
             ILotRepository lotRepository,
             IWindingResistanceTestRepository windingResistanceTestRepository,
@@ -211,6 +213,7 @@ namespace Transformer
             HideUnusedControls();
             _temperatureRiseTestRepository = temperatureRiseTestRepository;
             _trtHeaderRepository = trtHeaderRepository;
+            _tempTrtReportRepository = tempTrtReportRepository;
             _transformerRepository = transformerRepository;
             _lotRepository = lotRepository;
             _windingResistanceTestRepository = windingResistanceTestRepository;
@@ -1066,6 +1069,7 @@ namespace Transformer
                 }
 
                 await RefreshTestKeysAsync(testKey);
+                await UpsertReportTempTablesAsync();
 
                 MessageBox.Show("Temperature rise test saved successfully.", "Save Complete", MessageBoxButtons.OK, MessageBoxIcon.Information);
                 list.Add("Save");
@@ -5780,6 +5784,193 @@ namespace Transformer
             return dt;
         }
 
+        private async Task UpsertReportTempTablesAsync()
+        {
+            try
+            {
+                string sn  = GlobalState.SerialNo1 ?? string.Empty;
+                string key = cmbKey.Text.Trim();
+                if (string.IsNullOrWhiteSpace(sn) || string.IsNullOrWhiteSpace(key))
+                    return;
+
+                string ColH(int i) => i < dgTrt.Columns.Count ? (dgTrt.Columns[i].HeaderText ?? "") : "";
+                string CellV(DataGridViewRow r, ColumnIndex c)
+                    => r.Cells[(int)c].Value?.ToString() ?? "";
+
+                // ── header ────────────────────────────────────────────────────────
+                var header = new TempTrtHeader
+                {
+                    TrSrNo    = sn,
+                    LlKey     = key,
+                    MainId    = GlobalState.BulkMainID,
+                    LotId     = GlobalState.LotId,
+                    Supp      = cmbSupply.Text.Trim(),
+                    Short     = cmbShortCircuit.Text.Trim(),
+                    CoolType  = cmbCooling.Text.Trim(),
+                    RCurr     = cmbRatedCurrent.Text.Trim(),
+                    Mnll      = Txtnll.Text.Trim(),
+                    Mll       = Txtll.Text.Trim(),
+                    Tll       = TxtTotalLoss.Text.Trim(),
+                    Ptr       = CmbPTR.Text.Trim(),
+                    Ctr       = CmbCTR.Text.Trim(),
+                    Dual      = CmbShort.Text.Trim(),
+                    Heading   = "Temperature Rise Test",
+                    Totr      = Txttemp1.Text.Trim(),
+                    Mwtr      = Txttemp2.Text.Trim(),
+                    Hstr      = Txttemp3.Text.Trim(),
+                    TestDate  = DateTime.Now,
+                    TapDesg   = cmbTap.Text.Trim(),
+                    NoCooler  = ChkNoCooler.Checked,
+                    FiberFlag = ChkFiber.Checked ? "1" : null,
+                    RCurr1    = Cmbratedcurr1d.Text.Trim(),
+                    RCurr2    = Cmbratedcurr2d.Text.Trim(),
+                    RVol1     = Cmbratedvtg1d.Text.Trim(),
+                    RVol2     = Cmbratedvtg2d.Text.Trim(),
+
+                    // column-header labels (h1..h12 = first 12 dgTrt columns)
+                    H1  = ColH(0),   H2  = ColH(1),   H3  = ColH(2),
+                    H4  = ColH(3),   H5  = ColH(4),   H6  = ColH(5),
+                    H7  = ColH(6),   H8  = ColH(7),   H9  = ColH(8),
+                    H10 = ColH(9),   H11 = ColH(10),  H12 = ColH(11),
+
+                    // fiber-optic column headers
+                    Fo1  = ColH((int)ColumnIndex.fo1_29),
+                    Fo2  = ColH((int)ColumnIndex.fo2_30),
+                    Fo3  = ColH((int)ColumnIndex.fo3_31),
+                    Fo4  = ColH((int)ColumnIndex.fo4_32),
+                    Fo5  = ColH((int)ColumnIndex.fo5_33),
+                    Fo6  = ColH((int)ColumnIndex.fo6_34),
+                    Fo7  = ColH((int)ColumnIndex.fo7_35),
+                    Fo8  = ColH((int)ColumnIndex.fo8_36),
+                    Fo9  = ColH((int)ColumnIndex.fo9_37),
+                    Fo10 = ColH((int)ColumnIndex.fo10_38),
+                    Fo11 = ColH((int)ColumnIndex.fo11_39),
+                    Fo12 = ColH((int)ColumnIndex.fo12_40),
+                    Fo13 = ColH((int)ColumnIndex.fo13_41),
+                    Fo14 = ColH((int)ColumnIndex.fo14_42),
+                    Fo15 = ColH((int)ColumnIndex.fo15_43),
+                    Fo16 = ColH((int)ColumnIndex.fo16_44),
+
+                    // MB / CB / water column headers
+                    MB1 = ColH((int)ColumnIndex.MB1_45),
+                    MB2 = ColH((int)ColumnIndex.MB2_46),
+                    CB1 = ColH((int)ColumnIndex.CB1_47),
+                    CB2 = ColH((int)ColumnIndex.CB2_48),
+                    CB3 = ColH((int)ColumnIndex.CB3_49),
+                    WI1 = ColH((int)ColumnIndex.WI1_50),
+                    WO1 = ColH((int)ColumnIndex.WO1_51),
+                    WI2 = ColH((int)ColumnIndex.WI2_52),
+                    WO2 = ColH((int)ColumnIndex.WO2_53),
+                };
+
+                if (float.TryParse(TxtYrlyAvgTemp.Text, out float yat))
+                    header.YrlyAvgTmp = yat;
+                if (int.TryParse(TxtRadiators.Text, out int rad))
+                    header.Radiators = rad;
+                if (int.TryParse(TxtFans.Text, out int fans))
+                    header.Fans = fans;
+                if (double.TryParse(TxtFactor.Text, out double fac))
+                    header.Factor = fac;
+
+                await _tempTrtReportRepository.UpsertHeaderAsync(header);
+
+                // ── detail rows ───────────────────────────────────────────────────
+                var details = new List<TempTrtDetail>();
+                int pIdx = 0;
+
+                foreach (DataGridViewRow row in dgTrt.Rows)
+                {
+                    if (row.IsNewRow) continue;
+
+                    string hour = CellV(row, ColumnIndex.Hour_0);
+                    string avgA = CellV(row, ColumnIndex.AVGA_3);
+                    if (string.IsNullOrWhiteSpace(hour) && string.IsNullOrWhiteSpace(avgA))
+                        continue;
+
+                    details.Add(new TempTrtDetail
+                    {
+                        TrSrNo   = sn,
+                        WorkNo   = key,
+                        MainId   = GlobalState.BulkMainID,
+                        LotId    = GlobalState.LotId,
+                        PIndex   = pIdx++,
+                        Term     = CellV(row, ColumnIndex.x_28),
+                        TestDate = DateTime.Now,
+
+                        // main time-series columns → F1..F19
+                        F1  = CellV(row, ColumnIndex.Hour_0),
+                        F2  = CellV(row, ColumnIndex.KW_1),
+                        F3  = CellV(row, ColumnIndex.AVGKV_2),
+                        F4  = CellV(row, ColumnIndex.AVGA_3),
+                        F5  = CellV(row, ColumnIndex.t1_4),
+                        F6  = CellV(row, ColumnIndex.t2_5),
+                        F7  = CellV(row, ColumnIndex.t3_6),
+                        Ft4 = CellV(row, ColumnIndex.t4_7),
+                        F8  = CellV(row, ColumnIndex.tAvg_8),
+                        F9  = CellV(row, ColumnIndex.IL1_9),
+                        F10 = CellV(row, ColumnIndex.IO1_10),
+                        F11 = CellV(row, ColumnIndex.IL2_11),
+                        F12 = CellV(row, ColumnIndex.IO2_12),
+                        F13 = CellV(row, ColumnIndex.IL3_12_1),
+                        F14 = CellV(row, ColumnIndex.IO3_12_2),
+                        F15 = CellV(row, ColumnIndex.TOPOil_13),
+                        F16 = CellV(row, ColumnIndex.TOPOILRISE_14),
+                        F17 = CellV(row, ColumnIndex.OT1_15),
+                        F18 = CellV(row, ColumnIndex.WTI1_16),
+                        F19 = CellV(row, ColumnIndex.WTI2_17),
+
+                        // extra top oil sensors
+                        FTopOil2  = CellV(row, ColumnIndex.TopOil2_13_54),
+                        FTopOil3  = CellV(row, ColumnIndex.TopOil3_13_55),
+                        TopOilAvg = CellV(row, ColumnIndex.AvgTopOil_13_56),
+
+                        // additional WTI / Vrms channels → F20..f24
+                        F20  = CellV(row, ColumnIndex.TOPOILRISE_14),
+                        F205 = CellV(row, ColumnIndex.OT1_15),
+                        F21  = CellV(row, ColumnIndex.WTI3_18),
+                        F22  = CellV(row, ColumnIndex.WTI4_19),
+                        F23  = CellV(row, ColumnIndex.WTI5_20),
+                        F24  = CellV(row, ColumnIndex.WTI6_21),
+
+                        // fiber optic sensors
+                        Fo1  = CellV(row, ColumnIndex.fo1_29),
+                        Fo2  = CellV(row, ColumnIndex.fo2_30),
+                        Fo3  = CellV(row, ColumnIndex.fo3_31),
+                        Fo4  = CellV(row, ColumnIndex.fo4_32),
+                        Fo5  = CellV(row, ColumnIndex.fo5_33),
+                        Fo6  = CellV(row, ColumnIndex.fo6_34),
+                        Fo7  = CellV(row, ColumnIndex.fo7_35),
+                        Fo8  = CellV(row, ColumnIndex.fo8_36),
+                        Fo9  = CellV(row, ColumnIndex.fo9_37),
+                        Fo10 = CellV(row, ColumnIndex.fo10_38),
+                        Fo11 = CellV(row, ColumnIndex.fo11_39),
+                        Fo12 = CellV(row, ColumnIndex.fo12_40),
+                        Fo13 = CellV(row, ColumnIndex.fo13_41),
+                        Fo14 = CellV(row, ColumnIndex.fo14_42),
+                        Fo15 = CellV(row, ColumnIndex.fo15_43),
+                        Fo16 = CellV(row, ColumnIndex.fo16_44),
+
+                        // MB / CB / water cooling sensors
+                        MB1 = CellV(row, ColumnIndex.MB1_45),
+                        MB2 = CellV(row, ColumnIndex.MB2_46),
+                        CB1 = CellV(row, ColumnIndex.CB1_47),
+                        CB2 = CellV(row, ColumnIndex.CB2_48),
+                        CB3 = CellV(row, ColumnIndex.CB3_49),
+                        WI1 = CellV(row, ColumnIndex.WI1_50),
+                        WO1 = CellV(row, ColumnIndex.WO1_51),
+                        WI2 = CellV(row, ColumnIndex.WI2_52),
+                        WO2 = CellV(row, ColumnIndex.WO2_53),
+                    });
+                }
+
+                await _tempTrtReportRepository.ReplaceDetailsAsync(sn, key, details);
+            }
+            catch (Exception ex)
+            {
+                _logger.LogError("TemperatureRiseTestForm.UpsertReportTempTablesAsync", ex);
+            }
+        }
+
         // Sets _windr (cooling resistance) and _windt (winding temp reference) for the
         // given winding name from trt_cool_curve / dgTrt2 data.
         // TODO: full VB windres() logic not yet ported — populates _windr/_windt from DB.
@@ -6778,6 +6969,8 @@ namespace Transformer
                             TrSrNo = serialNo,
                             R0 = _r0,
                             LlKey = testKey,
+                            MainId = GlobalState.BulkMainID,
+                            LotId = GlobalState.LotId,
                             Supp = supp,
                             Short = shortCircuit,
                             CoolType = coolType,
@@ -6821,6 +7014,8 @@ namespace Transformer
                                 TrSrNo = serialNo,
                                 R0 = _r0,
                                 LlKey = testKey,
+                                MainId = GlobalState.BulkMainID,
+                                LotId = GlobalState.LotId,
                                 Supp = supp,
                                 Short = shortCircuit,
                                 CoolType = coolType,
@@ -6859,6 +7054,8 @@ namespace Transformer
                             TrSrNo = serialNo,
                             R0 = _r0,
                             LlKey = testKey,
+                            MainId = GlobalState.BulkMainID,
+                            LotId = GlobalState.LotId,
                             Supp = supp,
                             Short = shortCircuit,
                             CoolType = coolType,
@@ -6892,6 +7089,8 @@ namespace Transformer
                     {
                         TrSrNo = serialNo,
                         LlKey = testKey,
+                        MainId = GlobalState.BulkMainID,
+                        LotId = GlobalState.LotId,
                         CoolC = winding,
                         Phase = phase,
                         CoolType = coolType,

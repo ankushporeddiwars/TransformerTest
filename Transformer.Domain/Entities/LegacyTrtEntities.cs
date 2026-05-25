@@ -14,6 +14,8 @@ namespace Transformer.Domain.Entities
         [DatabaseGenerated(DatabaseGeneratedOption.Identity)]
         public int Id { get; set; }
 
+        [Column("MainId")]                                  public int?    MainId { get; set; }
+        [Column("LotId")]                                   public int?    LotId { get; set; }
         [Column("trsrno")]              [StringLength(50)]  public string? TrSrNo { get; set; }
         [Column("time1")]               [StringLength(50)]  public string? Time1 { get; set; }
         [Column("current1")]            [StringLength(50)]  public string? Current1 { get; set; }
@@ -98,6 +100,8 @@ namespace Transformer.Domain.Entities
         [DatabaseGenerated(DatabaseGeneratedOption.Identity)]
         public int Id { get; set; }
 
+        [Column("MainId")]                                  public int?    MainId { get; set; }
+        [Column("LotId")]                                   public int?    LotId { get; set; }
         [Column("trsrno")]      [StringLength(100)] public string? TrSrNo { get; set; }
         [Column("ll_key")]      [StringLength(100)] public string? LlKey { get; set; }
         [Column("Hr")]          [StringLength(100)] public string? Hr { get; set; }
@@ -172,6 +176,8 @@ namespace Transformer.Domain.Entities
         [DatabaseGenerated(DatabaseGeneratedOption.Identity)]
         public int Id { get; set; }
 
+        [Column("MainId")]                                  public int?    MainId { get; set; }
+        [Column("LotId")]                                   public int?    LotId { get; set; }
         [Column("trsrno")]      [StringLength(50)]  public string? TrSrNo { get; set; }
         [Column("supp")]        [StringLength(50)]  public string? Supp { get; set; }
         [Column("short")]       [StringLength(50)]  public string? Short { get; set; }
@@ -210,6 +216,8 @@ namespace Transformer.Domain.Entities
         [DatabaseGenerated(DatabaseGeneratedOption.Identity)]
         public int ID { get; set; }
 
+        [Column("MainId")]                                  public int?    MainId { get; set; }
+        [Column("LotId")]                                   public int?    LotId { get; set; }
         [Column("srno")]            [StringLength(50)]  public string? SrNo { get; set; }
         [Column("NLL_Measured")]                        public double? NllMeasured { get; set; }
         [Column("NLL_Gtd")]                             public double? NllGtd { get; set; }
@@ -246,6 +254,8 @@ namespace Transformer.Domain.Entities
         [DatabaseGenerated(DatabaseGeneratedOption.Identity)]
         public int Id { get; set; }
 
+        [Column("MainId")]                                  public int?    MainId { get; set; }
+        [Column("LotId")]                                   public int?    LotId { get; set; }
         [Column("srno")]            [StringLength(50)]  public string? SrNo { get; set; }
         [Column("llkey")]           [StringLength(50)]  public string? LlKey { get; set; }
         [Column("kva")]             [StringLength(10)]  public string? Kva { get; set; }
@@ -269,6 +279,8 @@ namespace Transformer.Domain.Entities
         [DatabaseGenerated(DatabaseGeneratedOption.Identity)]
         public int Id { get; set; }
 
+        [Column("MainId")]                                  public int?    MainId { get; set; }
+        [Column("LotId")]                                   public int?    LotId { get; set; }
         [Column("trsrno")]      [StringLength(50)]  public string? TrSrNo { get; set; }
         [Column("llkey")]       [StringLength(200)] public string? LlKey { get; set; }
         [Column("image")]                           public byte[]? Image { get; set; }
@@ -287,6 +299,8 @@ namespace Transformer.Domain.Entities
         [DatabaseGenerated(DatabaseGeneratedOption.Identity)]
         public int Id { get; set; }
 
+        [Column("MainId")]                                  public int?    MainId { get; set; }
+        [Column("LotId")]                                   public int?    LotId { get; set; }
         [Column("trsrno")]          [StringLength(50)]  public string? TrSrNo { get; set; }
         [Column("llkey")]           [StringLength(50)]  public string? LlKey { get; set; }
         [Column("fileName")]        [StringLength(50)]  public string? FileName { get; set; }
@@ -304,6 +318,8 @@ namespace Transformer.Domain.Entities
         [DatabaseGenerated(DatabaseGeneratedOption.Identity)]
         public int Id { get; set; }
 
+        [Column("MainId")]                                  public int?    MainId { get; set; }
+        [Column("LotId")]                                   public int?    LotId { get; set; }
         [Column("tr_id")]                               public float?  TrId { get; set; }
         [Column("tr_conid")]                            public float?  TrConId { get; set; }
         [Column("tr_index")]                            public float?  TrIndex { get; set; }
@@ -322,6 +338,8 @@ namespace Transformer.Domain.Entities
         [DatabaseGenerated(DatabaseGeneratedOption.Identity)]
         public int Id { get; set; }
 
+        [Column("MainId")]                                  public int?    MainId { get; set; }
+        [Column("LotId")]                                   public int?    LotId { get; set; }
         [Column("trsrno")]              [StringLength(50)]  public string? TrSrNo { get; set; }
         [Column("wind_supp")]           [StringLength(50)]  public string? WindSupp { get; set; }
         [Column("wind_short_cir")]      [StringLength(50)]  public string? WindShortCir { get; set; }
@@ -393,6 +411,8 @@ namespace Transformer.Domain.Entities
         [DatabaseGenerated(DatabaseGeneratedOption.Identity)]
         public int Id { get; set; }
 
+        [Column("MainId")]                                  public int?    MainId { get; set; }
+        [Column("LotId")]                                   public int?    LotId { get; set; }
         [Column("trsrno")]              [StringLength(50)]  public string? TrSrNo { get; set; }
         [Column("time1")]               [StringLength(50)]  public string? Time1 { get; set; }
         [Column("current1")]            [StringLength(50)]  public string? Current1 { get; set; }
@@ -449,6 +469,8 @@ namespace Transformer.Domain.Entities
         [DatabaseGenerated(DatabaseGeneratedOption.Identity)]
         public int Id { get; set; }
 
+        [Column("MainId")]                                  public int?    MainId { get; set; }
+        [Column("LotId")]                                   public int?    LotId { get; set; }
         [Column("trsrno")]      [StringLength(50)]  public string? TrSrNo { get; set; }
         [Column("supp")]        [StringLength(50)]  public string? Supp { get; set; }
         [Column("short")]       [StringLength(50)]  public string? Short { get; set; }
@@ -562,6 +584,8 @@ namespace Transformer.Domain.Entities
         [DatabaseGenerated(DatabaseGeneratedOption.Identity)]
         public int Id { get; set; }
 
+        [Column("MainId")]                                  public int?    MainId { get; set; }
+        [Column("LotId")]                                   public int?    LotId { get; set; }
         [Column("trsrno")]      [StringLength(50)]  public string? TrSrNo { get; set; }
         [Column("F1")]          [StringLength(50)]  public string? F1 { get; set; }
         [Column("F2")]          [StringLength(255)] public string? F2 { get; set; }
@@ -614,6 +638,8 @@ namespace Transformer.Domain.Entities
         [DatabaseGenerated(DatabaseGeneratedOption.Identity)]
         public int Id { get; set; }
 
+        [Column("MainId")]                                  public int?    MainId { get; set; }
+        [Column("LotId")]                                   public int?    LotId { get; set; }
         [Column("trsrno")]      [StringLength(50)]  public string? TrSrNo { get; set; }
         [Column("F1")]          [StringLength(50)]  public string? F1 { get; set; }
         [Column("F2")]          [StringLength(50)]  public string? F2 { get; set; }

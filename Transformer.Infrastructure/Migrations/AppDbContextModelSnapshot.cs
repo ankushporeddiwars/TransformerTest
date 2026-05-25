@@ -1873,6 +1873,14 @@ namespace Transformer.Infrastructure.Migrations
                         .HasColumnType("nvarchar(50)")
                         .HasColumnName("ll_key");
 
+                    b.Property<int?>("LotId")
+                        .HasColumnType("int")
+                        .HasColumnName("LotId");
+
+                    b.Property<int?>("MainId")
+                        .HasColumnType("int")
+                        .HasColumnName("MainId");
+
                     b.Property<string>("Mcurr")
                         .HasMaxLength(50)
                         .HasColumnType("nvarchar(50)")
@@ -2133,6 +2141,14 @@ namespace Transformer.Infrastructure.Migrations
                         .HasMaxLength(50)
                         .HasColumnType("nvarchar(50)")
                         .HasColumnName("ll_key");
+
+                    b.Property<int?>("LotId")
+                        .HasColumnType("int")
+                        .HasColumnName("LotId");
+
+                    b.Property<int?>("MainId")
+                        .HasColumnType("int")
+                        .HasColumnName("MainId");
 
                     b.Property<string>("Mll")
                         .HasMaxLength(50)
@@ -3037,6 +3053,14 @@ namespace Transformer.Infrastructure.Migrations
                         .HasColumnType("varbinary(max)")
                         .HasColumnName("logo");
 
+                    b.Property<int?>("LotId")
+                        .HasColumnType("int")
+                        .HasColumnName("LotId");
+
+                    b.Property<int?>("MainId")
+                        .HasColumnType("int")
+                        .HasColumnName("MainId");
+
                     b.Property<float?>("PIndex")
                         .HasColumnType("real")
                         .HasColumnName("pindex");
@@ -3392,6 +3416,10 @@ namespace Transformer.Infrastructure.Migrations
                         .HasColumnType("varbinary(max)")
                         .HasColumnName("logo");
 
+                    b.Property<int?>("LotId")
+                        .HasColumnType("int")
+                        .HasColumnName("LotId");
+
                     b.Property<string>("MB1")
                         .HasMaxLength(100)
                         .HasColumnType("nvarchar(100)")
@@ -3401,6 +3429,10 @@ namespace Transformer.Infrastructure.Migrations
                         .HasMaxLength(100)
                         .HasColumnType("nvarchar(100)")
                         .HasColumnName("MB2");
+
+                    b.Property<int?>("MainId")
+                        .HasColumnType("int")
+                        .HasColumnName("MainId");
 
                     b.Property<float?>("PIndex")
                         .HasColumnType("real")
@@ -3795,6 +3827,10 @@ namespace Transformer.Infrastructure.Migrations
                         .HasColumnType("varbinary(max)")
                         .HasColumnName("logo");
 
+                    b.Property<int?>("LotId")
+                        .HasColumnType("int")
+                        .HasColumnName("LotId");
+
                     b.Property<string>("MB1")
                         .HasMaxLength(100)
                         .HasColumnType("nvarchar(100)")
@@ -3804,6 +3840,10 @@ namespace Transformer.Infrastructure.Migrations
                         .HasMaxLength(100)
                         .HasColumnType("nvarchar(100)")
                         .HasColumnName("MB2");
+
+                    b.Property<int?>("MainId")
+                        .HasColumnType("int")
+                        .HasColumnName("MainId");
 
                     b.Property<string>("Mf")
                         .HasMaxLength(50)
@@ -4366,6 +4406,14 @@ namespace Transformer.Infrastructure.Migrations
 
                     SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("Id"));
 
+                    b.Property<int?>("LotId")
+                        .HasColumnType("int")
+                        .HasColumnName("LotId");
+
+                    b.Property<int?>("MainId")
+                        .HasColumnType("int")
+                        .HasColumnName("MainId");
+
                     b.Property<DateTime?>("TestDate")
                         .HasColumnType("datetime2")
                         .HasColumnName("testdate");
@@ -4851,6 +4899,14 @@ namespace Transformer.Infrastructure.Migrations
                         .HasColumnType("nvarchar(100)")
                         .HasColumnName("ll_key");
 
+                    b.Property<int?>("LotId")
+                        .HasColumnType("int")
+                        .HasColumnName("LotId");
+
+                    b.Property<int?>("MainId")
+                        .HasColumnType("int")
+                        .HasColumnName("MainId");
+
                     b.Property<string>("Mcurr")
                         .HasMaxLength(50)
                         .HasColumnType("nvarchar(50)")
@@ -5120,6 +5176,10 @@ namespace Transformer.Infrastructure.Migrations
                         .HasColumnType("nvarchar(50)")
                         .HasColumnName("ll_key");
 
+                    b.Property<int?>("LotId")
+                        .HasColumnType("int")
+                        .HasColumnName("LotId");
+
                     b.Property<string>("MB1")
                         .HasMaxLength(100)
                         .HasColumnType("nvarchar(100)")
@@ -5129,6 +5189,10 @@ namespace Transformer.Infrastructure.Migrations
                         .HasMaxLength(100)
                         .HasColumnType("nvarchar(100)")
                         .HasColumnName("MB2");
+
+                    b.Property<int?>("MainId")
+                        .HasColumnType("int")
+                        .HasColumnName("MainId");
 
                     b.Property<string>("Mcurr")
                         .HasMaxLength(50)
@@ -5370,6 +5434,14 @@ namespace Transformer.Infrastructure.Migrations
                         .HasColumnType("float")
                         .HasColumnName("Loss_Spec_value");
 
+                    b.Property<int?>("LotId")
+                        .HasColumnType("int")
+                        .HasColumnName("LotId");
+
+                    b.Property<int?>("MainId")
+                        .HasColumnType("int")
+                        .HasColumnName("MainId");
+
                     b.Property<bool?>("NllCheck")
                         .HasColumnType("bit")
                         .HasColumnName("NLL_Check");
@@ -5444,6 +5516,14 @@ namespace Transformer.Infrastructure.Migrations
                         .HasMaxLength(50)
                         .HasColumnType("nvarchar(50)")
                         .HasColumnName("llkey");
+
+                    b.Property<int?>("LotId")
+                        .HasColumnType("int")
+                        .HasColumnName("LotId");
+
+                    b.Property<int?>("MainId")
+                        .HasColumnType("int")
+                        .HasColumnName("MainId");
 
                     b.Property<string>("Prim")
                         .HasMaxLength(10)
@@ -5658,6 +5738,10 @@ namespace Transformer.Infrastructure.Migrations
                         .HasColumnType("nvarchar(100)")
                         .HasColumnName("ll_key");
 
+                    b.Property<int?>("LotId")
+                        .HasColumnType("int")
+                        .HasColumnName("LotId");
+
                     b.Property<string>("MB1")
                         .HasMaxLength(100)
                         .HasColumnType("nvarchar(100)")
@@ -5667,6 +5751,10 @@ namespace Transformer.Infrastructure.Migrations
                         .HasMaxLength(100)
                         .HasColumnType("nvarchar(100)")
                         .HasColumnName("MB2");
+
+                    b.Property<int?>("MainId")
+                        .HasColumnType("int")
+                        .HasColumnName("MainId");
 
                     b.Property<string>("OL1")
                         .HasMaxLength(100)
@@ -6248,6 +6336,14 @@ namespace Transformer.Infrastructure.Migrations
                         .HasColumnType("nvarchar(200)")
                         .HasColumnName("llkey");
 
+                    b.Property<int?>("LotId")
+                        .HasColumnType("int")
+                        .HasColumnName("LotId");
+
+                    b.Property<int?>("MainId")
+                        .HasColumnType("int")
+                        .HasColumnName("MainId");
+
                     b.Property<string>("Phase")
                         .HasMaxLength(150)
                         .HasColumnType("nvarchar(150)")
@@ -6284,6 +6380,14 @@ namespace Transformer.Infrastructure.Migrations
                         .HasMaxLength(50)
                         .HasColumnType("nvarchar(50)")
                         .HasColumnName("llkey");
+
+                    b.Property<int?>("LotId")
+                        .HasColumnType("int")
+                        .HasColumnName("LotId");
+
+                    b.Property<int?>("MainId")
+                        .HasColumnType("int")
+                        .HasColumnName("MainId");
 
                     b.Property<string>("TrSrNo")
                         .HasMaxLength(50)
