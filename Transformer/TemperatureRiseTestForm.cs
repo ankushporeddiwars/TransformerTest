@@ -5747,6 +5747,13 @@ namespace Transformer
                     if (string.IsNullOrEmpty(cmbWinding.Text) && cmbWinding.Items.Count > 1)
                         cmbWinding.SelectedIndex = 1;
                 }
+                else if (SSTab1.SelectedIndex == 2 && !_fromTabIndex1)
+                {
+                    // ── Tab 3: Direct navigation (not arrived from Tab 2) ─────────────────
+                    // No cool-down curve data yet — compute from trt_cool_curve R₀/WindRes/WindTemp
+                    btnPrint3.Enabled = true;
+                    CalculateTemperatureDetermination();
+                }
                 else
                 {
                     // ── Tab 0 or other — clear Tab 3 ─────────────────────────────────────
@@ -5988,23 +5995,25 @@ namespace Transformer
             }
         }
 
-        // Sets _windr (cooling resistance) and _windt (winding temp reference) for the
-        // given winding name from trt_cool_curve / dgTrt2 data.
-        // TODO: full VB windres() logic not yet ported — populates _windr/_windt from DB.
+        // Sets _windr (cold resistance) and _windt (reference temperature) for the
+        // given winding name by reading from trt_cool_curve.
+        // windres and windtemp are identical across phases for the same winding,
+        // so we query by coolc = winding without a phase filter.
         private void windres(string winding)
         {
             try
             {
-                string sn = (GlobalState.SerialNo1 ?? "").Replace("'", "''");
+                string sn   = (GlobalState.SerialNo1 ?? "").Replace("'", "''");
                 string supp = cmbSupply.Text.Replace("'", "''");
                 string shrt = cmbShortCircuit.Text.Replace("'", "''");
-                string ph = cmbPhase.Text.Replace("'", "''");
-                string dry = comboBox1.Text.Replace("'", "''");
+                string dry  = comboBox1.Text.Replace("'", "''");
                 string wind = winding.Replace("'", "''");
+                // Query by the exact winding name so that each winding (HV, LV, TV…)
+                // gets its own cold resistance, not the supply winding's value.
                 var dt = QueryDataTable(
                     $"SELECT TOP 1 windres, windtemp FROM trt_cool_curve " +
                     $"WHERE trsrno='{sn}' AND supp='{supp}' AND [short]='{shrt}' " +
-                    $"AND coolc LIKE '{supp}%' AND phase='{ph}' AND dry='{dry}'");
+                    $"AND coolc='{wind}' AND dry='{dry}'");
                 if (dt.Rows.Count > 0)
                 {
                     _windr = ParseDouble(dt.Rows[0]["windres"]?.ToString());
@@ -6355,11 +6364,16 @@ namespace Transformer
                             }
                         }
 
-                        // Cold resistance from trt_cool_curve
+                        // ── Cold resistance from trt_cool_curve for this column's winding ──
                         string windBase = windLabel.Contains("-") ? windLabel.Split('-')[0] : windLabel;
-                        windres(windBase);
+                        windres(windBase);   // sets _windr (cold Ω) and _windt (ref °C) for windBase
                         var dtWR = QueryDataTable(
-                            $"SELECT DISTINCT windres, cool_unit FROM trt_cool_curve WHERE trsrno='{serialNo}' AND coolc='{windLabel}'");
+                            $"SELECT DISTINCT windres, cool_unit FROM trt_cool_curve " +
+                            $"WHERE trsrno='{serialNo.Replace("'", "''")}' AND coolc='{windBase.Replace("'", "''")}' " +
+                            $"AND supp='{cmbSupply.Text.Trim().Replace("'", "''")}' " +
+                            $"AND [short]='{cmbShortCircuit.Text.Trim().Replace("'", "''")}' " +
+                            $"AND dry='{comboBox1.Text.Trim().Replace("'", "''")}' " +
+                            $"AND cool_type='{cmbCooling.Text.Trim().Replace("'", "'\'")}'");
                         if (dtWR.Rows.Count > 0)
                         {
                             bool isMilli = dtWR.Rows[0][1]?.ToString().Contains("milli") == true;
@@ -6371,49 +6385,58 @@ namespace Transformer
                             }
                             else
                             {
-                                if (dtWR.Rows.Count > 0 &&
-                                    (txtCoolRes1.Text == dtWR.Rows[0][0]?.ToString() ||
-                                     doblWR.ToString() != dtWR.Rows[0][0]?.ToString()))
-                                    _windr = ParseDouble(dtWR.Rows[0][0]?.ToString());
-                                else
-                                    _windr = doblWR;
+                                // Prefer the value stored in trt_cool_curve (windres column)
+                                _windr = ParseDouble(dtWR.Rows[0][0]?.ToString());
+                                if (_windr == 0) _windr = doblWR;
                                 dgTrt3.Rows[coldRow].Cells[z].Value = isMilli ? _windr / 1000 : _windr;
                             }
                         }
 
-                        // Hot resistance from dgTrt2
-                        cmbWinding.SelectedItem = windLabel.Trim().ToUpper();
-                        if (dgTrt2.RowCount > 0)
+                        // ── Hot resistance: read ex_res from trt_cool_curve per column ──────
+                        // Avoids relying on dgTrt2 which only holds the currently-selected winding.
+                        string colHeader  = z < dgTrt3.Columns.Count ? (dgTrt3.Columns[z].HeaderText ?? "") : "";
+                        string phaseForCol = colHeader.Contains("-") ? colHeader.Split('-')[1] : cmbPhase.Text.Trim();
+                        string snE   = serialNo.Replace("'", "''");
+                        string wbE   = windBase.Replace("'", "''");
+                        string phE   = phaseForCol.Replace("'", "''");
+                        string suppE = cmbSupply.Text.Trim().Replace("'", "''");
+                        string shrtE = cmbShortCircuit.Text.Trim().Replace("'", "''");
+                        string dryE  = comboBox1.Text.Trim().Replace("'", "''");
+                        string ctE   = cmbCooling.Text.Trim().Replace("'", "''");
+
+                        if (polygraph == 0)
                         {
-                            if (isOFWF)
+                            // Read extrapolated hot resistance (ex_res, row with smallest rindex)
+                            var dtEx = QueryDataTable(
+                                $"SELECT TOP 1 ex_res, cool_unit FROM trt_cool_curve " +
+                                $"WHERE trsrno='{snE}' AND coolc='{wbE}' AND phase='{phE}' " +
+                                $"AND supp='{suppE}' AND [short]='{shrtE}' " +
+                                $"AND dry='{dryE}' AND cool_type='{ctE}' ORDER BY rindex");
+                            int hotRow = isOFWF ? 18 : 16;
+                            if (dtEx.Rows.Count > 0 && dtEx.Rows[0][0] != DBNull.Value &&
+                                !string.IsNullOrEmpty(dtEx.Rows[0][0]?.ToString()))
                             {
-                                if (polygraph == 0)
-                                {
-                                    dgTrt3.Rows[18].Cells[z].Value = _resistVI
-                                        ? dgTrt2.Rows[0].Cells[5].Value
-                                        : dgTrt2.Rows[0].Cells[3].Value;
-                                    if (dgTrt2.Columns[3].HeaderText.Contains("milli"))
-                                        dgTrt3.Rows[18].Cells[z].Value =
-                                            ParseDouble(dgTrt3.Rows[18].Cells[z].Value?.ToString()) / 1000;
-                                }
-                                else
-                                    dgTrt3.Rows[18].Cells[z].Value = findresistance_Polynomial(windLabel);
+                                double rV = ParseDouble(dtEx.Rows[0][0]?.ToString());
+                                bool isMilli = dtEx.Rows[0][1]?.ToString()?.Contains("milli") == true;
+                                if (isMilli) rV /= 1000;
+                                dgTrt3.Rows[hotRow].Cells[z].Value = rV.ToString("F6");
                             }
-                            else
+                            else if (dgTrt2.RowCount > 0)
                             {
-                                if (polygraph == 0)
-                                {
-                                    double rV = _resistVI
-                                        ? (dgTrt2.Rows[0].Cells[5].Value == null ? 0 : ParseDouble(dgTrt2.Rows[0].Cells[5].Value.ToString()))
-                                        : ParseDouble(dgTrt2.Rows[0].Cells[3].Value?.ToString());
-                                    dgTrt3.Rows[16].Cells[z].Value = rV.ToString("F6");
-                                    if (dgTrt2.Columns[3].HeaderText.Contains("milli"))
-                                        dgTrt3.Rows[16].Cells[z].Value =
-                                            (ParseDouble(dgTrt3.Rows[16].Cells[z].Value?.ToString()) / 1000).ToString("F6");
-                                }
-                                else
-                                    dgTrt3.Rows[16].Cells[z].Value = findresistance_Polynomial(windLabel);
+                                // Fallback: dgTrt2 data (valid only if windBase matches current selection)
+                                double rV = _resistVI
+                                    ? ParseDouble(dgTrt2.Rows[0].Cells[5].Value?.ToString())
+                                    : ParseDouble(dgTrt2.Rows[0].Cells[3].Value?.ToString());
+                                if (dgTrt2.Columns.Count > 3 && dgTrt2.Columns[3].HeaderText.Contains("milli"))
+                                    rV /= 1000;
+                                dgTrt3.Rows[hotRow].Cells[z].Value = rV.ToString("F6");
                             }
+                        }
+                        else
+                        {
+                            int hotRow = isOFWF ? 18 : 16;
+                            dgTrt3.Rows[hotRow].Cells[z].Value =
+                                findresistance_Polynomial(windLabel).ToString(System.Globalization.CultureInfo.InvariantCulture);
                         }
 
                         // Final temperature-rise calculations
@@ -7224,9 +7247,6 @@ namespace Transformer
             try
             {
                 if (!RequireCustomerSelected()) return;
-
-                // Refresh temp tables so the report has the latest data
-                await UpsertReportTempTablesAsync();
 
                 string srNo  = cmbSerialNumber.Text.Trim();
                 if (string.IsNullOrWhiteSpace(srNo))
@@ -8247,39 +8267,64 @@ namespace Transformer
                     return;
                 }
 
-                // Otherwise calculate from R₀ values stored in ResistanceMeasurement
+                // Calculate from trt_cool_curve (R₀, WindRes, WindTemp) via EF — same table as BtnSave2_Click
                 double K = GetMetalConstant();
                 double avgAmbient = GetAverageAmbientTemperature();
                 double limit = ParseDouble(Txttemp2.Text);
 
-                var (wdg1, wdg2, wdg3) = GetWindingDescriptions();
-                var windingLabels = new List<string> { wdg1, wdg2 };
-                if (!string.IsNullOrWhiteSpace(wdg3)) windingLabels.Add(wdg3);
+                string supp     = cmbSupply.Text.Trim();
+                string shortCkt = cmbShortCircuit.Text.Trim();
+                string coolType = cmbCooling.Text.Trim();
+                string dry      = comboBox1.Text.Trim();
+                string serialNo = GlobalState.SerialNo1 ?? "";
 
-                foreach (string winding in windingLabels)
+                // Collect winding × phase combos from the UI dropdowns
+                // (skip compound "HV/LV" items — same pattern as the legacy tgrid3 loop)
+                var combos = new List<(string winding, string phase)>();
+                foreach (var wItem in cmbWinding.Items)
+                {
+                    string wText = cmbWinding.GetItemText(wItem);
+                    if (wText.Contains('/')) continue;      // skip "HV/LV" compound entries
+                    foreach (var pItem in cmbPhase.Items)
+                        combos.Add((wText, cmbPhase.GetItemText(pItem)));
+                }
+
+                foreach (var (winding, phase) in combos)
                 {
                     if (string.IsNullOrWhiteSpace(winding)) continue;
 
-                    // Get R₀ from saved Tab 2 data — try phases in order
-                    ResistanceMeasurement? rm = null;
-                    foreach (string ph in new[] { "Phase 1", "Phase 2", "Phase 3", "R", "Y", "B" })
-                    {
-                        rm = await _temperatureRiseTestRepository.GetResistanceMeasurementAsync(header.Id, winding, ph);
-                        if (rm != null && rm.R0Value != 0) break;
-                    }
+                    // Query trt_cool_curve for this winding+phase via EF repository
+                    var curves = (await _temperatureRiseTestRepository.GetCoolCurvesAsync(
+                        serialNo, supp, shortCkt, winding, phase, dry, coolType)).ToList();
 
-                    if (rm == null || rm.R0Value == 0) continue;
+                    if (curves.Count == 0) continue;
 
-                    double r0 = (double)rm.R0Value;
-                    var (rCold, thetaCold) = await GetColdResistanceAsync(winding);
+                    var first = curves[0];   // already ordered by RIndex in repository
+
+                    // R₀ — extrapolated hot resistance at t=0
+                    if (first.R0 == null || first.R0 == 0) continue;
+                    double r0 = (double)first.R0;
+
+                    // Cold resistance & reference temperature stored at test start
+                    if (string.IsNullOrEmpty(first.WindRes)) continue;
+                    double rCold     = ParseDouble(first.WindRes);
                     if (rCold == 0) continue;
+                    double thetaCold = ParseDouble(string.IsNullOrEmpty(first.WindTemp) ? "25" : first.WindTemp);
 
-                    double thetaHot = (r0 / rCold) * (thetaCold + K) - K;
+                    // Unit: if milli-ohm convert both r0 and rCold to ohm so the ratio is correct
+                    bool isMilli = !string.IsNullOrEmpty(first.CoolUnit) &&
+                                   first.CoolUnit.Contains("milli", StringComparison.OrdinalIgnoreCase);
+                    if (isMilli) { r0 /= 1000.0; rCold /= 1000.0; }
+
+                    // Standard IEC winding temperature formula
+                    double thetaHot  = (r0 / rCold) * (thetaCold + K) - K;
                     double thetaRise = thetaHot - avgAmbient;
-                    bool pass = thetaRise <= limit;
+                    bool   pass      = thetaRise <= limit;
+
+                    string label = phase.Length > 0 ? $"{winding}-{phase}" : winding;
 
                     int rowIdx = dgTrt3.Rows.Add();
-                    dgTrt3.Rows[rowIdx].Cells[0].Value = winding;
+                    dgTrt3.Rows[rowIdx].Cells[0].Value = label;
                     dgTrt3.Rows[rowIdx].Cells[1].Value = rCold.ToString("0.000000");
                     dgTrt3.Rows[rowIdx].Cells[2].Value = thetaCold.ToString("0.0");
                     dgTrt3.Rows[rowIdx].Cells[3].Value = r0.ToString("0.000000");
@@ -8340,23 +8385,6 @@ namespace Transformer
                     return (first + last) / 2.0;
             }
             return 25.0;
-        }
-
-        private async Task<(double rCold, double thetaCold)> GetColdResistanceAsync(string windingLabel)
-        {
-            try
-            {
-                // TODO: query WindingResistanceTest for this transformer + winding
-                // var record = await _windingResistanceRepository
-                //     .GetByTransformerAndWindingAsync(GlobalState.BulkMainID, windingLabel);
-                // if (record != null)
-                //     return ((double)record.AverageResistance, (double)record.MeasuredTemperature);
-                return (0, 25.0);
-            }
-            catch
-            {
-                return (0, 25.0);
-            }
         }
 
         private void DisplayTopOilRiseSummary(TemperatureRiseTest header, double avgAmbient)
