@@ -187,5 +187,31 @@ namespace Transformer.Applications.Services
             try { return await _repository.GetSampleRemarkAsync(mainId, srNo); }
             catch (Exception ex) { _logger.LogError($"ReportDataService: GetSampleRemarkAsync failed for MainId={mainId}, SrNo={srNo}", ex); throw; }
         }
+
+        // ── trt3 sub-report ───────────────────────────────────────────────────
+
+        public async Task<IEnumerable<Trt3DataSet1Dto>> GetTrt3DataSet1Async(int mainId, int lotId, string srNo)
+        {
+            try { return await _repository.GetTrt3DataSet1Async(mainId, lotId, srNo); }
+            catch (Exception ex) { _logger.LogError($"ReportDataService: GetTrt3DataSet1Async failed for MainId={mainId}, SrNo={srNo}", ex); throw; }
+        }
+
+        public async Task<IEnumerable<Trt3DataSet5Dto>> GetTrt3DataSet5Async(string srNo)
+        {
+            try { return await _repository.GetTrt3DataSet5Async(srNo); }
+            catch (Exception ex) { _logger.LogError($"ReportDataService: GetTrt3DataSet5Async failed for SrNo={srNo}", ex); throw; }
+        }
+
+        public async Task<Trt3ControlPanelDto?> GetTrt3ControlPanelAsync()
+        {
+            try { return await _repository.GetTrt3ControlPanelAsync(); }
+            catch (Exception ex) { _logger.LogError("ReportDataService: GetTrt3ControlPanelAsync failed", ex); throw; }
+        }
+
+        public async Task<IEnumerable<Trt3DataSet8Dto>> GetTrt3DataSet8Async(string srNo)
+        {
+            try { return await _repository.GetTrt3DataSet8Async(srNo); }
+            catch (Exception ex) { _logger.LogError($"ReportDataService: GetTrt3DataSet8Async failed for SrNo={srNo}", ex); throw; }
+        }
     }
 }

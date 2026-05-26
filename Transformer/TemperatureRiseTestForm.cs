@@ -41,6 +41,7 @@ namespace Transformer
         private readonly ILotRepository _lotRepository;
         private readonly IWindingResistanceTestRepository _windingResistanceTestRepository;
         private readonly MasterDataService _masterDataService;
+        private readonly ReportDataService _reportDataService;
         private readonly InstrumentSettingsService _instrumentSettingsService;
         private readonly ITblChanelRepository _chanelRepository;
         private readonly ILogger _logger;
@@ -204,6 +205,7 @@ namespace Transformer
             ILotRepository lotRepository,
             IWindingResistanceTestRepository windingResistanceTestRepository,
             MasterDataService masterDataService,
+            ReportDataService reportDataService,
             InstrumentSettingsService instrumentSettingsService,
             ITblChanelRepository chanelRepository,
             ILogger logger)
@@ -218,6 +220,7 @@ namespace Transformer
             _lotRepository = lotRepository;
             _windingResistanceTestRepository = windingResistanceTestRepository;
             _masterDataService = masterDataService;
+            _reportDataService = reportDataService;
             _instrumentSettingsService = instrumentSettingsService;
             _chanelRepository = chanelRepository;
             _logger = logger;
@@ -307,6 +310,7 @@ namespace Transformer
             BtnAddRow2.Click += BtnAddRow2_Click;
             BtnDelRow2.Click += BtnDelRow2_Click;
             BtnBack2.Click += BtnBack2_Click;
+            BtnPrint1.Click += BtnPrint1_Click;
             BtnPrint2.Click += BtnPrint2_Click;
             BtnExtraPolate.Click += BtnExtraPolate_Click;
             BtnGraph2.Click += BtnGraph2_Click;
@@ -7213,6 +7217,107 @@ namespace Transformer
                 _logger.LogError("TemperatureRiseTestForm.BtnBack2_Click", ex);
                 MessageBox.Show(ex.Message);
             }
+        }
+
+        private async void BtnPrint1_Click(object sender, EventArgs e)
+        {
+            try
+            {
+                if (!RequireCustomerSelected()) return;
+
+                // Refresh temp tables so the report has the latest data
+                await UpsertReportTempTablesAsync();
+
+                string srNo  = GlobalState.SerialNo1 ?? string.Empty;
+                int mainId   = GlobalState.BulkMainID;
+                int lotId    = GlobalState.LotId;
+
+                var ds1Task  = _reportDataService.GetTrt3DataSet1Async(mainId, lotId, srNo);
+                var ds2Task  = _reportDataService.GetTATReportDataSet2Async(mainId, srNo);
+                var ds3Task  = _reportDataService.GetTATReportDataSet3Async();
+                var ds5Task  = _reportDataService.GetTrt3DataSet5Async(srNo);
+                var cpTask   = _reportDataService.GetTrt3ControlPanelAsync();
+                var ds8Task  = _reportDataService.GetTrt3DataSet8Async(srNo);
+
+                await Task.WhenAll(ds1Task, ds2Task, ds3Task, ds5Task, cpTask, ds8Task);
+
+                var ds1 = ds1Task.Result.ToList();
+                var ds2 = ds2Task.Result.ToList();
+                var ds3 = ds3Task.Result.ToList();
+                var ds5 = ds5Task.Result.ToList();
+                var cp  = cpTask.Result != null ? new[] { cpTask.Result }.ToList() : new List<Trt3ControlPanelDto>();
+                var ds8 = ds8Task.Result.ToList();
+
+                foreach (var rh in ds3)
+                {
+                    rh.Logo1Path = ResolveLogoUri_Trt(rh.Logo1Data, rh.Logo1Path);
+                    rh.Logo2Path = ResolveLogoUri_Trt(rh.Logo2Data, rh.Logo2Path);
+                }
+
+                string reportPath = System.IO.Path.Combine(
+                    Application.StartupPath, "Reports", "TempratureRiseTest.rdl");
+
+                if (!System.IO.File.Exists(reportPath))
+                {
+                    MessageBox.Show($"Report file not found:\n{reportPath}",
+                        "Report Error", MessageBoxButtons.OK, MessageBoxIcon.Warning);
+                    return;
+                }
+
+                var dataSources = new List<Microsoft.Reporting.WinForms.ReportDataSource>
+                {
+                    new("DataSet1",            ds1),
+                    new("DataSet2",            ds2),
+                    new("DataSet3",            ds3),
+                    new("DataSet5",            ds5),
+                    new("DataSetControlPanel", cp),
+                    new("DataSet8",            ds8),
+                };
+
+                var parameters = new List<Microsoft.Reporting.WinForms.ReportParameter>
+                {
+                    new("srno",   srNo),
+                    new("mainId", mainId.ToString()),
+                    new("LotId",  lotId.ToString()),
+                };
+
+                var preview = new ReportPreviewForm(reportPath, dataSources, parameters);
+                preview.LocalReport.SubreportProcessing += (s, ev) =>
+                {
+                    string name = System.IO.Path.GetFileNameWithoutExtension(ev.ReportPath);
+                    if (name == "TempratureRiseTest")
+                    {
+                        ev.DataSources.Add(new Microsoft.Reporting.WinForms.ReportDataSource("DataSet1",            ds1));
+                        ev.DataSources.Add(new Microsoft.Reporting.WinForms.ReportDataSource("DataSet5",            ds5));
+                        ev.DataSources.Add(new Microsoft.Reporting.WinForms.ReportDataSource("DataSetControlPanel", cp));
+                        ev.DataSources.Add(new Microsoft.Reporting.WinForms.ReportDataSource("DataSet8",            ds8));
+                    }
+                };
+                preview.Show();
+            }
+            catch (Exception ex)
+            {
+                _logger.LogError("TemperatureRiseTestForm.BtnPrint1_Click", ex);
+                MessageBox.Show(ex.InnerException?.Message ?? ex.Message, "Print Error",
+                    MessageBoxButtons.OK, MessageBoxIcon.Error);
+            }
+        }
+
+        private static string? ResolveLogoUri_Trt(byte[]? data, string? path)
+        {
+            if (data != null && data.Length > 0)
+            {
+                try
+                {
+                    string tmp = System.IO.Path.Combine(System.IO.Path.GetTempPath(), $"logo_{Guid.NewGuid():N}.png");
+                    System.IO.File.WriteAllBytes(tmp, data);
+                    return new Uri(tmp).AbsoluteUri;
+                }
+                catch { }
+            }
+            if (!string.IsNullOrEmpty(path) && System.IO.File.Exists(path))
+                return new Uri(path).AbsoluteUri;
+            return path;
         }
 
         private void BtnPrint2_Click(object sender, EventArgs e)

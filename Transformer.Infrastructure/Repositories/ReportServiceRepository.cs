@@ -726,5 +726,129 @@ namespace Transformer.Infrastructure.Repositories
             }
             catch (Exception ex) { _logger.LogError("GetSampleRemarkAsync failed", ex); throw; }
         }
+
+        // ── trt3 sub-report ───────────────────────────────────────────────────
+
+        public async Task<IEnumerable<Trt3DataSet1Dto>> GetTrt3DataSet1Async(int mainId, int lotId, string srNo)
+        {
+            try
+            {
+                const string sql = @"
+                    SELECT
+                        head.supp        AS Supp,
+                        head.short       AS Short,
+                        head.cool_type   AS CoolType,
+                        head.rcurr       AS Rcurr,
+                        head.mnll        AS Mnll,
+                        head.mll         AS Mll,
+                        head.tll         AS Tll,
+                        head.tcp         AS Tcp,
+                        head.tapdesg     AS TapDesg,
+                        head.mf          AS Mf,
+                        head.h1  AS H1,  head.h2  AS H2,  head.h3  AS H3,  head.h4  AS H4,
+                        head.h5  AS H5,  head.h6  AS H6,  head.h7  AS H7,  head.h8  AS H8,
+                        head.h9  AS H9,  head.h10 AS H10, head.h11 AS H11, head.h12 AS H12,
+                        head.h13 AS H13, head.h14 AS H14, head.h15 AS H15, head.h16 AS H16,
+                        head.h17 AS H17, head.h18 AS H18, head.h19 AS H19, head.h20 AS H20,
+                        head.h155        AS H155,
+                        head.fo1  AS Fo1,  head.fo2  AS Fo2,  head.fo3  AS Fo3,  head.fo4  AS Fo4,
+                        head.fo5  AS Fo5,  head.fo6  AS Fo6,  head.fo7  AS Fo7,  head.fo8  AS Fo8,
+                        head.fo9  AS Fo9,  head.fo10 AS Fo10, head.fo11 AS Fo11, head.fo12 AS Fo12,
+                        head.fo13 AS Fo13, head.fo14 AS Fo14, head.fo15 AS Fo15, head.fo16 AS Fo16,
+                        head.YrlyAvgTmp  AS YrlyAvgTmp,
+                        head.MB1 AS MB1, head.MB2 AS MB2,
+                        head.CB1 AS CB1, head.CB2 AS CB2, head.CB3 AS CB3,
+                        head.w_i1 AS WI1, head.w_i2 AS WI2,
+                        head.w_o1 AS WO1, head.w_o2 AS WO2,
+                        det.F1  AS F1,  det.F2  AS F2,  det.F3  AS F3,  det.F4  AS F4,
+                        det.F5  AS F5,  det.F6  AS F6,  det.F7  AS F7,  det.F8  AS F8,
+                        det.F9  AS F9,  det.F10 AS F10, det.F11 AS F11, det.F12 AS F12,
+                        det.F13 AS F13, det.F14 AS F14, det.F15 AS F15, det.F16 AS F16,
+                        det.F17 AS F17, det.F18 AS F18,
+                        det.F20 AS F20, det.F21 AS F21, det.F22 AS F22,
+                        det.f23 AS F23, det.f24 AS F24, det.F205 AS F205,
+                        det.ft4 AS Ft4, det.pindex AS PIndex, det.term AS Term,
+                        det.fo1  AS Fo1Data,  det.fo2  AS Fo2Data,  det.fo3  AS Fo3Data,
+                        det.fo4  AS Fo4Data,  det.fo5  AS Fo5Data,  det.fo6  AS Fo6Data,
+                        det.fo7  AS Fo7Data,  det.fo8  AS Fo8Data,  det.fo9  AS Fo9Data,
+                        det.fo10 AS Fo10Data, det.fo11 AS Fo11Data, det.fo12 AS Fo12Data,
+                        det.fo13 AS Fo13Data, det.fo14 AS Fo14Data, det.fo15 AS Fo15Data,
+                        det.fo16 AS Fo16Data,
+                        det.MB1  AS Expr13, det.MB2  AS Expr14,
+                        det.CB1  AS Expr15, det.CB2  AS Expr16, det.CB3  AS Expr17,
+                        det.w_i1 AS Expr18, det.w_i2 AS Expr19,
+                        det.w_o1 AS Expr20, det.w_o2 AS Expr21,
+                        det.fTopOil2 AS FTopOil2, det.fTopOil3 AS FTopOil3,
+                        ''           AS RatingUnit,
+                        ''           AS HvDesg,
+                        ''           AS RefTemp,
+                        M.Value      AS ReferenceStandard
+                    FROM   temp_trt_header head
+                    INNER JOIN temp_trt_detail det
+                           ON  head.MainId  = det.MainId
+                           AND head.ll_key  = det.workno
+                           AND head.LotId   = det.LotId
+                           AND head.trsrno  = det.trsrno
+                    INNER JOIN TransformerTests Tr ON head.MainId = Tr.Id
+                    LEFT  JOIN MasterData M ON M.Id = Tr.ReferenceStandard
+                    WHERE  head.trsrno = @srno
+                      AND  head.MainId = @mainId
+                      AND  head.LotId  = @LotId
+                    ORDER  BY det.pindex";
+
+                return await (await Db()).SqlQueryRaw<Trt3DataSet1Dto>(sql,
+                        new SqlParameter("@srno",   srNo),
+                        new SqlParameter("@mainId", mainId),
+                        new SqlParameter("@LotId",  lotId))
+                    .ToListAsync();
+            }
+            catch (Exception ex) { _logger.LogError("GetTrt3DataSet1Async failed", ex); throw; }
+        }
+
+        public async Task<IEnumerable<Trt3DataSet5Dto>> GetTrt3DataSet5Async(string srNo)
+        {
+            try
+            {
+                const string sql = @"
+                    SELECT dry AS Dry
+                    FROM   trt_header
+                    WHERE  trsrno = @srno";
+
+                return await (await Db()).SqlQueryRaw<Trt3DataSet5Dto>(sql,
+                        new SqlParameter("@srno", srNo))
+                    .ToListAsync();
+            }
+            catch (Exception ex) { _logger.LogError("GetTrt3DataSet5Async failed", ex); throw; }
+        }
+
+        public async Task<Trt3ControlPanelDto?> GetTrt3ControlPanelAsync()
+        {
+            try
+            {
+                const string sql = @"
+                    SELECT TempIn, HidekwkvA AS HideKwKvA
+                    FROM   TblCTPanel";
+
+                return await (await Db()).SqlQueryRaw<Trt3ControlPanelDto>(sql)
+                    .FirstOrDefaultAsync();
+            }
+            catch (Exception ex) { _logger.LogError("GetTrt3ControlPanelAsync failed", ex); throw; }
+        }
+
+        public async Task<IEnumerable<Trt3DataSet8Dto>> GetTrt3DataSet8Async(string srNo)
+        {
+            try
+            {
+                const string sql = @"
+                    SELECT TestPassedCheck, AcceptanceCriteria, AcceptanceCheck
+                    FROM   trt_header
+                    WHERE  trsrno = @srno";
+
+                return await (await Db()).SqlQueryRaw<Trt3DataSet8Dto>(sql,
+                        new SqlParameter("@srno", srNo))
+                    .ToListAsync();
+            }
+            catch (Exception ex) { _logger.LogError("GetTrt3DataSet8Async failed", ex); throw; }
+        }
     }
 }

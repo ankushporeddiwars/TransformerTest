@@ -556,12 +556,17 @@ namespace Transformer
                 var sampleDetailTask = _reportDataService.GetOrderSampleDetailTATAsync(BulkMainID, GlobalState.SerialNo1);
                 var testDetailTask  = _reportDataService.GetOrderTestDetailTATAsync(BulkMainID, GlobalState.SerialNo1);
                 var sampleRemarkTask = _reportDataService.GetSampleRemarkAsync(BulkMainID, GlobalState.SerialNo1);
+                var trt3Ds1Task  = _reportDataService.GetTrt3DataSet1Async(BulkMainID, GlobalState.LotId, GlobalState.SerialNo1);
+                var trt3Ds5Task  = _reportDataService.GetTrt3DataSet5Async(GlobalState.SerialNo1);
+                var trt3CpTask   = _reportDataService.GetTrt3ControlPanelAsync();
+                var trt3Ds8Task  = _reportDataService.GetTrt3DataSet8Async(GlobalState.SerialNo1);
 
                 await Task.WhenAll(ciTask, rhTask, wrTask, phaseTask, panelTask, vrTask, insTask,
                                    nllTask, nllListTask, llTask, llTTask, tlrTask, ceTask, cerTask,
                                    hvTask, hvRTask, iovTask, rptVec2Task, tatDs1Task, tatDs2Task,
                                    tatDs3Task, tatDs4, tatDs5, tatDs6, tatDs7, orderSet1,
-                                   sampleDetailTask, testDetailTask, sampleRemarkTask);
+                                   sampleDetailTask, testDetailTask, sampleRemarkTask,
+                                   trt3Ds1Task, trt3Ds5Task, trt3CpTask, trt3Ds8Task);
 
                 _cache = await LoadSubReportDataAsync(BulkMainID, GlobalState.SerialNo1);
                 _cache.CustomerInfoDto = ciTask.Result.ToList();
@@ -601,6 +606,10 @@ namespace Transformer
                 _cache.OrderSampleDetail     = sampleDetailTask.Result.ToList();
                 _cache.OrderTestDetail       = testDetailTask.Result.ToList();
                 _cache.SampleRemark          = sampleRemarkTask.Result.ToList();
+                _cache.Trt3DataSet1          = trt3Ds1Task.Result.ToList();
+                _cache.Trt3DataSet5          = trt3Ds5Task.Result.ToList();
+                _cache.Trt3ControlPanel      = trt3CpTask.Result != null ? new[] { trt3CpTask.Result }.ToList() : new();
+                _cache.Trt3DataSet8          = trt3Ds8Task.Result.ToList();
 
                 var dataSources = new List<ReportDataSource>
                 {
@@ -1193,6 +1202,13 @@ namespace Transformer
                     e.DataSources.Add(new ReportDataSource("DataSet1", _cache.VoltageRatioDto));
                     e.DataSources.Add(new ReportDataSource("DataSet2", _cache.RptVecDataSet2));
                     e.DataSources.Add(new ReportDataSource("TblCTPanel", _cache.PanelDto));
+                    break;
+
+                case "trt3":
+                    e.DataSources.Add(new ReportDataSource("DataSet1",            _cache.Trt3DataSet1));
+                    e.DataSources.Add(new ReportDataSource("DataSet5",            _cache.Trt3DataSet5));
+                    e.DataSources.Add(new ReportDataSource("DataSetControlPanel", _cache.Trt3ControlPanel));
+                    e.DataSources.Add(new ReportDataSource("DataSet8",            _cache.Trt3DataSet8));
                     break;
 
                 default:

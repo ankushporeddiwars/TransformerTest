@@ -135,10 +135,15 @@ namespace Transformer
                 var tatDs1Task   = _reportDataService.GetTATReportDataSet1Async(_selectedMainId);
                 var tatDs2Task   = _reportDataService.GetTATReportDataSet2Async(_selectedMainId, _selectedSerialNo);
                 var tatDs3Task   = _reportDataService.GetTATReportDataSet3Async();
+                var trt3Ds1Task  = _reportDataService.GetTrt3DataSet1Async(_selectedMainId, GlobalState.LotId, _selectedSerialNo);
+                var trt3Ds5Task  = _reportDataService.GetTrt3DataSet5Async(_selectedSerialNo);
+                var trt3CpTask   = _reportDataService.GetTrt3ControlPanelAsync();
+                var trt3Ds8Task  = _reportDataService.GetTrt3DataSet8Async(_selectedSerialNo);
 
                 await Task.WhenAll(ciTask, rhTask, wrTask, phaseTask, panelTask, vrTask, insTask,
                                    nllTask, nllListTask, llTask, llTTask, tlrTask, ceTask, cerTask,
-                                   hvTask, hvRTask, iovTask, rptVec2Task, tatDs1Task, tatDs2Task, tatDs3Task);
+                                   hvTask, hvRTask, iovTask, rptVec2Task, tatDs1Task, tatDs2Task, tatDs3Task,
+                                   trt3Ds1Task, trt3Ds5Task, trt3CpTask, trt3Ds8Task);
 
                 _cache = await LoadSubReportDataAsync(_selectedMainId, _selectedSerialNo);
                 _cache.CustomerInfoDto = ciTask.Result.ToList();
@@ -170,6 +175,10 @@ namespace Transformer
                 _cache.TATDataSet2           = tatDs2Task.Result.ToList();
                 _cache.TATDataSet3           = tatDs3Task.Result.ToList();
                 _cache.PhaseDto             = phaseTask.Result != null ? new[] { phaseTask.Result }.ToList() : new();
+                _cache.Trt3DataSet1          = trt3Ds1Task.Result.ToList();
+                _cache.Trt3DataSet5          = trt3Ds5Task.Result.ToList();
+                _cache.Trt3ControlPanel      = trt3CpTask.Result != null ? new[] { trt3CpTask.Result }.ToList() : new();
+                _cache.Trt3DataSet8          = trt3Ds8Task.Result.ToList();
 
                 var dataSources = new List<ReportDataSource>
                 {
@@ -259,6 +268,13 @@ namespace Transformer
                     e.DataSources.Add(new ReportDataSource("DataSet1", _cache.VoltageRatioDto));
                     e.DataSources.Add(new ReportDataSource("DataSet2", _cache.RptVecDataSet2));
                     e.DataSources.Add(new ReportDataSource("TblCTPanel", _cache.PanelDto));
+                    break;
+
+                case "trt3":
+                    e.DataSources.Add(new ReportDataSource("DataSet1",          _cache.Trt3DataSet1));
+                    e.DataSources.Add(new ReportDataSource("DataSet5",          _cache.Trt3DataSet5));
+                    e.DataSources.Add(new ReportDataSource("DataSetControlPanel", _cache.Trt3ControlPanel));
+                    e.DataSources.Add(new ReportDataSource("DataSet8",          _cache.Trt3DataSet8));
                     break;
 
                 default:
@@ -362,5 +378,11 @@ namespace Transformer
         public List<Applications.DTOs.OrderTestDetailTATDto> OrderTestDetail { get; set; } = new();
         public List<Applications.DTOs.SampleRemarkDto> SampleRemark { get; set; } = new();
         public List<Applications.DTOs.TOrderTATFullDto> Order { get; set; } = new();
+
+        // trt3 sub-report
+        public List<Applications.DTOs.Trt3DataSet1Dto>     Trt3DataSet1     { get; set; } = new();
+        public List<Applications.DTOs.Trt3DataSet5Dto>     Trt3DataSet5     { get; set; } = new();
+        public List<Applications.DTOs.Trt3ControlPanelDto> Trt3ControlPanel { get; set; } = new();
+        public List<Applications.DTOs.Trt3DataSet8Dto>     Trt3DataSet8     { get; set; } = new();
     }
 }

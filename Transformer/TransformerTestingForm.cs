@@ -737,8 +737,8 @@ namespace Transformer
                 lblTrip1.Msg = "Emergency Stopped";
                 lblTrip2.Msg = "Emergency Stopped";
 
-                timer1.Enabled = true;
-                backgroundWorker1.RunWorkerAsync();
+                //timer1.Enabled = true;
+                //backgroundWorker1.RunWorkerAsync();
 
                 cmbTime.Text = "60";
                 _tblPanel = await _trippingSettingsService.GetCTPanelAsync();
@@ -3721,7 +3721,7 @@ namespace Transformer
                         //btnHvStart.BringToFront();
                     }
                 }
-                GrpSelectHV.Visible = true;
+                pnlHvTestParameters.Visible = true;
             }
             catch (Exception ex)
             {
@@ -3732,7 +3732,7 @@ namespace Transformer
             try
             {
                 //pnlHvTestParameters.Visible = true;
-                GrpSelectHV.Visible = true;
+                pnlHvTestParameters.Visible = true;
 
                 // Safety check: Ensure an item is selected
                 if (pnlRightSlider.SelectedItems.Count > 0)
@@ -3936,8 +3936,10 @@ namespace Transformer
 
                 GlobalState._TestNo2 = 0;
                 GrpSelectHV.Visible = false;
-                pnlHvTestParameters.Visible = true;
-                pnlHvTestParameters.BringToFront();
+                btnHvStart.Visible = true;
+                btnHvStart.BringToFront();
+                timer1.Enabled = true;
+                backgroundWorker1.RunWorkerAsync();
 
             }
             catch (Exception ex)
@@ -4189,7 +4191,7 @@ namespace Transformer
                 }
 
                 pnlHvTestParameters.Visible = false;
-                btnHvStart.Visible = true;
+                GrpSelectHV.Visible = true;
             }
             catch (Exception ex)
             {
