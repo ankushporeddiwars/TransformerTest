@@ -7228,7 +7228,9 @@ namespace Transformer
                 // Refresh temp tables so the report has the latest data
                 await UpsertReportTempTablesAsync();
 
-                string srNo  = GlobalState.SerialNo1 ?? string.Empty;
+                string srNo  = cmbSerialNumber.Text.Trim();
+                if (string.IsNullOrWhiteSpace(srNo))
+                    srNo = GlobalState.SerialNo1?.Trim() ?? string.Empty;
                 int mainId   = GlobalState.BulkMainID;
                 int lotId    = GlobalState.LotId;
 

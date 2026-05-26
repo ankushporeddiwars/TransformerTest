@@ -38,9 +38,6 @@ namespace Transformer
                 foreach (var ds in _dataSources)
                     reportViewer.LocalReport.DataSources.Add(ds);
 
-                if (_parameters?.Any() == true)
-                    reportViewer.LocalReport.SetParameters(_parameters);
-
                 // Load every .rdl in the same folder as a subreport definition
                 string reportsDir = Path.GetDirectoryName(_reportPath)!;
                 var streams = new List<FileStream>();
@@ -56,11 +53,13 @@ namespace Transformer
                         reportViewer.LocalReport.LoadSubreportDefinition(subName, stream);
                     }
 
+                    // Set parameters after all definitions are loaded so they are not reset
+                    if (_parameters?.Any() == true)
+                        reportViewer.LocalReport.SetParameters(_parameters);
+
                     reportViewer.SetDisplayMode(DisplayMode.PrintLayout);
                     reportViewer.ZoomMode    = ZoomMode.Percent;
                     reportViewer.ZoomPercent = 100;
-                    reportViewer.LocalReport.Refresh();
-                    reportViewer.LocalReport.EnableExternalImages = true;
                     reportViewer.RefreshReport();
                 }
                 finally
