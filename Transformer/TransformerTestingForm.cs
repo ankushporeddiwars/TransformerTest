@@ -156,6 +156,8 @@ namespace Transformer
         private string _iunit = string.Empty;
         private bool insulationcomplted = false;
         private int dgvindex1 = 0;
+        private readonly StopWatch _stopWatchIR = new StopWatch();
+        private Label _lblLvStatus;
         private double frq;
         private double secRatedVol;
         private double voltagetrip_U;
@@ -210,13 +212,13 @@ namespace Transformer
             SetupMaterialDesign();
             var statusFont = new Font("Segoe UI", 13F, FontStyle.Bold);
 
-            lblTrip1         = lblTrip1         ?? new LabelMsg { Visible = false, Msg = "⚠ Emergency Stopped",       AutoSize = true, ForeColor = Color.Red,        Font = statusFont, BackColor = Color.Transparent };
-            lblTrip2         = lblTrip2         ?? new LabelMsg { Visible = false, Msg = "⚠ Emergency Stopped",       AutoSize = true, ForeColor = Color.OrangeRed,   Font = statusFont, BackColor = Color.Transparent };
-            lblconnect1      = lblconnect1      ?? new LabelMsg { Visible = false,                                     AutoSize = true, ForeColor = Color.DarkOrange,  Font = statusFont, BackColor = Color.Transparent };
-            lblconnect2      = lblconnect2      ?? new LabelMsg { Visible = false,                                     AutoSize = true, ForeColor = Color.Orange,      Font = statusFont, BackColor = Color.Transparent };
-            lblVoltDecreasing= lblVoltDecreasing?? new LabelMsg { Visible = false,                                     AutoSize = true, ForeColor = Color.Yellow,      Font = statusFont, BackColor = Color.Transparent };
-            LblVG            = LblVG            ?? new LabelMsg { Visible = false,                                     AutoSize = true, ForeColor = Color.LimeGreen,   Font = statusFont, BackColor = Color.Transparent };
-            lblmsg2          = lblmsg2          ?? new LabelMsg { Visible = false, Msg = "Test In Progress",           AutoSize = true, ForeColor = Color.Red };
+            lblTrip1 = lblTrip1 ?? new LabelMsg { Visible = false, Msg = "⚠ Emergency Stopped", AutoSize = true, ForeColor = Color.Red, Font = statusFont, BackColor = Color.Transparent };
+            lblTrip2 = lblTrip2 ?? new LabelMsg { Visible = false, Msg = "⚠ Emergency Stopped", AutoSize = true, ForeColor = Color.OrangeRed, Font = statusFont, BackColor = Color.Transparent };
+            lblconnect1 = lblconnect1 ?? new LabelMsg { Visible = false, AutoSize = true, ForeColor = Color.DarkOrange, Font = statusFont, BackColor = Color.Transparent };
+            lblconnect2 = lblconnect2 ?? new LabelMsg { Visible = false, AutoSize = true, ForeColor = Color.Orange, Font = statusFont, BackColor = Color.Transparent };
+            lblVoltDecreasing = lblVoltDecreasing ?? new LabelMsg { Visible = false, AutoSize = true, ForeColor = Color.Yellow, Font = statusFont, BackColor = Color.Transparent };
+            LblVG = LblVG ?? new LabelMsg { Visible = false, AutoSize = true, ForeColor = Color.LimeGreen, Font = statusFont, BackColor = Color.Transparent };
+            lblmsg2 = lblmsg2 ?? new LabelMsg { Visible = false, Msg = "Test In Progress", AutoSize = true, ForeColor = Color.Red };
 
             // Status labels are parented to the form so they span full width for centering
             foreach (Control lbl in new Control[] { lblTrip1, lblTrip2, lblconnect1, lblconnect2, lblVoltDecreasing, LblVG })
@@ -242,21 +244,21 @@ namespace Transformer
             {
                 // Convert pnlHV top-left to form client coordinates
                 Point hvOrigin = this.PointToClient(pnlHV.PointToScreen(Point.Empty));
-                int startY  = hvOrigin.Y + 10;
+                int startY = hvOrigin.Y + 10;
                 int centerX = this.ClientSize.Width / 2;
-                int rowH    = 40;
+                int rowH = 40;
 
                 void CenterLabel(Control lbl, int row)
                 {
                     lbl.Location = new Point(centerX - lbl.Width / 2, startY + row * rowH);
                 }
 
-                CenterLabel(lblTrip1,          0);
-                CenterLabel(lblTrip2,          1);
-                CenterLabel(lblconnect1,       2);
-                CenterLabel(lblconnect2,       3);
+                CenterLabel(lblTrip1, 0);
+                CenterLabel(lblTrip2, 1);
+                CenterLabel(lblconnect1, 2);
+                CenterLabel(lblconnect2, 3);
                 CenterLabel(lblVoltDecreasing, 4);
-                CenterLabel(LblVG,             5);
+                CenterLabel(LblVG, 5);
 
                 // lblmsg2 stays below label120 inside pnlHV
                 lblmsg2.Location = new Point(label120.Left, label120.Bottom);
@@ -957,6 +959,34 @@ namespace Transformer
         }
 
         // Save Methods
+        private void ShowLvStatus(string text, Color backColor)
+        {
+            if (_lblLvStatus == null)
+            {
+                _lblLvStatus = new Label
+                {
+                    AutoSize  = false,
+                    Size      = new Size(220, 28),
+                    Location  = new Point(156, 17),   // centred ≈ (266, 31) in pnlLvTests
+                    Font      = new Font("Segoe UI", 10F, FontStyle.Bold),
+                    TextAlign = ContentAlignment.MiddleCenter,
+                    ForeColor = Color.White,
+                    Visible   = false
+                };
+                pnlLvTests.Controls.Add(_lblLvStatus);
+            }
+            _lblLvStatus.Text      = text;
+            _lblLvStatus.BackColor = backColor;
+            _lblLvStatus.Visible   = true;
+            _lblLvStatus.BringToFront();
+        }
+
+        private async Task HideLvStatusAsync(int delayMs = 2000)
+        {
+            await Task.Delay(delayMs);
+            if (_lblLvStatus != null) _lblLvStatus.Visible = false;
+        }
+
         private async Task SaveWindingResistanceTestAsync()
         {
             if (_isSaving) return;
@@ -965,7 +995,8 @@ namespace Transformer
             {
                 if (dgvWindingResistance.Rows.Count == 0)
                 {
-                    MessageBox.Show("No winding resistance data to save.", "Validation", MessageBoxButtons.OK, MessageBoxIcon.Warning);
+                    ShowLvStatus("No winding resistance data to save.", Color.FromArgb(220, 38, 38));
+                    await HideLvStatusAsync();
                     return;
                 }
 
@@ -980,18 +1011,20 @@ namespace Transformer
                         double c5 = double.TryParse(dgvWindingResistance.Rows[i].Cells[5].Value?.ToString(), out var v5) ? v5 : 0;
                         double c6 = double.TryParse(dgvWindingResistance.Rows[i].Cells[6].Value?.ToString(), out var v6) ? v6 : 0;
                         double c7 = double.TryParse(dgvWindingResistance.Rows[i].Cells[7].Value?.ToString(), out var v7) ? v7 : 0;
-                        //double c8 = double.TryParse(dgvWindingResistance.Rows[i].Cells[8].Value?.ToString(), out var v8) ? v8 : 0;
-                        if (Phase_lV == "Single" && (c2 == 0 || c5 == 0)) { MessageBox.Show("Enter Resistance Values"); return; }
+                        if (Phase_lV == "Single" && (c2 == 0 || c5 == 0))
+                        {
+                            ShowLvStatus("Enter Resistance Values", Color.FromArgb(220, 38, 38));
+                            await HideLvStatusAsync();
+                            return;
+                        }
                         else if (Phase_lV == "Three" && (c2 == 0 || c3 == 0 || c4 == 0 || c5 == 0 || c6 == 0 || c7 == 0))
                         {
-                            MessageBox.Show("Enter Resistance Values");
+                            ShowLvStatus("Enter Resistance Values", Color.FromArgb(220, 38, 38));
+                            await HideLvStatusAsync();
                             return;
                         }
                     }
                 }
-
-                if (MessageBox.Show("Do you want to Save Data?", "Confirm Save", MessageBoxButtons.YesNo, MessageBoxIcon.Question) == DialogResult.No)
-                    return;
 
                 string result = "Pass";
                 for (int i = 0; i < dgvWindingResistance.RowCount; i++)
@@ -1106,14 +1139,17 @@ namespace Transformer
                     Result = result
                 };
 
+                ShowLvStatus("Data Saving...", Color.FromArgb(234, 179, 8));
                 var saved = await _testManager.SaveWindingResistanceAsync(GlobalState.BulkMainID, _currentLotId, _currentSerialNumber, test);
                 _savedWindingResistanceId = saved.Id;
-                MessageBox.Show("Data Saved Successfully", "Success", MessageBoxButtons.OK, MessageBoxIcon.Information);
+                ShowLvStatus("Data Saved Successfully", Color.FromArgb(34, 197, 94));
+                await HideLvStatusAsync();
             }
             catch (Exception ex)
             {
                 _logger.LogError("Error saving Winding Resistance Test", ex);
-                MessageBox.Show($"Save failed: {ex.Message}", "Error", MessageBoxButtons.OK, MessageBoxIcon.Error);
+                ShowLvStatus($"Save failed: {ex.Message}", Color.FromArgb(220, 38, 38));
+                await HideLvStatusAsync(3000);
             }
             finally { _isSaving = false; }
         }
@@ -1145,9 +1181,6 @@ namespace Transformer
                     if (result == "Fail") break;
                 }
 
-                if (MessageBox.Show("Do you want to Save Data?", "Confirm Save", MessageBoxButtons.YesNo, MessageBoxIcon.Question) == DialogResult.No)
-                    return;
-
                 var headers = await _transformerService.GetHeadersForVectorAsync(GlobalState.BulkMainID);
                 var headersList = headers.ToList();
 
@@ -1176,14 +1209,17 @@ namespace Transformer
                     VectorDetected = vectorDetectedStr
                 };
 
+                ShowLvStatus("Data Saving...", Color.FromArgb(234, 179, 8));
                 var saved = await _testManager.SaveVoltageRatioAsync(GlobalState.BulkMainID, _currentLotId, _currentSerialNumber, test);
                 _savedVoltageRatioId = saved.Id;
-                MessageBox.Show("Data Saved Successfully", "Success", MessageBoxButtons.OK, MessageBoxIcon.Information);
+                ShowLvStatus("Data Saved Successfully", Color.FromArgb(34, 197, 94));
+                await HideLvStatusAsync();
             }
             catch (Exception ex)
             {
                 _logger.LogError("Error saving Voltage Ratio Test", ex);
-                MessageBox.Show($"Save failed: {ex.Message}", "Error", MessageBoxButtons.OK, MessageBoxIcon.Error);
+                ShowLvStatus($"Save failed: {ex.Message}", Color.FromArgb(220, 38, 38));
+                await HideLvStatusAsync(3000);
             }
             finally { _isSaving = false; }
         }
@@ -1202,12 +1238,14 @@ namespace Transformer
                         double hve = double.TryParse(dgvInsulationResistance.Rows[i].Cells[1].Value?.ToString(), out var h) ? h : 0;
                         double lve = double.TryParse(dgvInsulationResistance.Rows[i].Cells[2].Value?.ToString(), out var l) ? l : 0;
                         double hvlv = double.TryParse(dgvInsulationResistance.Rows[i].Cells[3].Value?.ToString(), out var v) ? v : 0;
-                        if (hve == 0 || lve == 0 || hvlv == 0) { MessageBox.Show("Enter IR Values"); return; }
+                        if (hve == 0 || lve == 0 || hvlv == 0)
+                        {
+                            ShowLvStatus("Enter IR Values", Color.FromArgb(220, 38, 38));
+                            await HideLvStatusAsync();
+                            return;
+                        }
                     }
                 }
-
-                if (MessageBox.Show("Do you want to Save Data?", "Confirm Save", MessageBoxButtons.YesNo, MessageBoxIcon.Question) == DialogResult.No)
-                    return;
 
                 // Determine result from cell back colors
                 string result = "Pass";
@@ -1239,14 +1277,17 @@ namespace Transformer
                     Result = result
                 };
 
+                ShowLvStatus("Data Saving...", Color.FromArgb(234, 179, 8));
                 var saved = await _testManager.SaveInsulationAsync(GlobalState.BulkMainID, _currentLotId, _currentSerialNumber, test);
                 _savedInsulationId = saved.Id;
-                MessageBox.Show("Data Saved Successfully", "Success", MessageBoxButtons.OK, MessageBoxIcon.Information);
+                ShowLvStatus("Data Saved Successfully", Color.FromArgb(34, 197, 94));
+                await HideLvStatusAsync();
             }
             catch (Exception ex)
             {
                 _logger.LogError("Error saving Insulation Test", ex);
-                MessageBox.Show($"Save failed: {ex.Message}", "Error", MessageBoxButtons.OK, MessageBoxIcon.Error);
+                ShowLvStatus($"Save failed: {ex.Message}", Color.FromArgb(220, 38, 38));
+                await HideLvStatusAsync(3000);
             }
             finally { _isSaving = false; }
         }
@@ -6480,7 +6521,7 @@ namespace Transformer
                 }
             }
         }
-        private async Task btnAquire_Click(object sender, EventArgs e)
+        private async void btnAquire_Click(object sender, EventArgs e)
         {
             try
             {
@@ -6518,7 +6559,7 @@ namespace Transformer
                 // DtBulkMainDet = GetDataTable_lV("select * from vwBulkMain where srno=...");
 
                 var designData = transformer?.TemplateID > 0
-                    ? await DbScopeAsync(sp =>
+                    ? DbScopeAsync(sp =>
                         (sp?.GetRequiredService<DesignTemplate>() ?? _designDataService)
                             .GetByIdAsync(transformer.TemplateID ?? 0))
                     : null;
@@ -6571,7 +6612,7 @@ namespace Transformer
                                 RM.senddata("SET_RANGE", lvCUrrent);
 
                             Thread.Sleep(1000);
-                            // Timer2.Start();
+                             timer2.Start();
                             // OnOff -- not found in current project, commented
                             // OnOff = true;
                         }
@@ -6582,10 +6623,10 @@ namespace Transformer
                         // CurrentForm -- not found in current project, commented
                         // CurrentForm.Name = "";
                         Thread.Sleep(1000);
-                        //Timer2.Stop();
+                        timer2.Stop();
                         RM.MSComm1.Close();
-                        // RM = null;
-                        // windingcompleted = true;
+                        RM = null;
+                        //windingcompleted = true;
                         workcompleted = true;
                         btnAquire.Text = "Aquire";
                     }
@@ -7035,7 +7076,7 @@ namespace Transformer
                     {
                         await Load_NLLData();
                         _nllCts = new CancellationTokenSource();
-                          await Task.Run(() => TimerPLC_TickNLL(_nllCts.Token), _nllCts.Token);
+                        await Task.Run(() => TimerPLC_TickNLL(_nllCts.Token), _nllCts.Token);
                     }
                     catch (Exception ex)
                     {
@@ -7192,33 +7233,17 @@ namespace Transformer
         {
             try
             {
-                if (MeterTime >= 59)
+                if (IT.ElapsedSeconds >= 59)
                 {
                     timer3.Stop();
-                    //string str = MSComm1.ReadLine(); // Required by Ankush but not in use
+                    _stopWatchIR.Running = false;
+                    _stopWatchIR.Visible = false;
                     IT.senddata("STOP");
-                    System.Threading.Thread.Sleep(1000);
                     IT.senddata("READOFF");
-                    buff1 = MT_metrelstring.Split(' ')[0];
-                    Volt1 = VBVal.Val(buff1);
-                    // Label8.Text = MT_metrelstring;
-                    // MSComm1.Close();
 
-                    if (MT_metrelstring.Contains(" T#"))
-                        _iunit = "TeraOhms";
-                    else if (MT_metrelstring.Contains(" G#"))
-                        _iunit = "GigaOhms";
-                    else if (MT_metrelstring.Contains(" M#"))
-                        _iunit = "MegaOhms";
-                    else if (MT_metrelstring.Contains(" K#"))
-                        _iunit = "KiloOhms";
-                    else
-                        _iunit = "GigaOhms";
-
-                    if (_iunit == "TeraOhms") Volt1 = Volt1 * 1000000;
-                    else if (_iunit == "GigaOhms") Volt1 = Volt1 * 1000;
-                    else if (_iunit == "MegaOhms") Volt1 = Volt1;
-                    else if (_iunit == "KiloOhms") Volt1 = Volt1 / 1000;
+                    Volt1 = IT.InsVolt;
+                    _iunit = IT.IUnit ?? "GigaOhms";
+                    IT.Close();
 
                     if (dgvInsulationResistance.Rows.Count > dgvindex1 && dgvInsulationResistance.CurrentCell != null)
                         dgvInsulationResistance.Rows[dgvindex1].Cells[dgvInsulationResistance.CurrentCell.ColumnIndex].Value = Volt1;
@@ -7234,14 +7259,10 @@ namespace Transformer
                 }
                 else
                 {
-                    // MT_metrelstring = MSComm1.ReadLine();
-                    // string str = MT_metrelstring.Split(';')[2];
-                    // MeterTime = int.Parse(str.Split(':')[1]);
-                    // Label8.Text = MT_metrelstring;
-                    // buff1 = MT_metrelstring.Split(' ')[0];
-                    // Volt1 = VBVal.Val(buff1);
-                    if (dgvInsulationResistance.Rows.Count > 0 && dgvInsulationResistance.CurrentCell != null)
-                        dgvInsulationResistance.Rows[0].Cells[dgvInsulationResistance.CurrentCell.ColumnIndex].Value = Volt1;
+                    IT.ReadAndParse();
+                    Volt1 = IT.InsVolt;
+                    if (dgvInsulationResistance.Rows.Count > dgvindex1 && dgvInsulationResistance.CurrentCell != null)
+                        dgvInsulationResistance.Rows[dgvindex1].Cells[dgvInsulationResistance.CurrentCell.ColumnIndex].Value = Volt1;
                 }
 
                 if (UtilityClass.IsPlcConnected())
@@ -7262,7 +7283,7 @@ namespace Transformer
             catch { }
         }
 
-        private async void btnAquireIR_Click(object sender, EventArgs e)
+        private async void tbtnAquireIR_Click(object sender, EventArgs e)
         {
             if (btnAquireIR.Text == "Aquire")
             {
@@ -7272,6 +7293,7 @@ namespace Transformer
 
                 MeterTime = 0;
                 MT_metrelstring = string.Empty;
+                if (IT != null) IT.ElapsedSeconds = 0;
                 int instid = 0;
                 btnAquireIR.Text = "Log";
                 lblTime.Visible = false;
@@ -7295,34 +7317,54 @@ namespace Transformer
                         }
                     }
 
-                    // ITnothing = false;
-                    await Task.Delay(1000);
-
-                    if (instid == 3) // METREL
+                    Thread.Sleep(1000);
+                    if (IT != null)
                     {
-                        int colIndex = dgvInsulationResistance.CurrentCell?.ColumnIndex ?? -1;
-                        if (colIndex == 1) // HV/E column
+                        if (instid == 3) // METREL
                         {
-                            string cmb1 = LblHV_E_Volt.Text;
-                            string voltCode = cmb1 == "250" ? "1" : cmb1 == "500" ? "2" : cmb1 == "1000" ? "3" : cmb1 == "2500" ? "4" : "5";
-                            IT.senddata("START", voltCode);
-                        }
-                        else if (colIndex == 2) // LV/E column
-                        {
-                            string cmb2 = LblLV_E_Volt.Text;
-                            string voltCode = cmb2 == "250" ? "1" : cmb2 == "500" ? "2" : cmb2 == "1000" ? "3" : cmb2 == "2500" ? "4" : "5";
-                            IT.senddata("START", voltCode);
-                        }
-                        else if (colIndex == 3) // HV/LV column
-                        {
-                            string cmb3 = LblHV_LV_Volt.Text;
-                            string voltCode = cmb3 == "250" ? "1" : cmb3 == "500" ? "2" : cmb3 == "1000" ? "3" : cmb3 == "2500" ? "4" : "5";
-                            IT.senddata("START", voltCode);
-                        }
+                            int colIndex = dgvInsulationResistance.CurrentCell?.ColumnIndex ?? -1;
+                            if (colIndex == 1) // HV/E column
+                            {
+                                string cmb1 = LblHV_E_Volt.Text;
+                                string voltCode = cmb1 == "250" ? "1" : cmb1 == "500" ? "2" : cmb1 == "1000" ? "3" : cmb1 == "2500" ? "4" : "5";
+                                IT.senddata("START", voltCode);
+                            }
+                            else if (colIndex == 2) // LV/E column
+                            {
+                                string cmb2 = LblLV_E_Volt.Text;
+                                string voltCode = cmb2 == "250" ? "1" : cmb2 == "500" ? "2" : cmb2 == "1000" ? "3" : cmb2 == "2500" ? "4" : "5";
+                                IT.senddata("START", voltCode);
+                            }
+                            else if (colIndex == 3) // HV/LV column
+                            {
+                                string cmb3 = LblHV_LV_Volt.Text;
+                                string voltCode = cmb3 == "250" ? "1" : cmb3 == "500" ? "2" : cmb3 == "1000" ? "3" : cmb3 == "2500" ? "4" : "5";
+                                IT.senddata("START", voltCode);
+                            }
 
+                        }
+                        IT.senddata("READDATA");
+                        timer3.Start();
+
+                        // Add stopwatch to LV panel centred (first time only)
+                        if (_stopWatchIR.Parent == null)
+                        {
+                            _stopWatchIR.Size = new Size(160, 50);
+                            _stopWatchIR.Location = new Point(
+                                (pnlLvTests.Width  - 160) / 2,
+                                (pnlLvTests.Height - 50)  / 2);
+                            _stopWatchIR.Text    = "00:59:000";
+                            _stopWatchIR.Visible = false;
+                            pnlLvTests.Controls.Add(_stopWatchIR);
+                        }
+                        _stopWatchIR.SetTime = 59;
+                        _stopWatchIR.Visible = true;
+                        _stopWatchIR.BringToFront();
+                        _stopWatchIR.Running = true;
+
+                        if (!backgroundWorker1.IsBusy)
+                            backgroundWorker1.RunWorkerAsync();
                     }
-                    IT.senddata("READDATA");
-                    timer3.Start();
                 }
                 catch (Exception ex)
                 {

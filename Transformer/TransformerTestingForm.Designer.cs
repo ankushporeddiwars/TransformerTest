@@ -1334,6 +1334,7 @@ namespace Transformer
             btnAquire.Text = "Aquire";
             btnAquire.Type = MaterialSkin.Controls.MaterialButton.MaterialButtonType.Contained;
             btnAquire.UseAccentColor = false;
+            btnAquire.Click += btnAquire_Click;
             // 
             // btnSave
             // 

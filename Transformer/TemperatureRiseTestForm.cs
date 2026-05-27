@@ -7395,8 +7395,8 @@ namespace Transformer
             string testKey = cmbKey.Text.Trim();
             if (string.IsNullOrWhiteSpace(testKey)) return;
 
-            var tests = await _temperatureRiseTestRepository.GetByKeyAsync(GlobalState.BulkMainID, GlobalState.LotId, GlobalState.SerialNo1);
-            if (!tests.Any(t => string.Equals(t.TestKey, testKey, StringComparison.OrdinalIgnoreCase))) return;
+            //var tests = await _temperatureRiseTestRepository.GetByKeyAsync(GlobalState.BulkMainID, GlobalState.LotId, GlobalState.SerialNo1);
+            //if (!tests.Any(t => string.Equals(t.TestKey, testKey, StringComparison.OrdinalIgnoreCase))) return;
 
             string winding = cmbWinding.Text.Trim();
             string phase = cmbPhase.Text.Trim();
