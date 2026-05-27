@@ -7201,7 +7201,7 @@ namespace Transformer
                 {
                     timer3.Stop();
                     lblmsg3.Visible = false;
-                    _stopWatchIR.Running = false;
+                    _stopWatchIR.Text    = "00:00:000";
                     _stopWatchIR.Visible = false;
                     IT.senddata("STOP");
                     IT.senddata("READOFF");
@@ -7228,6 +7228,10 @@ namespace Transformer
                     Volt1 = IT.InsVolt;
                     if (dgvInsulationResistance.Rows.Count > dgvindex1 && dgvInsulationResistance.CurrentCell != null)
                         dgvInsulationResistance.Rows[dgvindex1].Cells[dgvInsulationResistance.CurrentCell.ColumnIndex].Value = Volt1;
+
+                    // Sync display to meter's own elapsed counter so they never drift
+                    int remaining = Math.Max(0, 59 - IT.ElapsedSeconds);
+                    _stopWatchIR.Text = $"00:{remaining:D2}:000";
                 }
 
                 if (UtilityClass.IsPlcConnected())
@@ -7320,10 +7324,10 @@ namespace Transformer
                             _stopWatchIR.Visible = false;
                             pnlLvTests.Controls.Add(_stopWatchIR);
                         }
-                        _stopWatchIR.SetTime = 59;
+                        _stopWatchIR.Text    = "00:59:000";
                         _stopWatchIR.Visible = true;
                         _stopWatchIR.BringToFront();
-                        _stopWatchIR.Running = true;
+                        // Display is driven by IT.ElapsedSeconds in Timer3_Tick — no internal timer
 
                         if (!backgroundWorker1.IsBusy)
                             backgroundWorker1.RunWorkerAsync();
