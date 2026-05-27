@@ -4265,6 +4265,10 @@ namespace Transformer
                 }
                 _x = 0;
                 {
+                    // If nothing is selected default to the last data row
+                    if (dgTrt.CurrentRow == null && dgTrt.RowCount > 1)
+                        dgTrt.CurrentCell = dgTrt.Rows[dgTrt.RowCount - 1].Cells[0];
+
                     _i = 0;
                     _intTemp[_i] = Convert.ToInt32(dgTrt.CurrentRow.Index) + 1;
                     _i++;

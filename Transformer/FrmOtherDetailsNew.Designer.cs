@@ -93,17 +93,10 @@ namespace Transformer
             BtnCloseSample = new MaterialSkin.Controls.MaterialButton();
             panel5 = new Panel();
             DgvTestDetail = new DataGridView();
-            dataGridViewTextBoxColumn4 = new DataGridViewTextBoxColumn();
-            dataGridViewTextBoxColumn5 = new DataGridViewTextBoxColumn();
-            dataGridViewTextBoxColumn6 = new DataGridViewTextBoxColumn();
-            dataGridViewCheckBoxColumn1 = new DataGridViewCheckBoxColumn();
             BtnDelTestDetail = new MaterialSkin.Controls.MaterialButton();
             BtnAddTestDetail = new MaterialSkin.Controls.MaterialButton();
             panel4 = new Panel();
             DgvSampleDetail = new DataGridView();
-            dataGridViewTextBoxColumn1 = new DataGridViewTextBoxColumn();
-            dataGridViewTextBoxColumn2 = new DataGridViewTextBoxColumn();
-            dataGridViewTextBoxColumn3 = new DataGridViewTextBoxColumn();
             BtnDelSDetail = new MaterialSkin.Controls.MaterialButton();
             BtnAddSDetail = new MaterialSkin.Controls.MaterialButton();
             Label6 = new Label();
@@ -128,6 +121,13 @@ namespace Transformer
             TxtImageName = new TextBox();
             LblStatus = new Label();
             LblSrno = new Label();
+            dataGridViewTextBoxColumn1 = new DataGridViewTextBoxColumn();
+            dataGridViewTextBoxColumn2 = new DataGridViewTextBoxColumn();
+            dataGridViewTextBoxColumn3 = new DataGridViewTextBoxColumn();
+            dataGridViewTextBoxColumn4 = new DataGridViewTextBoxColumn();
+            dataGridViewTextBoxColumn5 = new DataGridViewTextBoxColumn();
+            dataGridViewTextBoxColumn6 = new DataGridViewTextBoxColumn();
+            dataGridViewCheckBoxColumn1 = new DataGridViewCheckBoxColumn();
             TabControl1.SuspendLayout();
             TabPage1.SuspendLayout();
             panel3.SuspendLayout();
@@ -705,6 +705,7 @@ namespace Transformer
             BtnCloseOrder.HighEmphasis = true;
             BtnCloseOrder.Icon = null;
             BtnCloseOrder.Location = new Point(30, 5);
+            BtnCloseOrder.Margin = new Padding(4, 6, 4, 6);
             BtnCloseOrder.MouseState = MaterialSkin.MouseState.HOVER;
             BtnCloseOrder.Name = "BtnCloseOrder";
             BtnCloseOrder.NoAccentTextColor = Color.Empty;
@@ -724,6 +725,7 @@ namespace Transformer
             BtnSaveOrder.HighEmphasis = true;
             BtnSaveOrder.Icon = null;
             BtnSaveOrder.Location = new Point(129, 5);
+            BtnSaveOrder.Margin = new Padding(4, 6, 4, 6);
             BtnSaveOrder.MouseState = MaterialSkin.MouseState.HOVER;
             BtnSaveOrder.Name = "BtnSaveOrder";
             BtnSaveOrder.NoAccentTextColor = Color.Empty;
@@ -743,6 +745,7 @@ namespace Transformer
             BtnPrint.HighEmphasis = true;
             BtnPrint.Icon = null;
             BtnPrint.Location = new Point(228, 5);
+            BtnPrint.Margin = new Padding(4, 6, 4, 6);
             BtnPrint.MouseState = MaterialSkin.MouseState.HOVER;
             BtnPrint.Name = "BtnPrint";
             BtnPrint.NoAccentTextColor = Color.Empty;
@@ -762,6 +765,7 @@ namespace Transformer
             BtnFreeze.HighEmphasis = true;
             BtnFreeze.Icon = null;
             BtnFreeze.Location = new Point(326, 5);
+            BtnFreeze.Margin = new Padding(4, 6, 4, 6);
             BtnFreeze.MouseState = MaterialSkin.MouseState.HOVER;
             BtnFreeze.Name = "BtnFreeze";
             BtnFreeze.NoAccentTextColor = Color.Empty;
@@ -781,6 +785,7 @@ namespace Transformer
             BtnSendToAPI.HighEmphasis = true;
             BtnSendToAPI.Icon = null;
             BtnSendToAPI.Location = new Point(452, 5);
+            BtnSendToAPI.Margin = new Padding(4, 6, 4, 6);
             BtnSendToAPI.MouseState = MaterialSkin.MouseState.HOVER;
             BtnSendToAPI.Name = "BtnSendToAPI";
             BtnSendToAPI.NoAccentTextColor = Color.Empty;
@@ -800,6 +805,7 @@ namespace Transformer
             BtnDeleteOrder.HighEmphasis = true;
             BtnDeleteOrder.Icon = null;
             BtnDeleteOrder.Location = new Point(575, 5);
+            BtnDeleteOrder.Margin = new Padding(4, 6, 4, 6);
             BtnDeleteOrder.MouseState = MaterialSkin.MouseState.HOVER;
             BtnDeleteOrder.Name = "BtnDeleteOrder";
             BtnDeleteOrder.NoAccentTextColor = Color.Empty;
@@ -846,6 +852,7 @@ namespace Transformer
             BtnBackSample.HighEmphasis = true;
             BtnBackSample.Icon = null;
             BtnBackSample.Location = new Point(96, 10);
+            BtnBackSample.Margin = new Padding(4, 6, 4, 6);
             BtnBackSample.MouseState = MaterialSkin.MouseState.HOVER;
             BtnBackSample.Name = "BtnBackSample";
             BtnBackSample.NoAccentTextColor = Color.Empty;
@@ -865,6 +872,7 @@ namespace Transformer
             BtnDeleteSample.HighEmphasis = true;
             BtnDeleteSample.Icon = null;
             BtnDeleteSample.Location = new Point(336, 10);
+            BtnDeleteSample.Margin = new Padding(4, 6, 4, 6);
             BtnDeleteSample.MouseState = MaterialSkin.MouseState.HOVER;
             BtnDeleteSample.Name = "BtnDeleteSample";
             BtnDeleteSample.NoAccentTextColor = Color.Empty;
@@ -884,6 +892,7 @@ namespace Transformer
             BtnSaveSample.HighEmphasis = true;
             BtnSaveSample.Icon = null;
             BtnSaveSample.Location = new Point(256, 10);
+            BtnSaveSample.Margin = new Padding(4, 6, 4, 6);
             BtnSaveSample.MouseState = MaterialSkin.MouseState.HOVER;
             BtnSaveSample.Name = "BtnSaveSample";
             BtnSaveSample.NoAccentTextColor = Color.Empty;
@@ -903,6 +912,7 @@ namespace Transformer
             BtnCloseSample.HighEmphasis = true;
             BtnCloseSample.Icon = null;
             BtnCloseSample.Location = new Point(176, 10);
+            BtnCloseSample.Margin = new Padding(4, 6, 4, 6);
             BtnCloseSample.MouseState = MaterialSkin.MouseState.HOVER;
             BtnCloseSample.Name = "BtnCloseSample";
             BtnCloseSample.NoAccentTextColor = Color.Empty;
@@ -919,10 +929,10 @@ namespace Transformer
             panel5.Controls.Add(DgvTestDetail);
             panel5.Controls.Add(BtnDelTestDetail);
             panel5.Controls.Add(BtnAddTestDetail);
-            panel5.Location = new Point(136, 234);
+            panel5.Location = new Point(67, 234);
             panel5.Margin = new Padding(2, 1, 2, 1);
             panel5.Name = "panel5";
-            panel5.Size = new Size(909, 201);
+            panel5.Size = new Size(978, 201);
             panel5.TabIndex = 13;
             // 
             // DgvTestDetail
@@ -931,13 +941,13 @@ namespace Transformer
             DgvTestDetail.BackgroundColor = Color.White;
             dataGridViewCellStyle1.Alignment = DataGridViewContentAlignment.MiddleCenter;
             dataGridViewCellStyle1.BackColor = SystemColors.Control;
-            dataGridViewCellStyle1.Font = new Font("Verdana", 9F);
+            dataGridViewCellStyle1.Font = new Font("Verdana", 10F, FontStyle.Bold);
             dataGridViewCellStyle1.ForeColor = SystemColors.WindowText;
             dataGridViewCellStyle1.SelectionBackColor = SystemColors.Highlight;
             dataGridViewCellStyle1.SelectionForeColor = SystemColors.HighlightText;
             dataGridViewCellStyle1.WrapMode = DataGridViewTriState.True;
             DgvTestDetail.ColumnHeadersDefaultCellStyle = dataGridViewCellStyle1;
-            DgvTestDetail.ColumnHeadersHeight = 46;
+            DgvTestDetail.ColumnHeadersHeight = 25;
             DgvTestDetail.Columns.AddRange(new DataGridViewColumn[] { dataGridViewTextBoxColumn4, dataGridViewTextBoxColumn5, dataGridViewTextBoxColumn6, dataGridViewCheckBoxColumn1 });
             dataGridViewCellStyle2.Alignment = DataGridViewContentAlignment.MiddleLeft;
             dataGridViewCellStyle2.BackColor = SystemColors.Window;
@@ -947,40 +957,12 @@ namespace Transformer
             dataGridViewCellStyle2.SelectionForeColor = SystemColors.HighlightText;
             dataGridViewCellStyle2.WrapMode = DataGridViewTriState.False;
             DgvTestDetail.DefaultCellStyle = dataGridViewCellStyle2;
-            DgvTestDetail.Location = new Point(24, 12);
+            DgvTestDetail.Location = new Point(9, 12);
             DgvTestDetail.Name = "DgvTestDetail";
             DgvTestDetail.RowHeadersVisible = false;
             DgvTestDetail.RowHeadersWidth = 82;
-            DgvTestDetail.Size = new Size(786, 175);
+            DgvTestDetail.Size = new Size(830, 175);
             DgvTestDetail.TabIndex = 1;
-            // 
-            // dataGridViewTextBoxColumn4
-            // 
-            dataGridViewTextBoxColumn4.HeaderText = "Sr No";
-            dataGridViewTextBoxColumn4.MinimumWidth = 10;
-            dataGridViewTextBoxColumn4.Name = "dataGridViewTextBoxColumn4";
-            dataGridViewTextBoxColumn4.Width = 200;
-            // 
-            // dataGridViewTextBoxColumn5
-            // 
-            dataGridViewTextBoxColumn5.HeaderText = "CI. No. & Test Specification";
-            dataGridViewTextBoxColumn5.MinimumWidth = 10;
-            dataGridViewTextBoxColumn5.Name = "dataGridViewTextBoxColumn5";
-            dataGridViewTextBoxColumn5.Width = 500;
-            // 
-            // dataGridViewTextBoxColumn6
-            // 
-            dataGridViewTextBoxColumn6.AutoSizeMode = DataGridViewAutoSizeColumnMode.Fill;
-            dataGridViewTextBoxColumn6.HeaderText = "Particular of Test";
-            dataGridViewTextBoxColumn6.MinimumWidth = 10;
-            dataGridViewTextBoxColumn6.Name = "dataGridViewTextBoxColumn6";
-            // 
-            // dataGridViewCheckBoxColumn1
-            // 
-            dataGridViewCheckBoxColumn1.HeaderText = "Report";
-            dataGridViewCheckBoxColumn1.MinimumWidth = 10;
-            dataGridViewCheckBoxColumn1.Name = "dataGridViewCheckBoxColumn1";
-            dataGridViewCheckBoxColumn1.Width = 200;
             // 
             // BtnDelTestDetail
             // 
@@ -990,7 +972,8 @@ namespace Transformer
             BtnDelTestDetail.Depth = 0;
             BtnDelTestDetail.HighEmphasis = true;
             BtnDelTestDetail.Icon = null;
-            BtnDelTestDetail.Location = new Point(823, 75);
+            BtnDelTestDetail.Location = new Point(864, 75);
+            BtnDelTestDetail.Margin = new Padding(4, 6, 4, 6);
             BtnDelTestDetail.MouseState = MaterialSkin.MouseState.HOVER;
             BtnDelTestDetail.Name = "BtnDelTestDetail";
             BtnDelTestDetail.NoAccentTextColor = Color.Empty;
@@ -1009,7 +992,8 @@ namespace Transformer
             BtnAddTestDetail.Depth = 0;
             BtnAddTestDetail.HighEmphasis = true;
             BtnAddTestDetail.Icon = null;
-            BtnAddTestDetail.Location = new Point(823, 46);
+            BtnAddTestDetail.Location = new Point(864, 46);
+            BtnAddTestDetail.Margin = new Padding(4, 6, 4, 6);
             BtnAddTestDetail.MouseState = MaterialSkin.MouseState.HOVER;
             BtnAddTestDetail.Name = "BtnAddTestDetail";
             BtnAddTestDetail.NoAccentTextColor = Color.Empty;
@@ -1026,10 +1010,10 @@ namespace Transformer
             panel4.Controls.Add(DgvSampleDetail);
             panel4.Controls.Add(BtnDelSDetail);
             panel4.Controls.Add(BtnAddSDetail);
-            panel4.Location = new Point(136, 25);
+            panel4.Location = new Point(67, 25);
             panel4.Margin = new Padding(2, 1, 2, 1);
             panel4.Name = "panel4";
-            panel4.Size = new Size(909, 205);
+            panel4.Size = new Size(978, 205);
             panel4.TabIndex = 12;
             // 
             // DgvSampleDetail
@@ -1038,13 +1022,13 @@ namespace Transformer
             DgvSampleDetail.BackgroundColor = Color.White;
             dataGridViewCellStyle3.Alignment = DataGridViewContentAlignment.MiddleCenter;
             dataGridViewCellStyle3.BackColor = SystemColors.Control;
-            dataGridViewCellStyle3.Font = new Font("Verdana", 9F);
+            dataGridViewCellStyle3.Font = new Font("Verdana", 10F, FontStyle.Bold);
             dataGridViewCellStyle3.ForeColor = SystemColors.WindowText;
             dataGridViewCellStyle3.SelectionBackColor = SystemColors.Highlight;
             dataGridViewCellStyle3.SelectionForeColor = SystemColors.HighlightText;
             dataGridViewCellStyle3.WrapMode = DataGridViewTriState.True;
             DgvSampleDetail.ColumnHeadersDefaultCellStyle = dataGridViewCellStyle3;
-            DgvSampleDetail.ColumnHeadersHeight = 46;
+            DgvSampleDetail.ColumnHeadersHeight = 25;
             DgvSampleDetail.Columns.AddRange(new DataGridViewColumn[] { dataGridViewTextBoxColumn1, dataGridViewTextBoxColumn2, dataGridViewTextBoxColumn3 });
             dataGridViewCellStyle4.Alignment = DataGridViewContentAlignment.MiddleLeft;
             dataGridViewCellStyle4.BackColor = SystemColors.Window;
@@ -1054,33 +1038,12 @@ namespace Transformer
             dataGridViewCellStyle4.SelectionForeColor = SystemColors.HighlightText;
             dataGridViewCellStyle4.WrapMode = DataGridViewTriState.False;
             DgvSampleDetail.DefaultCellStyle = dataGridViewCellStyle4;
-            DgvSampleDetail.Location = new Point(24, 8);
+            DgvSampleDetail.Location = new Point(9, 8);
             DgvSampleDetail.Name = "DgvSampleDetail";
             DgvSampleDetail.RowHeadersVisible = false;
             DgvSampleDetail.RowHeadersWidth = 82;
-            DgvSampleDetail.Size = new Size(778, 188);
+            DgvSampleDetail.Size = new Size(830, 175);
             DgvSampleDetail.TabIndex = 0;
-            // 
-            // dataGridViewTextBoxColumn1
-            // 
-            dataGridViewTextBoxColumn1.HeaderText = "Sr No";
-            dataGridViewTextBoxColumn1.MinimumWidth = 10;
-            dataGridViewTextBoxColumn1.Name = "dataGridViewTextBoxColumn1";
-            dataGridViewTextBoxColumn1.Width = 200;
-            // 
-            // dataGridViewTextBoxColumn2
-            // 
-            dataGridViewTextBoxColumn2.HeaderText = "Sample Items";
-            dataGridViewTextBoxColumn2.MinimumWidth = 10;
-            dataGridViewTextBoxColumn2.Name = "dataGridViewTextBoxColumn2";
-            dataGridViewTextBoxColumn2.Width = 600;
-            // 
-            // dataGridViewTextBoxColumn3
-            // 
-            dataGridViewTextBoxColumn3.AutoSizeMode = DataGridViewAutoSizeColumnMode.Fill;
-            dataGridViewTextBoxColumn3.HeaderText = "Sample Details";
-            dataGridViewTextBoxColumn3.MinimumWidth = 10;
-            dataGridViewTextBoxColumn3.Name = "dataGridViewTextBoxColumn3";
             // 
             // BtnDelSDetail
             // 
@@ -1090,7 +1053,8 @@ namespace Transformer
             BtnDelSDetail.Depth = 0;
             BtnDelSDetail.HighEmphasis = true;
             BtnDelSDetail.Icon = null;
-            BtnDelSDetail.Location = new Point(823, 53);
+            BtnDelSDetail.Location = new Point(864, 53);
+            BtnDelSDetail.Margin = new Padding(4, 6, 4, 6);
             BtnDelSDetail.MouseState = MaterialSkin.MouseState.HOVER;
             BtnDelSDetail.Name = "BtnDelSDetail";
             BtnDelSDetail.NoAccentTextColor = Color.Empty;
@@ -1109,7 +1073,8 @@ namespace Transformer
             BtnAddSDetail.Depth = 0;
             BtnAddSDetail.HighEmphasis = true;
             BtnAddSDetail.Icon = null;
-            BtnAddSDetail.Location = new Point(823, 23);
+            BtnAddSDetail.Location = new Point(864, 23);
+            BtnAddSDetail.Margin = new Padding(4, 6, 4, 6);
             BtnAddSDetail.MouseState = MaterialSkin.MouseState.HOVER;
             BtnAddSDetail.Name = "BtnAddSDetail";
             BtnAddSDetail.NoAccentTextColor = Color.Empty;
@@ -1176,6 +1141,7 @@ namespace Transformer
             BtnBackImage.HighEmphasis = true;
             BtnBackImage.Icon = null;
             BtnBackImage.Location = new Point(34, 8);
+            BtnBackImage.Margin = new Padding(4, 6, 4, 6);
             BtnBackImage.MouseState = MaterialSkin.MouseState.HOVER;
             BtnBackImage.Name = "BtnBackImage";
             BtnBackImage.NoAccentTextColor = Color.Empty;
@@ -1194,6 +1160,7 @@ namespace Transformer
             BtnCloseImage.HighEmphasis = true;
             BtnCloseImage.Icon = null;
             BtnCloseImage.Location = new Point(120, 8);
+            BtnCloseImage.Margin = new Padding(4, 6, 4, 6);
             BtnCloseImage.MouseState = MaterialSkin.MouseState.HOVER;
             BtnCloseImage.Name = "BtnCloseImage";
             BtnCloseImage.NoAccentTextColor = Color.Empty;
@@ -1212,6 +1179,7 @@ namespace Transformer
             BtnNewImage.HighEmphasis = true;
             BtnNewImage.Icon = null;
             BtnNewImage.Location = new Point(206, 8);
+            BtnNewImage.Margin = new Padding(4, 6, 4, 6);
             BtnNewImage.MouseState = MaterialSkin.MouseState.HOVER;
             BtnNewImage.Name = "BtnNewImage";
             BtnNewImage.NoAccentTextColor = Color.Empty;
@@ -1231,6 +1199,7 @@ namespace Transformer
             BtnNextImage.HighEmphasis = true;
             BtnNextImage.Icon = null;
             BtnNextImage.Location = new Point(499, 8);
+            BtnNextImage.Margin = new Padding(4, 6, 4, 6);
             BtnNextImage.MouseState = MaterialSkin.MouseState.HOVER;
             BtnNextImage.Name = "BtnNextImage";
             BtnNextImage.NoAccentTextColor = Color.Empty;
@@ -1250,6 +1219,7 @@ namespace Transformer
             BtnDeleteImage.HighEmphasis = true;
             BtnDeleteImage.Icon = null;
             BtnDeleteImage.Location = new Point(413, 8);
+            BtnDeleteImage.Margin = new Padding(4, 6, 4, 6);
             BtnDeleteImage.MouseState = MaterialSkin.MouseState.HOVER;
             BtnDeleteImage.Name = "BtnDeleteImage";
             BtnDeleteImage.NoAccentTextColor = Color.Empty;
@@ -1269,6 +1239,7 @@ namespace Transformer
             BtnSaveImage.HighEmphasis = true;
             BtnSaveImage.Icon = null;
             BtnSaveImage.Location = new Point(327, 8);
+            BtnSaveImage.Margin = new Padding(4, 6, 4, 6);
             BtnSaveImage.MouseState = MaterialSkin.MouseState.HOVER;
             BtnSaveImage.Name = "BtnSaveImage";
             BtnSaveImage.NoAccentTextColor = Color.Empty;
@@ -1416,6 +1387,52 @@ namespace Transformer
             LblSrno.Text = "Serial Number";
             LblSrno.TextAlign = ContentAlignment.MiddleLeft;
             // 
+            // dataGridViewTextBoxColumn1
+            // 
+            dataGridViewTextBoxColumn1.HeaderText = "Sr No";
+            dataGridViewTextBoxColumn1.MinimumWidth = 10;
+            dataGridViewTextBoxColumn1.Name = "dataGridViewTextBoxColumn1";
+            // 
+            // dataGridViewTextBoxColumn2
+            // 
+            dataGridViewTextBoxColumn2.HeaderText = "Sample Items";
+            dataGridViewTextBoxColumn2.MinimumWidth = 10;
+            dataGridViewTextBoxColumn2.Name = "dataGridViewTextBoxColumn2";
+            dataGridViewTextBoxColumn2.Width = 500;
+            // 
+            // dataGridViewTextBoxColumn3
+            // 
+            dataGridViewTextBoxColumn3.AutoSizeMode = DataGridViewAutoSizeColumnMode.Fill;
+            dataGridViewTextBoxColumn3.HeaderText = "Sample Details";
+            dataGridViewTextBoxColumn3.MinimumWidth = 10;
+            dataGridViewTextBoxColumn3.Name = "dataGridViewTextBoxColumn3";
+            // 
+            // dataGridViewTextBoxColumn4
+            // 
+            dataGridViewTextBoxColumn4.HeaderText = "Sr No";
+            dataGridViewTextBoxColumn4.MinimumWidth = 10;
+            dataGridViewTextBoxColumn4.Name = "dataGridViewTextBoxColumn4";
+            // 
+            // dataGridViewTextBoxColumn5
+            // 
+            dataGridViewTextBoxColumn5.HeaderText = "CI. No. & Test Specification";
+            dataGridViewTextBoxColumn5.MinimumWidth = 10;
+            dataGridViewTextBoxColumn5.Name = "dataGridViewTextBoxColumn5";
+            dataGridViewTextBoxColumn5.Width = 500;
+            // 
+            // dataGridViewTextBoxColumn6
+            // 
+            dataGridViewTextBoxColumn6.HeaderText = "Particular of Test";
+            dataGridViewTextBoxColumn6.MinimumWidth = 10;
+            dataGridViewTextBoxColumn6.Name = "dataGridViewTextBoxColumn6";
+            // 
+            // dataGridViewCheckBoxColumn1
+            // 
+            dataGridViewCheckBoxColumn1.AutoSizeMode = DataGridViewAutoSizeColumnMode.Fill;
+            dataGridViewCheckBoxColumn1.HeaderText = "Report";
+            dataGridViewCheckBoxColumn1.MinimumWidth = 10;
+            dataGridViewCheckBoxColumn1.Name = "dataGridViewCheckBoxColumn1";
+            // 
             // FrmOtherDetailsNew
             // 
             AutoScaleDimensions = new SizeF(7F, 15F);
@@ -1535,6 +1552,8 @@ namespace Transformer
         private Label LblSrno;
         private Panel panel9;
         private Panel panel10;
+        private DataGridViewTextBoxColumn dataGridViewTextBoxColumn7;
+        private DataGridViewTextBoxColumn dataGridViewTextBoxColumn8;
         private DataGridViewTextBoxColumn dataGridViewTextBoxColumn1;
         private DataGridViewTextBoxColumn dataGridViewTextBoxColumn2;
         private DataGridViewTextBoxColumn dataGridViewTextBoxColumn3;
@@ -1542,8 +1561,6 @@ namespace Transformer
         private DataGridViewTextBoxColumn dataGridViewTextBoxColumn5;
         private DataGridViewTextBoxColumn dataGridViewTextBoxColumn6;
         private DataGridViewCheckBoxColumn dataGridViewCheckBoxColumn1;
-        private DataGridViewTextBoxColumn dataGridViewTextBoxColumn7;
-        private DataGridViewTextBoxColumn dataGridViewTextBoxColumn8;
     }
 }
 

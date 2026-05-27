@@ -220,6 +220,18 @@ namespace Transformer
             LblVG = LblVG ?? new LabelMsg { Visible = false, AutoSize = true, ForeColor = Color.LimeGreen, Font = statusFont, BackColor = Color.Transparent };
             lblmsg2 = lblmsg2 ?? new LabelMsg { Visible = false, Msg = "Test In Progress", AutoSize = true, ForeColor = Color.Red };
 
+            // LV side "Test In Progress" label — positioned below label44 inside pnlLvTests
+            lblmsg3 = lblmsg3 ?? new LabelMsg
+            {
+                Visible  = false,
+                Msg      = "Test In Progress",
+                AutoSize = true,
+                ForeColor = Color.Red,
+                Font     = new Font("Segoe UI", 9F, FontStyle.Bold),
+                Location = new Point(label44.Left, label44.Bottom + 2)
+            };
+            pnlLvTests.Controls.Add(lblmsg3);
+
             // Status labels are parented to the form so they span full width for centering
             foreach (Control lbl in new Control[] { lblTrip1, lblTrip2, lblconnect1, lblconnect2, lblVoltDecreasing, LblVG })
                 this.Controls.Add(lbl);
@@ -6527,10 +6539,6 @@ namespace Transformer
             {
                 if (btnAquire.Text == "Aquire")
                 {
-                    foreach (DataGridViewRow row in dgvWindingResistance.Rows)
-                        foreach (DataGridViewCell cell in row.Cells)
-                            cell.Value = null;
-
                     if (UtilityClass.IsPlcConnected())
                     {
                         string plcIp = UtilityClass.GetConfig("PlcIP");
@@ -6612,7 +6620,9 @@ namespace Transformer
                                 RM.senddata("SET_RANGE", lvCUrrent);
 
                             Thread.Sleep(1000);
-                             timer2.Start();
+                            timer2.Start();
+                            lblmsg3.Visible = true;
+                            lblmsg3.BringToFront();
                             // OnOff -- not found in current project, commented
                             // OnOff = true;
                         }
@@ -6624,6 +6634,7 @@ namespace Transformer
                         // CurrentForm.Name = "";
                         Thread.Sleep(1000);
                         timer2.Stop();
+                        lblmsg3.Visible = false;
                         RM.MSComm1.Close();
                         RM = null;
                         //windingcompleted = true;
@@ -6637,6 +6648,7 @@ namespace Transformer
                     RM.senddata("STOP");
                     // CurrentForm.Name = "" -- not found, commented
                     RM.MSComm1.Close();
+                    lblmsg3.Visible = false;
                     SaveWindingResistanceTestAsync();
                     //windingcompleted = true;
                     workcompleted = true;
@@ -6757,15 +6769,10 @@ namespace Transformer
             dgvWindingResistance.Rows[index].Cells[dgvWindingResistance.CurrentCell.ColumnIndex].Value = Math.Round(Resistance, 3);
         }
 
-        private void button1_Click(object sender, EventArgs e)
+        private void btnVoltageRatioAqu_Click(object sender, EventArgs e)
         {
             try
             {
-
-                foreach (DataGridViewRow row in dgvVoltageRatio.Rows)
-                    foreach (DataGridViewCell cell in row.Cells)
-                        cell.Value = null;
-
                 dgvVoltageRatio.Rows[index].Cells[4].Value = "11000";
                 dgvVoltageRatio.Rows[index].Cells[5].Value = "433";
                 dgvVoltageRatio.Rows[index].Cells[6].Value = "44";
@@ -6782,7 +6789,9 @@ namespace Transformer
 
                 if (Ra.Meter_Connected_ratio)
                 {
-                    button1.Text = "Log";
+                    btnVoltageRatioAqu.Text = "Log";
+                    lblmsg3.Visible = true;
+                    lblmsg3.BringToFront();
                     Ra.senddata1("ACK", VectorGrp, AutoDetection);
 
                     if (Phase_hv == "Single" && !string.IsNullOrEmpty(Ra.UVoltage) && VBVal.Val(Ra.UVoltage) != 0)
@@ -6828,12 +6837,14 @@ namespace Transformer
                     //this.Close();
                 }
 
-                button1.Text = "Aquire";
+                lblmsg3.Visible = false;
+                btnVoltageRatioAqu.Text = "Aquire";
             }
             catch (Exception ex)
             {
+                lblmsg3.Visible = false;
                 MessageBox.Show(ex.Message + " Please Try Again.");
-                _logger.LogError("button1_Click", ex);
+                _logger.LogError("btnVoltageRatioAqu_Click", ex);
             }
         }
         private void SaveLLTestResultAsync(string testType, string result)
@@ -7236,6 +7247,7 @@ namespace Transformer
                 if (IT.ElapsedSeconds >= 59)
                 {
                     timer3.Stop();
+                    lblmsg3.Visible = false;
                     _stopWatchIR.Running = false;
                     _stopWatchIR.Visible = false;
                     IT.senddata("STOP");
@@ -7287,10 +7299,6 @@ namespace Transformer
         {
             if (btnAquireIR.Text == "Aquire")
             {
-                foreach (DataGridViewRow row in dgvInsulationResistance.Rows)
-                    foreach (DataGridViewCell cell in row.Cells)
-                        cell.Value = null;
-
                 MeterTime = 0;
                 MT_metrelstring = string.Empty;
                 if (IT != null) IT.ElapsedSeconds = 0;
@@ -7345,6 +7353,8 @@ namespace Transformer
                         }
                         IT.senddata("READDATA");
                         timer3.Start();
+                        lblmsg3.Visible = true;
+                        lblmsg3.BringToFront();
 
                         // Add stopwatch to LV panel centred (first time only)
                         if (_stopWatchIR.Parent == null)
@@ -7386,6 +7396,7 @@ namespace Transformer
                     timer1.Start();
                     backgroundWorker1.CancelAsync();
                 }
+                lblmsg3.Visible = false;
                 btnAquireIR.Text = "Aquire";
             }
         }
