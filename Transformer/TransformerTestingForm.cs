@@ -7283,7 +7283,7 @@ namespace Transformer
             catch { }
         }
 
-        private async void tbtnAquireIR_Click(object sender, EventArgs e)
+        private async void btnAquireIR_Click(object sender, EventArgs e)
         {
             if (btnAquireIR.Text == "Aquire")
             {
@@ -7303,7 +7303,7 @@ namespace Transformer
 
                 try
                 {
-                    var plcinsulation = new PLCEthernetReadWrite(UtilityClass.GetConfig("PlcIP"));
+                    //var plcinsulation = new PLCEthernetReadWrite(UtilityClass.GetConfig("PlcIP"));
 
                     var instrumentSettings = await _instrumentSettingsService.GetAllInstrumentSettingsAsync();
                     var dtSettings = instrumentSettings?.FirstOrDefault(x => x.IsEnabled && x.InstrumentType == "Insulation Resistance");
@@ -7373,20 +7373,20 @@ namespace Transformer
             }
             else
             {
-                // if (ITnothing == false)
-                // {
-                //     insulationcomplted = true;
-                //     lblmsgSaving.Visible = true;
-                //     lblmsgSaving.BringToFront();
-                //     lblmsgSaving.Text = "Data Saving....";
-                //     await Task.Delay(2000);
-                //     Insulation_Save(this, new EventArgs());
-                //     lblTime.Visible = true;
-                //     lblTime.Text = "Discharging ...";
-                //     timer1.Start();
-                //     backgroundWorker1.CancelAsync();
-                // }
-                // btnAquireIR.Text = "Aquire";
+                if (IT != null)
+                {
+                    insulationcomplted = true;
+                    //lblmsgSaving.Visible = true;
+                    //lblmsgSaving.BringToFront();
+                    //lblmsgSaving.Text = "Data Saving....";
+                    Thread.Sleep(2000);
+                    SaveInsulationTestAsync();
+                    lblTime.Visible = true;
+                    lblTime.Text = "Discharging ...";
+                    timer1.Start();
+                    backgroundWorker1.CancelAsync();
+                }
+                btnAquireIR.Text = "Aquire";
             }
         }
 

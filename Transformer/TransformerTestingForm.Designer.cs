@@ -92,17 +92,6 @@ namespace Transformer
             btnTestingParameter = new MaterialSkin.Controls.MaterialButton();
             pnlStartLVTest = new Panel();
             btnLvStart = new MaterialSkin.Controls.MaterialButton();
-            pnlSelectTest = new Panel();
-            PnlSelectTest1 = new Panel();
-            ChkAll1 = new CheckBox();
-            chkVector_1 = new CheckBox();
-            ChkVoltage = new CheckBox();
-            ChkInsulation = new CheckBox();
-            ChkWinding = new CheckBox();
-            ChkVector = new CheckBox();
-            cmbTapLV = new ComboBox();
-            btnOk = new MaterialSkin.Controls.MaterialButton();
-            Label26_LV = new Label();
             pnlLvTests = new Panel();
             panel1 = new Panel();
             label21 = new Label();
@@ -206,6 +195,17 @@ namespace Transformer
             label23 = new Label();
             label17 = new Label();
             label11 = new Label();
+            pnlSelectTest = new Panel();
+            PnlSelectTest1 = new Panel();
+            ChkAll1 = new CheckBox();
+            chkVector_1 = new CheckBox();
+            ChkVoltage = new CheckBox();
+            ChkInsulation = new CheckBox();
+            ChkWinding = new CheckBox();
+            ChkVector = new CheckBox();
+            cmbTapLV = new ComboBox();
+            btnOk = new MaterialSkin.Controls.MaterialButton();
+            Label26_LV = new Label();
             btnRightSlider = new MaterialSkin.Controls.MaterialButton();
             pnlRight = new Panel();
             btnTestingParameter2 = new MaterialSkin.Controls.MaterialButton();
@@ -451,8 +451,6 @@ namespace Transformer
             splitContainer.SuspendLayout();
             pnlLeft.SuspendLayout();
             pnlStartLVTest.SuspendLayout();
-            pnlSelectTest.SuspendLayout();
-            PnlSelectTest1.SuspendLayout();
             pnlLvTests.SuspendLayout();
             panel1.SuspendLayout();
             ((System.ComponentModel.ISupportInitialize)dgvWindingResistance).BeginInit();
@@ -464,6 +462,8 @@ namespace Transformer
             grpIR.SuspendLayout();
             grpVoltageRatio.SuspendLayout();
             grpWindingResistance.SuspendLayout();
+            pnlSelectTest.SuspendLayout();
+            PnlSelectTest1.SuspendLayout();
             pnlRight.SuspendLayout();
             pnlHV.SuspendLayout();
             panel10.SuspendLayout();
@@ -1100,157 +1100,6 @@ namespace Transformer
             btnLvStart.Type = MaterialSkin.Controls.MaterialButton.MaterialButtonType.Contained;
             btnLvStart.UseAccentColor = false;
             btnLvStart.Click += btnLvStart_Click;
-            // 
-            // pnlSelectTest
-            // 
-            pnlSelectTest.BorderStyle = BorderStyle.FixedSingle;
-            pnlSelectTest.Controls.Add(PnlSelectTest1);
-            pnlSelectTest.Controls.Add(cmbTapLV);
-            pnlSelectTest.Controls.Add(btnOk);
-            pnlSelectTest.Controls.Add(Label26_LV);
-            pnlSelectTest.Location = new Point(34, 145);
-            pnlSelectTest.Margin = new Padding(2, 1, 2, 1);
-            pnlSelectTest.Name = "pnlSelectTest";
-            pnlSelectTest.Size = new Size(428, 248);
-            pnlSelectTest.TabIndex = 42;
-            pnlSelectTest.Visible = false;
-            // 
-            // PnlSelectTest1
-            // 
-            PnlSelectTest1.Controls.Add(ChkAll1);
-            PnlSelectTest1.Controls.Add(chkVector_1);
-            PnlSelectTest1.Controls.Add(ChkVoltage);
-            PnlSelectTest1.Controls.Add(ChkInsulation);
-            PnlSelectTest1.Controls.Add(ChkWinding);
-            PnlSelectTest1.Controls.Add(ChkVector);
-            PnlSelectTest1.Location = new Point(21, 38);
-            PnlSelectTest1.Margin = new Padding(2, 1, 2, 1);
-            PnlSelectTest1.Name = "PnlSelectTest1";
-            PnlSelectTest1.Size = new Size(384, 155);
-            PnlSelectTest1.TabIndex = 32;
-            // 
-            // ChkAll1
-            // 
-            ChkAll1.AutoSize = true;
-            ChkAll1.Checked = true;
-            ChkAll1.CheckState = CheckState.Checked;
-            ChkAll1.Font = new Font("Segoe UI", 9F, FontStyle.Bold);
-            ChkAll1.Location = new Point(5, -3);
-            ChkAll1.Margin = new Padding(2, 1, 2, 1);
-            ChkAll1.Name = "ChkAll1";
-            ChkAll1.Size = new Size(46, 19);
-            ChkAll1.TabIndex = 0;
-            ChkAll1.Text = "ALL";
-            ChkAll1.CheckedChanged += ChkAll1_CheckedChanged;
-            // 
-            // chkVector_1
-            // 
-            chkVector_1.AutoSize = true;
-            chkVector_1.Font = new Font("Segoe UI", 9F, FontStyle.Bold);
-            chkVector_1.Location = new Point(29, 125);
-            chkVector_1.Margin = new Padding(2, 1, 2, 1);
-            chkVector_1.Name = "chkVector_1";
-            chkVector_1.Size = new Size(187, 19);
-            chkVector_1.TabIndex = 4;
-            chkVector_1.Text = "Vector Voltage Displacement";
-            chkVector_1.Visible = false;
-            // 
-            // ChkVoltage
-            // 
-            ChkVoltage.AutoSize = true;
-            ChkVoltage.Checked = true;
-            ChkVoltage.CheckState = CheckState.Checked;
-            ChkVoltage.Font = new Font("Segoe UI", 9F, FontStyle.Bold);
-            ChkVoltage.Location = new Point(29, 50);
-            ChkVoltage.Margin = new Padding(2, 1, 2, 1);
-            ChkVoltage.Name = "ChkVoltage";
-            ChkVoltage.Size = new Size(196, 19);
-            ChkVoltage.TabIndex = 6;
-            ChkVoltage.Text = "Measurement of Voltage Ratio";
-            // 
-            // ChkInsulation
-            // 
-            ChkInsulation.AutoSize = true;
-            ChkInsulation.Checked = true;
-            ChkInsulation.CheckState = CheckState.Checked;
-            ChkInsulation.Font = new Font("Segoe UI", 9F, FontStyle.Bold);
-            ChkInsulation.Location = new Point(29, 100);
-            ChkInsulation.Margin = new Padding(2, 1, 2, 1);
-            ChkInsulation.Name = "ChkInsulation";
-            ChkInsulation.Size = new Size(238, 19);
-            ChkInsulation.TabIndex = 8;
-            ChkInsulation.Text = "Measurement of Insulation Resistance";
-            // 
-            // ChkWinding
-            // 
-            ChkWinding.AutoSize = true;
-            ChkWinding.Checked = true;
-            ChkWinding.CheckState = CheckState.Checked;
-            ChkWinding.Font = new Font("Segoe UI", 9F, FontStyle.Bold);
-            ChkWinding.Location = new Point(29, 25);
-            ChkWinding.Margin = new Padding(2, 1, 2, 1);
-            ChkWinding.Name = "ChkWinding";
-            ChkWinding.Size = new Size(256, 19);
-            ChkWinding.TabIndex = 5;
-            ChkWinding.Text = "Measurement of Winding Resistance Test";
-            ChkWinding.CheckedChanged += ChkWinding_CheckedChanged;
-            // 
-            // ChkVector
-            // 
-            ChkVector.AutoSize = true;
-            ChkVector.Checked = true;
-            ChkVector.CheckState = CheckState.Checked;
-            ChkVector.Font = new Font("Segoe UI", 9F, FontStyle.Bold);
-            ChkVector.Location = new Point(48, 75);
-            ChkVector.Margin = new Padding(2, 1, 2, 1);
-            ChkVector.Name = "ChkVector";
-            ChkVector.Size = new Size(252, 19);
-            ChkVector.TabIndex = 3;
-            ChkVector.Text = "Voltage Group from Voltage Ratio Meter";
-            // 
-            // cmbTapLV
-            // 
-            cmbTapLV.FormattingEnabled = true;
-            cmbTapLV.Location = new Point(194, 8);
-            cmbTapLV.Margin = new Padding(2, 1, 2, 1);
-            cmbTapLV.Name = "cmbTapLV";
-            cmbTapLV.Size = new Size(94, 23);
-            cmbTapLV.TabIndex = 2;
-            cmbTapLV.Visible = false;
-            cmbTapLV.SelectedIndexChanged += cmbTapLV_SelectedIndexChanged;
-            // 
-            // btnOk
-            // 
-            btnOk.AutoSizeMode = AutoSizeMode.GrowAndShrink;
-            btnOk.Density = MaterialSkin.Controls.MaterialButton.MaterialButtonDensity.Default;
-            btnOk.Depth = 0;
-            btnOk.Font = new Font("Segoe UI", 9F, FontStyle.Bold);
-            btnOk.ForeColor = Color.White;
-            btnOk.HighEmphasis = true;
-            btnOk.Icon = null;
-            btnOk.Location = new Point(185, 207);
-            btnOk.Margin = new Padding(3, 2, 3, 2);
-            btnOk.MouseState = MaterialSkin.MouseState.HOVER;
-            btnOk.Name = "btnOk";
-            btnOk.NoAccentTextColor = Color.Empty;
-            btnOk.Size = new Size(64, 36);
-            btnOk.TabIndex = 31;
-            btnOk.Text = "OK";
-            btnOk.Type = MaterialSkin.Controls.MaterialButton.MaterialButtonType.Contained;
-            btnOk.UseAccentColor = false;
-            btnOk.Click += btnOk_Click;
-            // 
-            // Label26_LV
-            // 
-            Label26_LV.AutoSize = true;
-            Label26_LV.Font = new Font("Segoe UI", 9F, FontStyle.Bold);
-            Label26_LV.Location = new Point(127, 10);
-            Label26_LV.Margin = new Padding(2, 0, 2, 0);
-            Label26_LV.Name = "Label26_LV";
-            Label26_LV.Size = new Size(48, 15);
-            Label26_LV.TabIndex = 0;
-            Label26_LV.Text = "Tap No.";
-            Label26_LV.Visible = false;
             // 
             // pnlLvTests
             // 
@@ -1898,7 +1747,7 @@ namespace Transformer
             lblTime.BackColor = Color.Black;
             lblTime.Font = new Font("Arial", 14.25F, FontStyle.Bold);
             lblTime.ForeColor = Color.White;
-            lblTime.Location = new Point(212, 3);
+            lblTime.Location = new Point(175, 3);
             lblTime.Margin = new Padding(2, 0, 2, 0);
             lblTime.Name = "lblTime";
             lblTime.Size = new Size(243, 30);
@@ -2111,6 +1960,7 @@ namespace Transformer
             btnAquireIR.Text = "Aquire";
             btnAquireIR.Type = MaterialSkin.Controls.MaterialButton.MaterialButtonType.Contained;
             btnAquireIR.UseAccentColor = false;
+            btnAquireIR.Click += btnAquireIR_Click;
             // 
             // btnTransfer
             // 
@@ -2602,6 +2452,157 @@ namespace Transformer
             label11.Size = new Size(114, 15);
             label11.TabIndex = 0;
             label11.Text = "Testing Parameters";
+            // 
+            // pnlSelectTest
+            // 
+            pnlSelectTest.BorderStyle = BorderStyle.FixedSingle;
+            pnlSelectTest.Controls.Add(PnlSelectTest1);
+            pnlSelectTest.Controls.Add(cmbTapLV);
+            pnlSelectTest.Controls.Add(btnOk);
+            pnlSelectTest.Controls.Add(Label26_LV);
+            pnlSelectTest.Location = new Point(34, 145);
+            pnlSelectTest.Margin = new Padding(2, 1, 2, 1);
+            pnlSelectTest.Name = "pnlSelectTest";
+            pnlSelectTest.Size = new Size(428, 248);
+            pnlSelectTest.TabIndex = 42;
+            pnlSelectTest.Visible = false;
+            // 
+            // PnlSelectTest1
+            // 
+            PnlSelectTest1.Controls.Add(ChkAll1);
+            PnlSelectTest1.Controls.Add(chkVector_1);
+            PnlSelectTest1.Controls.Add(ChkVoltage);
+            PnlSelectTest1.Controls.Add(ChkInsulation);
+            PnlSelectTest1.Controls.Add(ChkWinding);
+            PnlSelectTest1.Controls.Add(ChkVector);
+            PnlSelectTest1.Location = new Point(21, 38);
+            PnlSelectTest1.Margin = new Padding(2, 1, 2, 1);
+            PnlSelectTest1.Name = "PnlSelectTest1";
+            PnlSelectTest1.Size = new Size(384, 155);
+            PnlSelectTest1.TabIndex = 32;
+            // 
+            // ChkAll1
+            // 
+            ChkAll1.AutoSize = true;
+            ChkAll1.Checked = true;
+            ChkAll1.CheckState = CheckState.Checked;
+            ChkAll1.Font = new Font("Segoe UI", 9F, FontStyle.Bold);
+            ChkAll1.Location = new Point(5, -3);
+            ChkAll1.Margin = new Padding(2, 1, 2, 1);
+            ChkAll1.Name = "ChkAll1";
+            ChkAll1.Size = new Size(46, 19);
+            ChkAll1.TabIndex = 0;
+            ChkAll1.Text = "ALL";
+            ChkAll1.CheckedChanged += ChkAll1_CheckedChanged;
+            // 
+            // chkVector_1
+            // 
+            chkVector_1.AutoSize = true;
+            chkVector_1.Font = new Font("Segoe UI", 9F, FontStyle.Bold);
+            chkVector_1.Location = new Point(29, 125);
+            chkVector_1.Margin = new Padding(2, 1, 2, 1);
+            chkVector_1.Name = "chkVector_1";
+            chkVector_1.Size = new Size(187, 19);
+            chkVector_1.TabIndex = 4;
+            chkVector_1.Text = "Vector Voltage Displacement";
+            chkVector_1.Visible = false;
+            // 
+            // ChkVoltage
+            // 
+            ChkVoltage.AutoSize = true;
+            ChkVoltage.Checked = true;
+            ChkVoltage.CheckState = CheckState.Checked;
+            ChkVoltage.Font = new Font("Segoe UI", 9F, FontStyle.Bold);
+            ChkVoltage.Location = new Point(29, 50);
+            ChkVoltage.Margin = new Padding(2, 1, 2, 1);
+            ChkVoltage.Name = "ChkVoltage";
+            ChkVoltage.Size = new Size(196, 19);
+            ChkVoltage.TabIndex = 6;
+            ChkVoltage.Text = "Measurement of Voltage Ratio";
+            // 
+            // ChkInsulation
+            // 
+            ChkInsulation.AutoSize = true;
+            ChkInsulation.Checked = true;
+            ChkInsulation.CheckState = CheckState.Checked;
+            ChkInsulation.Font = new Font("Segoe UI", 9F, FontStyle.Bold);
+            ChkInsulation.Location = new Point(29, 100);
+            ChkInsulation.Margin = new Padding(2, 1, 2, 1);
+            ChkInsulation.Name = "ChkInsulation";
+            ChkInsulation.Size = new Size(238, 19);
+            ChkInsulation.TabIndex = 8;
+            ChkInsulation.Text = "Measurement of Insulation Resistance";
+            // 
+            // ChkWinding
+            // 
+            ChkWinding.AutoSize = true;
+            ChkWinding.Checked = true;
+            ChkWinding.CheckState = CheckState.Checked;
+            ChkWinding.Font = new Font("Segoe UI", 9F, FontStyle.Bold);
+            ChkWinding.Location = new Point(29, 25);
+            ChkWinding.Margin = new Padding(2, 1, 2, 1);
+            ChkWinding.Name = "ChkWinding";
+            ChkWinding.Size = new Size(256, 19);
+            ChkWinding.TabIndex = 5;
+            ChkWinding.Text = "Measurement of Winding Resistance Test";
+            ChkWinding.CheckedChanged += ChkWinding_CheckedChanged;
+            // 
+            // ChkVector
+            // 
+            ChkVector.AutoSize = true;
+            ChkVector.Checked = true;
+            ChkVector.CheckState = CheckState.Checked;
+            ChkVector.Font = new Font("Segoe UI", 9F, FontStyle.Bold);
+            ChkVector.Location = new Point(48, 75);
+            ChkVector.Margin = new Padding(2, 1, 2, 1);
+            ChkVector.Name = "ChkVector";
+            ChkVector.Size = new Size(252, 19);
+            ChkVector.TabIndex = 3;
+            ChkVector.Text = "Voltage Group from Voltage Ratio Meter";
+            // 
+            // cmbTapLV
+            // 
+            cmbTapLV.FormattingEnabled = true;
+            cmbTapLV.Location = new Point(194, 8);
+            cmbTapLV.Margin = new Padding(2, 1, 2, 1);
+            cmbTapLV.Name = "cmbTapLV";
+            cmbTapLV.Size = new Size(94, 23);
+            cmbTapLV.TabIndex = 2;
+            cmbTapLV.Visible = false;
+            cmbTapLV.SelectedIndexChanged += cmbTapLV_SelectedIndexChanged;
+            // 
+            // btnOk
+            // 
+            btnOk.AutoSizeMode = AutoSizeMode.GrowAndShrink;
+            btnOk.Density = MaterialSkin.Controls.MaterialButton.MaterialButtonDensity.Default;
+            btnOk.Depth = 0;
+            btnOk.Font = new Font("Segoe UI", 9F, FontStyle.Bold);
+            btnOk.ForeColor = Color.White;
+            btnOk.HighEmphasis = true;
+            btnOk.Icon = null;
+            btnOk.Location = new Point(185, 207);
+            btnOk.Margin = new Padding(3, 2, 3, 2);
+            btnOk.MouseState = MaterialSkin.MouseState.HOVER;
+            btnOk.Name = "btnOk";
+            btnOk.NoAccentTextColor = Color.Empty;
+            btnOk.Size = new Size(64, 36);
+            btnOk.TabIndex = 31;
+            btnOk.Text = "OK";
+            btnOk.Type = MaterialSkin.Controls.MaterialButton.MaterialButtonType.Contained;
+            btnOk.UseAccentColor = false;
+            btnOk.Click += btnOk_Click;
+            // 
+            // Label26_LV
+            // 
+            Label26_LV.AutoSize = true;
+            Label26_LV.Font = new Font("Segoe UI", 9F, FontStyle.Bold);
+            Label26_LV.Location = new Point(127, 10);
+            Label26_LV.Margin = new Padding(2, 0, 2, 0);
+            Label26_LV.Name = "Label26_LV";
+            Label26_LV.Size = new Size(48, 15);
+            Label26_LV.TabIndex = 0;
+            Label26_LV.Text = "Tap No.";
+            Label26_LV.Visible = false;
             // 
             // btnRightSlider
             // 
@@ -5526,10 +5527,6 @@ namespace Transformer
             pnlLeft.PerformLayout();
             pnlStartLVTest.ResumeLayout(false);
             pnlStartLVTest.PerformLayout();
-            pnlSelectTest.ResumeLayout(false);
-            pnlSelectTest.PerformLayout();
-            PnlSelectTest1.ResumeLayout(false);
-            PnlSelectTest1.PerformLayout();
             pnlLvTests.ResumeLayout(false);
             pnlLvTests.PerformLayout();
             panel1.ResumeLayout(false);
@@ -5549,6 +5546,10 @@ namespace Transformer
             grpVoltageRatio.PerformLayout();
             grpWindingResistance.ResumeLayout(false);
             grpWindingResistance.PerformLayout();
+            pnlSelectTest.ResumeLayout(false);
+            pnlSelectTest.PerformLayout();
+            PnlSelectTest1.ResumeLayout(false);
+            PnlSelectTest1.PerformLayout();
             pnlRight.ResumeLayout(false);
             pnlHV.ResumeLayout(false);
             pnlHV.PerformLayout();
