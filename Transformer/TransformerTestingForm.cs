@@ -210,13 +210,13 @@ namespace Transformer
             SetupMaterialDesign();
             var statusFont = new Font("Segoe UI", 13F, FontStyle.Bold);
 
-            lblTrip1         = lblTrip1         ?? new LabelMsg { Visible = false, Msg = "⚠ Emergency Stopped",       AutoSize = true, ForeColor = Color.Red,        Font = statusFont, BackColor = Color.Transparent };
-            lblTrip2         = lblTrip2         ?? new LabelMsg { Visible = false, Msg = "⚠ Emergency Stopped",       AutoSize = true, ForeColor = Color.OrangeRed,   Font = statusFont, BackColor = Color.Transparent };
-            lblconnect1      = lblconnect1      ?? new LabelMsg { Visible = false,                                     AutoSize = true, ForeColor = Color.DarkOrange,  Font = statusFont, BackColor = Color.Transparent };
-            lblconnect2      = lblconnect2      ?? new LabelMsg { Visible = false,                                     AutoSize = true, ForeColor = Color.Orange,      Font = statusFont, BackColor = Color.Transparent };
-            lblVoltDecreasing= lblVoltDecreasing?? new LabelMsg { Visible = false,                                     AutoSize = true, ForeColor = Color.Yellow,      Font = statusFont, BackColor = Color.Transparent };
-            LblVG            = LblVG            ?? new LabelMsg { Visible = false,                                     AutoSize = true, ForeColor = Color.LimeGreen,   Font = statusFont, BackColor = Color.Transparent };
-            lblmsg2          = lblmsg2          ?? new LabelMsg { Visible = false, Msg = "Test In Progress",           AutoSize = true, ForeColor = Color.Red };
+            lblTrip1 = lblTrip1 ?? new LabelMsg { Visible = false, Msg = "⚠ Emergency Stopped", AutoSize = true, ForeColor = Color.Red, Font = statusFont, BackColor = Color.Transparent };
+            lblTrip2 = lblTrip2 ?? new LabelMsg { Visible = false, Msg = "⚠ Emergency Stopped", AutoSize = true, ForeColor = Color.OrangeRed, Font = statusFont, BackColor = Color.Transparent };
+            lblconnect1 = lblconnect1 ?? new LabelMsg { Visible = false, AutoSize = true, ForeColor = Color.DarkOrange, Font = statusFont, BackColor = Color.Transparent };
+            lblconnect2 = lblconnect2 ?? new LabelMsg { Visible = false, AutoSize = true, ForeColor = Color.Orange, Font = statusFont, BackColor = Color.Transparent };
+            lblVoltDecreasing = lblVoltDecreasing ?? new LabelMsg { Visible = false, AutoSize = true, ForeColor = Color.Yellow, Font = statusFont, BackColor = Color.Transparent };
+            LblVG = LblVG ?? new LabelMsg { Visible = false, AutoSize = true, ForeColor = Color.LimeGreen, Font = statusFont, BackColor = Color.Transparent };
+            lblmsg2 = lblmsg2 ?? new LabelMsg { Visible = false, Msg = "Test In Progress", AutoSize = true, ForeColor = Color.Red };
 
             // Status labels are parented to the form so they span full width for centering
             foreach (Control lbl in new Control[] { lblTrip1, lblTrip2, lblconnect1, lblconnect2, lblVoltDecreasing, LblVG })
@@ -242,21 +242,21 @@ namespace Transformer
             {
                 // Convert pnlHV top-left to form client coordinates
                 Point hvOrigin = this.PointToClient(pnlHV.PointToScreen(Point.Empty));
-                int startY  = hvOrigin.Y + 10;
+                int startY = hvOrigin.Y + 10;
                 int centerX = this.ClientSize.Width / 2;
-                int rowH    = 40;
+                int rowH = 40;
 
                 void CenterLabel(Control lbl, int row)
                 {
                     lbl.Location = new Point(centerX - lbl.Width / 2, startY + row * rowH);
                 }
 
-                CenterLabel(lblTrip1,          0);
-                CenterLabel(lblTrip2,          1);
-                CenterLabel(lblconnect1,       2);
-                CenterLabel(lblconnect2,       3);
+                CenterLabel(lblTrip1, 0);
+                CenterLabel(lblTrip2, 1);
+                CenterLabel(lblconnect1, 2);
+                CenterLabel(lblconnect2, 3);
                 CenterLabel(lblVoltDecreasing, 4);
-                CenterLabel(LblVG,             5);
+                CenterLabel(LblVG, 5);
 
                 // lblmsg2 stays below label120 inside pnlHV
                 lblmsg2.Location = new Point(label120.Left, label120.Bottom);
@@ -7035,7 +7035,7 @@ namespace Transformer
                     {
                         await Load_NLLData();
                         _nllCts = new CancellationTokenSource();
-                          await Task.Run(() => TimerPLC_TickNLL(_nllCts.Token), _nllCts.Token);
+                        await Task.Run(() => TimerPLC_TickNLL(_nllCts.Token), _nllCts.Token);
                     }
                     catch (Exception ex)
                     {
@@ -7195,30 +7195,13 @@ namespace Transformer
                 if (MeterTime >= 59)
                 {
                     timer3.Stop();
-                    //string str = MSComm1.ReadLine(); // Required by Ankush but not in use
                     IT.senddata("STOP");
                     System.Threading.Thread.Sleep(1000);
                     IT.senddata("READOFF");
-                    buff1 = MT_metrelstring.Split(' ')[0];
-                    Volt1 = VBVal.Val(buff1);
-                    // Label8.Text = MT_metrelstring;
-                    // MSComm1.Close();
 
-                    if (MT_metrelstring.Contains(" T#"))
-                        _iunit = "TeraOhms";
-                    else if (MT_metrelstring.Contains(" G#"))
-                        _iunit = "GigaOhms";
-                    else if (MT_metrelstring.Contains(" M#"))
-                        _iunit = "MegaOhms";
-                    else if (MT_metrelstring.Contains(" K#"))
-                        _iunit = "KiloOhms";
-                    else
-                        _iunit = "GigaOhms";
-
-                    if (_iunit == "TeraOhms") Volt1 = Volt1 * 1000000;
-                    else if (_iunit == "GigaOhms") Volt1 = Volt1 * 1000;
-                    else if (_iunit == "MegaOhms") Volt1 = Volt1;
-                    else if (_iunit == "KiloOhms") Volt1 = Volt1 / 1000;
+                    // Read final value directly from InsulationTester — unit conversion already applied inside IT
+                    Volt1 = IT.InsVolt;
+                    _iunit = IT.IUnit ?? "GigaOhms";
 
                     if (dgvInsulationResistance.Rows.Count > dgvindex1 && dgvInsulationResistance.CurrentCell != null)
                         dgvInsulationResistance.Rows[dgvindex1].Cells[dgvInsulationResistance.CurrentCell.ColumnIndex].Value = Volt1;
@@ -7234,12 +7217,11 @@ namespace Transformer
                 }
                 else
                 {
-                    // MT_metrelstring = MSComm1.ReadLine();
-                    // string str = MT_metrelstring.Split(';')[2];
-                    // MeterTime = int.Parse(str.Split(':')[1]);
-                    // Label8.Text = MT_metrelstring;
-                    // buff1 = MT_metrelstring.Split(' ')[0];
-                    // Volt1 = VBVal.Val(buff1);
+                    // Increment elapsed-second counter (timer interval = 1000 ms)
+                    MeterTime++;
+                    // InsulationTester.DataReceived already parsed the serial data and stored the
+                    // unit-converted value in InsVolt — read it directly, no MSComm1 call needed here.
+                    Volt1 = IT.InsVolt;
                     if (dgvInsulationResistance.Rows.Count > 0 && dgvInsulationResistance.CurrentCell != null)
                         dgvInsulationResistance.Rows[0].Cells[dgvInsulationResistance.CurrentCell.ColumnIndex].Value = Volt1;
                 }
@@ -7281,7 +7263,7 @@ namespace Transformer
 
                 try
                 {
-                    var plcinsulation = new PLCEthernetReadWrite(UtilityClass.GetConfig("PlcIP"));
+                    //var plcinsulation = new PLCEthernetReadWrite(UtilityClass.GetConfig("PlcIP"));
 
                     var instrumentSettings = await _instrumentSettingsService.GetAllInstrumentSettingsAsync();
                     var dtSettings = instrumentSettings?.FirstOrDefault(x => x.IsEnabled && x.InstrumentType == "Insulation Resistance");
@@ -7296,7 +7278,7 @@ namespace Transformer
                     }
 
                     // ITnothing = false;
-                    await Task.Delay(1000);
+                    Thread.Sleep(1000);
 
                     if (instid == 3) // METREL
                     {
@@ -7331,20 +7313,20 @@ namespace Transformer
             }
             else
             {
-                // if (ITnothing == false)
-                // {
-                //     insulationcomplted = true;
-                //     lblmsgSaving.Visible = true;
-                //     lblmsgSaving.BringToFront();
-                //     lblmsgSaving.Text = "Data Saving....";
-                //     await Task.Delay(2000);
-                //     Insulation_Save(this, new EventArgs());
-                //     lblTime.Visible = true;
-                //     lblTime.Text = "Discharging ...";
-                //     timer1.Start();
-                //     backgroundWorker1.CancelAsync();
-                // }
-                // btnAquireIR.Text = "Aquire";
+                if (IT != null)
+                {
+                    insulationcomplted = true;
+                    //lblmsgSaving.Visible = true;
+                    //lblmsgSaving.BringToFront();
+                    //lblmsgSaving.Text = "Data Saving....";
+                    Thread.Sleep(2000);
+                    SaveInsulationTestAsync();
+                    lblTime.Visible = true;
+                    lblTime.Text = "Discharging ...";
+                    timer1.Start();
+                    backgroundWorker1.CancelAsync();
+                }
+                btnAquireIR.Text = "Aquire";
             }
         }
 

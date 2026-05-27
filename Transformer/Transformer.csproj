@@ -94,9 +94,6 @@
   </ItemGroup>
 
   <ItemGroup>
-    <Reference Include="Communication">
-      <HintPath>..\COMMUNICATION\bin\Debug\net8.0-windows\Communication.dll</HintPath>
-    </Reference>
     <Reference Include="ModComTCP">
       <HintPath>bin\Debug\net8.0-windows\ModComTCP.dll</HintPath>
     </Reference>
