@@ -5840,12 +5840,6 @@ namespace Transformer
         private Panel PnlHvSelectedTest2;
         private CheckBox ChkHV;
         private System.Windows.Forms.Timer timer1;
-        private LabelMsg lblconnect2;
-        private LabelMsg lblVoltDecreasing;
-        private LabelMsg lblTrip2;
-        private LabelMsg lblTrip1;
-        private LabelMsg lblconnect1;
-        private LabelMsg LblVG;
         private Label LblMsg;
         private System.ComponentModel.BackgroundWorker backgroundWorker1;
         private Panel panel9;

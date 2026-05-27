@@ -158,6 +158,7 @@ namespace Transformer
         private int dgvindex1 = 0;
         private readonly StopWatch _stopWatchIR = new StopWatch();
         private Label _lblLvStatus;
+        private Label _lblHvStatus;
         private double frq;
         private double secRatedVol;
         private double voltagetrip_U;
@@ -210,16 +211,6 @@ namespace Transformer
         {
             InitializeComponent();
             SetupMaterialDesign();
-            var statusFont = new Font("Segoe UI", 13F, FontStyle.Bold);
-
-            lblTrip1 = lblTrip1 ?? new LabelMsg { Visible = false, Msg = "⚠ Emergency Stopped", AutoSize = true, ForeColor = Color.Red, Font = statusFont, BackColor = Color.Transparent };
-            lblTrip2 = lblTrip2 ?? new LabelMsg { Visible = false, Msg = "⚠ Emergency Stopped", AutoSize = true, ForeColor = Color.OrangeRed, Font = statusFont, BackColor = Color.Transparent };
-            lblconnect1 = lblconnect1 ?? new LabelMsg { Visible = false, AutoSize = true, ForeColor = Color.DarkOrange, Font = statusFont, BackColor = Color.Transparent };
-            lblconnect2 = lblconnect2 ?? new LabelMsg { Visible = false, AutoSize = true, ForeColor = Color.Orange, Font = statusFont, BackColor = Color.Transparent };
-            lblVoltDecreasing = lblVoltDecreasing ?? new LabelMsg { Visible = false, AutoSize = true, ForeColor = Color.Yellow, Font = statusFont, BackColor = Color.Transparent };
-            LblVG = LblVG ?? new LabelMsg { Visible = false, AutoSize = true, ForeColor = Color.LimeGreen, Font = statusFont, BackColor = Color.Transparent };
-            lblmsg2 = lblmsg2 ?? new LabelMsg { Visible = false, Msg = "Test In Progress", AutoSize = true, ForeColor = Color.Red };
-
             // LV side "Test In Progress" label — positioned below label44 inside pnlLvTests
             lblmsg3 = lblmsg3 ?? new LabelMsg
             {
@@ -232,9 +223,18 @@ namespace Transformer
             };
             pnlLvTests.Controls.Add(lblmsg3);
 
-            // Status labels are parented to the form so they span full width for centering
-            foreach (Control lbl in new Control[] { lblTrip1, lblTrip2, lblconnect1, lblconnect2, lblVoltDecreasing, LblVG })
-                this.Controls.Add(lbl);
+            // "Test In Progress" indicator — lives inside pnlHV, shown for the full duration of NLL/LL/IOVT/HV tests
+            lblmsg2 = lblmsg2 ?? new LabelMsg
+            {
+                Visible   = false,
+                Msg       = "Test In Progress",
+                AutoSize  = false,
+                Size      = new Size(200, 28),
+                Location  = new Point(label120.Left, label120.Bottom + 2),
+                Font      = new Font("Segoe UI", 9F, FontStyle.Bold),
+                ForeColor = Color.Red,
+                TextAlign = ContentAlignment.MiddleLeft
+            };
             pnlHV.Controls.Add(lblmsg2);
 
             // Failure label shown on Test Selection screen when an HV test aborts with an exception
@@ -251,33 +251,6 @@ namespace Transformer
             };
             pnlRight.Controls.Add(lblHvTestFailed);
             lblHvTestFailed.BringToFront();
-
-            this.Load += (_, __) =>
-            {
-                // Convert pnlHV top-left to form client coordinates
-                Point hvOrigin = this.PointToClient(pnlHV.PointToScreen(Point.Empty));
-                int startY = hvOrigin.Y + 10;
-                int centerX = this.ClientSize.Width / 2;
-                int rowH = 40;
-
-                void CenterLabel(Control lbl, int row)
-                {
-                    lbl.Location = new Point(centerX - lbl.Width / 2, startY + row * rowH);
-                }
-
-                CenterLabel(lblTrip1, 0);
-                CenterLabel(lblTrip2, 1);
-                CenterLabel(lblconnect1, 2);
-                CenterLabel(lblconnect2, 3);
-                CenterLabel(lblVoltDecreasing, 4);
-                CenterLabel(LblVG, 5);
-
-                // lblmsg2 stays below label120 inside pnlHV
-                lblmsg2.Location = new Point(label120.Left, label120.Bottom);
-
-                foreach (Control c in new Control[] { lblTrip1, lblTrip2, lblconnect1, lblconnect2, lblVoltDecreasing, LblVG, lblmsg2 })
-                    c.BringToFront();
-            };
 
             _transformerService = transformerService;
             _masterDataService = masterDataService;
@@ -748,9 +721,6 @@ namespace Transformer
                 GlobalState._TestNo1 = 0;
                 GlobalState._TestNo2 = 0;
 
-                lblTrip1.Msg = "Emergency Stopped";
-                lblTrip2.Msg = "Emergency Stopped";
-
                 //timer1.Enabled = true;
                 //backgroundWorker1.RunWorkerAsync();
 
@@ -997,6 +967,34 @@ namespace Transformer
         {
             await Task.Delay(delayMs);
             if (_lblLvStatus != null) _lblLvStatus.Visible = false;
+        }
+
+        private void ShowHvStatus(string text, Color backColor)
+        {
+            if (_lblHvStatus == null)
+            {
+                _lblHvStatus = new Label
+                {
+                    AutoSize  = false,
+                    Size      = new Size(320, 34),
+                    Location  = new Point(10, 10),
+                    Font      = new Font("Segoe UI", 11F, FontStyle.Bold),
+                    TextAlign = ContentAlignment.MiddleCenter,
+                    ForeColor = Color.White,
+                    Visible   = false
+                };
+                pnlHV.Controls.Add(_lblHvStatus);
+            }
+            _lblHvStatus.Text      = text;
+            _lblHvStatus.BackColor = backColor;
+            _lblHvStatus.Visible   = true;
+            _lblHvStatus.BringToFront();
+        }
+
+        private void HideHvStatus()
+        {
+            if (_lblHvStatus != null)
+                _lblHvStatus.Visible = false;
         }
 
         private async Task SaveWindingResistanceTestAsync()
@@ -1568,6 +1566,7 @@ namespace Transformer
                     plcload.modcom.TCPClose();
                     plcload = null;
                     lblmsg2.Visible = true;
+                    lblmsg2.Start = true;
                 }
                 formloaded = true;
             }
@@ -4371,46 +4370,20 @@ namespace Transformer
         {
             try
             {
-                // --- 1. Emergency Stop Logic ---
+                // --- 1. Emergency Stop / Connection Status ---
                 if (emer)
                 {
-                    lblTrip1.Msg = "Emergency Stopped";
-                    lblTrip2.Msg = "Emergency Stopped";
-
-                    if (lblTrip1 != null && !lblTrip1.Start)
-                    {
-                        lblTrip1.Visible = true;
-                        lblTrip1.Start = true;
-                        pnlHvTestParameters.Visible = false;
-                        GrpSelectHV.Visible = false;
-                    }
-                    if (lblTrip2 != null && !lblTrip2.Start)
-                    {
-                        lblTrip2.Visible = true;
-                        lblTrip2.Start = true;
-                        pnlHvTestParameters.Visible = false;
-                        GrpSelectHV.Visible = false;
-                    }
-
-                    if (lblconnect1 != null) lblconnect1.Visible = false;
-                    if (lblconnect2 != null) lblconnect2.Visible = false;
+                    ShowHvStatus("⚠ Emergency Stopped", Color.Red);
+                    pnlHvTestParameters.Visible = false;
+                    GrpSelectHV.Visible = false;
+                }
+                else if (_con1 || _con2)
+                {
+                    ShowHvStatus("Connection Open", Color.DarkOrange);
                 }
                 else
                 {
-                    if (lblTrip1 != null && lblTrip1.Start)
-                    {
-                        lblTrip1.Visible = false;
-                        lblTrip1.Start = false;
-                    }
-                    if (lblTrip2 != null && lblTrip2.Start)
-                    {
-                        lblTrip2.Visible = false;
-                        lblTrip2.Start = false;
-                    }
-
-                    // Connection Label Logic (Simplified)
-                    UpdateConnectionLabel(lblconnect1, _con1);
-                    UpdateConnectionLabel(lblconnect2, _con2);
+                    HideHvStatus();
                 }
 
                 // --- 2. Meter & Panel Status ---
@@ -4442,10 +4415,7 @@ namespace Transformer
                 else if (_system_curr) { errorMsg = "System Over Current Trip"; }
                 else if (_system_Volt_Decreasing)
                 {
-                    // VB: short-circuits remaining trip checks when voltage is decreasing
-                    lblVoltDecreasing.Msg = "Decreasing Voltage......";
-                    lblVoltDecreasing.Visible = true;
-                    lblVoltDecreasing.BringToFront();
+                    ShowHvStatus("Decreasing Voltage......", Color.DarkOrange);
                     return;
                 }
                 else if (_system_over_temp) { errorMsg = "External Emergency Pressed"; }
@@ -4469,7 +4439,7 @@ namespace Transformer
                     shouldDisable = false;
                 }
 
-                lblVoltDecreasing.Visible = false;
+                HideHvStatus();
 
                 // --- 4. Apply UI Updates ---
                 if (!string.IsNullOrEmpty(errorMsg))
@@ -4492,23 +4462,6 @@ namespace Transformer
             }
         }
 
-
-        // Helper method for connection labels
-        private void UpdateConnectionLabel(LabelMsg lbl, bool isConnected)
-        {
-            if (lbl == null) return;
-            if (isConnected && !lbl.Visible)
-            {
-                lbl.Msg = "Connection Open";
-                lbl.Start = true;
-                lbl.Visible = true;
-            }
-            else if (!isConnected && lbl.Visible)
-            {
-                lbl.Start = false;
-                lbl.Visible = false;
-            }
-        }
 
         private void btnSelectTestHv_Click(object sender, EventArgs e)
         {
@@ -7440,7 +7393,7 @@ namespace Transformer
                             _stopWatch1.IsCompleted = false;
                         }
 
-                        if (lblTrip2 != null) lblTrip2.Visible = false;
+                        HideHvStatus();
 
                         if (splitContainer?.Panel2 != null)
                             splitContainer.Panel2.AutoScrollPosition = new System.Drawing.Point(0, 500);
@@ -7471,6 +7424,7 @@ namespace Transformer
                                 cmbHVsrno.Enabled = true;
                                 cmbHVsrno.Enabled = true;
 
+                                lblmsg2.Start = false;
                                 lblmsg2.Visible = false;
                                 k = 0;
                             }
