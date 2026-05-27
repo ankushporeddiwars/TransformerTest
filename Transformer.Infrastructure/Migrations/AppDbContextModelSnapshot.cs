@@ -4339,6 +4339,18 @@ namespace Transformer.Infrastructure.Migrations
                     b.Property<DateTime>("CreatedDate")
                         .HasColumnType("datetime2");
 
+                    b.Property<decimal?>("Ct1")
+                        .HasColumnType("decimal(18,4)");
+
+                    b.Property<decimal?>("Ct2")
+                        .HasColumnType("decimal(18,4)");
+
+                    b.Property<decimal?>("Ct3")
+                        .HasColumnType("decimal(18,4)");
+
+                    b.Property<decimal?>("OtiReading1")
+                        .HasColumnType("decimal(18,4)");
+
                     b.Property<decimal>("PowerKW")
                         .HasColumnType("decimal(18,4)");
 
@@ -4379,6 +4391,18 @@ namespace Transformer.Infrastructure.Migrations
                     b.Property<decimal?>("TopOilTemperature3")
                         .HasColumnType("decimal(18,4)");
 
+                    b.Property<decimal?>("Vrms")
+                        .HasColumnType("decimal(18,4)");
+
+                    b.Property<decimal?>("W1")
+                        .HasColumnType("decimal(18,4)");
+
+                    b.Property<decimal?>("W2")
+                        .HasColumnType("decimal(18,4)");
+
+                    b.Property<decimal?>("W3")
+                        .HasColumnType("decimal(18,4)");
+
                     b.Property<decimal?>("WaterInletTemp1")
                         .HasColumnType("decimal(18,4)");
 
@@ -4389,6 +4413,28 @@ namespace Transformer.Infrastructure.Migrations
                         .HasColumnType("decimal(18,4)");
 
                     b.Property<decimal?>("WaterOutletTemp2")
+                        .HasColumnType("decimal(18,4)");
+
+                    b.Property<string>("WindingLabel")
+                        .HasMaxLength(200)
+                        .HasColumnType("nvarchar(200)");
+
+                    b.Property<decimal?>("WtiReading1")
+                        .HasColumnType("decimal(18,4)");
+
+                    b.Property<decimal?>("WtiReading2")
+                        .HasColumnType("decimal(18,4)");
+
+                    b.Property<decimal?>("WtiReading3")
+                        .HasColumnType("decimal(18,4)");
+
+                    b.Property<decimal?>("WtiReading4")
+                        .HasColumnType("decimal(18,4)");
+
+                    b.Property<decimal?>("WtiReading5")
+                        .HasColumnType("decimal(18,4)");
+
+                    b.Property<decimal?>("WtiReading6")
                         .HasColumnType("decimal(18,4)");
 
                     b.HasKey("Id");

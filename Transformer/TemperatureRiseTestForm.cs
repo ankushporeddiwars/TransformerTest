@@ -272,6 +272,7 @@ namespace Transformer
             BtnCancelChannel.Click += BtnCancelChannel_Click;
 
             // Row management — Tab 1
+            BtnDelete1.Click += BtnDelete1_Click;
             BtnAddRow1.Click += BtnAddRow1_Click;
             //BtnDiagram.Click += BtnDiagram_Click;       // hidden — see HideUnusedControls
             dgTrt.Paint += DgTrt_Paint;
@@ -339,6 +340,9 @@ namespace Transformer
             check7.CheckedChanged += check7_CheckedChanged;
             chkauto.CheckedChanged += chkauto_CheckedChanged;
             dgTrt2.RowsAdded += DgTrt2_RowsAdded;
+            dgTrt2.CellEnter += DgTrt2_CellEnter;      // VB line 718 — skip read-only cells
+            dgTrt3.CellEnter += DgTrt3_CellEnter;      // VB line 752 — no-op log
+            dgTrt.KeyUp += DgTrt_KeyUp;                // VB line 756 — Shift-key column range
 
             // Phase radio buttons (panel3 inside grpHeader2)
             Opt1.CheckedChanged += Opt1_CheckedChanged;
@@ -740,14 +744,22 @@ namespace Transformer
         {
             _intervalFlag = true;
 
+            // Suppress events for the entire population to avoid cascading resets.
+            // Without this, PopulateFromTransformerTestAsync fires cmbSupply_SelectedIndexChanged
+            // (which overwrites SC) and cmbCooling_SelectedIndexChanged (which may abort early).
+            _boolFormLoad = false;
+
             // Transformer-level defaults first (winding names, rated values, etc.)
             await PopulateFromTransformerTestAsync();
 
-            // Override every saved field with TRT-stored values
+            // Override supply / SC / cooling from the saved header
             cmbSupply.Text = header.SupplyWinding;
-            cmbShortCircuit.Text = header.ShortCircuitWinding;
-            _selectedShortCircuit = header.ShortCircuitWinding;
+            FillShortCircuitCombo(header.SupplyWinding, header.ShortCircuitWinding);
+            cmbCooling.Items.Clear();
+            FillCoolingCombo();
             cmbCooling.Text = header.CoolingType;
+            _boolFormLoad = true;
+            _selectedShortCircuit = header.ShortCircuitWinding;
             cmbTap.Text = header.TapPosition;
 
             if (header.RatedCurrent > 0)
@@ -840,7 +852,26 @@ namespace Transformer
         private async Task SetFreshFormDefaultsAsync()
         {
             _intervalFlag = false;
+
+            // Suppress events: PopulateFromTransformerTestAsync may fire supply/cooling events
+            // that cascade into "Select Short Circuit first" guards if SC isn't set yet.
+            _boolFormLoad = false;
             await PopulateFromTransformerTestAsync();
+
+            // Explicitly fill SC and cooling — don't rely on the supply event chain,
+            // which won't fire when supply text is already set to the same value.
+            var (wdg1, _, _) = GetWindingDescriptions();
+            if (string.IsNullOrWhiteSpace(cmbSupply.Text))
+                cmbSupply.Text = wdg1;
+            string defaultSc = GetShortCircuitOptions(cmbSupply.Text).FirstOrDefault() ?? "";
+            FillShortCircuitCombo(cmbSupply.Text, defaultSc);
+            cmbCooling.Items.Clear();
+            FillCoolingCombo();
+            if (cmbCooling.Items.Count > 0)
+                cmbCooling.SelectedIndex = 0;
+
+            _boolFormLoad = true;
+            _selectedShortCircuit = cmbShortCircuit.Text;
 
             dgTrt.Rows.Clear();
 
@@ -912,73 +943,7 @@ namespace Transformer
             try
             {
                 list.Add("BtnNew1_Click");
-
-                cmbKey.Text = "";
-                cmbKey.Visible = false;
-                label19.Visible = false;
-                CmbShort.Text = "";
-                cmbSupply.Text = "";
-                cmbShortCircuit.Text = "";
-                cmbTap.Text = "";
-                cmbCooling.Text = "";
-
-                dgTrt.RowCount = 0;
-
-                Txtnll.Text = "";
-                Txtll.Text = "";
-                cmbRatedCurrent.Text = "";
-                cmbTap.Text = "";
-                CmbPTR.Text = "";
-                CmbCTR.Text = "";
-
-                CmbShort.Items.Clear();
-                cmbShortCircuit.Items.Clear();
-                CmbHSfact.Text = "";
-
-                if (Drytype)
-                    BtnShutDown.Enabled = true;
-                else
-                    BtnShutDown.Visible = false;
-                BtnShutDown.Enabled = true;
-
-                rowidentifier = "B";
-                FlagNew = true;
-
-                // Reload PTR/CTR via MasterDataService, pre-select from parent TransformerTest
-                var ptData = (await _masterDataService.GetDropdownValuesAsync("PTRatio")).ToList();
-                var ctData = (await _masterDataService.GetDropdownValuesAsync("CTRatio")).ToList();
-
-                if (ptData.Any())
-                {
-                    CmbPTR.DataSource = ptData;
-                    CmbPTR.ValueMember = "Id";
-                    CmbPTR.DisplayMember = "Value";
-                    if (_transformerTest?.PTRatio > 0)
-                        CmbPTR.SelectedValue = _pt;
-                    else
-                        CmbPTR.SelectedIndex = 0;
-                }
-                if (ctData.Any())
-                {
-                    CmbCTR.DataSource = ctData;
-                    CmbCTR.ValueMember = "Id";
-                    CmbCTR.DisplayMember = "Value";
-                    if (_transformerTest?.CTRatio > 0)
-                        CmbCTR.SelectedValue = _ct;
-                    else
-                        CmbCTR.SelectedIndex = 0;
-                }
-
-                // Reset visible checkboxes (hidden controls stay false by design)
-                ChkCooler.Checked = false;
-                chkauto.Checked = false;
-
-                // Freq from TTP parameters table
-                Txtfreq.Text = _transformerTest.Frequency.ToString() ?? "";
-
-                txtival.Text = "30";
-                txtCooler.Text = "";
-                txtCooler.Visible = false;
+                await BtnNew1_Click_Async();
             }
             catch (Exception ex)
             {
@@ -986,6 +951,139 @@ namespace Transformer
                 MessageBox.Show(ex.Message);
             }
         }
+        private async void BtnDelete1_Click(object sender, EventArgs e)
+        {
+            try
+            {
+                list.Add("BtnDelete1_Click");
+
+                string serialNo = GlobalState.SerialNo1 ?? string.Empty;
+                string key = cmbKey.Text.Trim();
+
+                if (string.IsNullOrWhiteSpace(serialNo) || string.IsNullOrWhiteSpace(key))
+                {
+                    MessageBox.Show("No test selected to delete.", "Delete", MessageBoxButtons.OK, MessageBoxIcon.Warning);
+                    return;
+                }
+
+                var confirm = MessageBox.Show(
+                    $"Delete all data for test key '{key}' (Serial: {serialNo})?\nThis cannot be undone.",
+                    "Confirm Delete", MessageBoxButtons.YesNo, MessageBoxIcon.Warning);
+                if (confirm != DialogResult.Yes) return;
+
+                // Delete EF-managed records (cascade removes readings, resistance measurements,
+                // temperature determinations and their readings automatically)
+                var tests = (await _temperatureRiseTestRepository
+                    .GetByKeyAsync(GlobalState.BulkMainID, GlobalState.LotId, serialNo))
+                    .Where(t => string.Equals(t.TestKey, key, StringComparison.OrdinalIgnoreCase))
+                    .ToList();
+
+                foreach (var t in tests)
+                    await _temperatureRiseTestRepository.DeleteAsync(t.Id);
+
+                // Delete legacy tables not managed by EF
+                string Esc(string v) => v.Replace("'", "''");
+                string sn = Esc(serialNo);
+                string lk = Esc(key);
+
+                int mainId = GlobalState.BulkMainID;
+                int lotId  = GlobalState.LotId;
+
+                ExecSql($"DELETE FROM temp_trt_header WHERE MainId={mainId} AND LotId={lotId} AND trsrno='{sn}' AND ll_key='{lk}'");
+                ExecSql($"DELETE FROM temp_trt_det    WHERE MainId={mainId} AND LotId={lotId} AND trsrno='{sn}' AND workno='{lk}'");
+                ExecSql($"DELETE FROM trt_image       WHERE MainId={mainId} AND LotId={lotId} AND trsrno='{sn}' AND llkey='{lk}'");
+                ExecSql($"DELETE FROM trt_details_for_Report WHERE MainId={mainId} AND LotId={lotId} AND srno='{sn}' AND llkey='{lk}'");
+
+                if (Drytype)
+                {
+                    ExecSql($"DELETE FROM trt_cool_curve WHERE MainId={mainId} AND LotId={lotId} AND trsrno='{sn}' AND ll_key='{lk}'");
+                }
+                else
+                {
+                    string supp  = Esc(cmbSupply.Text.Trim());
+                    string shrt  = Esc(cmbShortCircuit.Text.Trim());
+                    string cool  = Esc(cmbCooling.Text.Trim());
+                    ExecSql($"DELETE FROM trt_cool_curve WHERE MainId={mainId} AND LotId={lotId} AND trsrno='{sn}' AND supp='{supp}' AND short='{shrt}' AND cool_type='{cool}'");
+                }
+
+                MessageBox.Show("Record deleted successfully.", "Delete", MessageBoxButtons.OK, MessageBoxIcon.Information);
+
+                // Reset controls as if starting new
+                await BtnNew1_Click_Async();
+            }
+            catch (Exception ex)
+            {
+                _logger.LogError("TemperatureRiseTestForm.BtnDelete1_Click", ex);
+                MessageBox.Show(ex.Message);
+            }
+        }
+
+        // Shared async reset logic called by BtnNew1_Click and BtnDelete1_Click
+        private async Task BtnNew1_Click_Async()
+        {
+            cmbKey.Text = "";
+            cmbKey.Visible = false;
+            label19.Visible = false;
+            CmbShort.Text = "";
+            cmbSupply.Text = "";
+            cmbShortCircuit.Text = "";
+            cmbTap.Text = "";
+            cmbCooling.Text = "";
+
+            dgTrt.RowCount = 0;
+
+            Txtnll.Text = "";
+            Txtll.Text = "";
+            cmbRatedCurrent.Text = "";
+            CmbPTR.Text = "";
+            CmbCTR.Text = "";
+
+            CmbShort.Items.Clear();
+            cmbShortCircuit.Items.Clear();
+            CmbHSfact.Text = "";
+
+            if (Drytype)
+                BtnShutDown.Enabled = true;
+            else
+                BtnShutDown.Visible = false;
+            BtnShutDown.Enabled = true;
+
+            rowidentifier = "B";
+            FlagNew = true;
+
+            var ptData = (await _masterDataService.GetDropdownValuesAsync("PTRatio")).ToList();
+            var ctData = (await _masterDataService.GetDropdownValuesAsync("CTRatio")).ToList();
+
+            if (ptData.Any())
+            {
+                CmbPTR.DataSource = ptData;
+                CmbPTR.ValueMember = "Id";
+                CmbPTR.DisplayMember = "Value";
+                if (_transformerTest?.PTRatio > 0)
+                    CmbPTR.SelectedValue = _pt;
+                else
+                    CmbPTR.SelectedIndex = 0;
+            }
+            if (ctData.Any())
+            {
+                CmbCTR.DataSource = ctData;
+                CmbCTR.ValueMember = "Id";
+                CmbCTR.DisplayMember = "Value";
+                if (_transformerTest?.CTRatio > 0)
+                    CmbCTR.SelectedValue = _ct;
+                else
+                    CmbCTR.SelectedIndex = 0;
+            }
+
+            ChkCooler.Checked = false;
+            chkauto.Checked = false;
+
+            Txtfreq.Text = _transformerTest.Frequency.ToString() ?? "";
+            txtival.Text = "30";
+            txtCooler.Text = "";
+            txtCooler.Visible = false;
+        }
+
         private bool RequireCustomerSelected()
         {
             if (cmbSerialNumber.SelectedIndex < 0 || string.IsNullOrWhiteSpace(GlobalState.SerialNo1))
@@ -998,6 +1096,11 @@ namespace Transformer
         }
 
         private async void BtnSave1_Click(object sender, EventArgs e)
+        {
+            await SaveTab1Async();
+        }
+
+        private async Task SaveTab1Async()
         {
             try
             {
@@ -1083,7 +1186,7 @@ namespace Transformer
             }
             catch (Exception ex)
             {
-                _logger.LogError("TemperatureRiseTestForm.BtnSave1_Click", ex);
+                _logger.LogError("TemperatureRiseTestForm.SaveTab1Async", ex);
                 var detail = ex.InnerException?.Message ?? ex.Message;
                 MessageBox.Show($"Unable to save temperature rise test. {detail}", "Save Failed", MessageBoxButtons.OK, MessageBoxIcon.Error);
                 isError = true;
@@ -1220,6 +1323,16 @@ namespace Transformer
                 PowerKW = ParseDecimal(row.Cells[(int)ColumnIndex.KW_1].Value?.ToString()),
                 AverageVoltage = ParseDecimal(row.Cells[(int)ColumnIndex.AVGKV_2].Value?.ToString()),
                 AverageCurrent = ParseDecimal(row.Cells[(int)ColumnIndex.AVGA_3].Value?.ToString()),
+                // Both "D" (shutdown) and "C" (downrated) rows store a text label in AVGA_3
+                // instead of a numeric current (e.g. "HV/LV Winding Shut Down Phase 2" or
+                // "Current reduced to rated current 140.00").  Save the raw text so
+                // PopulateGrid / DgTrt_RowPostPaint can restore the merged-cell display on reload.
+                WindingLabel = decimal.TryParse(
+                        row.Cells[(int)ColumnIndex.AVGA_3].Value?.ToString(),
+                        System.Globalization.NumberStyles.Any,
+                        System.Globalization.CultureInfo.InvariantCulture, out _)
+                    ? null
+                    : row.Cells[(int)ColumnIndex.AVGA_3].Value?.ToString(),
                 Temperature1 = ParseDecimal(row.Cells[(int)ColumnIndex.t1_4].Value?.ToString()),
                 Temperature2 = ParseDecimal(row.Cells[(int)ColumnIndex.t2_5].Value?.ToString()),
                 Temperature3 = ParseDecimal(row.Cells[(int)ColumnIndex.t3_6].Value?.ToString()),
@@ -1236,9 +1349,26 @@ namespace Transformer
                 TopOilTemperature3 = ParseNullableDecimal(row.Cells[(int)ColumnIndex.TopOil3_13_55].Value?.ToString()),
                 AverageTopOilTemperature = ParseNullableDecimal(row.Cells[(int)ColumnIndex.AvgTopOil_13_56].Value?.ToString()),
                 TopOilRise = ParseDecimal(row.Cells[(int)ColumnIndex.TOPOILRISE_14].Value?.ToString()),
-                WaterInletTemp1 = ParseNullableDecimal(row.Cells[(int)ColumnIndex.WI1_50].Value?.ToString()),
+                // OTI / WTI gauge readings (wo1..wo7 in VB trt_detail)
+                OtiReading1 = ParseNullableDecimal(row.Cells[(int)ColumnIndex.OT1_15].Value?.ToString()),
+                WtiReading1 = ParseNullableDecimal(row.Cells[(int)ColumnIndex.WTI1_16].Value?.ToString()),
+                WtiReading2 = ParseNullableDecimal(row.Cells[(int)ColumnIndex.WTI2_17].Value?.ToString()),
+                WtiReading3 = ParseNullableDecimal(row.Cells[(int)ColumnIndex.WTI3_18].Value?.ToString()),
+                WtiReading4 = ParseNullableDecimal(row.Cells[(int)ColumnIndex.WTI4_19].Value?.ToString()),
+                WtiReading5 = ParseNullableDecimal(row.Cells[(int)ColumnIndex.WTI5_20].Value?.ToString()),
+                WtiReading6 = ParseNullableDecimal(row.Cells[(int)ColumnIndex.WTI6_21].Value?.ToString()),
+                // Vrms + CT + W wattmeter (enum now correct: WTI6_21=26, Vrms_21=27)
+                Vrms        = ParseNullableDecimal(row.Cells[(int)ColumnIndex.Vrms_21].Value?.ToString()),
+                Ct1         = ParseNullableDecimal(row.Cells[(int)ColumnIndex.ct1_22].Value?.ToString()),
+                Ct2         = ParseNullableDecimal(row.Cells[(int)ColumnIndex.ct2_23].Value?.ToString()),
+                Ct3         = ParseNullableDecimal(row.Cells[(int)ColumnIndex.ct3_24].Value?.ToString()),
+                W1          = ParseNullableDecimal(row.Cells[(int)ColumnIndex.w1_25].Value?.ToString()),
+                W2          = ParseNullableDecimal(row.Cells[(int)ColumnIndex.w2_26].Value?.ToString()),
+                W3          = ParseNullableDecimal(row.Cells[(int)ColumnIndex.w3_27].Value?.ToString()),
+                // OFWF water-flow temps
+                WaterInletTemp1  = ParseNullableDecimal(row.Cells[(int)ColumnIndex.WI1_50].Value?.ToString()),
                 WaterOutletTemp1 = ParseNullableDecimal(row.Cells[(int)ColumnIndex.WO1_51].Value?.ToString()),
-                WaterInletTemp2 = ParseNullableDecimal(row.Cells[(int)ColumnIndex.WI2_52].Value?.ToString()),
+                WaterInletTemp2  = ParseNullableDecimal(row.Cells[(int)ColumnIndex.WI2_52].Value?.ToString()),
                 WaterOutletTemp2 = ParseNullableDecimal(row.Cells[(int)ColumnIndex.WO2_53].Value?.ToString()),
             };
         }
@@ -2814,7 +2944,12 @@ namespace Transformer
             if (string.IsNullOrWhiteSpace(cmbSupply.Text))
                 cmbSupply.Text = wdg1;
 
-            cmbCooling.Text = _coolingValue;
+            // _coolingValue is the base type ("ONAN"); items may be "ONAN/25000" (non-ANSI) or "ONAN" (ANSI).
+            // Use exact match first; fall back to first item so the combo is never blank.
+            if (!string.IsNullOrWhiteSpace(_coolingValue) && cmbCooling.Items.Contains(_coolingValue))
+                cmbCooling.Text = _coolingValue;
+            else if (cmbCooling.Items.Count > 0)
+                cmbCooling.SelectedIndex = 0;
             cmbRatedCurrent.Text = _transformerTest.PrimaryCurrent.ToString("G");
 
             Txtnll.Text = _transformerTest.NoLoadLoass ?? string.Empty;
@@ -2865,6 +3000,9 @@ namespace Transformer
         {
             dgTrt.Rows.Clear();
 
+            // VB: scan for any "C" row to determine FlagShutdown
+            FlagShutdown = readings.All(r => r.ReadingType != "C");
+
             for (int i = 0; i < readings.Count; i++)
             {
                 if (i >= dgTrt.Rows.Count - 1)
@@ -2877,7 +3015,11 @@ namespace Transformer
                 row.Cells[(int)ColumnIndex.Hour_0].Value = r.ReadingTime;
                 row.Cells[(int)ColumnIndex.KW_1].Value = r.PowerKW.ToString("###0.##0");
                 row.Cells[(int)ColumnIndex.AVGKV_2].Value = r.AverageVoltage.ToString("###0.##0");
-                row.Cells[(int)ColumnIndex.AVGA_3].Value = r.AverageCurrent.ToString("###.#0");
+                // "D" rows: restore winding label text for merge-cell display (VB: mcurr = label string)
+                // "B"/"C" rows: format numeric current value
+                row.Cells[(int)ColumnIndex.AVGA_3].Value = !string.IsNullOrEmpty(r.WindingLabel)
+                    ? r.WindingLabel
+                    : r.AverageCurrent.ToString("###.#0");
                 row.Cells[(int)ColumnIndex.t1_4].Value = r.Temperature1;
                 row.Cells[(int)ColumnIndex.t2_5].Value = r.Temperature2;
                 row.Cells[(int)ColumnIndex.t3_6].Value = r.Temperature3;
@@ -2903,13 +3045,22 @@ namespace Transformer
                 row.Cells[(int)ColumnIndex.AvgTopOil_13_56].Value = r.AverageTopOilTemperature?.ToString() ?? string.Empty;
                 row.Cells[(int)ColumnIndex.TOPOILRISE_14].Value = r.TopOilRise;
 
-                row.Cells[(int)ColumnIndex.OT1_15].Value = r.CoolerOutletTemp1?.ToString() ?? string.Empty;
-                row.Cells[(int)ColumnIndex.WTI1_16].Value = r.CoolerInletTemp2?.ToString() ?? string.Empty;
-                row.Cells[(int)ColumnIndex.WTI2_17].Value = r.CoolerOutletTemp2?.ToString() ?? string.Empty;
-                row.Cells[(int)ColumnIndex.WTI3_18].Value = r.CoolerInletTemp3?.ToString() ?? string.Empty;
-                row.Cells[(int)ColumnIndex.WTI4_19].Value = r.CoolerOutletTemp3?.ToString() ?? string.Empty;
-                row.Cells[(int)ColumnIndex.WTI5_20].Value = r.WaterInletTemp1?.ToString() ?? string.Empty;
-                row.Cells[(int)ColumnIndex.WTI6_21].Value = r.WaterOutletTemp1?.ToString() ?? string.Empty;
+                // OTI / WTI gauge readings — now loaded from dedicated entity fields
+                row.Cells[(int)ColumnIndex.OT1_15].Value  = r.OtiReading1?.ToString() ?? string.Empty;
+                row.Cells[(int)ColumnIndex.WTI1_16].Value = r.WtiReading1?.ToString() ?? string.Empty;
+                row.Cells[(int)ColumnIndex.WTI2_17].Value = r.WtiReading2?.ToString() ?? string.Empty;
+                row.Cells[(int)ColumnIndex.WTI3_18].Value = r.WtiReading3?.ToString() ?? string.Empty;
+                row.Cells[(int)ColumnIndex.WTI4_19].Value = r.WtiReading4?.ToString() ?? string.Empty;
+                row.Cells[(int)ColumnIndex.WTI5_20].Value = r.WtiReading5?.ToString() ?? string.Empty;
+                row.Cells[(int)ColumnIndex.WTI6_21].Value = r.WtiReading6?.ToString() ?? string.Empty;
+                // Vrms + CT + W wattmeter (WTI6_21=26, Vrms_21=27 — enum-corrected)
+                row.Cells[(int)ColumnIndex.Vrms_21].Value = r.Vrms?.ToString() ?? string.Empty;
+                row.Cells[(int)ColumnIndex.ct1_22].Value  = r.Ct1?.ToString() ?? string.Empty;
+                row.Cells[(int)ColumnIndex.ct2_23].Value  = r.Ct2?.ToString() ?? string.Empty;
+                row.Cells[(int)ColumnIndex.ct3_24].Value  = r.Ct3?.ToString() ?? string.Empty;
+                row.Cells[(int)ColumnIndex.w1_25].Value   = r.W1?.ToString() ?? string.Empty;
+                row.Cells[(int)ColumnIndex.w2_26].Value   = r.W2?.ToString() ?? string.Empty;
+                row.Cells[(int)ColumnIndex.w3_27].Value   = r.W3?.ToString() ?? string.Empty;
 
                 row.Cells[(int)ColumnIndex.WI1_50].Value = r.WaterInletTemp1?.ToString() ?? string.Empty;
                 row.Cells[(int)ColumnIndex.WO1_51].Value = r.WaterOutletTemp1?.ToString() ?? string.Empty;
@@ -3862,6 +4013,7 @@ namespace Transformer
                 var primaryWdg = (await _masterDataService.GetDropdownValuesAsync("WindingPri")).ToList();
                 var secondaryWdg = (await _masterDataService.GetDropdownValuesAsync("WindingSec")).ToList();
                 _secondaryWdgList = secondaryWdg;
+                cmbSupply.Items.Clear();   // prevent duplicates on second serial-number selection
                 foreach (var item in primaryWdg.Concat(secondaryWdg))
                 {
                     if (!string.IsNullOrWhiteSpace(item.Value))
@@ -3896,6 +4048,14 @@ namespace Transformer
                 {
                     dgTrt.Columns[dgTrt.ColumnCount - 1].Visible = false;
 
+                    // Suppress all combo events during init so clearing/filling items
+                    // cannot cascade into "Select Supply first" or "Select Short Circuit first" guards.
+                    _boolFormLoad = false;
+                    cmbSupply.Text = string.Empty;          // ensure PopulateFromTransformerTestAsync fires supply event
+                    cmbShortCircuit.Items.Clear();
+                    cmbShortCircuit.Text = string.Empty;
+                    _selectedShortCircuit = string.Empty;
+
                     // Populate cmbCooling items first so GenerateCmbKeyItems can use them
                     cmbCooling.Items.Clear();
                     FillCoolingCombo();
@@ -3913,13 +4073,13 @@ namespace Transformer
                         .GetByKeyAsync(GlobalState.BulkMainID, GlobalState.LotId, GlobalState.SerialNo1))
                         .ToList();
 
-                    // Select default key without firing the handler (handler is guarded by _boolFormLoad)
-                    _boolFormLoad = false;
+                    // Select default key (events already suppressed)
                     if (cmbKey.Items.Contains(defaultKey))
                         cmbKey.SelectedItem = defaultKey;
                     else if (cmbKey.Items.Count > 0)
                         cmbKey.SelectedIndex = 0;
-                    _boolFormLoad = true;
+
+                    _boolFormLoad = true;  // re-enable before populating so handlers work correctly
 
                     // Populate form from saved record for the selected key, or fresh defaults
                     string selectedKey = cmbKey.Text;
@@ -4941,7 +5101,7 @@ namespace Transformer
             }
         }
 
-        private void BtnOk_Click(object sender, EventArgs e)
+        private async void BtnOk_Click(object sender, EventArgs e)
         {
             try
             {
@@ -4994,14 +5154,27 @@ namespace Transformer
                 else
                     _strSecondShutdown = shutdownKey;
 
+                // Stop timer before any await to prevent concurrent DbContext operations
+                Timer1.Enabled = false;
+
                 if (Broseflag == 1)
-                    BtnSave1_Click(sender, e);
+                    await SaveTab1Async();
+
+                // Populate txtCoolRes / Txtres from WindingResistanceTest based on CmbWind + phase selection
+                string phaseNum = Opt1.Checked ? "1" : Opt2.Checked ? "2" : Opt3.Checked ? "3" : "1";
+                var wrt = await _windingResistanceTestRepository.GetByCompositeKeyAsync(
+                    GlobalState.BulkMainID, GlobalState.LotId, GlobalState.SerialNo1 ?? string.Empty);
+                if (wrt != null)
+                    ApplyCoolResFromWrt(wrt, CmbWind.Text, phaseNum);
 
                 rowidentifier = Drytype ? "B" : "C";
-                Timer1.Enabled = false;
                 Opt1.Checked = false;
                 Opt2.Checked = false;
                 Opt3.Checked = false;
+
+                // Sync cmbPhase to the confirmed phase before setting cmbWinding so the change event sees both
+                if (cmbPhase.Items.Contains(phaseNum))
+                    cmbPhase.Text = phaseNum;
 
                 // Default cmbWinding (Tab 2) to the winding just confirmed for shutdown
                 if (cmbWinding.Items.Contains(CmbWind.Text))
@@ -5344,9 +5517,8 @@ namespace Transformer
                 e.RowBounds.Width - headerOffset,
                 e.RowBounds.Height);
 
-            // Fill the entire row with background colour to cover all cell contents
-            using var bgBrush = new SolidBrush(dgTrt.DefaultCellStyle.BackColor);
-            e.Graphics.FillRectangle(bgBrush, rowRect);
+            // Fill the entire row white to cover all cell contents (VB: Brushes.White)
+            e.Graphics.FillRectangle(Brushes.White, rowRect);
 
             // Draw a border around the full merged row
             using var borderPen = new Pen(Color.FromArgb(140, 140, 140), 1);
@@ -5515,8 +5687,9 @@ namespace Transformer
                         return ParseDouble(_varPolyWinding);
                     }
 
-                    // Process one shutdown winding: set crow, call windres/udtr, bump sdown
-                    void ProcessWinding(int tt, string winding)
+                    // SetupWinding: prepare crow/windres/sdown/hotr for one winding
+                    // (standard polygraph-aware hotr — same as VB non-OFWF / OFWF second call pattern)
+                    void SetupWinding(int tt, string winding)
                     {
                         _crow = tt;
                         windres(winding.Trim());
@@ -5527,32 +5700,70 @@ namespace Transformer
                         _sdown++;
                         if (dgTrt2.RowCount > 0)
                             _hotr = ReadHotr(winding);
-                        udtr(_crow, winding);
+                    }
+
+                    // SetupWindingOfwfFirst: OFWF compound supply call — VB always reads DgTrt2
+                    // directly (bypasses trt_polygraph flag). Only called when dgTrt2.RowCount > 0.
+                    void SetupWindingOfwfFirst(int tt, string winding)
+                    {
+                        _crow = tt;
+                        windres(winding.Trim());
+                        ApplyWinresOverride();
+                        txtCoolRes1.Text = _windr.ToString();
+                        Txtres.Text = _windt.ToString();
+                        _lrow = _i;
+                        _sdown++;
+                        // VB OFWF first call: hotr = DgTrt2 cell directly (no polygraph check)
+                        _hotr = _resistVI
+                            ? ParseDouble(dgTrt2.Rows[0].Cells[5].Value?.ToString())
+                            : ParseDouble(dgTrt2.Rows[0].Cells[3].Value?.ToString());
                     }
 
                     // ── Non-OFWF loop ─────────────────────────────────────────────────────
+                    // Maps to VB SSTab1_Click lines 7571-7764 (udtr called at 7634/7678/7680/7711/7757/7759)
                     if (cmbCooling.Text.Trim().ToUpper() != "OFWF")
                     {
+                        // VB: DTTParm.rated_vol_p2 → C#: TransformerTest.SecondaryVoltage
+                        bool hasRatedVolP2 = (_transformerTest?.SecondaryVoltage ?? 0) > 0;
+
                         for (int tt = 0; tt < dgTrt.Rows.Count; tt++)
                         {
-                            string rowType = dgTrt.Rows[tt].Cells[(int)ColumnIndex.x_28].Value?.ToString() ?? "";
+                            string rowType = (dgTrt.Rows[tt].Cells[(int)ColumnIndex.x_28].Value?.ToString() ?? "").Split('/')[0];
                             double t1val = ParseDouble(dgTrt.Rows[tt].Cells[(int)ColumnIndex.t1_4].Value?.ToString());
-                            if (rowType != "D" || t1val != 0) continue;
+                            if (rowType != "D") continue;  //|| t1val != 0
 
                             string avga = (dgTrt.Rows[tt].Cells[(int)ColumnIndex.AVGA_3].Value?.ToString() ?? "").Trim();
                             _ph = (int)ParseDouble(avga.Length > 0 ? avga[^1].ToString() : "0");
-                            bool hasSpos = avga.Contains('/');
+                            int hasSpos = avga.IndexOf('/') + 1; // VB: InStr(1, Trim(AVGA_3), Chr(47))
                             string wt, wt1 = "";
 
-                            if (hasSpos)
+                            // Build wt / wt1 matching VB DTTParm rated_vol_p2 logic
+                            if (hasSpos > 0)
                             {
-                                wt = cmbShortCircuit.Text == "LV1+LV2"
-                                    ? (avga.Length >= 10 ? avga[..10] : avga)
-                                    : (avga.Length >= 6 ? avga[..6] : avga); // rated_vol_p2 always 0
+                                if (cmbShortCircuit.Text == "LV1+LV2")
+                                {
+                                    wt = avga.Length >= 10 ? avga[..10] : avga;
+                                }
+                                else if (hasRatedVolP2)
+                                {
+                                    // VB rated_vol_p2 != 0: wt strips voltage "(…)" suffix; wt1 keeps it
+                                    string avga0     = avga.Split(' ')[0];
+                                    string avga0Slash = avga0.Split('/')[0];   // part before "/"
+                                    wt  = avga0Slash.Split('(')[0];             // part before "(" too
+                                    wt1 = avga0Slash;                           // keep "(…"
+                                    if (avga0Slash.Contains('('))
+                                        _dSuppVolt = avga0Slash[(avga0Slash.IndexOf('(') + 1)..].TrimEnd(')');
+                                }
+                                else
+                                {
+                                    wt = avga.Length >= 6 ? avga[..6] : avga;
+                                }
                             }
                             else
                             {
-                                wt = avga.Split(' ').FirstOrDefault() ?? avga; // rated_vol_p2 always 0
+                                wt = avga.Split(' ').FirstOrDefault() ?? avga;
+                                if (hasRatedVolP2)
+                                    wt1 = (avga.Split(' ').FirstOrDefault() ?? avga).Split('/')[0];
                             }
 
                             if (wt.Length > 3 && wt.Contains('/'))
@@ -5570,33 +5781,57 @@ namespace Transformer
 
                                 if (dgTrt2.RowCount > 0)
                                 {
-                                    ProcessWinding(tt, cmbSupply.Text.Trim());
+                                    // VB 7634: udtr(crow, wt) — supply winding first
+                                    SetupWinding(tt, cmbSupply.Text.Trim());
+                                    udtr(_crow, cmbSupply.Text.Trim());
 
-                                    // Short-circuit winding
-                                    string scWind = cmbShortCircuit.Text != "LV1+LV2"
-                                        ? cmbShortCircuit.Text : "LV1";
+                                    // VB 7678/7680: udtr(crow, LV1 or CmbShortCircuit)
+                                    string scWind = cmbShortCircuit.Text == "LV1+LV2" ? "LV1" : cmbShortCircuit.Text;
                                     cmbWinding.Text = scWind;
-                                    ProcessWinding(tt, scWind.Trim());
+                                    SetupWinding(tt, scWind.Trim());
+                                    if (cmbShortCircuit.Text == "LV1+LV2")
+                                        udtr(_crow, cmbWinding.Text);       // VB 7678: CmbWinding.Text = "LV1"
+                                    else
+                                        udtr(_crow, cmbShortCircuit.Text);  // VB 7680
 
+                                    // VB 7711: udtr(crow, CmbWinding.Text="LV2") — LV1+LV2 only
                                     if (cmbShortCircuit.Text == "LV1+LV2")
                                     {
                                         cmbWinding.Text = "LV2";
-                                        ProcessWinding(tt, "LV2");
+                                        SetupWinding(tt, "LV2");
+                                        udtr(_crow, cmbWinding.Text);       // VB 7711
                                     }
                                 }
                             }
                             else if (wt.Length <= 3 || wt.Contains('('))
                             {
-                                // Simple winding — rated_vol_p2 always 0, always use wt
-                                cmbWinding.Text = wt;
-                                cmbWinding_SelectedIndexChanged(sender, EventArgs.Empty);
-                                if (dgTrt2.RowCount > 0)
-                                    ProcessWinding(tt, wt.Trim());
+                                // Simple winding — VB: rated_vol_p2 controls whether to use wt or wt1
+                                if (hasRatedVolP2 && !string.IsNullOrEmpty(wt1))
+                                {
+                                    cmbWinding.Text = wt1;
+                                    cmbWinding_SelectedIndexChanged(sender, EventArgs.Empty);
+                                    if (dgTrt2.RowCount > 0)
+                                    {
+                                        SetupWinding(tt, wt1.Trim());
+                                        udtr(_crow, wt1);   // VB 7757: udtr(crow, wt1) when rated_vol_p2 != 0
+                                    }
+                                }
+                                else
+                                {
+                                    cmbWinding.Text = wt;
+                                    cmbWinding_SelectedIndexChanged(sender, EventArgs.Empty);
+                                    if (dgTrt2.RowCount > 0)
+                                    {
+                                        SetupWinding(tt, wt.Trim());
+                                        udtr(_crow, wt);    // VB 7759: udtr(crow, wt) when rated_vol_p2 == 0
+                                    }
+                                }
                             }
                         }
                     }
 
                     // ── OFWF loop ─────────────────────────────────────────────────────────
+                    // Maps to VB SSTab1_Click lines 7766-7869 (udtr called at 7805/7833/7865)
                     if (cmbCooling.Text.Trim().ToUpper() == "OFWF")
                     {
                         for (int tt = 0; tt < dgTrt.Rows.Count; tt++)
@@ -5618,8 +5853,14 @@ namespace Transformer
                                 cmbWinding_SelectedIndexChanged(sender, EventArgs.Empty);
                                 if (dgTrt2.RowCount > 0)
                                 {
-                                    ProcessWinding(tt, cmbSupply.Text.Trim());
-                                    ProcessWinding(tt, cmbShortCircuit.Text.Trim());
+                                    // VB 7805: OFWF supply — reads DgTrt2 directly, bypasses polygraph
+                                    SetupWindingOfwfFirst(tt, cmbSupply.Text.Trim());
+                                    udtr(_crow, cmbSupply.Text);        // VB 7805
+
+                                    // VB 7833: OFWF shortcircuit — standard polygraph-aware hotr
+                                    cmbWinding.Text = cmbShortCircuit.Text;
+                                    SetupWinding(tt, cmbShortCircuit.Text.Trim());
+                                    udtr(_crow, cmbShortCircuit.Text);  // VB 7833
                                 }
                             }
                             else if (wt.Length <= 3)
@@ -5627,7 +5868,11 @@ namespace Transformer
                                 cmbWinding.Text = wt;
                                 cmbWinding_SelectedIndexChanged(sender, EventArgs.Empty);
                                 if (dgTrt2.RowCount > 0)
-                                    ProcessWinding(tt, wt.Trim());
+                                {
+                                    // VB 7865: OFWF simple winding
+                                    SetupWinding(tt, wt.Trim());
+                                    udtr(_crow, wt);    // VB 7865
+                                }
                             }
                         }
                     }
@@ -5948,13 +6193,13 @@ namespace Transformer
                         FTopOil3  = CellV(row, ColumnIndex.TopOil3_13_55),
                         TopOilAvg = CellV(row, ColumnIndex.AvgTopOil_13_56),
 
-                        // additional WTI / Vrms channels → F20..f24
-                        F20  = CellV(row, ColumnIndex.TOPOILRISE_14),
-                        F205 = CellV(row, ColumnIndex.OT1_15),
-                        F21  = CellV(row, ColumnIndex.WTI3_18),
-                        F22  = CellV(row, ColumnIndex.WTI4_19),
-                        F23  = CellV(row, ColumnIndex.WTI5_20),
-                        F24  = CellV(row, ColumnIndex.WTI6_21),
+                        // additional WTI / Vrms channels → F20..F24  (VB trt_detail: wo4..wo7, vrms)
+                        F20  = CellV(row, ColumnIndex.WTI3_18),   // wo4
+                        F205 = CellV(row, ColumnIndex.OT1_15),    // OT1 copy
+                        F21  = CellV(row, ColumnIndex.WTI4_19),   // wo5
+                        F22  = CellV(row, ColumnIndex.WTI5_20),   // wo6
+                        F23  = CellV(row, ColumnIndex.WTI6_21),   // wo7
+                        F24  = CellV(row, ColumnIndex.Vrms_21),   // vrms
 
                         // fiber optic sensors
                         Fo1  = CellV(row, ColumnIndex.fo1_29),
@@ -5988,6 +6233,177 @@ namespace Transformer
                 }
 
                 await _tempTrtReportRepository.ReplaceDetailsAsync(sn, key, details);
+
+                // ── trt_detail  (VB legacy named-column table — read by RDLC reports) ──────
+                var trtDetails = new List<TrtDetail>();
+                int trtIdx = 0;
+                foreach (DataGridViewRow row in dgTrt.Rows)
+                {
+                    if (row.IsNewRow) continue;
+                    string hour = CellV(row, ColumnIndex.Hour_0);
+                    string avgA = CellV(row, ColumnIndex.AVGA_3);
+                    if (string.IsNullOrWhiteSpace(hour) && string.IsNullOrWhiteSpace(avgA)) continue;
+
+                    bool wTryD(ColumnIndex ci, out double v) =>
+                        double.TryParse(CellV(row, ci), System.Globalization.NumberStyles.Any,
+                            System.Globalization.CultureInfo.InvariantCulture, out v);
+
+                    trtDetails.Add(new TrtDetail
+                    {
+                        TrSrNo          = sn,
+                        LlKey           = key,
+                        MainId          = GlobalState.BulkMainID,
+                        LotId           = GlobalState.LotId,
+                        Time1           = CellV(row, ColumnIndex.Hour_0),
+                        Current1        = CellV(row, ColumnIndex.x_28),        // row type flag (C/D/B)
+                        Mloss           = CellV(row, ColumnIndex.KW_1),
+                        Mvol            = CellV(row, ColumnIndex.AVGKV_2),
+                        Mcurr           = CellV(row, ColumnIndex.AVGA_3),      // measured current
+                        T1              = CellV(row, ColumnIndex.t1_4),
+                        T2              = CellV(row, ColumnIndex.t2_5),
+                        T3              = CellV(row, ColumnIndex.t3_6),
+                        T4              = CellV(row, ColumnIndex.t4_7),
+                        CoolInletTemp1  = CellV(row, ColumnIndex.IL1_9),
+                        CoolOutletTemp1 = CellV(row, ColumnIndex.IO1_10),
+                        CoolInletTemp2  = CellV(row, ColumnIndex.IL2_11),
+                        CoolOutletTemp2 = CellV(row, ColumnIndex.IO2_12),
+                        CoolInletTemp3  = CellV(row, ColumnIndex.IL3_12_1),
+                        CoolOutletTemp3 = CellV(row, ColumnIndex.IO3_12_2),
+                        TopOilTemp      = CellV(row, ColumnIndex.TOPOil_13),
+                        TopOil2         = CellV(row, ColumnIndex.TopOil2_13_54),
+                        TopOil3         = CellV(row, ColumnIndex.TopOil3_13_55),
+                        AvgTopOil       = CellV(row, ColumnIndex.AvgTopOil_13_56),
+                        // OTI / WTI gauge readings (wo1..wo7 in VB)
+                        Wo1             = CellV(row, ColumnIndex.OT1_15),      // OTI
+                        Wo2             = CellV(row, ColumnIndex.WTI1_16),
+                        Wo3             = CellV(row, ColumnIndex.WTI2_17),
+                        Wo4             = CellV(row, ColumnIndex.WTI3_18),
+                        Wo5             = CellV(row, ColumnIndex.WTI4_19),
+                        Wo6             = CellV(row, ColumnIndex.WTI5_20),
+                        Wo7             = CellV(row, ColumnIndex.WTI6_21),     // position 26
+                        // Vrms / CT / W wattmeter channels
+                        Vrms            = CellV(row, ColumnIndex.Vrms_21),     // position 27
+                        Ct1             = CellV(row, ColumnIndex.ct1_22),
+                        Ct2             = CellV(row, ColumnIndex.ct2_23),
+                        Ct3             = CellV(row, ColumnIndex.ct3_24),
+                        W1              = CellV(row, ColumnIndex.w1_25),
+                        W2              = CellV(row, ColumnIndex.w2_26),
+                        W3              = CellV(row, ColumnIndex.w3_27),
+                        // Fiber optic channels
+                        Fo1             = CellV(row, ColumnIndex.fo1_29),
+                        Fo2             = CellV(row, ColumnIndex.fo2_30),
+                        Fo3             = CellV(row, ColumnIndex.fo3_31),
+                        Fo4             = CellV(row, ColumnIndex.fo4_32),
+                        Fo5             = CellV(row, ColumnIndex.fo5_33),
+                        Fo6             = CellV(row, ColumnIndex.fo6_34),
+                        Fo7             = CellV(row, ColumnIndex.fo7_35),
+                        Fo8             = CellV(row, ColumnIndex.fo8_36),
+                        Fo9             = CellV(row, ColumnIndex.fo9_37),
+                        Fo10            = CellV(row, ColumnIndex.fo10_38),
+                        Fo11            = CellV(row, ColumnIndex.fo11_39),
+                        Fo12            = CellV(row, ColumnIndex.fo12_40),
+                        Fo13            = CellV(row, ColumnIndex.fo13_41),
+                        Fo14            = CellV(row, ColumnIndex.fo14_42),
+                        Fo15            = CellV(row, ColumnIndex.fo15_43),
+                        Fo16            = CellV(row, ColumnIndex.fo16_44),
+                        // MB / CB sensors
+                        MB1             = CellV(row, ColumnIndex.MB1_45),
+                        MB2             = CellV(row, ColumnIndex.MB2_46),
+                        CB1             = CellV(row, ColumnIndex.CB1_47),
+                        CB2             = CellV(row, ColumnIndex.CB2_48),
+                        CB3             = CellV(row, ColumnIndex.CB3_49),
+                        // Water cooling temps (float columns)
+                        WI1             = wTryD(ColumnIndex.WI1_50, out double wI1v) ? wI1v : (double?)null,
+                        WO1             = wTryD(ColumnIndex.WO1_51, out double wO1v) ? wO1v : (double?)null,
+                        WI2             = wTryD(ColumnIndex.WI2_52, out double wI2v) ? wI2v : (double?)null,
+                        WO2             = wTryD(ColumnIndex.WO2_53, out double wO2v) ? wO2v : (double?)null,
+                        // Header fields
+                        WindSupp        = cmbSupply.Text.Trim(),
+                        WindShortCir    = cmbShortCircuit.Text.Trim(),
+                        CoolType        = cmbCooling.Text.Trim(),
+                        RCurr           = cmbRatedCurrent.Text.Trim(),
+                        PType           = CellV(row, ColumnIndex.x_28),
+                        PIndex          = trtIdx,
+                        Dry             = comboBox1.Text.Trim(),
+                        Dty             = comboBox1.Text.Trim(),
+                        Dual            = CmbShort.Text.Trim(),
+                        TestDate        = DateTime.Now,
+                    });
+                    trtIdx++;
+                }
+                await _tempTrtReportRepository.ReplaceTrtDetailAsync(sn, key, trtDetails);
+
+                // ── trt_dgv_header  (column-header captions used by RDLC reports) ──────────
+                string ColHdr(ColumnIndex ci) => (int)ci < dgTrt.Columns.Count
+                    ? (dgTrt.Columns[(int)ci].HeaderText ?? "") : "";
+
+                await _tempTrtReportRepository.UpsertTrtDgvHeaderAsync(new TrtDgvHeader
+                {
+                    TrSrNo     = sn,
+                    LlKey      = key,
+                    MainId     = GlobalState.BulkMainID,
+                    LotId      = GlobalState.LotId,
+                    Hr         = ColHdr(ColumnIndex.Hour_0),
+                    KW         = ColHdr(ColumnIndex.KW_1),
+                    KV         = ColHdr(ColumnIndex.AVGKV_2),
+                    A          = ColHdr(ColumnIndex.AVGA_3),
+                    T1         = ColHdr(ColumnIndex.t1_4),
+                    T2         = ColHdr(ColumnIndex.t2_5),
+                    T3         = ColHdr(ColumnIndex.t3_6),
+                    T4         = ColHdr(ColumnIndex.t4_7),
+                    Tavg       = ColHdr(ColumnIndex.tAvg_8),
+                    IL1        = ColHdr(ColumnIndex.IL1_9),
+                    OL1        = ColHdr(ColumnIndex.IO1_10),
+                    IL2        = ColHdr(ColumnIndex.IL2_11),
+                    OL2        = ColHdr(ColumnIndex.IO2_12),
+                    IL3        = ColHdr(ColumnIndex.IL3_12_1),
+                    Ol3        = ColHdr(ColumnIndex.IO3_12_2),
+                    TopOil     = ColHdr(ColumnIndex.TOPOil_13),
+                    TopOil2    = ColHdr(ColumnIndex.TopOil2_13_54),
+                    TopOil3    = ColHdr(ColumnIndex.TopOil3_13_55),
+                    AvgTopOil  = ColHdr(ColumnIndex.AvgTopOil_13_56),
+                    TopOilRise = ColHdr(ColumnIndex.TOPOILRISE_14),
+                    OT1        = ColHdr(ColumnIndex.OT1_15),
+                    WTI1       = ColHdr(ColumnIndex.WTI1_16),
+                    WTI2       = ColHdr(ColumnIndex.WTI2_17),
+                    WTI3       = ColHdr(ColumnIndex.WTI3_18),
+                    WTI4       = ColHdr(ColumnIndex.WTI4_19),
+                    WTI5       = ColHdr(ColumnIndex.WTI5_20),
+                    WTI6       = ColHdr(ColumnIndex.WTI6_21),
+                    Vrms       = ColHdr(ColumnIndex.Vrms_21),
+                    CT1        = ColHdr(ColumnIndex.ct1_22),
+                    CT2        = ColHdr(ColumnIndex.ct2_23),
+                    CT3        = ColHdr(ColumnIndex.ct3_24),
+                    W1         = ColHdr(ColumnIndex.w1_25),
+                    W2         = ColHdr(ColumnIndex.w2_26),
+                    W3         = ColHdr(ColumnIndex.w3_27),
+                    Blank      = ColHdr(ColumnIndex.x_28),
+                    F1         = ColHdr(ColumnIndex.fo1_29),
+                    F2         = ColHdr(ColumnIndex.fo2_30),
+                    F3         = ColHdr(ColumnIndex.fo3_31),
+                    F4         = ColHdr(ColumnIndex.fo4_32),
+                    F5         = ColHdr(ColumnIndex.fo5_33),
+                    F6         = ColHdr(ColumnIndex.fo6_34),
+                    F7         = ColHdr(ColumnIndex.fo7_35),
+                    F8         = ColHdr(ColumnIndex.fo8_36),
+                    F9         = ColHdr(ColumnIndex.fo9_37),
+                    F10        = ColHdr(ColumnIndex.fo10_38),
+                    F11        = ColHdr(ColumnIndex.fo11_39),
+                    F12        = ColHdr(ColumnIndex.fo12_40),
+                    F13        = ColHdr(ColumnIndex.fo13_41),
+                    F14        = ColHdr(ColumnIndex.fo14_42),
+                    F15        = ColHdr(ColumnIndex.fo15_43),
+                    F16        = ColHdr(ColumnIndex.fo16_44),
+                    MB1        = ColHdr(ColumnIndex.MB1_45),
+                    MB2        = ColHdr(ColumnIndex.MB2_46),
+                    CB1        = ColHdr(ColumnIndex.CB1_47),
+                    CB2        = ColHdr(ColumnIndex.CB2_48),
+                    CB3        = ColHdr(ColumnIndex.CB3_49),
+                    WI1        = ColHdr(ColumnIndex.WI1_50),
+                    WO1        = ColHdr(ColumnIndex.WO1_51),
+                    WI2        = ColHdr(ColumnIndex.WI2_52),
+                    WO2        = ColHdr(ColumnIndex.WO2_53),
+                });
             }
             catch (Exception ex)
             {
@@ -6026,222 +6442,272 @@ namespace Transformer
             }
         }
 
+        // ── udtr: ONAN / coolerCount=1 / chkNoCooler=false / Check6=false ─────────────────
+        // Fills dgTrt3 columns 3+ with calculated temperature-rise values.
+        // Row layout (tgrid3, non-drytype, non-OFWF, coolerCount=1):
+        //   Row  0  → header
+        //   Row  1  → Reference Power / cooling label
+        //   Row  2  → Total Losses Supplied (minloss)
+        //   Row  3  → Rated Input Losses (TxtTotalLoss)
+        //   Row  4  → Top Oil Rise at supplied losses
+        //   Row  5  → Corrected Top Oil Rise (n_loss_fed)
+        //   Row  6  → Cooler Inlet Temp IL1
+        //   Row  7  → Cooler Outlet Temp IO1
+        //   Row  8  → Avg Oil Rise at steady state  |row5 - (IL1-IO1)/2|
+        //   Row  9  → section header (winding label in data cols)
+        //   Row 10  → Reference Power / cooling label (winding section)
+        //   Row 11  → Top Oil Rise @ Rated Current (per winding)
+        //   Row 12  → Cooler Inlet IL1 at shutdown (per winding)
+        //   Row 13  → Cooler Outlet IO1 at shutdown (per winding)
+        //   Row 14  → Avg Oil Rise at shutdown (per winding)
+        //   Row 15  → Cold resistance  R_cold (from trt_cool_curve windres)
+        //   Row 16  → Hot resistance   R_hot  (from trt_cool_curve ex_res)
+        //   Row 17  → Winding Temp at shutdown: (R_hot/R_cold)*(K+θ_cold)−K
+        //   Row 18  → Avg Ambient Temp at shutdown
+        //   Row 19  → Gradient = row17 − row14 − row18
+        //   Row 20  → Winding Temperature Rise = row19 + row8
+        //   Row 21  → Hot Spot Temp (hidden)
+        //   Row 22  → RESULTS header
+        //   Row 23  → Top Oil Temp Rise (result copy of row 5)
+        //   Row 24  → Winding Temp Rise (result copy of row 20)
+        //   Row 25  → Hot Spot Temp Rise (hidden)
         private void udtr(int crow, string winding)
         {
             try
             {
-                // 1. Determine K constant from winding material (235 copper, 225 aluminium)
-                // win_descg1 = _windingPrimaryValue, win_descg2 = _windingSecondaryValue (g3/g4 always empty)
-                if (winding.Contains(_windingPrimaryValue) || winding.Contains(_windingSecondaryValue))
-                    _metalVal = (double)(_windingMaterialValue.Contains("Al", StringComparison.OrdinalIgnoreCase)
-                         ? WindingMaterial.Aluminium
-                         : WindingMaterial.Copper);
+                // ── Helpers (VB Val / Format equivalents) ─────────────────────────────
+                double V(object? o) => ParseDouble(o?.ToString());
+                string Fmt(double v, string fmt) => v.ToString(fmt, CultureInfo.InvariantCulture);
+                string Esc(string? s) => (s ?? "").Replace("'", "''");
 
-                // 2. Guard
+                // ── 1. MetalVal from winding group (VB: DTTParm metalval/metalval2/3/4) ──
+                // C# has a single WindingMaterial master value; apply it for any winding group match.
+                double matVal = _windingMaterialValue.Contains("Al", StringComparison.OrdinalIgnoreCase) ? 225 : 235;
+                if (winding.Contains(_windingPrimaryValue,   StringComparison.OrdinalIgnoreCase) ||
+                    winding.Contains(_windingSecondaryValue, StringComparison.OrdinalIgnoreCase))
+                    _metalVal = matVal;
+
+                // ── 2. Guard ────────────────────────────────────────────────────────────
                 if (_windr == 0 || _windt == 0)
                 {
                     MessageBox.Show("Please Check Winding Resistance? Terminated");
                     return;
                 }
 
-                // 3. Supply winding must be a known winding group
-                // win_descg1 = _windingPrimaryValue, win_descg2 = _windingSecondaryValue (g3/g4 always empty)
-                if (cmbSupply.Text != _windingPrimaryValue && cmbSupply.Text != _windingSecondaryValue)
+                // ── 3. Supply must be win_descg1, g2, or g3 ────────────────────────────
+                // (g3/g4 are empty in C# model; check keeps parity with VB guard)
+                if (cmbSupply.Text != _windingPrimaryValue &&
+                    cmbSupply.Text != _windingSecondaryValue.Trim())
                     return;
 
-                // 4. Compute minloss and AvgOilRise
+                // ── 4. Count B rows / minloss / AvgOilRise ─────────────────────────────
                 int cnt = 0;
                 double avgoilrise = 0.0, minloss = 0.0;
                 for (int z = 0; z < dgTrt.RowCount; z++)
                     if (dgTrt.Rows[z].Cells[(int)ColumnIndex.x_28].Value?.ToString() == "B") cnt++;
 
-                int coolerCount = int.TryParse(txtCooler.Text, out int _cc) ? _cc : 1;
-                bool isOFWF = cmbCooling.Text.Trim().ToUpper() == "OFWF";
-                string coolingUp = cmbCooling.Text.Trim().ToUpper();
-                string serialNo = GlobalState.SerialNo1;
-                bool chkResUnit = _ctPanel?.ChkResUnitSetting == true;
-                int polygraph = _ctPanel?.TrtPolygraph ?? 0;
-                bool isBBL = _ctPanel?.Client?.ToUpper() == "BBL";
-                double totalLoss = ParseDouble(TxtTotalLoss.Text);
+                string serialNo  = GlobalState.SerialNo1;
+                bool   isANSI    = _refStdValue.Contains("ANSI", StringComparison.OrdinalIgnoreCase);
+                int    polygraph = _ctPanel?.TrtPolygraph ?? 0;
+                bool   chkRes    = _ctPanel?.ChkResUnitSetting == true;
+                double totalLoss = V(TxtTotalLoss.Text);
+                string cool      = cmbCooling.Text.Trim();   // lstr() equivalent
+                int    coolerCount = int.TryParse(txtCooler.Text, out int _cc) ? _cc : 1;
 
                 if (ChkMLAndAOT.Checked)
                 {
                     int interval = 1;
-                    if (dgTrt.RowCount > 2)
+                    if (dgTrt.RowCount > 2 &&
+                        DateTime.TryParse("00:" + dgTrt.Rows[1].Cells[(int)ColumnIndex.Hour_0].Value?.ToString(), out DateTime _dt1) &&
+                        DateTime.TryParse("00:" + dgTrt.Rows[2].Cells[(int)ColumnIndex.Hour_0].Value?.ToString(), out DateTime _dt2))
                     {
-                        var t1 = dgTrt.Rows[1].Cells[(int)ColumnIndex.Hour_0].Value?.ToString();
-                        var t2 = dgTrt.Rows[2].Cells[(int)ColumnIndex.Hour_0].Value?.ToString();
-                        if (DateTime.TryParse("00:" + t1, out DateTime dt1) &&
-                            DateTime.TryParse("00:" + t2, out DateTime dt2))
-                        {
-                            double diffMin = (dt2 - dt1).TotalMinutes;
-                            if (diffMin > 0) interval = (int)(60.0 / diffMin) + 1;
-                        }
+                        double diffMin = (_dt2 - _dt1).TotalMinutes;
+                        if (diffMin > 0) interval = (int)(60.0 / diffMin) + 1;
                     }
-                    for (int i = cnt - 1; i >= 0 && i >= cnt - interval; i--)
+                    for (int i = cnt - 1; i >= 0; i--)
                     {
-                        minloss += ParseDouble(dgTrt.Rows[i].Cells[(int)ColumnIndex.KW_1].Value?.ToString());
-                        avgoilrise += ParseDouble(dgTrt.Rows[i].Cells[(int)ColumnIndex.TOPOILRISE_14].Value?.ToString());
+                        minloss    += V(dgTrt.Rows[i].Cells[(int)ColumnIndex.KW_1].Value);
+                        avgoilrise += V(dgTrt.Rows[i].Cells[(int)ColumnIndex.TOPOILRISE_14].Value);
+                        if (i == cnt - interval) break;
                     }
-                    if (isBBL && dgTrt.RowCount > 0)
-                        minloss = ParseDouble(dgTrt.Rows[0].Cells[(int)ColumnIndex.KW_1].Value?.ToString());
-                    if (interval > 0) { minloss = Math.Round(minloss / interval, 4); avgoilrise = Math.Round(avgoilrise / interval, 2); }
+                    minloss    = Math.Round(minloss    / interval, 4);
+                    avgoilrise = Math.Round(avgoilrise / interval, 2);
                 }
                 else
                 {
                     for (int z = 0; z < dgTrt.RowCount; z++)
                         if (dgTrt.Rows[z].Cells[(int)ColumnIndex.x_28].Value?.ToString() == "B")
-                            minloss = ParseDouble(dgTrt.Rows[z].Cells[(int)ColumnIndex.KW_1].Value?.ToString());
-                    if (isBBL && dgTrt.RowCount > 0)
-                        minloss = ParseDouble(dgTrt.Rows[0].Cells[(int)ColumnIndex.KW_1].Value?.ToString());
+                            minloss = V(dgTrt.Rows[z].Cells[(int)ColumnIndex.KW_1].Value);
                 }
 
-                // 5. Validate losses
-                string blankMsg = "";
+                // ── 5. Validate losses ──────────────────────────────────────────────────
+                string showBlankLossesMsg = "";
                 if (Drytype)
                 {
-                    if (comboBox1.Text == "NL" && string.IsNullOrWhiteSpace(Txtnll.Text)) blankMsg = "Please provide No Load Loss.";
-                    else if (comboBox1.Text == "LL" && string.IsNullOrWhiteSpace(Txtll.Text)) blankMsg = "Please provide Load Loss.";
+                    if (comboBox1.Text == "NL" && string.IsNullOrWhiteSpace(Txtnll.Text))
+                        showBlankLossesMsg = "Please provide No Load Loss.";
+                    else if (comboBox1.Text == "LL" && string.IsNullOrWhiteSpace(Txtll.Text))
+                        showBlankLossesMsg = "Please provide Load Loss.";
                 }
-                else if (string.IsNullOrWhiteSpace(TxtTotalLoss.Text))
-                    blankMsg = "Please provide losses or check for total Loss.";
-                if (blankMsg != "")
+                else
+                {
+                    if (string.IsNullOrWhiteSpace(TxtTotalLoss.Text))
+                        showBlankLossesMsg = "Please provide losses or check for total Loss.";
+                }
+                if (!string.IsNullOrEmpty(showBlankLossesMsg))
                 {
                     SSTab1.SelectedIndex = 0;
-                    MessageBox.Show(blankMsg);
+                    MessageBox.Show(showBlankLossesMsg);
                     return;
                 }
 
-                bool isAN = _coolingValue is "AN" or "ANAN" or "ANAF";
-                if (isAN)
+                // ── 6. Loss rows common to all paths ────────────────────────────────────
+                for (int z = 3; z < dgTrt3.ColumnCount; z++)
                 {
-                    Txttemp2.Visible = false;
-                    // _Label3_0 not present in C# designer — skipped
+                    dgTrt3.Rows[2].Cells[z].Value = minloss;
+                    dgTrt3.Rows[3].Cells[z].Value = totalLoss.ToString("F3");
+                }
+
+                // ── 7. ChkNoCooler path ─────────────────────────────────────────────────
+                if (ChkNoCooler.Checked)
+                {
                     for (int z = 3; z < dgTrt3.ColumnCount; z++)
                     {
-                        dgTrt3.Rows[1].Cells[z].Value = cmbCooling.Text;
-                        dgTrt3.Rows[2].Cells[z].Value = dgTrt.RowCount >= 2
-                            ? dgTrt.Rows[dgTrt.RowCount - 2].Cells[(int)ColumnIndex.tAvg_8].Value?.ToString()?.Trim() ?? ""
-                            : "";
+                        string wl3 = dgTrt3.Rows[0].Cells[z].Value?.ToString() ?? "";
+                        for (int d = 0; d < dgTrt.RowCount; d++)
+                        {
+                            if (!(dgTrt.Rows[d].Cells[(int)ColumnIndex.x_28].Value?.ToString() ?? "").Contains(wl3)) continue;
+
+                            dgTrt3.Rows[1].Cells[z].Value  = cmbCooling.Text;
+                            dgTrt3.Rows[8].Cells[z].Value  = cmbCooling.Text;
+                            dgTrt3.Rows[4].Cells[z].Value  = dgTrt.Rows[d - 1].Cells[(int)ColumnIndex.TOPOILRISE_14].Value;
+                            double r3nc = V(dgTrt3.Rows[3].Cells[z].Value);
+                            double r4nc = V(dgTrt3.Rows[4].Cells[z].Value);
+                            double r2nc = V(dgTrt3.Rows[2].Cells[z].Value);
+                            if (totalLoss != 0)
+                                dgTrt3.Rows[5].Cells[z].Value = Fmt((r3nc / totalLoss) * r4nc, "###.00");
+
+                            windres(wl3);
+                            dgTrt3.Rows[9].Cells[z].Value  = V(dgTrt.Rows[d - 1].Cells[(int)ColumnIndex.TOPOil_13].Value);
+                            dgTrt3.Rows[10].Cells[z].Value = V(dgTrt.Rows[d - 1].Cells[(int)ColumnIndex.TOPOil_13].Value);
+                            if (cmbWinding.Items.Contains(wl3)) cmbWinding.SelectedItem = wl3;
+                            dgTrt3.Rows[6].Cells[z].Value  = Math.Round(r2nc != 0 ? (r3nc / r2nc) * r4nc : 0, 2);
+
+                            var dtWRnc = QueryDataTable(
+                                $"SELECT DISTINCT windres, cool_unit FROM trt_cool_curve WHERE trsrno='{Esc(serialNo)}' AND coolc='{Esc(wl3)}'");
+                            if (dtWRnc.Rows.Count > 0)
+                            {
+                                bool milliNC = dtWRnc.Rows[0][1]?.ToString()?.Contains("milli") == true;
+                                dgTrt3.Rows[11].Cells[z].Value = (chkRes || !milliNC) ? _windr : _windr / 1000;
+                            }
+
+                            // Hot resistance from dgTrt2 (same logic both polygraph branches in VB)
+                            if (dgTrt2.RowCount > 0)
+                            {
+                                double rHotNC = _resistVI ? V(dgTrt2.Rows[0].Cells[5].Value) : V(dgTrt2.Rows[0].Cells[3].Value);
+                                if (dgTrt2.Columns.Count > 3 && dgTrt2.Columns[3].HeaderText.Contains("milli"))
+                                    rHotNC /= 1000;
+                                dgTrt3.Rows[12].Cells[z].Value = rHotNC;
+                            }
+
+                            double r11nc = V(dgTrt3.Rows[11].Cells[z].Value);
+                            double r12nc = V(dgTrt3.Rows[12].Cells[z].Value);
+                            dgTrt3.Rows[13].Cells[z].Value = Fmt(r11nc != 0 ? (r12nc / r11nc) * (_metalVal + _windt) - _metalVal : 0, "##0.#0");
+                            dgTrt3.Rows[14].Cells[z].Value = Fmt(V(dgTrt3.Rows[13].Cells[z].Value) - V(dgTrt3.Rows[10].Cells[z].Value), "##0.00");
+                            dgTrt3.Rows[15].Cells[z].Value = Fmt(V(dgTrt3.Rows[6].Cells[z].Value) + V(dgTrt3.Rows[14].Cells[z].Value), "##0.00");
+                            dgTrt3.Rows[16].Cells[z].Value = Txttemp3.Text;
+                            dgTrt3.Rows[18].Cells[z].Value = dgTrt3.Rows[4].Cells[z].Value;
+                            dgTrt3.Rows[19].Cells[z].Value = V(dgTrt3.Rows[6].Cells[z].Value) + V(dgTrt3.Rows[14].Cells[z].Value);
+                            if (Check6.Checked)
+                                dgTrt3.Rows[20].Cells[z].Value = (V(CmbHSfact.Text) * V(dgTrt3.Rows[14].Cells[z].Value)) + V(dgTrt3.Rows[18].Cells[z].Value);
+                        }
+                    }
+                    goto WriteSummary;
+                }
+
+                // ── 8. AN / ANAN / ANAF (Drytype) path ─────────────────────────────────
+                if (Drytype)
+                {
+                    for (int z = 3; z < dgTrt3.ColumnCount; z++)
+                    {
+                        dgTrt3.Rows[2].Cells[z].Value = V(dgTrt.Rows[dgTrt.RowCount - 2].Cells[(int)ColumnIndex.tAvg_8].Value);
                         windres(dgTrt3.Rows[0].Cells[z].Value?.ToString() ?? "");
                         dgTrt3.Rows[3].Cells[z].Value = _windr;
-                        cmbWinding.SelectedItem = (dgTrt3.Rows[0].Cells[z].Value?.ToString() ?? "").Trim().ToUpper();
+                        if (cmbWinding.Items.Contains(dgTrt3.Rows[0].Cells[z].Value?.ToString()))
+                            cmbWinding.SelectedItem = dgTrt3.Rows[0].Cells[z].Value?.ToString();
+
                         if (dgTrt2.RowCount > 0)
                         {
                             if (polygraph == 0)
                             {
-                                dgTrt3.Rows[4].Cells[z].Value = _resistVI
-                                    ? dgTrt2.Rows[0].Cells[5].Value
-                                    : dgTrt2.Rows[0].Cells[3].Value;
-                                if (dgTrt2.Columns[3].HeaderText.Contains("milli"))
-                                    dgTrt3.Rows[4].Cells[z].Value =
-                                        ParseDouble(dgTrt3.Rows[4].Cells[z].Value?.ToString()) / 1000;
+                                double rH = _resistVI ? V(dgTrt2.Rows[0].Cells[5].Value) : V(dgTrt2.Rows[0].Cells[3].Value);
+                                if (dgTrt2.Columns.Count > 3 && dgTrt2.Columns[3].HeaderText.Contains("milli")) rH /= 1000;
+                                dgTrt3.Rows[4].Cells[z].Value = rH;
                             }
                             else
-                                dgTrt3.Rows[4].Cells[z].Value = ParseDouble(_varPolyWinding);
+                                dgTrt3.Rows[4].Cells[z].Value = _varPolyWinding;
                         }
-                        double hotR = ParseDouble(dgTrt3.Rows[4].Cells[z].Value?.ToString());
-                        double coldR = ParseDouble(dgTrt3.Rows[3].Cells[z].Value?.ToString());
-                        double tAvgLast = dgTrt.RowCount >= 2
-                            ? ParseDouble(dgTrt.Rows[dgTrt.RowCount - 2].Cells[(int)ColumnIndex.tAvg_8].Value?.ToString()?.Trim())
-                            : 0;
+                        double r3dt = V(dgTrt3.Rows[3].Cells[z].Value);
+                        double r2dt = V(dgTrt3.Rows[2].Cells[z].Value);
+                        double avgA8 = V(dgTrt.Rows[dgTrt.RowCount - 2].Cells[(int)ColumnIndex.tAvg_8].Value);
                         if (comboBox1.Text == "LL")
-                        {
-                            dgTrt3.Rows[5].Cells[z].Value =
-                                ((hotR / coldR) * (_metalVal + _windt) - _metalVal - tAvgLast).ToString("###.00");
-                            dgTrt3.Rows[7].Cells[z].Value = Txttemp2.Text;
-                            string sql = $"SELECT * FROM trt_cool_curve WHERE trsrno='{serialNo}' " +
-                                $"AND supp='{cmbSupply.Text.TrimStart()}' AND short='{cmbShortCircuit.Text.TrimStart()}' " +
-                                $"AND cool_type='{cmbCooling.Text.TrimStart()}' AND mcurr='{cmbRatedCurrent.Text}' " +
-                                $"AND coolc='{cmbWinding.Text.Trim()}' AND dry='LL' AND sec='0'";
-                            var dtTmp = QueryDataTable(sql);
-                            if (dtTmp.Rows.Count > 0)
-                            {
-                                // varnoload1 is computed but not used further — kept for parity
-                                double vhr = ParseDouble(dtTmp.Rows[0]["ex_res"]?.ToString());
-                                double vwr = ParseDouble(dtTmp.Rows[0]["windres"]?.ToString());
-                                double vwt = ParseDouble(dtTmp.Rows[0]["windtemp"]?.ToString());
-                                double vam = ParseDouble(dtTmp.Rows[0]["amb"]?.ToString());
-                                double _ = (vhr / vwr) * (_metalVal + vwt) - _metalVal - vam;
-                            }
-                            string kv2 = cmbKey.Text.Replace("LL", "NL");
-                            var dtr = QueryDataTable($"SELECT F4 FROM temp_trt_det WHERE trsrno='{serialNo}' AND workno='{kv2}' AND cname4=5");
-                            double nlRise = dtr.Rows.Count > 0 ? ParseDouble(dtr.Rows[0]["F4"]?.ToString()) : 1.0;
-                            double row5v = ParseDouble(dgTrt3.Rows[5].Cells[z].Value?.ToString());
-                            dgTrt3.Rows[8].Cells[z].Value =
-                                (row5v * Math.Pow(1 + Math.Pow(nlRise / row5v, 1.25), 0.8)).ToString("####.###");
-                        }
+                            dgTrt3.Rows[5].Cells[z].Value = Fmt(r3dt * (_metalVal + _windt) - _metalVal - avgA8, "###.00");
                         else
-                        {
-                            dgTrt3.Rows[5].Cells[z].Value =
-                                ((_metalVal + ParseDouble(Txtres.Text)) - (_metalVal + ParseDouble(dgTrt3.Rows[2].Cells[z].Value?.ToString()))).ToString("###.00");
-                        }
+                            dgTrt3.Rows[5].Cells[z].Value = Fmt((_metalVal + V(Txtres.Text)) - (_metalVal + r2dt), "###.00");
+
+                        dgTrt3.Rows[1].Cells[z].Value = cmbCooling.Text;
                     }
-                    return;
+                    goto WriteSummary;
                 }
 
-                // 7. Standard oil transformer path
+                // ── 9. Main path: section-header and per-winding top oil ────────────────
                 int m = 0;
-
-                // 7a. Winding labels and cooling type
                 for (int z = 3; z < dgTrt3.ColumnCount; z++)
                 {
-                    if (z == 3 || z == 4) m = 0;
+                    if      (z == 3 || z == 4) m = 0;
                     else if (z == 5 || z == 6) m = 1;
                     else if (z == 7 || z == 8) m = 2;
 
+                    dgTrt3.Rows[1].Cells[z].Value = cmbCooling.Text;
                     if (coolerCount > 1)
                     {
                         dgTrt3.Rows[13].Cells[z].Value = dgTrt3.Rows[0].Cells[z].Value;
-                        dgTrt3.Rows[1].Cells[z].Value = cmbCooling.Text;
                         dgTrt3.Rows[14].Cells[z].Value = cmbCooling.Text;
                     }
                     else
                     {
-                        dgTrt3.Rows[9].Cells[z].Value = dgTrt3.Rows[0].Cells[z].Value;
-                        dgTrt3.Rows[1].Cells[z].Value = cmbCooling.Text;
+                        dgTrt3.Rows[9].Cells[z].Value  = dgTrt3.Rows[0].Cells[z].Value;
                         dgTrt3.Rows[10].Cells[z].Value = cmbCooling.Text;
+                    }
+
+                    // Top oil rise at shutdown per winding column
+                    for (int d = 0; d < dgTrt.RowCount; d++)
+                    {
+                        if (!(dgTrt.Rows[d].Cells[(int)ColumnIndex.x_28].Value?.ToString() ?? "")
+                                .Contains(dgTrt3.Rows[0].Cells[z].Value?.ToString() ?? "")) continue;
+                        if (coolerCount > 1)
+                            dgTrt3.Rows[15].Cells[z].Value = dgTrt.Rows[d - 1].Cells[(int)ColumnIndex.TOPOILRISE_14].Value;
+                        else
+                            dgTrt3.Rows[11].Cells[z].Value = dgTrt.Rows[d - 1].Cells[(int)ColumnIndex.TOPOILRISE_14].Value;
                     }
                 }
 
-                // 7b. Top-oil rise per winding column
-                if (coolerCount > 1)
-                {
-                    for (int z = 3; z < dgTrt3.ColumnCount; z++)
-                        for (int d = 0; d < dgTrt.RowCount; d++)
-                            if ((dgTrt.Rows[d].Cells[(int)ColumnIndex.x_28].Value?.ToString() ?? "")
-                                .Contains(dgTrt3.Rows[0].Cells[z].Value?.ToString() ?? ""))
-                                dgTrt3.Rows[15].Cells[z].Value = dgTrt.Rows[d - 1].Cells[(int)ColumnIndex.TOPOILRISE_14].Value;
-                }
-                else
-                {
-                    for (int z = 3; z < dgTrt3.ColumnCount; z++)
-                        for (int d = 0; d < dgTrt.RowCount; d++)
-                            if ((dgTrt.Rows[d].Cells[(int)ColumnIndex.x_28].Value?.ToString() ?? "")
-                                .Contains(dgTrt3.Rows[0].Cells[z].Value?.ToString() ?? ""))
-                                dgTrt3.Rows[11].Cells[z].Value = dgTrt.Rows[d - 1].Cells[(int)ColumnIndex.TOPOILRISE_14].Value;
-                }
-
-                // 7c. Set losses
+                // ── 10. Loss rows (repeated to match VB order) ───────────────────────────
                 for (int z = 3; z < dgTrt3.ColumnCount; z++)
                 {
                     dgTrt3.Rows[2].Cells[z].Value = minloss;
-                    dgTrt3.Rows[3].Cells[z].Value = ParseDouble(TxtTotalLoss.Text).ToString("F3");
+                    dgTrt3.Rows[3].Cells[z].Value = totalLoss.ToString("F3");
                 }
 
-                // 7d. Find top-oil rise at shutdown row → Rows[4]
-                bool foundShutdownRow = false;
-                for (int z = 0; z < dgTrt.RowCount && !foundShutdownRow; z++)
+                // ── 11. Row 4: top-oil rise at shutdown ─────────────────────────────────
+                int rqrow = 0;
+                for (int z = 0; z < dgTrt.RowCount; z++)
                 {
-                    string xVal = dgTrt.Rows[z].Cells[(int)ColumnIndex.x_28].Value?.ToString() ?? "";
-                    bool match;
-                    if (TrafoType == "13")
-                        match = xVal.Contains("D");
-                    else if (FlagShutdown)
-                        match = z == dgTrt.RowCount - 2 && xVal == "B";
-                    else
-                        match = xVal == "C";
-                    if (!match) continue;
+                    string xvZ = dgTrt.Rows[z].Cells[(int)ColumnIndex.x_28].Value?.ToString() ?? "";
+                    bool r4match = FlagShutdown
+                        ? (z == dgTrt.RowCount - 2 && (TrafoType == "13" ? xvZ.Contains("D") : xvZ == "B"))
+                        : (TrafoType == "13" ? xvZ.Contains("D") : xvZ == "C");
+                    if (!r4match) continue;
 
                     for (int j = 3; j < dgTrt3.ColumnCount; j++)
                     {
@@ -6252,315 +6718,559 @@ namespace Transformer
                         }
                         else if (FlagShutdown)
                         {
-                            _dblTopOilTemp = ParseDouble(dgTrt.Rows[z].Cells[(int)ColumnIndex.TOPOILRISE_14].Value?.ToString());
-                            dgTrt3.Rows[4].Cells[j].Value = _dblTopOilTemp.ToString("0.#0");
+                            _dblTopOilTemp = V(dgTrt.Rows[z].Cells[(int)ColumnIndex.TOPOILRISE_14].Value);
+                            dgTrt3.Rows[4].Cells[j].Value = Fmt(_dblTopOilTemp, "0.#0");
                         }
                         else
                         {
-                            _dblTopOilTemp = ParseDouble(dgTrt.Rows[z - 2].Cells[(int)ColumnIndex.TOPOILRISE_14].Value?.ToString());
-                            dgTrt3.Rows[4].Cells[j].Value =
-                                ParseDouble(dgTrt.Rows[z - 1].Cells[(int)ColumnIndex.TOPOILRISE_14].Value?.ToString()).ToString("0.#0");
+                            _dblTopOilTemp = V(dgTrt.Rows[z - 2].Cells[(int)ColumnIndex.TOPOILRISE_14].Value);
+                            dgTrt3.Rows[4].Cells[j].Value = Fmt(V(dgTrt.Rows[z - 1].Cells[(int)ColumnIndex.TOPOILRISE_14].Value), "0.#0");
                         }
+                        rqrow = z - 2;
                     }
-                    foundShutdownRow = true;
+                    break;
                 }
 
-                // 7e. n_loss_fed → Rows[5]
-                bool isANSI = _refStdValue.Contains("ANSI");
+                // ── 12. Row 5: n_loss_fed (corrected top-oil rise) ──────────────────────
                 for (int z = 3; z < dgTrt3.ColumnCount; z++)
                 {
-                    double row4 = ParseDouble(dgTrt3.Rows[4].Cells[z].Value?.ToString());
-                    // VB: "If 1=1 Or totalLoss/minloss > 1" → always true
+                    double row4 = V(dgTrt3.Rows[4].Cells[z].Value);
+                    double nLossFed = 0;
+                    // VB: If 1=1 Or ... → always enters
                     if (isANSI)
                     {
-                        if (coolingUp == "ONAN")
-                            _nLossFed = (Math.Pow(totalLoss / minloss, 0.8) - 1) * row4;
-                        else if (coolingUp is "OFAF" or "ONAF-I" or "ONAF-II" or "OA" or "ONAF" or "ONWF" or "FA-I" or "FA-II")
-                            _nLossFed = (Math.Pow(totalLoss / minloss, 0.9) - 1) * row4;
-                        else if (coolingUp is "ODAF" or "ODAF-I" or "ODAF-II" or "OFWF")
-                            _nLossFed = (totalLoss / minloss - 1) * row4;
+                        if (cool == "ONAN")
+                            nLossFed = (Math.Pow(totalLoss / minloss, 0.8) - 1) * row4;
+                        else if (cool is "OFAF" or "ONAF-I" or "ONAF-II" or "OA" or "ONAF" or "ONWF" or "FA-I" or "FA-II")
+                            nLossFed = (Math.Pow(totalLoss / minloss, 0.9) - 1) * row4;
+                        else if (cool is "ODAF" or "ODAF-I" or "ODAF-II" or "OFWF")
+                            nLossFed = (Math.Pow(totalLoss / minloss, 1.0) - 1) * row4;
                     }
                     else
                     {
-                        if (coolingUp is "ONAN" or "ONAF-I" or "ONAF-II" or "OA" or "ONAF" or "ONWF" or "FA-I" or "FA-II")
-                            _nLossFed = (totalLoss / minloss) * row4;
-                        else if (coolingUp is "OFAF" or "ODAF" or "ODAF-I" or "ODAF-II" or "OFWF")
-                            _nLossFed = Math.Pow(totalLoss / minloss, 1.0) * row4;
+                        if (cool is "ONAN" or "ONAF-I" or "ONAF-II" or "OA" or "ONAF" or "ONWF" or "FA-I" or "FA-II")
+                            nLossFed = (totalLoss / minloss) * row4;
+                        else if (cool is "OFAF" or "ODAF" or "ODAF-I" or "ODAF-II" or "OFWF")
+                            nLossFed = Math.Pow(totalLoss / minloss, 1.0) * row4;
                     }
+
                     if (dgTrt3.RowCount > 22)
                         dgTrt3.Rows[5].Cells[z].Value = isANSI
-                            ? (_nLossFed + row4).ToString("##0.#0")
-                            : _nLossFed.ToString("##0.#0");
+                            ? Fmt(nLossFed + row4, "##0.#0")
+                            : Fmt(nLossFed,        "##0.#0");
                     else
-                        dgTrt3.Rows[5].Cells[z].Value = (_nLossFed + row4).ToString("##0.#0");
+                        dgTrt3.Rows[5].Cells[z].Value = Fmt(nLossFed + row4, "##0.#0");
                 }
 
-                // 7f. coolerCount == 1 path
+                // ── 13. Cooler = 1 path ─────────────────────────────────────────────────
                 if (coolerCount == 1)
                 {
-                    // Find inlet/outlet at shutdown
-                    bool foundSD = false;
-                    for (int z = 0; z < dgTrt.RowCount && !foundSD; z++)
+                    // Rows 6, 7: IL1, IO1 at shutdown
+                    for (int z = 0; z < dgTrt.RowCount; z++)
                     {
-                        string xv = dgTrt.Rows[z].Cells[(int)ColumnIndex.x_28].Value?.ToString() ?? "";
-                        bool match = TrafoType == "13" ? xv.Contains("D")
-                            : FlagShutdown ? (z == dgTrt.RowCount - 2 && xv == "B") : xv == "C";
-                        if (!match) continue;
-                        int src = FlagShutdown ? z : z - 1;
+                        string xvz = dgTrt.Rows[z].Cells[(int)ColumnIndex.x_28].Value?.ToString() ?? "";
+                        bool sdMatch = FlagShutdown
+                            ? (z == dgTrt.RowCount - 2 && (TrafoType == "13" ? xvz.Contains("D") : xvz == "B"))
+                            : (TrafoType == "13" ? xvz.Contains("D") : xvz == "C");
+                        if (!sdMatch) continue;
                         for (int j = 3; j < dgTrt3.ColumnCount; j++)
                         {
-                            dgTrt3.Rows[6].Cells[j].Value = dgTrt.Rows[src].Cells[(int)ColumnIndex.IL1_9].Value;
-                            dgTrt3.Rows[7].Cells[j].Value = dgTrt.Rows[src].Cells[(int)ColumnIndex.IO1_10].Value;
+                            int src1 = FlagShutdown ? z : z - 1;
+                            dgTrt3.Rows[6].Cells[j].Value = dgTrt.Rows[src1].Cells[(int)ColumnIndex.IL1_9].Value;
+                            dgTrt3.Rows[7].Cells[j].Value = dgTrt.Rows[src1].Cells[(int)ColumnIndex.IO1_10].Value;
                         }
-                        foundSD = true;
+                        break;
                     }
 
-                    // Rows[8] = |Rows[5] - (IL-IO)/2|; correction
+                    // Row 8: avg top-oil rise at steady state with cooling-type correction
                     for (int z = 3; z < dgTrt3.ColumnCount; z++)
                     {
-                        double r5 = ParseDouble(dgTrt3.Rows[5].Cells[z].Value?.ToString());
-                        double il = ParseDouble(dgTrt3.Rows[6].Cells[z].Value?.ToString());
-                        double io = ParseDouble(dgTrt3.Rows[7].Cells[z].Value?.ToString());
-                        dgTrt3.Rows[8].Cells[z].Value = Math.Abs(r5 - (il - io) / 2).ToString("##0.#0");
+                        double r5v = V(dgTrt3.Rows[5].Cells[z].Value);
+                        double il6 = V(dgTrt3.Rows[6].Cells[z].Value);
+                        double io7 = V(dgTrt3.Rows[7].Cells[z].Value);
+                        dgTrt3.Rows[8].Cells[z].Value = Fmt(Math.Abs(r5v - (il6 - io7) / 2), "##0.#0");
                         if (totalLoss / minloss > 1)
                         {
                             dgTrt3.Rows[8].Cells[1].Value = "Avg.Top Oil Temp. Rise at steady state condn.[Corrected]";
-                            double r8 = ParseDouble(dgTrt3.Rows[8].Cells[z].Value?.ToString());
-                            if (coolingUp is "ONAN" or "OA" or "ONAF" or "ONWF" or "FA-I" or "FA-II")
+                            if (cool is "ONAN" or "OA" or "ONAF" or "ONWF" or "FA-I" or "FA-II")
                             {
-                                if (dgTrt3.Rows.Count > 12) _avgTopOil = Math.Pow(totalLoss / minloss, 0.9) * r8;
+                                if (dgTrt3.Rows.Count > 12)
+                                    _avgTopOil = Math.Pow(totalLoss / minloss, 0.9) * V(dgTrt3.Rows[8].Cells[z].Value);
                             }
-                            else if (coolingUp is "OFAF" or "ODAF" or "ODAF-I" or "ODAF-II" or "OFWF")
+                            else if (cool is "OFAF" or "ODAF" or "ODAF-I" or "ODAF-II" or "OFWF")
                             {
-                                if (dgTrt3.Rows.Count > 5) _avgTopOil = Math.Pow(totalLoss / minloss, 1.0) * r8;
+                                if (dgTrt3.Rows.Count > 5)
+                                    _avgTopOil = Math.Pow(totalLoss / minloss, 1.0) * V(dgTrt3.Rows[8].Cells[z].Value);
                             }
                         }
                     }
 
-                    // Winding determination
+                    // Per-winding determination
+                    m = 0;
                     double frowAvgA = crow > 0 && dgTrt.RowCount > crow - 1
-                        ? ParseDouble(dgTrt.Rows[crow - 1].Cells[(int)ColumnIndex.AVGA_3].Value?.ToString())
-                        : 0;
-                    double ratedA = ParseDouble(cmbRatedCurrent.Text);
+                        ? V(dgTrt.Rows[crow - 1].Cells[(int)ColumnIndex.AVGA_3].Value) : 0;
+                    double ratedA = V(cmbRatedCurrent.Text);
 
                     for (int z = 3; z < dgTrt3.ColumnCount; z++)
                     {
                         string windLabel = dgTrt3.Rows[0].Cells[z].Value?.ToString() ?? "";
 
+                        // Rows 12, 13, 14 — per winding shutdown values
                         for (int d = 0; d < dgTrt.RowCount; d++)
                         {
                             if (!(dgTrt.Rows[d].Cells[(int)ColumnIndex.x_28].Value?.ToString() ?? "").Contains(windLabel)) continue;
-                            if (d == 0) continue;
-                            dgTrt3.Rows[12].Cells[z].Value = dgTrt.Rows[d - 1].Cells[(int)ColumnIndex.IL1_9].Value;
-                            dgTrt3.Rows[13].Cells[z].Value = dgTrt.Rows[d - 1].Cells[(int)ColumnIndex.IO1_10].Value;
-                            double topR = ParseDouble(dgTrt.Rows[d - 1].Cells[(int)ColumnIndex.TOPOILRISE_14].Value?.ToString());
-                            double il12 = ParseDouble(dgTrt3.Rows[12].Cells[z].Value?.ToString());
-                            double io12 = ParseDouble(dgTrt3.Rows[13].Cells[z].Value?.ToString());
-                            dgTrt3.Rows[14].Cells[z].Value = (topR - (il12 - io12) / 2).ToString("##0.#0");
-                            if (isOFWF)
+                            double il12 = V(dgTrt.Rows[d - 1].Cells[(int)ColumnIndex.IL1_9].Value);
+                            double io13 = V(dgTrt.Rows[d - 1].Cells[(int)ColumnIndex.IO1_10].Value);
+                            double topR = V(dgTrt.Rows[d - 1].Cells[(int)ColumnIndex.TOPOILRISE_14].Value);
+                            dgTrt3.Rows[12].Cells[z].Value = il12;
+                            dgTrt3.Rows[13].Cells[z].Value = io13;
+                            // Row 14: oil rise corrected for cooler count
+                            if (coolerCount > 1)
                             {
-                                dgTrt3.Rows[15].Cells[z].Value = dgTrt.Rows[d - 1].Cells[(int)ColumnIndex.WI1_50].Value;
-                                dgTrt3.Rows[16].Cells[z].Value = dgTrt.Rows[d - 1].Cells[(int)ColumnIndex.WO1_51].Value;
+                                double il2 = V(dgTrt.Rows[d - 1].Cells[(int)ColumnIndex.IL2_11].Value);
+                                double io2 = V(dgTrt.Rows[d - 1].Cells[(int)ColumnIndex.IO2_12].Value);
+                                dgTrt3.Rows[14].Cells[z].Value = Fmt(topR - ((il12 - io13) + (il2 - io2) / 2), "##0.#0");
+                            }
+                            else
+                                dgTrt3.Rows[14].Cells[z].Value = Fmt(topR - (il12 - io13) / 2, "##0.#0");
+
+                            // Rows 15, 16: water temps for OFWF
+                            if (cool == "OFWF")
+                            {
+                                dgTrt3.Rows[15].Cells[z].Value = V(dgTrt.Rows[d - 1].Cells[(int)ColumnIndex.WI1_50].Value);
+                                dgTrt3.Rows[16].Cells[z].Value = V(dgTrt.Rows[d - 1].Cells[(int)ColumnIndex.WO1_51].Value);
                             }
                         }
 
-                        // ── Cold resistance from trt_cool_curve for this column's winding ──
+                        // Cold resistance from trt_cool_curve (VB: windres + DT lookup with Txtcoolres1 comparison)
                         string windBase = windLabel.Contains("-") ? windLabel.Split('-')[0] : windLabel;
-                        windres(windBase);   // sets _windr (cold Ω) and _windt (ref °C) for windBase
+                        windres(windBase);
                         var dtWR = QueryDataTable(
-                            $"SELECT DISTINCT windres, cool_unit FROM trt_cool_curve " +
-                            $"WHERE trsrno='{serialNo.Replace("'", "''")}' AND coolc='{windBase.Replace("'", "''")}' " +
-                            $"AND supp='{cmbSupply.Text.Trim().Replace("'", "''")}' " +
-                            $"AND [short]='{cmbShortCircuit.Text.Trim().Replace("'", "''")}' " +
-                            $"AND dry='{comboBox1.Text.Trim().Replace("'", "''")}' " +
-                            $"AND cool_type='{cmbCooling.Text.Trim().Replace("'", "'\'")}'");
+                            $"SELECT DISTINCT windres, cool_unit FROM trt_cool_curve WHERE trsrno='{Esc(serialNo)}' AND coolc='{Esc(windLabel)}'");
                         if (dtWR.Rows.Count > 0)
                         {
-                            bool isMilli = dtWR.Rows[0][1]?.ToString().Contains("milli") == true;
-                            double doblWR = _windr;
-                            int coldRow = isOFWF ? 17 : 15;
-                            if (chkResUnit)
+                            bool milliWR = dtWR.Rows[0][1]?.ToString()?.Contains("milli") == true;
+                            if (!chkRes)
                             {
-                                dgTrt3.Rows[coldRow].Cells[z].Value = _windr;
+                                // VB: compare Txtcoolres1 & doblWindr against DB value to decide which to use.
+                                // Txtcoolres1 not in C# — always prefer DB value when available.
+                                double doblWindr = _windr;
+                                if (double.TryParse(dtWR.Rows[0][0]?.ToString(), NumberStyles.Any, CultureInfo.InvariantCulture, out double dbWR) && dbWR != 0)
+                                    _windr = dbWR;
+                                else
+                                    _windr = doblWindr;
+                            }
+                            if (cool == "OFWF")
+                                dgTrt3.Rows[17].Cells[z].Value = (chkRes || !milliWR) ? _windr : _windr / 1000;
+                            else
+                                dgTrt3.Rows[15].Cells[z].Value = (chkRes || !milliWR) ? _windr : _windr / 1000;
+                        }
+
+                        if (cmbWinding.Items.Contains(windLabel)) cmbWinding.SelectedItem = windLabel;
+
+                        // Hot resistance from dgTrt2
+                        if (dgTrt2.RowCount > 0)
+                        {
+                            string windingPoly;
+                            if (cool == "OFWF")
+                            {
+                                if (polygraph == 0)
+                                {
+                                    double rHotOF = _resistVI ? V(dgTrt2.Rows[0].Cells[5].Value) : V(dgTrt2.Rows[0].Cells[3].Value);
+                                    if (dgTrt2.Columns.Count > 3 && dgTrt2.Columns[3].HeaderText.Contains("milli")) rHotOF /= 1000;
+                                    dgTrt3.Rows[18].Cells[z].Value = rHotOF;
+                                }
+                                else
+                                {
+                                    windingPoly = findresistance_Polynomial(windLabel).ToString(CultureInfo.InvariantCulture);
+                                    _varPolyWinding = windingPoly;
+                                    dgTrt3.Rows[18].Cells[z].Value = windingPoly;
+                                }
                             }
                             else
                             {
-                                // Prefer the value stored in trt_cool_curve (windres column)
-                                _windr = ParseDouble(dtWR.Rows[0][0]?.ToString());
-                                if (_windr == 0) _windr = doblWR;
-                                dgTrt3.Rows[coldRow].Cells[z].Value = isMilli ? _windr / 1000 : _windr;
+                                // VB: FormatNumber(IIf(_resistVI, IIf(val Is Nothing,0,val), Val(val)), 6)
+                                if (polygraph == 0)
+                                {
+                                    double r16raw = _resistVI
+                                        ? (dgTrt2.Rows[0].Cells[5].Value == null ? 0.0 : V(dgTrt2.Rows[0].Cells[5].Value))
+                                        : V(dgTrt2.Rows[0].Cells[3].Value);
+                                    bool milliHot = dgTrt2.Columns.Count > 3 && dgTrt2.Columns[3].HeaderText.Contains("milli");
+                                    dgTrt3.Rows[16].Cells[z].Value = (milliHot ? r16raw / 1000 : r16raw).ToString("F6");
+                                }
+                                else
+                                {
+                                    windingPoly = findresistance_Polynomial(windLabel).ToString(CultureInfo.InvariantCulture);
+                                    _varPolyWinding = windingPoly;
+                                    dgTrt3.Rows[16].Cells[z].Value = windingPoly;
+                                }
                             }
                         }
 
-                        // ── Hot resistance: read ex_res from trt_cool_curve per column ──────
-                        // Avoids relying on dgTrt2 which only holds the currently-selected winding.
-                        string colHeader  = z < dgTrt3.Columns.Count ? (dgTrt3.Columns[z].HeaderText ?? "") : "";
-                        string phaseForCol = colHeader.Contains("-") ? colHeader.Split('-')[1] : cmbPhase.Text.Trim();
-                        string snE   = serialNo.Replace("'", "''");
-                        string wbE   = windBase.Replace("'", "''");
-                        string phE   = phaseForCol.Replace("'", "''");
-                        string suppE = cmbSupply.Text.Trim().Replace("'", "''");
-                        string shrtE = cmbShortCircuit.Text.Trim().Replace("'", "''");
-                        string dryE  = comboBox1.Text.Trim().Replace("'", "''");
-                        string ctE   = cmbCooling.Text.Trim().Replace("'", "''");
-
-                        if (polygraph == 0)
+                        if (cool == "OFWF")
                         {
-                            // Read extrapolated hot resistance (ex_res, row with smallest rindex)
-                            var dtEx = QueryDataTable(
-                                $"SELECT TOP 1 ex_res, cool_unit FROM trt_cool_curve " +
-                                $"WHERE trsrno='{snE}' AND coolc='{wbE}' AND phase='{phE}' " +
-                                $"AND supp='{suppE}' AND [short]='{shrtE}' " +
-                                $"AND dry='{dryE}' AND cool_type='{ctE}' ORDER BY rindex");
-                            int hotRow = isOFWF ? 18 : 16;
-                            if (dtEx.Rows.Count > 0 && dtEx.Rows[0][0] != DBNull.Value &&
-                                !string.IsNullOrEmpty(dtEx.Rows[0][0]?.ToString()))
-                            {
-                                double rV = ParseDouble(dtEx.Rows[0][0]?.ToString());
-                                bool isMilli = dtEx.Rows[0][1]?.ToString()?.Contains("milli") == true;
-                                if (isMilli) rV /= 1000;
-                                dgTrt3.Rows[hotRow].Cells[z].Value = rV.ToString("F6");
-                            }
-                            else if (dgTrt2.RowCount > 0)
-                            {
-                                // Fallback: dgTrt2 data (valid only if windBase matches current selection)
-                                double rV = _resistVI
-                                    ? ParseDouble(dgTrt2.Rows[0].Cells[5].Value?.ToString())
-                                    : ParseDouble(dgTrt2.Rows[0].Cells[3].Value?.ToString());
-                                if (dgTrt2.Columns.Count > 3 && dgTrt2.Columns[3].HeaderText.Contains("milli"))
-                                    rV /= 1000;
-                                dgTrt3.Rows[hotRow].Cells[z].Value = rV.ToString("F6");
-                            }
-                        }
-                        else
-                        {
-                            int hotRow = isOFWF ? 18 : 16;
-                            dgTrt3.Rows[hotRow].Cells[z].Value =
-                                findresistance_Polynomial(windLabel).ToString(System.Globalization.CultureInfo.InvariantCulture);
-                        }
+                            // ── OFWF final calculations ──────────────────────────────────
+                            double r17c = V(dgTrt3.Rows[17].Cells[z].Value);
+                            double r18h = V(dgTrt3.Rows[18].Cells[z].Value);
+                            dgTrt3.Rows[19].Cells[z].Value = Fmt(r17c != 0 ? (r18h / r17c) * (_metalVal + _windt) - _metalVal : 0, "##0.00");
 
-                        // Final temperature-rise calculations
-                        if (isOFWF)
-                        {
-                            double r18 = ParseDouble(dgTrt3.Rows[18].Cells[z].Value?.ToString());
-                            double r17 = ParseDouble(dgTrt3.Rows[17].Cells[z].Value?.ToString());
-                            dgTrt3.Rows[19].Cells[z].Value = ((r18 / r17) * (_metalVal + _windt) - _metalVal).ToString("##0.00");
-                            double r14 = ParseDouble(dgTrt3.Rows[14].Cells[z].Value?.ToString());
-                            double r15 = ParseDouble(dgTrt3.Rows[15].Cells[z].Value?.ToString());
-                            dgTrt3.Rows[20].Cells[z].Value =
-                                (ParseDouble(dgTrt3.Rows[19].Cells[z].Value?.ToString()) - r15 - r14).ToString("##0.00");
+                            double r19of = V(dgTrt3.Rows[19].Cells[z].Value);
+                            double r15wi = V(dgTrt3.Rows[15].Cells[z].Value);
+                            double r14of = V(dgTrt3.Rows[14].Cells[z].Value);
+                            dgTrt3.Rows[20].Cells[z].Value = Fmt(r19of - r15wi - r14of, "##0.00");
 
-                            if (frowAvgA / ratedA != 1 || FlagShutdown)
+                            // Gradient correction OFWF
+                            if (ratedA != 0 && frowAvgA != 0 && frowAvgA / ratedA != 1.0)
                             {
                                 if (frowAvgA / ratedA > 1 || _gradientCorrAtLesserGreaterIavg)
                                 {
                                     dgTrt3.Rows[20].Cells[1].Value = "Gradient  [Corrected]";
-                                    if (coolingUp is "ONAN" or "ONAF" or "ONWF" or "OFAF" or "OA" or "FA-I" or "FA-II")
-                                        dgTrt3.Rows[18].Cells[z].Value =
-                                            (Math.Pow(ratedA / frowAvgA, 1.6) * ParseDouble(dgTrt3.Rows[16].Cells[z].Value?.ToString())).ToString("0.#0");
-                                    else if (coolingUp is "ODAF" or "ODAF-I" or "ODAF-II")
-                                        dgTrt3.Rows[18].Cells[z].Value =
-                                            (Math.Pow(ratedA / frowAvgA, 2.0) * ParseDouble(dgTrt3.Rows[18].Cells[z].Value?.ToString())).ToString("##0.#0");
+                                    if (cool is "ONAN" or "ONAF" or "ONWF" or "OFAF" or "OA" or "FA-I" or "FA-II")
+                                        dgTrt3.Rows[18].Cells[z].Value = Fmt(Math.Pow(ratedA / frowAvgA, 1.6) * V(dgTrt3.Rows[16].Cells[z].Value), "0.#0");
+                                    else if (cool is "ODAF" or "ODAF-I" or "ODAF-II")
+                                        dgTrt3.Rows[18].Cells[z].Value = Fmt(Math.Pow(ratedA / frowAvgA, 2.0) * V(dgTrt3.Rows[18].Cells[z].Value), "##0.#0");
                                 }
                             }
 
-                            double r5 = ParseDouble(dgTrt3.Rows[5].Cells[z].Value?.ToString());
-                            double r8 = ParseDouble(dgTrt3.Rows[8].Cells[z].Value?.ToString());
-                            double r20 = ParseDouble(dgTrt3.Rows[20].Cells[z].Value?.ToString());
-                            dgTrt3.Rows[23].Cells[z].Value = r5.ToString("##0.#0");
-                            dgTrt3.Rows[24].Cells[z].Value = (r20 + r8).ToString("##0.#0");
-                            dgTrt3.Rows[25].Cells[z].Value = ParseDouble(CmbHSfact.Text) * r20 + r5;
-                            dgTrt3.Rows[21].Cells[z].Value =
-                                (ParseDouble(dgTrt3.Rows[25].Cells[z].Value?.ToString()) + ParseDouble(TxtYrlyAvgTemp.Text.Trim())).ToString("##0.#0");
+                            dgTrt3.Rows[21].Cells[z].Value = V(Txttemp3.Text);
+                            dgTrt3.Rows[23].Cells[z].Value = Fmt(V(dgTrt3.Rows[5].Cells[z].Value), "##0.#0");
+                            dgTrt3.Rows[24].Cells[z].Value = Fmt(V(dgTrt3.Rows[20].Cells[z].Value) + V(dgTrt3.Rows[8].Cells[z].Value), "##0.#0");
+                            dgTrt3.Rows[25].Cells[z].Value = V(CmbHSfact.Text) * V(dgTrt3.Rows[20].Cells[z].Value) + V(dgTrt3.Rows[23].Cells[z].Value);
+                            dgTrt3.Rows[21].Cells[z].Value = Fmt(V(dgTrt3.Rows[25].Cells[z].Value) + ParseDouble(TxtYrlyAvgTemp.Text.Trim()), "##0.#0");
                         }
                         else
                         {
-                            double r16 = ParseDouble(dgTrt3.Rows[16].Cells[z].Value?.ToString());
-                            double r15 = ParseDouble(dgTrt3.Rows[15].Cells[z].Value?.ToString());
-                            dgTrt3.Rows[17].Cells[z].Value = (r16 / r15 * (_metalVal + _windt) - _metalVal).ToString("##0.#0");
+                            // ── Standard (non-OFWF) final calculations ───────────────────
+                            double r15c = V(dgTrt3.Rows[15].Cells[z].Value);
+                            double r16h = V(dgTrt3.Rows[16].Cells[z].Value);
+                            // Row 17: winding temperature at shutdown
+                            dgTrt3.Rows[17].Cells[z].Value = r15c != 0
+                                ? Fmt((r16h / r15c) * (_metalVal + _windt) - _metalVal, "##0.#0")
+                                : "0";
 
+                            // Row 18: average ambient at shutdown (per winding)
                             for (int l = 0; l < dgTrt.RowCount; l++)
+                            {
                                 if ((dgTrt.Rows[l].Cells[(int)ColumnIndex.x_28].Value?.ToString() ?? "").Contains(windLabel))
-                                    dgTrt3.Rows[18].Cells[z].Value = dgTrt.Rows[l > 0 ? l - 1 : 0].Cells[(int)ColumnIndex.tAvg_8].Value;
+                                    dgTrt3.Rows[18].Cells[z].Value = dgTrt.Rows[l - 1].Cells[(int)ColumnIndex.tAvg_8].Value;
+                            }
 
-                            double r17v = ParseDouble(dgTrt3.Rows[17].Cells[z].Value?.ToString());
-                            double r14v = ParseDouble(dgTrt3.Rows[14].Cells[z].Value?.ToString());
-                            double r18v = ParseDouble(dgTrt3.Rows[18].Cells[z].Value?.ToString());
-                            dgTrt3.Rows[19].Cells[z].Value = (r17v - r14v - r18v).ToString("##0.00");
+                            // Row 19: gradient
+                            double r17v = V(dgTrt3.Rows[17].Cells[z].Value);
+                            double r14v = V(dgTrt3.Rows[14].Cells[z].Value);
+                            double r18v = V(dgTrt3.Rows[18].Cells[z].Value);
+                            dgTrt3.Rows[19].Cells[z].Value = Fmt(r17v - r14v - r18v, "##0.00");
 
-                            if (frowAvgA / ratedA != 1)
+                            // Gradient correction (VB: corrects row 19 in-place)
+                            if (ratedA != 0 && frowAvgA != 0 && frowAvgA / ratedA != 1.0)
                             {
                                 if (frowAvgA / ratedA > 1 || _gradientCorrAtLesserGreaterIavg)
                                 {
                                     dgTrt3.Rows[18].Cells[1].Value = "Gradient  [Corrected]";
-                                    double r19v = ParseDouble(dgTrt3.Rows[19].Cells[z].Value?.ToString());
-                                    if (coolingUp is "ONAN" or "ONAF" or "ONWF" or "OFAF" or "OA" or "FA-I" or "FA-II")
-                                        dgTrt3.Rows[18].Cells[z].Value =
-                                            (Math.Pow(ratedA / frowAvgA, 1.6) * r19v).ToString("0.#0");
-                                    else if (coolingUp is "ODAF" or "ODAF-I" or "ODAF-II")
-                                        dgTrt3.Rows[18].Cells[z].Value =
-                                            (Math.Pow(ratedA / frowAvgA, 2.0) * r19v).ToString("##0.#0");
+                                    if (cool is "ONAN" or "ONAF" or "ONWF" or "OFAF" or "OA" or "FA-I" or "FA-II")
+                                        dgTrt3.Rows[18].Cells[z].Value = Fmt(Math.Pow(ratedA / frowAvgA, 1.6) * V(dgTrt3.Rows[19].Cells[z].Value), "0.#0");
+                                    else if (cool is "ODAF" or "ODAF-I" or "ODAF-II")
+                                        dgTrt3.Rows[18].Cells[z].Value = Fmt(Math.Pow(ratedA / frowAvgA, 2.0) * V(dgTrt3.Rows[19].Cells[z].Value), "##0.#0");
                                 }
                             }
 
-                            // Check6 always false in C# → use else path only
+                            // Final output rows (VB Check6 branching)
+                            double r19v = V(dgTrt3.Rows[19].Cells[z].Value);
+                            double r8v  = V(dgTrt3.Rows[8].Cells[z].Value);
+                            double r22v = dgTrt3.Rows.Count > 22 ? V(dgTrt3.Rows[22].Cells[z].Value) : 0;
+                            double r5v  = V(dgTrt3.Rows[5].Cells[z].Value);
+                            double yrly = ParseDouble(TxtYrlyAvgTemp.Text.Trim());
+                            double hs   = V(CmbHSfact.Text);
+
+                            if (Check6.Checked)
                             {
-                                double r5 = ParseDouble(dgTrt3.Rows[5].Cells[z].Value?.ToString());
-                                double r8 = ParseDouble(dgTrt3.Rows[8].Cells[z].Value?.ToString());
-                                double r19 = ParseDouble(dgTrt3.Rows[19].Cells[z].Value?.ToString());
-                                double r22 = dgTrt3.Rows.Count > 22 ? ParseDouble(dgTrt3.Rows[22].Cells[z].Value?.ToString()) : 0;
-                                double r24 = r19 + r8;
-                                dgTrt3.Rows[21].Cells[z].Value = ParseDouble(Txttemp3.Text);
-                                dgTrt3.Rows[23].Cells[z].Value = r5.ToString("##0.#0");
-                                dgTrt3.Rows[24].Cells[z].Value = r24.ToString("##0.#0");
-                                dgTrt3.Rows[25].Cells[z].Value = ParseDouble(CmbHSfact.Text) * r19 + r22;
-                                dgTrt3.Rows[21].Cells[z].Value =
-                                    (r24 + ParseDouble(TxtYrlyAvgTemp.Text.Trim())).ToString("##0.#0");
-                                dgTrt3.Rows[20].Cells[z].Value = r24.ToString("##0.#0");
+                                dgTrt3.Rows[21].Cells[z].Value = V(Txttemp3.Text);
+                                dgTrt3.Rows[23].Cells[z].Value = Fmt(r5v,        "##0.#0");
+                                dgTrt3.Rows[24].Cells[z].Value = Fmt(r19v + r8v, "##0.#0");
+                                dgTrt3.Rows[25].Cells[z].Value = hs * r19v + V(dgTrt3.Rows[23].Cells[z].Value); // row23=row5
+                                dgTrt3.Rows[21].Cells[z].Value = Fmt(V(dgTrt3.Rows[25].Cells[z].Value) + yrly, "##0.#0");
+                                dgTrt3.Rows[20].Cells[z].Value = Fmt(V(dgTrt3.Rows[24].Cells[z].Value), "##0.#0");
+                            }
+                            else
+                            {
+                                dgTrt3.Rows[21].Cells[z].Value = V(Txttemp3.Text);
+                                dgTrt3.Rows[23].Cells[z].Value = Fmt(r5v,        "##0.#0");
+                                dgTrt3.Rows[24].Cells[z].Value = Fmt(r19v + r8v, "##0.#0");
+                                dgTrt3.Rows[25].Cells[z].Value = hs * r19v + r22v;
+                                dgTrt3.Rows[21].Cells[z].Value = Fmt(V(dgTrt3.Rows[24].Cells[z].Value) + yrly, "##0.#0");
+                                dgTrt3.Rows[20].Cells[z].Value = Fmt(V(dgTrt3.Rows[24].Cells[z].Value), "##0.#0");
                             }
                         }
                     }
-                }
+                } // end coolerCount == 1
 
-                // 7g. coolerCount > 1 path
+                // ── 14. Cooler > 1 path ──────────────────────────────────────────────────
                 if (coolerCount > 1)
                 {
-                    // Find dual-cooler inlet/outlet at shutdown
-                    bool foundSD2 = false;
-                    for (int z = 0; z < dgTrt.RowCount && !foundSD2; z++)
+                    m = 0;
+                    // Rows 6-12: dual-cooler inlet/outlet at shutdown
+                    for (int z = 0; z < dgTrt.RowCount; z++)
                     {
-                        string xv = dgTrt.Rows[z].Cells[(int)ColumnIndex.x_28].Value?.ToString() ?? "";
-                        bool match = TrafoType == "13" ? xv.Contains("D")
-                            : FlagShutdown ? (z == dgTrt.RowCount - 2 && xv == "B") : xv == "C";
-                        if (!match) continue;
-                        int src = FlagShutdown ? z : z - 1;
+                        string xvz2 = dgTrt.Rows[z].Cells[(int)ColumnIndex.x_28].Value?.ToString() ?? "";
+                        bool sdM2 = FlagShutdown
+                            ? (z == dgTrt.RowCount - 2 && (TrafoType == "13" ? xvz2.Contains("D") : xvz2 == "B"))
+                            : (TrafoType == "13" ? xvz2.Contains("D") : xvz2 == "C");
+                        if (!sdM2) continue;
+                        int src2 = FlagShutdown ? z : z - 1;
                         for (int j = 3; j < dgTrt3.ColumnCount; j++)
                         {
-                            double il1 = ParseDouble(dgTrt.Rows[src].Cells[(int)ColumnIndex.IL1_9].Value?.ToString());
-                            double il2 = ParseDouble(dgTrt.Rows[src].Cells[(int)ColumnIndex.IL2_11].Value?.ToString());
-                            double io1 = ParseDouble(dgTrt.Rows[src].Cells[(int)ColumnIndex.IO1_10].Value?.ToString());
-                            double io2 = ParseDouble(dgTrt.Rows[src].Cells[(int)ColumnIndex.IO2_12].Value?.ToString());
-                            dgTrt3.Rows[6].Cells[j].Value = il1;
-                            dgTrt3.Rows[7].Cells[j].Value = il2;
-                            dgTrt3.Rows[8].Cells[j].Value = (il1 + il2) / 2;
-                            dgTrt3.Rows[9].Cells[j].Value = io1;
-                            dgTrt3.Rows[10].Cells[j].Value = io2;
-                            dgTrt3.Rows[11].Cells[j].Value = (io1 + io2) / 2;
-                            double topR4 = ParseDouble(dgTrt3.Rows[4].Cells[j].Value?.ToString());
-                            dgTrt3.Rows[12].Cells[j].Value =
-                                Math.Abs(topR4 - ((dgTrt3.Rows[8].Cells[j].Value is double av8 ? av8 : ParseDouble(dgTrt3.Rows[8].Cells[j].Value?.ToString()))
-                                    - (dgTrt3.Rows[11].Cells[j].Value is double av11 ? av11 : ParseDouble(dgTrt3.Rows[11].Cells[j].Value?.ToString()))) / 2).ToString("##0.#0");
+                            double il1s = V(dgTrt.Rows[src2].Cells[(int)ColumnIndex.IL1_9].Value);
+                            double il2s = V(dgTrt.Rows[src2].Cells[(int)ColumnIndex.IL2_11].Value);
+                            double io1s = V(dgTrt.Rows[src2].Cells[(int)ColumnIndex.IO1_10].Value);
+                            double io2s = V(dgTrt.Rows[src2].Cells[(int)ColumnIndex.IO2_12].Value);
+                            dgTrt3.Rows[6].Cells[j].Value  = il1s;
+                            dgTrt3.Rows[7].Cells[j].Value  = il2s;
+                            dgTrt3.Rows[8].Cells[j].Value  = (il1s + il2s) / 2;
+                            dgTrt3.Rows[9].Cells[j].Value  = io1s;
+                            dgTrt3.Rows[10].Cells[j].Value = io2s;
+                            dgTrt3.Rows[11].Cells[j].Value = (io1s + io2s) / 2;
+                            dgTrt3.Rows[12].Cells[j].Value = Fmt(Math.Abs(V(dgTrt3.Rows[4].Cells[j].Value) -
+                                ((V(dgTrt3.Rows[8].Cells[j].Value) - V(dgTrt3.Rows[11].Cells[j].Value)) / 2)), "##0.#0");
                         }
-                        foundSD2 = true;
+                        break;
                     }
-                    // NOTE: VB source for coolerCount>1 winding columns was truncated.
-                    // The remaining logic (winding resistance lookup, gradient, final rows) mirrors
-                    // the coolerCount==1 path using rows offset by +4.
+
+                    m = 0;
+                    double frowAvgAmc = crow > 0 && dgTrt.RowCount > crow - 1
+                        ? V(dgTrt.Rows[crow - 1].Cells[(int)ColumnIndex.AVGA_3].Value) : 0;
+                    double ratedAmc = V(cmbRatedCurrent.Text);
+
+                    for (int z = 3; z < dgTrt3.ColumnCount; z++)
+                    {
+                        if      (z == 3 || z == 4) m = 0;
+                        else if (z == 5 || z == 6) m = 1;
+                        else if (z == 7 || z == 8) m = 2;
+
+                        // Avg top-oil correction for multi-cooler
+                        if (totalLoss / minloss > 1)
+                        {
+                            dgTrt3.Rows[12].Cells[1].Value = "Avg.Top Oil Temp. Rise at steady state condn.[Corrected]";
+                            if (cool is "ONAN" or "ONAF-I" or "ONAF-II" or "OA" or "ONAF" or "ONWF" or "FA-I" or "FA-II")
+                            {
+                                if (dgTrt3.Rows.Count > 12)
+                                    _avgTopOil = Math.Pow(totalLoss / minloss, 0.9) * V(dgTrt3.Rows[12].Cells[z].Value);
+                            }
+                            else if (cool is "OFAF" or "ODAF" or "ODAF-I" or "ODAF-II" or "OFWF")
+                            {
+                                if (dgTrt3.Rows.Count > 13)
+                                    _avgTopOil = Math.Pow(totalLoss / minloss, 1.0) * V(dgTrt3.Rows[12].Cells[z].Value);
+                            }
+                            dgTrt3.Rows[12].Cells[z].Value = Fmt(_avgTopOil, "##0.#0");
+                        }
+
+                        // Per-winding rows 16-22
+                        string wlMC = dgTrt3.Rows[0].Cells[z].Value?.ToString() ?? "";
+                        for (int d = 0; d < dgTrt.RowCount; d++)
+                        {
+                            if (!(dgTrt.Rows[d].Cells[(int)ColumnIndex.x_28].Value?.ToString() ?? "").Contains(wlMC)) continue;
+                            double il1w = V(dgTrt.Rows[d - 1].Cells[(int)ColumnIndex.IL1_9].Value);
+                            double il2w = V(dgTrt.Rows[d - 1].Cells[(int)ColumnIndex.IL2_11].Value);
+                            double io1w = V(dgTrt.Rows[d - 1].Cells[(int)ColumnIndex.IO1_10].Value);
+                            double io2w = V(dgTrt.Rows[d - 1].Cells[(int)ColumnIndex.IO2_12].Value);
+                            dgTrt3.Rows[16].Cells[z].Value = il1w;
+                            dgTrt3.Rows[17].Cells[z].Value = il2w;
+                            dgTrt3.Rows[18].Cells[z].Value = (il1w + il2w) / 2;
+                            dgTrt3.Rows[19].Cells[z].Value = io1w;
+                            dgTrt3.Rows[20].Cells[z].Value = io2w;
+                            dgTrt3.Rows[21].Cells[z].Value = (io1w + io2w) / 2;
+                            if (dgTrt3.RowCount > 22)
+                                dgTrt3.Rows[22].Cells[z].Value = Fmt(
+                                    Math.Abs(V(dgTrt.Rows[d - 1].Cells[(int)ColumnIndex.TOPOILRISE_14].Value) -
+                                        (((il1w + il2w) / 2) - ((io1w + io2w) / 2)) / 2), "##0.#0");
+                        }
+
+                        if (cool == "OFWF")
+                        {
+                            // OFWF multi-cooler: water temps from arrlist
+                            string wlArr = m < arrlist.Count ? arrlist[m]?.ToString()?.Split('_')[0] ?? "" : "";
+                            for (int d = 0; d < dgTrt.RowCount; d++)
+                            {
+                                if (!(dgTrt.Rows[d].Cells[(int)ColumnIndex.x_28].Value?.ToString() ?? "").Contains(wlArr)) continue;
+                                dgTrt3.Rows[23].Cells[z].Value = dgTrt.Rows[d - 1].Cells[(int)ColumnIndex.WI1_50].Value;
+                                dgTrt3.Rows[24].Cells[z].Value = dgTrt.Rows[d - 1].Cells[(int)ColumnIndex.WO1_51].Value;
+                            }
+                            windres(wlMC);
+                            dgTrt3.Rows[25].Cells[z].Value = _windr;
+
+                            if (dgTrt2.RowCount > 0)
+                            {
+                                if (polygraph == 0)
+                                {
+                                    double rHotMCOF = _resistVI ? V(dgTrt2.Rows[0].Cells[5].Value) : V(dgTrt2.Rows[0].Cells[3].Value);
+                                    if (dgTrt2.Columns.Count > 3 && dgTrt2.Columns[3].HeaderText.Contains("milli")) rHotMCOF /= 1000;
+                                    dgTrt3.Rows[26].Cells[z].Value = rHotMCOF;
+                                }
+                                else
+                                    dgTrt3.Rows[26].Cells[z].Value = findresistance_Polynomial(wlMC).ToString(CultureInfo.InvariantCulture);
+                            }
+
+                            double r25c = V(dgTrt3.Rows[25].Cells[z].Value);
+                            double r26h = V(dgTrt3.Rows[26].Cells[z].Value);
+                            dgTrt3.Rows[27].Cells[z].Value = Fmt(r25c != 0 ? (r26h / r25c) * (_metalVal + _windt) - _metalVal : 0, "##0.#0");
+                            dgTrt3.Rows[28].Cells[z].Value = frowAvgAmc > 0 && crow > 0 ? V(dgTrt.Rows[crow - 1].Cells[(int)ColumnIndex.tAvg_8].Value) : 0;
+                            dgTrt3.Rows[29].Cells[z].Value = Fmt(V(dgTrt3.Rows[27].Cells[z].Value) - V(dgTrt3.Rows[23].Cells[z].Value) - V(dgTrt3.Rows[22].Cells[z].Value), "##0.#0");
+
+                            double r29g  = V(dgTrt3.Rows[29].Cells[z].Value);
+                            double r12ao = V(dgTrt3.Rows[12].Cells[z].Value);
+                            double r5mc  = V(dgTrt3.Rows[5].Cells[z].Value);
+                            double yrlyMC = ParseDouble(TxtYrlyAvgTemp.Text.Trim());
+
+                            if (Check6.Checked)
+                            {
+                                dgTrt3.Rows[30].Cells[z].Value = Txttemp3.Text.Trim();
+                                dgTrt3.Rows[32].Cells[z].Value = Fmt(r5mc, "##0.#0");
+                                dgTrt3.Rows[33].Cells[z].Value = Fmt(r29g + r12ao, "##0.#0");
+                                dgTrt3.Rows[34].Cells[z].Value = V(CmbHSfact.Text) * (r29g + r5mc);
+                                dgTrt3.Rows[30].Cells[z].Value = Fmt(V(dgTrt3.Rows[34].Cells[z].Value) + yrlyMC, "##0.#0");
+                            }
+                            else
+                            {
+                                dgTrt3.Rows[32].Cells[z].Value = Fmt(r5mc, "##0.#0");
+                                dgTrt3.Rows[33].Cells[z].Value = Fmt(r29g + r12ao, "##0.#0");
+                                dgTrt3.Rows[34].Cells[z].Value = V(CmbHSfact.Text) * (r29g + r5mc);
+                            }
+                        }
+                        else
+                        {
+                            // Non-OFWF multi-cooler
+                            windres(wlMC);
+                            if (cmbWinding.Items.Contains(wlMC)) cmbWinding.SelectedItem = wlMC;
+                            cmbWinding_SelectedIndexChanged(cmbWinding, EventArgs.Empty);
+
+                            if (dgTrt3.RowCount > 22)
+                            {
+                                bool milliMC = dgTrt2.Columns.Count > 3 && dgTrt2.Columns[3].HeaderText.Contains("milli");
+                                if (chkRes)
+                                    dgTrt3.Rows[23].Cells[z].Value = _windr;
+                                else
+                                    dgTrt3.Rows[23].Cells[z].Value = milliMC ? (_windr / 1000).ToString("F7") : _windr.ToString("F7");
+
+                                if (dgTrt2.RowCount > 0)
+                                {
+                                    if (polygraph == 0)
+                                    {
+                                        double r24raw = _resistVI ? V(dgTrt2.Rows[0].Cells[5].Value) : V(dgTrt2.Rows[0].Cells[3].Value);
+                                        dgTrt3.Rows[24].Cells[z].Value = (milliMC ? r24raw / 1000 : r24raw).ToString("F7");
+                                    }
+                                    else
+                                    {
+                                        double r24poly = milliMC
+                                            ? findresistance_Polynomial(wlMC) / 1000
+                                            : findresistance_Polynomial(wlMC);
+                                        dgTrt3.Rows[24].Cells[z].Value = r24poly.ToString(CultureInfo.InvariantCulture);
+                                    }
+                                }
+
+                                double r23c2 = V(dgTrt3.Rows[23].Cells[z].Value);
+                                double r24h2 = V(dgTrt3.Rows[24].Cells[z].Value);
+                                dgTrt3.Rows[25].Cells[z].Value = r23c2 != 0
+                                    ? ((r24h2 / r23c2) * (_metalVal + _windt) - _metalVal).ToString("F2")
+                                    : "0";
+
+                                // Row 26: ambient from frow-1 row if winding label matches
+                                if (crow < dgTrt.RowCount && crow > 0 &&
+                                    (dgTrt.Rows[crow].Cells[(int)ColumnIndex.x_28].Value?.ToString() ?? "").Contains(wlMC))
+                                    dgTrt3.Rows[26].Cells[z].Value = V(dgTrt.Rows[crow - 1].Cells[(int)ColumnIndex.tAvg_8].Value);
+
+                                double r25t  = V(dgTrt3.Rows[25].Cells[z].Value);
+                                double r22a2 = V(dgTrt3.Rows[22].Cells[z].Value);
+                                double r26am = V(dgTrt3.Rows[26].Cells[z].Value);
+                                dgTrt3.Rows[27].Cells[z].Value = Fmt(r25t - r22a2 - r26am, "##0.#0");
+
+                                double r27g2 = V(dgTrt3.Rows[27].Cells[z].Value);
+                                double r12a2 = V(dgTrt3.Rows[12].Cells[z].Value);
+                                double r5mc2 = V(dgTrt3.Rows[5].Cells[z].Value);
+
+                                if (Check6.Checked)
+                                {
+                                    dgTrt3.Rows[28].Cells[z].Value = Txttemp3.Text.Trim();
+                                    dgTrt3.Rows[29].Cells[z].Value = V(CmbHSfact.Text) * r27g2 + r5mc2 + ParseDouble(TxtYrlyAvgTemp.Text);
+                                    dgTrt3.Rows[31].Cells[z].Value = Fmt(r5mc2, "##0.#0");
+                                    dgTrt3.Rows[32].Cells[z].Value = Fmt(r27g2 + r12a2, "##0.#0");
+                                    dgTrt3.Rows[33].Cells[z].Value = V(CmbHSfact.Text) * r27g2 + r5mc2;
+                                    dgTrt3.Rows[28].Cells[z].Value = Fmt(V(dgTrt3.Rows[32].Cells[z].Value), "##0.#0");
+                                }
+                                else
+                                {
+                                    dgTrt3.Rows[28].Cells[z].Value = Fmt(r5mc2, "##0.#0");
+                                    dgTrt3.Rows[31].Cells[z].Value = Fmt(r5mc2, "##0.#0");
+                                    dgTrt3.Rows[32].Cells[z].Value = r27g2 + r12a2;
+                                    dgTrt3.Rows[28].Cells[z].Value = Fmt(V(dgTrt3.Rows[32].Cells[z].Value), "##0.#0");
+                                }
+                            }
+                        }
+                    }
+                } // end coolerCount > 1
+
+            WriteSummary:
+                // ── 15. Guard: need data columns ────────────────────────────────────────
+                if (dgTrt3.Rows[0].Cells.Count <= 3) return;
+
+                // ── 16. Write trt_details_for_Report ─────────────────────────────────────
+                try
+                {
+                    string snR  = Esc(serialNo);
+                    string keyR = Esc(cmbKey.Text);
+                    if (QueryDataTable($"SELECT * FROM trt_details_for_Report WHERE srno='{snR}' AND llkey='{keyR}'").Rows.Count > 0)
+                        ExecSql($"DELETE trt_details_for_Report WHERE srno='{snR}' AND llkey='{keyR}'");
+
+                    string kva  = cool.Contains('/') ? cool[(cool.LastIndexOf('/') + 1)..] : cool;
+                    string prim = Esc(dgTrt3.Rows[0].Cells.Count > 3 ? dgTrt3.Rows[0].Cells[3].Value?.ToString() : "");
+
+                    string strCol = "INSERT INTO trt_details_for_Report(srno,llkey,kva,prim,sec,Guarantee";
+                    string strVal = $" VALUES('{snR}','{keyR}','{Esc(kva)}','{prim}',";
+                    strVal += dgTrt3.Rows[0].Cells.Count > 4
+                        ? $"'{Esc(dgTrt3.Rows[0].Cells[4].Value?.ToString())}'"
+                        : "null";
+                    strVal += ",'')"; // temp_rise_coil (DTTParm not in C# model — leave empty)
+
+                    for (int i = 0; i < dgTrt3.Rows.Count; i++)
+                    {
+                        string cell1i = dgTrt3.Rows[i].Cells[1].Value?.ToString() ?? "";
+                        if (cell1i == "Top Oil Temp. Rise")
+                        {
+                            strCol += ",topoil";
+                            strVal  = strVal[..^1] + $",'{Esc(dgTrt3.Rows[i].Cells[3].Value?.ToString())}')";
+                        }
+                        if (cell1i is "Winding Temp. Rise" or "Winding Temp.Rise")
+                        {
+                            strCol += ",primWindRise";
+                            strVal  = strVal[..^1] + $",'{Esc(dgTrt3.Rows[i].Cells[3].Value?.ToString())}'";
+                            if (dgTrt3.Rows[0].Cells.Count > 4)
+                            {
+                                strCol += ",secWindRise";
+                                strVal += $",'{Esc(dgTrt3.Rows[i].Cells[4].Value?.ToString())}')";
+                            }
+                            else
+                            {
+                                strCol += ",secWindRise";
+                                strVal += ",null)";
+                            }
+                            if (dgTrt3.Rows[0].Cells.Count == 6)
+                            {
+                                strVal  = strVal[..^1] + $",'{Esc(dgTrt3.Rows[0].Cells[5].Value?.ToString())}')";
+                                strCol += ",tert,tertWindRise";
+                                strVal  = strVal[..^1] + $",'{Esc(dgTrt3.Rows[i].Cells[5].Value?.ToString())}')";
+                            }
+                        }
+                    }
+                    ExecSql(strCol + ")" + strVal);
+                }
+                catch (Exception innerEx)
+                {
+                    _logger.LogError("udtr.WriteSummary", innerEx);
+                    MessageBox.Show(innerEx.Message);
                 }
             }
             catch (Exception ex)
             {
                 _logger.LogError("TemperatureRiseTestForm.udtr", ex);
+                MessageBox.Show(ex.Message);
             }
         }
 
@@ -7356,6 +8066,33 @@ namespace Transformer
             }
         }
 
+        private void ApplyCoolResFromWrt(WindingResistanceTest wrt, string windSel, string phase)
+        {
+            string? hvPhase = phase switch { "2" => wrt.HV_1V, "3" => wrt.HV_1W, _ => wrt.HV_1U };
+            string? lvPhase = phase switch { "2" => wrt.LV_1V, "3" => wrt.LV_1W, _ => wrt.LV_1U };
+
+            if (windSel.Contains("/"))
+            {
+                txtCoolRes1.Text = hvPhase ?? string.Empty;
+                txtCoolRes2.Text = lvPhase ?? string.Empty;
+            }
+            else if (windSel.Equals(_windingPrimaryValue, StringComparison.OrdinalIgnoreCase))
+            {
+                txtCoolRes1.Text = hvPhase ?? string.Empty;
+            }
+            else
+            {
+                txtCoolRes1.Text = lvPhase ?? string.Empty;
+            }
+
+            if (double.TryParse(txtCoolRes1.Text, System.Globalization.NumberStyles.Any,
+                System.Globalization.CultureInfo.InvariantCulture, out double wr))
+                _windr = wr;
+
+            Txtres.Text = wrt.Temperature.ToString();
+            _windt = wrt.Temperature;
+        }
+
         private async void cmbWinding_SelectedIndexChanged(object sender, EventArgs e)
         {
             try
@@ -7418,26 +8155,12 @@ namespace Transformer
 
                 if (wrTest != null)
                 {
-                    string? hvVal = phase switch
-                    {
-                        "2" => wrTest.HV_1V,
-                        "3" => wrTest.HV_1W,
-                        _ => wrTest.HV_1U,
-                    };
-                    string? lvVal = phase switch
-                    {
-                        "2" => wrTest.LV_1V,
-                        "3" => wrTest.LV_1W,
-                        _ => wrTest.LV_1U,
-                    };
-                    txtCoolRes2.Text = hvVal ?? string.Empty;
-                    txtCoolRes3.Text = lvVal ?? string.Empty;
+                    ApplyCoolResFromWrt(wrTest, winding, phase);
                     if (!string.IsNullOrWhiteSpace(wrTest.ResistanceType))
                     {
                         CmbUnit.Text = wrTest.ResistanceType;
-                        InitializeDgTrt2ColumnHeaders(); // refresh header with updated unit
+                        InitializeDgTrt2ColumnHeaders();
                     }
-                    Txtres.Text = wrTest.Temperature.ToString();
                 }
             }
 
@@ -7984,6 +8707,28 @@ namespace Transformer
         {
             list.Add("DgTrt2_RowsAdded");
             BtnSave2.Enabled = true;
+        }
+
+        // VB line 718: if DgTrt2 current cell is ReadOnly, skip it with TAB
+        private void DgTrt2_CellEnter(object sender, DataGridViewCellEventArgs e)
+        {
+            list.Add("DgTrt2_CellEnter");
+            if (dgTrt2.CurrentCell?.ReadOnly == true)
+                BeginInvoke(new Action(() => SendKeys.Send("{TAB}")));
+        }
+
+        // VB line 752: no-op log entry for Dgtrt3.CellEnter
+        private void DgTrt3_CellEnter(object sender, DataGridViewCellEventArgs e)
+        {
+            list.Add("Dgtrt3_CellEnter");
+        }
+
+        // VB line 756: on Shift key release, capture current column as the end of a column-range selection
+        private void DgTrt_KeyUp(object sender, KeyEventArgs e)
+        {
+            list.Add("DgvData_KeyUp");
+            if (e.KeyValue == 16 && dgTrt.CurrentCell != null)
+                _mouseUpCol = dgTrt.CurrentCell.ColumnIndex;
         }
 
         private void chkauto_CheckedChanged(object sender, EventArgs e)
