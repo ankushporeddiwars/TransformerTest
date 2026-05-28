@@ -81,20 +81,20 @@ Public Class InsulationTester
             If msg = "START" Then
                 MSComm1.Write("~RUN;CUSTOM;" & par1 & vbCrLf)
             ElseIf msg = "READDATA" Then
-                Threading.Thread.Sleep(2000)
+                Threading.Thread.Sleep(500)
                 MSComm1.Write("~REZIM;PRINT_RESULTS;ON" & vbCrLf)
             ElseIf msg = "STOP" Then
                 MSComm1.Write("~KEY;STOP" & vbCrLf)
-                Threading.Thread.Sleep(1000)
+                Threading.Thread.Sleep(500)
                 MSComm1.Write("~KEY;ESC" & vbCrLf)
-                Threading.Thread.Sleep(1000)
+                Threading.Thread.Sleep(500)
                 MSComm1.Write("~KEY;ESC" & vbCrLf)
-                Threading.Thread.Sleep(1000)
+                Threading.Thread.Sleep(500)
                 MSComm1.Write("~KEY;ESC" & vbCrLf)
             ElseIf msg = "READOFF" Then
-                Threading.Thread.Sleep(1000)
+                Threading.Thread.Sleep(500)
                 MSComm1.Write("~REZIM;PRINT_RESULTS;OFF" & vbCrLf)
-                Threading.Thread.Sleep(1000)
+                Threading.Thread.Sleep(500)
             End If
         Catch ex As Exception
             MsgBox("Failed to retrieve data from Insulation meter." & vbNewLine & "Please restart or check meter and try again.", MsgBoxStyle.Exclamation + MsgBoxStyle.OkOnly, "TAT")

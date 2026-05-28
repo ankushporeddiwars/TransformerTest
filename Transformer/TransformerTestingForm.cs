@@ -7255,7 +7255,7 @@ namespace Transformer
                     lblTime.Text = "Discharging ...";
                     timerDischarge.Start();
                     btnAquireIR.Text = "Aquire";
-                    backgroundWorker1.CancelAsync();
+                    //backgroundWorker1.CancelAsync();
                 }
                 else
                 {
@@ -7283,14 +7283,14 @@ namespace Transformer
             catch { }
         }
 
-        private async void tbtnAquireIR_Click(object sender, EventArgs e)
+        private async void btnAquireIR_Click(object sender, EventArgs e)
         {
             if (btnAquireIR.Text == "Aquire")
             {
-                foreach (DataGridViewRow row in dgvInsulationResistance.Rows)
-                    foreach (DataGridViewCell cell in row.Cells)
-                        cell.Value = null;
-
+                //foreach (DataGridViewRow row in dgvInsulationResistance.Rows)
+                //    foreach (DataGridViewCell cell in row.Cells)
+                //        cell.Value = null;
+                dgvInsulationResistance.Rows[0].Cells[0].Value = cmbTime.Text.ToString();
                 MeterTime = 0;
                 MT_metrelstring = string.Empty;
                 if (IT != null) IT.ElapsedSeconds = 0;
@@ -7325,19 +7325,19 @@ namespace Transformer
                             int colIndex = dgvInsulationResistance.CurrentCell?.ColumnIndex ?? -1;
                             if (colIndex == 1) // HV/E column
                             {
-                                string cmb1 = LblHV_E_Volt.Text;
+                                string cmb1 = cmb_prim_e.Text;
                                 string voltCode = cmb1 == "250" ? "1" : cmb1 == "500" ? "2" : cmb1 == "1000" ? "3" : cmb1 == "2500" ? "4" : "5";
                                 IT.senddata("START", voltCode);
                             }
                             else if (colIndex == 2) // LV/E column
                             {
-                                string cmb2 = LblLV_E_Volt.Text;
+                                string cmb2 = cmb_prim_e.Text;
                                 string voltCode = cmb2 == "250" ? "1" : cmb2 == "500" ? "2" : cmb2 == "1000" ? "3" : cmb2 == "2500" ? "4" : "5";
                                 IT.senddata("START", voltCode);
                             }
                             else if (colIndex == 3) // HV/LV column
                             {
-                                string cmb3 = LblHV_LV_Volt.Text;
+                                string cmb3 = cmb_prim_sec.Text;
                                 string voltCode = cmb3 == "250" ? "1" : cmb3 == "500" ? "2" : cmb3 == "1000" ? "3" : cmb3 == "2500" ? "4" : "5";
                                 IT.senddata("START", voltCode);
                             }
