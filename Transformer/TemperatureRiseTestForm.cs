@@ -658,6 +658,28 @@ namespace Transformer
                 cmbShortCircuit.Text = selectValue;
             else if (cmbShortCircuit.Items.Count > 0)
                 cmbShortCircuit.SelectedIndex = 0;
+
+            // Fill CmbShort (rated voltage) based on selected winding
+            var (wdg1sc, wdg2sc, wdg3sc) = GetWindingDescriptions();
+            CmbShort.Items.Clear();
+            CmbShort.Enabled = (cmbShortCircuit.Text?.Length ?? 0) <= 3;
+            if (cmbShortCircuit.Text == wdg1sc)
+            {
+                if (_transformerTest?.PrimaryVoltage > 0)
+                    CmbShort.Items.Add(_transformerTest.PrimaryVoltage.ToString());
+            }
+            else if (cmbShortCircuit.Text == wdg2sc)
+            {
+                if (_transformerTest?.SecondaryVoltage > 0)
+                    CmbShort.Items.Add(_transformerTest.SecondaryVoltage.ToString());
+            }
+            else if (!string.IsNullOrEmpty(wdg3sc) && cmbShortCircuit.Text == wdg3sc)
+            {
+                if (_transformerTest?.PrimaryVoltage > 0)
+                    CmbShort.Items.Add(_transformerTest.PrimaryVoltage.ToString());
+            }
+            if (CmbShort.Items.Count > 0)
+                CmbShort.SelectedIndex = 0;
         }
 
         // Generates cmbKey items from every Supply × ShortCircuit × Cooling combination.
@@ -5955,7 +5977,7 @@ namespace Transformer
                     // Rebuild temp_trt_det from current dgTrt3 content
                     string sn3 = (GlobalState.SerialNo1 ?? "").Replace("'", "''");
                     string lk3 = cmbKey.Text.Replace("'", "''");
-                    ExecSql($"DELETE FROM temp_trt_det WHERE trsrno='{sn3}' AND workno='{lk3}'");
+                    ExecSql($"DELETE FROM temp_trt_det WHERE MainId={GlobalState.BulkMainID} AND LotId={GlobalState.LotId} AND trsrno='{sn3}' AND workno='{lk3}'");
                     for (int j = 0; j < dgTrt3.RowCount; j++)
                     {
                         if (!dgTrt3.Rows[j].Visible) continue;
@@ -5969,8 +5991,8 @@ namespace Transformer
                         string f8 = dgTrt3.ColumnCount >= 8 ? $"'{CV(7)}'" : "''";
                         string f9 = dgTrt3.ColumnCount >= 9 ? $"'{CV(8)}'" : "''";
                         ExecSql(
-                            $"INSERT INTO temp_trt_det(trsrno,workno,F1,F2,F3,F4,F5,F6,F7,F8,F9,cname4) VALUES(" +
-                            $"'{sn3}','{lk3}','{CV(0)}','{CV(1)}','{CV(2)}',{f4},{f5},{f6},{f7},{f8},{f9},'{j}')");
+                            $"INSERT INTO temp_trt_det(trsrno,workno,F1,F2,F3,F4,F5,F6,F7,F8,F9,cname4,LotId,MainId) VALUES(" +
+                            $"'{sn3}','{lk3}','{CV(0)}','{CV(1)}','{CV(2)}',{f4},{f5},{f6},{f7},{f8},{f9},'{j}','{GlobalState.LotId}','{GlobalState.BulkMainID}')");
                     }
 
                     _fromTabIndex1 = false;
@@ -7231,14 +7253,14 @@ namespace Transformer
                 {
                     string snR = Esc(serialNo);
                     string keyR = Esc(cmbKey.Text);
-                    if (QueryDataTable($"SELECT * FROM trt_details_for_Report WHERE srno='{snR}' AND llkey='{keyR}'").Rows.Count > 0)
-                        ExecSql($"DELETE trt_details_for_Report WHERE srno='{snR}' AND llkey='{keyR}'");
+                    if (QueryDataTable($"SELECT * FROM trt_details_for_Report WHERE MainId={GlobalState.BulkMainID} AND LotId={GlobalState.LotId} AND srno='{snR}' AND llkey='{keyR}'").Rows.Count > 0)
+                        ExecSql($"DELETE FROM trt_details_for_Report WHERE MainId={GlobalState.BulkMainID} AND LotId={GlobalState.LotId} AND srno='{snR}' AND llkey='{keyR}'");
 
                     string kva = cool.Contains('/') ? cool[(cool.LastIndexOf('/') + 1)..] : cool;
                     string prim = Esc(dgTrt3.Rows[0].Cells.Count > 3 ? dgTrt3.Rows[0].Cells[3].Value?.ToString() : "");
 
-                    string strCol = "INSERT INTO trt_details_for_Report(srno,llkey,kva,prim,sec,Guarantee";
-                    string strVal = $" VALUES('{snR}','{keyR}','{Esc(kva)}','{prim}',";
+                    string strCol = "INSERT INTO trt_details_for_Report(MainId,LotId,srno,llkey,kva,prim,sec,Guarantee";
+                    string strVal = $" VALUES({GlobalState.BulkMainID},{GlobalState.LotId},'{snR}','{keyR}','{Esc(kva)}','{prim}',";
                     strVal += dgTrt3.Rows[0].Cells.Count > 4
                         ? $"'{Esc(dgTrt3.Rows[0].Cells[4].Value?.ToString())}'"
                         : "null";
@@ -9426,28 +9448,28 @@ namespace Transformer
                 string S(object? v) => (v?.ToString() ?? "").Replace("'", "''");
 
                 // Delete stale temp rows
-                Exec($"DELETE FROM temp_trt_header WHERE trsrno='{S(serialNo)}' AND ll_key='{S(llKey)}'");
-                Exec($"DELETE FROM temp_trt_det    WHERE trsrno='{S(serialNo)}' AND workno='{S(llKey)}'");
+                Exec($"DELETE FROM temp_trt_header WHERE MainId={GlobalState.BulkMainID} AND LotId={GlobalState.LotId} AND trsrno='{S(serialNo)}' AND ll_key='{S(llKey)}'");
+                Exec($"DELETE FROM temp_trt_det    WHERE MainId={GlobalState.BulkMainID} AND LotId={GlobalState.LotId} AND trsrno='{S(serialNo)}' AND workno='{S(llKey)}'");
 
                 if (dgTrt3.Rows.Count > 0)
                 {
                     string h1 = S(dgTrt3.Rows[0].Cells.Count > 3 ? dgTrt3.Rows[0].Cells[3].Value : null);
-                    Exec($"INSERT INTO temp_trt_header(trsrno,ll_key,dual,totr,mwtr,hstr,h1,supp,short,cool_type,heading) VALUES(" +
-                         $"'{S(serialNo)}','{S(llKey)}','{S(CmbShort.Text)}'," +
+                    Exec($"INSERT INTO temp_trt_header(MainId,LotId,trsrno,ll_key,dual,totr,mwtr,hstr,h1,supp,short,cool_type,heading) VALUES(" +
+                         $"{GlobalState.BulkMainID},{GlobalState.LotId},'{S(serialNo)}','{S(llKey)}','{S(CmbShort.Text)}'," +
                          $"'{S(Txttemp1.Text)}','{S(Txttemp2.Text)}','{S(Txttemp3.Text)}'," +
                          $"'{h1}','{S(cmbSupply.Text)}','{S(cmbShortCircuit.Text)}'," +
                          $"'{S(cmbCooling.Text)}','Temperature Rise Test')");
 
                     if (dgTrt3.Columns.Count > 4)
-                        Exec($"UPDATE temp_trt_header SET h2='{S(dgTrt3.Rows[0].Cells[4].Value)}' WHERE trsrno='{S(serialNo)}' AND ll_key='{S(llKey)}'");
+                        Exec($"UPDATE temp_trt_header SET h2='{S(dgTrt3.Rows[0].Cells[4].Value)}' WHERE MainId={GlobalState.BulkMainID} AND LotId={GlobalState.LotId} AND trsrno='{S(serialNo)}' AND ll_key='{S(llKey)}'");
                     if (dgTrt3.Columns.Count > 5)
-                        Exec($"UPDATE temp_trt_header SET h3='{S(dgTrt3.Rows[0].Cells[5].Value)}' WHERE trsrno='{S(serialNo)}' AND ll_key='{S(llKey)}'");
+                        Exec($"UPDATE temp_trt_header SET h3='{S(dgTrt3.Rows[0].Cells[5].Value)}' WHERE MainId={GlobalState.BulkMainID} AND LotId={GlobalState.LotId} AND trsrno='{S(serialNo)}' AND ll_key='{S(llKey)}'");
                     if (dgTrt3.Columns.Count > 6)
-                        Exec($"UPDATE temp_trt_header SET h4='{S(dgTrt3.Rows[0].Cells[6].Value)}' WHERE trsrno='{S(serialNo)}' AND ll_key='{S(llKey)}'");
+                        Exec($"UPDATE temp_trt_header SET h4='{S(dgTrt3.Rows[0].Cells[6].Value)}' WHERE MainId={GlobalState.BulkMainID} AND LotId={GlobalState.LotId} AND trsrno='{S(serialNo)}' AND ll_key='{S(llKey)}'");
                     if (dgTrt3.Columns.Count >= 8)
-                        Exec($"UPDATE temp_trt_header SET h5='{S(dgTrt3.Rows[0].Cells[7].Value)}' WHERE trsrno='{S(serialNo)}' AND ll_key='{S(llKey)}'");
+                        Exec($"UPDATE temp_trt_header SET h5='{S(dgTrt3.Rows[0].Cells[7].Value)}' WHERE MainId={GlobalState.BulkMainID} AND LotId={GlobalState.LotId} AND trsrno='{S(serialNo)}' AND ll_key='{S(llKey)}'");
                     if (dgTrt3.Columns.Count >= 9)
-                        Exec($"UPDATE temp_trt_header SET h6='{S(dgTrt3.Rows[0].Cells[8].Value)}' WHERE trsrno='{S(serialNo)}' AND ll_key='{S(llKey)}'");
+                        Exec($"UPDATE temp_trt_header SET h6='{S(dgTrt3.Rows[0].Cells[8].Value)}' WHERE MainId={GlobalState.BulkMainID} AND LotId={GlobalState.LotId} AND trsrno='{S(serialNo)}' AND ll_key='{S(llKey)}'");
                 }
 
                 for (int j = 0; j < dgTrt3.Rows.Count; j++)
@@ -9463,10 +9485,10 @@ namespace Transformer
                     string f8 = dgTrt3.Columns.Count >= 8 ? $"'{S(row.Cells[7].Value)}'" : "''";
                     string f9 = dgTrt3.Columns.Count >= 9 ? $"'{S(row.Cells[8].Value)}'" : "''";
 
-                    Exec($"INSERT INTO temp_trt_det(trsrno,workno,F1,F2,F3,F4,F5,F6,F7,F8,F9,cname4) VALUES(" +
+                    Exec($"INSERT INTO temp_trt_det(trsrno,workno,F1,F2,F3,F4,F5,F6,F7,F8,F9,cname4,LotId,MainId) VALUES(" +
                          $"'{S(serialNo)}','{S(llKey)}'," +
                          $"'{S(row.Cells[0].Value)}','{S(row.Cells[1].Value)}','{S(row.Cells[2].Value)}'," +
-                         $"{f4},{f5},{f6},{f7},{f8},{f9},'{j}')");
+                         $"{f4},{f5},{f6},{f7},{f8},{f9},'{j}','{GlobalState.LotId}','{GlobalState.BulkMainID}')");
                 }
 
                 if (dgTrt3.Rows.Count == 0)
