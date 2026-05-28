@@ -987,7 +987,7 @@ namespace Transformer
                 string lk = Esc(key);
 
                 int mainId = GlobalState.BulkMainID;
-                int lotId  = GlobalState.LotId;
+                int lotId = GlobalState.LotId;
 
                 ExecSql($"DELETE FROM temp_trt_header WHERE MainId={mainId} AND LotId={lotId} AND trsrno='{sn}' AND ll_key='{lk}'");
                 ExecSql($"DELETE FROM temp_trt_det    WHERE MainId={mainId} AND LotId={lotId} AND trsrno='{sn}' AND workno='{lk}'");
@@ -1000,9 +1000,9 @@ namespace Transformer
                 }
                 else
                 {
-                    string supp  = Esc(cmbSupply.Text.Trim());
-                    string shrt  = Esc(cmbShortCircuit.Text.Trim());
-                    string cool  = Esc(cmbCooling.Text.Trim());
+                    string supp = Esc(cmbSupply.Text.Trim());
+                    string shrt = Esc(cmbShortCircuit.Text.Trim());
+                    string cool = Esc(cmbCooling.Text.Trim());
                     ExecSql($"DELETE FROM trt_cool_curve WHERE MainId={mainId} AND LotId={lotId} AND trsrno='{sn}' AND supp='{supp}' AND short='{shrt}' AND cool_type='{cool}'");
                 }
 
@@ -1358,17 +1358,17 @@ namespace Transformer
                 WtiReading5 = ParseNullableDecimal(row.Cells[(int)ColumnIndex.WTI5_20].Value?.ToString()),
                 WtiReading6 = ParseNullableDecimal(row.Cells[(int)ColumnIndex.WTI6_21].Value?.ToString()),
                 // Vrms + CT + W wattmeter (enum now correct: WTI6_21=26, Vrms_21=27)
-                Vrms        = ParseNullableDecimal(row.Cells[(int)ColumnIndex.Vrms_21].Value?.ToString()),
-                Ct1         = ParseNullableDecimal(row.Cells[(int)ColumnIndex.ct1_22].Value?.ToString()),
-                Ct2         = ParseNullableDecimal(row.Cells[(int)ColumnIndex.ct2_23].Value?.ToString()),
-                Ct3         = ParseNullableDecimal(row.Cells[(int)ColumnIndex.ct3_24].Value?.ToString()),
-                W1          = ParseNullableDecimal(row.Cells[(int)ColumnIndex.w1_25].Value?.ToString()),
-                W2          = ParseNullableDecimal(row.Cells[(int)ColumnIndex.w2_26].Value?.ToString()),
-                W3          = ParseNullableDecimal(row.Cells[(int)ColumnIndex.w3_27].Value?.ToString()),
+                Vrms = ParseNullableDecimal(row.Cells[(int)ColumnIndex.Vrms_21].Value?.ToString()),
+                Ct1 = ParseNullableDecimal(row.Cells[(int)ColumnIndex.ct1_22].Value?.ToString()),
+                Ct2 = ParseNullableDecimal(row.Cells[(int)ColumnIndex.ct2_23].Value?.ToString()),
+                Ct3 = ParseNullableDecimal(row.Cells[(int)ColumnIndex.ct3_24].Value?.ToString()),
+                W1 = ParseNullableDecimal(row.Cells[(int)ColumnIndex.w1_25].Value?.ToString()),
+                W2 = ParseNullableDecimal(row.Cells[(int)ColumnIndex.w2_26].Value?.ToString()),
+                W3 = ParseNullableDecimal(row.Cells[(int)ColumnIndex.w3_27].Value?.ToString()),
                 // OFWF water-flow temps
-                WaterInletTemp1  = ParseNullableDecimal(row.Cells[(int)ColumnIndex.WI1_50].Value?.ToString()),
+                WaterInletTemp1 = ParseNullableDecimal(row.Cells[(int)ColumnIndex.WI1_50].Value?.ToString()),
                 WaterOutletTemp1 = ParseNullableDecimal(row.Cells[(int)ColumnIndex.WO1_51].Value?.ToString()),
-                WaterInletTemp2  = ParseNullableDecimal(row.Cells[(int)ColumnIndex.WI2_52].Value?.ToString()),
+                WaterInletTemp2 = ParseNullableDecimal(row.Cells[(int)ColumnIndex.WI2_52].Value?.ToString()),
                 WaterOutletTemp2 = ParseNullableDecimal(row.Cells[(int)ColumnIndex.WO2_53].Value?.ToString()),
             };
         }
@@ -3046,7 +3046,7 @@ namespace Transformer
                 row.Cells[(int)ColumnIndex.TOPOILRISE_14].Value = r.TopOilRise;
 
                 // OTI / WTI gauge readings — now loaded from dedicated entity fields
-                row.Cells[(int)ColumnIndex.OT1_15].Value  = r.OtiReading1?.ToString() ?? string.Empty;
+                row.Cells[(int)ColumnIndex.OT1_15].Value = r.OtiReading1?.ToString() ?? string.Empty;
                 row.Cells[(int)ColumnIndex.WTI1_16].Value = r.WtiReading1?.ToString() ?? string.Empty;
                 row.Cells[(int)ColumnIndex.WTI2_17].Value = r.WtiReading2?.ToString() ?? string.Empty;
                 row.Cells[(int)ColumnIndex.WTI3_18].Value = r.WtiReading3?.ToString() ?? string.Empty;
@@ -3055,12 +3055,12 @@ namespace Transformer
                 row.Cells[(int)ColumnIndex.WTI6_21].Value = r.WtiReading6?.ToString() ?? string.Empty;
                 // Vrms + CT + W wattmeter (WTI6_21=26, Vrms_21=27 — enum-corrected)
                 row.Cells[(int)ColumnIndex.Vrms_21].Value = r.Vrms?.ToString() ?? string.Empty;
-                row.Cells[(int)ColumnIndex.ct1_22].Value  = r.Ct1?.ToString() ?? string.Empty;
-                row.Cells[(int)ColumnIndex.ct2_23].Value  = r.Ct2?.ToString() ?? string.Empty;
-                row.Cells[(int)ColumnIndex.ct3_24].Value  = r.Ct3?.ToString() ?? string.Empty;
-                row.Cells[(int)ColumnIndex.w1_25].Value   = r.W1?.ToString() ?? string.Empty;
-                row.Cells[(int)ColumnIndex.w2_26].Value   = r.W2?.ToString() ?? string.Empty;
-                row.Cells[(int)ColumnIndex.w3_27].Value   = r.W3?.ToString() ?? string.Empty;
+                row.Cells[(int)ColumnIndex.ct1_22].Value = r.Ct1?.ToString() ?? string.Empty;
+                row.Cells[(int)ColumnIndex.ct2_23].Value = r.Ct2?.ToString() ?? string.Empty;
+                row.Cells[(int)ColumnIndex.ct3_24].Value = r.Ct3?.ToString() ?? string.Empty;
+                row.Cells[(int)ColumnIndex.w1_25].Value = r.W1?.ToString() ?? string.Empty;
+                row.Cells[(int)ColumnIndex.w2_26].Value = r.W2?.ToString() ?? string.Empty;
+                row.Cells[(int)ColumnIndex.w3_27].Value = r.W3?.ToString() ?? string.Empty;
 
                 row.Cells[(int)ColumnIndex.WI1_50].Value = r.WaterInletTemp1?.ToString() ?? string.Empty;
                 row.Cells[(int)ColumnIndex.WO1_51].Value = r.WaterOutletTemp1?.ToString() ?? string.Empty;
@@ -5603,7 +5603,7 @@ namespace Transformer
 
         #region Tab navigation
 
-        private void SSTab1_SelectedIndexChanged(object sender, EventArgs e)
+        private async void SSTab1_SelectedIndexChanged(object sender, EventArgs e)
         {
             try
             {
@@ -5753,9 +5753,9 @@ namespace Transformer
                                 else if (hasRatedVolP2)
                                 {
                                     // VB rated_vol_p2 != 0: wt strips voltage "(…)" suffix; wt1 keeps it
-                                    string avga0     = avga.Split(' ')[0];
+                                    string avga0 = avga.Split(' ')[0];
                                     string avga0Slash = avga0.Split('/')[0];   // part before "/"
-                                    wt  = avga0Slash.Split('(')[0];             // part before "(" too
+                                    wt = avga0Slash.Split('(')[0];             // part before "(" too
                                     wt1 = avga0Slash;                           // keep "(…"
                                     if (avga0Slash.Contains('('))
                                         _dSuppVolt = avga0Slash[(avga0Slash.IndexOf('(') + 1)..].TrimEnd(')');
@@ -5979,24 +5979,17 @@ namespace Transformer
                 {
                     // ── Tab 2: Resistance Extrapolation ──────────────────────────────────
                     _fromTabIndex1 = true;
-                    InitializeDgTrt2ColumnHeaders();
-                    // cmbresinterval not ported — skip time-string calculation
-                    try
-                    {
-                        if (cmbWinding.Items.Count == 0)
-                        {
-                            MessageBox.Show("Please Shut down first.");
-                            SSTab1.SelectTab(0);
-                            return;
-                        }
-                        else
-                            cmbWinding.Focus();
-                    }
-                    catch { }
 
-                    // Ensure a winding is selected
-                    if (string.IsNullOrEmpty(cmbWinding.Text) && cmbWinding.Items.Count > 1)
-                        cmbWinding.SelectedIndex = 1;
+                    // Restore saved winding/phase/dry selections and load grid data
+                    await RestoreTab2SelectionAsync();
+
+                    if (cmbWinding.Items.Count == 0)
+                    {
+                        MessageBox.Show("Please Shut down first.");
+                        SSTab1.SelectTab(0);
+                        return;
+                    }
+                    cmbWinding.Focus();
                 }
                 else if (SSTab1.SelectedIndex == 2 && !_fromTabIndex1)
                 {
@@ -6216,12 +6209,12 @@ namespace Transformer
                         TopOilAvg = CellV(row, ColumnIndex.AvgTopOil_13_56),
 
                         // additional WTI / Vrms channels → F20..F24  (VB trt_detail: wo4..wo7, vrms)
-                        F20  = CellV(row, ColumnIndex.WTI3_18),   // wo4
+                        F20 = CellV(row, ColumnIndex.WTI3_18),   // wo4
                         F205 = CellV(row, ColumnIndex.OT1_15),    // OT1 copy
-                        F21  = CellV(row, ColumnIndex.WTI4_19),   // wo5
-                        F22  = CellV(row, ColumnIndex.WTI5_20),   // wo6
-                        F23  = CellV(row, ColumnIndex.WTI6_21),   // wo7
-                        F24  = CellV(row, ColumnIndex.Vrms_21),   // vrms
+                        F21 = CellV(row, ColumnIndex.WTI4_19),   // wo5
+                        F22 = CellV(row, ColumnIndex.WTI5_20),   // wo6
+                        F23 = CellV(row, ColumnIndex.WTI6_21),   // wo7
+                        F24 = CellV(row, ColumnIndex.Vrms_21),   // vrms
 
                         // fiber optic sensors
                         Fo1 = CellV(row, ColumnIndex.fo1_29),
@@ -6272,84 +6265,84 @@ namespace Transformer
 
                     trtDetails.Add(new TrtDetail
                     {
-                        TrSrNo          = sn,
-                        LlKey           = key,
-                        MainId          = GlobalState.BulkMainID,
-                        LotId           = GlobalState.LotId,
-                        Time1           = CellV(row, ColumnIndex.Hour_0),
-                        Current1        = CellV(row, ColumnIndex.x_28),        // row type flag (C/D/B)
-                        Mloss           = CellV(row, ColumnIndex.KW_1),
-                        Mvol            = CellV(row, ColumnIndex.AVGKV_2),
-                        Mcurr           = CellV(row, ColumnIndex.AVGA_3),      // measured current
-                        T1              = CellV(row, ColumnIndex.t1_4),
-                        T2              = CellV(row, ColumnIndex.t2_5),
-                        T3              = CellV(row, ColumnIndex.t3_6),
-                        T4              = CellV(row, ColumnIndex.t4_7),
-                        CoolInletTemp1  = CellV(row, ColumnIndex.IL1_9),
+                        TrSrNo = sn,
+                        LlKey = key,
+                        MainId = GlobalState.BulkMainID,
+                        LotId = GlobalState.LotId,
+                        Time1 = CellV(row, ColumnIndex.Hour_0),
+                        Current1 = CellV(row, ColumnIndex.x_28),        // row type flag (C/D/B)
+                        Mloss = CellV(row, ColumnIndex.KW_1),
+                        Mvol = CellV(row, ColumnIndex.AVGKV_2),
+                        Mcurr = CellV(row, ColumnIndex.AVGA_3),      // measured current
+                        T1 = CellV(row, ColumnIndex.t1_4),
+                        T2 = CellV(row, ColumnIndex.t2_5),
+                        T3 = CellV(row, ColumnIndex.t3_6),
+                        T4 = CellV(row, ColumnIndex.t4_7),
+                        CoolInletTemp1 = CellV(row, ColumnIndex.IL1_9),
                         CoolOutletTemp1 = CellV(row, ColumnIndex.IO1_10),
-                        CoolInletTemp2  = CellV(row, ColumnIndex.IL2_11),
+                        CoolInletTemp2 = CellV(row, ColumnIndex.IL2_11),
                         CoolOutletTemp2 = CellV(row, ColumnIndex.IO2_12),
-                        CoolInletTemp3  = CellV(row, ColumnIndex.IL3_12_1),
+                        CoolInletTemp3 = CellV(row, ColumnIndex.IL3_12_1),
                         CoolOutletTemp3 = CellV(row, ColumnIndex.IO3_12_2),
-                        TopOilTemp      = CellV(row, ColumnIndex.TOPOil_13),
-                        TopOil2         = CellV(row, ColumnIndex.TopOil2_13_54),
-                        TopOil3         = CellV(row, ColumnIndex.TopOil3_13_55),
-                        AvgTopOil       = CellV(row, ColumnIndex.AvgTopOil_13_56),
+                        TopOilTemp = CellV(row, ColumnIndex.TOPOil_13),
+                        TopOil2 = CellV(row, ColumnIndex.TopOil2_13_54),
+                        TopOil3 = CellV(row, ColumnIndex.TopOil3_13_55),
+                        AvgTopOil = CellV(row, ColumnIndex.AvgTopOil_13_56),
                         // OTI / WTI gauge readings (wo1..wo7 in VB)
-                        Wo1             = CellV(row, ColumnIndex.OT1_15),      // OTI
-                        Wo2             = CellV(row, ColumnIndex.WTI1_16),
-                        Wo3             = CellV(row, ColumnIndex.WTI2_17),
-                        Wo4             = CellV(row, ColumnIndex.WTI3_18),
-                        Wo5             = CellV(row, ColumnIndex.WTI4_19),
-                        Wo6             = CellV(row, ColumnIndex.WTI5_20),
-                        Wo7             = CellV(row, ColumnIndex.WTI6_21),     // position 26
+                        Wo1 = CellV(row, ColumnIndex.OT1_15),      // OTI
+                        Wo2 = CellV(row, ColumnIndex.WTI1_16),
+                        Wo3 = CellV(row, ColumnIndex.WTI2_17),
+                        Wo4 = CellV(row, ColumnIndex.WTI3_18),
+                        Wo5 = CellV(row, ColumnIndex.WTI4_19),
+                        Wo6 = CellV(row, ColumnIndex.WTI5_20),
+                        Wo7 = CellV(row, ColumnIndex.WTI6_21),     // position 26
                         // Vrms / CT / W wattmeter channels
-                        Vrms            = CellV(row, ColumnIndex.Vrms_21),     // position 27
-                        Ct1             = CellV(row, ColumnIndex.ct1_22),
-                        Ct2             = CellV(row, ColumnIndex.ct2_23),
-                        Ct3             = CellV(row, ColumnIndex.ct3_24),
-                        W1              = CellV(row, ColumnIndex.w1_25),
-                        W2              = CellV(row, ColumnIndex.w2_26),
-                        W3              = CellV(row, ColumnIndex.w3_27),
+                        Vrms = CellV(row, ColumnIndex.Vrms_21),     // position 27
+                        Ct1 = CellV(row, ColumnIndex.ct1_22),
+                        Ct2 = CellV(row, ColumnIndex.ct2_23),
+                        Ct3 = CellV(row, ColumnIndex.ct3_24),
+                        W1 = CellV(row, ColumnIndex.w1_25),
+                        W2 = CellV(row, ColumnIndex.w2_26),
+                        W3 = CellV(row, ColumnIndex.w3_27),
                         // Fiber optic channels
-                        Fo1             = CellV(row, ColumnIndex.fo1_29),
-                        Fo2             = CellV(row, ColumnIndex.fo2_30),
-                        Fo3             = CellV(row, ColumnIndex.fo3_31),
-                        Fo4             = CellV(row, ColumnIndex.fo4_32),
-                        Fo5             = CellV(row, ColumnIndex.fo5_33),
-                        Fo6             = CellV(row, ColumnIndex.fo6_34),
-                        Fo7             = CellV(row, ColumnIndex.fo7_35),
-                        Fo8             = CellV(row, ColumnIndex.fo8_36),
-                        Fo9             = CellV(row, ColumnIndex.fo9_37),
-                        Fo10            = CellV(row, ColumnIndex.fo10_38),
-                        Fo11            = CellV(row, ColumnIndex.fo11_39),
-                        Fo12            = CellV(row, ColumnIndex.fo12_40),
-                        Fo13            = CellV(row, ColumnIndex.fo13_41),
-                        Fo14            = CellV(row, ColumnIndex.fo14_42),
-                        Fo15            = CellV(row, ColumnIndex.fo15_43),
-                        Fo16            = CellV(row, ColumnIndex.fo16_44),
+                        Fo1 = CellV(row, ColumnIndex.fo1_29),
+                        Fo2 = CellV(row, ColumnIndex.fo2_30),
+                        Fo3 = CellV(row, ColumnIndex.fo3_31),
+                        Fo4 = CellV(row, ColumnIndex.fo4_32),
+                        Fo5 = CellV(row, ColumnIndex.fo5_33),
+                        Fo6 = CellV(row, ColumnIndex.fo6_34),
+                        Fo7 = CellV(row, ColumnIndex.fo7_35),
+                        Fo8 = CellV(row, ColumnIndex.fo8_36),
+                        Fo9 = CellV(row, ColumnIndex.fo9_37),
+                        Fo10 = CellV(row, ColumnIndex.fo10_38),
+                        Fo11 = CellV(row, ColumnIndex.fo11_39),
+                        Fo12 = CellV(row, ColumnIndex.fo12_40),
+                        Fo13 = CellV(row, ColumnIndex.fo13_41),
+                        Fo14 = CellV(row, ColumnIndex.fo14_42),
+                        Fo15 = CellV(row, ColumnIndex.fo15_43),
+                        Fo16 = CellV(row, ColumnIndex.fo16_44),
                         // MB / CB sensors
-                        MB1             = CellV(row, ColumnIndex.MB1_45),
-                        MB2             = CellV(row, ColumnIndex.MB2_46),
-                        CB1             = CellV(row, ColumnIndex.CB1_47),
-                        CB2             = CellV(row, ColumnIndex.CB2_48),
-                        CB3             = CellV(row, ColumnIndex.CB3_49),
+                        MB1 = CellV(row, ColumnIndex.MB1_45),
+                        MB2 = CellV(row, ColumnIndex.MB2_46),
+                        CB1 = CellV(row, ColumnIndex.CB1_47),
+                        CB2 = CellV(row, ColumnIndex.CB2_48),
+                        CB3 = CellV(row, ColumnIndex.CB3_49),
                         // Water cooling temps (float columns)
-                        WI1             = wTryD(ColumnIndex.WI1_50, out double wI1v) ? wI1v : (double?)null,
-                        WO1             = wTryD(ColumnIndex.WO1_51, out double wO1v) ? wO1v : (double?)null,
-                        WI2             = wTryD(ColumnIndex.WI2_52, out double wI2v) ? wI2v : (double?)null,
-                        WO2             = wTryD(ColumnIndex.WO2_53, out double wO2v) ? wO2v : (double?)null,
+                        WI1 = wTryD(ColumnIndex.WI1_50, out double wI1v) ? wI1v : (double?)null,
+                        WO1 = wTryD(ColumnIndex.WO1_51, out double wO1v) ? wO1v : (double?)null,
+                        WI2 = wTryD(ColumnIndex.WI2_52, out double wI2v) ? wI2v : (double?)null,
+                        WO2 = wTryD(ColumnIndex.WO2_53, out double wO2v) ? wO2v : (double?)null,
                         // Header fields
-                        WindSupp        = cmbSupply.Text.Trim(),
-                        WindShortCir    = cmbShortCircuit.Text.Trim(),
-                        CoolType        = cmbCooling.Text.Trim(),
-                        RCurr           = cmbRatedCurrent.Text.Trim(),
-                        PType           = CellV(row, ColumnIndex.x_28),
-                        PIndex          = trtIdx,
-                        Dry             = comboBox1.Text.Trim(),
-                        Dty             = comboBox1.Text.Trim(),
-                        Dual            = CmbShort.Text.Trim(),
-                        TestDate        = DateTime.Now,
+                        WindSupp = cmbSupply.Text.Trim(),
+                        WindShortCir = cmbShortCircuit.Text.Trim(),
+                        CoolType = cmbCooling.Text.Trim(),
+                        RCurr = cmbRatedCurrent.Text.Trim(),
+                        PType = CellV(row, ColumnIndex.x_28),
+                        PIndex = trtIdx,
+                        Dry = comboBox1.Text.Trim(),
+                        Dty = comboBox1.Text.Trim(),
+                        Dual = CmbShort.Text.Trim(),
+                        TestDate = DateTime.Now,
                     });
                     trtIdx++;
                 }
@@ -6361,70 +6354,70 @@ namespace Transformer
 
                 await _tempTrtReportRepository.UpsertTrtDgvHeaderAsync(new TrtDgvHeader
                 {
-                    TrSrNo     = sn,
-                    LlKey      = key,
-                    MainId     = GlobalState.BulkMainID,
-                    LotId      = GlobalState.LotId,
-                    Hr         = ColHdr(ColumnIndex.Hour_0),
-                    KW         = ColHdr(ColumnIndex.KW_1),
-                    KV         = ColHdr(ColumnIndex.AVGKV_2),
-                    A          = ColHdr(ColumnIndex.AVGA_3),
-                    T1         = ColHdr(ColumnIndex.t1_4),
-                    T2         = ColHdr(ColumnIndex.t2_5),
-                    T3         = ColHdr(ColumnIndex.t3_6),
-                    T4         = ColHdr(ColumnIndex.t4_7),
-                    Tavg       = ColHdr(ColumnIndex.tAvg_8),
-                    IL1        = ColHdr(ColumnIndex.IL1_9),
-                    OL1        = ColHdr(ColumnIndex.IO1_10),
-                    IL2        = ColHdr(ColumnIndex.IL2_11),
-                    OL2        = ColHdr(ColumnIndex.IO2_12),
-                    IL3        = ColHdr(ColumnIndex.IL3_12_1),
-                    Ol3        = ColHdr(ColumnIndex.IO3_12_2),
-                    TopOil     = ColHdr(ColumnIndex.TOPOil_13),
-                    TopOil2    = ColHdr(ColumnIndex.TopOil2_13_54),
-                    TopOil3    = ColHdr(ColumnIndex.TopOil3_13_55),
-                    AvgTopOil  = ColHdr(ColumnIndex.AvgTopOil_13_56),
+                    TrSrNo = sn,
+                    LlKey = key,
+                    MainId = GlobalState.BulkMainID,
+                    LotId = GlobalState.LotId,
+                    Hr = ColHdr(ColumnIndex.Hour_0),
+                    KW = ColHdr(ColumnIndex.KW_1),
+                    KV = ColHdr(ColumnIndex.AVGKV_2),
+                    A = ColHdr(ColumnIndex.AVGA_3),
+                    T1 = ColHdr(ColumnIndex.t1_4),
+                    T2 = ColHdr(ColumnIndex.t2_5),
+                    T3 = ColHdr(ColumnIndex.t3_6),
+                    T4 = ColHdr(ColumnIndex.t4_7),
+                    Tavg = ColHdr(ColumnIndex.tAvg_8),
+                    IL1 = ColHdr(ColumnIndex.IL1_9),
+                    OL1 = ColHdr(ColumnIndex.IO1_10),
+                    IL2 = ColHdr(ColumnIndex.IL2_11),
+                    OL2 = ColHdr(ColumnIndex.IO2_12),
+                    IL3 = ColHdr(ColumnIndex.IL3_12_1),
+                    Ol3 = ColHdr(ColumnIndex.IO3_12_2),
+                    TopOil = ColHdr(ColumnIndex.TOPOil_13),
+                    TopOil2 = ColHdr(ColumnIndex.TopOil2_13_54),
+                    TopOil3 = ColHdr(ColumnIndex.TopOil3_13_55),
+                    AvgTopOil = ColHdr(ColumnIndex.AvgTopOil_13_56),
                     TopOilRise = ColHdr(ColumnIndex.TOPOILRISE_14),
-                    OT1        = ColHdr(ColumnIndex.OT1_15),
-                    WTI1       = ColHdr(ColumnIndex.WTI1_16),
-                    WTI2       = ColHdr(ColumnIndex.WTI2_17),
-                    WTI3       = ColHdr(ColumnIndex.WTI3_18),
-                    WTI4       = ColHdr(ColumnIndex.WTI4_19),
-                    WTI5       = ColHdr(ColumnIndex.WTI5_20),
-                    WTI6       = ColHdr(ColumnIndex.WTI6_21),
-                    Vrms       = ColHdr(ColumnIndex.Vrms_21),
-                    CT1        = ColHdr(ColumnIndex.ct1_22),
-                    CT2        = ColHdr(ColumnIndex.ct2_23),
-                    CT3        = ColHdr(ColumnIndex.ct3_24),
-                    W1         = ColHdr(ColumnIndex.w1_25),
-                    W2         = ColHdr(ColumnIndex.w2_26),
-                    W3         = ColHdr(ColumnIndex.w3_27),
-                    Blank      = ColHdr(ColumnIndex.x_28),
-                    F1         = ColHdr(ColumnIndex.fo1_29),
-                    F2         = ColHdr(ColumnIndex.fo2_30),
-                    F3         = ColHdr(ColumnIndex.fo3_31),
-                    F4         = ColHdr(ColumnIndex.fo4_32),
-                    F5         = ColHdr(ColumnIndex.fo5_33),
-                    F6         = ColHdr(ColumnIndex.fo6_34),
-                    F7         = ColHdr(ColumnIndex.fo7_35),
-                    F8         = ColHdr(ColumnIndex.fo8_36),
-                    F9         = ColHdr(ColumnIndex.fo9_37),
-                    F10        = ColHdr(ColumnIndex.fo10_38),
-                    F11        = ColHdr(ColumnIndex.fo11_39),
-                    F12        = ColHdr(ColumnIndex.fo12_40),
-                    F13        = ColHdr(ColumnIndex.fo13_41),
-                    F14        = ColHdr(ColumnIndex.fo14_42),
-                    F15        = ColHdr(ColumnIndex.fo15_43),
-                    F16        = ColHdr(ColumnIndex.fo16_44),
-                    MB1        = ColHdr(ColumnIndex.MB1_45),
-                    MB2        = ColHdr(ColumnIndex.MB2_46),
-                    CB1        = ColHdr(ColumnIndex.CB1_47),
-                    CB2        = ColHdr(ColumnIndex.CB2_48),
-                    CB3        = ColHdr(ColumnIndex.CB3_49),
-                    WI1        = ColHdr(ColumnIndex.WI1_50),
-                    WO1        = ColHdr(ColumnIndex.WO1_51),
-                    WI2        = ColHdr(ColumnIndex.WI2_52),
-                    WO2        = ColHdr(ColumnIndex.WO2_53),
+                    OT1 = ColHdr(ColumnIndex.OT1_15),
+                    WTI1 = ColHdr(ColumnIndex.WTI1_16),
+                    WTI2 = ColHdr(ColumnIndex.WTI2_17),
+                    WTI3 = ColHdr(ColumnIndex.WTI3_18),
+                    WTI4 = ColHdr(ColumnIndex.WTI4_19),
+                    WTI5 = ColHdr(ColumnIndex.WTI5_20),
+                    WTI6 = ColHdr(ColumnIndex.WTI6_21),
+                    Vrms = ColHdr(ColumnIndex.Vrms_21),
+                    CT1 = ColHdr(ColumnIndex.ct1_22),
+                    CT2 = ColHdr(ColumnIndex.ct2_23),
+                    CT3 = ColHdr(ColumnIndex.ct3_24),
+                    W1 = ColHdr(ColumnIndex.w1_25),
+                    W2 = ColHdr(ColumnIndex.w2_26),
+                    W3 = ColHdr(ColumnIndex.w3_27),
+                    Blank = ColHdr(ColumnIndex.x_28),
+                    F1 = ColHdr(ColumnIndex.fo1_29),
+                    F2 = ColHdr(ColumnIndex.fo2_30),
+                    F3 = ColHdr(ColumnIndex.fo3_31),
+                    F4 = ColHdr(ColumnIndex.fo4_32),
+                    F5 = ColHdr(ColumnIndex.fo5_33),
+                    F6 = ColHdr(ColumnIndex.fo6_34),
+                    F7 = ColHdr(ColumnIndex.fo7_35),
+                    F8 = ColHdr(ColumnIndex.fo8_36),
+                    F9 = ColHdr(ColumnIndex.fo9_37),
+                    F10 = ColHdr(ColumnIndex.fo10_38),
+                    F11 = ColHdr(ColumnIndex.fo11_39),
+                    F12 = ColHdr(ColumnIndex.fo12_40),
+                    F13 = ColHdr(ColumnIndex.fo13_41),
+                    F14 = ColHdr(ColumnIndex.fo14_42),
+                    F15 = ColHdr(ColumnIndex.fo15_43),
+                    F16 = ColHdr(ColumnIndex.fo16_44),
+                    MB1 = ColHdr(ColumnIndex.MB1_45),
+                    MB2 = ColHdr(ColumnIndex.MB2_46),
+                    CB1 = ColHdr(ColumnIndex.CB1_47),
+                    CB2 = ColHdr(ColumnIndex.CB2_48),
+                    CB3 = ColHdr(ColumnIndex.CB3_49),
+                    WI1 = ColHdr(ColumnIndex.WI1_50),
+                    WO1 = ColHdr(ColumnIndex.WO1_51),
+                    WI2 = ColHdr(ColumnIndex.WI2_52),
+                    WO2 = ColHdr(ColumnIndex.WO2_53),
                 });
             }
             catch (Exception ex)
@@ -6505,7 +6498,7 @@ namespace Transformer
                 // ── 1. MetalVal from winding group (VB: DTTParm metalval/metalval2/3/4) ──
                 // C# has a single WindingMaterial master value; apply it for any winding group match.
                 double matVal = _windingMaterialValue.Contains("Al", StringComparison.OrdinalIgnoreCase) ? 225 : 235;
-                if (winding.Contains(_windingPrimaryValue,   StringComparison.OrdinalIgnoreCase) ||
+                if (winding.Contains(_windingPrimaryValue, StringComparison.OrdinalIgnoreCase) ||
                     winding.Contains(_windingSecondaryValue, StringComparison.OrdinalIgnoreCase))
                     _metalVal = matVal;
 
@@ -6528,13 +6521,13 @@ namespace Transformer
                 for (int z = 0; z < dgTrt.RowCount; z++)
                     if (dgTrt.Rows[z].Cells[(int)ColumnIndex.x_28].Value?.ToString() == "B") cnt++;
 
-                string serialNo  = GlobalState.SerialNo1;
-                bool   isANSI    = _refStdValue.Contains("ANSI", StringComparison.OrdinalIgnoreCase);
-                int    polygraph = _ctPanel?.TrtPolygraph ?? 0;
-                bool   chkRes    = _ctPanel?.ChkResUnitSetting == true;
+                string serialNo = GlobalState.SerialNo1;
+                bool isANSI = _refStdValue.Contains("ANSI", StringComparison.OrdinalIgnoreCase);
+                int polygraph = _ctPanel?.TrtPolygraph ?? 0;
+                bool chkRes = _ctPanel?.ChkResUnitSetting == true;
                 double totalLoss = V(TxtTotalLoss.Text);
-                string cool      = cmbCooling.Text.Trim();   // lstr() equivalent
-                int    coolerCount = int.TryParse(txtCooler.Text, out int _cc) ? _cc : 1;
+                string cool = cmbCooling.Text.Trim();   // lstr() equivalent
+                int coolerCount = int.TryParse(txtCooler.Text, out int _cc) ? _cc : 1;
 
                 if (ChkMLAndAOT.Checked)
                 {
@@ -6548,11 +6541,11 @@ namespace Transformer
                     }
                     for (int i = cnt - 1; i >= 0; i--)
                     {
-                        minloss    += V(dgTrt.Rows[i].Cells[(int)ColumnIndex.KW_1].Value);
+                        minloss += V(dgTrt.Rows[i].Cells[(int)ColumnIndex.KW_1].Value);
                         avgoilrise += V(dgTrt.Rows[i].Cells[(int)ColumnIndex.TOPOILRISE_14].Value);
                         if (i == cnt - interval) break;
                     }
-                    minloss    = Math.Round(minloss    / interval, 4);
+                    minloss = Math.Round(minloss / interval, 4);
                     avgoilrise = Math.Round(avgoilrise / interval, 2);
                 }
                 else
@@ -6600,9 +6593,9 @@ namespace Transformer
                         {
                             if (!(dgTrt.Rows[d].Cells[(int)ColumnIndex.x_28].Value?.ToString() ?? "").Contains(wl3)) continue;
 
-                            dgTrt3.Rows[1].Cells[z].Value  = cmbCooling.Text;
-                            dgTrt3.Rows[8].Cells[z].Value  = cmbCooling.Text;
-                            dgTrt3.Rows[4].Cells[z].Value  = dgTrt.Rows[d - 1].Cells[(int)ColumnIndex.TOPOILRISE_14].Value;
+                            dgTrt3.Rows[1].Cells[z].Value = cmbCooling.Text;
+                            dgTrt3.Rows[8].Cells[z].Value = cmbCooling.Text;
+                            dgTrt3.Rows[4].Cells[z].Value = dgTrt.Rows[d - 1].Cells[(int)ColumnIndex.TOPOILRISE_14].Value;
                             double r3nc = V(dgTrt3.Rows[3].Cells[z].Value);
                             double r4nc = V(dgTrt3.Rows[4].Cells[z].Value);
                             double r2nc = V(dgTrt3.Rows[2].Cells[z].Value);
@@ -6610,10 +6603,10 @@ namespace Transformer
                                 dgTrt3.Rows[5].Cells[z].Value = Fmt((r3nc / totalLoss) * r4nc, "###.00");
 
                             windres(wl3);
-                            dgTrt3.Rows[9].Cells[z].Value  = V(dgTrt.Rows[d - 1].Cells[(int)ColumnIndex.TOPOil_13].Value);
+                            dgTrt3.Rows[9].Cells[z].Value = V(dgTrt.Rows[d - 1].Cells[(int)ColumnIndex.TOPOil_13].Value);
                             dgTrt3.Rows[10].Cells[z].Value = V(dgTrt.Rows[d - 1].Cells[(int)ColumnIndex.TOPOil_13].Value);
                             if (cmbWinding.Items.Contains(wl3)) cmbWinding.SelectedItem = wl3;
-                            dgTrt3.Rows[6].Cells[z].Value  = Math.Round(r2nc != 0 ? (r3nc / r2nc) * r4nc : 0, 2);
+                            dgTrt3.Rows[6].Cells[z].Value = Math.Round(r2nc != 0 ? (r3nc / r2nc) * r4nc : 0, 2);
 
                             var dtWRnc = QueryDataTable(
                                 $"SELECT DISTINCT windres, cool_unit FROM trt_cool_curve WHERE trsrno='{Esc(serialNo)}' AND coolc='{Esc(wl3)}'");
@@ -6686,7 +6679,7 @@ namespace Transformer
                 int m = 0;
                 for (int z = 3; z < dgTrt3.ColumnCount; z++)
                 {
-                    if      (z == 3 || z == 4) m = 0;
+                    if (z == 3 || z == 4) m = 0;
                     else if (z == 5 || z == 6) m = 1;
                     else if (z == 7 || z == 8) m = 2;
 
@@ -6698,7 +6691,7 @@ namespace Transformer
                     }
                     else
                     {
-                        dgTrt3.Rows[9].Cells[z].Value  = dgTrt3.Rows[0].Cells[z].Value;
+                        dgTrt3.Rows[9].Cells[z].Value = dgTrt3.Rows[0].Cells[z].Value;
                         dgTrt3.Rows[10].Cells[z].Value = cmbCooling.Text;
                     }
 
@@ -6779,7 +6772,7 @@ namespace Transformer
                     if (dgTrt3.RowCount > 22)
                         dgTrt3.Rows[5].Cells[z].Value = isANSI
                             ? Fmt(nLossFed + row4, "##0.#0")
-                            : Fmt(nLossFed,        "##0.#0");
+                            : Fmt(nLossFed, "##0.#0");
                     else
                         dgTrt3.Rows[5].Cells[z].Value = Fmt(nLossFed + row4, "##0.#0");
                 }
@@ -6998,16 +6991,16 @@ namespace Transformer
 
                             // Final output rows (VB Check6 branching)
                             double r19v = V(dgTrt3.Rows[19].Cells[z].Value);
-                            double r8v  = V(dgTrt3.Rows[8].Cells[z].Value);
+                            double r8v = V(dgTrt3.Rows[8].Cells[z].Value);
                             double r22v = dgTrt3.Rows.Count > 22 ? V(dgTrt3.Rows[22].Cells[z].Value) : 0;
-                            double r5v  = V(dgTrt3.Rows[5].Cells[z].Value);
+                            double r5v = V(dgTrt3.Rows[5].Cells[z].Value);
                             double yrly = ParseDouble(TxtYrlyAvgTemp.Text.Trim());
-                            double hs   = V(CmbHSfact.Text);
+                            double hs = V(CmbHSfact.Text);
 
                             if (Check6.Checked)
                             {
                                 dgTrt3.Rows[21].Cells[z].Value = V(Txttemp3.Text);
-                                dgTrt3.Rows[23].Cells[z].Value = Fmt(r5v,        "##0.#0");
+                                dgTrt3.Rows[23].Cells[z].Value = Fmt(r5v, "##0.#0");
                                 dgTrt3.Rows[24].Cells[z].Value = Fmt(r19v + r8v, "##0.#0");
                                 dgTrt3.Rows[25].Cells[z].Value = hs * r19v + V(dgTrt3.Rows[23].Cells[z].Value); // row23=row5
                                 dgTrt3.Rows[21].Cells[z].Value = Fmt(V(dgTrt3.Rows[25].Cells[z].Value) + yrly, "##0.#0");
@@ -7016,7 +7009,7 @@ namespace Transformer
                             else
                             {
                                 dgTrt3.Rows[21].Cells[z].Value = V(Txttemp3.Text);
-                                dgTrt3.Rows[23].Cells[z].Value = Fmt(r5v,        "##0.#0");
+                                dgTrt3.Rows[23].Cells[z].Value = Fmt(r5v, "##0.#0");
                                 dgTrt3.Rows[24].Cells[z].Value = Fmt(r19v + r8v, "##0.#0");
                                 dgTrt3.Rows[25].Cells[z].Value = hs * r19v + r22v;
                                 dgTrt3.Rows[21].Cells[z].Value = Fmt(V(dgTrt3.Rows[24].Cells[z].Value) + yrly, "##0.#0");
@@ -7045,10 +7038,10 @@ namespace Transformer
                             double il2s = V(dgTrt.Rows[src2].Cells[(int)ColumnIndex.IL2_11].Value);
                             double io1s = V(dgTrt.Rows[src2].Cells[(int)ColumnIndex.IO1_10].Value);
                             double io2s = V(dgTrt.Rows[src2].Cells[(int)ColumnIndex.IO2_12].Value);
-                            dgTrt3.Rows[6].Cells[j].Value  = il1s;
-                            dgTrt3.Rows[7].Cells[j].Value  = il2s;
-                            dgTrt3.Rows[8].Cells[j].Value  = (il1s + il2s) / 2;
-                            dgTrt3.Rows[9].Cells[j].Value  = io1s;
+                            dgTrt3.Rows[6].Cells[j].Value = il1s;
+                            dgTrt3.Rows[7].Cells[j].Value = il2s;
+                            dgTrt3.Rows[8].Cells[j].Value = (il1s + il2s) / 2;
+                            dgTrt3.Rows[9].Cells[j].Value = io1s;
                             dgTrt3.Rows[10].Cells[j].Value = io2s;
                             dgTrt3.Rows[11].Cells[j].Value = (io1s + io2s) / 2;
                             dgTrt3.Rows[12].Cells[j].Value = Fmt(Math.Abs(V(dgTrt3.Rows[4].Cells[j].Value) -
@@ -7064,7 +7057,7 @@ namespace Transformer
 
                     for (int z = 3; z < dgTrt3.ColumnCount; z++)
                     {
-                        if      (z == 3 || z == 4) m = 0;
+                        if (z == 3 || z == 4) m = 0;
                         else if (z == 5 || z == 6) m = 1;
                         else if (z == 7 || z == 8) m = 2;
 
@@ -7137,9 +7130,9 @@ namespace Transformer
                             dgTrt3.Rows[28].Cells[z].Value = frowAvgAmc > 0 && crow > 0 ? V(dgTrt.Rows[crow - 1].Cells[(int)ColumnIndex.tAvg_8].Value) : 0;
                             dgTrt3.Rows[29].Cells[z].Value = Fmt(V(dgTrt3.Rows[27].Cells[z].Value) - V(dgTrt3.Rows[23].Cells[z].Value) - V(dgTrt3.Rows[22].Cells[z].Value), "##0.#0");
 
-                            double r29g  = V(dgTrt3.Rows[29].Cells[z].Value);
+                            double r29g = V(dgTrt3.Rows[29].Cells[z].Value);
                             double r12ao = V(dgTrt3.Rows[12].Cells[z].Value);
-                            double r5mc  = V(dgTrt3.Rows[5].Cells[z].Value);
+                            double r5mc = V(dgTrt3.Rows[5].Cells[z].Value);
                             double yrlyMC = ParseDouble(TxtYrlyAvgTemp.Text.Trim());
 
                             if (Check6.Checked)
@@ -7199,7 +7192,7 @@ namespace Transformer
                                     (dgTrt.Rows[crow].Cells[(int)ColumnIndex.x_28].Value?.ToString() ?? "").Contains(wlMC))
                                     dgTrt3.Rows[26].Cells[z].Value = V(dgTrt.Rows[crow - 1].Cells[(int)ColumnIndex.tAvg_8].Value);
 
-                                double r25t  = V(dgTrt3.Rows[25].Cells[z].Value);
+                                double r25t = V(dgTrt3.Rows[25].Cells[z].Value);
                                 double r22a2 = V(dgTrt3.Rows[22].Cells[z].Value);
                                 double r26am = V(dgTrt3.Rows[26].Cells[z].Value);
                                 dgTrt3.Rows[27].Cells[z].Value = Fmt(r25t - r22a2 - r26am, "##0.#0");
@@ -7236,12 +7229,12 @@ namespace Transformer
                 // ── 16. Write trt_details_for_Report ─────────────────────────────────────
                 try
                 {
-                    string snR  = Esc(serialNo);
+                    string snR = Esc(serialNo);
                     string keyR = Esc(cmbKey.Text);
                     if (QueryDataTable($"SELECT * FROM trt_details_for_Report WHERE srno='{snR}' AND llkey='{keyR}'").Rows.Count > 0)
                         ExecSql($"DELETE trt_details_for_Report WHERE srno='{snR}' AND llkey='{keyR}'");
 
-                    string kva  = cool.Contains('/') ? cool[(cool.LastIndexOf('/') + 1)..] : cool;
+                    string kva = cool.Contains('/') ? cool[(cool.LastIndexOf('/') + 1)..] : cool;
                     string prim = Esc(dgTrt3.Rows[0].Cells.Count > 3 ? dgTrt3.Rows[0].Cells[3].Value?.ToString() : "");
 
                     string strCol = "INSERT INTO trt_details_for_Report(srno,llkey,kva,prim,sec,Guarantee";
@@ -7257,12 +7250,12 @@ namespace Transformer
                         if (cell1i == "Top Oil Temp. Rise")
                         {
                             strCol += ",topoil";
-                            strVal  = strVal[..^1] + $",'{Esc(dgTrt3.Rows[i].Cells[3].Value?.ToString())}')";
+                            strVal = strVal[..^1] + $",'{Esc(dgTrt3.Rows[i].Cells[3].Value?.ToString())}')";
                         }
                         if (cell1i is "Winding Temp. Rise" or "Winding Temp.Rise")
                         {
                             strCol += ",primWindRise";
-                            strVal  = strVal[..^1] + $",'{Esc(dgTrt3.Rows[i].Cells[3].Value?.ToString())}'";
+                            strVal = strVal[..^1] + $",'{Esc(dgTrt3.Rows[i].Cells[3].Value?.ToString())}'";
                             if (dgTrt3.Rows[0].Cells.Count > 4)
                             {
                                 strCol += ",secWindRise";
@@ -7275,9 +7268,9 @@ namespace Transformer
                             }
                             if (dgTrt3.Rows[0].Cells.Count == 6)
                             {
-                                strVal  = strVal[..^1] + $",'{Esc(dgTrt3.Rows[0].Cells[5].Value?.ToString())}')";
+                                strVal = strVal[..^1] + $",'{Esc(dgTrt3.Rows[0].Cells[5].Value?.ToString())}')";
                                 strCol += ",tert,tertWindRise";
-                                strVal  = strVal[..^1] + $",'{Esc(dgTrt3.Rows[i].Cells[5].Value?.ToString())}')";
+                                strVal = strVal[..^1] + $",'{Esc(dgTrt3.Rows[i].Cells[5].Value?.ToString())}')";
                             }
                         }
                     }
@@ -8080,24 +8073,24 @@ namespace Transformer
             {
                 if (!RequireCustomerSelected()) return;
 
-                string srNo   = cmbSerialNumber.Text.Trim();
+                string srNo = cmbSerialNumber.Text.Trim();
                 if (string.IsNullOrWhiteSpace(srNo))
                     srNo = GlobalState.SerialNo1?.Trim() ?? string.Empty;
-                int    mainId = GlobalState.BulkMainID;
-                int    lotId  = GlobalState.LotId;
-                string phase  = cmbPhase.Text.Trim();
-                string llKey  = cmbKey.Text.Trim();
+                int mainId = GlobalState.BulkMainID;
+                int lotId = GlobalState.LotId;
+                string phase = cmbPhase.Text.Trim();
+                string llKey = cmbKey.Text.Trim();
 
-                var ds1Task  = _reportDataService.GetResistCurveDs1Async(srNo, phase);
-                var ds3Task  = _reportDataService.GetTATReportDataSet3Async();
-                var ds5Task  = _reportDataService.GetResistCurveDs5Async(mainId, srNo, phase, llKey);
+                var ds1Task = _reportDataService.GetResistCurveDs1Async(srNo, phase);
+                var ds3Task = _reportDataService.GetTATReportDataSet3Async();
+                var ds5Task = _reportDataService.GetResistCurveDs5Async(mainId, srNo, phase, llKey);
                 var ds10Task = _reportDataService.GetResistCurveDs10Async(mainId);
 
                 await Task.WhenAll(ds1Task, ds3Task, ds5Task, ds10Task);
 
-                var ds1  = ds1Task.Result.ToList();
-                var ds3  = ds3Task.Result.ToList();
-                var ds5  = ds5Task.Result.ToList();
+                var ds1 = ds1Task.Result.ToList();
+                var ds3 = ds3Task.Result.ToList();
+                var ds5 = ds5Task.Result.ToList();
                 var ds10 = ds10Task.Result.ToList();
 
                 foreach (var rh in ds3)
@@ -8202,6 +8195,69 @@ namespace Transformer
             {
                 _logger.LogError("TemperatureRiseTestForm.cmbPhase_SelectedIndexChanged", ex);
             }
+        }
+
+        private async Task RestoreTab2SelectionAsync()
+        {
+            int mainId = GlobalState.BulkMainID;
+            int lotId = GlobalState.LotId;
+            string serialNo = GlobalState.SerialNo1 ?? string.Empty;
+            if (string.IsNullOrWhiteSpace(serialNo)) return;
+
+            var first = await _temperatureRiseTestRepository.GetFirstSavedCoolCurveAsync(mainId, lotId, serialNo);
+            if (first == null) return;
+
+            _boolFormLoad = false;
+            try
+            {
+                var (wdg1, wdg2, wdg3) = GetWindingDescriptions();
+                cmbWinding.Items.Clear();
+                if (!string.IsNullOrWhiteSpace(wdg1)) cmbWinding.Items.Add(wdg1);
+                if (!string.IsNullOrWhiteSpace(wdg2)) cmbWinding.Items.Add(wdg2);
+                if (!string.IsNullOrWhiteSpace(wdg3)) cmbWinding.Items.Add(wdg3);
+                if (!string.IsNullOrWhiteSpace(wdg1) && !string.IsNullOrWhiteSpace(wdg2))
+                    cmbWinding.Items.Add(wdg1 + "/" + wdg2);
+                if (!string.IsNullOrWhiteSpace(wdg1) && !string.IsNullOrWhiteSpace(wdg3))
+                    cmbWinding.Items.Add(wdg1 + "/" + wdg3);
+
+                // cmbPhase: 1 / 2 / 3 (or just 1 for single-phase)
+                cmbPhase.Items.Clear();
+                cmbPhase.Items.Add("1");
+                cmbPhase.Items.Add("2");
+                cmbPhase.Items.Add("3");
+
+                if (!string.IsNullOrWhiteSpace(first.CoolC))
+                {
+                    var windMatch = cmbWinding.Items.Cast<object>()
+                        .FirstOrDefault(i => string.Equals(
+                            cmbWinding.GetItemText(i), first.CoolC, StringComparison.OrdinalIgnoreCase));
+                    if (windMatch != null)
+                        cmbWinding.SelectedItem = windMatch;
+                    else if (cmbWinding.Items.Count > 0)
+                        cmbWinding.SelectedIndex = 0;
+                }
+
+                if (!string.IsNullOrWhiteSpace(first.Phase))
+                {
+                    var phMatch = cmbPhase.Items.Cast<object>()
+                        .FirstOrDefault(i => string.Equals(
+                            cmbPhase.GetItemText(i), first.Phase, StringComparison.OrdinalIgnoreCase));
+                    if (phMatch != null)
+                        cmbPhase.SelectedItem = phMatch;
+                }
+
+                if (!string.IsNullOrWhiteSpace(first.Dry))
+                    comboBox1.Text = first.Dry;
+            }
+            finally
+            {
+                _boolFormLoad = true;
+            }
+
+            _tnot = cmbWinding.Text.Trim() +
+                    (string.IsNullOrWhiteSpace(cmbPhase.Text) ? string.Empty : "-" + cmbPhase.Text.Trim());
+            InitializeDgTrt2ColumnHeaders();
+            await LoadTab2DataAsync();
         }
 
         private async Task LoadTab2DataAsync()
@@ -9418,18 +9474,18 @@ namespace Transformer
 
                 // -- Fetch report datasets in parallel --
                 int mainId = GlobalState.BulkMainID;
-                int lotId  = GlobalState.LotId;
+                int lotId = GlobalState.LotId;
 
                 var ds1Task = _reportDataService.GetTrtDetHeaderDs1Async(mainId, lotId, serialNo, llKey);
                 var ds3Task = _reportDataService.GetTATReportDataSet3Async();
-                var cpTask  = _reportDataService.GetTrtDetHeaderControlPanelAsync();
+                var cpTask = _reportDataService.GetTrtDetHeaderControlPanelAsync();
                 var ds10Task = _reportDataService.GetResistCurveDs10Async(mainId);
 
                 await Task.WhenAll(ds1Task, ds3Task, cpTask, ds10Task);
 
-                var ds1  = ds1Task.Result.ToList();
-                var ds3  = ds3Task.Result.ToList();
-                var cp   = cpTask.Result != null
+                var ds1 = ds1Task.Result.ToList();
+                var ds3 = ds3Task.Result.ToList();
+                var cp = cpTask.Result != null
                            ? new[] { cpTask.Result }.ToList()
                            : new List<TrtDetHeaderControlPanelDto>();
                 var ds10 = ds10Task.Result.ToList();
