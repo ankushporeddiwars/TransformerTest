@@ -147,7 +147,7 @@ namespace Transformer
         private System.Windows.Forms.Timer TimerPLC_IOVT = new System.Windows.Forms.Timer();
         private System.Windows.Forms.Timer timer3 = new System.Windows.Forms.Timer();
         private System.Windows.Forms.Timer _timerIOVTWatch = new System.Windows.Forms.Timer(); // VB: FrmBulkIOVSSVW second timer polling flags in parallel
-        private System.Windows.Forms.Timer timerDischarge = new System.Windows.Forms.Timer();
+        private System.Windows.Forms.Timer timerDischarge = new System.Windows.Forms.Timer { Interval = 1000 };
         // Insulation meter fields
         private int MeterTime = 0;
         private string MT_metrelstring = string.Empty;
@@ -396,14 +396,15 @@ namespace Transformer
             _timerIOVTWatch.Tick += TimerIOVTWatch_Tick;
         }
 
-        private void TimerDischarge_Tick(object? sender, EventArgs e)
+        private async void TimerDischarge_Tick(object? sender, EventArgs e)
         {
             lblTime.Visible = true;
 
-            if (tcount >= 1)
+            if (tcount >= 15)
             {
-                lblTime.Text = "Discharging ...";
-                lblTime.Visible = false;
+                //lblTime.Text = "Discharging ...";
+                //lblTime.Visible = false;
+                await HideLvStatusAsync();
                 timerDischarge.Stop();
                 tcount = 0;
             }
@@ -7214,10 +7215,12 @@ namespace Transformer
                         dgvInsulationResistance.Rows[dgvindex1].Cells[dgvInsulationResistance.CurrentCell.ColumnIndex].Value = Volt1;
 
                     insulationcomplted = true;
+                    ShowLvStatus("Discharging ...", Color.FromArgb(34, 197, 94));
                     System.Threading.Thread.Sleep(2000);
                     SaveInsulationTestAsync();
-                    lblTime.Visible = true;
-                    lblTime.Text = "Discharging ...";
+                    //lblTime.Visible = true;
+                    //lblTime.BringToFront();
+                    //lblTime.Text = "Discharging ...";
                     timerDischarge.Start();
                     btnAquireIR.Text = "Aquire";
                     //backgroundWorker1.CancelAsync();
@@ -7234,20 +7237,6 @@ namespace Transformer
                     _stopWatchIR.Text = $"00:{remaining:D2}:000";
                 }
 
-                if (UtilityClass.IsPlcConnected())
-                {
-                    var plc = new PLCEthernetReadWrite(UtilityClass.GetConfig("PlcIP"));
-                    double top_oil = Convert.ToDouble(plc.ReadWord("40027")) / 100;
-                    double bot_oil = Convert.ToDouble(plc.ReadWord("40026")) / 100;
-                    plc.modcom.TCPClose();
-
-                    string tempVal = top_oil == 0
-                        ? ((double)bot_oil).ToString("##0.#0")
-                        : (((double)(top_oil + bot_oil)) / 2).ToString("##0.#0");
-
-                    if (dgvInsulationResistance.Rows.Count > dgvindex1)
-                        dgvInsulationResistance.Rows[dgvindex1].Cells["dataGridViewTextBoxColumn39"].Value = tempVal;
-                }
             }
             catch { }
         }
@@ -7271,6 +7260,20 @@ namespace Transformer
                 {
                     var plcinsulation = new PLCEthernetReadWrite(UtilityClass.GetConfig("PlcIP"));
 
+                    if (UtilityClass.IsPlcConnected())
+                    {
+                        var plc = new PLCEthernetReadWrite(UtilityClass.GetConfig("PlcIP"));
+                        double top_oil = Convert.ToDouble(plc.ReadWord("40027")) / 100;
+                        double bot_oil = Convert.ToDouble(plc.ReadWord("40026")) / 100;
+                        plc.modcom.TCPClose();
+
+                        string tempVal = top_oil == 0
+                            ? ((double)bot_oil).ToString("##0.#0")
+                            : (((double)(top_oil + bot_oil)) / 2).ToString("##0.#0");
+
+                        if (dgvInsulationResistance.Rows.Count > dgvindex1)
+                            dgvInsulationResistance.Rows[dgvindex1].Cells[4].Value = tempVal;
+                    }
                     var instrumentSettings = await _instrumentSettingsService.GetAllInstrumentSettingsAsync();
                     var dtSettings = instrumentSettings?.FirstOrDefault(x => x.IsEnabled && x.InstrumentType == "Insulation Resistance");
 
