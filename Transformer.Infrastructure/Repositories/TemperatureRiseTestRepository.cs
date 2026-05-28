@@ -270,6 +270,14 @@ namespace Transformer.Infrastructure.Repositories
                 .ToListAsync();
         }
 
+        public async Task<TrtCoolCurve?> GetFirstSavedCoolCurveAsync(int mainId, int lotId, string serialNo)
+        {
+            return await _context.TrtCoolCurves
+                .Where(c => c.MainId == mainId && c.LotId == lotId && c.TrSrNo == serialNo)
+                .OrderBy(c => c.Id)
+                .FirstOrDefaultAsync();
+        }
+
         public async Task<string?> GetCoolCurveWindResAsync(string serialNo, string coolC,
             string supp, string shortCircuit, string phase)
         {

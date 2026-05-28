@@ -35,8 +35,8 @@ namespace Transformer.Utility
         WTI3_18,
         WTI4_19,
         WTI5_20,
-        Vrms_21,
-        WTI6_21,
+        WTI6_21,   // Column27 = "WTI[6]" — position 26 (Designer-verified)
+        Vrms_21,   // Column28 = "Vrms"   — position 27 (Designer-verified)
         ct1_22,
         ct2_23,
         ct3_24,

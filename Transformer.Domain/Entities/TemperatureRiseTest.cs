@@ -160,6 +160,11 @@ namespace Transformer.Domain.Entities
         [Column(TypeName = "decimal(18,4)")]
         public decimal AverageCurrent { get; set; }
 
+        // For "D" (shutdown/downrated) rows: raw text stored in AVGA_3 cell (e.g. "D/HV/R Shut Down HV R 25.30A")
+        // Used to restore the merge-cell winding label on load. Null for normal "B"/"C" rows.
+        [StringLength(200)]
+        public string? WindingLabel { get; set; }
+
         [Column(TypeName = "decimal(18,4)")]
         public decimal Temperature1 { get; set; }
 
@@ -219,6 +224,50 @@ namespace Transformer.Domain.Entities
 
         [Column(TypeName = "decimal(18,4)")]
         public decimal? WaterOutletTemp2 { get; set; }
+
+        // OTI / WTI gauge readings (VB: wo1..wo7 in trt_detail)
+        [Column(TypeName = "decimal(18,4)")]
+        public decimal? OtiReading1 { get; set; }      // wo1 → OT1_15
+
+        [Column(TypeName = "decimal(18,4)")]
+        public decimal? WtiReading1 { get; set; }      // wo2 → WTI1_16
+
+        [Column(TypeName = "decimal(18,4)")]
+        public decimal? WtiReading2 { get; set; }      // wo3 → WTI2_17
+
+        [Column(TypeName = "decimal(18,4)")]
+        public decimal? WtiReading3 { get; set; }      // wo4 → WTI3_18
+
+        [Column(TypeName = "decimal(18,4)")]
+        public decimal? WtiReading4 { get; set; }      // wo5 → WTI4_19
+
+        [Column(TypeName = "decimal(18,4)")]
+        public decimal? WtiReading5 { get; set; }      // wo6 → WTI5_20
+
+        [Column(TypeName = "decimal(18,4)")]
+        public decimal? WtiReading6 { get; set; }      // wo7 → WTI6_21 (position 26)
+
+        // Vrms + CT1/2/3 + W1/2/3 wattmeter readings
+        [Column(TypeName = "decimal(18,4)")]
+        public decimal? Vrms { get; set; }             // Vrms_21 (position 27)
+
+        [Column(TypeName = "decimal(18,4)")]
+        public decimal? Ct1 { get; set; }              // ct1_22
+
+        [Column(TypeName = "decimal(18,4)")]
+        public decimal? Ct2 { get; set; }              // ct2_23
+
+        [Column(TypeName = "decimal(18,4)")]
+        public decimal? Ct3 { get; set; }              // ct3_24
+
+        [Column(TypeName = "decimal(18,4)")]
+        public decimal? W1 { get; set; }               // w1_25
+
+        [Column(TypeName = "decimal(18,4)")]
+        public decimal? W2 { get; set; }               // w2_26
+
+        [Column(TypeName = "decimal(18,4)")]
+        public decimal? W3 { get; set; }               // w3_27
 
         public DateTime CreatedDate { get; set; } = DateTime.Now;
 

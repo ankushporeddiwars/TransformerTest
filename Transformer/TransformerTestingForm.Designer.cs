@@ -132,7 +132,7 @@ namespace Transformer
             label22 = new Label();
             lbllvVoltage = new Label();
             lblhvVoltage = new Label();
-            button1 = new MaterialSkin.Controls.MaterialButton();
+            btnVoltageRatioAqu = new MaterialSkin.Controls.MaterialButton();
             btnRatioSave = new MaterialSkin.Controls.MaterialButton();
             label12 = new Label();
             label14 = new Label();
@@ -1430,7 +1430,7 @@ namespace Transformer
             panel2.Controls.Add(label22);
             panel2.Controls.Add(lbllvVoltage);
             panel2.Controls.Add(lblhvVoltage);
-            panel2.Controls.Add(button1);
+            panel2.Controls.Add(btnVoltageRatioAqu);
             panel2.Controls.Add(btnRatioSave);
             panel2.Controls.Add(label12);
             panel2.Controls.Add(label14);
@@ -1629,27 +1629,27 @@ namespace Transformer
             lblhvVoltage.Text = "HV Voltage";
             lblhvVoltage.TextAlign = ContentAlignment.MiddleCenter;
             // 
-            // button1
+            // btnVoltageRatioAqu
             // 
-            button1.AutoSize = false;
-            button1.AutoSizeMode = AutoSizeMode.GrowAndShrink;
-            button1.Density = MaterialSkin.Controls.MaterialButton.MaterialButtonDensity.Default;
-            button1.Depth = 0;
-            button1.Font = new Font("Segoe UI", 9F, FontStyle.Bold);
-            button1.ForeColor = Color.White;
-            button1.HighEmphasis = true;
-            button1.Icon = null;
-            button1.Location = new Point(46, 96);
-            button1.Margin = new Padding(3, 2, 3, 2);
-            button1.MouseState = MaterialSkin.MouseState.HOVER;
-            button1.Name = "button1";
-            button1.NoAccentTextColor = Color.Empty;
-            button1.Size = new Size(73, 26);
-            button1.TabIndex = 29;
-            button1.Text = "Aquire";
-            button1.Type = MaterialSkin.Controls.MaterialButton.MaterialButtonType.Contained;
-            button1.UseAccentColor = false;
-            button1.Click += button1_Click;
+            btnVoltageRatioAqu.AutoSize = false;
+            btnVoltageRatioAqu.AutoSizeMode = AutoSizeMode.GrowAndShrink;
+            btnVoltageRatioAqu.Density = MaterialSkin.Controls.MaterialButton.MaterialButtonDensity.Default;
+            btnVoltageRatioAqu.Depth = 0;
+            btnVoltageRatioAqu.Font = new Font("Segoe UI", 9F, FontStyle.Bold);
+            btnVoltageRatioAqu.ForeColor = Color.White;
+            btnVoltageRatioAqu.HighEmphasis = true;
+            btnVoltageRatioAqu.Icon = null;
+            btnVoltageRatioAqu.Location = new Point(46, 96);
+            btnVoltageRatioAqu.Margin = new Padding(3, 2, 3, 2);
+            btnVoltageRatioAqu.MouseState = MaterialSkin.MouseState.HOVER;
+            btnVoltageRatioAqu.Name = "btnVoltageRatioAqu";
+            btnVoltageRatioAqu.NoAccentTextColor = Color.Empty;
+            btnVoltageRatioAqu.Size = new Size(73, 26);
+            btnVoltageRatioAqu.TabIndex = 29;
+            btnVoltageRatioAqu.Text = "Aquire";
+            btnVoltageRatioAqu.Type = MaterialSkin.Controls.MaterialButton.MaterialButtonType.Contained;
+            btnVoltageRatioAqu.UseAccentColor = false;
+            btnVoltageRatioAqu.Click += btnVoltageRatioAqu_Click;
             // 
             // btnRatioSave
             // 
@@ -5638,7 +5638,7 @@ namespace Transformer
         private Panel panel1;
         private Panel panel2;
         private Label lblhvVoltage;
-        private MaterialSkin.Controls.MaterialButton button1;
+        private MaterialSkin.Controls.MaterialButton btnVoltageRatioAqu;
         private MaterialSkin.Controls.MaterialButton btnRatioSave;
         private Label label12;
         private Label label14;
@@ -5840,12 +5840,6 @@ namespace Transformer
         private Panel PnlHvSelectedTest2;
         private CheckBox ChkHV;
         private System.Windows.Forms.Timer timer1;
-        private LabelMsg lblconnect2;
-        private LabelMsg lblVoltDecreasing;
-        private LabelMsg lblTrip2;
-        private LabelMsg lblTrip1;
-        private LabelMsg lblconnect1;
-        private LabelMsg LblVG;
         private Label LblMsg;
         private System.ComponentModel.BackgroundWorker backgroundWorker1;
         private Panel panel9;
@@ -5944,6 +5938,7 @@ namespace Transformer
         private Panel panel13;
         private Label TestLabel;
         private LabelMsg lblmsg2;
+        private LabelMsg lblmsg3;
         private System.Windows.Forms.Timer timer2;
         private DataGridViewTextBoxColumn dataGridViewTextBoxColumn6;
         private DataGridViewTextBoxColumn dataGridViewTextBoxColumn7;

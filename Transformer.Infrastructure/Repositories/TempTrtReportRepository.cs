@@ -42,5 +42,36 @@ namespace Transformer.Infrastructure.Repositories
             _ctx.TempTrtDetails.AddRange(details);
             await _ctx.SaveChangesAsync();
         }
+
+        // ── trt_detail  (VB raw readings table — used by RDLC reports) ──────────
+        public async Task ReplaceTrtDetailAsync(string serialNo, string llKey, IEnumerable<TrtDetail> details)
+        {
+            var existing = await _ctx.TrtDetails
+                .Where(d => d.TrSrNo == serialNo && d.LlKey == llKey)
+                .ToListAsync();
+
+            _ctx.TrtDetails.RemoveRange(existing);
+            _ctx.TrtDetails.AddRange(details);
+            await _ctx.SaveChangesAsync();
+        }
+
+        // ── trt_dgv_header  (column-header captions used by RDLC reports) ───────
+        public async Task UpsertTrtDgvHeaderAsync(TrtDgvHeader header)
+        {
+            var existing = await _ctx.TrtDgvHeaders
+                .FirstOrDefaultAsync(h => h.TrSrNo == header.TrSrNo && h.LlKey == header.LlKey);
+
+            if (existing == null)
+            {
+                _ctx.TrtDgvHeaders.Add(header);
+            }
+            else
+            {
+                header.Id = existing.Id;
+                _ctx.Entry(existing).CurrentValues.SetValues(header);
+            }
+
+            await _ctx.SaveChangesAsync();
+        }
     }
 }

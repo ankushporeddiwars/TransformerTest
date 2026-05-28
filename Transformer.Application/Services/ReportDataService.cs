@@ -196,10 +196,10 @@ namespace Transformer.Applications.Services
             catch (Exception ex) { _logger.LogError($"ReportDataService: GetTrt3DataSet1Async failed for MainId={mainId}, SrNo={srNo}", ex); throw; }
         }
 
-        public async Task<IEnumerable<Trt3DataSet5Dto>> GetTrt3DataSet5Async(string srNo)
+        public async Task<IEnumerable<Trt3DataSet5Dto>> GetTrt3DataSet5Async(int mainId, string srNo)
         {
-            try { return await _repository.GetTrt3DataSet5Async(srNo); }
-            catch (Exception ex) { _logger.LogError($"ReportDataService: GetTrt3DataSet5Async failed for SrNo={srNo}", ex); throw; }
+            try { return await _repository.GetTrt3DataSet5Async(mainId, srNo); }
+            catch (Exception ex) { _logger.LogError($"ReportDataService: GetTrt3DataSet5Async failed for MainId={mainId}, SrNo={srNo}", ex); throw; }
         }
 
         public async Task<Trt3ControlPanelDto?> GetTrt3ControlPanelAsync()
@@ -208,10 +208,40 @@ namespace Transformer.Applications.Services
             catch (Exception ex) { _logger.LogError("ReportDataService: GetTrt3ControlPanelAsync failed", ex); throw; }
         }
 
-        public async Task<IEnumerable<Trt3DataSet8Dto>> GetTrt3DataSet8Async(string srNo)
+        public async Task<IEnumerable<Trt3DataSet8Dto>> GetTrt3DataSet8Async(int mainId)
         {
-            try { return await _repository.GetTrt3DataSet8Async(srNo); }
-            catch (Exception ex) { _logger.LogError($"ReportDataService: GetTrt3DataSet8Async failed for SrNo={srNo}", ex); throw; }
+            try { return await _repository.GetTrt3DataSet8Async(mainId); }
+            catch (Exception ex) { _logger.LogError($"ReportDataService: GetTrt3DataSet8Async failed for MainId={mainId}", ex); throw; }
+        }
+
+        public async Task<IEnumerable<ResistCurveDs1Dto>> GetResistCurveDs1Async(string srNo, string phase)
+        {
+            try { return await _repository.GetResistCurveDs1Async(srNo, phase); }
+            catch (Exception ex) { _logger.LogError($"ReportDataService: GetResistCurveDs1Async failed for SrNo={srNo}, Phase={phase}", ex); throw; }
+        }
+
+        public async Task<IEnumerable<ResistCurveDs5Dto>> GetResistCurveDs5Async(int mainId, string srNo, string phase, string llKey)
+        {
+            try { return await _repository.GetResistCurveDs5Async(mainId, srNo, phase, llKey); }
+            catch (Exception ex) { _logger.LogError($"ReportDataService: GetResistCurveDs5Async failed for MainId={mainId}, SrNo={srNo}", ex); throw; }
+        }
+
+        public async Task<IEnumerable<ResistCurveDs10Dto>> GetResistCurveDs10Async(int mainId)
+        {
+            try { return await _repository.GetResistCurveDs10Async(mainId); }
+            catch (Exception ex) { _logger.LogError($"ReportDataService: GetResistCurveDs10Async failed for MainId={mainId}", ex); throw; }
+        }
+
+        public async Task<IEnumerable<TrtDetHeaderDs1Dto>> GetTrtDetHeaderDs1Async(int mainId, int lotId, string srNo, string llKey)
+        {
+            try { return await _repository.GetTrtDetHeaderDs1Async(mainId, lotId, srNo, llKey); }
+            catch (Exception ex) { _logger.LogError($"ReportDataService: GetTrtDetHeaderDs1Async failed for MainId={mainId}, SrNo={srNo}", ex); throw; }
+        }
+
+        public async Task<TrtDetHeaderControlPanelDto?> GetTrtDetHeaderControlPanelAsync()
+        {
+            try { return await _repository.GetTrtDetHeaderControlPanelAsync(); }
+            catch (Exception ex) { _logger.LogError("ReportDataService: GetTrtDetHeaderControlPanelAsync failed", ex); throw; }
         }
     }
 }

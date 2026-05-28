@@ -18,7 +18,7 @@ Public Class ResistanceMeter
     Public WithEvents objXWRM As New XAppDLL.AccessXWRM
     Public Sub New(ByVal _con1 As Microsoft.Data.SqlClient.SqlConnection)
         con1 = _con1
-        Dim DTSettings As DataTable = GetDataTable("select * from InstrumentSettings where instrumenttype='Insulation Resistance'")
+        Dim DTSettings As DataTable = GetDataTable("select * from InstrumentSettings where instrumenttype='Winding Resistance'")
         instid = DTSettings.Rows(0)("Id")
         Select Case DTSettings.Rows(0)("Id")
             Case 2

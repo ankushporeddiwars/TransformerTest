@@ -5,7 +5,7 @@ namespace Transformer.Applications.DTOs
         // ── from temp_trt_header (head) ────────────────────────────────────────
         public string? Supp            { get; set; }
         public string? Short           { get; set; }
-        public string? CoolType        { get; set; }
+        public string? cool_type        { get; set; }
         public string? Rcurr           { get; set; }
         public string? Mnll            { get; set; }
         public string? Mll             { get; set; }
@@ -56,10 +56,10 @@ namespace Transformer.Applications.DTOs
         public string? CB1             { get; set; }
         public string? CB2             { get; set; }
         public string? CB3             { get; set; }
-        public string? WI1             { get; set; }
-        public string? WI2             { get; set; }
-        public string? WO1             { get; set; }
-        public string? WO2             { get; set; }
+        public string? w_i1             { get; set; }
+        public string? w_i2             { get; set; }
+        public string? w_o1             { get; set; }
+        public string? w_o2             { get; set; }
         // ── from temp_trt_detail (det) ─────────────────────────────────────────
         public string? F1              { get; set; }
         public string? F2              { get; set; }
