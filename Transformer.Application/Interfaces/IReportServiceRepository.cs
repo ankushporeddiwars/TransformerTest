@@ -38,8 +38,17 @@ namespace Transformer.Applications.Interfaces
 
         // trt3 sub-report datasets
         Task<IEnumerable<Trt3DataSet1Dto>>  GetTrt3DataSet1Async(int mainId, int lotId, string srNo);
-        Task<IEnumerable<Trt3DataSet5Dto>>  GetTrt3DataSet5Async(string srNo);
+        Task<IEnumerable<Trt3DataSet5Dto>>  GetTrt3DataSet5Async(int mainId, string srNo);
         Task<Trt3ControlPanelDto?>          GetTrt3ControlPanelAsync();
-        Task<IEnumerable<Trt3DataSet8Dto>>  GetTrt3DataSet8Async(string srNo);
+        Task<IEnumerable<Trt3DataSet8Dto>>  GetTrt3DataSet8Async(int mainId);
+
+        // resistcurveHeader report datasets
+        Task<IEnumerable<ResistCurveDs1Dto>>  GetResistCurveDs1Async(string srNo, string phase);
+        Task<IEnumerable<ResistCurveDs5Dto>>  GetResistCurveDs5Async(int mainId, string srNo, string phase, string llKey);
+        Task<IEnumerable<ResistCurveDs10Dto>> GetResistCurveDs10Async(int mainId);
+
+        // trt_detHeader report datasets
+        Task<IEnumerable<TrtDetHeaderDs1Dto>>     GetTrtDetHeaderDs1Async(int mainId, int lotId, string srNo, string llKey);
+        Task<TrtDetHeaderControlPanelDto?>         GetTrtDetHeaderControlPanelAsync();
     }
 }

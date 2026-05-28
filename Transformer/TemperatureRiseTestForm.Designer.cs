@@ -3090,6 +3090,7 @@ namespace Transformer
             // 
             // _SSTab1_TabPage1
             // 
+            _SSTab1_TabPage1.BackColor = Color.White;
             _SSTab1_TabPage1.Controls.Add(PnlAutoWind);
             _SSTab1_TabPage1.Controls.Add(panel5);
             _SSTab1_TabPage1.Controls.Add(pnlStartTime);
@@ -3104,7 +3105,6 @@ namespace Transformer
             _SSTab1_TabPage1.Size = new Size(1342, 662);
             _SSTab1_TabPage1.TabIndex = 0;
             _SSTab1_TabPage1.Text = "Resistance Measurement";
-            _SSTab1_TabPage1.UseVisualStyleBackColor = true;
             // 
             // PnlAutoWind
             // 
@@ -3521,14 +3521,14 @@ namespace Transformer
             chart1.BorderlineDashStyle = ChartDashStyle.Solid;
             chartArea1.Name = "ChartArea1";
             chart1.ChartAreas.Add(chartArea1);
-            chart1.Location = new Point(604, 99);
+            chart1.Location = new Point(614, 89);
             chart1.Name = "chart1";
             series1.ChartArea = "ChartArea1";
             series1.ChartType = SeriesChartType.Line;
             series1.Color = Color.FromArgb(0, 192, 192);
             series1.Name = "Series1";
             chart1.Series.Add(series1);
-            chart1.Size = new Size(567, 372);
+            chart1.Size = new Size(538, 426);
             chart1.TabIndex = 4;
             chart1.Text = "Chart1";
             // 
@@ -3824,7 +3824,7 @@ namespace Transformer
             pbGraph.BorderStyle = BorderStyle.FixedSingle;
             pbGraph.Location = new Point(600, 80);
             pbGraph.Name = "pbGraph";
-            pbGraph.Size = new Size(580, 396);
+            pbGraph.Size = new Size(580, 450);
             pbGraph.TabIndex = 3;
             pbGraph.TabStop = false;
             // 

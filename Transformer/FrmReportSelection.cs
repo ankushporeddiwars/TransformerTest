@@ -136,9 +136,9 @@ namespace Transformer
                 var tatDs2Task   = _reportDataService.GetTATReportDataSet2Async(_selectedMainId, _selectedSerialNo);
                 var tatDs3Task   = _reportDataService.GetTATReportDataSet3Async();
                 var trt3Ds1Task  = _reportDataService.GetTrt3DataSet1Async(_selectedMainId, GlobalState.LotId, _selectedSerialNo);
-                var trt3Ds5Task  = _reportDataService.GetTrt3DataSet5Async(_selectedSerialNo);
+                var trt3Ds5Task  = _reportDataService.GetTrt3DataSet5Async(_selectedMainId, _selectedSerialNo);
                 var trt3CpTask   = _reportDataService.GetTrt3ControlPanelAsync();
-                var trt3Ds8Task  = _reportDataService.GetTrt3DataSet8Async(_selectedSerialNo);
+                var trt3Ds8Task  = _reportDataService.GetTrt3DataSet8Async(_selectedMainId);
 
                 await Task.WhenAll(ciTask, rhTask, wrTask, phaseTask, panelTask, vrTask, insTask,
                                    nllTask, nllListTask, llTask, llTTask, tlrTask, ceTask, cerTask,

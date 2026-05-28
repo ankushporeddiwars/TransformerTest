@@ -6115,6 +6115,14 @@ namespace Transformer
                     H10 = ColH(9),
                     H11 = ColH(10),
                     H12 = ColH(11),
+                    H13 = ColH(12),
+                    H14 = ColH(13),
+                    H15 = ColH(14),
+                    H16 = ColH(15),
+                    H17 = ColH(16),
+                    H18 = ColH(17),
+                    H19 = ColH(18),
+                    H20 = ColH(19),
 
                     // fiber-optic column headers
                     Fo1 = ColH((int)ColumnIndex.fo1_29),
@@ -7981,9 +7989,9 @@ namespace Transformer
                 var ds1Task = _reportDataService.GetTrt3DataSet1Async(mainId, lotId, srNo);
                 var ds2Task = _reportDataService.GetTATReportDataSet2Async(mainId, srNo);
                 var ds3Task = _reportDataService.GetTATReportDataSet3Async();
-                var ds5Task = _reportDataService.GetTrt3DataSet5Async(srNo);
+                var ds5Task = _reportDataService.GetTrt3DataSet5Async(mainId, srNo);
                 var cpTask = _reportDataService.GetTrt3ControlPanelAsync();
-                var ds8Task = _reportDataService.GetTrt3DataSet8Async(srNo);
+                var ds8Task = _reportDataService.GetTrt3DataSet8Async(mainId);
 
                 await Task.WhenAll(ds1Task, ds2Task, ds3Task, ds5Task, cpTask, ds8Task);
 
@@ -8066,17 +8074,72 @@ namespace Transformer
             return path;
         }
 
-        private void BtnPrint2_Click(object sender, EventArgs e)
+        private async void BtnPrint2_Click(object sender, EventArgs e)
         {
             try
             {
                 if (!RequireCustomerSelected()) return;
-                MessageBox.Show("Print Tab 2 report — wire to ReportViewer.",
-                    "Not Implemented", MessageBoxButtons.OK, MessageBoxIcon.Information);
+
+                string srNo   = cmbSerialNumber.Text.Trim();
+                if (string.IsNullOrWhiteSpace(srNo))
+                    srNo = GlobalState.SerialNo1?.Trim() ?? string.Empty;
+                int    mainId = GlobalState.BulkMainID;
+                int    lotId  = GlobalState.LotId;
+                string phase  = cmbPhase.Text.Trim();
+                string llKey  = cmbKey.Text.Trim();
+
+                var ds1Task  = _reportDataService.GetResistCurveDs1Async(srNo, phase);
+                var ds3Task  = _reportDataService.GetTATReportDataSet3Async();
+                var ds5Task  = _reportDataService.GetResistCurveDs5Async(mainId, srNo, phase, llKey);
+                var ds10Task = _reportDataService.GetResistCurveDs10Async(mainId);
+
+                await Task.WhenAll(ds1Task, ds3Task, ds5Task, ds10Task);
+
+                var ds1  = ds1Task.Result.ToList();
+                var ds3  = ds3Task.Result.ToList();
+                var ds5  = ds5Task.Result.ToList();
+                var ds10 = ds10Task.Result.ToList();
+
+                foreach (var rh in ds3)
+                {
+                    rh.Logo1Path = ResolveLogoUri_Trt(rh.Logo1Data, rh.Logo1Path);
+                    rh.Logo2Path = ResolveLogoUri_Trt(rh.Logo2Data, rh.Logo2Path);
+                }
+
+                string reportPath = System.IO.Path.Combine(
+                    Application.StartupPath, "Reports", "resistcurveHeader.rdl");
+
+                if (!System.IO.File.Exists(reportPath))
+                {
+                    MessageBox.Show($"Report file not found:\n{reportPath}",
+                        "Report Error", MessageBoxButtons.OK, MessageBoxIcon.Warning);
+                    return;
+                }
+
+                var dataSources = new List<Microsoft.Reporting.WinForms.ReportDataSource>
+                {
+                    new("DataSet1",  ds1),
+                    new("DataSet3",  ds3),
+                    new("DataSet5",  ds5),
+                    new("DataSet10", ds10),
+                };
+
+                var parameters = new List<Microsoft.Reporting.WinForms.ReportParameter>
+                {
+                    new("srno",   srNo),
+                    new("mainid", mainId.ToString()),
+                    new("phase",  phase),
+                    new("llkey",  llKey),
+                };
+
+                var preview = new ReportPreviewForm(reportPath, dataSources, parameters);
+                preview.Show();
             }
             catch (Exception ex)
             {
                 _logger.LogError("TemperatureRiseTestForm.BtnPrint2_Click", ex);
+                MessageBox.Show(ex.InnerException?.Message ?? ex.Message, "Print Error",
+                    MessageBoxButtons.OK, MessageBoxIcon.Error);
             }
         }
 
@@ -9353,13 +9416,58 @@ namespace Transformer
                 if (dgTrt3.Rows.Count == 0)
                     return;
 
-                // -- Launch RDLC report --
-                // TODO: FrmRDLCReport / FrmRDLCReport_copy not yet ported to C#.
-                // StrParam[0] = Drytype ? (comboBox1.Text == "NL" ? "trt_det_NL" : "trt_det_LL") : "trt_det"
-                // StrParam[2] = Drytype ? cmbKey.Text : cmbKey.Text + "/3"
-                MessageBox.Show("Report viewer (FrmRDLCReport) is not yet implemented in this version.",
-                    "Print", MessageBoxButtons.OK, MessageBoxIcon.Information);
-                // TODO: after FrmRDLCReport is ported, replace MessageBox above with report launch
+                // -- Fetch report datasets in parallel --
+                int mainId = GlobalState.BulkMainID;
+                int lotId  = GlobalState.LotId;
+
+                var ds1Task = _reportDataService.GetTrtDetHeaderDs1Async(mainId, lotId, serialNo, llKey);
+                var ds3Task = _reportDataService.GetTATReportDataSet3Async();
+                var cpTask  = _reportDataService.GetTrtDetHeaderControlPanelAsync();
+                var ds10Task = _reportDataService.GetResistCurveDs10Async(mainId);
+
+                await Task.WhenAll(ds1Task, ds3Task, cpTask, ds10Task);
+
+                var ds1  = ds1Task.Result.ToList();
+                var ds3  = ds3Task.Result.ToList();
+                var cp   = cpTask.Result != null
+                           ? new[] { cpTask.Result }.ToList()
+                           : new List<TrtDetHeaderControlPanelDto>();
+                var ds10 = ds10Task.Result.ToList();
+
+                foreach (var rh in ds3)
+                {
+                    rh.Logo1Path = ResolveLogoUri_Trt(rh.Logo1Data, rh.Logo1Path);
+                    rh.Logo2Path = ResolveLogoUri_Trt(rh.Logo2Data, rh.Logo2Path);
+                }
+
+                string reportPath = System.IO.Path.Combine(
+                    Application.StartupPath, "Reports", "trt_detHeader.rdl");
+
+                if (!System.IO.File.Exists(reportPath))
+                {
+                    MessageBox.Show($"Report file not found:\n{reportPath}",
+                        "Report Error", MessageBoxButtons.OK, MessageBoxIcon.Warning);
+                    return;
+                }
+
+                var dataSources = new List<Microsoft.Reporting.WinForms.ReportDataSource>
+                {
+                    new("DataSet1",          ds1),
+                    new("DataSet3",          ds3),
+                    new("DataSetControlPanel", cp),
+                    new("DataSet10",         ds10),
+                };
+
+                var parameters = new List<Microsoft.Reporting.WinForms.ReportParameter>
+                {
+                    new("srno",   serialNo),
+                    new("mainid", mainId.ToString()),
+                    new("lotid",  lotId.ToString()),
+                    new("key",    llKey),
+                };
+
+                var preview = new ReportPreviewForm(reportPath, dataSources, parameters);
+                preview.Show();
             }
             catch (Exception ex)
             {

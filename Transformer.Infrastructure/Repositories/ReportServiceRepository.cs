@@ -805,17 +805,20 @@ namespace Transformer.Infrastructure.Repositories
             catch (Exception ex) { _logger.LogError("GetTrt3DataSet1Async failed", ex); throw; }
         }
 
-        public async Task<IEnumerable<Trt3DataSet5Dto>> GetTrt3DataSet5Async(string srNo)
+        public async Task<IEnumerable<Trt3DataSet5Dto>> GetTrt3DataSet5Async(int mainId, string srNo)
         {
             try
             {
                 const string sql = @"
-                    SELECT dry AS Dry
-                    FROM   trt_header
-                    WHERE  trsrno = @srno";
+                    SELECT CASE WHEN T.CoolingType IN ('AN','ANAN','ANAF')
+                                THEN 'YES' ELSE '' END AS Dry
+                    FROM   TemperatureRiseTests T
+                    WHERE  T.Id           = @mainId
+                      AND  T.SerialNumber = @srno";
 
                 return await (await Db()).SqlQueryRaw<Trt3DataSet5Dto>(sql,
-                        new SqlParameter("@srno", srNo))
+                        new SqlParameter("@mainId", mainId),
+                        new SqlParameter("@srno",   srNo))
                     .ToListAsync();
             }
             catch (Exception ex) { _logger.LogError("GetTrt3DataSet5Async failed", ex); throw; }
@@ -835,20 +838,142 @@ namespace Transformer.Infrastructure.Repositories
             catch (Exception ex) { _logger.LogError("GetTrt3ControlPanelAsync failed", ex); throw; }
         }
 
-        public async Task<IEnumerable<Trt3DataSet8Dto>> GetTrt3DataSet8Async(string srNo)
+        public async Task<IEnumerable<Trt3DataSet8Dto>> GetTrt3DataSet8Async(int mainId)
         {
             try
             {
                 const string sql = @"
-                    SELECT TestPassedCheck, AcceptanceCriteria, AcceptanceCheck
-                    FROM   trt_header
-                    WHERE  trsrno = @srno";
+                    SELECT TestPassed    AS TestPassedCheck,
+                           AcceptanceCriteria,
+                           AcceptanceCheck
+                    FROM   TemperatureRiseTests
+                    WHERE  Id = @mainId";
 
                 return await (await Db()).SqlQueryRaw<Trt3DataSet8Dto>(sql,
-                        new SqlParameter("@srno", srNo))
+                        new SqlParameter("@mainId", mainId))
                     .ToListAsync();
             }
             catch (Exception ex) { _logger.LogError("GetTrt3DataSet8Async failed", ex); throw; }
+        }
+
+        public async Task<IEnumerable<ResistCurveDs1Dto>> GetResistCurveDs1Async(string srNo, string phase)
+        {
+            try
+            {
+                const string sql = @"
+                    SELECT coolc  AS CoolC,
+                           image  AS Image,
+                           'KVA'  AS RatingUnit
+                    FROM   Trt_image
+                    WHERE  trsrno = @srno AND phase = @phase";
+
+                return await (await Db()).SqlQueryRaw<ResistCurveDs1Dto>(sql,
+                        new SqlParameter("@srno",  srNo),
+                        new SqlParameter("@phase", phase))
+                    .ToListAsync();
+            }
+            catch (Exception ex) { _logger.LogError("GetResistCurveDs1Async failed", ex); throw; }
+        }
+
+        public async Task<IEnumerable<ResistCurveDs5Dto>> GetResistCurveDs5Async(int mainId, string srNo, string phase, string llKey)
+        {
+            try
+            {
+                const string sql = @"
+                    SELECT c.sec       AS Mva,
+                           c.res       AS Vector,
+                           c.ex_res    AS Cooling,
+                           c.tnote     AS Hv,
+                           c.trsrno    AS TrSrNo,
+                           c.coolc     AS CoolC,
+                           c.ll_key    AS LlKey,
+                           c.cool_type AS CoolType,
+                           c.curr      AS Curr,
+                           c.volt      AS Volt,
+                           c.rindex    AS RIndex,
+                           c.phase     AS Phase,
+                           c.cool_unit AS CoolUnit,
+                           i.image     AS Image
+                    FROM   dbo.trt_cool_curve c
+                    LEFT JOIN Trt_image i
+                           ON  i.trsrno = c.trsrno
+                           AND i.coolc  = c.coolc
+                           AND i.phase  = c.phase
+                    WHERE  c.MainId  = @mainid
+                      AND  c.phase   = @phase
+                      AND  c.trsrno  = @srno
+                      AND  c.ll_key  = @llkey
+                    ORDER BY CAST(c.sec AS int)";
+
+                return await (await Db()).SqlQueryRaw<ResistCurveDs5Dto>(sql,
+                        new SqlParameter("@mainid", mainId),
+                        new SqlParameter("@srno",   srNo),
+                        new SqlParameter("@phase",  phase),
+                        new SqlParameter("@llkey",  llKey))
+                    .ToListAsync();
+            }
+            catch (Exception ex) { _logger.LogError("GetResistCurveDs5Async failed", ex); throw; }
+        }
+
+        public async Task<IEnumerable<ResistCurveDs10Dto>> GetResistCurveDs10Async(int mainId)
+        {
+            try
+            {
+                const string sql = @"
+                    SELECT M.Value AS ReferenceStd
+                    FROM   TransformerTests T
+                    JOIN   MasterData M ON M.Id = T.ReferenceStandard
+                    WHERE  T.Id = @mainid";
+
+                return await (await Db()).SqlQueryRaw<ResistCurveDs10Dto>(sql,
+                        new SqlParameter("@mainid", mainId))
+                    .ToListAsync();
+            }
+            catch (Exception ex) { _logger.LogError("GetResistCurveDs10Async failed", ex); throw; }
+        }
+
+        public async Task<IEnumerable<TrtDetHeaderDs1Dto>> GetTrtDetHeaderDs1Async(int mainId, int lotId, string srNo, string llKey)
+        {
+            try
+            {
+                const string sql = @"
+                    SELECT d.F1,  d.F2,  d.F3,  d.F4,  d.F5,
+                           d.F6,  d.F7,  d.F8,  d.F9,
+                           h.totr AS Totr, h.mwtr AS Mwtr, h.hstr AS Hstr,
+                           h.h1   AS H1,  h.h2   AS H2,  h.h3   AS H3,
+                           h.h4   AS H4,  h.h5   AS H5,  h.h6   AS H6
+                    FROM   temp_trt_det    d
+                    INNER JOIN temp_trt_header h
+                           ON  h.trsrno = d.trsrno
+                           AND h.ll_key = d.workno
+                    WHERE  h.trsrno = @srno
+                      AND  h.MainId = @mainid
+                      AND  h.LotId  = @lotid
+                      AND  h.ll_key = @key
+                    ORDER BY CAST(d.cname4 AS int)";
+
+                return await (await Db()).SqlQueryRaw<TrtDetHeaderDs1Dto>(sql,
+                        new SqlParameter("@srno",   srNo),
+                        new SqlParameter("@mainid", mainId),
+                        new SqlParameter("@lotid",  lotId),
+                        new SqlParameter("@key",    llKey))
+                    .ToListAsync();
+            }
+            catch (Exception ex) { _logger.LogError("GetTrtDetHeaderDs1Async failed", ex); throw; }
+        }
+
+        public async Task<TrtDetHeaderControlPanelDto?> GetTrtDetHeaderControlPanelAsync()
+        {
+            try
+            {
+                const string sql = @"
+                    SELECT TempIn, PageNoStart, PageNoTotal
+                    FROM   TblCTPanel";
+
+                return await (await Db()).SqlQueryRaw<TrtDetHeaderControlPanelDto>(sql)
+                    .FirstOrDefaultAsync();
+            }
+            catch (Exception ex) { _logger.LogError("GetTrtDetHeaderControlPanelAsync failed", ex); throw; }
         }
     }
 }
