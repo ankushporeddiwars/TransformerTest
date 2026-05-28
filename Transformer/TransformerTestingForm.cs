@@ -7208,10 +7208,26 @@ namespace Transformer
 
                     Volt1 = IT.InsVolt;
                     _iunit = IT.IUnit ?? "GigaOhms";
+                    label33.Text = "Insulation Resistance (" + _iunit switch
+                    {
+                        "TeraOhms"  => "TΩ",
+                        "GigaOhms"  => "GΩ",
+                        "MegaOhms"  => "MΩ",
+                        "KiloOhms"  => "kΩ",
+                        _           => "MΩ"
+                    } + ")";
                     IT.Close();
 
+                    // InsVolt is always normalised to MΩ; convert back to the displayed unit
+                    double displayValue = _iunit switch
+                    {
+                        "TeraOhms" => Volt1 / 1_000_000,
+                        "GigaOhms" => Volt1 / 1_000,
+                        "KiloOhms" => Volt1 * 1_000,
+                        _          => Volt1          // MegaOhms — already in MΩ
+                    };
                     if (dgvInsulationResistance.Rows.Count > dgvindex1 && dgvInsulationResistance.CurrentCell != null)
-                        dgvInsulationResistance.Rows[dgvindex1].Cells[dgvInsulationResistance.CurrentCell.ColumnIndex].Value = Volt1;
+                        dgvInsulationResistance.Rows[dgvindex1].Cells[dgvInsulationResistance.CurrentCell.ColumnIndex].Value = displayValue;
 
                     insulationcomplted = true;
                     System.Threading.Thread.Sleep(2000);
