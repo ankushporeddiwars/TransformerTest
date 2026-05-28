@@ -1251,8 +1251,8 @@ namespace Transformer
                         double hvlv = double.TryParse(dgvInsulationResistance.Rows[i].Cells[3].Value?.ToString(), out var v) ? v : 0;
                         if (hve == 0 || lve == 0 || hvlv == 0)
                         {
-                            ShowLvStatus("Enter IR Values", Color.FromArgb(220, 38, 38));
-                            await HideLvStatusAsync();
+                            //ShowLvStatus("Enter IR Values", Color.FromArgb(220, 38, 38));
+                            //await HideLvStatusAsync();
                             return;
                         }
                     }
@@ -7204,7 +7204,9 @@ namespace Transformer
                     lblmsg3.Visible = false;
                     _stopWatchIR.Text    = "00:00:000";
                     _stopWatchIR.Visible = false;
+                    Thread.Sleep(500);
                     IT.senddata("STOP");
+                    Thread.Sleep(500);
                     IT.senddata("READOFF");
 
                     Volt1 = IT.InsVolt;
@@ -7244,9 +7246,30 @@ namespace Transformer
                 else
                 {
                     IT.ReadAndParse();
+                    _iunit = IT.IUnit ?? "GigaOhms";
+                    label33.Text = "Insulation Resistance (" + _iunit switch
+                    {
+                        "TeraOhms" => "TΩ",
+                        "GigaOhms" => "GΩ",
+                        "MegaOhms" => "MΩ",
+                        "KiloOhms" => "kΩ",
+                        _ => "MΩ"
+                    } + ")";
                     Volt1 = IT.InsVolt;
+                    double displayValue = _iunit switch
+                    {
+                        "TeraOhms" => Volt1 / 1_000_000,
+                        "GigaOhms" => Volt1 / 1_000,
+                        "KiloOhms" => Volt1 * 1_000,
+                        _ => Volt1          // MegaOhms — already in MΩ
+                    };
+
                     if (dgvInsulationResistance.Rows.Count > dgvindex1 && dgvInsulationResistance.CurrentCell != null)
-                        dgvInsulationResistance.Rows[dgvindex1].Cells[dgvInsulationResistance.CurrentCell.ColumnIndex].Value = Volt1;
+                        dgvInsulationResistance.Rows[dgvindex1].Cells[dgvInsulationResistance.CurrentCell.ColumnIndex].Value = displayValue;
+
+                    //Volt1 = IT.InsVolt;
+                    //if (dgvInsulationResistance.Rows.Count > dgvindex1 && dgvInsulationResistance.CurrentCell != null)
+                    //    dgvInsulationResistance.Rows[dgvindex1].Cells[dgvInsulationResistance.CurrentCell.ColumnIndex].Value = Volt1;
 
                     // Sync display to meter's own elapsed counter so they never drift
                     int remaining = Math.Max(0, 59 - IT.ElapsedSeconds);
