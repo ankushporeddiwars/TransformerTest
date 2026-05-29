@@ -35,15 +35,15 @@ namespace Transformer.Infrastructure.Repositories
                         w.WindingPrimary,
                         w.PrimaryVoltage,
                         w.HV_Unit,
-                        w.hvuphaseinput      AS HVUPhaseInput,
-                        w.hvwphaseinput      AS HVWPhaseInput,
-                        w.hvvphaseinput      AS HVVPhaseInput,
-                        w.resistnacehvuphase AS ResistanceHVU,
-                        w.resistnacehvvphase AS ResistanceHVV,
-                        w.resistnacehvwphase AS ResistanceHVW,
-                        w.hv75               AS HV75,
-                        w.hvavg              AS HVAvg,
-                        w.material           AS Material,
+                        w.hvuphaseinput,
+                        w.hvwphaseinput,
+                        w.hvvphaseinput,
+                        w.resistnacehvuphase,
+                        w.resistnacehvvphase,
+                        w.resistnacehvwphase,
+                        w.hv75,
+                        w.hvavg,
+                        w.material,
                         w.Result
                     FROM dbo.WindingResistanceData(@mainid, @srno) w
                     INNER JOIN LotTransformers lt ON w.SerialNumber = lt.SerialNumber
@@ -80,7 +80,7 @@ namespace Transformer.Infrastructure.Repositories
         {
             try
             {
-                return await (await Db()).SqlQueryRaw<WindingResistancePanelDto>("SELECT ChkShowResult FROM TblCTPanel")
+                return await (await Db()).SqlQueryRaw<WindingResistancePanelDto>("SELECT ChkShowResult,location FROM TblCTPanel")
                     .FirstOrDefaultAsync();
             }
             catch (Exception ex) { _logger.LogError("GetWindingResistancePanelAsync failed", ex); throw; }

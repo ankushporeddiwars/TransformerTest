@@ -156,6 +156,7 @@ namespace Transformer
         private string _iunit = string.Empty;
         private bool insulationcomplted = false;
         private int dgvindex1 = 0;
+        private List<object?> CurrentData = new();
         private readonly StopWatch _stopWatchIR = new StopWatch();
         private Label _lblLvStatus;
         private Label _lblHvStatus;
@@ -214,11 +215,11 @@ namespace Transformer
             // LV side "Test In Progress" label — positioned below label44 inside pnlLvTests
             lblmsg3 = lblmsg3 ?? new LabelMsg
             {
-                Visible  = false,
-                Msg      = "Test In Progress",
+                Visible = false,
+                Msg = "Test In Progress",
                 AutoSize = true,
                 ForeColor = Color.Red,
-                Font     = new Font("Segoe UI", 9F, FontStyle.Bold),
+                Font = new Font("Segoe UI", 9F, FontStyle.Bold),
                 Location = new Point(label44.Left, label44.Bottom + 2)
             };
             pnlLvTests.Controls.Add(lblmsg3);
@@ -226,12 +227,12 @@ namespace Transformer
             // "Test In Progress" indicator — lives inside pnlHV, shown for the full duration of NLL/LL/IOVT/HV tests
             lblmsg2 = lblmsg2 ?? new LabelMsg
             {
-                Visible   = false,
-                Msg       = "Test In Progress",
-                AutoSize  = false,
-                Size      = new Size(200, 28),
-                Location  = new Point(label120.Left, label120.Bottom + 2),
-                Font      = new Font("Segoe UI", 9F, FontStyle.Bold),
+                Visible = false,
+                Msg = "Test In Progress",
+                AutoSize = false,
+                Size = new Size(200, 28),
+                Location = new Point(label120.Left, label120.Bottom + 2),
+                Font = new Font("Segoe UI", 9F, FontStyle.Bold),
                 ForeColor = Color.Red,
                 TextAlign = ContentAlignment.MiddleLeft
             };
@@ -801,6 +802,7 @@ namespace Transformer
 
             dgvWindingResistance.Rows.Add();
             dgvWindingResistance.AllowUserToAddRows = false;
+            dgvWindingResistance.CellValueChanged += DgvWindingResistance_CellValueChanged;
             int padding = 4;
             dgvWindingResistance.Columns[0].Width = label1.Width - padding;
             dgvWindingResistance.Columns[1].Width = label2.Width;
@@ -814,6 +816,7 @@ namespace Transformer
 
             dgvVoltageRatio.Rows.Add();
             dgvVoltageRatio.AllowUserToAddRows = false;
+            dgvVoltageRatio.CellValueChanged += DgvVoltageRatio_CellValueChanged;
             dgvVoltageRatio.Columns[0].Width = label12.Width - padding;
             dgvVoltageRatio.Columns[1].Width = label13.Width;
             dgvVoltageRatio.Columns[2].Width = label15.Width;
@@ -948,19 +951,19 @@ namespace Transformer
             {
                 _lblLvStatus = new Label
                 {
-                    AutoSize  = false,
-                    Size      = new Size(220, 28),
-                    Location  = new Point(156, 17),   // centred ≈ (266, 31) in pnlLvTests
-                    Font      = new Font("Segoe UI", 10F, FontStyle.Bold),
+                    AutoSize = false,
+                    Size = new Size(220, 28),
+                    Location = new Point(156, 17),   // centred ≈ (266, 31) in pnlLvTests
+                    Font = new Font("Segoe UI", 10F, FontStyle.Bold),
                     TextAlign = ContentAlignment.MiddleCenter,
                     ForeColor = Color.White,
-                    Visible   = false
+                    Visible = false
                 };
                 pnlLvTests.Controls.Add(_lblLvStatus);
             }
-            _lblLvStatus.Text      = text;
+            _lblLvStatus.Text = text;
             _lblLvStatus.BackColor = backColor;
-            _lblLvStatus.Visible   = true;
+            _lblLvStatus.Visible = true;
             _lblLvStatus.BringToFront();
         }
 
@@ -976,19 +979,19 @@ namespace Transformer
             {
                 _lblHvStatus = new Label
                 {
-                    AutoSize  = false,
-                    Size      = new Size(320, 34),
-                    Location  = new Point(10, 10),
-                    Font      = new Font("Segoe UI", 11F, FontStyle.Bold),
+                    AutoSize = false,
+                    Size = new Size(320, 34),
+                    Location = new Point(10, 10),
+                    Font = new Font("Segoe UI", 11F, FontStyle.Bold),
                     TextAlign = ContentAlignment.MiddleCenter,
                     ForeColor = Color.White,
-                    Visible   = false
+                    Visible = false
                 };
                 pnlHV.Controls.Add(_lblHvStatus);
             }
-            _lblHvStatus.Text      = text;
+            _lblHvStatus.Text = text;
             _lblHvStatus.BackColor = backColor;
-            _lblHvStatus.Visible   = true;
+            _lblHvStatus.Visible = true;
             _lblHvStatus.BringToFront();
         }
 
@@ -1130,12 +1133,12 @@ namespace Transformer
                     SerialNumber = _currentSerialNumber,
                     Tap = dgvWindingResistance.Rows[0].Cells[0].Value?.ToString() ?? string.Empty,
                     Temperature = (int)temp,
-                    HV_1U = dgvWindingResistance.Rows[0].Cells["HVU"].Value?.ToString(),
-                    HV_1V = dgvWindingResistance.Rows[0].Cells["HVVW"].Value?.ToString(),
-                    HV_1W = dgvWindingResistance.Rows[0].Cells["HVWU"].Value?.ToString(),
-                    LV_1U = dgvWindingResistance.Rows[0].Cells["LVUN"].Value?.ToString(),
-                    LV_1V = dgvWindingResistance.Rows[0].Cells["LVVN"].Value?.ToString(),
-                    LV_1W = dgvWindingResistance.Rows[0].Cells["LVWN"].Value?.ToString(),
+                    HV_1U = dgvWindingResistance.Rows[0].Cells[2].Value?.ToString(),
+                    HV_1V = dgvWindingResistance.Rows[0].Cells[3].Value?.ToString(),
+                    HV_1W = dgvWindingResistance.Rows[0].Cells[4].Value?.ToString(),
+                    LV_1U = dgvWindingResistance.Rows[0].Cells[5].Value?.ToString(),
+                    LV_1V = dgvWindingResistance.Rows[0].Cells[6].Value?.ToString(),
+                    LV_1W = dgvWindingResistance.Rows[0].Cells[7].Value?.ToString(),
                     ResistanceType = "DC",
                     hvuphaseinput = headersList.Count > 0 ? headersList[0].Header1 : null,
                     hvvphaseinput = headersList.Count > 0 ? headersList[0].Header2 : null,
@@ -6893,6 +6896,116 @@ namespace Transformer
             }
         }
 
+        private void DgvVoltageRatio_CellValueChanged(object sender, DataGridViewCellEventArgs e)
+        {
+            try
+            {
+                if (!formloaded) return;
+
+                // Snapshot current row into CurrentData (col 0 forced to _TapNo1, col 6/ratio skipped)
+                var c = new List<object?>();
+                foreach (DataGridViewCell cc in dgvVoltageRatio.Rows[dgvindex1].Cells)
+                {
+                    if (cc.ColumnIndex == 0)
+                        c.Add(GlobalState._TapNo1.ToString());
+                    else if (cc.ColumnIndex != 6)
+                        c.Add(cc.Value);
+                }
+                CurrentData = c;
+
+                if (!PanelOn) return;
+
+                // Acceptance check on measured voltage columns: UV(1), VW(2), WU(3)
+                if (e.ColumnIndex is 1 or 2 or 3)
+                {
+                    var dgCl = ((DataGridView)sender).Rows[e.RowIndex].Cells[e.ColumnIndex];
+                    string val = dgCl.Value?.ToString() ?? "";
+                    if (!string.IsNullOrEmpty(val) && double.TryParse(val, out double measured))
+                    {
+                        var pVoltage = Convert.ToDouble(transformer.PrimaryVoltage);
+                        var sVoltage = Convert.ToDouble(transformer.SecondaryVoltage);
+                        var stdvol = ((pVoltage / sVoltage) * 1.75);
+                        double varAccp = stdvol != 0 ? ((stdvol - measured) / stdvol) * 100 : 0;
+                        double tolerance = double.TryParse(transformer.AcceptanceCriteriavoltageRatio, out double t) ? t : 0;
+                        dgCl.Style.BackColor = (varAccp <= tolerance && varAccp >= -tolerance)
+                            ? Color.LightGreen
+                            : Color.Red;
+                    }
+                }
+            }
+            catch (Exception ex)
+            {
+                _logger.LogError("TransformerTestingForm.DgvVoltageRatio_CellValueChanged", ex);
+            }
+        }
+
+        private void DgvWindingResistance_CellValueChanged(object sender, DataGridViewCellEventArgs e)
+        {
+            try
+            {
+                if (!formloaded) return;
+
+                // Snapshot current row into CurrentData (col 0 forced to _TapNo1, col 7/result skipped)
+                var c = new List<object?>();
+                foreach (DataGridViewCell cc in dgvWindingResistance.Rows[dgvindex1].Cells)
+                {
+                    if (cc.ColumnIndex == 0)
+                        c.Add(GlobalState._TapNo1.ToString());
+                    else if (cc.ColumnIndex != 7)
+                        c.Add(cc.Value);
+                }
+                CurrentData = c;
+
+                double windTol = double.TryParse(transformer.AcceptanceTolerence, out double wt) ? wt : 2.0;
+
+                double CellVal(int row, int col)
+                {
+                    var v = dgvWindingResistance.Rows[row].Cells[col].Value?.ToString();
+                    return double.TryParse(v, out double d) ? d : 0.0;
+                }
+
+                switch (e.ColumnIndex)
+                {
+                    case 2: case 3: case 4:
+                    {
+                        double hvAvg = Math.Round((CellVal(dgvindex1, 2) + CellVal(dgvindex1, 3) + CellVal(dgvindex1, 4)) / 3, 4);
+                        double min   = hvAvg - (hvAvg * windTol / 100);
+                        double max   = hvAvg + (hvAvg * windTol / 100);
+                        foreach (DataGridViewCell dgCl in dgvWindingResistance.Rows[e.RowIndex].Cells)
+                        {
+                            if (dgCl.ColumnIndex is 2 or 3 or 4 &&
+                                dgCl.Value != null &&
+                                double.TryParse(dgCl.Value.ToString(), out double val))
+                            {
+                                dgCl.Style.BackColor = (val > min && val < max) ? Color.GreenYellow : Color.Red;
+                            }
+                        }
+                        break;
+                    }
+                    case 5: case 6: case 7:
+                    {
+                        double lvAvg = Math.Round((CellVal(0, 5) + CellVal(0, 6) + CellVal(0, 7)) / 3, 4);
+                        double min   = lvAvg - (lvAvg * windTol / 100);
+                        double max   = lvAvg + (lvAvg * windTol / 100);
+                        foreach (DataGridViewCell dgCl in dgvWindingResistance.Rows[e.RowIndex].Cells)
+                        {
+                            if (dgCl.ColumnIndex is 5 or 6 or 7 &&
+                                dgCl.Value != null &&
+                                double.TryParse(dgCl.Value.ToString(), out double val))
+                            {
+                                dgCl.Style.BackColor = (val > min && val < max) ? Color.GreenYellow : Color.Red;
+                            }
+                        }
+                        break;
+                    }
+                }
+            }
+            catch (Exception ex)
+            {
+                _logger.LogError("TransformerTestingForm.DgvWindingResistance_CellValueChanged", ex);
+            }
+        }
+
         private void dgvLoadLoss_CellValueChanged(object sender, DataGridViewCellEventArgs e)
         {
             try
@@ -7202,7 +7315,7 @@ namespace Transformer
                 {
                     timer3.Stop();
                     lblmsg3.Visible = false;
-                    _stopWatchIR.Text    = "00:00:000";
+                    _stopWatchIR.Text = "00:00:000";
                     _stopWatchIR.Visible = false;
                     Thread.Sleep(500);
                     IT.senddata("STOP");
@@ -7213,11 +7326,11 @@ namespace Transformer
                     _iunit = IT.IUnit ?? "GigaOhms";
                     label33.Text = "Insulation Resistance (" + _iunit switch
                     {
-                        "TeraOhms"  => "TΩ",
-                        "GigaOhms"  => "GΩ",
-                        "MegaOhms"  => "MΩ",
-                        "KiloOhms"  => "kΩ",
-                        _           => "MΩ"
+                        "TeraOhms" => "TΩ",
+                        "GigaOhms" => "GΩ",
+                        "MegaOhms" => "MΩ",
+                        "KiloOhms" => "kΩ",
+                        _ => "MΩ"
                     } + ")";
                     IT.Close();
 
@@ -7227,7 +7340,7 @@ namespace Transformer
                         "TeraOhms" => Volt1 / 1_000_000,
                         "GigaOhms" => Volt1 / 1_000,
                         "KiloOhms" => Volt1 * 1_000,
-                        _          => Volt1          // MegaOhms — already in MΩ
+                        _ => Volt1          // MegaOhms — already in MΩ
                     };
                     if (dgvInsulationResistance.Rows.Count > dgvindex1 && dgvInsulationResistance.CurrentCell != null)
                         dgvInsulationResistance.Rows[dgvindex1].Cells[dgvInsulationResistance.CurrentCell.ColumnIndex].Value = displayValue;
@@ -7361,13 +7474,13 @@ namespace Transformer
                         {
                             _stopWatchIR.Size = new Size(160, 50);
                             _stopWatchIR.Location = new Point(
-                                (pnlLvTests.Width  - 160) / 2,
-                                (pnlLvTests.Height - 50)  / 2);
-                            _stopWatchIR.Text    = "00:59:000";
+                                (pnlLvTests.Width - 160) / 2,
+                                (pnlLvTests.Height - 50) / 2);
+                            _stopWatchIR.Text = "00:59:000";
                             _stopWatchIR.Visible = false;
                             pnlLvTests.Controls.Add(_stopWatchIR);
                         }
-                        _stopWatchIR.Text    = "00:59:000";
+                        _stopWatchIR.Text = "00:59:000";
                         _stopWatchIR.Visible = true;
                         _stopWatchIR.BringToFront();
                         // Display is driven by IT.ElapsedSeconds in Timer3_Tick — no internal timer

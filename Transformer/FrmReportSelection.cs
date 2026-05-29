@@ -239,7 +239,7 @@ namespace Transformer
                     break;
 
                 case "MWR":
-                    e.DataSources.Add(new ReportDataSource("DataSet1", _cache.WindingResistance));
+                    e.DataSources.Add(new ReportDataSource("DataSet1", _cache.WindingResistanceDto));
                     e.DataSources.Add(new ReportDataSource("DataSet2", _cache.PhaseDto));
                     e.DataSources.Add(new ReportDataSource("TblCTPanel", _cache.PanelDto));
                     break;

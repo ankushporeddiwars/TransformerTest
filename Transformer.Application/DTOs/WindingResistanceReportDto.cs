@@ -9,17 +9,17 @@ namespace Transformer.Applications.DTOs
         public decimal  Temperature       { get; set; }   // DECIMAL(18,2)
         public string?  WindingPrimary    { get; set; }   // VARCHAR(50)
         public decimal  PrimaryVoltage    { get; set; }   // DECIMAL(18,2)
-        public string?  HV_Unit           { get; set; }   // VARCHAR(50)
-        public string?  HVUPhaseInput     { get; set; }   // VARCHAR(50)
-        public string?  HVWPhaseInput     { get; set; }   // VARCHAR(50)
-        public string?  HVVPhaseInput     { get; set; }   // VARCHAR(50)
-        public decimal? ResistanceHVU     { get; set; }   // DECIMAL(18,4)
-        public decimal? ResistanceHVV     { get; set; }   // DECIMAL(18,4)
-        public decimal? ResistanceHVW     { get; set; }   // DECIMAL(18,4)
-        public decimal  HV75              { get; set; }   // DECIMAL(18,4)
-        public decimal  HVAvg             { get; set; }   // DECIMAL(18,4)
-        public string?  Material          { get; set; }   // VARCHAR(50)
-        public string?  Result            { get; set; }   // VARCHAR(50)
+        public string?  HV_Unit             { get; set; }   // VARCHAR(50)
+        public string?  hvuphaseinput       { get; set; }   // VARCHAR(50)
+        public string?  hvwphaseinput       { get; set; }   // VARCHAR(50)
+        public string?  hvvphaseinput       { get; set; }   // VARCHAR(50)
+        public decimal? resistnacehvuphase  { get; set; }   // DECIMAL(18,4)
+        public decimal? resistnacehvvphase  { get; set; }   // DECIMAL(18,4)
+        public decimal? resistnacehvwphase  { get; set; }   // DECIMAL(18,4)
+        public decimal  hv75                { get; set; }   // DECIMAL(18,4)
+        public decimal  hvavg               { get; set; }   // DECIMAL(18,4)
+        public string?  material            { get; set; }   // VARCHAR(50)
+        public string?  Result              { get; set; }   // VARCHAR(50)
     }
 
     public class WindingResistancePhaseDto
@@ -31,5 +31,6 @@ namespace Transformer.Applications.DTOs
     public class WindingResistancePanelDto
     {
         public int? ChkShowResult { get; set; }
+        public string location { get; set; }
     }
 }
