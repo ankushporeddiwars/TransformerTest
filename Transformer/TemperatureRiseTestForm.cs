@@ -6183,6 +6183,7 @@ namespace Transformer
                 // ── detail rows ───────────────────────────────────────────────────
                 var details = new List<TempTrtDetail>();
                 int pIdx = 0;
+                int coolerCnt = int.TryParse(txtCooler.Text, out int _cc) ? _cc : 1;
 
                 foreach (DataGridViewRow row in dgTrt.Rows)
                 {
@@ -6193,17 +6194,38 @@ namespace Transformer
                     if (string.IsNullOrWhiteSpace(hour) && string.IsNullOrWhiteSpace(avgA))
                         continue;
 
-                    details.Add(new TempTrtDetail
+                    // C/D shutdown rows: AVGA_3 contains the winding-shutdown label (>= 10 chars).
+                    // Insert with all F columns empty; term carries the AVGA_3 label.
+                    if (avgA.Length >= 10)
+                    {
+                        details.Add(new TempTrtDetail
+                        {
+                            TrSrNo = sn,
+                            WorkNo = key,
+                            MainId = GlobalState.BulkMainID,
+                            LotId = GlobalState.LotId,
+                            PIndex = pIdx++,
+                            Term = avgA,
+                            FTopOil2 = CellV(row, ColumnIndex.TopOil2_13_54),
+                            FTopOil3 = CellV(row, ColumnIndex.TopOil3_13_55),
+                            TopOilAvg = CellV(row, ColumnIndex.AvgTopOil_13_56),
+                            TestDate = DateTime.Now,
+                        });
+                        continue;
+                    }
+
+                    // Normal measurement row
+                    var det = new TempTrtDetail
                     {
                         TrSrNo = sn,
                         WorkNo = key,
                         MainId = GlobalState.BulkMainID,
                         LotId = GlobalState.LotId,
                         PIndex = pIdx++,
-                        Term = CellV(row, ColumnIndex.x_28),
+                        Term = "",
                         TestDate = DateTime.Now,
 
-                        // main time-series columns → F1..F19
+                        // F1..F7 always present
                         F1 = CellV(row, ColumnIndex.Hour_0),
                         F2 = CellV(row, ColumnIndex.KW_1),
                         F3 = CellV(row, ColumnIndex.AVGKV_2),
@@ -6211,43 +6233,43 @@ namespace Transformer
                         F5 = CellV(row, ColumnIndex.t1_4),
                         F6 = CellV(row, ColumnIndex.t2_5),
                         F7 = CellV(row, ColumnIndex.t3_6),
-                        Ft4 = CellV(row, ColumnIndex.t4_7),
+                        // ft4: only when Drytype (dry-type transformer with t4 sensor)
+                        Ft4 = Drytype ? CellV(row, ColumnIndex.t4_7) : "",
                         F8 = CellV(row, ColumnIndex.tAvg_8),
-                        F9 = CellV(row, ColumnIndex.IL1_9),
+
+                        // Cooler inlet/outlet — ChkNoCooler hidden/always false so always include
+                        F9  = CellV(row, ColumnIndex.IL1_9),
                         F10 = CellV(row, ColumnIndex.IO1_10),
-                        F11 = CellV(row, ColumnIndex.IL2_11),
-                        F12 = CellV(row, ColumnIndex.IO2_12),
-                        F13 = CellV(row, ColumnIndex.IL3_12_1),
-                        F14 = CellV(row, ColumnIndex.IO3_12_2),
+                        F11 = coolerCnt >= 2 ? CellV(row, ColumnIndex.IL2_11) : "",
+                        F12 = coolerCnt >= 2 ? CellV(row, ColumnIndex.IO2_12) : "",
+                        F13 = coolerCnt == 3 ? CellV(row, ColumnIndex.IL3_12_1) : "",
+                        F14 = coolerCnt == 3 ? CellV(row, ColumnIndex.IO3_12_2) : "",
+
+                        // TopOil: standard path (ChkExtTopOilRise/ChkThirdTopOil hidden/always false)
+                        // F15 = TopOil, F16 = AvgTopOil, F17 = TopOilRise
                         F15 = CellV(row, ColumnIndex.TOPOil_13),
-                        F16 = CellV(row, ColumnIndex.TOPOILRISE_14),
-                        F17 = CellV(row, ColumnIndex.OT1_15),
-                        F18 = CellV(row, ColumnIndex.WTI1_16),
-                        F19 = CellV(row, ColumnIndex.WTI2_17),
+                        F16 = CellV(row, ColumnIndex.AvgTopOil_13_56),
+                        F17 = CellV(row, ColumnIndex.TOPOILRISE_14),
 
-                        // extra top oil sensors
-                        FTopOil2 = CellV(row, ColumnIndex.TopOil2_13_54),
-                        FTopOil3 = CellV(row, ColumnIndex.TopOil3_13_55),
-                        TopOilAvg = CellV(row, ColumnIndex.AvgTopOil_13_56),
+                        // WTI / OTI gauge channels (Chkwti hidden, but capture values)
+                        F18  = CellV(row, ColumnIndex.OT1_15),
+                        F20  = CellV(row, ColumnIndex.WTI1_16),
+                        F205 = CellV(row, ColumnIndex.WTI2_17),
+                        F21  = CellV(row, ColumnIndex.WTI3_18),
+                        F22  = CellV(row, ColumnIndex.WTI4_19),
+                        F23  = CellV(row, ColumnIndex.WTI5_20),
+                        F24  = CellV(row, ColumnIndex.WTI6_21),
 
-                        // additional WTI / Vrms channels → F20..F24  (VB trt_detail: wo4..wo7, vrms)
-                        F20 = CellV(row, ColumnIndex.WTI3_18),   // wo4
-                        F205 = CellV(row, ColumnIndex.OT1_15),    // OT1 copy
-                        F21 = CellV(row, ColumnIndex.WTI4_19),   // wo5
-                        F22 = CellV(row, ColumnIndex.WTI5_20),   // wo6
-                        F23 = CellV(row, ColumnIndex.WTI6_21),   // wo7
-                        F24 = CellV(row, ColumnIndex.Vrms_21),   // vrms
-
-                        // fiber optic sensors
-                        Fo1 = CellV(row, ColumnIndex.fo1_29),
-                        Fo2 = CellV(row, ColumnIndex.fo2_30),
-                        Fo3 = CellV(row, ColumnIndex.fo3_31),
-                        Fo4 = CellV(row, ColumnIndex.fo4_32),
-                        Fo5 = CellV(row, ColumnIndex.fo5_33),
-                        Fo6 = CellV(row, ColumnIndex.fo6_34),
-                        Fo7 = CellV(row, ColumnIndex.fo7_35),
-                        Fo8 = CellV(row, ColumnIndex.fo8_36),
-                        Fo9 = CellV(row, ColumnIndex.fo9_37),
+                        // Fiber optic sensors (ChkFiber may be checked)
+                        Fo1  = CellV(row, ColumnIndex.fo1_29),
+                        Fo2  = CellV(row, ColumnIndex.fo2_30),
+                        Fo3  = CellV(row, ColumnIndex.fo3_31),
+                        Fo4  = CellV(row, ColumnIndex.fo4_32),
+                        Fo5  = CellV(row, ColumnIndex.fo5_33),
+                        Fo6  = CellV(row, ColumnIndex.fo6_34),
+                        Fo7  = CellV(row, ColumnIndex.fo7_35),
+                        Fo8  = CellV(row, ColumnIndex.fo8_36),
+                        Fo9  = CellV(row, ColumnIndex.fo9_37),
                         Fo10 = CellV(row, ColumnIndex.fo10_38),
                         Fo11 = CellV(row, ColumnIndex.fo11_39),
                         Fo12 = CellV(row, ColumnIndex.fo12_40),
@@ -6256,17 +6278,17 @@ namespace Transformer
                         Fo15 = CellV(row, ColumnIndex.fo15_43),
                         Fo16 = CellV(row, ColumnIndex.fo16_44),
 
-                        // MB / CB / water cooling sensors
-                        MB1 = CellV(row, ColumnIndex.MB1_45),
-                        MB2 = CellV(row, ColumnIndex.MB2_46),
-                        CB1 = CellV(row, ColumnIndex.CB1_47),
-                        CB2 = CellV(row, ColumnIndex.CB2_48),
-                        CB3 = CellV(row, ColumnIndex.CB3_49),
-                        WI1 = CellV(row, ColumnIndex.WI1_50),
-                        WO1 = CellV(row, ColumnIndex.WO1_51),
-                        WI2 = CellV(row, ColumnIndex.WI2_52),
-                        WO2 = CellV(row, ColumnIndex.WO2_53),
-                    });
+                        // MB / CB / water cooling — hidden flags always false, leave empty
+                        MB1 = "", MB2 = "",
+                        CB1 = "", CB2 = "", CB3 = "",
+                        WI1 = "", WO1 = "", WI2 = "", WO2 = "",
+
+                        // Always append extra TopOil columns at the end
+                        FTopOil2 = CellV(row, ColumnIndex.TopOil2_13_54),
+                        FTopOil3 = CellV(row, ColumnIndex.TopOil3_13_55),
+                        TopOilAvg = CellV(row, ColumnIndex.AvgTopOil_13_56),
+                    };
+                    details.Add(det);
                 }
 
                 await _tempTrtReportRepository.ReplaceDetailsAsync(sn, key, details);
