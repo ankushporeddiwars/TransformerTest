@@ -1043,6 +1043,7 @@ namespace Transformer
         // Shared async reset logic called by BtnNew1_Click and BtnDelete1_Click
         private async Task BtnNew1_Click_Async()
         {
+            CmbWind.Enabled = true;
             cmbKey.Text = "";
             cmbKey.Visible = false;
             label19.Visible = false;
@@ -1199,6 +1200,7 @@ namespace Transformer
                 }
 
                 await RefreshTestKeysAsync(testKey);
+                await SaveTrtHeaderAsync();
                 await UpsertReportTempTablesAsync();
 
                 MessageBox.Show("Temperature rise test saved successfully.", "Save Complete", MessageBoxButtons.OK, MessageBoxIcon.Information);
@@ -6074,6 +6076,81 @@ namespace Transformer
             return dt;
         }
 
+        // ── Step 1: save form data → trt_header (main/permanent table) ──────────────
+        private async Task SaveTrtHeaderAsync()
+        {
+            try
+            {
+                string sn  = GlobalState.SerialNo1 ?? string.Empty;
+                string key = cmbKey.Text.Trim();
+                if (string.IsNullOrWhiteSpace(sn) || string.IsNullOrWhiteSpace(key)) return;
+
+                var existing = await _trtHeaderRepository.GetBySerialNoAndKeyAsync(sn, key);
+                var header   = existing ?? new TrtHeader();
+
+                header.TrSrNo         = sn;
+                header.LlKey          = key;
+                header.ChkMa          = ChkMLAndAOT.Checked;
+                header.WType          = CmbWType.Text.Trim();
+                header.WindSupp       = cmbSupply.Text.Trim();
+                header.WindShortCir   = cmbShortCircuit.Text.Trim();
+                header.CoolType       = cmbCooling.Text.Trim();
+                header.RCurr          = cmbRatedCurrent.Text.Trim();
+                header.RCurr1         = Cmbratedcurr1d.Text.Trim();
+                header.RCurr2         = Cmbratedcurr2d.Text.Trim();
+                header.RVol1          = Cmbratedvtg1d.Text.Trim();
+                header.RVol2          = Cmbratedvtg2d.Text.Trim();
+                header.Mnll           = Txtnll.Text.Trim();
+                header.Mll            = Txtll.Text.Trim();
+                header.Tll            = TxtTotalLoss.Text.Trim();
+                header.Ptr            = CmbPTR.Text.Trim();
+                header.Ctr            = CmbCTR.Text.Trim();
+                header.Int1           = txtival.Text.Trim();
+                header.Dual           = CmbShort.Text.Trim();
+                header.Dry            = comboBox1.Text.Trim();
+                header.Tcp            = cmbTap.SelectedValue?.ToString();
+                header.TapDesg        = cmbTap.Text.Trim();
+                header.TestDate       = DateTime.Now;
+                header.TFrq           = float.TryParse(Txtfreq.Text, out float frq)   ? frq   : (float?)null;
+                header.Factor         = double.TryParse(TxtFactor.Text, out double fac) ? fac  : (double?)null;
+                header.HsFact         = double.TryParse(CmbHSfact.Text, out double hs)  ? hs   : (double?)null;
+                header.Totr           = Txttemp1.Text.Trim();
+                header.Mwtr           = Txttemp2.Text.Trim();
+                header.Hstr           = Txttemp3.Text.Trim();
+                header.PtrCtrPa       = ChkPa.Checked;
+                header.PtrCtrFlag     = false;
+                header.CoolerBit      = ChkNoCooler.Checked;
+                header.ChkNoCooler    = ChkNoCooler.Checked;
+                header.W2Meter        = Chk2watt.Checked;
+                header.ChkT4          = chkt4.Checked;
+                header.ChkFiberOptics = ChkFiber.Checked;
+                header.ChkTopOil2     = ChkExtTopOilRise.Checked;
+                header.ChkTopOil3     = ChkThirdTopOil.Checked;
+                header.Radiators      = int.TryParse(TxtRadiators.Text, out int rad)    ? rad   : (int?)null;
+                header.Fans           = int.TryParse(TxtFans.Text,      out int fans)   ? fans  : (int?)null;
+                header.TxtFiber       = int.TryParse(txtfiber.Text,     out int fiber)  ? fiber : (int?)null;
+                header.YrlyAvgTmp     = float.TryParse(TxtYrlyAvgTemp.Text, out float yat) ? yat : (float?)null;
+                header.TxtMb          = int.TryParse(txtMB.Text,  out int mb)  ? mb  : (int?)null;
+                header.TxtCb          = int.TryParse(TxtCB.Text,  out int cb)  ? cb  : (int?)null;
+                header.Water          = chkWater.Checked;
+                header.TestPassedCheck   = chkTestPassed.Checked;
+                header.AcceptanceCriteria = txtAcceptance.Text.Trim();
+                header.AcceptanceCheck   = chkAccCriteria.Checked;
+                header.CoolerCount    = int.TryParse(txtCooler.Text, out int cc) ? cc : (int?)null;
+
+                if (existing != null)
+                    await _trtHeaderRepository.UpdateAsync(header);
+                else
+                    await _trtHeaderRepository.AddAsync(header);
+            }
+            catch (Exception ex)
+            {
+                _logger.LogError("TemperatureRiseTestForm.SaveTrtHeaderAsync", ex);
+                throw;
+            }
+        }
+
+        // ── Step 2: populate temp_trt_header / temp_trt_detail from form ────────────
         private async Task UpsertReportTempTablesAsync()
         {
             try
@@ -6088,6 +6165,7 @@ namespace Transformer
                     => r.Cells[(int)c].Value?.ToString() ?? "";
 
                 // ── header ────────────────────────────────────────────────────────
+                int coolerCnt = int.TryParse(txtCooler.Text, out int _cc) ? _cc : 1;
                 var header = new TempTrtHeader
                 {
                     TrSrNo = sn,
@@ -6117,57 +6195,150 @@ namespace Transformer
                     RVol1 = Cmbratedvtg1d.Text.Trim(),
                     RVol2 = Cmbratedvtg2d.Text.Trim(),
 
-                    // column-header labels (h1..h12 = first 12 dgTrt columns)
-                    H1 = ColH(0),
-                    H2 = ColH(1),
-                    H3 = ColH(2),
-                    H4 = ColH(3),
-                    H5 = ColH(4),
-                    H6 = ColH(5),
-                    H7 = ColH(6),
-                    H8 = ColH(7),
-                    H9 = ColH(8),
-                    H10 = ColH(9),
-                    H11 = ColH(10),
-                    H12 = ColH(11),
-                    H13 = ColH(12),
-                    H14 = ColH(13),
-                    H15 = ColH(14),
-                    H16 = ColH(15),
-                    H17 = ColH(16),
-                    H18 = ColH(17),
-                    H19 = ColH(18),
-                    H20 = ColH(19),
-
-                    // fiber-optic column headers
-                    Fo1 = ColH((int)ColumnIndex.fo1_29),
-                    Fo2 = ColH((int)ColumnIndex.fo2_30),
-                    Fo3 = ColH((int)ColumnIndex.fo3_31),
-                    Fo4 = ColH((int)ColumnIndex.fo4_32),
-                    Fo5 = ColH((int)ColumnIndex.fo5_33),
-                    Fo6 = ColH((int)ColumnIndex.fo6_34),
-                    Fo7 = ColH((int)ColumnIndex.fo7_35),
-                    Fo8 = ColH((int)ColumnIndex.fo8_36),
-                    Fo9 = ColH((int)ColumnIndex.fo9_37),
-                    Fo10 = ColH((int)ColumnIndex.fo10_38),
-                    Fo11 = ColH((int)ColumnIndex.fo11_39),
-                    Fo12 = ColH((int)ColumnIndex.fo12_40),
-                    Fo13 = ColH((int)ColumnIndex.fo13_41),
-                    Fo14 = ColH((int)ColumnIndex.fo14_42),
-                    Fo15 = ColH((int)ColumnIndex.fo15_43),
-                    Fo16 = ColH((int)ColumnIndex.fo16_44),
-
-                    // MB / CB / water column headers
-                    MB1 = ColH((int)ColumnIndex.MB1_45),
-                    MB2 = ColH((int)ColumnIndex.MB2_46),
-                    CB1 = ColH((int)ColumnIndex.CB1_47),
-                    CB2 = ColH((int)ColumnIndex.CB2_48),
-                    CB3 = ColH((int)ColumnIndex.CB3_49),
-                    WI1 = ColH((int)ColumnIndex.WI1_50),
-                    WO1 = ColH((int)ColumnIndex.WO1_51),
-                    WI2 = ColH((int)ColumnIndex.WI2_52),
-                    WO2 = ColH((int)ColumnIndex.WO2_53),
+                    CoolFlag = coolerCnt > 1 ? "1" : "0",
                 };
+
+                // ── dynamic h-column headers (matches VB cnt logic) ───────────────
+                // positions 1-15 → H1-H15, position 16 → H155, positions 17-21 → H16-H20
+                {
+                    void SetH(int pos, string v)
+                    {
+                        switch (pos)
+                        {
+                            case 1:  header.H1   = v; break;
+                            case 2:  header.H2   = v; break;
+                            case 3:  header.H3   = v; break;
+                            case 4:  header.H4   = v; break;
+                            case 5:  header.H5   = v; break;
+                            case 6:  header.H6   = v; break;
+                            case 7:  header.H7   = v; break;
+                            case 8:  header.H8   = v; break;
+                            case 9:  header.H9   = v; break;
+                            case 10: header.H10  = v; break;
+                            case 11: header.H11  = v; break;
+                            case 12: header.H12  = v; break;
+                            case 13: header.H13  = v; break;
+                            case 14: header.H14  = v; break;
+                            case 15: header.H15  = v; break;
+                            case 16: header.H155 = v; break;
+                            case 17: header.H16  = v; break;
+                            case 18: header.H17  = v; break;
+                            case 19: header.H18  = v; break;
+                            case 20: header.H19  = v; break;
+                            case 21: header.H20  = v; break;
+                        }
+                    }
+
+                    // Fixed slots: T1-T3 always, T4 only if dry/chkt4, tAvg always at h5
+                    header.H1 = ColH((int)ColumnIndex.t1_4);
+                    header.H2 = ColH((int)ColumnIndex.t2_5);
+                    header.H3 = ColH((int)ColumnIndex.t3_6);
+                    header.H4 = (Drytype || chkt4.Checked) ? ColH((int)ColumnIndex.t4_7) : "";
+                    header.H5 = ColH((int)ColumnIndex.tAvg_8);
+
+                    int hPos = 6;
+
+                    // Cooler inlet/outlet headers
+                    if (!ChkNoCooler.Checked)
+                    {
+                        SetH(hPos++, ColH((int)ColumnIndex.IL1_9));
+                        SetH(hPos++, ColH((int)ColumnIndex.IO1_10));
+                        if (coolerCnt >= 2) { SetH(hPos++, ColH((int)ColumnIndex.IL2_11)); SetH(hPos++, ColH((int)ColumnIndex.IO2_12)); }
+                        if (coolerCnt >= 3) { SetH(hPos++, ColH((int)ColumnIndex.IL3_12_1)); SetH(hPos++, ColH((int)ColumnIndex.IO3_12_2)); }
+                    }
+
+                    // Top-oil labels (hardcoded to match VB report field names)
+                    if (ChkThirdTopOil.Checked)
+                    {
+                        SetH(hPos++, "toil");
+                        SetH(hPos++, ColH((int)ColumnIndex.TopOil2_13_54));
+                        SetH(hPos++, ColH((int)ColumnIndex.TopOil3_13_55));
+                        SetH(hPos++, "toavg");
+                        SetH(hPos++, "tor");
+                    }
+                    else if (ChkExtTopOilRise.Checked)
+                    {
+                        SetH(hPos++, "toil");
+                        SetH(hPos++, ColH((int)ColumnIndex.TopOil2_13_54));
+                        SetH(hPos++, "toavg");
+                        SetH(hPos++, "tor");
+                    }
+                    else
+                    {
+                        SetH(hPos++, "toil");
+                        SetH(hPos++, "toavg");
+                        SetH(hPos++, "tor");
+                    }
+
+                    // WTI / OTI channel headers
+                    int wtiCnt = int.TryParse(TxtWti.Text, out int _wt) ? _wt : 0;
+                    for (int j = 0; j < wtiCnt && hPos <= 21; j++)
+                    {
+                        int wtiDgv = (int)ColumnIndex.OT1_15 + j;
+                        SetH(hPos++, wtiDgv < dgTrt.Columns.Count ? ColH(wtiDgv) : "");
+                    }
+
+                    // Fiber-optic channel headers into h-positions (if active)
+                    if (ChkFiber.Checked)
+                    {
+                        int fiberCnt = int.TryParse(txtfiber.Text, out int _fc) ? _fc : 0;
+                        for (int j = 0; j < fiberCnt && hPos <= 21; j++)
+                        {
+                            int foDgv = (int)ColumnIndex.fo1_29 + j;
+                            SetH(hPos++, foDgv < dgTrt.Columns.Count ? ColH(foDgv) : "");
+                        }
+                    }
+                }
+
+                // ── fo / MB / CB / water column label headers ─────────────────────
+                if (ChkFiber.Checked)
+                {
+                    int fiberCnt = int.TryParse(txtfiber.Text, out int _fc2) ? _fc2 : 0;
+                    if (fiberCnt > 0)  header.Fo1  = ColH((int)ColumnIndex.fo1_29);
+                    if (fiberCnt > 1)  header.Fo2  = ColH((int)ColumnIndex.fo2_30);
+                    if (fiberCnt > 2)  header.Fo3  = ColH((int)ColumnIndex.fo3_31);
+                    if (fiberCnt > 3)  header.Fo4  = ColH((int)ColumnIndex.fo4_32);
+                    if (fiberCnt > 4)  header.Fo5  = ColH((int)ColumnIndex.fo5_33);
+                    if (fiberCnt > 5)  header.Fo6  = ColH((int)ColumnIndex.fo6_34);
+                    if (fiberCnt > 6)  header.Fo7  = ColH((int)ColumnIndex.fo7_35);
+                    if (fiberCnt > 7)  header.Fo8  = ColH((int)ColumnIndex.fo8_36);
+                    if (fiberCnt > 8)  header.Fo9  = ColH((int)ColumnIndex.fo9_37);
+                    if (fiberCnt > 9)  header.Fo10 = ColH((int)ColumnIndex.fo10_38);
+                    if (fiberCnt > 10) header.Fo11 = ColH((int)ColumnIndex.fo11_39);
+                    if (fiberCnt > 11) header.Fo12 = ColH((int)ColumnIndex.fo12_40);
+                    if (fiberCnt > 12) header.Fo13 = ColH((int)ColumnIndex.fo13_41);
+                    if (fiberCnt > 13) header.Fo14 = ColH((int)ColumnIndex.fo14_42);
+                    if (fiberCnt > 14) header.Fo15 = ColH((int)ColumnIndex.fo15_43);
+                    if (fiberCnt > 15) header.Fo16 = ColH((int)ColumnIndex.fo16_44);
+                }
+
+                if (ChkMB.Checked)
+                {
+                    int mbCnt = int.TryParse(txtMB.Text, out int _mb) ? _mb : 0;
+                    if (mbCnt > 0) header.MB1 = ColH((int)ColumnIndex.MB1_45);
+                    if (mbCnt > 1) header.MB2 = ColH((int)ColumnIndex.MB2_46);
+                }
+
+                if (ChkCB.Checked)
+                {
+                    int cbCnt = int.TryParse(TxtCB.Text, out int _cb) ? _cb : 0;
+                    if (cbCnt > 0) header.CB1 = ColH((int)ColumnIndex.CB1_47);
+                    if (cbCnt > 1) header.CB2 = ColH((int)ColumnIndex.CB2_48);
+                    if (cbCnt > 2) header.CB3 = ColH((int)ColumnIndex.CB3_49);
+                }
+
+                bool isOFWF = cmbCooling.Text?.Split('/').FirstOrDefault()
+                                ?.Equals("OFWF", StringComparison.OrdinalIgnoreCase) == true;
+                if (isOFWF || chkWater.Checked)
+                {
+                    header.WI1 = ColH((int)ColumnIndex.WI1_50);
+                    header.WO1 = ColH((int)ColumnIndex.WO1_51);
+                    if (chkWater.Checked)
+                    {
+                        header.WI2 = ColH((int)ColumnIndex.WI2_52);
+                        header.WO2 = ColH((int)ColumnIndex.WO2_53);
+                    }
+                }
 
                 if (float.TryParse(TxtYrlyAvgTemp.Text, out float yat))
                     header.YrlyAvgTmp = yat;
@@ -6183,7 +6354,6 @@ namespace Transformer
                 // ── detail rows ───────────────────────────────────────────────────
                 var details = new List<TempTrtDetail>();
                 int pIdx = 0;
-                int coolerCnt = int.TryParse(txtCooler.Text, out int _cc) ? _cc : 1;
 
                 foreach (DataGridViewRow row in dgTrt.Rows)
                 {
@@ -6215,52 +6385,31 @@ namespace Transformer
                     }
 
                     // Normal measurement row
+                    // F9+ positions are assigned DYNAMICALLY to match VB logic:
+                    //   cooler temps first, then top-oil group, then WTI channels —
+                    //   each group starts at the next available Fx slot so the
+                    //   report DataFields (F11=top_oil for 1-cooler, F13 for 2-cooler,
+                    //   F15 for 3-cooler) stay consistent with the VB insert.
                     var det = new TempTrtDetail
                     {
-                        TrSrNo = sn,
-                        WorkNo = key,
-                        MainId = GlobalState.BulkMainID,
-                        LotId = GlobalState.LotId,
-                        PIndex = pIdx++,
-                        Term = "",
+                        TrSrNo   = sn,
+                        WorkNo   = key,
+                        MainId   = GlobalState.BulkMainID,
+                        LotId    = GlobalState.LotId,
+                        PIndex   = pIdx++,
+                        Term     = "",
                         TestDate = DateTime.Now,
 
-                        // F1..F7 always present
-                        F1 = CellV(row, ColumnIndex.Hour_0),
-                        F2 = CellV(row, ColumnIndex.KW_1),
-                        F3 = CellV(row, ColumnIndex.AVGKV_2),
-                        F4 = CellV(row, ColumnIndex.AVGA_3),
-                        F5 = CellV(row, ColumnIndex.t1_4),
-                        F6 = CellV(row, ColumnIndex.t2_5),
-                        F7 = CellV(row, ColumnIndex.t3_6),
-                        // ft4: only when Drytype (dry-type transformer with t4 sensor)
-                        Ft4 = Drytype ? CellV(row, ColumnIndex.t4_7) : "",
-                        F8 = CellV(row, ColumnIndex.tAvg_8),
+                        F1  = CellV(row, ColumnIndex.Hour_0),
+                        F2  = CellV(row, ColumnIndex.KW_1),
+                        F3  = CellV(row, ColumnIndex.AVGKV_2),
+                        F4  = CellV(row, ColumnIndex.AVGA_3),
+                        F5  = CellV(row, ColumnIndex.t1_4),
+                        F6  = CellV(row, ColumnIndex.t2_5),
+                        F7  = CellV(row, ColumnIndex.t3_6),
+                        Ft4 = (Drytype || chkt4.Checked) ? CellV(row, ColumnIndex.t4_7) : "",
+                        F8  = CellV(row, ColumnIndex.tAvg_8),
 
-                        // Cooler inlet/outlet — ChkNoCooler hidden/always false so always include
-                        F9  = CellV(row, ColumnIndex.IL1_9),
-                        F10 = CellV(row, ColumnIndex.IO1_10),
-                        F11 = coolerCnt >= 2 ? CellV(row, ColumnIndex.IL2_11) : "",
-                        F12 = coolerCnt >= 2 ? CellV(row, ColumnIndex.IO2_12) : "",
-                        F13 = coolerCnt == 3 ? CellV(row, ColumnIndex.IL3_12_1) : "",
-                        F14 = coolerCnt == 3 ? CellV(row, ColumnIndex.IO3_12_2) : "",
-
-                        // TopOil: standard path (ChkExtTopOilRise/ChkThirdTopOil hidden/always false)
-                        // F15 = TopOil, F16 = AvgTopOil, F17 = TopOilRise
-                        F15 = CellV(row, ColumnIndex.TOPOil_13),
-                        F16 = CellV(row, ColumnIndex.AvgTopOil_13_56),
-                        F17 = CellV(row, ColumnIndex.TOPOILRISE_14),
-
-                        // WTI / OTI gauge channels (Chkwti hidden, but capture values)
-                        F18  = CellV(row, ColumnIndex.OT1_15),
-                        F20  = CellV(row, ColumnIndex.WTI1_16),
-                        F205 = CellV(row, ColumnIndex.WTI2_17),
-                        F21  = CellV(row, ColumnIndex.WTI3_18),
-                        F22  = CellV(row, ColumnIndex.WTI4_19),
-                        F23  = CellV(row, ColumnIndex.WTI5_20),
-                        F24  = CellV(row, ColumnIndex.WTI6_21),
-
-                        // Fiber optic sensors (ChkFiber may be checked)
                         Fo1  = CellV(row, ColumnIndex.fo1_29),
                         Fo2  = CellV(row, ColumnIndex.fo2_30),
                         Fo3  = CellV(row, ColumnIndex.fo3_31),
@@ -6278,16 +6427,90 @@ namespace Transformer
                         Fo15 = CellV(row, ColumnIndex.fo15_43),
                         Fo16 = CellV(row, ColumnIndex.fo16_44),
 
-                        // MB / CB / water cooling — hidden flags always false, leave empty
-                        MB1 = "", MB2 = "",
-                        CB1 = "", CB2 = "", CB3 = "",
-                        WI1 = "", WO1 = "", WI2 = "", WO2 = "",
+                        MB1 = CellV(row, ColumnIndex.MB1_45),
+                        MB2 = CellV(row, ColumnIndex.MB2_46),
+                        CB1 = CellV(row, ColumnIndex.CB1_47),
+                        CB2 = CellV(row, ColumnIndex.CB2_48),
+                        CB3 = CellV(row, ColumnIndex.CB3_49),
+                        WI1 = CellV(row, ColumnIndex.WI1_50),
+                        WO1 = CellV(row, ColumnIndex.WO1_51),
+                        WI2 = CellV(row, ColumnIndex.WI2_52),
+                        WO2 = CellV(row, ColumnIndex.WO2_53),
 
-                        // Always append extra TopOil columns at the end
-                        FTopOil2 = CellV(row, ColumnIndex.TopOil2_13_54),
-                        FTopOil3 = CellV(row, ColumnIndex.TopOil3_13_55),
+                        FTopOil2  = CellV(row, ColumnIndex.TopOil2_13_54),
+                        FTopOil3  = CellV(row, ColumnIndex.TopOil3_13_55),
                         TopOilAvg = CellV(row, ColumnIndex.AvgTopOil_13_56),
                     };
+
+                    // Helper: assign value to the correct Fx property by sequential position.
+                    // pos 19 maps to F20 (F19 is unused — not in the VB INSERT column list).
+                    int fPos = 9;
+                    void SetF(int pos, string v)
+                    {
+                        switch (pos)
+                        {
+                            case  9: det.F9   = v; break;
+                            case 10: det.F10  = v; break;
+                            case 11: det.F11  = v; break;
+                            case 12: det.F12  = v; break;
+                            case 13: det.F13  = v; break;
+                            case 14: det.F14  = v; break;
+                            case 15: det.F15  = v; break;
+                            case 16: det.F16  = v; break;
+                            case 17: det.F17  = v; break;
+                            case 18: det.F18  = v; break;
+                            case 19: det.F20  = v; break;
+                            case 20: det.F205 = v; break;
+                            case 21: det.F21  = v; break;
+                            case 22: det.F22  = v; break;
+                            case 23: det.F23  = v; break;
+                            case 24: det.F24  = v; break;
+                        }
+                    }
+
+                    // ── Cooler inlet / outlet temps ──────────────────────────────
+                    if (!ChkNoCooler.Checked)
+                    {
+                        SetF(fPos++, CellV(row, ColumnIndex.IL1_9));
+                        SetF(fPos++, CellV(row, ColumnIndex.IO1_10));
+                        if (coolerCnt >= 2) { SetF(fPos++, CellV(row, ColumnIndex.IL2_11)); SetF(fPos++, CellV(row, ColumnIndex.IO2_12)); }
+                        if (coolerCnt >= 3) { SetF(fPos++, CellV(row, ColumnIndex.IL3_12_1)); SetF(fPos++, CellV(row, ColumnIndex.IO3_12_2)); }
+                    }
+
+                    // ── Top-oil section (starts at next available fPos) ──────────
+                    // 1-cooler: top_oil→F11, avg→F12, rise→F13
+                    // 2-cooler: top_oil→F13, avg→F14, rise→F15
+                    // 3-cooler: top_oil→F15, avg→F16, rise→F17
+                    if (ChkExtTopOilRise.Checked && !ChkThirdTopOil.Checked)
+                    {
+                        SetF(fPos++, CellV(row, ColumnIndex.TOPOil_13));
+                        SetF(fPos++, CellV(row, ColumnIndex.TopOil2_13_54));
+                        SetF(fPos++, CellV(row, ColumnIndex.AvgTopOil_13_56));
+                        SetF(fPos++, CellV(row, ColumnIndex.TOPOILRISE_14));
+                    }
+                    else if (ChkThirdTopOil.Checked)
+                    {
+                        SetF(fPos++, CellV(row, ColumnIndex.TOPOil_13));
+                        SetF(fPos++, CellV(row, ColumnIndex.TopOil2_13_54));
+                        SetF(fPos++, CellV(row, ColumnIndex.TopOil3_13_55));
+                        SetF(fPos++, CellV(row, ColumnIndex.AvgTopOil_13_56));
+                        SetF(fPos++, CellV(row, ColumnIndex.TOPOILRISE_14));
+                    }
+                    else
+                    {
+                        SetF(fPos++, CellV(row, ColumnIndex.TOPOil_13));
+                        SetF(fPos++, CellV(row, ColumnIndex.AvgTopOil_13_56));
+                        SetF(fPos++, CellV(row, ColumnIndex.TOPOILRISE_14));
+                    }
+
+                    // ── WTI / OTI channels — start immediately after top-oil ────
+                    int wtiCnt = int.TryParse(TxtWti.Text, out int wt) ? wt : 0;
+                    for (int j = 0; j < wtiCnt && fPos <= 24; j++)
+                    {
+                        int wtiDgv = (int)ColumnIndex.OT1_15 + j;
+                        SetF(fPos++, wtiDgv < dgTrt.Columns.Count ? CellV(row, (ColumnIndex)wtiDgv) : "");
+                    }
+
                     details.Add(det);
                 }
 
@@ -7957,6 +8180,7 @@ namespace Transformer
                 }
 
                 _flagExtrapolate = true;
+                BtnExtraPolate.Enabled = true;
                 MessageBox.Show("Data saved successfully.", "Saved",
                     MessageBoxButtons.OK, MessageBoxIcon.Information);
             }
@@ -8073,17 +8297,6 @@ namespace Transformer
                 };
 
                 var preview = new ReportPreviewForm(reportPath, dataSources, parameters);
-                preview.LocalReport.SubreportProcessing += (s, ev) =>
-                {
-                    string name = System.IO.Path.GetFileNameWithoutExtension(ev.ReportPath);
-                    if (name == "TempratureRiseTest")
-                    {
-                        ev.DataSources.Add(new Microsoft.Reporting.WinForms.ReportDataSource("DataSet1", ds1));
-                        ev.DataSources.Add(new Microsoft.Reporting.WinForms.ReportDataSource("DataSet5", ds5));
-                        ev.DataSources.Add(new Microsoft.Reporting.WinForms.ReportDataSource("DataSetControlPanel", cp));
-                        ev.DataSources.Add(new Microsoft.Reporting.WinForms.ReportDataSource("DataSet8", ds8));
-                    }
-                };
                 preview.Show();
             }
             catch (Exception ex)

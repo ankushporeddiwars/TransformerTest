@@ -94,7 +94,9 @@ namespace Transformer.Applications.DTOs
         public bool     ShowLogo               { get; set; }
         public bool     ShowDate               { get; set; }
         public bool     ShowPageNumber         { get; set; }
-        public string?  FooterText             { get; set; }
-        public string?  AuthSignatureTitle     { get; set; }
+        public string?   FooterText             { get; set; }
+        public string?   AuthSignatureTitle     { get; set; }
+        public DateTime  CreatedDate            { get; set; }
+        public DateTime? ModifiedDate           { get; set; }
     }
 }

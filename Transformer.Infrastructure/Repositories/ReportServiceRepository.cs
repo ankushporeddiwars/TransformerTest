@@ -735,26 +735,26 @@ namespace Transformer.Infrastructure.Repositories
             {
                 const string sql = @"
                     SELECT
-                        head.supp        AS Supp,
-                        head.short       AS Short,
+                        head.supp        AS supp,
+                        head.short       AS short,
                         head.cool_type   AS cool_type,
-                        head.rcurr       AS Rcurr,
-                        head.mnll        AS Mnll,
-                        head.mll         AS Mll,
-                        head.tll         AS Tll,
-                        head.tcp         AS Tcp,
-                        head.tapdesg     AS TapDesg,
-                        head.mf          AS Mf,
-                        head.h1  AS H1,  head.h2  AS H2,  head.h3  AS H3,  head.h4  AS H4,
-                        head.h5  AS H5,  head.h6  AS H6,  head.h7  AS H7,  head.h8  AS H8,
-                        head.h9  AS H9,  head.h10 AS H10, head.h11 AS H11, head.h12 AS H12,
-                        head.h13 AS H13, head.h14 AS H14, head.h15 AS H15, head.h16 AS H16,
-                        head.h17 AS H17, head.h18 AS H18, head.h19 AS H19, head.h20 AS H20,
-                        head.h155        AS H155,
-                        head.fo1  AS Fo1,  head.fo2  AS Fo2,  head.fo3  AS Fo3,  head.fo4  AS Fo4,
-                        head.fo5  AS Fo5,  head.fo6  AS Fo6,  head.fo7  AS Fo7,  head.fo8  AS Fo8,
-                        head.fo9  AS Fo9,  head.fo10 AS Fo10, head.fo11 AS Fo11, head.fo12 AS Fo12,
-                        head.fo13 AS Fo13, head.fo14 AS Fo14, head.fo15 AS Fo15, head.fo16 AS Fo16,
+                        head.rcurr       AS rcurr,
+                        head.mnll        AS mnll,
+                        head.mll         AS mll,
+                        head.tll         AS tll,
+                        head.tcp         AS tcp,
+                        head.tapdesg     AS tapdesg,
+                        head.mf          AS mf,
+                        head.h1  AS h1,  head.h2  AS h2,  head.h3  AS h3,  head.h4  AS h4,
+                        head.h5  AS h5,  head.h6  AS h6,  head.h7  AS h7,  head.h8  AS h8,
+                        head.h9  AS h9,  head.h10 AS h10, head.h11 AS h11, head.h12 AS h12,
+                        head.h13 AS h13, head.h14 AS h14, head.h15 AS h15, head.h16 AS h16,
+                        head.h17 AS h17, head.h18 AS h18, head.h19 AS h19, head.h20 AS h20,
+                        head.h155        AS h155,
+                        head.fo1  AS fo1,  head.fo2  AS fo2,  head.fo3  AS fo3,  head.fo4  AS fo4,
+                        head.fo5  AS fo5,  head.fo6  AS fo6,  head.fo7  AS fo7,  head.fo8  AS fo8,
+                        head.fo9  AS fo9,  head.fo10 AS fo10, head.fo11 AS fo11, head.fo12 AS fo12,
+                        head.fo13 AS fo13, head.fo14 AS fo14, head.fo15 AS fo15, head.fo16 AS fo16,
                         head.YrlyAvgTmp  AS YrlyAvgTmp,
                         head.MB1 AS MB1, head.MB2 AS MB2,
                         head.CB1 AS CB1, head.CB2 AS CB2, head.CB3 AS CB3,
@@ -766,34 +766,34 @@ namespace Transformer.Infrastructure.Repositories
                         det.F13 AS F13, det.F14 AS F14, det.F15 AS F15, det.F16 AS F16,
                         det.F17 AS F17, det.F18 AS F18,
                         det.F20 AS F20, det.F21 AS F21, det.F22 AS F22,
-                        det.f23 AS F23, det.f24 AS F24, det.F205 AS F205,
-                        det.ft4 AS Ft4, det.pindex AS PIndex, det.term AS Term,
-                        det.fo1  AS Fo1Data,  det.fo2  AS Fo2Data,  det.fo3  AS Fo3Data,
-                        det.fo4  AS Fo4Data,  det.fo5  AS Fo5Data,  det.fo6  AS Fo6Data,
-                        det.fo7  AS Fo7Data,  det.fo8  AS Fo8Data,  det.fo9  AS Fo9Data,
-                        det.fo10 AS Fo10Data, det.fo11 AS Fo11Data, det.fo12 AS Fo12Data,
-                        det.fo13 AS Fo13Data, det.fo14 AS Fo14Data, det.fo15 AS Fo15Data,
-                        det.fo16 AS Fo16Data,
+                        det.f23 AS f23, det.f24 AS f24, det.F205 AS F205,
+                        det.ft4 AS ft4, det.pindex AS pindex, det.term AS term,
+                        det.fo1  AS fo1data,  det.fo2  AS fo2data,  det.fo3  AS fo3data,
+                        det.fo4  AS fo4data,  det.fo5  AS fo5data,  det.fo6  AS fo6data,
+                        det.fo7  AS fo7data,  det.fo8  AS fo8data,  det.fo9  AS fo9data,
+                        det.fo10 AS fo10data, det.fo11 AS fo11data, det.fo12 AS fo12data,
+                        det.fo13 AS fo13data, det.fo14 AS fo14data, det.fo15 AS fo15data,
+                        det.fo16 AS fo16data,
                         det.MB1  AS Expr13, det.MB2  AS Expr14,
                         det.CB1  AS Expr15, det.CB2  AS Expr16, det.CB3  AS Expr17,
                         det.w_i1 AS Expr18, det.w_i2 AS Expr19,
                         det.w_o1 AS Expr20, det.w_o2 AS Expr21,
-                        det.fTopOil2 AS FTopOil2, det.fTopOil3 AS FTopOil3,
+                        det.fTopOil2 AS fTopOil2, det.fTopOil3 AS fTopOil3,
                         ''           AS RatingUnit,
-                        ''           AS HvDesg,
-                        ''           AS RefTemp,
+                        ''           AS hvdesg,
+                        ''           AS reftemp,
                         M.Value      AS ReferenceStandard
                     FROM   temp_trt_header head
                     INNER JOIN temp_trt_detail det
-                           ON  head.MainId  = det.MainId
+                           ON  (head.MainId = det.MainId OR (head.MainId IS NULL AND det.MainId IS NULL))
                            AND head.ll_key  = det.workno
-                           AND head.LotId   = det.LotId
+                           AND (head.LotId  = det.LotId  OR (head.LotId  IS NULL AND det.LotId  IS NULL))
                            AND head.trsrno  = det.trsrno
                     INNER JOIN TransformerTests Tr ON head.MainId = Tr.Id
                     LEFT  JOIN MasterData M ON M.Id = Tr.ReferenceStandard
                     WHERE  head.trsrno = @srno
-                      AND  head.MainId = @mainId
-                      AND  head.LotId  = @LotId
+                      AND  (head.MainId = @mainId OR head.MainId IS NULL)
+                      AND  (head.LotId  = @LotId  OR head.LotId  IS NULL)
                     ORDER  BY det.pindex";
 
                 return await (await Db()).SqlQueryRaw<Trt3DataSet1Dto>(sql,
@@ -811,7 +811,7 @@ namespace Transformer.Infrastructure.Repositories
             {
                 const string sql = @"
                     SELECT CASE WHEN T.CoolingType IN ('AN','ANAN','ANAF')
-                                THEN 'YES' ELSE '' END AS Dry
+                                THEN 'YES' ELSE '' END AS dry
                     FROM   TemperatureRiseTests T
                     WHERE  T.Id           = @mainId
                       AND  T.SerialNumber = @srno";
@@ -829,7 +829,7 @@ namespace Transformer.Infrastructure.Repositories
             try
             {
                 const string sql = @"
-                    SELECT TempIn, HidekwkvA AS HideKwKvA
+                    SELECT TempIn, HidekwkvA AS HidekwkvA
                     FROM   TblCTPanel";
 
                 return await (await Db()).SqlQueryRaw<Trt3ControlPanelDto>(sql)
