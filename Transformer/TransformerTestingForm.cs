@@ -2321,9 +2321,17 @@ namespace Transformer
                 {
                     pnlLvTests.Visible = false;
                     pnlStartLVTest.Visible = true;
-
                 }
 
+                // Write selected LV tap value into the first column of both test grids
+                if (cmbTapLV.Visible && !string.IsNullOrEmpty(cmbTapLV.Text))
+                {
+                    string tapVal = cmbTapLV.Text;
+                    if (dgvWindingResistance.Rows.Count > 0)
+                        dgvWindingResistance.Rows[0].Cells[0].Value = tapVal;
+                    if (dgvVoltageRatio.Rows.Count > 0)
+                        dgvVoltageRatio.Rows[0].Cells[0].Value = tapVal;
+                }
             }
             catch (Exception ex)
             {
@@ -3839,31 +3847,11 @@ namespace Transformer
                             CmbTapHV.Visible = true;
                             CmbTapHV.Items.Clear();
 
-                            // Fetch tap details via DB function voltagevariation
-                            int serialNo = GlobalState.BulkMainID;
-                            List<VoltageVariationResult> tapData;
-                            tapData = (await DbScopeAsync(sp => (sp?.GetRequiredService<TransformerService>() ?? _transformerService).GetVoltageRatioBySerialNoAsync(GlobalState.SerialNo))).ToList();
-                            // Loop through results using index to set index_select2
-                            for (int i = 0; i < tapData.Count; i++)
-                            {
-                                var row = tapData[i];
-
-                                // Check if it is the Normal Tap (VolVariation == 0)
-                                if (Convert.ToInt32(row.VolVariation) == 0)
-                                {
-                                    index_select2 = i;
-                                    CmbTapHV.Items.Add($"{row.TapNo} (NOR)");
-                                }
-                                else
-                                {
-                                    CmbTapHV.Items.Add(row.TapNo.ToString());
-                                }
-                            }
-
+                            int steps = int.TryParse(transformer?.VoltageSteps, out int vs) ? vs : 0;
+                            for (int i = 1; i <= steps; i++)
+                                CmbTapHV.Items.Add(i.ToString());
                             if (CmbTapHV.Items.Count > 0)
-                            {
-                                CmbTapHV.SelectedIndex = index_select2;
-                            }
+                                CmbTapHV.SelectedIndex = 0;
                         }
                         else
                         {
@@ -3990,6 +3978,14 @@ namespace Transformer
 
                 fil_Test_paramter(txthv_templatename.Text, "HV");
 
+                // Write selected HV tap value into tap textboxes
+                if (CmbTapHV.Visible && !string.IsNullOrEmpty(CmbTapHV.Text))
+                {
+                    string tapVal = CmbTapHV.Text;
+                    txtTapNo.Text        = tapVal;   // no-load loss tap
+                    txtLoadLossTap.Text  = tapVal;   // load loss tap
+                }
+
                 GlobalState._TestNo2 = 0;
                 GrpSelectHV.Visible = false;
                 btnHvStart.Visible = true;
@@ -4029,8 +4025,11 @@ namespace Transformer
                     {
                         if (TapChanger != "NONE")
                         {
-                            ChkInsulation.Enabled = false;
-                            ChkInsulation.CheckState = CheckState.Unchecked;
+                            // Enable insulation only for Tap 3 selection
+                            bool isTap3 = VBVal.Val(cmbTapLV.Text) == 3;
+                            ChkInsulation.Enabled = isTap3;
+                            if (!isTap3)
+                                ChkInsulation.CheckState = CheckState.Unchecked;
                         }
                         else
                         {
@@ -4895,23 +4894,11 @@ namespace Transformer
                                 cmbTapLV.Visible = true;
                                 cmbTapLV.Items.Clear();
 
-                                var tapData2 = await DbScopeAsync(sp => (sp?.GetRequiredService<TransformerService>() ?? _transformerService).GetVoltageRatioBySerialNoAsync(GlobalState.SerialNo));
-                                List<VoltageVariationResult> tapData;
-                                tapData = tapData2.ToList();
-                                for (int i = 0; i < tapData.Count; i++)
-                                {
-                                    if (Convert.ToInt32(tapData[i].VolVariation) == 0)
-                                    {
-                                        index_select1 = i;
-                                        cmbTapLV.Items.Add($"{tapData[i].TapNo} (NOR)");
-                                    }
-                                    else
-                                    {
-                                        cmbTapLV.Items.Add(tapData[i].TapNo.ToString());
-                                    }
-                                }
+                                int steps = int.TryParse(transformer?.VoltageSteps, out int vs) ? vs : 0;
+                                for (int i = 1; i <= steps; i++)
+                                    cmbTapLV.Items.Add(i.ToString());
                                 if (cmbTapLV.Items.Count > 0)
-                                    cmbTapLV.SelectedIndex = index_select1;
+                                    cmbTapLV.SelectedIndex = 0;
                             }
                             else
                             {
