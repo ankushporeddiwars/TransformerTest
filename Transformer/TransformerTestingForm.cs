@@ -654,6 +654,13 @@ namespace Transformer
             btnSave.Click += async (s, e) => await SaveWindingResistanceTestAsync();
             btnRatioSave.Click += async (s, e) => await SaveVoltageRatioTestAsync();
             btnSaveIR.Click += async (s, e) => await SaveInsulationTestAsync();
+           // btnSaveLL.Click += btnSaveLoadLoss_Click;
+            btnCloseLV.Click += (s, e) =>
+            {
+                pnlLvTests.Visible = false;
+                pnlTestParameter.Visible = true;
+                pnlTestParameter.BringToFront();
+            };
             InitializeCheckboxPanelEvents();
         }
 
@@ -1783,6 +1790,7 @@ namespace Transformer
                 if (_currentLotId == 0 || string.IsNullOrEmpty(_currentSerialNumber)) return;
                 var testData = await _testManager.LoadTestsByCompositeKeyAsync(GlobalState.BulkMainID, _currentLotId, _currentSerialNumber);
                 string? tapHV = ActiveTapFilter;
+                string? hvTapId = ActiveTapFilterHV;
                 _savedWindingResistanceId = (tapHV != null
                     ? testData.WindingResistanceTests?.FirstOrDefault(t => t.Tap == tapHV)
                     : testData.WindingResistanceTests?.FirstOrDefault())?.Id ?? 0;
@@ -1791,7 +1799,9 @@ namespace Transformer
                     : testData.VoltageRatioTests?.FirstOrDefault())?.Id ?? 0;
                 _savedInsulationId = testData.InsulationTests?.FirstOrDefault()?.Id ?? 0;
                 _savedNoLoadLossId = testData.NoLoadLossTests?.FirstOrDefault()?.Id ?? 0;
-                _savedLoadLossId = testData.LoadLossTests?.FirstOrDefault()?.Id ?? 0;
+                _savedLoadLossId = (hvTapId != null
+                    ? testData.LoadLossTests?.FirstOrDefault(t => t.Tap?.ToString() == hvTapId)
+                    : testData.LoadLossTests?.FirstOrDefault())?.Id ?? 0;
                 _savedInducedOverVoltageId = testData.InducedOverVoltageTests?.FirstOrDefault()?.Id ?? 0;
                 _savedHighVoltageId = testData.HighVoltageTests?.FirstOrDefault()?.Id ?? 0;
 
@@ -1822,6 +1832,7 @@ namespace Transformer
                 if (_currentLotId == 0 || string.IsNullOrEmpty(_currentSerialNumber)) return;
                 var testData = await _testManager.LoadTestsByCompositeKeyAsync(GlobalState.BulkMainID, _currentLotId, _currentSerialNumber);
                 string? tapAll = ActiveTapFilter;
+                string? hvTapAll = ActiveTapFilterHV;
                 _savedWindingResistanceId = (tapAll != null
                     ? testData.WindingResistanceTests?.FirstOrDefault(t => t.Tap == tapAll)
                     : testData.WindingResistanceTests?.FirstOrDefault())?.Id ?? 0;
@@ -1830,7 +1841,9 @@ namespace Transformer
                     : testData.VoltageRatioTests?.FirstOrDefault())?.Id ?? 0;
                 _savedInsulationId = testData.InsulationTests?.FirstOrDefault()?.Id ?? 0;
                 _savedNoLoadLossId = testData.NoLoadLossTests?.FirstOrDefault()?.Id ?? 0;
-                _savedLoadLossId = testData.LoadLossTests?.FirstOrDefault()?.Id ?? 0;
+                _savedLoadLossId = (hvTapAll != null
+                    ? testData.LoadLossTests?.FirstOrDefault(t => t.Tap?.ToString() == hvTapAll)
+                    : testData.LoadLossTests?.FirstOrDefault())?.Id ?? 0;
                 _savedInducedOverVoltageId = testData.InducedOverVoltageTests?.FirstOrDefault()?.Id ?? 0;
                 _savedHighVoltageId = testData.HighVoltageTests?.FirstOrDefault()?.Id ?? 0;
                 await PopulateFormWithTestData(testData);
@@ -1847,10 +1860,15 @@ namespace Transformer
             await PopulateHVGrids(testData);
         }
 
-        // Returns the tap filter when a real tap changer is active, otherwise null.
+        // Returns the LV tap filter when a tap changer is active, otherwise null.
         private string? ActiveTapFilter =>
             (!string.IsNullOrEmpty(TapChanger) && TapChanger != "NONE" && !string.IsNullOrEmpty(cmbTapLV.Text))
                 ? cmbTapLV.Text : null;
+
+        // Returns the HV tap filter when a tap changer is active, otherwise null.
+        private string? ActiveTapFilterHV =>
+            (!string.IsNullOrEmpty(TapChanger) && TapChanger != "NONE" && !string.IsNullOrEmpty(CmbTapHV.Text))
+                ? CmbTapHV.Text : null;
 
         private void PopulateLVGrids(TestData testData)
         {
@@ -1952,6 +1970,8 @@ namespace Transformer
                 }
             }
 
+            string? hvTap = ActiveTapFilterHV;
+
             if (testData.NoLoadLossTests?.Any() == true)
             {
                 var noLoadTest = testData.NoLoadLossTests.First();
@@ -2006,7 +2026,14 @@ namespace Transformer
 
             if (testData.LoadLossTests?.Any() == true)
             {
-                var loadTest = testData.LoadLossTests.First();
+                var loadTest = hvTap != null
+                    ? testData.LoadLossTests.FirstOrDefault(t => t.Tap?.ToString() == hvTap)
+                    : testData.LoadLossTests.First();
+                if (loadTest == null)
+                {
+                    txtLoadLossTap.Text = hvTap;
+                    goto skipLoadLoss;
+                }
                 // Input/config fields always restored regardless of re-test
                 int? llPtrId = loadTest.PTRatio ?? (this.transformer?.PTRatioLoadLoss != 0 ? (int?)this.transformer.PTRatioLoadLoss : null);
                 if (llPtrId.HasValue && llPtrId.Value != 0)
@@ -2043,6 +2070,7 @@ namespace Transformer
                     row.Cells[6].Value = loadTest.W2;
                 }
             }
+        skipLoadLoss:
 
             if (testData.InducedOverVoltageTests?.Any() == true)
             {
@@ -2841,41 +2869,149 @@ namespace Transformer
             finally { _isSaving = false; }
         }
 
+        /// <summary>
+        /// Per-tap Save / Update for Load Loss grid.
+        ///
+        /// Behaviour:
+        ///   • Reads the current HV tap from CmbTapHV (same source as ActiveTapFilterHV).
+        ///   • Looks up any previously saved record for THAT tap so the correct Id is used
+        ///     for an upsert (insert on first save, update on subsequent saves for same tap).
+        ///   • Each tap is stored as a separate row in the database, so saving Tap 1 never
+        ///     overwrites Tap 2 data and vice-versa.
+        ///   • Supports multi-row grids (TotalLoss = true → rows 0 & 1 for 50% / 100%).
+        /// </summary>
         private async Task SaveLoadLossTestAsync()
         {
             if (_isSaving) return;
             _isSaving = true;
             try
             {
-                var row = dgvLoadLoss.Rows[0];
-                var test = new LoadLossTest
-                {
-                    Id = _savedLoadLossId,
-                    TransformerTestId = GlobalState.BulkMainID,
-                    LotId = _currentLotId,
-                    SerialNumber = _currentSerialNumber,
-                    PTRatio = this.transformer?.PTRatioLoadLoss != 0 ? (int?)this.transformer.PTRatioLoadLoss : null,
-                    CTRatio = this.transformer?.CTRatioLoadLoss != 0 ? (int?)this.transformer.CTRatioLoadLoss : null,
-                    Tap = int.TryParse(row.Cells[0].Value?.ToString(), out var tap) ? tap : null,
-                    Freq = int.TryParse(row.Cells[1].Value?.ToString(), out var freq) ? freq : null,
-                    Temprature = decimal.TryParse(row.Cells[2].Value?.ToString(), out var temp) ? temp : 0,
-                    V = decimal.TryParse(row.Cells[3].Value?.ToString(), out var v) ? v : 0,
-                    I1 = decimal.TryParse(row.Cells[4].Value?.ToString(), out var i1) ? i1 : null,
-                    I2 = decimal.TryParse(row.Cells[5].Value?.ToString(), out var i2) ? i2 : null,
-                    I3 = decimal.TryParse(row.Cells[6].Value?.ToString(), out var i3) ? i3 : 0,
-                    W1 = decimal.TryParse(row.Cells[7].Value?.ToString(), out var w1) ? w1 : 0,
-                    W2 = decimal.TryParse(row.Cells[8].Value?.ToString(), out var w2) ? w2 : 0,
-                };
+                // ── 1. Determine current tap ──────────────────────────────────────────────
+                string currentTapText = ActiveTapFilterHV ?? GlobalState._TapNo2.ToString();
+                int currentTapInt = int.TryParse(
+                                            CmbTapHV.Visible && !string.IsNullOrEmpty(CmbTapHV.Text)
+                                                ? CmbTapHV.Text.Replace("(NOR)", "").Trim()
+                                                : GlobalState._TapNo2.ToString(),
+                                            out int parsedTap) ? parsedTap : (int)GlobalState._TapNo2;
 
-                var saved = await _testManager.SaveLoadLossAsync(GlobalState.BulkMainID, _currentLotId, _currentSerialNumber, test);
-                _savedLoadLossId = saved.Id;
-                MessageBox.Show("Load Loss Test saved successfully!", "Success", MessageBoxButtons.OK, MessageBoxIcon.Information);
+                // ── 2. Resolve the saved Id for THIS tap (0 = new insert) ─────────────
+                //      We re-query instead of trusting _savedLoadLossId because the user
+                //      may have switched taps since the last save.
+                if (_currentLotId > 0 && !string.IsNullOrEmpty(_currentSerialNumber))
+                {
+                    var existingData = await _testManager.LoadTestsByCompositeKeyAsync(
+                        GlobalState.BulkMainID, _currentLotId, _currentSerialNumber);
+
+                    _savedLoadLossId = existingData.LoadLossTests
+                        ?.FirstOrDefault(t => t.Tap?.ToString() == currentTapInt.ToString())
+                        ?.Id ?? 0;
+                }
+
+                // ── 3. Validate: at least one row with data ──────────────────────────────
+                if (dgvLoadLoss.Rows.Count == 0)
+                {
+                    ShowHvStatus("No Load Loss data to save.", Color.FromArgb(220, 38, 38));
+                    return;
+                }
+
+                // ── 4. Snapshot all grid rows on the UI thread ──────────────────────────
+                int rowCount = dgvLoadLoss.Rows.Count;
+                List<string[]> llRowData = new List<string[]>();
+                string llPtrText = "", llCtrText = "";
+
+                if (InvokeRequired)
+                {
+                    this.Invoke((Action)(() =>
+                    {
+                        rowCount = dgvLoadLoss.Rows.Count;
+                        llPtrText = txtLoadLossptr.Text;
+                        llCtrText = txtLoadLossctr.Text;
+                        for (int i = 0; i < rowCount; i++)
+                        {
+                            var cells = new string[14];
+                            for (int j = 0; j < 14 && j < dgvLoadLoss.Columns.Count; j++)
+                                cells[j] = dgvLoadLoss.Rows[i].Cells[j].Value?.ToString() ?? "";
+                            llRowData.Add(cells);
+                        }
+                    }));
+                }
+                else
+                {
+                    llPtrText = txtLoadLossptr.Text;
+                    llCtrText = txtLoadLossctr.Text;
+                    for (int i = 0; i < rowCount; i++)
+                    {
+                        var cells = new string[14];
+                        for (int j = 0; j < 14 && j < dgvLoadLoss.Columns.Count; j++)
+                            cells[j] = dgvLoadLoss.Rows[i].Cells[j].Value?.ToString() ?? "";
+                        llRowData.Add(cells);
+                    }
+                }
+
+                ShowHvStatus("Saving Load Loss...", Color.FromArgb(234, 179, 8));
+
+                // ── 5. Save each row (50% = row 0, 100% = row 1 when TotalLoss) ─────────
+                for (int k = 0; k < llRowData.Count; k++)
+                {
+                    var row = llRowData[k];
+
+                    // Id: row 0 reuses _savedLoadLossId (upsert for this tap),
+                    //     row 1+ always inserts as a new record linked to same tap.
+                    int rowId = (k == 0) ? _savedLoadLossId : 0;
+
+                    var test = new LoadLossTest
+                    {
+                        Id = rowId,
+                        TransformerTestId = GlobalState.BulkMainID,
+                        LotId = _currentLotId,
+                        SerialNumber = _currentSerialNumber,
+                        PTRatio = this.transformer?.PTRatioLoadLoss != 0
+                                               ? (int?)this.transformer.PTRatioLoadLoss : null,
+                        CTRatio = this.transformer?.CTRatioLoadLoss != 0
+                                               ? (int?)this.transformer.CTRatioLoadLoss : null,
+                        // Tap comes from the combobox, not from the grid cell (grid Col 0 = Temp/SrNo)
+                        Tap = currentTapInt,
+                        Freq = int.TryParse(txtLoadLossFreq.Text, out var freq) ? freq : null,
+                        Temprature = decimal.TryParse(row[0], out var temp) ? temp : 0,
+                        V = decimal.TryParse(row[1], out var v) ? v : 0,
+                        I1 = decimal.TryParse(row[2], out var i1) ? i1 : null,
+                        I2 = decimal.TryParse(row[3], out var i2) ? i2 : null,
+                        I3 = decimal.TryParse(row[4], out var i3) ? i3 : 0,
+                        W1 = decimal.TryParse(row[5], out var w1) ? w1 : 0,
+                        W2 = decimal.TryParse(row[6], out var w2) ? w2 : 0,
+                        W3 = decimal.TryParse(row[7], out var w3) ? w3 : 0,
+                        LoadLossAt100 = decimal.TryParse(row[8], out var ll100) ? ll100 : null,
+                        LL1At75 = decimal.TryParse(row[9], out var ll75) ? ll75 : null,
+                        Percentage50_100 = k,   // 0 = 50% row, 1 = 100% row
+                    };
+
+                    var saved = await _testManager.SaveLoadLossAsync(
+                        GlobalState.BulkMainID, _currentLotId, _currentSerialNumber, test);
+
+                    if (k == 0)
+                        _savedLoadLossId = saved.Id;   // persist upsert Id for this tap
+                }
+
+                ShowHvStatus($"Load Loss Tap {currentTapInt} Saved ✓", Color.FromArgb(34, 197, 94));
+                await Task.Delay(2500);
+                HideHvStatus();
             }
             catch (Exception ex)
             {
                 _logger.LogError("Error saving Load Loss Test", ex);
+                ShowHvStatus($"Save failed: {ex.Message}", Color.FromArgb(220, 38, 38));
+                await Task.Delay(3000);
+                HideHvStatus();
             }
             finally { _isSaving = false; }
+        }
+
+        /// <summary>
+        /// Button handler — wire this to btnSaveLoadLoss.Click in InitializeEvents or the designer.
+        /// </summary>
+        private async void btnSaveLoadLoss_Click(object sender, EventArgs e)
+        {
+            await SaveLoadLossTestAsync();
         }
 
         private async Task SaveInducedOverVoltageTestAsync()
@@ -4023,8 +4159,8 @@ namespace Transformer
                 if (CmbTapHV.Visible && !string.IsNullOrEmpty(CmbTapHV.Text))
                 {
                     string tapVal = CmbTapHV.Text;
-                    txtTapNo.Text        = tapVal;   // no-load loss tap
-                    txtLoadLossTap.Text  = tapVal;   // load loss tap
+                    txtTapNo.Text = tapVal;   // no-load loss tap
+                    txtLoadLossTap.Text = tapVal;   // load loss tap
                 }
 
                 GlobalState._TestNo2 = 0;
@@ -4199,7 +4335,7 @@ namespace Transformer
             }
         }
 
-        private void CmbTapHV_SelectedIndexChanged(object sender, EventArgs e)
+        private async void CmbTapHV_SelectedIndexChanged(object sender, EventArgs e)
         {
             try
             {
@@ -4207,22 +4343,14 @@ namespace Transformer
 
                 if (!isNormalTap)
                 {
-                    // Added By Rohini on 30-4-2018
                     GlobalState._TapNo2 = VBVal.Val(CmbTapHV.Text);
 
-                    // Handle Resistance Disable Logic
+                    // Allow all HV tests for any tap when tap changer is active
                     LVResDisable = (TapChanger != "NONE");
-
-                    // Disable various test options for non-normal taps
-                    chkAll2.Enabled = false;
-                    chkNoLoadLoss.Enabled = false;
-                    chkiov.Enabled = false;
-                    ChkHV.Enabled = false;
-
-                    // Uncheck tests
-                    chkNoLoadLoss.Checked = false;
-                    chkiov.Checked = false;
-                    ChkHV.Checked = false;
+                    chkAll2.Enabled = true;
+                    chkNoLoadLoss.Enabled = true;
+                    chkiov.Enabled = true;
+                    ChkHV.Enabled = true;
 
                     // Phase specific logic
                     if (Phase_hv == "Single")
@@ -4235,15 +4363,19 @@ namespace Transformer
                 }
                 else
                 {
-                    // Logic for Normal Tap
                     LVResDisable = false;
-
                     chkAll2.Enabled = true;
                     chkNoLoadLoss.Enabled = true;
                     chkiov.Enabled = true;
                     ChkHV.Enabled = true;
-
                     GlobalState._TapNo2 = VBVal.Val(CmbTapHV.Text);
+                }
+
+                // Reload HV grid data for the newly selected tap (per-tap data isolation)
+                if (!string.IsNullOrEmpty(TapChanger) && TapChanger != "NONE"
+                    && _currentLotId > 0 && !string.IsNullOrEmpty(_currentSerialNumber))
+                {
+                    await LoadHVTestDataAsync();
                 }
             }
             catch (Exception ex)
@@ -7006,38 +7138,42 @@ namespace Transformer
 
                 switch (e.ColumnIndex)
                 {
-                    case 2: case 3: case 4:
-                    {
-                        double hvAvg = Math.Round((CellVal(dgvindex1, 2) + CellVal(dgvindex1, 3) + CellVal(dgvindex1, 4)) / 3, 4);
-                        double min   = hvAvg - (hvAvg * windTol / 100);
-                        double max   = hvAvg + (hvAvg * windTol / 100);
-                        foreach (DataGridViewCell dgCl in dgvWindingResistance.Rows[e.RowIndex].Cells)
+                    case 2:
+                    case 3:
+                    case 4:
                         {
-                            if (dgCl.ColumnIndex is 2 or 3 or 4 &&
-                                dgCl.Value != null &&
-                                double.TryParse(dgCl.Value.ToString(), out double val))
+                            double hvAvg = Math.Round((CellVal(dgvindex1, 2) + CellVal(dgvindex1, 3) + CellVal(dgvindex1, 4)) / 3, 4);
+                            double min = hvAvg - (hvAvg * windTol / 100);
+                            double max = hvAvg + (hvAvg * windTol / 100);
+                            foreach (DataGridViewCell dgCl in dgvWindingResistance.Rows[e.RowIndex].Cells)
                             {
-                                dgCl.Style.BackColor = (val > min && val < max) ? Color.GreenYellow : Color.Red;
+                                if (dgCl.ColumnIndex is 2 or 3 or 4 &&
+                                    dgCl.Value != null &&
+                                    double.TryParse(dgCl.Value.ToString(), out double val))
+                                {
+                                    dgCl.Style.BackColor = (val > min && val < max) ? Color.GreenYellow : Color.Red;
+                                }
                             }
+                            break;
                         }
-                        break;
-                    }
-                    case 5: case 6: case 7:
-                    {
-                        double lvAvg = Math.Round((CellVal(0, 5) + CellVal(0, 6) + CellVal(0, 7)) / 3, 4);
-                        double min   = lvAvg - (lvAvg * windTol / 100);
-                        double max   = lvAvg + (lvAvg * windTol / 100);
-                        foreach (DataGridViewCell dgCl in dgvWindingResistance.Rows[e.RowIndex].Cells)
+                    case 5:
+                    case 6:
+                    case 7:
                         {
-                            if (dgCl.ColumnIndex is 5 or 6 or 7 &&
-                                dgCl.Value != null &&
-                                double.TryParse(dgCl.Value.ToString(), out double val))
+                            double lvAvg = Math.Round((CellVal(0, 5) + CellVal(0, 6) + CellVal(0, 7)) / 3, 4);
+                            double min = lvAvg - (lvAvg * windTol / 100);
+                            double max = lvAvg + (lvAvg * windTol / 100);
+                            foreach (DataGridViewCell dgCl in dgvWindingResistance.Rows[e.RowIndex].Cells)
                             {
-                                dgCl.Style.BackColor = (val > min && val < max) ? Color.GreenYellow : Color.Red;
+                                if (dgCl.ColumnIndex is 5 or 6 or 7 &&
+                                    dgCl.Value != null &&
+                                    double.TryParse(dgCl.Value.ToString(), out double val))
+                                {
+                                    dgCl.Style.BackColor = (val > min && val < max) ? Color.GreenYellow : Color.Red;
+                                }
                             }
+                            break;
                         }
-                        break;
-                    }
                 }
             }
             catch (Exception ex)
