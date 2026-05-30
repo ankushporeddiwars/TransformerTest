@@ -1759,8 +1759,13 @@ namespace Transformer
                 ClearLVGridRows();
                 if (_currentLotId == 0 || string.IsNullOrEmpty(_currentSerialNumber)) return;
                 var testData = await _testManager.LoadTestsByCompositeKeyAsync(GlobalState.BulkMainID, _currentLotId, _currentSerialNumber);
-                _savedWindingResistanceId = testData.WindingResistanceTests?.FirstOrDefault()?.Id ?? 0;
-                _savedVoltageRatioId = testData.VoltageRatioTests?.FirstOrDefault()?.Id ?? 0;
+                string? tap = ActiveTapFilter;
+                _savedWindingResistanceId = (tap != null
+                    ? testData.WindingResistanceTests?.FirstOrDefault(t => t.Tap == tap)
+                    : testData.WindingResistanceTests?.FirstOrDefault())?.Id ?? 0;
+                _savedVoltageRatioId = (tap != null
+                    ? testData.VoltageRatioTests?.FirstOrDefault(t => t.TapNumber == tap)
+                    : testData.VoltageRatioTests?.FirstOrDefault())?.Id ?? 0;
                 _savedInsulationId = testData.InsulationTests?.FirstOrDefault()?.Id ?? 0;
                 PopulateLVGrids(testData);
             }
@@ -1777,8 +1782,13 @@ namespace Transformer
                 ClearHVGridRows();
                 if (_currentLotId == 0 || string.IsNullOrEmpty(_currentSerialNumber)) return;
                 var testData = await _testManager.LoadTestsByCompositeKeyAsync(GlobalState.BulkMainID, _currentLotId, _currentSerialNumber);
-                _savedWindingResistanceId = testData.WindingResistanceTests?.FirstOrDefault()?.Id ?? 0;
-                _savedVoltageRatioId = testData.VoltageRatioTests?.FirstOrDefault()?.Id ?? 0;
+                string? tapHV = ActiveTapFilter;
+                _savedWindingResistanceId = (tapHV != null
+                    ? testData.WindingResistanceTests?.FirstOrDefault(t => t.Tap == tapHV)
+                    : testData.WindingResistanceTests?.FirstOrDefault())?.Id ?? 0;
+                _savedVoltageRatioId = (tapHV != null
+                    ? testData.VoltageRatioTests?.FirstOrDefault(t => t.TapNumber == tapHV)
+                    : testData.VoltageRatioTests?.FirstOrDefault())?.Id ?? 0;
                 _savedInsulationId = testData.InsulationTests?.FirstOrDefault()?.Id ?? 0;
                 _savedNoLoadLossId = testData.NoLoadLossTests?.FirstOrDefault()?.Id ?? 0;
                 _savedLoadLossId = testData.LoadLossTests?.FirstOrDefault()?.Id ?? 0;
@@ -1811,8 +1821,13 @@ namespace Transformer
                 ClearAllGridRows();
                 if (_currentLotId == 0 || string.IsNullOrEmpty(_currentSerialNumber)) return;
                 var testData = await _testManager.LoadTestsByCompositeKeyAsync(GlobalState.BulkMainID, _currentLotId, _currentSerialNumber);
-                _savedWindingResistanceId = testData.WindingResistanceTests?.FirstOrDefault()?.Id ?? 0;
-                _savedVoltageRatioId = testData.VoltageRatioTests?.FirstOrDefault()?.Id ?? 0;
+                string? tapAll = ActiveTapFilter;
+                _savedWindingResistanceId = (tapAll != null
+                    ? testData.WindingResistanceTests?.FirstOrDefault(t => t.Tap == tapAll)
+                    : testData.WindingResistanceTests?.FirstOrDefault())?.Id ?? 0;
+                _savedVoltageRatioId = (tapAll != null
+                    ? testData.VoltageRatioTests?.FirstOrDefault(t => t.TapNumber == tapAll)
+                    : testData.VoltageRatioTests?.FirstOrDefault())?.Id ?? 0;
                 _savedInsulationId = testData.InsulationTests?.FirstOrDefault()?.Id ?? 0;
                 _savedNoLoadLossId = testData.NoLoadLossTests?.FirstOrDefault()?.Id ?? 0;
                 _savedLoadLossId = testData.LoadLossTests?.FirstOrDefault()?.Id ?? 0;
@@ -1832,31 +1847,55 @@ namespace Transformer
             await PopulateHVGrids(testData);
         }
 
+        // Returns the tap filter when a real tap changer is active, otherwise null.
+        private string? ActiveTapFilter =>
+            (!string.IsNullOrEmpty(TapChanger) && TapChanger != "NONE" && !string.IsNullOrEmpty(cmbTapLV.Text))
+                ? cmbTapLV.Text : null;
+
         private void PopulateLVGrids(TestData testData)
         {
-            if (testData.WindingResistanceTests?.Any() == true && dgvWindingResistance.Rows.Count > 0)
+            string? tap = ActiveTapFilter;
+
+            // ── Winding Resistance ────────────────────────────────────────────
+            var wrTest = tap != null
+                ? testData.WindingResistanceTests?.FirstOrDefault(t => t.Tap == tap)
+                : testData.WindingResistanceTests?.FirstOrDefault();
+
+            if (wrTest != null && dgvWindingResistance.Rows.Count > 0)
             {
-                var windingTest = testData.WindingResistanceTests.First();
-                dgvWindingResistance.Rows[0].Cells[0].Value = windingTest.Tap;
-                dgvWindingResistance.Rows[0].Cells[1].Value = windingTest.Temperature;
-                dgvWindingResistance.Rows[0].Cells[2].Value = windingTest.HV_1U;
-                dgvWindingResistance.Rows[0].Cells[3].Value = windingTest.HV_1V;
-                dgvWindingResistance.Rows[0].Cells[4].Value = windingTest.HV_1W;
-                dgvWindingResistance.Rows[0].Cells[5].Value = windingTest.LV_1U;
-                dgvWindingResistance.Rows[0].Cells[6].Value = windingTest.LV_1V;
-                dgvWindingResistance.Rows[0].Cells[7].Value = windingTest.LV_1W;
+                dgvWindingResistance.Rows[0].Cells[0].Value = wrTest.Tap;
+                dgvWindingResistance.Rows[0].Cells[1].Value = wrTest.Temperature;
+                dgvWindingResistance.Rows[0].Cells[2].Value = wrTest.HV_1U;
+                dgvWindingResistance.Rows[0].Cells[3].Value = wrTest.HV_1V;
+                dgvWindingResistance.Rows[0].Cells[4].Value = wrTest.HV_1W;
+                dgvWindingResistance.Rows[0].Cells[5].Value = wrTest.LV_1U;
+                dgvWindingResistance.Rows[0].Cells[6].Value = wrTest.LV_1V;
+                dgvWindingResistance.Rows[0].Cells[7].Value = wrTest.LV_1W;
+            }
+            else if (tap != null && dgvWindingResistance.Rows.Count > 0)
+            {
+                // No saved data for this tap yet — show tap label only
+                dgvWindingResistance.Rows[0].Cells[0].Value = tap;
             }
 
-            if (testData.VoltageRatioTests?.Any() == true && dgvVoltageRatio.Rows.Count > 0)
+            // ── Voltage Ratio ─────────────────────────────────────────────────
+            var vrTest = tap != null
+                ? testData.VoltageRatioTests?.FirstOrDefault(t => t.TapNumber == tap)
+                : testData.VoltageRatioTests?.FirstOrDefault();
+
+            if (vrTest != null && dgvVoltageRatio.Rows.Count > 0)
             {
-                var voltageTest = testData.VoltageRatioTests.First();
-                dgvVoltageRatio.Rows[0].Cells[0].Value = voltageTest.TapNumber;
-                dgvVoltageRatio.Rows[0].Cells[1].Value = voltageTest.UV;
-                dgvVoltageRatio.Rows[0].Cells[2].Value = voltageTest.VW;
-                dgvVoltageRatio.Rows[0].Cells[3].Value = voltageTest.WU;
-                dgvVoltageRatio.Rows[0].Cells[4].Value = voltageTest.HVVoltage;
-                dgvVoltageRatio.Rows[0].Cells[5].Value = voltageTest.LVVoltage;
-                dgvVoltageRatio.Rows[0].Cells[6].Value = voltageTest.Ratio;
+                dgvVoltageRatio.Rows[0].Cells[0].Value = vrTest.TapNumber;
+                dgvVoltageRatio.Rows[0].Cells[1].Value = vrTest.UV;
+                dgvVoltageRatio.Rows[0].Cells[2].Value = vrTest.VW;
+                dgvVoltageRatio.Rows[0].Cells[3].Value = vrTest.WU;
+                dgvVoltageRatio.Rows[0].Cells[4].Value = vrTest.HVVoltage;
+                dgvVoltageRatio.Rows[0].Cells[5].Value = vrTest.LVVoltage;
+                dgvVoltageRatio.Rows[0].Cells[6].Value = vrTest.Ratio;
+            }
+            else if (tap != null && dgvVoltageRatio.Rows.Count > 0)
+            {
+                dgvVoltageRatio.Rows[0].Cells[0].Value = tap;
             }
 
             if (testData.InsulationTests?.Any() == true && dgvInsulationResistance.Rows.Count > 0)
@@ -2324,13 +2363,15 @@ namespace Transformer
                 }
 
                 // Write selected LV tap value into the first column of both test grids
-                if (cmbTapLV.Visible && !string.IsNullOrEmpty(cmbTapLV.Text))
+                string lvTapVal = !string.IsNullOrEmpty(cmbTapLV.Text)
+                    ? cmbTapLV.Text
+                    : (GlobalState._TapNo1 > 0 ? GlobalState._TapNo1.ToString() : string.Empty);
+                if (!string.IsNullOrEmpty(lvTapVal))
                 {
-                    string tapVal = cmbTapLV.Text;
                     if (dgvWindingResistance.Rows.Count > 0)
-                        dgvWindingResistance.Rows[0].Cells[0].Value = tapVal;
+                        dgvWindingResistance.Rows[0].Cells[0].Value = lvTapVal;
                     if (dgvVoltageRatio.Rows.Count > 0)
-                        dgvVoltageRatio.Rows[0].Cells[0].Value = tapVal;
+                        dgvVoltageRatio.Rows[0].Cells[0].Value = lvTapVal;
                 }
             }
             catch (Exception ex)
@@ -4001,7 +4042,7 @@ namespace Transformer
             }
         }
 
-        private void cmbTapLV_SelectedIndexChanged(object sender, EventArgs e)
+        private async void cmbTapLV_SelectedIndexChanged(object sender, EventArgs e)
         {
             try
             {
@@ -4021,21 +4062,26 @@ namespace Transformer
                 {
                     GlobalState._TapNo1 = VBVal.Val(cmbTapLV.Text);
 
-                    if (TapChanger != null)
+                    // Update tap column in test grids immediately on selection change
+                    string tapText = cmbTapLV.Text;
+                    if (dgvWindingResistance.Rows.Count > 0)
+                        dgvWindingResistance.Rows[0].Cells[0].Value = tapText;
+                    if (dgvVoltageRatio.Rows.Count > 0)
+                        dgvVoltageRatio.Rows[0].Cells[0].Value = tapText;
+
+                    // null TapChanger treated same as "NONE"
+                    if (string.IsNullOrEmpty(TapChanger) || TapChanger == "NONE")
                     {
-                        if (TapChanger != "NONE")
-                        {
-                            // Enable insulation only for Tap 3 selection
-                            bool isTap3 = VBVal.Val(cmbTapLV.Text) == 3;
-                            ChkInsulation.Enabled = isTap3;
-                            if (!isTap3)
-                                ChkInsulation.CheckState = CheckState.Unchecked;
-                        }
-                        else
-                        {
-                            ChkInsulation.Enabled = true;
-                            ChkInsulation.CheckState = CheckState.Checked;
-                        }
+                        ChkInsulation.Enabled = true;
+                        ChkInsulation.CheckState = CheckState.Checked;
+                    }
+                    else
+                    {
+                        // Enable insulation only for Tap 3 when tap changer is active
+                        bool isTap3 = VBVal.Val(cmbTapLV.Text) == 3;
+                        ChkInsulation.Enabled = isTap3;
+                        if (!isTap3)
+                            ChkInsulation.CheckState = CheckState.Unchecked;
                     }
                     if (Phase_lV == "Three")
                     {
@@ -4140,6 +4186,13 @@ namespace Transformer
                 //    grid.Rows[0].Cells[1].Value = string.Format("{0:0.0000}", DTRatedVolValue.Rows[0][1]);
                 //    grid.Rows[0].Cells[2].Value = string.Format("{0:0.0000}", DTRatedVolValue.Rows[0][2]);
                 //}
+
+                // Reload LV grid data for the newly selected tap (per-tap data isolation)
+                if (!string.IsNullOrEmpty(TapChanger) && TapChanger != "NONE"
+                    && _currentLotId > 0 && !string.IsNullOrEmpty(_currentSerialNumber))
+                {
+                    await LoadLVTestDataAsync();
+                }
             }
             catch (Exception ex)
             {
