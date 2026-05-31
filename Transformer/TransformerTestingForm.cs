@@ -2487,7 +2487,7 @@ namespace Transformer
             try
             {
                 string ptrText = "", ctrText = "", tapNoText = "", freqText = "";
-                string[] nllCells = new string[15];
+                string[] nllCells = new string[17];
                 if (InvokeRequired)
                 {
                     this.Invoke((Action)(() =>
@@ -2496,7 +2496,8 @@ namespace Transformer
                         ctrText = txtctr.Text;
                         tapNoText = txtTapNo.Text;
                         freqText = txtFrequency.Text;
-                        for (int i = 0; i < 15; i++)
+                        int colCount = Math.Min(dgvNoloadLoss.Columns.Count, 17);
+                        for (int i = 0; i < colCount; i++)
                             nllCells[i] = dgvNoloadLoss.Rows[0].Cells[i].Value?.ToString() ?? "";
                     }));
                 }
@@ -2506,9 +2507,27 @@ namespace Transformer
                     ctrText = txtctr.Text;
                     tapNoText = txtTapNo.Text;
                     freqText = txtFrequency.Text;
-                    for (int i = 0; i < 15; i++)
+                    int colCount = Math.Min(dgvNoloadLoss.Columns.Count, 17);
+                    for (int i = 0; i < colCount; i++)
                         nllCells[i] = dgvNoloadLoss.Rows[0].Cells[i].Value?.ToString() ?? "";
                 }
+
+                // Corrected loss calculation (ported from VB, 29-Oct-2020):
+                //   pc_corr = Nll / (0.5 + 0.5 * (Vrms / Vmean)^2)
+                // Cell[0]=Vms(Vrms), Cell[1]=VMean, Cell[9]=Losses(Nll)
+                double dVrms  = double.TryParse(nllCells[0], out double rVr) ? rVr : 0;
+                double dVmean = double.TryParse(nllCells[1], out double rVm) ? rVm : 0;
+                double dNll   = double.TryParse(nllCells[9], out double rNl) ? rNl : 0;
+                double pcCorr = dVmean != 0
+                    ? dNll / (0.5 + (0.5 * Math.Pow(dVrms / dVmean, 2)))
+                    : 0;
+                string pcCorrStr = pcCorr.ToString("0.0000");
+
+                // Write computed value back to grid cell[16] for display
+                if (InvokeRequired)
+                    this.Invoke((Action)(() => { if (dgvNoloadLoss.Columns.Count > 16) dgvNoloadLoss.Rows[0].Cells[16].Value = pcCorrStr; }));
+                else
+                    if (dgvNoloadLoss.Columns.Count > 16) dgvNoloadLoss.Rows[0].Cells[16].Value = pcCorrStr;
 
                 var test = new NoLoadLossTest
                 {
@@ -2521,7 +2540,7 @@ namespace Transformer
                     TapNo = int.TryParse(tapNoText, out var tapNo) ? tapNo : null,
                     Frequency = decimal.TryParse(freqText, out var freq) ? freq : null,
                     Vms = decimal.TryParse(nllCells[0], out var vms) ? vms : 0,
-                    VMean = decimal.TryParse(nllCells[1], out var vmean) ? vmean : 0,
+                    VMean = decimal.TryParse(nllCells[1], out var vmeanD) ? vmeanD : 0,
                     I1 = decimal.TryParse(nllCells[2], out var i1) ? i1 : 0,
                     I2 = decimal.TryParse(nllCells[3], out var i2) ? i2 : 0,
                     I3 = decimal.TryParse(nllCells[4], out var i3) ? i3 : 0,
@@ -2535,8 +2554,8 @@ namespace Transformer
                     Volts = float.TryParse(nllCells[12], out var vlt) ? vlt : null,
                     Current100Phase1 = float.TryParse(nllCells[13], out var cp1) ? cp1 : null,
                     Current100Phase2 = float.TryParse(nllCells[14], out var cp2) ? cp2 : null,
-                    Current100Phase3 = float.TryParse(nllCells[14], out var cp3) ? cp3 : null,
-                    PCorr = nllCells[14],
+                    Current100Phase3 = float.TryParse(nllCells[15], out var cp3) ? cp3 : null,
+                    PCorr = pcCorrStr,
                 };
                 var saved = await _testManager.SaveNoLoadLossAsync(GlobalState.BulkMainID, _currentLotId, _currentSerialNumber, test);
                 _savedNoLoadLossId = saved.Id;
@@ -2741,15 +2760,16 @@ namespace Transformer
                         Tap = (int)GlobalState._TapNo2,
                         Freq = (int)frq,
                         Temprature = (decimal)temp,
-                        V = decimal.TryParse(row[7], out var v) ? v : 0,
-                        I1 = decimal.TryParse(row[4], out var i1) ? i1 : null,
-                        I2 = decimal.TryParse(row[5], out var i2) ? i2 : null,
-                        I3 = decimal.TryParse(row[6], out var i3) ? (decimal)i3 : 0m,
+                        V = decimal.TryParse(row[4], out var v) ? v : 0,
+                        I1 = decimal.TryParse(row[1], out var i1) ? i1 : null,
+                        I2 = decimal.TryParse(row[2], out var i2) ? i2 : null,
+                        I3 = decimal.TryParse(row[3], out var i3) ? (decimal)i3 : 0m,
                         W1 = (decimal)w1val,
                         W2 = (decimal)w2val,
                         W3 = (decimal)w3val,
                         LoadLossAt100 = (decimal)cell14,
                         LL1At75 = (decimal)ll75Final,
+                        LL2At75 = (decimal)ll75,
                         TLAt100 = decimal.TryParse(row[10], out var tl100) ? tl100 : null,
                         Zamb = (decimal)varZamb,
                         Ramb = (decimal)varRamb,
@@ -2759,7 +2779,7 @@ namespace Transformer
                         Voltage1 = decimal.TryParse(row[1], out var vol1) ? vol1 : null,
                         Voltage2 = decimal.TryParse(row[12], out var vol2) ? vol2 : null,
                         Voltage3 = decimal.TryParse(row[13], out var vol3) ? vol3 : null,
-                        Percentage50_100 = k == 0 ? 50 : 100,
+                        Percentage50_100 = k,
                         Rating = (decimal)primMva,
                         RatedVolt = (decimal)primRatedVol,
                     };

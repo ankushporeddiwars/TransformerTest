@@ -973,13 +973,13 @@ namespace Transformer
             lblJobRating.Text = "Job Rating:";
             // 
             // cmbStarRating
-            //
+            // 
             cmbStarRating.DropDownStyle = ComboBoxStyle.DropDownList;
             cmbStarRating.Font = new Font("Microsoft Sans Serif", 9F, FontStyle.Bold);
             cmbStarRating.Items.AddRange(new object[] { "1 Star", "2 Star", "3 Star", "4 Star", "5 Star", "Conventional", "None" });
             cmbStarRating.Location = new Point(838, 10);
             cmbStarRating.Name = "cmbStarRating";
-            cmbStarRating.Size = new Size(99, 21);
+            cmbStarRating.Size = new Size(99, 23);
             cmbStarRating.TabIndex = 4;
             // 
             // txtJobRating
@@ -1960,28 +1960,24 @@ namespace Transformer
             // Rdo1
             // 
             Rdo1.AutoSize = true;
-            Rdo1.Checked = true;
             Rdo1.Font = new Font("Microsoft Sans Serif", 9F, FontStyle.Bold);
             Rdo1.Location = new Point(20, 21);
             Rdo1.Margin = new Padding(2, 1, 2, 1);
             Rdo1.Name = "Rdo1";
             Rdo1.Size = new Size(293, 19);
             Rdo1.TabIndex = 0;
-            Rdo1.TabStop = true;
             Rdo1.Text = "Load Loss  && %Z  based on Direct Method";
             Rdo1.UseVisualStyleBackColor = true;
             // 
             // Rdo3
             // 
             Rdo3.AutoSize = true;
-            Rdo3.Checked = true;
             Rdo3.Font = new Font("Microsoft Sans Serif", 9F, FontStyle.Bold);
             Rdo3.Location = new Point(20, 68);
             Rdo3.Margin = new Padding(2, 1, 2, 1);
             Rdo3.Name = "Rdo3";
             Rdo3.Size = new Size(270, 19);
             Rdo3.TabIndex = 0;
-            Rdo3.TabStop = true;
             Rdo3.Text = "Load Loss && %Z  based on I²R Method";
             Rdo3.UseVisualStyleBackColor = true;
             // 
@@ -1995,7 +1991,6 @@ namespace Transformer
             radioButton2.Name = "radioButton2";
             radioButton2.Size = new Size(440, 19);
             radioButton2.TabIndex = 0;
-            radioButton2.TabStop = true;
             radioButton2.Text = "Load Loss Based on I²R Method and %Z Based on Direct Method";
             radioButton2.UseVisualStyleBackColor = true;
             // 
