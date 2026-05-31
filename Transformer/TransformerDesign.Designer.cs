@@ -90,7 +90,7 @@
             cmbTemplateList = new ComboBox();
             cmbRefStandard = new ComboBox();
             lblJobRating = new Label();
-            txtStarRating = new TextBox();
+            cmbStarRating = new ComboBox();
             txtJobRating = new TextBox();
             lblStarRating = new Label();
             lblFrequency = new Label();
@@ -271,7 +271,7 @@
             pnlSecond.Controls.Add(cmbTemplateList);
             pnlSecond.Controls.Add(cmbRefStandard);
             pnlSecond.Controls.Add(lblJobRating);
-            pnlSecond.Controls.Add(txtStarRating);
+            pnlSecond.Controls.Add(cmbStarRating);
             pnlSecond.Controls.Add(txtJobRating);
             pnlSecond.Controls.Add(lblStarRating);
             pnlSecond.Controls.Add(lblFrequency);
@@ -953,15 +953,16 @@
             lblJobRating.TabIndex = 4;
             lblJobRating.Text = "Job Rating:";
             // 
-            // txtStarRating
-            // 
-            txtStarRating.Enabled = false;
-            txtStarRating.Font = new Font("Segoe UI", 9F);
-            txtStarRating.Location = new Point(1059, 10);
-            txtStarRating.Margin = new Padding(6);
-            txtStarRating.Name = "txtStarRating";
-            txtStarRating.Size = new Size(137, 23);
-            txtStarRating.TabIndex = 3;
+            // cmbStarRating
+            //
+            cmbStarRating.DropDownStyle = ComboBoxStyle.DropDownList;
+            cmbStarRating.Font = new Font("Segoe UI", 9F);
+            cmbStarRating.Items.AddRange(new object[] { "1 Star", "2 Star", "3 Star", "4 Star", "5 Star", "Conventional", "None" });
+            cmbStarRating.Location = new Point(1059, 10);
+            cmbStarRating.Margin = new Padding(6);
+            cmbStarRating.Name = "cmbStarRating";
+            cmbStarRating.Size = new Size(137, 23);
+            cmbStarRating.TabIndex = 3;
             // 
             // txtJobRating
             // 
@@ -2507,7 +2508,7 @@
         private Label lblCoolingType;
         private ComboBox cmbRefStandard;
         private Label lblJobRating;
-        private TextBox txtStarRating;
+        private ComboBox cmbStarRating;
         private TextBox txtJobRating;
         private Label lblStarRating;
         private Label lblFrequency;

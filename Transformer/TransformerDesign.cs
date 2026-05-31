@@ -493,7 +493,7 @@ namespace Transformer
                     cmbRefStandard.SelectedValue = designData.ReferenceStandard;
                     txtTemplateName.Text = designData.TemplateName;
                     txtJobRating.Text = designData.Rating.ToString();
-                    txtStarRating.Text = designData.StarRating ?? "";
+                    cmbStarRating.Text = designData.StarRating ?? "";
                     cmbFrequency.SelectedValue = (int)designData.Frequency;
                     cmbPhase.SelectedValue = designData.Phase;
                     cmbWinding.SelectedValue = designData.Winding;
@@ -623,7 +623,7 @@ namespace Transformer
                 designData.TemplateName = txtTemplateName.Text;
                 designData.ReferenceStandard = Convert.ToInt32(cmbRefStandard.SelectedValue);
                 designData.Rating = int.TryParse(txtJobRating.Text, out var rating) ? rating : 0;
-                designData.StarRating = txtStarRating.Text;
+                designData.StarRating = cmbStarRating.Text;
                 designData.Frequency = Convert.ToInt32(cmbFrequency.SelectedValue);
                 designData.Phase = Convert.ToInt32(cmbPhase.SelectedValue);
                 designData.Winding = Convert.ToInt32(cmbWinding.SelectedValue);

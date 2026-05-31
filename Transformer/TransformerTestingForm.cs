@@ -122,6 +122,7 @@ namespace Transformer
         private decimal u2dt;
         private string calratio;
         private decimal VarTolerance;
+        private string _accCritData = string.Empty;
         private double root3;
         private const string DecimalPlaces = "0.0000";
         private double HVratedCurrA;
@@ -582,6 +583,23 @@ namespace Transformer
                             calratio = (u1dt / u2dt).ToString(DecimalPlaces);
                             VarTolerance = u1dt / u2dt;
                         }
+
+                        double voltAcctCri = double.TryParse(transformer?.AcceptanceCriteriavoltageRatio, out double ac) ? ac : 0;
+                        double varTolDbl = (double)VarTolerance;
+                        double passLimit1 = varTolDbl - ((-voltAcctCri * varTolDbl) / 100);
+                        double passLimit2 = varTolDbl - ((voltAcctCri * varTolDbl) / 100);
+                        double valTolMin, valTolMax;
+                        if (passLimit1 < passLimit2)
+                        {
+                            valTolMin = passLimit1;
+                            valTolMax = passLimit2;
+                        }
+                        else
+                        {
+                            valTolMin = passLimit2;
+                            valTolMax = passLimit1;
+                        }
+                        _accCritData = valTolMin.ToString("0.00") + " TO " + valTolMax.ToString("0.00");
                     }
 
                     if (DTRatedVolValue != null && dgvVoltageRatio.Rows.Count > 0)
@@ -1225,7 +1243,7 @@ namespace Transformer
                     VPhaseInput = (headersList.Count > 0 ? headersList[0].Header2 : null) ?? string.Empty,
                     WPhaseInput = (headersList.Count > 0 ? headersList[0].Header3 : null) ?? string.Empty,
                     CalRatio = calratio ?? string.Empty,
-                    accCritData = transformer?.AcceptanceTolerence ?? string.Empty,
+                    accCritData = _accCritData,
                     Result = result,
                     VectorDetected = vectorDetectedStr
                 };
@@ -6171,7 +6189,7 @@ namespace Transformer
                                                             {
                                                                 _logger.LogInfo($"NLL: PA data valid — V1={pa.V1} C1={pa.C1} W1={pa.W1} Frq={pa.Frq}. Saving result.");
                                                                 Thread.Sleep(500);
-                                                                //SaveNLLTestResultAsync("NLL", "Pass");
+                                                                SaveNLLTestResultAsync("NLL", "Pass");
                                                                 _logger.LogInfo("NLL: SaveNLLTestResultAsync complete. Calling SaveHVNoLoadLossAsync.");
                                                                 SaveHVNoLoadLossAsync();
                                                                 _logger.LogInfo("NLL: SaveHVNoLoadLossAsync complete.");
@@ -6355,7 +6373,7 @@ namespace Transformer
                         }
                         else
                         {
-                            //SaveNLLTestResultAsync("NLL", "Fail");
+                            SaveNLLTestResultAsync("NLL", "Fail");
                             SaveHVNoLoadLossAsync();
                             _discharge_HV = false;
                             // CurrentForm1.Name = "";
@@ -6438,7 +6456,7 @@ namespace Transformer
                         hvmsgBox.BringToFront();
                     }
                 });
-                //SaveNLLTestResultAsync("NLL", "Fail");
+                SaveNLLTestResultAsync("NLL", "Fail");
                 SaveHVNoLoadLossAsync();
                 _discharge_HV = false;
                 Nllthreadcompleted = true;
@@ -6494,7 +6512,7 @@ namespace Transformer
                         var faultSvc1 = _scopeFactory?.CreateScope().ServiceProvider.GetRequiredService<FaultDataService>();
                         faultSvc1?.LogFaultAsync(GlobalState.SerialNo1, "Current", "Over Current Trip", nllRating1.ToString(), transformer?.SecondaryVoltage.ToString(), Current_U.ToString(), nllPerError1, "No Load Loss").GetAwaiter().GetResult();
                     }
-                    //SaveNLLTestResultAsync("NLL", "Fail");
+                    SaveNLLTestResultAsync("NLL", "Fail");
                     SaveHVNoLoadLossAsync();
                     //if (!hvmsgBox.Visible)
                     //{

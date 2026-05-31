@@ -117,7 +117,7 @@ namespace Transformer.Infrastructure.Repositories
                         HeaderInfo_1.MainID,
                         HeaderInfo_1.KVA,
                         HeaderInfo_1.SecondaryKVA,
-                        HeaderInfo_1.Frequency,
+                        Frq.Value Frequency,
                         T.OilQuantity,
                         WM.Value    AS WindingMaterial,
                         Con.Value   AS Conditions,
@@ -138,7 +138,8 @@ namespace Transformer.Infrastructure.Repositories
                     LEFT JOIN MasterData Typ   ON Typ.Id   = T.Type
                     LEFT JOIN MasterData Con   ON Con.Id   = T.Conditions
                     LEFT JOIN MasterData WM    ON WM.Id    = T.WindingMaterial
-                    LEFT JOIN MasterData Tap   ON Tap.Id   = T.TapChanger";
+                    LEFT JOIN MasterData Tap   ON Tap.Id   = T.TapChanger
+                    LEFT JOIN MasterData Frq ON Frq.Id = T.Frequency";
 
                 return await (await Db()).SqlQueryRaw<CustomerInfoDto>(sql,
                         new SqlParameter("@srno",   srNo),
@@ -192,6 +193,7 @@ namespace Transformer.Infrastructure.Repositories
                     FROM VoltageRatioTests
                     INNER JOIN TransformerTests T ON VoltageRatioTests.TransformerTestId = T.Id
                     JOIN Lots L ON L.MainID = T.Id
+                    JOIN LotTransformers LT ON LT.LotId =L.Id AND LT.SerialNumber=VoltageRatioTests.SerialNumber
                     CROSS JOIN dbo.FunVectorHeader_TAT(@mainId) AS FunVectorHeader_1
                     WHERE VoltageRatioTests.TransformerTestId = @mainId
                       AND VoltageRatioTests.SerialNumber      = @srno";
@@ -328,7 +330,7 @@ namespace Transformer.Infrastructure.Repositories
                         LL.CreatedDate, LL.ModifiedDate
                     FROM LoadLossTests LL
                     JOIN Lots L              ON L.MainID = LL.TransformerTestId
-                    JOIN LotTransformers LTT ON LTT.Id   = L.MainID
+                    Join LotTransformers LTT ON LTT.LotId = L.Id AND LL.SerialNumber=LTT.SerialNumber
                     WHERE LL.TransformerTestId = @mainid
                       AND LL.SerialNumber     = @srno";
 
@@ -463,13 +465,14 @@ namespace Transformer.Infrastructure.Repositories
             {
                 const string sql = @"
                     SELECT
-                        Id, TransformerTestId, Frequency, Time,
+                        IOT.Id, TransformerTestId, Frequency, Time,
                         CTRatio, PTRatio, TimeVoltageTest, HV_IOVT, LV_IOVT,
                         AppliedVoltage, CreatedDate, ModifiedDate,
-                        LotId, SerialNumber, Conclusion, Remark, Result, TapNo, TestType
-                    FROM InducedOverVoltageTests
-                    WHERE TransformerTestID = @mainid
-                      AND SerialNumber      = @srno";
+                        LotId, SerialNumber,Res.Conclusion,Res.Remark,Res.Result,Res.TapNo,Res.TestType
+                        FROM  InducedOverVoltageTests IOT
+                        Left JOIN IOVTTestResult Res ON Res.MainID=IOT.TransformerTestId AND IOT.LotId=Res.Lot AND IOT.SerialNumber=Res.Srno
+                        WHERE TransformerTestID = @mainid
+                        AND SerialNumber      = @srno";
 
                 return await (await Db()).SqlQueryRaw<InducedOverVoltageReportDto>(sql,
                         new SqlParameter("@mainid", mainId),

@@ -608,7 +608,7 @@ namespace Transformer
                 transformer.Type = Convert.ToInt32(cmbTransformerType.SelectedValue);
                 transformer.ReferenceStandard = Convert.ToInt32(cmbRefStandard.SelectedValue);
                 transformer.Rating = int.TryParse(txtJobRating.Text, out var rating) ? rating : 0;
-                transformer.StarRating = txtStarRating.Text;
+                transformer.StarRating = cmbStarRating.Text;
                 transformer.Frequency = Convert.ToDecimal(cmbFrequency.SelectedValue);
                 transformer.Phase = Convert.ToInt32(cmbPhase.SelectedValue);
                 transformer.Winding = Convert.ToInt32(cmbWinding.SelectedValue);
@@ -786,7 +786,7 @@ namespace Transformer
                 cmbTransformerType.SelectedValue = transformer.Type;
                 cmbRefStandard.SelectedValue = transformer.ReferenceStandard;
                 txtJobRating.Text = transformer.Rating.ToString();
-                txtStarRating.Text = transformer.StarRating ?? "";
+                cmbStarRating.Text = transformer.StarRating ?? "";
                 cmbFrequency.SelectedValue = (int)transformer.Frequency;
                 cmbPhase.SelectedValue = transformer.Phase;
                 cmbWinding.SelectedValue = transformer.Winding;
@@ -1276,7 +1276,7 @@ namespace Transformer
                 cmbTransformerType.SelectedValue   = t.Type;
                 cmbRefStandard.SelectedValue        = t.ReferenceStandard;
                 txtJobRating.Text                   = t.Rating > 0 ? t.Rating.ToString() : "";
-                txtStarRating.Text                  = t.StarRating ?? "";
+                cmbStarRating.Text                  = t.StarRating ?? "";
                 cmbFrequency.SelectedValue          = (int)t.Frequency;
                 cmbPhase.SelectedValue              = t.Phase;
                 if (t.Winding.HasValue)  cmbWinding.SelectedValue = t.Winding;

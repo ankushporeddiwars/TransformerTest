@@ -1,0 +1,4 @@
+﻿In this Function "WindingResistanceData" Added below Join
+	JOIN LotTransformers LT ON LT.LotId=L.Id AND C.SerialNumber=LT.SerialNumber
+
+	"SaveNLLTestResultAsync  " Enabled this logic for noload loss

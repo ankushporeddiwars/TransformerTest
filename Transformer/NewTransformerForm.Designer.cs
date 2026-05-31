@@ -76,7 +76,7 @@ namespace Transformer
             lblCoolingType = new Label();
             cmbRefStandard = new ComboBox();
             lblJobRating = new Label();
-            txtStarRating = new TextBox();
+            cmbStarRating = new ComboBox();
             txtJobRating = new TextBox();
             lblStarRating = new Label();
             lblFrequency = new Label();
@@ -359,7 +359,7 @@ namespace Transformer
             pnlSecond.Controls.Add(lblCoolingType);
             pnlSecond.Controls.Add(cmbRefStandard);
             pnlSecond.Controls.Add(lblJobRating);
-            pnlSecond.Controls.Add(txtStarRating);
+            pnlSecond.Controls.Add(cmbStarRating);
             pnlSecond.Controls.Add(txtJobRating);
             pnlSecond.Controls.Add(lblStarRating);
             pnlSecond.Controls.Add(lblFrequency);
@@ -972,15 +972,15 @@ namespace Transformer
             lblJobRating.TabIndex = 4;
             lblJobRating.Text = "Job Rating:";
             // 
-            // txtStarRating
-            // 
-            txtStarRating.BorderStyle = BorderStyle.FixedSingle;
-            txtStarRating.Enabled = false;
-            txtStarRating.Font = new Font("Microsoft Sans Serif", 9F, FontStyle.Bold);
-            txtStarRating.Location = new Point(838, 10);
-            txtStarRating.Name = "txtStarRating";
-            txtStarRating.Size = new Size(99, 21);
-            txtStarRating.TabIndex = 4;
+            // cmbStarRating
+            //
+            cmbStarRating.DropDownStyle = ComboBoxStyle.DropDownList;
+            cmbStarRating.Font = new Font("Microsoft Sans Serif", 9F, FontStyle.Bold);
+            cmbStarRating.Items.AddRange(new object[] { "1 Star", "2 Star", "3 Star", "4 Star", "5 Star", "Conventional", "None" });
+            cmbStarRating.Location = new Point(838, 10);
+            cmbStarRating.Name = "cmbStarRating";
+            cmbStarRating.Size = new Size(99, 21);
+            cmbStarRating.TabIndex = 4;
             // 
             // txtJobRating
             // 
@@ -2914,7 +2914,7 @@ namespace Transformer
         private MaterialSkin.Controls.MaterialButton btnNext;
         private MaterialSkin.Controls.MaterialButton btnClose;
         private ComboBox cmbManufacturer;
-        private TextBox txtStarRating;
+        private ComboBox cmbStarRating;
         private Button btnClear;
         private Button btngenerate;
         private TextBox txtSerialNumber;

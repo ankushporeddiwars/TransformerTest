@@ -164,8 +164,15 @@ namespace Transformer.Applications.Services
         {
             try
             {
+                var existing = (await _testService.GetIOVTTestResultsByMainIdAsync(mainId))
+                    .FirstOrDefault(r => r.Srno == srno
+                                      && r.Lot == lot
+                                      && r.TapNo == tapNo
+                                      && r.TestType == testType);
+
                 var iovtResult = new IOVTTestResult
                 {
+                    Id         = existing?.Id ?? 0,
                     MainID     = mainId,
                     Srno       = srno,
                     Lot        = lot,
