@@ -21,12 +21,15 @@ namespace Transformer
             var services = new ServiceCollection();
 
             services.AddDbContext<AppDbContext>(options =>
-                options.UseSqlServer("Server=HP;Database=TransformerDB;User Id=sa;Password=Ankush1993;TrustServerCertificate=True;MultipleActiveResultSets=True")
-                       .ConfigureWarnings(w => w.Ignore(RelationalEventId.PendingModelChangesWarning)));
+options.UseSqlServer("Server=NTL-PC138\\SQLEXPRESS;Database=TransformerDB;User Id=sa;Password=Bhopal@2026;TrustServerCertificate=True;MultipleActiveResultSets=True",
+    sql => sql.CommandTimeout(120))
+       .ConfigureWarnings(w => w.Ignore(RelationalEventId.PendingModelChangesWarning)));
+
 
             services.AddDbContextFactory<AppDbContext>(options =>
-                options.UseSqlServer("Server=HP;Database=TransformerDB;User Id=sa;Password=Ankush1993;TrustServerCertificate=True;MultipleActiveResultSets=True")
-                       .ConfigureWarnings(w => w.Ignore(RelationalEventId.PendingModelChangesWarning)));
+    options.UseSqlServer("Server=NTL-PC138\\SQLEXPRESS;Database=TransformerDB;User Id=sa;Password=Bhopal@2026;TrustServerCertificate=True;MultipleActiveResultSets=True",
+        sql => sql.CommandTimeout(120))
+           .ConfigureWarnings(w => w.Ignore(RelationalEventId.PendingModelChangesWarning)));
 
             services.AddSingleton<ILogger, FileLogger>();
 
@@ -81,11 +84,12 @@ namespace Transformer
             // Apply any pending EF Core migrations automatically on startup.
             // This ensures new tables (LLTestResult, NLLTestResult schema fix, etc.)
             // are created on every machine without a manual `dotnet ef database update`.
-            using (var scope = provider.CreateScope())
-            {
-                var db = scope.ServiceProvider.GetRequiredService<AppDbContext>();
-                db.Database.Migrate();
-            }
+            //using (var scope = provider.CreateScope())
+            //{
+            //    var db = scope.ServiceProvider.GetRequiredService<AppDbContext>();
+            //    db.Database.SetCommandTimeout(300);
+            //    db.Database.Migrate();
+            //}
 
             Application.SetHighDpiMode(HighDpiMode.PerMonitorV2);
             Application.EnableVisualStyles();

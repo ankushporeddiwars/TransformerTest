@@ -2756,10 +2756,10 @@ namespace Transformer
                         Xamb = (decimal)varx,
                         R75 = (decimal)varR75,
                         Z75 = (decimal)varZ75,
-                        Voltage1 = decimal.TryParse(row[11], out var vol1) ? vol1 : null,
+                        Voltage1 = decimal.TryParse(row[1], out var vol1) ? vol1 : null,
                         Voltage2 = decimal.TryParse(row[12], out var vol2) ? vol2 : null,
                         Voltage3 = decimal.TryParse(row[13], out var vol3) ? vol3 : null,
-                        Percentage50_100 = k,
+                        Percentage50_100 = k == 0 ? 50 : 100,
                         Rating = (decimal)primMva,
                         RatedVolt = (decimal)primRatedVol,
                     };
