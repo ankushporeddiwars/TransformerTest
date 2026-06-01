@@ -278,6 +278,18 @@ namespace Transformer.Infrastructure.Repositories
                 .FirstOrDefaultAsync();
         }
 
+        public async Task<IEnumerable<string>> GetDistinctPhasesAsync(int mainId, int lotId, string serialNo, string llkey)
+        {
+            return await _context.TrtCoolCurves
+                .Where(c => c.MainId == mainId && c.LotId == lotId && c.TrSrNo == serialNo
+                         && (string.IsNullOrEmpty(llkey) || c.LlKey == llkey)
+                         && c.Phase != null && c.Phase != "")
+                .Select(c => c.Phase!)
+                .Distinct()
+                .OrderBy(p => p)
+                .ToListAsync();
+        }
+
         public async Task<string?> GetCoolCurveWindResAsync(string serialNo, string coolC,
             string supp, string shortCircuit, string phase)
         {

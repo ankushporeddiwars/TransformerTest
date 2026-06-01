@@ -2298,6 +2298,7 @@ namespace Transformer
                     sp?.GetRequiredService<TransformerService>() ?? _transformerService,
                     sp?.GetRequiredService<LotService>() ?? _lotService,
                     reportDataService,
+                    sp?.GetRequiredService<ITemperatureRiseTestRepository>()!,
                     _logger,
                     _scopeFactory);
 

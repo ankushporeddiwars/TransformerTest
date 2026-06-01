@@ -120,6 +120,12 @@ namespace Transformer.Domain.Entities
         [StringLength(100)]
         public string ModifiedBy { get; set; } = string.Empty;
 
+        [StringLength(50)]
+        public string? SelectedPhase { get; set; }
+
+        [StringLength(50)]
+        public string? SelectedWinding { get; set; }
+
         // Image upload fields
         [StringLength(260)]
         public string? FileName { get; set; }

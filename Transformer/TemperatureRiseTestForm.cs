@@ -812,6 +812,14 @@ namespace Transformer
             if (header.TestDate != default)
                 dtpDate.Value = header.TestDate;
 
+            if (!string.IsNullOrEmpty(header.SelectedWinding))
+                CmbWind.Text = header.SelectedWinding;
+            if (!string.IsNullOrEmpty(header.SelectedPhase))
+            {
+                Opt1.Checked = header.SelectedPhase == Opt1.Text;
+                Opt2.Checked = header.SelectedPhase == Opt2.Text;
+                Opt3.Checked = header.SelectedPhase == Opt3.Text;
+            }
             chkTestPassed.Checked = header.TestPassed;
             chkAccCriteria.Checked = header.AcceptanceCheck;
             txtAcceptance.Text = header.AcceptanceCriteria ?? string.Empty;
@@ -1331,6 +1339,11 @@ namespace Transformer
             //header.HasWaterCooling = chkWater.Checked; // chkWater hidden — defaults to false
             //header.HasNoCooler = ChkNoCooler.Checked; // ChkNoCooler hidden — defaults to false
             header.HasNoCooler = false;
+            header.SelectedPhase   = Opt1.Checked ? Opt1.Text
+                                   : Opt2.Checked ? Opt2.Text
+                                   : Opt3.Checked ? Opt3.Text
+                                   : string.Empty;
+            header.SelectedWinding = CmbWind.Text.Trim();
             header.TestPassed = chkTestPassed.Checked;
             header.AcceptanceCheck = chkAccCriteria.Checked;
             header.AcceptanceCriteria = txtAcceptance.Text.Trim();

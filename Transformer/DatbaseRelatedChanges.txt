@@ -115,3 +115,28 @@ END
 -- Mark as applied so EF doesn't try to run it again
 INSERT INTO [__EFMigrationsHistory] ([MigrationId], [ProductVersion])
 VALUES ('20260520100000_FixResultTables', '9.0.10');
+
+
+
+=======================================
+-- SelectedPhase and SelectedWinding columns for TemperatureRiseTests
+-- Safe to run multiple times — checks before adding
+
+IF NOT EXISTS (
+    SELECT 1 FROM INFORMATION_SCHEMA.COLUMNS
+    WHERE TABLE_NAME = 'TemperatureRiseTests'
+      AND COLUMN_NAME = 'SelectedPhase')
+    ALTER TABLE TemperatureRiseTests ADD SelectedPhase NVARCHAR(50) NULL;
+
+IF NOT EXISTS (
+    SELECT 1 FROM INFORMATION_SCHEMA.COLUMNS
+    WHERE TABLE_NAME = 'TemperatureRiseTests'
+      AND COLUMN_NAME = 'SelectedWinding')
+    ALTER TABLE TemperatureRiseTests ADD SelectedWinding NVARCHAR(50) NULL;
+
+-- Mark migration as applied so EF does not try to run it again
+IF NOT EXISTS (
+    SELECT 1 FROM __EFMigrationsHistory
+    WHERE MigrationId = '20260601120000_AddTrtSelectedPhaseWinding')
+    INSERT INTO __EFMigrationsHistory (MigrationId, ProductVersion)
+    VALUES ('20260601120000_AddTrtSelectedPhaseWinding', '8.0.0');

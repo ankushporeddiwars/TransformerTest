@@ -610,6 +610,7 @@ namespace Transformer
                 sp.GetRequiredService<TransformerService>(),
                 sp.GetRequiredService<LotService>(),
                 sp.GetRequiredService<ReportDataService>(),
+                sp.GetRequiredService<ITemperatureRiseTestRepository>(),
                 _logger,
                 _serviceProvider.GetRequiredService<IServiceScopeFactory>());
             form.FormClosed += (s, e) => scope.Dispose();

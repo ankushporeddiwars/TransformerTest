@@ -468,7 +468,7 @@ namespace Transformer.Infrastructure.Repositories
                         IOT.Id, TransformerTestId, Frequency, Time,
                         CTRatio, PTRatio, TimeVoltageTest, HV_IOVT, LV_IOVT,
                         AppliedVoltage, CreatedDate, ModifiedDate,
-                        LotId, SerialNumber,Res.Conclusion,Res.Remark,Res.Result,Res.TapNo,Res.TestType
+                        LotId, SerialNumber,Res.Conclusion,Res.Remark,Res.Result,CAST(Res.TapNo AS NVARCHAR(50)) AS TapNo,Res.TestType
                         FROM  InducedOverVoltageTests IOT
                         Left JOIN IOVTTestResult Res ON Res.MainID=IOT.TransformerTestId AND IOT.LotId=Res.Lot AND IOT.SerialNumber=Res.Srno
                         WHERE TransformerTestID = @mainid

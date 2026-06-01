@@ -28,7 +28,7 @@ namespace Transformer.Applications.DTOs
         public int       MainID             { get; set; }
         public decimal   KVA                { get; set; }
         public decimal   SecondaryKVA       { get; set; }
-        public decimal   Frequency          { get; set; }
+        public string?   Frequency          { get; set; }
         public string?   OilQuantity        { get; set; }
         public string?   WindingMaterial    { get; set; }
         public string?   Conditions         { get; set; }

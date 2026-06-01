@@ -53,9 +53,16 @@ namespace Transformer
                         reportViewer.LocalReport.LoadSubreportDefinition(subName, stream);
                     }
 
-                    // Set parameters after all definitions are loaded so they are not reset
+                    // Set only parameters the report actually defines — unknown names throw
                     if (_parameters?.Any() == true)
-                        reportViewer.LocalReport.SetParameters(_parameters);
+                    {
+                        var defined = reportViewer.LocalReport.GetParameters()
+                                          .Select(p => p.Name)
+                                          .ToHashSet(StringComparer.OrdinalIgnoreCase);
+                        var valid = _parameters.Where(p => defined.Contains(p.Name)).ToList();
+                        if (valid.Count > 0)
+                            reportViewer.LocalReport.SetParameters(valid);
+                    }
 
                     reportViewer.SetDisplayMode(DisplayMode.PrintLayout);
                     reportViewer.ZoomMode    = ZoomMode.Percent;
