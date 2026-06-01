@@ -864,9 +864,9 @@ namespace Transformer.Infrastructure.Repositories
             try
             {
                 const string sql = @"
-                    SELECT coolc  AS CoolC,
-                           image  AS Image,
-                           'KVA'  AS RatingUnit
+                    SELECT coolc,
+                           image,
+                           'KVA' AS RatingUnit
                     FROM   Trt_image
                     WHERE  trsrno = @srno AND phase = @phase";
 
@@ -883,20 +883,20 @@ namespace Transformer.Infrastructure.Repositories
             try
             {
                 const string sql = @"
-                    SELECT c.sec       AS Mva,
-                           c.res       AS Vector,
-                           c.ex_res    AS Cooling,
-                           c.tnote     AS Hv,
-                           c.trsrno    AS TrSrNo,
-                           c.coolc     AS CoolC,
-                           c.ll_key    AS LlKey,
-                           c.cool_type AS CoolType,
-                           c.curr      AS Curr,
-                           c.volt      AS Volt,
-                           c.rindex    AS RIndex,
-                           c.phase     AS Phase,
-                           c.cool_unit AS CoolUnit,
-                           i.image     AS Image
+                    SELECT c.sec       AS mva,
+                           c.res       AS vector,
+                           c.ex_res    AS cooling,
+                           c.tnote     AS hv,
+                           c.trsrno,
+                           c.coolc,
+                           c.ll_key,
+                           c.cool_type,
+                           c.curr,
+                           c.volt,
+                           c.rindex,
+                           c.phase,
+                           c.cool_unit,
+                           i.image
                     FROM   dbo.trt_cool_curve c
                     LEFT JOIN Trt_image i
                            ON  i.trsrno = c.trsrno
@@ -940,11 +940,11 @@ namespace Transformer.Infrastructure.Repositories
             try
             {
                 const string sql = @"
-                    SELECT d.F1,  d.F2,  d.F3,  d.F4,  d.F5,
-                           d.F6,  d.F7,  d.F8,  d.F9,
-                           h.totr AS Totr, h.mwtr AS Mwtr, h.hstr AS Hstr,
-                           h.h1   AS H1,  h.h2   AS H2,  h.h3   AS H3,
-                           h.h4   AS H4,  h.h5   AS H5,  h.h6   AS H6
+                    SELECT d.F1, d.F2, d.F3, d.F4, d.F5,
+                           d.F6, d.F7, d.F8, d.F9,
+                           h.totr, h.mwtr, h.hstr,
+                           h.h1,   h.h2,   h.h3,
+                           h.h4,   h.h5,   h.h6
                     FROM   temp_trt_det    d
                     INNER JOIN temp_trt_header h
                            ON  h.trsrno = d.trsrno

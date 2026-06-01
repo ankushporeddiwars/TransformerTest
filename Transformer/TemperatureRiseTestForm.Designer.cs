@@ -3303,7 +3303,7 @@ namespace Transformer
             panel5.Controls.Add(BtnGraph2);
             panel5.Controls.Add(BtnSave2);
             panel5.Controls.Add(BtnPrint2);
-            panel5.Location = new Point(86, 549);
+            panel5.Location = new Point(86, 555);
             panel5.Name = "panel5";
             panel5.Size = new Size(932, 36);
             panel5.TabIndex = 26;
@@ -3560,7 +3560,7 @@ namespace Transformer
             grpHeader2.Controls.Add(label1_19);
             grpHeader2.Location = new Point(6, 6);
             grpHeader2.Name = "grpHeader2";
-            grpHeader2.Size = new Size(973, 68);
+            grpHeader2.Size = new Size(1174, 68);
             grpHeader2.TabIndex = 0;
             grpHeader2.TabStop = false;
             grpHeader2.Text = "Resistance Measurement Settings";
@@ -3780,7 +3780,7 @@ namespace Transformer
             dgTrt2.RowHeadersVisible = false;
             dgTrt2.RowHeadersWidth = 82;
             dgTrt2.SelectionMode = DataGridViewSelectionMode.CellSelect;
-            dgTrt2.Size = new Size(588, 394);
+            dgTrt2.Size = new Size(588, 450);
             dgTrt2.TabIndex = 1;
             // 
             // Column61

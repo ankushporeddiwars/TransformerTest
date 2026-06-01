@@ -447,6 +447,10 @@ namespace Transformer
             grpMain.Text = "";
 
             SetInputBackColorRecursive(this);
+
+            pbGraph.BackColor          = Color.White;
+            chart1.BackColor           = Color.White;
+            _SSTab1_TabPage1.BackColor = Color.White;
         }
 
         private static void SetFontRecursive(Control parent, float size)
@@ -8391,6 +8395,7 @@ namespace Transformer
                 {
                     new("srno",   srNo),
                     new("mainid", mainId.ToString()),
+                    new("lotid", "11"),
                     new("phase",  phase),
                     new("llkey",  llKey),
                 };
