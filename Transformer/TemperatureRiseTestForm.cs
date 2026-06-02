@@ -637,7 +637,7 @@ namespace Transformer
                     options.Add(wdg2 + "+" + wdg3);
             }
 
-            if (_transformerTest?.Type == 13) options.Add("RE");
+            if (_transformerTest?.Type == 13) options.Add("Winding Resistance");
             return options;
         }
 
@@ -3761,8 +3761,6 @@ namespace Transformer
         private void TemperatureRiseTestForm_Load(object sender, EventArgs e)
         {
             LoadAllTransformersAsync();
-            var instrumentSettings = _instrumentSettingsService.GetAllInstrumentSettingsAsync();
-            //var activeInstrument = instrumentSettings.FirstOrDefault(x => x.IsEnabled && x.InstrumentType == "RE");
         }
 
         private async Task InitializeFormDataAsync()
@@ -8675,10 +8673,10 @@ namespace Transformer
 
                 if (ResStarted)
                 {
-                    var reInstrument = _allInstruments.FirstOrDefault(i => i.InstrumentType == "RE" && i.IsEnabled);
+                    var reInstrument = _allInstruments.FirstOrDefault(i => i.InstrumentType == "Winding Resistance" && i.IsEnabled);
                     int instid = reInstrument?.Id ?? 0;
 
-                    if (instid == 34) // Motwane / XWRM
+                    if (instid == 2) // Motwane / XWRM
                     {
                         RES.senddata("READDATA"); // internally calls objXWRM.GetLatestReading(); data1=CH1, data2=CH2
                         Thread.Sleep(100);
@@ -8688,73 +8686,6 @@ namespace Transformer
                         {
                             string wdg2Unit = CmbUnit.Text;
                             resistance1 = ParseXwrmReadingWithTargetUnit(RES.ResistanceCH2, wdg2Unit);
-                        }
-                    }
-                    else if (instid == 53) // Tettex 2293
-                    {
-                        // TODO: Tettex 2293 emergency-stop/error check and HR:Data? reading
-                        // requires RES.Meter.IsEmergencyStoped / IsAnyError / SendReadData
-                        // which are not yet exposed by the ResistanceMeter wrapper.
-                        // Implement when RES.Meter is surfaced as a public property.
-                    }
-                    else // Sivananda (22) / Raytech (30, 43)
-                    {
-                        int slashCount = cmbWinding.Text.Count(c => c == '/');
-                        var (wdg1, wdg2, wdg3) = GetWindingDescriptions();
-                        bool isOhms = CmbUnit.Text == "Ohms";
-
-                        if (cmbWinding.Text.Contains(wdg1) && slashCount == 0)
-                        {
-                            if (instid == 22) RES.senddata("READDATA");
-                            else { RES.senddata("GETSTATE"); Thread.Sleep(800); }
-                            Thread.Sleep(300);
-                            if (RES.STATE?.Split(' ')[0] == "2")
-                            {
-                                RES.senddata("GETRESULT");
-                                Thread.Sleep(400);
-                                resistance = ParseResistanceCH(RES.ResistanceCH1, isOhms);
-                            }
-                        }
-                        else if (cmbWinding.Text.Contains(wdg2) && slashCount == 0)
-                        {
-                            if (instid == 22) RES.senddata("READDATA");
-                            else { RES.senddata("GETSTATE"); Thread.Sleep(400); }
-                            Thread.Sleep(300);
-                            var stateToken = RES.STATE?.Split(' ');
-                            if (stateToken?.Length > 0 && stateToken[0] == "2")
-                            {
-                                RES.senddata("GETRESULT");
-                                Thread.Sleep(800);
-                                resistance = ParseResistanceCH(RES.ResistanceCH1, isOhms);
-                            }
-                        }
-                        else if (cmbWinding.Text.Contains(wdg3) && slashCount == 0)
-                        {
-                            if (instid == 22) RES.senddata("READDATA");
-                            else { RES.senddata("GETSTATE"); Thread.Sleep(400); }
-                            Thread.Sleep(300);
-                            var stateToken = RES.STATE?.Split(' ');
-                            if (stateToken?.Length > 0 && stateToken[0] == "2")
-                            {
-                                RES.senddata("GETRESULT");
-                                Thread.Sleep(800);
-                                resistance = ParseResistanceCH(RES.ResistanceCH1, isOhms);
-                            }
-                        }
-                        else if (slashCount >= 1)
-                        {
-                            if (instid == 22) RES.senddata("READDATA");
-                            else { RES.senddata("GETSTATE"); Thread.Sleep(400); }
-                            Thread.Sleep(500);
-                            var stateToken = RES.STATE?.Split(' ');
-                            if (stateToken?.Length > 0 && stateToken[0] == "2")
-                            {
-                                RES.senddata("GETRESULT");
-                                Thread.Sleep(800);
-                                resistance = ParseResistanceCH(RES.ResistanceCH1, isOhms);
-                                resistance1 = ParseResistanceCH(RES.ResistanceCH2, isOhms);
-                                // ResistanceCH3 is not defined in ResistanceMeter — resistance2 stays 0
-                            }
                         }
                     }
                 }
@@ -8851,22 +8782,15 @@ namespace Transformer
 
                 // autotrolley=True branch is always False — skipped entirely
 
-                var reInstrument = _allInstruments.FirstOrDefault(i => i.InstrumentType == "RE" && i.IsEnabled);
+                var reInstrument = _allInstruments.FirstOrDefault(i => i.InstrumentType == "Winding Resistance" && i.IsEnabled);
                 int instid = reInstrument?.Id ?? 0;
 
-                if (instid == 34) // Motwane / XWRM
+                if (instid == 2) // Motwane / XWRM
                 {
                     ResStarted = false;
                     RES?.senddata("STOP"); // internally calls objXWRM.SetTestOFF() + DisconnectCon()
                 }
-                else if (instid == 53) // Tettex 2293
-                {
-                    ResStarted = false;
-                    // TODO: RES.Meter.SendData("REN") / "Meas:Stop" / "RemoteToLocal" / "GTL"
-                    //       and RES.Meter.Disconnect() — not yet exposed by ResistanceMeter wrapper
-                    RES = null;
-                }
-                else // Sivananda (22) / Raytech (30, 43)
+                else
                 {
                     RES?.senddata("STOP");
                     Thread.Sleep(1500);
@@ -8931,11 +8855,9 @@ namespace Transformer
                             return;
                         }
 
-                        //var objXWRM = new XAppDLL.AccessXWRM();
-                        //objXWRM.ConnectPortName = "COM2";
-                        //objXWRM.ConnectCon();
                         string strcon = UtilityClass.GetConfig("ConnectionString");
                         var con2 = new Microsoft.Data.SqlClient.SqlConnection(strcon);
+
                         if (RES == null) RES = new ResistanceMeter(con2);
 
                         if (CmbResCh1.Items.Count == 0)
@@ -8959,9 +8881,7 @@ namespace Transformer
                         pnlHVLVConnection.Visible = isDualWinding;
                         PnlMotwane.Visible = true;
 
-                        RES.senddata("Res:Set:HR ON");
-                        RES.senddata("Res:Set:Interval " + intervalSec);
-                        RES.senddata("SET_RANGE");
+
                         Timer2.Interval = intervalSec * 1000;
                         Timer2_Tick(sender, new EventArgs());
                         Timer2.Enabled = true;
@@ -9132,119 +9052,17 @@ namespace Transformer
                 list.Add("BtnOkAutoWind_Click");
 
                 var reInstrument = _allInstruments
-                    .FirstOrDefault(i => i.InstrumentType == "RE" && i.IsEnabled);
+                    .FirstOrDefault(i => i.InstrumentType == "Winding Resistance" && i.IsEnabled);
 
                 if (reInstrument != null)
                 {
                     int instid = reInstrument.Id;
                     switch (instid)
                     {
-                        case 30:
-                        case 43: // Raytech
-                            if (RES == null)
-                                RES = new ResistanceMeter(Con);
-                            RES.senddata(cmbWinding.Text.Split('/').Length > 2 ? "REMOTE2" : "REMOTE1");
-                            Thread.Sleep(1500);
-                            RES.senddata("Current", CmbCurrent.Text);
-                            Thread.Sleep(1500);
-                            RES.senddata("START");
-                            Thread.Sleep(1500);
-                            ResStarted = true;
-                            break;
-
-                        case 22:
-                            RES = new ResistanceMeter(Con);
-                            RES.senddata("ACK");
-                            Thread.Sleep(200);
-                            RES.senddata(CmbCurrent.Text);
-                            Thread.Sleep(200);
-                            RES.senddata("START");
-                            ResStarted = true;
-                            break;
-
-                        case 34:
+                        case 2:
                             if (RES == null)
                                 RES = new ResistanceMeter(Con);
                             RES.senddata("SET_RANGE", $"{CmbCurrent.Text}-{CmbResCh1.Text}");
-                            ResStarted = true;
-                            break;
-
-                        case 53:
-                            string wdg1 = _transformerTest?.PrimaryOne ?? string.Empty;
-                            string wdg2 = _transformerTest?.SecondaryOne ?? string.Empty;
-                            string wdg3 = _transformerTest?.SecondaryTwo ?? string.Empty;
-
-                            if (cmbWinding.Text.Contains("/"))
-                            {
-                                if (cmbHVConnection.Text == "") cmbHVConnection.DroppedDown = true;
-                                else if (cmbLVConnection.Text == "") cmbLVConnection.DroppedDown = true;
-
-                                if (cmbWinding.Text == wdg1 + "/" + wdg2 || cmbWinding.Text == wdg1 + "/" + wdg3)
-                                {
-                                    string lvtv = cmbWinding.Text.Trim().Split('/')[1] == wdg2 ? "LV" : "TV";
-                                    string connP = (_transformerTest?.lblPrim ?? string.Empty).ToLower();
-                                    string connS = (lvtv == "LV"
-                                        ? _transformerTest?.lblSecondary
-                                        : string.Empty).ToLower();
-
-                                    string ynMode;
-                                    if (connP.Contains("delta") && connS.Contains("star"))
-                                        ynMode = cmbLVConnection.Text == "Ph - Ph" ? "PhPh" : "PhNe";
-                                    else if (connP.Contains("star") && connS.Contains("delta"))
-                                        ynMode = cmbHVConnection.Text == "Ph - Ph" ? "PhPh" : "PhNe";
-                                    else if (connP.Contains("delta") && connS.Contains("delta"))
-                                        ynMode = cmbHVConnection.Text == "Ph - Ph" ? "PhPh" : "PhNe";
-                                    else
-                                        ynMode = cmbLVConnection.Text == "Ph - Ph" ? "PhPh" : "PhNe";
-
-                                    RES.senddata("Res:Set:YNMode " + ynMode);
-                                    RES.senddata("Res:Set:Current HV," + CmbResCh1.Text.Trim());
-
-                                    if (lvtv == "LV")
-                                    {
-                                        RES.senddata("Res:Set:Current LV," + CmbResCH2.Text.Trim());
-                                        RES.senddata("Res:Set:Winding:Select HV-LV");
-                                    }
-                                    else
-                                    {
-                                        RES.senddata("Res:Set:Current TV," + CmbResCH2.Text.Trim());
-                                        RES.senddata("Res:Set:Winding:Select HV-TV");
-                                    }
-
-                                    RES.senddata("RemoteToLocal");
-                                    RES.senddata("Meas:Continue");
-                                }
-                            }
-                            else
-                            {
-                                string hvlvtv =
-                                    cmbWinding.Text == wdg1 ? "HV" :
-                                    cmbWinding.Text == wdg2 ? "LV" :
-                                    cmbWinding.Text == wdg3 ? "TV" : "";
-
-                                if (hvlvtv == "HV")
-                                {
-                                    RES.senddata("Res:Set:Winding:Select HV-LV");
-                                    RES.senddata("Res:Set:Current HV," + CmbResCh1.Text.Trim());
-                                    RES.senddata("Res:Set:YNMode " + (cmbHVConnection.Text == "Ph - Ph" ? "PhPh" : "PhNe"));
-                                }
-                                else if (hvlvtv == "LV")
-                                {
-                                    RES.senddata("Res:Set:Winding:Select HV-LV");
-                                    RES.senddata("Res:Set:Current LV," + CmbResCH2.Text.Trim());
-                                    RES.senddata("Res:Set:YNMode " + (cmbLVConnection.Text == "Ph - Ph" ? "PhPh" : "PhNe"));
-                                }
-                                else if (hvlvtv == "TV")
-                                {
-                                    RES.senddata("Res:Set:Winding:Select HV-TV");
-                                    RES.senddata("Res:Set:Current TV," + CmbResCH2.Text.Trim());
-                                    RES.senddata("Res:Set:YNMode " + (cmbLVConnection.Text == "Ph - Ph" ? "PhPh" : "PhNe"));
-                                }
-
-                                RES.senddata("RemoteToLocal");
-                                RES.senddata("Meas:Continue");
-                            }
-                            index = 1;
                             ResStarted = true;
                             break;
                     }
@@ -9266,7 +9084,7 @@ namespace Transformer
                 list.Add("BtnCancelAutoWind_Click");
 
                 var reInstrument = _allInstruments
-                    .FirstOrDefault(i => i.InstrumentType == "RE" && i.IsEnabled);
+                    .FirstOrDefault(i => i.InstrumentType == "Winding Resistance" && i.IsEnabled);
 
                 if (reInstrument != null && reInstrument.Id != 34)
                 {

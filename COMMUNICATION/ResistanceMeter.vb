@@ -28,7 +28,7 @@ Public Class ResistanceMeter
                         objXWRM.SetTestOFF()
                     End If
                 Else
-                    objXWRM.ConnectPortName = "COM2"
+                    objXWRM.ConnectPortName = DTSettings.Rows(0)("ComPort")
                     objXWRM.ConnectCon()
                 End If
             Case Else
@@ -138,7 +138,7 @@ AcqAgain:
                         Return IIf(data1.Split(",")(2) = "", 0.0, data1.Split(",")(2))
                     End If
                 End If
-            ElseIf instid = 34 Then
+            ElseIf instid = 2 Then
                 If data1 = Nothing Then
                     Return ""
                 Else
@@ -164,7 +164,7 @@ AcqAgain:
                         Return IIf(data1.Split(",")(2) = "", 0.0, data1.Split(",")(2))
                     End If
                 End If
-            ElseIf instid = 34 Then
+            ElseIf instid = 2 Then
                 Return If(data2, "")
             End If
         End Get
@@ -172,31 +172,7 @@ AcqAgain:
     End Property
     Public Sub senddata(ByVal msg As String, Optional ByVal _curr As String = "")
         Try
-            If instid = 22 Then
-                If Not msg = "" Then
-                    If MSComm1.IsOpen = False Then
-                        MSComm1.Open()
-                    Else
-                        MSComm1.Write(HT(msg))
-                        If msg = "READDATA" Then
-                            Threading.Thread.Sleep(1000)
-                            data1 = MSComm1.ReadExisting
-                        End If
-                    End If
-                End If
-            ElseIf instid = 30 Then
-                If Not msg = "" Then
-                    If MSComm1.IsOpen = False Then
-                        MSComm1.Open()
-                    Else
-                        If Not _curr = "" Then
-                            MSComm1.Write(hT_RAYTECH(msg) & " " & _curr & vbCrLf)
-                        Else
-                            MSComm1.Write(Trim(hT_RAYTECH(msg)) & vbCrLf)
-                        End If
-                    End If
-                End If
-            ElseIf instid = 2 Then
+            If instid = 2 Then
                 If objXWRM.IsConnected = False Then
                     Threading.Thread.Sleep(2000)
                     objXWRM.ConnectCon()
