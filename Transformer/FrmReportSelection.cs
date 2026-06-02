@@ -184,17 +184,18 @@ namespace Transformer
                 var trt3Ds5Task = _reportDataService.GetTrt3DataSet5Async(_selectedMainId, _selectedSerialNo);
                 var trt3CpTask = _reportDataService.GetTrt3ControlPanelAsync();
                 var trt3Ds8Task = _reportDataService.GetTrt3DataSet8Async(_selectedMainId);
-                var rcDs1Task = _reportDataService.GetResistCurveDs1Async(_selectedSerialNo, _selectedPhase);
-                var rcDs5Task = _reportDataService.GetResistCurveDs5Async(_selectedMainId, _selectedSerialNo, _selectedPhase, _selectedTestKey);
-                var rcDs10Task = _reportDataService.GetResistCurveDs10Async(_selectedMainId);
-                var trtDetDs1Task = _reportDataService.GetTrtDetHeaderDs1Async(_selectedMainId, _selectedLotId, _selectedSerialNo, _selectedTestKey);
-                var trtDetCpTask = _reportDataService.GetTrtDetHeaderControlPanelAsync();
+                var rcDs1Task      = _reportDataService.GetResistCurveDs1Async(_selectedSerialNo, _selectedPhase);
+                var rcDs5Task      = _reportDataService.GetResistCurveDs5Async(_selectedMainId, _selectedSerialNo, _selectedPhase, _selectedTestKey);
+                var rcDs10Task     = _reportDataService.GetResistCurveDs10Async(_selectedMainId);
+                var trtDetDs1Task  = _reportDataService.GetTrtDetHeaderDs1Async(_selectedMainId, _selectedLotId, _selectedSerialNo, _selectedTestKey);
+                var trtDetCpTask   = _reportDataService.GetTrtDetHeaderControlPanelAsync();
+                var subreportCountTask = _reportDataService.GetSubreportCountsAsync(_selectedMainId, _selectedLotId, _selectedSerialNo, _selectedTestKey, _selectedPhase);
                 await Task.WhenAll(ciTask, rhTask, wrTask, phaseTask, panelTask, vrTask, insTask,
                                    nllTask, nllListTask, llTask, llTTask, tlrTask, ceTask, cerTask,
                                    hvTask, hvRTask, iovTask, rptVec2Task, tatDs1Task, tatDs2Task, tatDs3Task,
                                    trt3Ds1Task, trt3Ds5Task, trt3CpTask, trt3Ds8Task,
                                    rcDs1Task, rcDs5Task, rcDs10Task,
-                                   trtDetDs1Task, trtDetCpTask);
+                                   trtDetDs1Task, trtDetCpTask, subreportCountTask);
 
                 _cache = await LoadSubReportDataAsync(_selectedMainId, _selectedSerialNo);
                 _cache.CustomerInfoDto = ciTask.Result.ToList();
@@ -237,12 +238,16 @@ namespace Transformer
                 _cache.TrtDetControlPanel = trtDetCpTask.Result != null
                                              ? new[] { trtDetCpTask.Result }.ToList()
                                              : new();
+                _cache.SubreportCounts     = subreportCountTask.Result != null
+                                             ? new[] { subreportCountTask.Result }.ToList()
+                                             : new();
 
                 var dataSources = new List<ReportDataSource>
                 {
-                    new ReportDataSource("DataSet1", _cache.TATDataSet1),
-                    new ReportDataSource("DataSet2", _cache.TATDataSet2),
-                    new ReportDataSource("DataSet3", _cache.TATDataSet3)
+                    new ReportDataSource("DataSet1",           _cache.TATDataSet1),
+                    new ReportDataSource("DataSet2",           _cache.TATDataSet2),
+                    new ReportDataSource("DataSet3",           _cache.TATDataSet3),
+                    new ReportDataSource("DS_SubreportCounts", _cache.SubreportCounts),
                 };
                 if (string.IsNullOrEmpty(_selectedPhase))
                     _selectedPhase = "0";
@@ -495,5 +500,7 @@ namespace Transformer
         public List<Applications.DTOs.TrtDetHeaderDs1Dto> TrtDetDs1 { get; set; } = new();
         public List<Applications.DTOs.TrtDetHeaderControlPanelDto> TrtDetControlPanel { get; set; } = new();
 
+        // subreport visibility counts
+        public List<Applications.DTOs.SubreportCountDto> SubreportCounts { get; set; } = new();
     }
 }

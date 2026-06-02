@@ -60,4 +60,11 @@ namespace Transformer.Applications.DTOs
     {
         public DateTime? CreatedDate { get; set; }
     }
+
+    public class SubreportCountDto
+    {
+        public int trt_det_count    { get; set; }
+        public int trt3_count       { get; set; }
+        public int resistcurve_count { get; set; }
+    }
 }

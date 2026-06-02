@@ -978,5 +978,46 @@ namespace Transformer.Infrastructure.Repositories
             }
             catch (Exception ex) { _logger.LogError("GetTrtDetHeaderControlPanelAsync failed", ex); throw; }
         }
+
+        public async Task<SubreportCountDto> GetSubreportCountsAsync(int mainId, int lotId, string srNo, string llKey, string phase)
+        {
+            try
+            {
+                const string sql = @"
+                    SELECT
+                        (SELECT COUNT(*)
+                         FROM   temp_trt_det d
+                         INNER JOIN temp_trt_header h
+                                ON  d.trsrno = h.trsrno AND d.workno = h.ll_key
+                         WHERE  h.trsrno = @srno AND h.MainId = @mainid
+                           AND  h.LotId  = @lotid AND h.ll_key = @llkey
+                        ) AS trt_det_count,
+
+                        (SELECT COUNT(*)
+                         FROM   temp_trt_header head
+                         INNER JOIN temp_trt_detail det
+                                ON  head.MainId = det.MainId AND head.ll_key = det.workno
+                                AND head.LotId  = det.LotId  AND head.trsrno = det.trsrno
+                         WHERE  head.trsrno = @srno AND head.MainId = @mainid
+                           AND  head.LotId  = @lotid
+                        ) AS trt3_count,
+
+                        (SELECT COUNT(*)
+                         FROM   trt_cool_curve c
+                         WHERE  c.MainId = @mainid AND c.trsrno = @srno
+                           AND  c.ll_key = @llkey  AND c.phase  = @phase
+                        ) AS resistcurve_count";
+
+                return await (await Db()).SqlQueryRaw<SubreportCountDto>(sql,
+                        new SqlParameter("@srno",   srNo),
+                        new SqlParameter("@mainid", mainId),
+                        new SqlParameter("@lotid",  lotId),
+                        new SqlParameter("@llkey",  llKey),
+                        new SqlParameter("@phase",  phase))
+                    .FirstOrDefaultAsync()
+                    ?? new SubreportCountDto();
+            }
+            catch (Exception ex) { _logger.LogError("GetSubreportCountsAsync failed", ex); throw; }
+        }
     }
 }
