@@ -448,8 +448,8 @@ namespace Transformer
 
             SetInputBackColorRecursive(this);
 
-            pbGraph.BackColor          = Color.White;
-            chart1.BackColor           = Color.White;
+            pbGraph.BackColor = Color.White;
+            chart1.BackColor = Color.White;
             _SSTab1_TabPage1.BackColor = Color.White;
         }
 
@@ -1343,7 +1343,7 @@ namespace Transformer
             //header.HasWaterCooling = chkWater.Checked; // chkWater hidden — defaults to false
             //header.HasNoCooler = ChkNoCooler.Checked; // ChkNoCooler hidden — defaults to false
             header.HasNoCooler = false;
-            header.SelectedPhase   = Opt1.Checked ? Opt1.Text
+            header.SelectedPhase = Opt1.Checked ? Opt1.Text
                                    : Opt2.Checked ? Opt2.Text
                                    : Opt3.Checked ? Opt3.Text
                                    : string.Empty;
@@ -6098,62 +6098,62 @@ namespace Transformer
         {
             try
             {
-                string sn  = GlobalState.SerialNo1 ?? string.Empty;
+                string sn = GlobalState.SerialNo1 ?? string.Empty;
                 string key = cmbKey.Text.Trim();
                 if (string.IsNullOrWhiteSpace(sn) || string.IsNullOrWhiteSpace(key)) return;
 
                 var existing = await _trtHeaderRepository.GetBySerialNoAndKeyAsync(sn, key);
-                var header   = existing ?? new TrtHeader();
+                var header = existing ?? new TrtHeader();
 
-                header.TrSrNo         = sn;
-                header.LlKey          = key;
-                header.ChkMa          = ChkMLAndAOT.Checked;
-                header.WType          = CmbWType.Text.Trim();
-                header.WindSupp       = cmbSupply.Text.Trim();
-                header.WindShortCir   = cmbShortCircuit.Text.Trim();
-                header.CoolType       = cmbCooling.Text.Trim();
-                header.RCurr          = cmbRatedCurrent.Text.Trim();
-                header.RCurr1         = Cmbratedcurr1d.Text.Trim();
-                header.RCurr2         = Cmbratedcurr2d.Text.Trim();
-                header.RVol1          = Cmbratedvtg1d.Text.Trim();
-                header.RVol2          = Cmbratedvtg2d.Text.Trim();
-                header.Mnll           = Txtnll.Text.Trim();
-                header.Mll            = Txtll.Text.Trim();
-                header.Tll            = TxtTotalLoss.Text.Trim();
-                header.Ptr            = CmbPTR.Text.Trim();
-                header.Ctr            = CmbCTR.Text.Trim();
-                header.Int1           = txtival.Text.Trim();
-                header.Dual           = CmbShort.Text.Trim();
-                header.Dry            = comboBox1.Text.Trim();
-                header.Tcp            = cmbTap.SelectedValue?.ToString();
-                header.TapDesg        = cmbTap.Text.Trim();
-                header.TestDate       = DateTime.Now;
-                header.TFrq           = float.TryParse(Txtfreq.Text, out float frq)   ? frq   : (float?)null;
-                header.Factor         = double.TryParse(TxtFactor.Text, out double fac) ? fac  : (double?)null;
-                header.HsFact         = double.TryParse(CmbHSfact.Text, out double hs)  ? hs   : (double?)null;
-                header.Totr           = Txttemp1.Text.Trim();
-                header.Mwtr           = Txttemp2.Text.Trim();
-                header.Hstr           = Txttemp3.Text.Trim();
-                header.PtrCtrPa       = ChkPa.Checked;
-                header.PtrCtrFlag     = false;
-                header.CoolerBit      = ChkNoCooler.Checked;
-                header.ChkNoCooler    = ChkNoCooler.Checked;
-                header.W2Meter        = Chk2watt.Checked;
-                header.ChkT4          = chkt4.Checked;
+                header.TrSrNo = sn;
+                header.LlKey = key;
+                header.ChkMa = ChkMLAndAOT.Checked;
+                header.WType = CmbWType.Text.Trim();
+                header.WindSupp = cmbSupply.Text.Trim();
+                header.WindShortCir = cmbShortCircuit.Text.Trim();
+                header.CoolType = cmbCooling.Text.Trim();
+                header.RCurr = cmbRatedCurrent.Text.Trim();
+                header.RCurr1 = Cmbratedcurr1d.Text.Trim();
+                header.RCurr2 = Cmbratedcurr2d.Text.Trim();
+                header.RVol1 = Cmbratedvtg1d.Text.Trim();
+                header.RVol2 = Cmbratedvtg2d.Text.Trim();
+                header.Mnll = Txtnll.Text.Trim();
+                header.Mll = Txtll.Text.Trim();
+                header.Tll = TxtTotalLoss.Text.Trim();
+                header.Ptr = CmbPTR.Text.Trim();
+                header.Ctr = CmbCTR.Text.Trim();
+                header.Int1 = txtival.Text.Trim();
+                header.Dual = CmbShort.Text.Trim();
+                header.Dry = comboBox1.Text.Trim();
+                header.Tcp = cmbTap.SelectedValue?.ToString();
+                header.TapDesg = cmbTap.Text.Trim();
+                header.TestDate = DateTime.Now;
+                header.TFrq = float.TryParse(Txtfreq.Text, out float frq) ? frq : (float?)null;
+                header.Factor = double.TryParse(TxtFactor.Text, out double fac) ? fac : (double?)null;
+                header.HsFact = double.TryParse(CmbHSfact.Text, out double hs) ? hs : (double?)null;
+                header.Totr = Txttemp1.Text.Trim();
+                header.Mwtr = Txttemp2.Text.Trim();
+                header.Hstr = Txttemp3.Text.Trim();
+                header.PtrCtrPa = ChkPa.Checked;
+                header.PtrCtrFlag = false;
+                header.CoolerBit = ChkNoCooler.Checked;
+                header.ChkNoCooler = ChkNoCooler.Checked;
+                header.W2Meter = Chk2watt.Checked;
+                header.ChkT4 = chkt4.Checked;
                 header.ChkFiberOptics = ChkFiber.Checked;
-                header.ChkTopOil2     = ChkExtTopOilRise.Checked;
-                header.ChkTopOil3     = ChkThirdTopOil.Checked;
-                header.Radiators      = int.TryParse(TxtRadiators.Text, out int rad)    ? rad   : (int?)null;
-                header.Fans           = int.TryParse(TxtFans.Text,      out int fans)   ? fans  : (int?)null;
-                header.TxtFiber       = int.TryParse(txtfiber.Text,     out int fiber)  ? fiber : (int?)null;
-                header.YrlyAvgTmp     = float.TryParse(TxtYrlyAvgTemp.Text, out float yat) ? yat : (float?)null;
-                header.TxtMb          = int.TryParse(txtMB.Text,  out int mb)  ? mb  : (int?)null;
-                header.TxtCb          = int.TryParse(TxtCB.Text,  out int cb)  ? cb  : (int?)null;
-                header.Water          = chkWater.Checked;
-                header.TestPassedCheck   = chkTestPassed.Checked;
+                header.ChkTopOil2 = ChkExtTopOilRise.Checked;
+                header.ChkTopOil3 = ChkThirdTopOil.Checked;
+                header.Radiators = int.TryParse(TxtRadiators.Text, out int rad) ? rad : (int?)null;
+                header.Fans = int.TryParse(TxtFans.Text, out int fans) ? fans : (int?)null;
+                header.TxtFiber = int.TryParse(txtfiber.Text, out int fiber) ? fiber : (int?)null;
+                header.YrlyAvgTmp = float.TryParse(TxtYrlyAvgTemp.Text, out float yat) ? yat : (float?)null;
+                header.TxtMb = int.TryParse(txtMB.Text, out int mb) ? mb : (int?)null;
+                header.TxtCb = int.TryParse(TxtCB.Text, out int cb) ? cb : (int?)null;
+                header.Water = chkWater.Checked;
+                header.TestPassedCheck = chkTestPassed.Checked;
                 header.AcceptanceCriteria = txtAcceptance.Text.Trim();
-                header.AcceptanceCheck   = chkAccCriteria.Checked;
-                header.CoolerCount    = int.TryParse(txtCooler.Text, out int cc) ? cc : (int?)null;
+                header.AcceptanceCheck = chkAccCriteria.Checked;
+                header.CoolerCount = int.TryParse(txtCooler.Text, out int cc) ? cc : (int?)null;
 
                 if (existing != null)
                     await _trtHeaderRepository.UpdateAsync(header);
@@ -6222,27 +6222,27 @@ namespace Transformer
                     {
                         switch (pos)
                         {
-                            case 1:  header.H1   = v; break;
-                            case 2:  header.H2   = v; break;
-                            case 3:  header.H3   = v; break;
-                            case 4:  header.H4   = v; break;
-                            case 5:  header.H5   = v; break;
-                            case 6:  header.H6   = v; break;
-                            case 7:  header.H7   = v; break;
-                            case 8:  header.H8   = v; break;
-                            case 9:  header.H9   = v; break;
-                            case 10: header.H10  = v; break;
-                            case 11: header.H11  = v; break;
-                            case 12: header.H12  = v; break;
-                            case 13: header.H13  = v; break;
-                            case 14: header.H14  = v; break;
-                            case 15: header.H15  = v; break;
+                            case 1: header.H1 = v; break;
+                            case 2: header.H2 = v; break;
+                            case 3: header.H3 = v; break;
+                            case 4: header.H4 = v; break;
+                            case 5: header.H5 = v; break;
+                            case 6: header.H6 = v; break;
+                            case 7: header.H7 = v; break;
+                            case 8: header.H8 = v; break;
+                            case 9: header.H9 = v; break;
+                            case 10: header.H10 = v; break;
+                            case 11: header.H11 = v; break;
+                            case 12: header.H12 = v; break;
+                            case 13: header.H13 = v; break;
+                            case 14: header.H14 = v; break;
+                            case 15: header.H15 = v; break;
                             case 16: header.H155 = v; break;
-                            case 17: header.H16  = v; break;
-                            case 18: header.H17  = v; break;
-                            case 19: header.H18  = v; break;
-                            case 20: header.H19  = v; break;
-                            case 21: header.H20  = v; break;
+                            case 17: header.H16 = v; break;
+                            case 18: header.H17 = v; break;
+                            case 19: header.H18 = v; break;
+                            case 20: header.H19 = v; break;
+                            case 21: header.H20 = v; break;
                         }
                     }
 
@@ -6311,16 +6311,16 @@ namespace Transformer
                 if (ChkFiber.Checked)
                 {
                     int fiberCnt = int.TryParse(txtfiber.Text, out int _fc2) ? _fc2 : 0;
-                    if (fiberCnt > 0)  header.Fo1  = ColH((int)ColumnIndex.fo1_29);
-                    if (fiberCnt > 1)  header.Fo2  = ColH((int)ColumnIndex.fo2_30);
-                    if (fiberCnt > 2)  header.Fo3  = ColH((int)ColumnIndex.fo3_31);
-                    if (fiberCnt > 3)  header.Fo4  = ColH((int)ColumnIndex.fo4_32);
-                    if (fiberCnt > 4)  header.Fo5  = ColH((int)ColumnIndex.fo5_33);
-                    if (fiberCnt > 5)  header.Fo6  = ColH((int)ColumnIndex.fo6_34);
-                    if (fiberCnt > 6)  header.Fo7  = ColH((int)ColumnIndex.fo7_35);
-                    if (fiberCnt > 7)  header.Fo8  = ColH((int)ColumnIndex.fo8_36);
-                    if (fiberCnt > 8)  header.Fo9  = ColH((int)ColumnIndex.fo9_37);
-                    if (fiberCnt > 9)  header.Fo10 = ColH((int)ColumnIndex.fo10_38);
+                    if (fiberCnt > 0) header.Fo1 = ColH((int)ColumnIndex.fo1_29);
+                    if (fiberCnt > 1) header.Fo2 = ColH((int)ColumnIndex.fo2_30);
+                    if (fiberCnt > 2) header.Fo3 = ColH((int)ColumnIndex.fo3_31);
+                    if (fiberCnt > 3) header.Fo4 = ColH((int)ColumnIndex.fo4_32);
+                    if (fiberCnt > 4) header.Fo5 = ColH((int)ColumnIndex.fo5_33);
+                    if (fiberCnt > 5) header.Fo6 = ColH((int)ColumnIndex.fo6_34);
+                    if (fiberCnt > 6) header.Fo7 = ColH((int)ColumnIndex.fo7_35);
+                    if (fiberCnt > 7) header.Fo8 = ColH((int)ColumnIndex.fo8_36);
+                    if (fiberCnt > 8) header.Fo9 = ColH((int)ColumnIndex.fo9_37);
+                    if (fiberCnt > 9) header.Fo10 = ColH((int)ColumnIndex.fo10_38);
                     if (fiberCnt > 10) header.Fo11 = ColH((int)ColumnIndex.fo11_39);
                     if (fiberCnt > 11) header.Fo12 = ColH((int)ColumnIndex.fo12_40);
                     if (fiberCnt > 12) header.Fo13 = ColH((int)ColumnIndex.fo13_41);
@@ -6409,33 +6409,33 @@ namespace Transformer
                     //   F15 for 3-cooler) stay consistent with the VB insert.
                     var det = new TempTrtDetail
                     {
-                        TrSrNo   = sn,
-                        WorkNo   = key,
-                        MainId   = GlobalState.BulkMainID,
-                        LotId    = GlobalState.LotId,
-                        PIndex   = pIdx++,
-                        Term     = "",
+                        TrSrNo = sn,
+                        WorkNo = key,
+                        MainId = GlobalState.BulkMainID,
+                        LotId = GlobalState.LotId,
+                        PIndex = pIdx++,
+                        Term = "",
                         TestDate = DateTime.Now,
 
-                        F1  = CellV(row, ColumnIndex.Hour_0),
-                        F2  = CellV(row, ColumnIndex.KW_1),
-                        F3  = CellV(row, ColumnIndex.AVGKV_2),
-                        F4  = CellV(row, ColumnIndex.AVGA_3),
-                        F5  = CellV(row, ColumnIndex.t1_4),
-                        F6  = CellV(row, ColumnIndex.t2_5),
-                        F7  = CellV(row, ColumnIndex.t3_6),
+                        F1 = CellV(row, ColumnIndex.Hour_0),
+                        F2 = CellV(row, ColumnIndex.KW_1),
+                        F3 = CellV(row, ColumnIndex.AVGKV_2),
+                        F4 = CellV(row, ColumnIndex.AVGA_3),
+                        F5 = CellV(row, ColumnIndex.t1_4),
+                        F6 = CellV(row, ColumnIndex.t2_5),
+                        F7 = CellV(row, ColumnIndex.t3_6),
                         Ft4 = (Drytype || chkt4.Checked) ? CellV(row, ColumnIndex.t4_7) : "",
-                        F8  = CellV(row, ColumnIndex.tAvg_8),
+                        F8 = CellV(row, ColumnIndex.tAvg_8),
 
-                        Fo1  = CellV(row, ColumnIndex.fo1_29),
-                        Fo2  = CellV(row, ColumnIndex.fo2_30),
-                        Fo3  = CellV(row, ColumnIndex.fo3_31),
-                        Fo4  = CellV(row, ColumnIndex.fo4_32),
-                        Fo5  = CellV(row, ColumnIndex.fo5_33),
-                        Fo6  = CellV(row, ColumnIndex.fo6_34),
-                        Fo7  = CellV(row, ColumnIndex.fo7_35),
-                        Fo8  = CellV(row, ColumnIndex.fo8_36),
-                        Fo9  = CellV(row, ColumnIndex.fo9_37),
+                        Fo1 = CellV(row, ColumnIndex.fo1_29),
+                        Fo2 = CellV(row, ColumnIndex.fo2_30),
+                        Fo3 = CellV(row, ColumnIndex.fo3_31),
+                        Fo4 = CellV(row, ColumnIndex.fo4_32),
+                        Fo5 = CellV(row, ColumnIndex.fo5_33),
+                        Fo6 = CellV(row, ColumnIndex.fo6_34),
+                        Fo7 = CellV(row, ColumnIndex.fo7_35),
+                        Fo8 = CellV(row, ColumnIndex.fo8_36),
+                        Fo9 = CellV(row, ColumnIndex.fo9_37),
                         Fo10 = CellV(row, ColumnIndex.fo10_38),
                         Fo11 = CellV(row, ColumnIndex.fo11_39),
                         Fo12 = CellV(row, ColumnIndex.fo12_40),
@@ -6454,8 +6454,8 @@ namespace Transformer
                         WI2 = CellV(row, ColumnIndex.WI2_52),
                         WO2 = CellV(row, ColumnIndex.WO2_53),
 
-                        FTopOil2  = CellV(row, ColumnIndex.TopOil2_13_54),
-                        FTopOil3  = CellV(row, ColumnIndex.TopOil3_13_55),
+                        FTopOil2 = CellV(row, ColumnIndex.TopOil2_13_54),
+                        FTopOil3 = CellV(row, ColumnIndex.TopOil3_13_55),
                         TopOilAvg = CellV(row, ColumnIndex.AvgTopOil_13_56),
                     };
 
@@ -6466,22 +6466,22 @@ namespace Transformer
                     {
                         switch (pos)
                         {
-                            case  9: det.F9   = v; break;
-                            case 10: det.F10  = v; break;
-                            case 11: det.F11  = v; break;
-                            case 12: det.F12  = v; break;
-                            case 13: det.F13  = v; break;
-                            case 14: det.F14  = v; break;
-                            case 15: det.F15  = v; break;
-                            case 16: det.F16  = v; break;
-                            case 17: det.F17  = v; break;
-                            case 18: det.F18  = v; break;
-                            case 19: det.F20  = v; break;
+                            case 9: det.F9 = v; break;
+                            case 10: det.F10 = v; break;
+                            case 11: det.F11 = v; break;
+                            case 12: det.F12 = v; break;
+                            case 13: det.F13 = v; break;
+                            case 14: det.F14 = v; break;
+                            case 15: det.F15 = v; break;
+                            case 16: det.F16 = v; break;
+                            case 17: det.F17 = v; break;
+                            case 18: det.F18 = v; break;
+                            case 19: det.F20 = v; break;
                             case 20: det.F205 = v; break;
-                            case 21: det.F21  = v; break;
-                            case 22: det.F22  = v; break;
-                            case 23: det.F23  = v; break;
-                            case 24: det.F24  = v; break;
+                            case 21: det.F21 = v; break;
+                            case 22: det.F22 = v; break;
+                            case 23: det.F23 = v; break;
+                            case 24: det.F24 = v; break;
                         }
                     }
 
@@ -8913,7 +8913,7 @@ namespace Transformer
                 }
 
                 var reInstrument = _allInstruments
-                    .FirstOrDefault(i => i.InstrumentType == "RE" && i.IsEnabled);
+                    .FirstOrDefault(i => i.InstrumentType == "Winding Resistance" && i.IsEnabled);
 
                 if (reInstrument == null)
                 {
@@ -8923,70 +8923,20 @@ namespace Transformer
 
                 switch (reInstrument.Id)
                 {
-                    case 22:
-                        if (RES == null) RES = new ResistanceMeter(Con);
-                        RES.senddata("ACK");
-                        Thread.Sleep(200);
-                        RES.senddata(CmbCurrent.Text);
-                        Timer2.Interval = intervalSec * 1000;
-                        Timer2_Tick(sender, new EventArgs());
-                        Timer2.Enabled = true;
-                        _flagAcquire2 = true;
-                        BtnAcquire2.Text = "Stop";
-                        BtnLog2.Enabled = true;
-                        LblPnlAutoWind.Text = "Start Winding Resistance after " + cmbWinding.Text;
-                        PnlMotwane.Visible = false;
-                        PnlAutoWind.Visible = true;
-                        break;
 
-                    case 25:
-                        // RTS_WRM file-based CSV scanner — not yet implemented
-                        MessageBox.Show("RTS_WRM file-based acquisition mode is not yet implemented.");
-                        break;
-
-                    case 34: // Motwane
-                        CmbCurrent.Items.Clear();
-                        CmbCurrent.Items.AddRange(new object[] { "100mA", "10A", "10mA", "1A" });
-                        if (CmbCurrent.SelectedIndex < 0 && CmbCurrent.Items.Count > 0)
-                            CmbCurrent.SelectedIndex = 0;
-                        if (RES == null) RES = new ResistanceMeter(Con);
-                        Timer2.Interval = intervalSec * 1000;
-                        Timer2_Tick(sender, new EventArgs());
-                        Timer2.Enabled = true;
-                        _flagAcquire2 = true;
-                        BtnAcquire2.Text = "Stop";
-                        BtnLog2.Enabled = true;
-                        LblPnlAutoWind.Text = "Start Winding Resistance after " + cmbWinding.Text;
-                        PnlMotwane.Visible = true;
-                        PnlAutoWind.Visible = true;
-                        break;
-
-                    case 30:
-                    case 43: // Raytech
-                        CmbCurrent.Items.Clear();
-                        CmbCurrent.Items.AddRange(new object[] { "0.050", "0.2", "1", "2", "5", "10", "20", "50" });
-                        if (CmbCurrent.SelectedIndex < 0 && CmbCurrent.Items.Count > 0)
-                            CmbCurrent.SelectedIndex = 0;
-                        if (RES == null) RES = new ResistanceMeter(Con);
-                        Timer2.Interval = intervalSec * 1000;
-                        Timer2_Tick(sender, new EventArgs());
-                        Timer2.Enabled = true;
-                        _flagAcquire2 = true;
-                        BtnAcquire2.Text = "Stop";
-                        BtnLog2.Enabled = true;
-                        LblPnlAutoWind.Text = "Start Winding Resistance after " + cmbWinding.Text;
-                        PnlMotwane.Visible = false;
-                        PnlAutoWind.Visible = true;
-                        break;
-
-                    case 53: // Tettex 2293
+                    case 2: // Tettex 2293
                         if (cmbWinding.Text.Split('/').Length > 2)
                         {
                             MessageBox.Show("Tettex 2293 does not support simultaneous 3-winding measurement.\nSelect a single or two-winding combination.");
                             return;
                         }
 
-                        if (RES == null) RES = new ResistanceMeter(Con);
+                        //var objXWRM = new XAppDLL.AccessXWRM();
+                        //objXWRM.ConnectPortName = "COM2";
+                        //objXWRM.ConnectCon();
+                        string strcon = UtilityClass.GetConfig("ConnectionString");
+                        var con2 = new Microsoft.Data.SqlClient.SqlConnection(strcon);
+                        if (RES == null) RES = new ResistanceMeter(con2);
 
                         if (CmbResCh1.Items.Count == 0)
                             CmbResCh1.Items.AddRange(new object[] { "2 Ohm", "20 Ohm", "200 Ohm", "2K Ohm", "2m Ohm", "20m Ohm", "200m Ohm" });
@@ -9011,7 +8961,7 @@ namespace Transformer
 
                         RES.senddata("Res:Set:HR ON");
                         RES.senddata("Res:Set:Interval " + intervalSec);
-
+                        RES.senddata("SET_RANGE");
                         Timer2.Interval = intervalSec * 1000;
                         Timer2_Tick(sender, new EventArgs());
                         Timer2.Enabled = true;

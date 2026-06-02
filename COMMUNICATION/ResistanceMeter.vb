@@ -1,6 +1,7 @@
 ﻿Imports System.Data
 Imports System.IO
 Imports System.IO.Ports
+Imports System.Windows.Forms
 Imports Microsoft.Data.SqlClient
 Imports XAppDLL
 
@@ -22,9 +23,14 @@ Public Class ResistanceMeter
         instid = DTSettings.Rows(0)("Id")
         Select Case DTSettings.Rows(0)("Id")
             Case 2
-                objXWRM.ConnectPortName = DTSettings.Rows(0)("id")
-                objXWRM.ConnectCon()
-
+                If objXWRM.IsConnected Then
+                    If objXWRM.IsTestOn Then
+                        objXWRM.SetTestOFF()
+                    End If
+                Else
+                    objXWRM.ConnectPortName = "COM2"
+                    objXWRM.ConnectCon()
+                End If
             Case Else
                 MsgBox("Meter Not Found", MsgBoxStyle.Critical, "Communication Error")
                 Meter_Connected = False
@@ -190,7 +196,7 @@ AcqAgain:
                         End If
                     End If
                 End If
-            ElseIf instid = 34 Then
+            ElseIf instid = 2 Then
                 If objXWRM.IsConnected = False Then
                     Threading.Thread.Sleep(2000)
                     objXWRM.ConnectCon()
