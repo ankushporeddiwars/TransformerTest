@@ -159,3 +159,50 @@ BEGIN
 	RETURN
 END
 
+==================================================
+-- SelectedPhase and SelectedWinding columns for TemperatureRiseTests
+-- Safe to run multiple times — checks before adding
+
+IF NOT EXISTS (
+    SELECT 1 FROM INFORMATION_SCHEMA.COLUMNS
+    WHERE TABLE_NAME = 'TemperatureRiseTests'
+      AND COLUMN_NAME = 'SelectedPhase')
+    ALTER TABLE TemperatureRiseTests ADD SelectedPhase NVARCHAR(50) NULL;
+
+IF NOT EXISTS (
+    SELECT 1 FROM INFORMATION_SCHEMA.COLUMNS
+    WHERE TABLE_NAME = 'TemperatureRiseTests'
+      AND COLUMN_NAME = 'SelectedWinding')
+    ALTER TABLE TemperatureRiseTests ADD SelectedWinding NVARCHAR(50) NULL;
+
+-- Mark migration as applied so EF does not try to run it again
+IF NOT EXISTS (
+    SELECT 1 FROM __EFMigrationsHistory
+    WHERE MigrationId = '20260601120000_AddTrtSelectedPhaseWinding')
+    INSERT INTO __EFMigrationsHistory (MigrationId, ProductVersion)
+    VALUES ('20260601120000_AddTrtSelectedPhaseWinding', '8.0.0');
+
+	==============================
+	-- 1. Alter the column
+ALTER TABLE [NLLTestResult]
+ALTER COLUMN [TapNo] nvarchar(max) NULL;
+
+-- 2. Register it in EF migration history so EF doesn't complain
+INSERT INTO [__EFMigrationsHistory] ([MigrationId], [ProductVersion])
+VALUES ('20260601130000_NLLTestResultTapNoToString', '9.0.10');
+
+===========================================================
+ALTER TABLE [LLTestResult]   ALTER COLUMN [TapNo] nvarchar(max) NULL;
+ALTER TABLE [IOVTTestResult] ALTER COLUMN [TapNo] nvarchar(max) NULL;
+
+INSERT INTO [__EFMigrationsHistory] ([MigrationId], [ProductVersion])
+VALUES ('20260601140000_LLIOVTTapNoToString', '9.0.10');
+
+==================================================================
+-- 1. Alter the column
+ALTER TABLE [LoadLossTests]
+ALTER COLUMN [Freq] decimal(18,2) NULL;
+
+-- 2. Register migration
+INSERT INTO [__EFMigrationsHistory] ([MigrationId], [ProductVersion])
+VALUES ('20260601150000_LoadLossFreqToDecimal', '9.0.10');

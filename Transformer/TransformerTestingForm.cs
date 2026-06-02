@@ -2759,12 +2759,12 @@ namespace Transformer
                         PTRatio = transformer?.PTRatioLoadLoss != 0 ? (int?)transformer.PTRatioLoadLoss : null,
                         CTRatio = transformer?.CTRatioLoadLoss != 0 ? (int?)transformer.CTRatioLoadLoss : null,
                         Tap = (int)GlobalState._TapNo2,
-                        Freq = (int)frq,
+                        Freq = Convert.ToDecimal(frq),
                         Temprature = (decimal)temp,
-                        V = decimal.TryParse(row[4], out var v) ? v : 0,
-                        I1 = decimal.TryParse(row[1], out var i1) ? i1 : null,
-                        I2 = decimal.TryParse(row[2], out var i2) ? i2 : null,
-                        I3 = decimal.TryParse(row[3], out var i3) ? (decimal)i3 : 0m,
+                        V = decimal.TryParse(row[1], out var v) ? v : 0,
+                        I1 = decimal.TryParse(row[2], out var i1) ? i1 : null,
+                        I2 = decimal.TryParse(row[3], out var i2) ? i2 : null,
+                        I3 = decimal.TryParse(row[4], out var i3) ? (decimal)i3 : 0m,
                         W1 = (decimal)w1val,
                         W2 = (decimal)w2val,
                         W3 = (decimal)w3val,
@@ -5341,15 +5341,25 @@ namespace Transformer
 
             try
             {
-                // VB: Supp = Dtmain.Rows(0)("win_descg1") � win_descg1/win_descg2 not in BulkMainDetailDto, commented out
-                // string Supp = bulkDetail?.win_descg1 ?? "";
-                // string[] Shrt = new string[3]; Shrt[0] = bulkDetail?.win_descg2 ?? "";
+                string Supp = bulkDetail?.win_descg1 ?? "";
+                string[] Shrt = new string[3]; Shrt[0] = bulkDetail?.win_descg2 ?? ""; Shrt[1] = ""; Shrt[2] = "";
+                string resistanceselection = (bulkDetail?.WindPhConn == "phton") ? "Ph - N" : "Ph - Ph";
+                string primConn = bulkDetail?.Prim_Conn ?? "";
+                string secConn = bulkDetail?.Sec_Conn ?? "";
+                string windingPrimary = bulkDetail?.win_descg1 ?? "";
+                string windingSecondary = bulkDetail?.win_descg2 ?? "";
+
+                string windingType = transformer.Winding.HasValue && transformer.Winding.Value != 0
+                    ? (_masterDataService.GetMasterValueById(transformer.Winding.Value).GetAwaiter().GetResult() ?? "")
+                    : "";
+
+                // tapson: which winding has the taps — TapProvided maps to tapson master lookup
+                string tapson = transformer.TapProvided.HasValue && transformer.TapProvided.Value != 0
+                    ? (_masterDataService.GetMasterValueById(transformer.TapProvided.Value).GetAwaiter().GetResult() ?? "")
+                    : "";
 
                 // VB: MVAKVAval = 1 (KVA rating mode)
                 double MVAKVAval = 1;
-
-                // VB: resistanceselection based on windphconn � not used in save path, kept as comment
-                // string resistanceselection = (bulkDetail?.WindPhConn == "phton") ? "Ph - N" : "Ph - Ph";
 
                 double MetalVal = bulkDetail?.MetalvalPrim ?? 234.5;
                 double refTemp = bulkDetail?.RefTemp ?? 75.0;
@@ -5399,10 +5409,8 @@ namespace Transformer
 
                 // VB: PtrCol = PtrCtr(TxtPTR.Text) / CtrCol = PtrCtr(TxtCTR.Text)
                 // PtrCtr() function and TxtPTR/TxtCTR not in current project � use raw text values
-                // double PtrCol = PtrCtr(txtLoadLossptr.Text);
-                // double CtrCol = PtrCtr(txtLoadLossctr.Text);
-                double.TryParse(txtLoadLossptr.Text, out double PtrCol);
-                double.TryParse(txtLoadLossctr.Text, out double CtrCol);
+                double PtrCol = PtrCtr(txtLoadLossptr.Text);
+                double CtrCol = PtrCtr(txtLoadLossctr.Text);
 
                 // VB: DTCTPanel from GetDataTable("select ptr_ctr_pa from tblctpanel")
                 // Fetch CTPanel from service
@@ -5569,21 +5577,21 @@ namespace Transformer
 
                 // VB: DTR1(x) � second result table (I2R method results)
                 // DTR1(6) � Copper Losses at LL temp
+                // DTR(11) — Rated Line Curr LV adjusted for wTapProvidedinding arrangement (Auto trafo)
+                double dtr11 = (windingType.Contains("Auto") && Supp == windingPrimary && Shrt[0].Trim() == windingSecondary)
+                    ? lvRatedCurr - hvRatedCurr
+                    : lvRatedCurr;
+
                 double windTemp = DTWindingResTapData != null ? DTWindingResTapData.Temperature : 0;
-                // VB: CalcCuLoss() � not present in current project, use simplified I2R
-                // DTR1(1) = CalcCuLoss(Supp, hvavg, i) � HV copper loss
-                // DTR1(2) = CalcCuLoss(Shrt(0), lvavg, i) � LV copper loss
                 double hvavg = DTWindingResTapData != null ? DTWindingResTapData.hvavg : 0;
                 string hvUnit = transformer.HV_Unit == (int)UnitType.milliOhms ? "milliOhms" : "Ohms";
                 string lvUnit = transformer.LV_Unit == (int)UnitType.milliOhms ? "milliOhms" : "Ohms";
                 double hvavgOhm = hvUnit == "milliOhms" ? hvavg / 1000.0 : hvavg;
                 double lvavgOhm = lvUnit == "milliOhms" ? LVavgResNormaltap / 1000.0 : LVavgResNormaltap;
 
-                // Simplified CalcCuLoss: I^2 * R * phase_factor (VB CalcCuLoss not available)
-                double phaseFactor = Phase_hv == "Three" ? 3.0 : 1.0;
-                double DTR1_1 = phaseFactor * Math.Pow(hvRatedCurr, 2) * hvavgOhm; // HV Cu loss
-                double DTR1_2 = phaseFactor * Math.Pow(lvRatedCurr, 2) * lvavgOhm; // LV Cu loss
-                double DTR1_5 = DTR1_1 + DTR1_2;                                    // Total Cu loss at winding temp
+                double DTR1_1 = CalcCuLoss(Supp, hvavgOhm, hvRatedCurr, dtr11, Supp, Shrt, primConn, secConn, windingType, windingPrimary, windingSecondary, resistanceselection, MVAKVAval);
+                double DTR1_2 = CalcCuLoss(Shrt[0].Trim(), lvavgOhm, hvRatedCurr, dtr11, Supp, Shrt, primConn, secConn, windingType, windingPrimary, windingSecondary, resistanceselection, MVAKVAval);
+                double DTR1_5 = DTR1_1 + DTR1_2;
 
                 double llTemp = double.TryParse(dgvLoadLoss.Rows[k].Cells[0].Value?.ToString(), out var lt) ? lt : 0; // Col 0 = Temp
 
@@ -5674,6 +5682,116 @@ namespace Transformer
             }
 
             return ll75;
+        }
+
+        private double CalcCuLoss(
+            string STR, double Var,
+            double dtr10, double dtr11,
+            string Supp, string[] Shrt,
+            string primConn, string secConn,
+            string windingType,
+            string windingPrimary, string windingSecondary,
+            string resistanceselection, double MVAKVAval)
+        {
+            double VarAns = 0;
+
+            if (STR == windingPrimary)
+            {
+                if (Phase_hv == "Three")
+                {
+                    if (primConn == "STAR" || primConn == "ZIGZAG-STAR")
+                    {
+                        if (resistanceselection == "Ph - Ph")
+                        {
+                            if (windingType == "Three Winding Auto Trafo")
+                            {
+                                VarAns = Supp == windingPrimary
+                                    ? (3 * Math.Pow(dtr10, 2) * Var) / MVAKVAval
+                                    : (3 * Math.Pow(dtr11, 2) * (Var / 2)) / MVAKVAval;
+                            }
+                            else
+                            {
+                                if (Supp == windingPrimary)
+                                    VarAns = primConn == "STAR"
+                                        ? (3 * Math.Pow(dtr10, 2) * (Var / 2)) / MVAKVAval
+                                        : (3 * Math.Pow(dtr10, 2) * Var) / MVAKVAval;
+                                else
+                                    VarAns = (3 * Math.Pow(dtr11, 2) * Var) / MVAKVAval;
+                            }
+                        }
+                        else // Ph - N
+                        {
+                            VarAns = Supp == windingPrimary
+                                ? (3 * Math.Pow(dtr10, 2) * Var) / MVAKVAval
+                                : (3 * Math.Pow(dtr11, 2) * Var) / MVAKVAval;
+                        }
+                    }
+                    else if (primConn == "DELTA" || primConn == "DELTA-STAR" || primConn == "Ext.DELTA")
+                    {
+                        if (dtr10 != 0)
+                            VarAns = (3 * Math.Pow(dtr10 / root3, 2) * Var * 1.5) / MVAKVAval;
+                    }
+                }
+                else if (Phase_hv == "Single")
+                {
+                    VarAns = Supp == windingPrimary
+                        ? (Math.Pow(dtr10, 2) * Var) / MVAKVAval
+                        : (Math.Pow(dtr11, 2) * Var) / MVAKVAval;
+                }
+            }
+            else if (STR == windingSecondary)
+            {
+                if (Phase_hv == "Three")
+                {
+                    if (secConn == "STAR" || secConn == "ZIGZAG-STAR" || secConn == "AUTO-STAR")
+                    {
+                        if (resistanceselection == "Ph - Ph")
+                        {
+                            if (windingType == "Three Winding Auto Trafo")
+                            {
+                                VarAns = Supp == windingPrimary
+                                    ? (3 * Math.Pow(dtr11, 2) * Var) / MVAKVAval
+                                    : (3 * Math.Pow(dtr10, 2) * Var) / MVAKVAval;
+                            }
+                            else
+                            {
+                                VarAns = (3 * Math.Pow(dtr11, 2) * (Var / 2)) / MVAKVAval;
+                            }
+                        }
+                        else // Ph - N
+                        {
+                            VarAns = Supp == windingPrimary
+                                ? (3 * Math.Pow(dtr11, 2) * Var) / MVAKVAval
+                                : (3 * Math.Pow(dtr10, 2) * Var) / MVAKVAval;
+                        }
+                    }
+                    else if (secConn == "DELTA" || secConn == "DELTA-STAR" || secConn == "Ext.DELTA")
+                    {
+                        VarAns = Supp == windingSecondary
+                            ? (3 * Math.Pow(dtr10 / root3, 2) * Var * 1.5) / MVAKVAval
+                            : (3 * Math.Pow(dtr11 / root3, 2) * Var * 1.5) / MVAKVAval;
+                    }
+                    else if (secConn == "OPEN DELTA")
+                    {
+                        VarAns = (3 * Math.Pow(dtr11 / root3, 2) * Var) / MVAKVAval;
+                    }
+                }
+                else if (Phase_hv == "Single")
+                {
+                    if (windingType == "Two Winding")
+                    {
+                        VarAns = Supp == windingPrimary
+                            ? (Math.Pow(dtr11, 2) * Var) / MVAKVAval
+                            : (Math.Pow(dtr10, 2) * Var) / MVAKVAval;
+                    }
+                    else if (Supp == windingSecondary)
+                        VarAns = (Math.Pow(dtr10, 2) * Var) / MVAKVAval;
+                    else
+                        VarAns = (Math.Pow(dtr11, 2) * Var) / MVAKVAval;
+                }
+            }
+
+            return VarAns;
         }
 
         private void TimerPLC_Tick(CancellationToken ct)
