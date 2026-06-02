@@ -9,7 +9,7 @@ namespace Transformer.Applications.DTOs
         public string?   SerialNumber     { get; set; }
         public int?      PTRatio          { get; set; }
         public int?      CTRatio          { get; set; }
-        public int?      Tap              { get; set; }
+        public string?      Tap              { get; set; }
         public decimal?  Freq             { get; set; }
         public decimal   Temprature       { get; set; }
         public decimal   V                { get; set; }

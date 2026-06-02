@@ -50,5 +50,8 @@ namespace Transformer.Applications.Interfaces
         // trt_detHeader report datasets
         Task<IEnumerable<TrtDetHeaderDs1Dto>>     GetTrtDetHeaderDs1Async(int mainId, int lotId, string srNo, string llKey);
         Task<TrtDetHeaderControlPanelDto?>         GetTrtDetHeaderControlPanelAsync();
+
+        // subreport visibility counts
+        Task<SubreportCountDto> GetSubreportCountsAsync(int mainId, int lotId, string srNo, string llKey, string phase);
     }
 }

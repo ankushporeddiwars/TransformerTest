@@ -243,5 +243,11 @@ namespace Transformer.Applications.Services
             try { return await _repository.GetTrtDetHeaderControlPanelAsync(); }
             catch (Exception ex) { _logger.LogError("ReportDataService: GetTrtDetHeaderControlPanelAsync failed", ex); throw; }
         }
+
+        public async Task<SubreportCountDto> GetSubreportCountsAsync(int mainId, int lotId, string srNo, string llKey, string phase)
+        {
+            try { return await _repository.GetSubreportCountsAsync(mainId, lotId, srNo, llKey, phase); }
+            catch (Exception ex) { _logger.LogError($"ReportDataService: GetSubreportCountsAsync failed for MainId={mainId}", ex); throw; }
+        }
     }
 }
