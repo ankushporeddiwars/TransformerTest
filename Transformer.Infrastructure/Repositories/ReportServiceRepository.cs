@@ -320,7 +320,8 @@ namespace Transformer.Infrastructure.Repositories
                 const string sql = @"
                     SELECT
                         LL.Id, LL.TransformerTestId, LL.LotId, LL.SerialNumber,
-                        LL.PTRatio, LL.CTRatio, LL.Tap, LL.Freq,
+                        LL.PTRatio, LL.CTRatio, LL.Tap,
+                        CAST(LL.Freq AS decimal(18,2)) AS Freq,
                         LL.Temprature, LL.V, LL.I1, LL.I2, LL.I3,
                         LL.W1, LL.W2, LL.W3, LL.WAmb, LL.Temp,
                         LL.LoadLossAt50, LL.LoadLossAt100, LL.Percentage50_100,

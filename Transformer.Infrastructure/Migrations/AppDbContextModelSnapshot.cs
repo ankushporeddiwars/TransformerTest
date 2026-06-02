@@ -1018,8 +1018,8 @@ namespace Transformer.Infrastructure.Migrations
                     b.Property<DateTime>("CreatedDate")
                         .HasColumnType("datetime2");
 
-                    b.Property<int?>("Freq")
-                        .HasColumnType("int");
+                    b.Property<decimal?>("Freq")
+                        .HasColumnType("decimal(18,2)");
 
                     b.Property<decimal?>("I1")
                         .HasColumnType("decimal(18,2)");

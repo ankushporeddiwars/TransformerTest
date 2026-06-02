@@ -206,3 +206,11 @@ ALTER COLUMN [Freq] decimal(18,2) NULL;
 -- 2. Register migration
 INSERT INTO [__EFMigrationsHistory] ([MigrationId], [ProductVersion])
 VALUES ('20260601150000_LoadLossFreqToDecimal', '9.0.10');
+=============================================================
+-- 1. Alter LoadLossTests.Freq from int to decimal
+ALTER TABLE [LoadLossTests]
+ALTER COLUMN [Freq] decimal(18,2) NULL;
+
+-- 2. Register migration in EF history
+INSERT INTO [__EFMigrationsHistory] ([MigrationId], [ProductVersion])
+VALUES ('20260601150000_LoadLossFreqToDecimal', '9.0.10');
