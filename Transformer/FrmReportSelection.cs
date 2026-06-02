@@ -182,13 +182,13 @@ namespace Transformer
                 var tatDs3Task = _reportDataService.GetTATReportDataSet3Async();
                 var trt3Ds1Task = _reportDataService.GetTrt3DataSet1Async(_selectedMainId, GlobalState.LotId, _selectedSerialNo);
                 var trt3Ds5Task = _reportDataService.GetTrt3DataSet5Async(_selectedMainId, _selectedSerialNo);
-                var trt3CpTask  = _reportDataService.GetTrt3ControlPanelAsync();
+                var trt3CpTask = _reportDataService.GetTrt3ControlPanelAsync();
                 var trt3Ds8Task = _reportDataService.GetTrt3DataSet8Async(_selectedMainId);
-                var rcDs1Task      = _reportDataService.GetResistCurveDs1Async(_selectedSerialNo, _selectedPhase);
-                var rcDs5Task      = _reportDataService.GetResistCurveDs5Async(_selectedMainId, _selectedSerialNo, _selectedPhase, _selectedTestKey);
-                var rcDs10Task     = _reportDataService.GetResistCurveDs10Async(_selectedMainId);
-                var trtDetDs1Task  = _reportDataService.GetTrtDetHeaderDs1Async(_selectedMainId, _selectedLotId, _selectedSerialNo, _selectedTestKey);
-                var trtDetCpTask   = _reportDataService.GetTrtDetHeaderControlPanelAsync();
+                var rcDs1Task = _reportDataService.GetResistCurveDs1Async(_selectedSerialNo, _selectedPhase);
+                var rcDs5Task = _reportDataService.GetResistCurveDs5Async(_selectedMainId, _selectedSerialNo, _selectedPhase, _selectedTestKey);
+                var rcDs10Task = _reportDataService.GetResistCurveDs10Async(_selectedMainId);
+                var trtDetDs1Task = _reportDataService.GetTrtDetHeaderDs1Async(_selectedMainId, _selectedLotId, _selectedSerialNo, _selectedTestKey);
+                var trtDetCpTask = _reportDataService.GetTrtDetHeaderControlPanelAsync();
                 await Task.WhenAll(ciTask, rhTask, wrTask, phaseTask, panelTask, vrTask, insTask,
                                    nllTask, nllListTask, llTask, llTTask, tlrTask, ceTask, cerTask,
                                    hvTask, hvRTask, iovTask, rptVec2Task, tatDs1Task, tatDs2Task, tatDs3Task,
@@ -226,15 +226,15 @@ namespace Transformer
                 _cache.TATDataSet2 = tatDs2Task.Result.ToList();
                 _cache.TATDataSet3 = tatDs3Task.Result.ToList();
                 _cache.PhaseDto = phaseTask.Result != null ? new[] { phaseTask.Result }.ToList() : new();
-                _cache.Trt3DataSet1    = trt3Ds1Task.Result.ToList();
-                _cache.Trt3DataSet5    = trt3Ds5Task.Result.ToList();
+                _cache.Trt3DataSet1 = trt3Ds1Task.Result.ToList();
+                _cache.Trt3DataSet5 = trt3Ds5Task.Result.ToList();
                 _cache.Trt3ControlPanel = trt3CpTask.Result != null ? new[] { trt3CpTask.Result }.ToList() : new();
-                _cache.Trt3DataSet8    = trt3Ds8Task.Result.ToList();
-                _cache.ResistCurveDs1      = rcDs1Task.Result.ToList();
-                _cache.ResistCurveDs5      = rcDs5Task.Result.ToList();
-                _cache.ResistCurveDs10     = rcDs10Task.Result.ToList();
-                _cache.TrtDetDs1           = trtDetDs1Task.Result.ToList();
-                _cache.TrtDetControlPanel  = trtDetCpTask.Result != null
+                _cache.Trt3DataSet8 = trt3Ds8Task.Result.ToList();
+                _cache.ResistCurveDs1 = rcDs1Task.Result.ToList();
+                _cache.ResistCurveDs5 = rcDs5Task.Result.ToList();
+                _cache.ResistCurveDs10 = rcDs10Task.Result.ToList();
+                _cache.TrtDetDs1 = trtDetDs1Task.Result.ToList();
+                _cache.TrtDetControlPanel = trtDetCpTask.Result != null
                                              ? new[] { trtDetCpTask.Result }.ToList()
                                              : new();
 
@@ -244,6 +244,11 @@ namespace Transformer
                     new ReportDataSource("DataSet2", _cache.TATDataSet2),
                     new ReportDataSource("DataSet3", _cache.TATDataSet3)
                 };
+                if (string.IsNullOrEmpty(_selectedPhase))
+                    _selectedPhase = "0";
+
+                if (string.IsNullOrEmpty(_selectedTestKey))
+                    _selectedTestKey = "0";
 
                 var parameters = new List<ReportParameter>
                 {
@@ -339,15 +344,15 @@ namespace Transformer
             }
             else if (Is("resistcurve"))
             {
-                e.DataSources.Add(new ReportDataSource("DataSet1",  _cache.ResistCurveDs1));
-                e.DataSources.Add(new ReportDataSource("DataSet5",  _cache.ResistCurveDs5));
+                e.DataSources.Add(new ReportDataSource("DataSet1", _cache.ResistCurveDs1));
+                e.DataSources.Add(new ReportDataSource("DataSet5", _cache.ResistCurveDs5));
                 e.DataSources.Add(new ReportDataSource("DataSet10", _cache.ResistCurveDs10));
             }
             else if (Is("trt_det"))
             {
-                e.DataSources.Add(new ReportDataSource("DataSet1",            _cache.TrtDetDs1));
+                e.DataSources.Add(new ReportDataSource("DataSet1", _cache.TrtDetDs1));
                 e.DataSources.Add(new ReportDataSource("DataSetControlPanel", _cache.TrtDetControlPanel));
-                e.DataSources.Add(new ReportDataSource("DataSet10",           _cache.ResistCurveDs10));
+                e.DataSources.Add(new ReportDataSource("DataSet10", _cache.ResistCurveDs10));
             }
             else
             {
@@ -385,12 +390,12 @@ namespace Transformer
                 int mainId = Convert.ToInt32(cmbCustomer.SelectedValue);
 
                 var tests = (await _trtRepo.GetByKeyAsync(mainId, _selectedLotId, srNo)).ToList();
-                var keys  = tests.Select(t => t.TestKey).Where(k => !string.IsNullOrEmpty(k)).Distinct().ToList();
+                var keys = tests.Select(t => t.TestKey).Where(k => !string.IsNullOrEmpty(k)).Distinct().ToList();
                 // Auto-select when only 0 or 1 option exists
                 _selectedTestKey = keys.Count == 1 ? keys[0]! : string.Empty;
                 var phases = (await _trtRepo.GetDistinctPhasesAsync(mainId, _selectedLotId, srNo, _selectedTestKey)).ToList();
 
-                _selectedPhase   = phases.Count == 1 ? phases[0] : string.Empty;
+                _selectedPhase = phases.Count == 1 ? phases[0] : string.Empty;
 
                 // Show unified popup when either has multiple values
                 if (keys.Count > 1 || phases.Count > 1)
@@ -398,13 +403,13 @@ namespace Transformer
                     using var popup = new FrmTestKeySelect(keys, phases);
                     if (popup.ShowDialog(this) == DialogResult.OK)
                     {
-                        if (keys.Count   > 1) _selectedTestKey = popup.SelectedKey;
-                        if (phases.Count > 1) _selectedPhase   = popup.SelectedPhase;
+                        if (keys.Count > 1) _selectedTestKey = popup.SelectedKey;
+                        if (phases.Count > 1) _selectedPhase = popup.SelectedPhase;
                     }
                     else
                     {
                         _selectedTestKey = string.Empty;
-                        _selectedPhase   = string.Empty;
+                        _selectedPhase = string.Empty;
                     }
                 }
             }
@@ -482,12 +487,12 @@ namespace Transformer
         public List<Applications.DTOs.Trt3DataSet8Dto> Trt3DataSet8 { get; set; } = new();
 
         // resistcurve sub-report
-        public List<Applications.DTOs.ResistCurveDs1Dto>  ResistCurveDs1  { get; set; } = new();
-        public List<Applications.DTOs.ResistCurveDs5Dto>  ResistCurveDs5  { get; set; } = new();
+        public List<Applications.DTOs.ResistCurveDs1Dto> ResistCurveDs1 { get; set; } = new();
+        public List<Applications.DTOs.ResistCurveDs5Dto> ResistCurveDs5 { get; set; } = new();
         public List<Applications.DTOs.ResistCurveDs10Dto> ResistCurveDs10 { get; set; } = new();
 
         // trt_det sub-report (DataSet10 is shared with resistcurve)
-        public List<Applications.DTOs.TrtDetHeaderDs1Dto>          TrtDetDs1          { get; set; } = new();
+        public List<Applications.DTOs.TrtDetHeaderDs1Dto> TrtDetDs1 { get; set; } = new();
         public List<Applications.DTOs.TrtDetHeaderControlPanelDto> TrtDetControlPanel { get; set; } = new();
 
     }

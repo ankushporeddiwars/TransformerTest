@@ -128,7 +128,7 @@ namespace Transformer.Applications.Services
         }
 
 
-        public async Task<NLLTestResult> SaveNLLTestResultAsync(int mainId, string srno, string lot, string testType, int tapNo, string result, string remark, string conclusion)
+        public async Task<NLLTestResult> SaveNLLTestResultAsync(int mainId, string srno, string lot, string testType, string tapNo, string result, string remark, string conclusion)
         {
             try
             {

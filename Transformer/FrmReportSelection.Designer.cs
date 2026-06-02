@@ -13,29 +13,29 @@ namespace Transformer
 
         private void InitializeComponent()
         {
-            pnlHeader   = new Panel();
-            lblTitle    = new Label();
-            btnClose    = new Button();
-            pnlMain     = new Panel();
-            bClose      = new Button();
+            pnlHeader = new Panel();
+            lblTitle = new Label();
+            btnClose = new Button();
+            pnlMain = new Panel();
+            bClose = new Button();
             grpCustomer = new GroupBox();
             lblCustomer = new Label();
             cmbCustomer = new ComboBox();
-            grpLot      = new GroupBox();
-            lblLot      = new Label();
-            cmbLot      = new ComboBox();
+            grpLot = new GroupBox();
+            lblLot = new Label();
+            cmbLot = new ComboBox();
             grpSerialNo = new GroupBox();
-            lstSrNo     = new ListBox();
-            btnPrint    = new Button();
+            lstSrNo = new ListBox();
+            btnPrint = new Button();
             pnlHeader.SuspendLayout();
             pnlMain.SuspendLayout();
             grpCustomer.SuspendLayout();
             grpLot.SuspendLayout();
             grpSerialNo.SuspendLayout();
             SuspendLayout();
-            //
+            // 
             // pnlHeader
-            //
+            // 
             pnlHeader.BackColor = Color.FromArgb(67, 160, 71);
             pnlHeader.Controls.Add(lblTitle);
             pnlHeader.Controls.Add(btnClose);
@@ -44,9 +44,9 @@ namespace Transformer
             pnlHeader.Name = "pnlHeader";
             pnlHeader.Size = new Size(1182, 42);
             pnlHeader.TabIndex = 0;
-            //
+            // 
             // lblTitle
-            //
+            // 
             lblTitle.AutoSize = true;
             lblTitle.Font = new Font("Segoe UI", 12F, FontStyle.Bold);
             lblTitle.ForeColor = Color.White;
@@ -55,9 +55,9 @@ namespace Transformer
             lblTitle.Size = new Size(136, 21);
             lblTitle.TabIndex = 0;
             lblTitle.Text = "Report Selection";
-            //
+            // 
             // btnClose
-            //
+            // 
             btnClose.Anchor = AnchorStyles.Top | AnchorStyles.Right;
             btnClose.BackColor = Color.FromArgb(244, 67, 54);
             btnClose.FlatAppearance.BorderSize = 0;
@@ -71,9 +71,9 @@ namespace Transformer
             btnClose.Text = "✖ Close";
             btnClose.UseVisualStyleBackColor = false;
             btnClose.Click += btnClose_Click;
-            //
+            // 
             // pnlMain
-            //
+            // 
             pnlMain.Controls.Add(bClose);
             pnlMain.Controls.Add(grpCustomer);
             pnlMain.Controls.Add(grpLot);
@@ -85,32 +85,32 @@ namespace Transformer
             pnlMain.Padding = new Padding(12);
             pnlMain.Size = new Size(1182, 679);
             pnlMain.TabIndex = 1;
-            //
+            // 
             // bClose
-            //
+            // 
             bClose.Font = new Font("Segoe UI", 11F, FontStyle.Bold);
-            bClose.Location = new Point(508, 600);
+            bClose.Location = new Point(911, 264);
             bClose.Name = "bClose";
             bClose.Size = new Size(147, 40);
             bClose.TabIndex = 5;
             bClose.Text = "✖  Close";
             bClose.UseVisualStyleBackColor = true;
             bClose.Click += btnClose_Click;
-            //
+            // 
             // grpCustomer
-            //
+            // 
             grpCustomer.Controls.Add(lblCustomer);
             grpCustomer.Controls.Add(cmbCustomer);
             grpCustomer.Font = new Font("Segoe UI", 10F, FontStyle.Bold);
             grpCustomer.Location = new Point(81, 7);
             grpCustomer.Name = "grpCustomer";
-            grpCustomer.Size = new Size(1000, 64);
+            grpCustomer.Size = new Size(758, 64);
             grpCustomer.TabIndex = 0;
             grpCustomer.TabStop = false;
             grpCustomer.Text = "Customer";
-            //
+            // 
             // lblCustomer
-            //
+            // 
             lblCustomer.AutoSize = true;
             lblCustomer.Font = new Font("Segoe UI", 10F);
             lblCustomer.Location = new Point(12, 26);
@@ -118,9 +118,9 @@ namespace Transformer
             lblCustomer.Size = new Size(115, 19);
             lblCustomer.TabIndex = 0;
             lblCustomer.Text = "Select Customer :";
-            //
+            // 
             // cmbCustomer
-            //
+            // 
             cmbCustomer.DropDownStyle = ComboBoxStyle.DropDownList;
             cmbCustomer.Font = new Font("Segoe UI", 10F);
             cmbCustomer.Location = new Point(230, 23);
@@ -128,21 +128,21 @@ namespace Transformer
             cmbCustomer.Size = new Size(420, 25);
             cmbCustomer.TabIndex = 1;
             cmbCustomer.SelectedIndexChanged += cmbCustomer_SelectedIndexChanged;
-            //
+            // 
             // grpLot
-            //
+            // 
             grpLot.Controls.Add(lblLot);
             grpLot.Controls.Add(cmbLot);
             grpLot.Font = new Font("Segoe UI", 10F, FontStyle.Bold);
             grpLot.Location = new Point(81, 78);
             grpLot.Name = "grpLot";
-            grpLot.Size = new Size(1000, 64);
+            grpLot.Size = new Size(758, 64);
             grpLot.TabIndex = 2;
             grpLot.TabStop = false;
             grpLot.Text = "Lot";
-            //
+            // 
             // lblLot
-            //
+            // 
             lblLot.AutoSize = true;
             lblLot.Font = new Font("Segoe UI", 10F);
             lblLot.Location = new Point(12, 26);
@@ -150,9 +150,9 @@ namespace Transformer
             lblLot.Size = new Size(75, 19);
             lblLot.TabIndex = 0;
             lblLot.Text = "Select Lot :";
-            //
+            // 
             // cmbLot
-            //
+            // 
             cmbLot.DropDownStyle = ComboBoxStyle.DropDownList;
             cmbLot.Enabled = false;
             cmbLot.Font = new Font("Segoe UI", 10F);
@@ -161,46 +161,46 @@ namespace Transformer
             cmbLot.Size = new Size(420, 25);
             cmbLot.TabIndex = 1;
             cmbLot.SelectedIndexChanged += cmbLot_SelectedIndexChanged;
-            //
+            // 
             // grpSerialNo
-            //
+            // 
             grpSerialNo.Controls.Add(lstSrNo);
             grpSerialNo.Font = new Font("Segoe UI", 10F, FontStyle.Bold);
             grpSerialNo.Location = new Point(81, 149);
             grpSerialNo.Name = "grpSerialNo";
-            grpSerialNo.Size = new Size(1000, 430);
+            grpSerialNo.Size = new Size(758, 430);
             grpSerialNo.TabIndex = 3;
             grpSerialNo.TabStop = false;
             grpSerialNo.Text = "Serial Number";
-            //
+            // 
             // lstSrNo
-            //
+            // 
             lstSrNo.Dock = DockStyle.Fill;
             lstSrNo.Font = new Font("Segoe UI", 10F);
             lstSrNo.ItemHeight = 17;
             lstSrNo.Location = new Point(3, 21);
             lstSrNo.Name = "lstSrNo";
-            lstSrNo.Size = new Size(994, 406);
+            lstSrNo.Size = new Size(752, 406);
             lstSrNo.TabIndex = 2;
             lstSrNo.Click += lstSrNo_Click;
-            //
+            // 
             // btnPrint
-            //
+            // 
             btnPrint.BackColor = Color.FromArgb(67, 160, 71);
             btnPrint.FlatAppearance.BorderSize = 0;
             btnPrint.FlatStyle = FlatStyle.Flat;
             btnPrint.Font = new Font("Segoe UI", 11F, FontStyle.Bold);
             btnPrint.ForeColor = Color.White;
-            btnPrint.Location = new Point(675, 600);
+            btnPrint.Location = new Point(911, 196);
             btnPrint.Name = "btnPrint";
             btnPrint.Size = new Size(147, 40);
             btnPrint.TabIndex = 4;
             btnPrint.Text = "⎙  Print";
             btnPrint.UseVisualStyleBackColor = false;
             btnPrint.Click += btnPrint_Click;
-            //
+            // 
             // FrmReportSelection
-            //
+            // 
             AutoScaleDimensions = new SizeF(7F, 17F);
             AutoScaleMode = AutoScaleMode.Font;
             ClientSize = new Size(1188, 788);
