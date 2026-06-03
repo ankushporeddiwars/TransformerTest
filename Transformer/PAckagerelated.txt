@@ -1,0 +1,9 @@
+﻿
+
+==Install below for WInding REsistance(In Communication Project)
+Install-Package System.Management
+Install-Package System.IO.Ports
+
+==Installed this in C# project to maintain version with communication Project
+Install-Package System.IO.Ports -Version 10.0.8
+Install-Package System.Management -Version 9.0.0

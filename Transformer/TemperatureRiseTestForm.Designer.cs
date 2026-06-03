@@ -31,10 +31,10 @@ namespace Transformer
         private void InitializeComponent()
         {
             components = new System.ComponentModel.Container();
-            DataGridViewCellStyle dataGridViewCellStyle1 = new DataGridViewCellStyle();
-            DataGridViewCellStyle dataGridViewCellStyle2 = new DataGridViewCellStyle();
-            ChartArea chartArea1 = new ChartArea();
-            Series series1 = new Series();
+            DataGridViewCellStyle dataGridViewCellStyle3 = new DataGridViewCellStyle();
+            DataGridViewCellStyle dataGridViewCellStyle4 = new DataGridViewCellStyle();
+            ChartArea chartArea2 = new ChartArea();
+            Series series2 = new Series();
             grpMain = new GroupBox();
             lblDate = new Label();
             dtpDate = new DateTimePicker();
@@ -582,7 +582,7 @@ namespace Transformer
             // 
             // BtnCancelChannel
             // 
-            BtnCancelChannel.Location = new Point(74, 197);
+            BtnCancelChannel.Location = new Point(94, 197);
             BtnCancelChannel.Name = "BtnCancelChannel";
             BtnCancelChannel.Size = new Size(53, 30);
             BtnCancelChannel.TabIndex = 0;
@@ -592,7 +592,7 @@ namespace Transformer
             // BtnOkChannel
             // 
             BtnOkChannel.Anchor = AnchorStyles.Top | AnchorStyles.Right;
-            BtnOkChannel.Location = new Point(189, 197);
+            BtnOkChannel.Location = new Point(170, 197);
             BtnOkChannel.Name = "BtnOkChannel";
             BtnOkChannel.Size = new Size(53, 30);
             BtnOkChannel.TabIndex = 6;
@@ -604,15 +604,15 @@ namespace Transformer
             Cmbch8.DropDownStyle = ComboBoxStyle.DropDownList;
             Cmbch8.FormattingEnabled = true;
             Cmbch8.Items.AddRange(new object[] { "CH1", "CH2", "CH3", "CH4", "CH5", "CH6", "CH7", "CH8", "CH9", "CH10", "CH11", "CH12", "CH13", "CH14", "CH15", "CH16" });
-            Cmbch8.Location = new Point(211, 108);
+            Cmbch8.Location = new Point(214, 108);
             Cmbch8.Name = "Cmbch8";
-            Cmbch8.Size = new Size(67, 23);
+            Cmbch8.Size = new Size(45, 23);
             Cmbch8.TabIndex = 1;
             // 
             // label54
             // 
             label54.AutoSize = true;
-            label54.Location = new Point(156, 108);
+            label54.Location = new Point(175, 108);
             label54.Name = "label54";
             label54.Size = new Size(30, 15);
             label54.TabIndex = 0;
@@ -623,15 +623,15 @@ namespace Transformer
             Cmbch6.DropDownStyle = ComboBoxStyle.DropDownList;
             Cmbch6.FormattingEnabled = true;
             Cmbch6.Items.AddRange(new object[] { "CH1", "CH2", "CH3", "CH4", "CH5", "CH6", "CH7", "CH8", "CH9", "CH10", "CH11", "CH12", "CH13", "CH14", "CH15", "CH16" });
-            Cmbch6.Location = new Point(211, 80);
+            Cmbch6.Location = new Point(214, 80);
             Cmbch6.Name = "Cmbch6";
-            Cmbch6.Size = new Size(67, 23);
+            Cmbch6.Size = new Size(45, 23);
             Cmbch6.TabIndex = 1;
             // 
             // label52
             // 
             label52.AutoSize = true;
-            label52.Location = new Point(156, 81);
+            label52.Location = new Point(175, 81);
             label52.Name = "label52";
             label52.Size = new Size(30, 15);
             label52.TabIndex = 0;
@@ -642,9 +642,9 @@ namespace Transformer
             Cmbch9.DropDownStyle = ComboBoxStyle.DropDownList;
             Cmbch9.FormattingEnabled = true;
             Cmbch9.Items.AddRange(new object[] { "CH1", "CH2", "CH3", "CH4", "CH5", "CH6", "CH7", "CH8", "CH9", "CH10", "CH11", "CH12", "CH13", "CH14", "CH15", "CH16" });
-            Cmbch9.Location = new Point(51, 134);
+            Cmbch9.Location = new Point(88, 134);
             Cmbch9.Name = "Cmbch9";
-            Cmbch9.Size = new Size(67, 23);
+            Cmbch9.Size = new Size(45, 23);
             Cmbch9.TabIndex = 1;
             // 
             // Cmbch4
@@ -652,9 +652,9 @@ namespace Transformer
             Cmbch4.DropDownStyle = ComboBoxStyle.DropDownList;
             Cmbch4.FormattingEnabled = true;
             Cmbch4.Items.AddRange(new object[] { "CH1", "CH2", "CH3", "CH4", "CH5", "CH6", "CH7", "CH8", "CH9", "CH10", "CH11", "CH12", "CH13", "CH14", "CH15", "CH16" });
-            Cmbch4.Location = new Point(211, 52);
+            Cmbch4.Location = new Point(214, 52);
             Cmbch4.Name = "Cmbch4";
-            Cmbch4.Size = new Size(67, 23);
+            Cmbch4.Size = new Size(45, 23);
             Cmbch4.TabIndex = 1;
             // 
             // Cmbch7
@@ -662,15 +662,15 @@ namespace Transformer
             Cmbch7.DropDownStyle = ComboBoxStyle.DropDownList;
             Cmbch7.FormattingEnabled = true;
             Cmbch7.Items.AddRange(new object[] { "CH1", "CH2", "CH3", "CH4", "CH5", "CH6", "CH7", "CH8", "CH9", "CH10", "CH11", "CH12", "CH13", "CH14", "CH15", "CH16" });
-            Cmbch7.Location = new Point(51, 106);
+            Cmbch7.Location = new Point(88, 106);
             Cmbch7.Name = "Cmbch7";
-            Cmbch7.Size = new Size(67, 23);
+            Cmbch7.Size = new Size(45, 23);
             Cmbch7.TabIndex = 1;
             // 
             // label44
             // 
             label44.AutoSize = true;
-            label44.Location = new Point(181, 51);
+            label44.Location = new Point(175, 51);
             label44.Name = "label44";
             label44.Size = new Size(20, 15);
             label44.TabIndex = 0;
@@ -681,15 +681,15 @@ namespace Transformer
             Cmbch5.DropDownStyle = ComboBoxStyle.DropDownList;
             Cmbch5.FormattingEnabled = true;
             Cmbch5.Items.AddRange(new object[] { "CH1", "CH2", "CH3", "CH4", "CH5", "CH6", "CH7", "CH8", "CH9", "CH10", "CH11", "CH12", "CH13", "CH14", "CH15", "CH16" });
-            Cmbch5.Location = new Point(51, 78);
+            Cmbch5.Location = new Point(88, 78);
             Cmbch5.Name = "Cmbch5";
-            Cmbch5.Size = new Size(67, 23);
+            Cmbch5.Size = new Size(45, 23);
             Cmbch5.TabIndex = 1;
             // 
             // label55
             // 
             label55.AutoSize = true;
-            label55.Location = new Point(18, 136);
+            label55.Location = new Point(53, 136);
             label55.Name = "label55";
             label55.Size = new Size(27, 15);
             label55.TabIndex = 0;
@@ -700,7 +700,7 @@ namespace Transformer
             Cmbch2.DropDownStyle = ComboBoxStyle.DropDownList;
             Cmbch2.FormattingEnabled = true;
             Cmbch2.Items.AddRange(new object[] { "CH1", "CH2", "CH3", "CH4", "CH5", "CH6", "CH7", "CH8", "CH9", "CH10", "CH11", "CH12", "CH13", "CH14", "CH15", "CH16", "CH1", "CH2", "CH3", "CH4", "CH5", "CH6", "CH7", "CH8", "CH9", "CH10", "CH11", "CH12", "CH13", "CH14", "CH15", "CH16" });
-            Cmbch2.Location = new Point(209, 23);
+            Cmbch2.Location = new Point(214, 23);
             Cmbch2.Name = "Cmbch2";
             Cmbch2.Size = new Size(45, 23);
             Cmbch2.TabIndex = 1;
@@ -708,7 +708,7 @@ namespace Transformer
             // label53
             // 
             label53.AutoSize = true;
-            label53.Location = new Point(45, 107);
+            label53.Location = new Point(53, 107);
             label53.Name = "label53";
             label53.Size = new Size(27, 15);
             label53.TabIndex = 0;
@@ -736,7 +736,7 @@ namespace Transformer
             // label40
             // 
             label40.AutoSize = true;
-            label40.Location = new Point(181, 25);
+            label40.Location = new Point(175, 25);
             label40.Name = "label40";
             label40.Size = new Size(20, 15);
             label40.TabIndex = 0;
@@ -1078,14 +1078,14 @@ namespace Transformer
             dgTrt.AllowUserToResizeRows = false;
             dgTrt.BackgroundColor = Color.White;
             dgTrt.ColumnHeadersBorderStyle = DataGridViewHeaderBorderStyle.Single;
-            dataGridViewCellStyle1.Alignment = DataGridViewContentAlignment.MiddleCenter;
-            dataGridViewCellStyle1.BackColor = SystemColors.Control;
-            dataGridViewCellStyle1.Font = new Font("Segoe UI", 10F, FontStyle.Bold);
-            dataGridViewCellStyle1.ForeColor = SystemColors.WindowText;
-            dataGridViewCellStyle1.SelectionBackColor = SystemColors.Highlight;
-            dataGridViewCellStyle1.SelectionForeColor = SystemColors.HighlightText;
-            dataGridViewCellStyle1.WrapMode = DataGridViewTriState.True;
-            dgTrt.ColumnHeadersDefaultCellStyle = dataGridViewCellStyle1;
+            dataGridViewCellStyle3.Alignment = DataGridViewContentAlignment.MiddleCenter;
+            dataGridViewCellStyle3.BackColor = SystemColors.Control;
+            dataGridViewCellStyle3.Font = new Font("Segoe UI", 10F, FontStyle.Bold);
+            dataGridViewCellStyle3.ForeColor = SystemColors.WindowText;
+            dataGridViewCellStyle3.SelectionBackColor = SystemColors.Highlight;
+            dataGridViewCellStyle3.SelectionForeColor = SystemColors.HighlightText;
+            dataGridViewCellStyle3.WrapMode = DataGridViewTriState.True;
+            dgTrt.ColumnHeadersDefaultCellStyle = dataGridViewCellStyle3;
             dgTrt.ColumnHeadersHeight = 30;
             dgTrt.ColumnHeadersHeightSizeMode = DataGridViewColumnHeadersHeightSizeMode.DisableResizing;
             dgTrt.Columns.AddRange(new DataGridViewColumn[] { Column1, Column2, Column3, Column4, Column5, Column6, Column7, Column8, Column9, Column10, Column11, Column12, Column13, Column14, Column15, Column16, Column17, Column18, Column19, Column20, Column21, Column22, Column23, Column24, Column25, Column26, Column27, Column28, Column29, Column30, Column31, Column32, Column33, Column34, Column35, Column36, Column37, Column38, Column39, Column40, Column41, Column42, Column43, Column44, Column45, Column46, Column47, Column48, Column49, Column50, Column51, Column52, Column53, Column54, Column55, Column56, Column57, Column58, Column59, Column60 });
@@ -1094,14 +1094,14 @@ namespace Transformer
             dgTrt.GridColor = SystemColors.ControlDark;
             dgTrt.Location = new Point(9, 14);
             dgTrt.Name = "dgTrt";
-            dataGridViewCellStyle2.Alignment = DataGridViewContentAlignment.MiddleCenter;
-            dataGridViewCellStyle2.BackColor = SystemColors.Control;
-            dataGridViewCellStyle2.Font = new Font("Segoe UI", 12F, FontStyle.Bold);
-            dataGridViewCellStyle2.ForeColor = SystemColors.WindowText;
-            dataGridViewCellStyle2.SelectionBackColor = SystemColors.Highlight;
-            dataGridViewCellStyle2.SelectionForeColor = SystemColors.HighlightText;
-            dataGridViewCellStyle2.WrapMode = DataGridViewTriState.True;
-            dgTrt.RowHeadersDefaultCellStyle = dataGridViewCellStyle2;
+            dataGridViewCellStyle4.Alignment = DataGridViewContentAlignment.MiddleCenter;
+            dataGridViewCellStyle4.BackColor = SystemColors.Control;
+            dataGridViewCellStyle4.Font = new Font("Segoe UI", 12F, FontStyle.Bold);
+            dataGridViewCellStyle4.ForeColor = SystemColors.WindowText;
+            dataGridViewCellStyle4.SelectionBackColor = SystemColors.Highlight;
+            dataGridViewCellStyle4.SelectionForeColor = SystemColors.HighlightText;
+            dataGridViewCellStyle4.WrapMode = DataGridViewTriState.True;
+            dgTrt.RowHeadersDefaultCellStyle = dataGridViewCellStyle4;
             dgTrt.RowHeadersVisible = false;
             dgTrt.RowHeadersWidth = 100;
             dgTrt.RowHeadersWidthSizeMode = DataGridViewRowHeadersWidthSizeMode.DisableResizing;
@@ -3519,15 +3519,15 @@ namespace Transformer
             // 
             chart1.BorderlineColor = Color.Black;
             chart1.BorderlineDashStyle = ChartDashStyle.Solid;
-            chartArea1.Name = "ChartArea1";
-            chart1.ChartAreas.Add(chartArea1);
+            chartArea2.Name = "ChartArea1";
+            chart1.ChartAreas.Add(chartArea2);
             chart1.Location = new Point(614, 89);
             chart1.Name = "chart1";
-            series1.ChartArea = "ChartArea1";
-            series1.ChartType = SeriesChartType.Line;
-            series1.Color = Color.FromArgb(0, 192, 192);
-            series1.Name = "Series1";
-            chart1.Series.Add(series1);
+            series2.ChartArea = "ChartArea1";
+            series2.ChartType = SeriesChartType.Line;
+            series2.Color = Color.FromArgb(0, 192, 192);
+            series2.Name = "Series1";
+            chart1.Series.Add(series2);
             chart1.Size = new Size(538, 426);
             chart1.TabIndex = 4;
             chart1.Text = "Chart1";

@@ -170,6 +170,11 @@ namespace Transformer
         private int _mouseUpCol = -1;
         private int _headerEditColumnIndex = -1;
 
+        // Loading overlay
+        private LoadingOverlayPanel _loadingOverlay;
+        private System.Windows.Forms.Timer _spinTimer;
+        private int _spinAngle = 0;
+
         // Tab 2 — resistance extrapolation
         private double _r0 = 0;   // R₀ intercept from quadratic regression, used by Tab 3
         private int _exRow = 0;   // first row index used in extrapolation
@@ -213,6 +218,7 @@ namespace Transformer
             InitializeComponent();
             SetupMaterialDesign();
             HideUnusedControls();
+            SetupLoadingOverlay();
             _temperatureRiseTestRepository = temperatureRiseTestRepository;
             _trtHeaderRepository = trtHeaderRepository;
             _tempTrtReportRepository = tempTrtReportRepository;
@@ -481,6 +487,52 @@ namespace Transformer
                 if (c.HasChildren)
                     SetInputBackColorRecursive(c);
             }
+        }
+
+        #endregion
+
+        #region Loading Overlay
+
+        private void SetupLoadingOverlay()
+        {
+            _spinTimer = new System.Windows.Forms.Timer { Interval = 50 };
+            _spinTimer.Tick += (s, e) =>
+            {
+                _spinAngle = (_spinAngle + 30) % 360;
+                _loadingOverlay?.Invalidate();
+            };
+
+            _loadingOverlay = new LoadingOverlayPanel
+            {
+                Visible = false,
+                Size = new Size(170, 130),
+                BackColor = Color.White,
+            };
+            _loadingOverlay.GetAngle = () => _spinAngle;
+            Controls.Add(_loadingOverlay);
+            _loadingOverlay.BringToFront();
+        }
+
+        private void ShowLoading()
+        {
+            // Center the spinner card over the form's client area
+            _loadingOverlay.Location = new Point(
+                (ClientSize.Width  - _loadingOverlay.Width)  / 2,
+                (ClientSize.Height - _loadingOverlay.Height) / 2);
+            _spinAngle = 0;
+            _loadingOverlay.Visible = true;
+            _loadingOverlay.BringToFront();
+            _spinTimer.Start();
+            Enabled = false;          // freeze all controls; spinner panel still paints via WM_PAINT
+            UseWaitCursor = true;
+        }
+
+        private void HideLoading()
+        {
+            _spinTimer.Stop();
+            _loadingOverlay.Visible = false;
+            Enabled = true;
+            UseWaitCursor = false;
         }
 
         #endregion
@@ -2632,7 +2684,15 @@ namespace Transformer
                 return;
 
             GlobalState.SerialNo1 = serialNo;
-            await InitializeFormDataAsync();
+            ShowLoading();
+            try
+            {
+                await InitializeFormDataAsync();
+            }
+            finally
+            {
+                HideLoading();
+            }
         }
 
         private void FillCoolingCombo()
@@ -7020,8 +7080,10 @@ namespace Transformer
                         }
                         else
                         {
-                            _dblTopOilTemp = V(dgTrt.Rows[z - 2].Cells[(int)ColumnIndex.TOPOILRISE_14].Value);
-                            dgTrt3.Rows[4].Cells[j].Value = Fmt(V(dgTrt.Rows[z - 1].Cells[(int)ColumnIndex.TOPOILRISE_14].Value), "0.#0");
+                            int r2 = Math.Max(0, z - 2);
+                            int r1 = Math.Max(0, z - 1);
+                            _dblTopOilTemp = V(dgTrt.Rows[r2].Cells[(int)ColumnIndex.TOPOILRISE_14].Value);
+                            dgTrt3.Rows[4].Cells[j].Value = Fmt(V(dgTrt.Rows[r1].Cells[(int)ColumnIndex.TOPOILRISE_14].Value), "0.#0");
                         }
                         rqrow = z - 2;
                     }
@@ -7072,7 +7134,7 @@ namespace Transformer
                         if (!sdMatch) continue;
                         for (int j = 3; j < dgTrt3.ColumnCount; j++)
                         {
-                            int src1 = FlagShutdown ? z : z - 1;
+                            int src1 = FlagShutdown ? z : Math.Max(0, z - 1);
                             dgTrt3.Rows[6].Cells[j].Value = dgTrt.Rows[src1].Cells[(int)ColumnIndex.IL1_9].Value;
                             dgTrt3.Rows[7].Cells[j].Value = dgTrt.Rows[src1].Cells[(int)ColumnIndex.IO1_10].Value;
                         }
@@ -7313,7 +7375,7 @@ namespace Transformer
                             ? (z == dgTrt.RowCount - 2 && (TrafoType == "13" ? xvz2.Contains("D") : xvz2 == "B"))
                             : (TrafoType == "13" ? xvz2.Contains("D") : xvz2 == "C");
                         if (!sdM2) continue;
-                        int src2 = FlagShutdown ? z : z - 1;
+                        int src2 = FlagShutdown ? z : Math.Max(0, z - 1);
                         for (int j = 3; j < dgTrt3.ColumnCount; j++)
                         {
                             double il1s = V(dgTrt.Rows[src2].Cells[(int)ColumnIndex.IL1_9].Value);
@@ -7680,6 +7742,22 @@ namespace Transformer
             try
             {
                 if (!RequireCustomerSelected()) return;
+
+                int yCol   = _resistVI ? 4 : 2;   // V/I mode: computed R in col 4; normal: measured R in col 2
+                int outCol = _resistVI ? 5 : 3;   // V/I mode: write ex_res to col 5; normal: col 3
+
+                // Find first row with a valid Y reading (mirrors VB exrow detection)
+                _exRow = 0;
+                for (int i = 0; i < dgTrt2.Rows.Count; i++)
+                {
+                    if (dgTrt2.Rows[i].IsNewRow) break;
+                    if (ParseDouble(dgTrt2.Rows[i].Cells[yCol].Value?.ToString()) > 0)
+                    {
+                        _exRow = i;
+                        break;
+                    }
+                }
+
                 int n = 0;
                 double xa = 0, ya = 0, xy = 0, xsa = 0, xsya = 0, xca = 0, xfa = 0;
 
@@ -7687,18 +7765,18 @@ namespace Transformer
                 for (int i = _exRow; i < dgTrt2.Rows.Count; i++)
                 {
                     if (dgTrt2.Rows[i].IsNewRow) break;
-                    double t = ParseDouble(dgTrt2.Rows[i].Cells[1].Value?.ToString()); // elapsed sec
-                    double y = ParseDouble(dgTrt2.Rows[i].Cells[2].Value?.ToString()); // measured R
+                    double t = ParseDouble(dgTrt2.Rows[i].Cells[1].Value?.ToString());
+                    double y = ParseDouble(dgTrt2.Rows[i].Cells[yCol].Value?.ToString());
                     if (t == 0 && y == 0) continue;
 
                     n++;
-                    xa += t;
-                    ya += y;
-                    xy += t * y;
-                    xsa += t * t;
+                    xa   += t;
+                    ya   += y;
+                    xy   += t * y;
+                    xsa  += t * t;
                     xsya += t * t * y;
-                    xca += t * t * t;
-                    xfa += t * t * t * t;
+                    xca  += t * t * t;
+                    xfa  += t * t * t * t;
                 }
 
                 if (n < 3)
@@ -7720,17 +7798,18 @@ namespace Transformer
                     return;
                 }
 
-                double d1 = (ya * (xsa * xfa - xca * xca))
-                          - (xy * (xa * xfa - xca * xsa))
-                          + (xsya * (xa * xca - xsa * xsa));
+                double d1 = (ya   * (xsa * xfa - xca * xca))
+                          - (xy   * (xa  * xfa - xca * xsa))
+                          + (xsya * (xa  * xca - xsa * xsa));
 
-                double d2 = (n * (xy * xfa - xsya * xca))
-                          - (xa * (ya * xfa - xsya * xa))
-                          + (xsa * (ya * xca - xy * xa));
+                // Correct cofactor expansion for b (VB: x12*ya + x22*xy + x32*xsya)
+                double d2 = -(ya   * (xa  * xfa - xsa * xca))
+                           + (xy   * (n   * xfa - xsa * xsa))
+                           - (xsya * (n   * xca - xa  * xsa));
 
-                double d3 = (n * (xsa * xsya - xca * xy))
-                          - (xa * (xa * xsya - xca * ya))
-                          + (xsa * (xa * xy - xsa * ya));
+                double d3 = (n  * (xsa * xsya - xca * xy))
+                          - (xa * (xa  * xsya - xca * ya))
+                          + (xsa * (xa  * xy   - xsa * ya));
 
                 double a = d1 / d;   // R₀ intercept
                 double b = d2 / d;
@@ -7739,13 +7818,13 @@ namespace Transformer
                 _r0 = a;
                 TxtR0.Text = _r0.ToString("0.000000");
 
-                // Write extrapolated values to column 3
+                // Write extrapolated values to the correct output column
                 for (int j = 0; j < dgTrt2.Rows.Count; j++)
                 {
                     if (dgTrt2.Rows[j].IsNewRow) break;
                     double t = ParseDouble(dgTrt2.Rows[j].Cells[1].Value?.ToString());
                     double rEx = a + b * t + c * t * t;
-                    dgTrt2.Rows[j].Cells[3].Value = rEx.ToString("0.000000");
+                    dgTrt2.Rows[j].Cells[outCol].Value = rEx.ToString("0.000000");
                 }
 
                 PlotExtrapolationChart(a, b, c);
@@ -10312,6 +10391,58 @@ namespace Transformer
             {
                 _logger.LogError("TemperatureRiseTestForm.ReadExcelSheet2", ex);
                 MessageBox.Show(ex.Message);
+            }
+        }
+
+        // Centered spinner card — double-buffered, draws a spinning arc and "Loading…" text.
+        // The parent form is disabled (Enabled=false) while this is visible, so the card
+        // receives no mouse events but WM_PAINT is still delivered for animation.
+        private sealed class LoadingOverlayPanel : Panel
+        {
+            public Func<int> GetAngle { get; set; } = () => 0;
+
+            public LoadingOverlayPanel()
+            {
+                SetStyle(
+                    ControlStyles.AllPaintingInWmPaint |
+                    ControlStyles.UserPaint |
+                    ControlStyles.OptimizedDoubleBuffer,
+                    true);
+            }
+
+            protected override void OnPaint(PaintEventArgs e)
+            {
+                var g = e.Graphics;
+                g.SmoothingMode = System.Drawing.Drawing2D.SmoothingMode.AntiAlias;
+
+                // Card background + subtle border
+                g.FillRectangle(Brushes.White, ClientRectangle);
+                using var borderPen = new Pen(Color.FromArgb(220, 220, 220), 1f);
+                g.DrawRectangle(borderPen, 0, 0, Width - 1, Height - 1);
+
+                int cx = Width / 2;
+                int cy = Height / 2 - 8;   // shift up slightly to balance "Loading…" text
+                const int radius = 26;
+                var bounds = new Rectangle(cx - radius, cy - radius, radius * 2, radius * 2);
+
+                // Track ring (light gray)
+                using var trackPen = new Pen(Color.FromArgb(220, 220, 220), 4f);
+                g.DrawEllipse(trackPen, bounds);
+
+                // Spinning 90° arc (Material blue)
+                using var arcPen = new Pen(Color.FromArgb(33, 150, 243), 4f)
+                {
+                    StartCap = System.Drawing.Drawing2D.LineCap.Round,
+                    EndCap   = System.Drawing.Drawing2D.LineCap.Round,
+                };
+                g.DrawArc(arcPen, bounds, GetAngle(), 90);
+
+                // "Loading…" label
+                using var font  = new Font("Segoe UI", 9.5f, FontStyle.Regular);
+                using var brush = new SolidBrush(Color.FromArgb(90, 90, 90));
+                const string text = "Loading…";
+                var sz = g.MeasureString(text, font);
+                g.DrawString(text, font, brush, cx - sz.Width / 2f, cy + radius + 10);
             }
         }
     }

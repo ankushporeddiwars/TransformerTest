@@ -111,7 +111,7 @@ namespace Transformer.Infrastructure.Repositories
         {
             return await _context.TemperatureRiseTestReadings
                 .Where(r => r.TemperatureRiseTestId == temperatureRiseTestId)
-                .OrderBy(r => r.ReadingTime)
+                .OrderBy(r => r.Id)
                 .ToListAsync();
         }
 
