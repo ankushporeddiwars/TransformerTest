@@ -40,6 +40,8 @@ namespace Transformer
         private readonly ITransformerRepository _transformerRepository;
         private readonly ILotRepository _lotRepository;
         private readonly IWindingResistanceTestRepository _windingResistanceTestRepository;
+        private readonly INoLoadLossTestRepository _noLoadLossTestRepository;
+        private readonly ILoadLossTestRepository _loadLossTestRepository;
         private readonly MasterDataService _masterDataService;
         private readonly ReportDataService _reportDataService;
         private readonly InstrumentSettingsService _instrumentSettingsService;
@@ -209,6 +211,8 @@ namespace Transformer
             ITransformerRepository transformerRepository,
             ILotRepository lotRepository,
             IWindingResistanceTestRepository windingResistanceTestRepository,
+            INoLoadLossTestRepository noLoadLossTestRepository,
+            ILoadLossTestRepository loadLossTestRepository,
             MasterDataService masterDataService,
             ReportDataService reportDataService,
             InstrumentSettingsService instrumentSettingsService,
@@ -225,6 +229,8 @@ namespace Transformer
             _transformerRepository = transformerRepository;
             _lotRepository = lotRepository;
             _windingResistanceTestRepository = windingResistanceTestRepository;
+            _noLoadLossTestRepository = noLoadLossTestRepository;
+            _loadLossTestRepository = loadLossTestRepository;
             _masterDataService = masterDataService;
             _reportDataService = reportDataService;
             _instrumentSettingsService = instrumentSettingsService;
@@ -849,8 +855,26 @@ namespace Transformer
             if (!Drytype)
                 Txttemp2.Text = header.WindingRiseLimit.ToString("G");
 
-            if (header.NoLoadLoss > 0) Txtnll.Text = header.NoLoadLoss.ToString("G");
-            if (header.LoadLoss > 0) Txtll.Text = header.LoadLoss.ToString("G");
+            if (header.NoLoadLoss > 0)
+                Txtnll.Text = header.NoLoadLoss.ToString("G");
+            else
+            {
+                var nll = await _noLoadLossTestRepository.GetForTrtAsync(
+                    GlobalState.BulkMainID, GlobalState.LotId, GlobalState.SerialNo1);
+                if (nll?.Losses > 0)
+                    Txtnll.Text = nll.Losses.Value.ToString("G");
+            }
+
+            if (header.LoadLoss > 0)
+                Txtll.Text = header.LoadLoss.ToString("G");
+            else
+            {
+                var ll = await _loadLossTestRepository.GetAt100PercentAsync(
+                    GlobalState.BulkMainID, GlobalState.LotId, GlobalState.SerialNo1);
+                if (ll?.LoadLossAt100 > 0)
+                    Txtll.Text = ll.LoadLossAt100.Value.ToString("G");
+            }
+
             if (header.TotalLoss > 0) TxtTotalLoss.Text = header.TotalLoss.ToString("G");
 
             if (!string.IsNullOrWhiteSpace(header.PTRatio)) CmbPTR.Text = header.PTRatio;
@@ -1139,6 +1163,8 @@ namespace Transformer
             FlagNew = true;
 
             var ptData = (await _masterDataService.GetDropdownValuesAsync("PTRatio")).ToList();
+            if (!ptData.Any(p => p.Value == "17.32"))
+                ptData.Add(new Dropdown { Id = 0, Value = "17.32" });
             var ctData = (await _masterDataService.GetDropdownValuesAsync("CTRatio")).ToList();
 
             if (ptData.Any())
@@ -2531,8 +2557,6 @@ namespace Transformer
 
                 string defaultSc = GetShortCircuitOptions(cmbSupply.Text).FirstOrDefault() ?? "";
                 FillShortCircuitCombo(cmbSupply.Text, defaultSc);
-                Txtll.Text = _transformerTest.GuaranteedLoadLoss50.ToString();
-                Txtnll.Text = _transformerTest.NoLoadLoass.ToString();
 
                 if (cmbCooling.Items.Count > 0)
                     cmbCooling.SelectedIndex = 0;
@@ -3053,11 +3077,16 @@ namespace Transformer
                 cmbCooling.SelectedIndex = 0;
             cmbRatedCurrent.Text = _transformerTest.PrimaryCurrent.ToString("G");
 
-            Txtnll.Text = _transformerTest.NoLoadLoass ?? string.Empty;
-            Txtll.Text = _transformerTest.GuaranteedLoadLoss100.HasValue
-                ? _transformerTest.GuaranteedLoadLoss100.Value.ToString("G")
-                : string.Empty;
-            TxtTotalLoss.Text = (Convert.ToDouble(Txtnll.Text) + Convert.ToDouble(Txtll.Text)).ToString();
+            var nllTest = await _noLoadLossTestRepository.GetForTrtAsync(
+                GlobalState.BulkMainID, GlobalState.LotId, GlobalState.SerialNo1);
+            if (nllTest?.Losses > 0)
+                Txtnll.Text = nllTest.Losses.Value.ToString("G");
+
+            var llTest = await _loadLossTestRepository.GetAt100PercentAsync(
+                GlobalState.BulkMainID, GlobalState.LotId, GlobalState.SerialNo1);
+            if (llTest?.LoadLossAt100 > 0)
+                Txtll.Text = llTest.LoadLossAt100.Value.ToString("G");
+            // TxtTotalLoss is auto-updated by the Txtll/Txtnll TextChanged handlers
 
             // PT/CT ratio — stored as master-data IDs, resolve to display string
             if (_transformerTest.PTRatio > 0 && _transformerTest.PTRatio > 0)
@@ -3960,6 +3989,8 @@ namespace Transformer
                 try
                 {
                     var ptData = (await _masterDataService.GetDropdownValuesAsync("PT")).ToList();
+                    if (!ptData.Any(p => p.Value == "17.32"))
+                        ptData.Add(new Dropdown { Id = 0, Value = "17.32" });
                     var ctData = (await _masterDataService.GetDropdownValuesAsync("CT")).ToList();
                     if (ptData.Any())
                     {

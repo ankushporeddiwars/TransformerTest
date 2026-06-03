@@ -1164,7 +1164,7 @@ namespace Transformer
                     LV_1U = dgvWindingResistance.Rows[0].Cells[5].Value?.ToString(),
                     LV_1V = dgvWindingResistance.Rows[0].Cells[6].Value?.ToString(),
                     LV_1W = dgvWindingResistance.Rows[0].Cells[7].Value?.ToString(),
-                    ResistanceType = "DC",
+                    ResistanceType = "Ohms",
                     hvuphaseinput = headersList.Count > 0 ? headersList[0].Header1 : null,
                     hvvphaseinput = headersList.Count > 0 ? headersList[0].Header2 : null,
                     hvwphaseinput = headersList.Count > 0 ? headersList[0].Header3 : null,

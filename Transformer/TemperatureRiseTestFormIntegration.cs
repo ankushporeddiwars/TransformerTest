@@ -28,9 +28,11 @@ namespace Transformer
                 var trtHeaderRepository = serviceProvider.GetRequiredService<ITrtHeaderRepository>();
                 var tempTrtReportRepository = serviceProvider.GetRequiredService<ITempTrtReportRepository>();
                 var windingResistanceTestRepository = serviceProvider.GetRequiredService<IWindingResistanceTestRepository>();
+                var noLoadLossTestRepository = serviceProvider.GetRequiredService<INoLoadLossTestRepository>();
+                var loadLossTestRepository = serviceProvider.GetRequiredService<ILoadLossTestRepository>();
                 var reportDataService = serviceProvider.GetRequiredService<Transformer.Applications.Services.ReportDataService>();
 
-                using var form = new TemperatureRiseTestForm(tempratureRiseTestRepository, trtHeaderRepository, tempTrtReportRepository, transformerRepository, lotRepository, windingResistanceTestRepository, masterDataService, reportDataService, instrumentSettingsService, chanelRepository, logger);
+                using var form = new TemperatureRiseTestForm(tempratureRiseTestRepository, trtHeaderRepository, tempTrtReportRepository, transformerRepository, lotRepository, windingResistanceTestRepository, noLoadLossTestRepository, loadLossTestRepository, masterDataService, reportDataService, instrumentSettingsService, chanelRepository, logger);
                 form.ShowDialog();
             }
             catch (Exception ex)

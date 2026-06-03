@@ -106,6 +106,20 @@ namespace Transformer.Infrastructure.Repositories
             try { return await _dbSet.FirstOrDefaultAsync(x => x.TransformerTestId == mainId && x.LotId == lotId && x.SerialNumber == serialNumber); }
             catch (Exception ex) { _logger.LogError($"NoLoadLossTest: GetByCompositeKeyAsync failed", ex); throw; }
         }
+
+        public async Task<NoLoadLossTest?> GetForTrtAsync(int mainId, int lotId, string serialNumber)
+        {
+            try
+            {
+                return await _dbSet
+                    .Where(x => x.TransformerTestId == mainId
+                             && x.LotId == lotId
+                             && x.SerialNumber == serialNumber)
+                    .OrderByDescending(x => x.Id)
+                    .FirstOrDefaultAsync();
+            }
+            catch (Exception ex) { _logger.LogError($"NoLoadLossTest: GetForTrtAsync failed", ex); throw; }
+        }
     }
 
     public class LoadLossTestRepository : TestRepository<LoadLossTest>, ILoadLossTestRepository
@@ -128,6 +142,23 @@ namespace Transformer.Infrastructure.Repositories
         {
             try { return await _dbSet.FirstOrDefaultAsync(x => x.TransformerTestId == mainId && x.LotId == lotId && x.SerialNumber == serialNumber && x.Percentage50_100 == percentage); }
             catch (Exception ex) { _logger.LogError($"LoadLossTest: GetByCompositeKeyWithPercentageAsync failed", ex); throw; }
+        }
+
+        public async Task<LoadLossTest?> GetAt100PercentAsync(int mainId, int lotId, string serialNumber)
+        {
+            try
+            {
+                // Percentage50_100 filter is applied client-side to avoid a boxed-cast exception
+                // caused by a type mismatch between the entity (int) and the actual DB column type.
+                var records = await _dbSet
+                    .Where(x => x.TransformerTestId == mainId
+                             && x.LotId == lotId
+                             && x.SerialNumber == serialNumber)
+                    .OrderByDescending(x => x.Id)
+                    .ToListAsync();
+                return records.FirstOrDefault(x => x.Percentage50_100 == 1);
+            }
+            catch (Exception ex) { _logger.LogError($"LoadLossTest: GetAt100PercentAsync failed", ex); throw; }
         }
     }
 

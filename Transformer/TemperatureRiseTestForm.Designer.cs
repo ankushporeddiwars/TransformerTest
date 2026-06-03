@@ -31,10 +31,10 @@ namespace Transformer
         private void InitializeComponent()
         {
             components = new System.ComponentModel.Container();
-            DataGridViewCellStyle dataGridViewCellStyle3 = new DataGridViewCellStyle();
-            DataGridViewCellStyle dataGridViewCellStyle4 = new DataGridViewCellStyle();
-            ChartArea chartArea2 = new ChartArea();
-            Series series2 = new Series();
+            DataGridViewCellStyle dataGridViewCellStyle1 = new DataGridViewCellStyle();
+            DataGridViewCellStyle dataGridViewCellStyle2 = new DataGridViewCellStyle();
+            ChartArea chartArea1 = new ChartArea();
+            Series series1 = new Series();
             grpMain = new GroupBox();
             lblDate = new Label();
             dtpDate = new DateTimePicker();
@@ -783,7 +783,7 @@ namespace Transformer
             // chkRemoveImages
             // 
             chkRemoveImages.AutoSize = true;
-            chkRemoveImages.Location = new Point(886, 221);
+            chkRemoveImages.Location = new Point(906, 221);
             chkRemoveImages.Name = "chkRemoveImages";
             chkRemoveImages.Size = new Size(166, 19);
             chkRemoveImages.TabIndex = 0;
@@ -988,7 +988,7 @@ namespace Transformer
             // 
             // TxtYrlyAvgTemp
             // 
-            TxtYrlyAvgTemp.Location = new Point(804, 221);
+            TxtYrlyAvgTemp.Location = new Point(824, 221);
             TxtYrlyAvgTemp.Name = "TxtYrlyAvgTemp";
             TxtYrlyAvgTemp.Size = new Size(77, 23);
             TxtYrlyAvgTemp.TabIndex = 4;
@@ -1078,14 +1078,14 @@ namespace Transformer
             dgTrt.AllowUserToResizeRows = false;
             dgTrt.BackgroundColor = Color.White;
             dgTrt.ColumnHeadersBorderStyle = DataGridViewHeaderBorderStyle.Single;
-            dataGridViewCellStyle3.Alignment = DataGridViewContentAlignment.MiddleCenter;
-            dataGridViewCellStyle3.BackColor = SystemColors.Control;
-            dataGridViewCellStyle3.Font = new Font("Segoe UI", 10F, FontStyle.Bold);
-            dataGridViewCellStyle3.ForeColor = SystemColors.WindowText;
-            dataGridViewCellStyle3.SelectionBackColor = SystemColors.Highlight;
-            dataGridViewCellStyle3.SelectionForeColor = SystemColors.HighlightText;
-            dataGridViewCellStyle3.WrapMode = DataGridViewTriState.True;
-            dgTrt.ColumnHeadersDefaultCellStyle = dataGridViewCellStyle3;
+            dataGridViewCellStyle1.Alignment = DataGridViewContentAlignment.MiddleCenter;
+            dataGridViewCellStyle1.BackColor = SystemColors.Control;
+            dataGridViewCellStyle1.Font = new Font("Segoe UI", 10F, FontStyle.Bold);
+            dataGridViewCellStyle1.ForeColor = SystemColors.WindowText;
+            dataGridViewCellStyle1.SelectionBackColor = SystemColors.Highlight;
+            dataGridViewCellStyle1.SelectionForeColor = SystemColors.HighlightText;
+            dataGridViewCellStyle1.WrapMode = DataGridViewTriState.True;
+            dgTrt.ColumnHeadersDefaultCellStyle = dataGridViewCellStyle1;
             dgTrt.ColumnHeadersHeight = 30;
             dgTrt.ColumnHeadersHeightSizeMode = DataGridViewColumnHeadersHeightSizeMode.DisableResizing;
             dgTrt.Columns.AddRange(new DataGridViewColumn[] { Column1, Column2, Column3, Column4, Column5, Column6, Column7, Column8, Column9, Column10, Column11, Column12, Column13, Column14, Column15, Column16, Column17, Column18, Column19, Column20, Column21, Column22, Column23, Column24, Column25, Column26, Column27, Column28, Column29, Column30, Column31, Column32, Column33, Column34, Column35, Column36, Column37, Column38, Column39, Column40, Column41, Column42, Column43, Column44, Column45, Column46, Column47, Column48, Column49, Column50, Column51, Column52, Column53, Column54, Column55, Column56, Column57, Column58, Column59, Column60 });
@@ -1094,14 +1094,14 @@ namespace Transformer
             dgTrt.GridColor = SystemColors.ControlDark;
             dgTrt.Location = new Point(9, 14);
             dgTrt.Name = "dgTrt";
-            dataGridViewCellStyle4.Alignment = DataGridViewContentAlignment.MiddleCenter;
-            dataGridViewCellStyle4.BackColor = SystemColors.Control;
-            dataGridViewCellStyle4.Font = new Font("Segoe UI", 12F, FontStyle.Bold);
-            dataGridViewCellStyle4.ForeColor = SystemColors.WindowText;
-            dataGridViewCellStyle4.SelectionBackColor = SystemColors.Highlight;
-            dataGridViewCellStyle4.SelectionForeColor = SystemColors.HighlightText;
-            dataGridViewCellStyle4.WrapMode = DataGridViewTriState.True;
-            dgTrt.RowHeadersDefaultCellStyle = dataGridViewCellStyle4;
+            dataGridViewCellStyle2.Alignment = DataGridViewContentAlignment.MiddleCenter;
+            dataGridViewCellStyle2.BackColor = SystemColors.Control;
+            dataGridViewCellStyle2.Font = new Font("Segoe UI", 12F, FontStyle.Bold);
+            dataGridViewCellStyle2.ForeColor = SystemColors.WindowText;
+            dataGridViewCellStyle2.SelectionBackColor = SystemColors.Highlight;
+            dataGridViewCellStyle2.SelectionForeColor = SystemColors.HighlightText;
+            dataGridViewCellStyle2.WrapMode = DataGridViewTriState.True;
+            dgTrt.RowHeadersDefaultCellStyle = dataGridViewCellStyle2;
             dgTrt.RowHeadersVisible = false;
             dgTrt.RowHeadersWidth = 100;
             dgTrt.RowHeadersWidthSizeMode = DataGridViewRowHeadersWidthSizeMode.DisableResizing;
@@ -3519,15 +3519,15 @@ namespace Transformer
             // 
             chart1.BorderlineColor = Color.Black;
             chart1.BorderlineDashStyle = ChartDashStyle.Solid;
-            chartArea2.Name = "ChartArea1";
-            chart1.ChartAreas.Add(chartArea2);
+            chartArea1.Name = "ChartArea1";
+            chart1.ChartAreas.Add(chartArea1);
             chart1.Location = new Point(614, 89);
             chart1.Name = "chart1";
-            series2.ChartArea = "ChartArea1";
-            series2.ChartType = SeriesChartType.Line;
-            series2.Color = Color.FromArgb(0, 192, 192);
-            series2.Name = "Series1";
-            chart1.Series.Add(series2);
+            series1.ChartArea = "ChartArea1";
+            series1.ChartType = SeriesChartType.Line;
+            series1.Color = Color.FromArgb(0, 192, 192);
+            series1.Name = "Series1";
+            chart1.Series.Add(series1);
             chart1.Size = new Size(538, 426);
             chart1.TabIndex = 4;
             chart1.Text = "Chart1";

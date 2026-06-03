@@ -21,10 +21,14 @@ namespace Transformer.Applications.Interfaces
     }
     public interface IVoltageRatioTestRepository : ITestRepository<VoltageRatioTest> { }
     public interface IInsulationTestRepository : ITestRepository<InsulationTest> { }
-    public interface INoLoadLossTestRepository : ITestRepository<NoLoadLossTest> { }
+    public interface INoLoadLossTestRepository : ITestRepository<NoLoadLossTest>
+    {
+        Task<NoLoadLossTest?> GetForTrtAsync(int mainId, int lotId, string serialNumber);
+    }
     public interface ILoadLossTestRepository : ITestRepository<LoadLossTest>
     {
         Task<LoadLossTest?> GetByCompositeKeyWithPercentageAsync(int mainId, int lotId, string serialNumber, int percentage);
+        Task<LoadLossTest?> GetAt100PercentAsync(int mainId, int lotId, string serialNumber);
     }
     public interface IInducedOverVoltageTestRepository : ITestRepository<InducedOverVoltageTest> { }
     public interface IHighVoltageTestRepository : ITestRepository<HighVoltageTest> { }
