@@ -1,7 +1,7 @@
 Imports System.Text
 
 ' TRT-only partial extension of PowerAnalyser.
-' Adds GetDataTRT() and C1TRT/C2TRT/C3TRT/V1TRT/W1TRT properties.
+' Adds GetDataTRT() and C1TRT/C2TRT/C3TRT/V1TRT/V2TRT/V3TRT/W1TRT/W2TRT/W3TRT/FreqTRT properties.
 ' No existing file in COMMUNICATION is modified; TRT code calls these new members.
 Partial Public Class PowerAnalyser
 
@@ -20,8 +20,8 @@ Partial Public Class PowerAnalyser
         Dim maxLength As Integer = 300
         Dim realLength As Integer = 0
 
-        tmctl.Send(commid, ":NUMERIC:NORMAL:VALUE?")
-        tmctl.Receive(commid, value, maxLength, realLength)
+        tmctl.Send(CommID, ":NUMERIC:NORMAL:VALUE?")
+        tmctl.Receive(CommID, value, maxLength, realLength)
 
         ' Strip leading/trailing whitespace and any LF header line
         Dim raw As String = value.ToString().Trim()
@@ -36,28 +36,36 @@ Partial Public Class PowerAnalyser
         '   6=P,1(W1)     7=P,2(W2)     8=P,3(W3)
         '   9=FU,1(Freq)  10=UMN,1      11=UMN,2      12=UMN,3
 
+        ' Voltage — numeric-validated for Vrms average
         Dim v1d As Double = TrtValAt(csv, 0)
         Dim v2d As Double = TrtValAt(csv, 1)
         Dim v3d As Double = TrtValAt(csv, 2)
+
+        ' Current — numeric-validated for Iavg average
         Dim i1d As Double = TrtValAt(csv, 3)
         Dim i2d As Double = TrtValAt(csv, 4)
         Dim i3d As Double = TrtValAt(csv, 5)
+
+        ' Watt — numeric-validated (IsNumeric equivalent via Double.TryParse)
+        Dim w1d As Double = TrtValAt(csv, 6)
+        Dim w2d As Double = TrtValAt(csv, 7)
+        Dim w3d As Double = TrtValAt(csv, 8)
 
         ' Build _trtValues in WT230 instrumentid=3 layout so index-based
         ' reads are consistent (Vrms inserted at [3], Iavg at [7]).
         '   [0]V1 [1]V2 [2]V3 [3]Vrms [4]I1 [5]I2 [6]I3 [7]Iavg [8]W1 [9]W2 [10]W3 [11]FU
         _trtValues = New String() {
-            TrtStrAt(csv, 0),
-            TrtStrAt(csv, 1),
-            TrtStrAt(csv, 2),
+            CStr(v1d),
+            CStr(v2d),
+            CStr(v3d),
             CStr((v1d + v2d + v3d) / 3),
-            TrtStrAt(csv, 3),
-            TrtStrAt(csv, 4),
-            TrtStrAt(csv, 5),
+            CStr(i1d),
+            CStr(i2d),
+            CStr(i3d),
             CStr((i1d + i2d + i3d) / 3),
-            TrtStrAt(csv, 6),
-            TrtStrAt(csv, 7),
-            TrtStrAt(csv, 8),
+            CStr(w1d),
+            CStr(w2d),
+            CStr(w3d),
             TrtStrAt(csv, 9)
         }
     End Sub
@@ -88,9 +96,33 @@ Partial Public Class PowerAnalyser
         End Get
     End Property
 
+    Public ReadOnly Property V2TRT() As String
+        Get
+            Return TrtGet(1)   ' URMS,2
+        End Get
+    End Property
+
+    Public ReadOnly Property V3TRT() As String
+        Get
+            Return TrtGet(2)   ' URMS,3
+        End Get
+    End Property
+
     Public ReadOnly Property W1TRT() As String
         Get
             Return TrtGet(8)   ' P,1
+        End Get
+    End Property
+
+    Public ReadOnly Property W2TRT() As String
+        Get
+            Return TrtGet(9)   ' P,2
+        End Get
+    End Property
+
+    Public ReadOnly Property W3TRT() As String
+        Get
+            Return TrtGet(10)  ' P,3
         End Get
     End Property
 

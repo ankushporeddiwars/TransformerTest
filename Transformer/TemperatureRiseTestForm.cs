@@ -1834,21 +1834,29 @@ namespace Transformer
                     if (!double.TryParse(pa.C2TRT, out double _c2)) _c2 = 0;
                     if (!double.TryParse(pa.C3TRT, out double _c3)) _c3 = 0;
                     C1 = _c1; C2 = _c2; C3 = _c3;
-                    if (!double.TryParse(pa.V1, out double _v1)) V1 = 0;
-                    if (!double.TryParse(pa.V2, out double _v2)) V2 = 0;
-                    if (!double.TryParse(pa.V3, out double _v3)) V3 = 0;
-                    if (!double.TryParse(pa.W1, out double _w1)) W1 = 0;
-                    if (!double.TryParse(pa.W2, out double _w2)) W2 = 0;
-                    if (!double.TryParse(pa.W3, out double _w3)) W3 = 0;
+                    if (!double.TryParse(pa.V1TRT, out double _v1)) _v1 = 0;
+                    if (!double.TryParse(pa.V2TRT, out double _v2)) _v2 = 0;
+                    if (!double.TryParse(pa.V3TRT, out double _v3)) _v3 = 0;
+                    if (!double.TryParse(pa.W1TRT, out double _w1)) _w1 = 0;
+                    if (!double.TryParse(pa.W2TRT, out double _w2)) _w2 = 0;
+                    if (!double.TryParse(pa.W3TRT, out double _w3)) _w3 = 0;
                     if (RatingUnit == "MVA")
                     {
                         V1 = _v1 / 1000;
+                        V2 = _v2 / 1000;
+                        V3 = _v3 / 1000;
                         W1 = _w1 / 1000;
+                        W2 = _w2 / 1000;
+                        W3 = _w3 / 1000;
                     }
                     else
                     {
                         V1 = _v1;
+                        V2 = _v2;
+                        V3 = _v3;
                         W1 = _w1;
+                        W2 = _w2;
+                        W3 = _w3;
                     }
                     // pa stays alive — do NOT null it here; it was initialised once in SetupPowerAnalyser
                 }
