@@ -5,6 +5,7 @@ using System.Threading.Tasks;
 using Transformer.Applications.DTOs;
 using Transformer.Applications.Interfaces;
 using Transformer.Domain.Entities;
+using Transformer.Domain.Enums;
 using Transformer.Infrastructure.Data;
 
 namespace Transformer.Infrastructure.Repositories
@@ -155,22 +156,57 @@ namespace Transformer.Infrastructure.Repositories
         {
             try
             {
-                return await _context.TransformerTests
-                    .Where(t => t.Id == bulkMainId)
-                    .Select(t => new BulkMainDetailDto
+                // LEFT JOINs to MasterData matching the SQL:
+                //   M  ON M.Id  = t.RefTemprature   → RefTemp (string value → double)
+                //   M1 ON M1.Id = t.WindingMaterial  → MetalvalPrim / MetalvalSec
+                //   M2 ON M2.Id = t.WindingPrimary   → win_descg1
+                //   M3 ON M3.Id = t.WindingSecondary → win_descg2
+                // MasterData.Value is string so double conversion is done in-memory after materialising.
+                var raw = await (
+                    from t  in _context.TransformerTests
+                    where t.Id == bulkMainId
+                    join m  in _context.MasterData on t.RefTemprature    equals m.Id  into mGrp
+                    from m  in mGrp.DefaultIfEmpty()
+                    join m1 in _context.MasterData on t.WindingMaterial  equals m1.Id into m1Grp
+                    from m1 in m1Grp.DefaultIfEmpty()
+                    join m2 in _context.MasterData on t.WindingPrimary   equals m2.Id into m2Grp
+                    from m2 in m2Grp.DefaultIfEmpty()
+                    join m3 in _context.MasterData on t.WindingSecondary equals m3.Id into m3Grp
+                    from m3 in m3Grp.DefaultIfEmpty()
+                    select new
                     {
-                        lblPrim       = t.lblPrim,
-                        lblSecondary  = t.lblSecondary,
-                        PrimaryFour   = t.PrimaryFour,
-                        SecondaryFour = t.SecondaryFour,
-                        Prim_Conn     = t.PrimaryFour,
-                        Sec_Conn      = t.SecondaryFour,
-                        WindPhConn    = t.ResistanceType,
-                        RefTemp       = t.RefTemprature != null ? (double)t.RefTemprature : 75.0,
-                        MetalvalPrim  = t.WindingMaterial != null ? (t.WindingMaterial == 1 ? 234.5 : 225.0) : 234.5,
-                        MetalvalSec   = t.WindingMaterial != null ? (t.WindingMaterial == 1 ? 234.5 : 225.0) : 234.5
-                    })
-                    .FirstOrDefaultAsync();
+                        t.lblPrim,
+                        t.lblSecondary,
+                        t.PrimaryFour,
+                        t.SecondaryFour,
+                        t.ResistanceType,
+                        RefTempStr    = m  == null ? null : m.Value,
+                        MetalvalStr   = m1 == null ? null : m1.Value,
+                        win_descg1Val = m2 == null ? null : m2.Value,
+                        win_descg2Val = m3 == null ? null : m3.Value,
+                    }
+                ).FirstOrDefaultAsync();
+
+                if (raw == null) return null;
+
+                return new BulkMainDetailDto
+                {
+                    lblPrim       = raw.lblPrim,
+                    lblSecondary  = raw.lblSecondary,
+                    PrimaryFour   = raw.PrimaryFour,
+                    SecondaryFour = raw.SecondaryFour,
+                    Prim_Conn     = raw.PrimaryFour,
+                    Sec_Conn      = raw.SecondaryFour,
+                    WindPhConn    = raw.ResistanceType,
+                    RefTemp       = double.TryParse(raw.RefTempStr, out double rt) ? rt : 75.0,
+                    // "Al…" (Aluminium/Aluminum, any case) → WindingMaterial.Aluminium (225); else → Copper (235)
+                    MetalvalPrim  = (double)(int)(raw.MetalvalStr?.StartsWith("Al", StringComparison.OrdinalIgnoreCase) == true
+                                        ? WindingMaterial.Aluminium : WindingMaterial.Copper),
+                    MetalvalSec   = (double)(int)(raw.MetalvalStr?.StartsWith("Al", StringComparison.OrdinalIgnoreCase) == true
+                                        ? WindingMaterial.Aluminium : WindingMaterial.Copper),
+                    win_descg1    = raw.win_descg1Val,
+                    win_descg2    = raw.win_descg2Val,
+                };
             }
             catch (Exception ex)
             {
