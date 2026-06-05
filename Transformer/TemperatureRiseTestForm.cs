@@ -2757,10 +2757,10 @@ namespace Transformer
                 {
                     //string[] parts = kva.ToString().Split(':');
                     //AddIfNew($"{cap1}/{parts[0].Trim()}");
-                    AddIfNew($"{cap1}");
+                AddIfNew($"{cap1}");
                     //if (parts.Length > 1)
                     //    AddIfNew($"{cap1}/{parts[1].Trim()}");
-                }
+            }
             }
 
             AddCapacity(_transformerTest.KVA);          // rated_cap1_p
@@ -5768,17 +5768,23 @@ namespace Transformer
                     _k = 0;
                     _stra = new string[9];
 
-                    // Build winding-phase column labels (skip compound "HV/LV" items)
+                    // Build winding-phase columns based on phases that have actual data in DB.
+                    // All-phase data → 6 cols; phase-2 only → HV-2, LV-2; etc.
+                    // Falls back to selected phase when no trt_cool_curve rows exist yet.
+                    var dbPhases = (await _temperatureRiseTestRepository.GetDistinctPhasesAsync(
+                        GlobalState.BulkMainID, GlobalState.LotId,
+                        GlobalState.SerialNo1 ?? "", cmbKey.Text.Trim())).ToList();
+                    if (!dbPhases.Any())
+                        dbPhases.Add(cmbPhase.Text.Trim());
+
                     foreach (var item in cmbWinding.Items)
                     {
                         string itemText = cmbWinding.GetItemText(item);
-                        if (!itemText.Contains('/'))
+                        if (itemText.Contains('/')) continue;
+                        foreach (string ph in dbPhases)
                         {
-                            foreach (var item1 in cmbPhase.Items)
-                            {
-                                if (_k < _stra.Length)
-                                    _stra[_k++] = itemText + "-" + cmbPhase.GetItemText(item1);
-                            }
+                            if (_k < _stra.Length)
+                                _stra[_k++] = itemText + "-" + ph;
                         }
                     }
 
@@ -5869,7 +5875,9 @@ namespace Transformer
 
                     // ── Non-OFWF loop ─────────────────────────────────────────────────────
                     // Maps to VB SSTab1_Click lines 7571-7764 (udtr called at 7634/7678/7680/7711/7757/7759)
-                    if (cmbCooling.Text.Trim().ToUpper() != "OFWF")
+                    // coolBase strips the KVA suffix (e.g. "ONAN/100" → "ONAN") so type comparisons work.
+                    string coolBase = (cmbCooling.Text?.Split('/').FirstOrDefault() ?? "").Trim().ToUpper();
+                    if (coolBase != "OFWF")
                     {
                         // VB: DTTParm.rated_vol_p2 → C#: TransformerTest.SecondaryVoltage
                         bool hasRatedVolP2 = (_transformerTest?.SecondaryVoltage ?? 0) > 0;
@@ -5980,7 +5988,7 @@ namespace Transformer
 
                     // ── OFWF loop ─────────────────────────────────────────────────────────
                     // Maps to VB SSTab1_Click lines 7766-7869 (udtr called at 7805/7833/7865)
-                    if (cmbCooling.Text.Trim().ToUpper() == "OFWF")
+                    if (coolBase == "OFWF")
                     {
                         for (int tt = 0; tt < dgTrt.Rows.Count; tt++)
                         {
@@ -6911,7 +6919,8 @@ namespace Transformer
                 int polygraph = _ctPanel?.TrtPolygraph ?? 0;
                 bool chkRes = _ctPanel?.ChkResUnitSetting == true;
                 double totalLoss = V(TxtTotalLoss.Text);
-                string cool = cmbCooling.Text.Trim();   // lstr() equivalent
+                // Strip KVA suffix from cooling type ("ONAN/100" → "ONAN") so all type comparisons work.
+                string cool = (cmbCooling.Text?.Split('/').FirstOrDefault() ?? "").Trim();
                 int coolerCount = int.TryParse(txtCooler.Text, out int _cc) ? _cc : 1;
 
                 if (ChkMLAndAOT.Checked)
@@ -6965,7 +6974,7 @@ namespace Transformer
                 for (int z = 3; z < dgTrt3.ColumnCount; z++)
                 {
                     dgTrt3.Rows[2].Cells[z].Value = minloss;
-                    dgTrt3.Rows[3].Cells[z].Value = totalLoss.ToString("F3");
+                    dgTrt3.Rows[3].Cells[z].Value = TxtTotalLoss.Text;
                 }
 
                 // ── 7. ChkNoCooler path ─────────────────────────────────────────────────
@@ -7096,7 +7105,7 @@ namespace Transformer
                 for (int z = 3; z < dgTrt3.ColumnCount; z++)
                 {
                     dgTrt3.Rows[2].Cells[z].Value = minloss;
-                    dgTrt3.Rows[3].Cells[z].Value = totalLoss.ToString("F3");
+                    dgTrt3.Rows[3].Cells[z].Value = TxtTotalLoss.Text;
                 }
 
                 // ── 11. Row 4: top-oil rise at shutdown ─────────────────────────────────
@@ -9318,18 +9327,24 @@ namespace Transformer
                 string supp = cmbSupply.Text.Trim();
                 string shortCkt = cmbShortCircuit.Text.Trim();
                 string coolType = cmbCooling.Text.Trim();
-                string dry = comboBox1.Text.Trim();
+                string dry = cmbKey.Text.Trim();
                 string serialNo = GlobalState.SerialNo1 ?? "";
 
-                // Collect winding × phase combos from the UI dropdowns
-                // (skip compound "HV/LV" items — same pattern as the legacy tgrid3 loop)
+                // Build winding × phase combos only for phases that have data in trt_cool_curve.
+                // Prevents filling empty-phase columns with another phase's data.
+                var availPhases = (await _temperatureRiseTestRepository.GetDistinctPhasesAsync(
+                    GlobalState.BulkMainID, GlobalState.LotId,
+                    serialNo, dry)).ToList();
+                if (!availPhases.Any())
+                    availPhases.Add(cmbPhase.Text.Trim());
+
                 var combos = new List<(string winding, string phase)>();
                 foreach (var wItem in cmbWinding.Items)
                 {
                     string wText = cmbWinding.GetItemText(wItem);
                     if (wText.Contains('/')) continue;      // skip "HV/LV" compound entries
-                    foreach (var pItem in cmbPhase.Items)
-                        combos.Add((wText, cmbPhase.GetItemText(pItem)));
+                    foreach (string ph in availPhases)
+                        combos.Add((wText, ph));
                 }
 
                 foreach (var (winding, phase) in combos)

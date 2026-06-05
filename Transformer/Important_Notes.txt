@@ -214,3 +214,133 @@ ALTER COLUMN [Freq] decimal(18,2) NULL;
 -- 2. Register migration in EF history
 INSERT INTO [__EFMigrationsHistory] ([MigrationId], [ProductVersion])
 VALUES ('20260601150000_LoadLossFreqToDecimal', '9.0.10');
+
+===================================05 June=====================================
+--USE [TransformerDB_Bhopal]
+GO
+/****** Object:  UserDefinedFunction [dbo].[Resistancedetails_TAT]    Script Date: 05-06-2026 13:01:39 ******/
+SET ANSI_NULLS ON
+GO
+SET QUOTED_IDENTIFIER ON
+GO
+---select * from [FunVoltageRatio_TAT]('XYZ-1-FI') where tapno<>'0'
+ALTER FUNCTION [dbo].[Resistancedetails_TAT] (@srno VARCHAR(20))
+RETURNS @Resistancedetails TABLE (
+	mainid INT
+	,TapNo INT
+	,VolVariation FLOAT
+	)
+AS
+BEGIN
+	DECLARE @x INT
+		,@vol_var1_p1 FLOAT
+		,@vol_var1_step1 FLOAT
+		,@steps INT
+		,@tap_changer NVARCHAR(50)
+		,@phase VARCHAR(10)
+		,@booster VARCHAR(5)
+		
+	SET @x = 1
+	SELECT @booster = a.booster
+	FROM DesignDataEntities a
+	INNER JOIN TransformerTests b ON a.DesignId = b.TemplateID
+	WHERE b.Id = @srno
+
+	SELECT @vol_var1_p1 = T.Voltage
+		,@vol_var1_step1 = T.VoltageIn
+		,@steps = T.VoltageSteps 
+		,@tap_changer = M.Value
+	FROM TransformerTests T
+	Left Join MasterData M ON M.Id=T.TapChanger
+	WHERE T.Id = @srno
+
+	DECLARE @CheckVolVar1P1 FLOAT
+
+	SET @CheckVolVar1P1 = @vol_var1_p1
+
+	IF @tap_changer = 'NONE'
+		INSERT INTO @Resistancedetails
+		VALUES (
+			@srno
+			,0
+			,0
+			) --Tap No '0'(Zero) for LV  
+
+	IF @tap_changer <> 'NONE'
+		INSERT INTO @Resistancedetails
+		VALUES (
+			@srno
+			,0
+			,NULL
+			) --Tap No '0'(Zero) for LV  
+
+	WHILE  @tap_changer <> 'NONE' and @x <= @steps + 1
+	BEGIN
+		INSERT INTO @Resistancedetails
+		VALUES (
+			@srno
+			,@x
+			,@vol_var1_p1
+			)
+
+		IF @CheckVolVar1P1 < 0
+			SELECT @vol_var1_p1 = @vol_var1_p1 + @vol_var1_step1
+				,@x = @x + 1
+		ELSE IF @booster = 'B'
+		BEGIN
+			SELECT @vol_var1_p1 = @vol_var1_p1 + @vol_var1_step1
+				,@x = @x + 1
+		END
+		ELSE
+		BEGIN
+			SELECT @vol_var1_p1 = @vol_var1_p1 - @vol_var1_step1
+				,@x = @x + 1
+		END
+	END
+
+	RETURN
+END
+
+
+==========================================================
+--USE [TransformerDB_Bhopal]
+GO
+/****** Object:  UserDefinedFunction [dbo].[FunVoltageRatio_TAT]    Script Date: 05-06-2026 12:54:26 ******/
+SET ANSI_NULLS ON
+GO
+SET QUOTED_IDENTIFIER ON
+GO
+
+ALTER function [dbo].[FunVoltageRatio_TAT]  (@srno varchar(50))  
+
+returns  @Resistancedetails table (
+TapNo int,
+VolVariation float,
+vol_var1_wind varchar(20),
+rated_vol_p1 FLOAT,
+rated_vol_s1 FLOAT,
+mainid int)
+as  
+begin 
+INSERT INTO @Resistancedetails 
+select 
+TapNo,
+VolVariation,
+M1.Value,
+PRIM_RATEDVOL=case M1.Value --As WindingVariation
+when M2.Value   --As WindingPrimary
+then PrimaryVoltage+(PrimaryVoltage*VolVariation/100)   
+else PrimaryVoltage end,
+
+SEC_RATEDvol=case  M1.Value --As WindingVariation
+when  M3.Value   --As WindingSecondary 
+then SecondaryVoltage+(SecondaryVoltage * VolVariation/100)   
+else SecondaryVoltage end,
+@srno
+from ResistanceDetails_TAT(@srno) a 
+inner join TransformerTests b on b.Id=@srno
+Left Join MasterData M1 ON M1.Id =b.WindingVariation
+Left Join MasterData M2 ON M2.Id =b.WindingPrimary
+Left Join MasterData M3 ON M3.Id =b.WindingSecondary
+RETURN    
+end 
