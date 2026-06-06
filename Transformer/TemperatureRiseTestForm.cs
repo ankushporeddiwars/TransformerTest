@@ -13,6 +13,7 @@ using System.Linq;
 using System.Reflection;
 using System.Reflection.Metadata;
 using System.Security.Cryptography;
+using System.Security.Cryptography.Xml;
 using System.Threading;
 using System.Threading.Tasks;
 using System.Windows.Forms;
@@ -201,6 +202,7 @@ namespace Transformer
         private PLCEthernetReadWrite plc;
         private int index = 0;
         private string SelRV;
+        double _designFrequency = 50;
         #endregion
 
         #region Constructor
@@ -523,7 +525,7 @@ namespace Transformer
         {
             // Center the spinner card over the form's client area
             _loadingOverlay.Location = new Point(
-                (ClientSize.Width  - _loadingOverlay.Width)  / 2,
+                (ClientSize.Width - _loadingOverlay.Width) / 2,
                 (ClientSize.Height - _loadingOverlay.Height) / 2);
             _spinAngle = 0;
             _loadingOverlay.Visible = true;
@@ -628,8 +630,13 @@ namespace Transformer
             if (_transformerTest == null) return;
             Drytype = _coolingValue is "AN" or "ANAN" or "ANAF";
             Phase = _transformerTest.Phase == 1 ? "Single" : "Three";
+            
             if (_transformerTest.Frequency > 0)
-                Txtfreq.Text = _transformerTest.Frequency.ToString("G");
+                _designFrequency = _transformerTest.Frequency != 0
+                    ? (double.TryParse(_masterDataService.GetMasterValueById(Convert.ToInt32(_transformerTest.Frequency)).GetAwaiter().GetResult(), out var parsedFreq) ? parsedFreq : 50)
+                    : 50;
+
+            Txtfreq.Text = _designFrequency.ToString("F2");
         }
 
         private void Alignment_Sequence()
@@ -879,7 +886,7 @@ namespace Transformer
 
             if (!string.IsNullOrWhiteSpace(header.PTRatio)) CmbPTR.Text = header.PTRatio;
             if (!string.IsNullOrWhiteSpace(header.CTRatio)) CmbCTR.Text = header.CTRatio;
-            if (header.Frequency > 0) Txtfreq.Text = header.Frequency.ToString("G");
+            if (header.Frequency > 0) Txtfreq.Text = header.Frequency.ToString("F2");
 
             CmbHSfact.Text = header.HotSpotFactor > 0 ? header.HotSpotFactor.ToString("G") : "1.3";
             CmbWType.Text = !string.IsNullOrWhiteSpace(header.WiringType) ? header.WiringType : "3P4W";
@@ -1191,7 +1198,7 @@ namespace Transformer
             ChkCooler.Checked = false;
             chkauto.Checked = false;
 
-            Txtfreq.Text = _transformerTest.Frequency.ToString() ?? "";
+            Txtfreq.Text = _designFrequency.ToString("F2") ?? "";
             txtival.Text = "30";
             txtCooler.Text = "";
             txtCooler.Visible = false;
@@ -2757,10 +2764,10 @@ namespace Transformer
                 {
                     //string[] parts = kva.ToString().Split(':');
                     //AddIfNew($"{cap1}/{parts[0].Trim()}");
-                AddIfNew($"{cap1}");
+                    AddIfNew($"{cap1}");
                     //if (parts.Length > 1)
                     //    AddIfNew($"{cap1}/{parts[1].Trim()}");
-            }
+                }
             }
 
             AddCapacity(_transformerTest.KVA);          // rated_cap1_p
@@ -3106,7 +3113,7 @@ namespace Transformer
             if (_transformerTest.CTRatio > 0 && _transformerTest.CTRatio > 0)
                 CmbCTR.Text = await _masterDataService.GetMasterValueById(_transformerTest.CTRatio);
 
-            Txtfreq.Text = _transformerTest.Frequency.ToString("G");
+            Txtfreq.Text = _designFrequency.ToString("F2")?? string.Empty;
             txtival.Text = "30";
             CmbHSfact.Text = "1.3";
             CmbWType.Text = "3P4W";
@@ -3231,7 +3238,7 @@ namespace Transformer
             cmbCooling.Text = string.Empty;
             CmbShort.Text = string.Empty;
             cmbShortCircuit.Text = string.Empty;
-            Txtfreq.Text = _transformerTest?.Frequency.ToString("G") ?? string.Empty;
+            Txtfreq.Text = _designFrequency.ToString("F2") ?? string.Empty;
             txtival.Text = "30";
             CmbPTR.Text = string.Empty;
             CmbCTR.Text = string.Empty;
@@ -3287,7 +3294,7 @@ namespace Transformer
         {
             if (e.Control && e.KeyCode == Keys.C)
             {
-                DataObject d = grid.GetClipboardContent();
+                System.Windows.Forms.DataObject d = grid.GetClipboardContent();
                 if (d != null) Clipboard.SetDataObject(d);
                 e.Handled = true;
             }
@@ -4077,7 +4084,7 @@ namespace Transformer
                 if (_transformerTest != null)
                 {
                     if (_transformerTest.Frequency > 0)
-                        Txtfreq.Text = _transformerTest.Frequency.ToString("G");
+                        Txtfreq.Text = _designFrequency.ToString("F2");
 
                     string tempRiseOil = _transformerTest.TempRise ?? string.Empty;
                     string tempRiseCoil = _transformerTest.TemperatureWinding ?? string.Empty;
@@ -7795,7 +7802,7 @@ namespace Transformer
             {
                 if (!RequireCustomerSelected()) return;
 
-                int yCol   = _resistVI ? 4 : 2;   // V/I mode: computed R in col 4; normal: measured R in col 2
+                int yCol = _resistVI ? 4 : 2;   // V/I mode: computed R in col 4; normal: measured R in col 2
                 int outCol = _resistVI ? 5 : 3;   // V/I mode: write ex_res to col 5; normal: col 3
 
                 // Find first row with a valid Y reading (mirrors VB exrow detection)
@@ -7822,13 +7829,13 @@ namespace Transformer
                     if (t == 0 && y == 0) continue;
 
                     n++;
-                    xa   += t;
-                    ya   += y;
-                    xy   += t * y;
-                    xsa  += t * t;
+                    xa += t;
+                    ya += y;
+                    xy += t * y;
+                    xsa += t * t;
                     xsya += t * t * y;
-                    xca  += t * t * t;
-                    xfa  += t * t * t * t;
+                    xca += t * t * t;
+                    xfa += t * t * t * t;
                 }
 
                 if (n < 3)
@@ -7850,18 +7857,18 @@ namespace Transformer
                     return;
                 }
 
-                double d1 = (ya   * (xsa * xfa - xca * xca))
-                          - (xy   * (xa  * xfa - xca * xsa))
-                          + (xsya * (xa  * xca - xsa * xsa));
+                double d1 = (ya * (xsa * xfa - xca * xca))
+                          - (xy * (xa * xfa - xca * xsa))
+                          + (xsya * (xa * xca - xsa * xsa));
 
                 // Correct cofactor expansion for b (VB: x12*ya + x22*xy + x32*xsya)
-                double d2 = -(ya   * (xa  * xfa - xsa * xca))
-                           + (xy   * (n   * xfa - xsa * xsa))
-                           - (xsya * (n   * xca - xa  * xsa));
+                double d2 = -(ya * (xa * xfa - xsa * xca))
+                           + (xy * (n * xfa - xsa * xsa))
+                           - (xsya * (n * xca - xa * xsa));
 
-                double d3 = (n  * (xsa * xsya - xca * xy))
-                          - (xa * (xa  * xsya - xca * ya))
-                          + (xsa * (xa  * xy   - xsa * ya));
+                double d3 = (n * (xsa * xsya - xca * xy))
+                          - (xa * (xa * xsya - xca * ya))
+                          + (xsa * (xa * xy - xsa * ya));
 
                 double a = d1 / d;   // R₀ intercept
                 double b = d2 / d;
@@ -10491,12 +10498,12 @@ namespace Transformer
                 using var arcPen = new Pen(Color.FromArgb(33, 150, 243), 4f)
                 {
                     StartCap = System.Drawing.Drawing2D.LineCap.Round,
-                    EndCap   = System.Drawing.Drawing2D.LineCap.Round,
+                    EndCap = System.Drawing.Drawing2D.LineCap.Round,
                 };
                 g.DrawArc(arcPen, bounds, GetAngle(), 90);
 
                 // "Loading…" label
-                using var font  = new Font("Segoe UI", 9.5f, FontStyle.Regular);
+                using var font = new Font("Segoe UI", 9.5f, FontStyle.Regular);
                 using var brush = new SolidBrush(Color.FromArgb(90, 90, 90));
                 const string text = "Loading…";
                 var sz = g.MeasureString(text, font);
