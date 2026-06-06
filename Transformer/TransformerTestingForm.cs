@@ -543,10 +543,10 @@ namespace Transformer
 
                     if (bulkDetail != null)
                     {
-                        string primConn = bulkDetail.Prim_Conn ?? "";
-                        string secConn = bulkDetail.Sec_Conn ?? "";
-                        string primNot4 = bulkDetail.Prim_not4 ?? "";
-                        string secNot4 = bulkDetail.Sec_not4 ?? "";
+                        string primConn = bulkDetail.lblPrim ?? "";
+                        string secConn = bulkDetail.lblSecondary ?? "";
+                        string primNot4 = bulkDetail.PrimaryFour ?? "";
+                        string secNot4 = bulkDetail.SecondaryFour ?? "";
 
                         if (primConn.Contains("STAR") && secConn.Contains("STAR"))
                         {
@@ -1109,14 +1109,14 @@ namespace Transformer
                 double metalSec = bulkDetail?.MetalvalSec ?? 234.5;
                 double refTemp = bulkDetail?.RefTemp ?? 75.0;
                 string windPhConn = bulkDetail?.WindPhConn ?? "";
-                string primConn = bulkDetail?.Prim_Conn ?? "";
-                string secConn = bulkDetail?.Sec_Conn ?? "";
+                string primConn = bulkDetail?.lblPrim ?? "";
+                string secConn = bulkDetail?.lblSecondary ?? "";
 
                 double hv75 = ((metalPrim + refTemp) / (metalPrim + temp)) * hvavg;
                 if (Phase_lV == "Single")
                 {
-                    if (windPhConn == "phtoph") hv75 = Math.Round(hv75 / 2, 4);
-                    else if (windPhConn == "phton") hv75 = Math.Round(hv75, 4);
+                    if (windPhConn == "phtoph" || windPhConn == "Ph - Ph") hv75 = Math.Round(hv75 / 2, 4);
+                    else if (windPhConn == "phton" || windPhConn == "Ph-N") hv75 = Math.Round(hv75, 4);
                     if (primConn.Equals("Delta", StringComparison.OrdinalIgnoreCase) || primConn.Equals("DELTA", StringComparison.OrdinalIgnoreCase))
                         hv75 = Math.Round(hv75 * 1.5, 4);
                 }
@@ -1126,16 +1126,16 @@ namespace Transformer
                     else if (primConn == "OPEN DELTA") hv75 = Math.Round(hv75 * 1.5 * 2, 4);
                     else if (primConn.ToUpper().Contains("STAR"))
                     {
-                        if (windPhConn == "phtoph") hv75 = Math.Round(hv75 / 2, 4);
-                        else if (windPhConn == "phton") hv75 = Math.Round(hv75, 4);
+                        if (windPhConn == "phtoph" || windPhConn == "Ph - Ph") hv75 = Math.Round(hv75 / 2, 4);
+                        else if (windPhConn == "phton" || windPhConn == "Ph-N") hv75 = Math.Round(hv75, 4);
                     }
                 }
 
                 double lv75 = ((metalSec + refTemp) / (metalSec + temp)) * lvavg;
                 if (Phase_lV == "Single")
                 {
-                    if (windPhConn == "phtoph") lv75 = Math.Round(lv75 / 2, 4);
-                    else if (windPhConn == "phton") lv75 = Math.Round(lv75, 4);
+                    if (windPhConn == "phtoph" || windPhConn == "Ph - Ph") lv75 = Math.Round(lv75 / 2, 4);
+                    else if (windPhConn == "phton" || windPhConn == "Ph-N") lv75 = Math.Round(lv75, 4);
                     if (secConn.Equals("Delta", StringComparison.OrdinalIgnoreCase) || secConn.Equals("DELTA", StringComparison.OrdinalIgnoreCase))
                         lv75 = Math.Round(lv75 * 1.5, 4);
                 }
@@ -1145,8 +1145,8 @@ namespace Transformer
                     else if (secConn == "OPEN DELTA") lv75 = Math.Round(lv75 * 1.5 * 2, 4);
                     else if (secConn.ToUpper().Contains("STAR"))
                     {
-                        if (windPhConn == "phtoph") lv75 = Math.Round(lv75 / 2, 4);
-                        else if (windPhConn == "phton") lv75 = Math.Round(lv75, 4);
+                        if (windPhConn == "phtoph" || windPhConn == "Ph - Ph") lv75 = Math.Round(lv75 / 2, 4);
+                        else if (windPhConn == "phton" || windPhConn == "Ph-N") lv75 = Math.Round(lv75, 4);
                     }
                 }
 
@@ -2644,8 +2644,8 @@ namespace Transformer
 
                     double metalVal = (double)(bulkDetail?.MetalvalPrim ?? 234.5);
                     double refTemp = (double)(bulkDetail?.RefTemp ?? 75.0);
-                    string primConn = bulkDetail?.Prim_Conn ?? "";
-                    string secConn = bulkDetail?.Sec_Conn ?? "";
+                    string primConn = bulkDetail?.lblPrim ?? "";
+                    string secConn = bulkDetail?.lblSecondary ?? "";
                     string windPhConn = bulkDetail?.WindPhConn ?? "";
                     double primMva = (double)transformer.KVA;
                     double primRatedVol = (double)transformer.PrimaryVoltage;
@@ -2696,7 +2696,7 @@ namespace Transformer
                             }
                             else
                             {
-                                I2RHV = windPhConn == "phton"
+                                I2RHV = windPhConn == "phton" || windPhConn == "Ph-N"
                                     ? 3 * Math.Pow(primRatedCur, 2) * (hvUnit == "milliOhms" ? hvavg / 1000.0 : hvavg)
                                     : 3 * Math.Pow(primRatedCur, 2) * (hvUnit == "milliOhms" ? hvavg / 1000.0 : hvavg) * 1.5;
                             }
@@ -2709,7 +2709,7 @@ namespace Transformer
                             }
                             else
                             {
-                                I2RLV = windPhConn == "phton"
+                                I2RLV = windPhConn == "phton" || windPhConn == "Ph-N"
                                     ? 3 * Math.Pow(secRatedCur, 2) * (lvUnit == "milliOhms" ? lvavgRounded / 1000.0 : lvavgRounded)
                                     : 3 * Math.Pow(secRatedCur, 2) * (lvUnit == "milliOhms" ? lvavgRounded / 1000.0 : lvavgRounded) * 1.5;
                             }
@@ -5343,9 +5343,9 @@ namespace Transformer
             {
                 string Supp = bulkDetail?.win_descg1 ?? "";
                 string[] Shrt = new string[3]; Shrt[0] = bulkDetail?.win_descg2 ?? ""; Shrt[1] = ""; Shrt[2] = "";
-                string resistanceselection = (bulkDetail?.WindPhConn == "phton") ? "Ph - N" : "Ph - Ph";
-                string primConn = bulkDetail?.Prim_Conn ?? "";
-                string secConn = bulkDetail?.Sec_Conn ?? "";
+                string resistanceselection = (bulkDetail?.WindPhConn == "phton" || bulkDetail?.WindPhConn == "Ph-N") ? "Ph - N" : "Ph - Ph";
+                string primConn = bulkDetail?.lblPrim ?? "";
+                string secConn = bulkDetail?.lblSecondary ?? "";
                 string windingPrimary = bulkDetail?.win_descg1 ?? "";
                 string windingSecondary = bulkDetail?.win_descg2 ?? "";
 
