@@ -2010,12 +2010,12 @@ namespace Transformer
                 }
                 else
                 {
-                    dgTrt.Rows[row].Cells[(int)ColumnIndex.t4_7].Value = VarCh13;
+                    dgTrt.Rows[row].Cells[(int)ColumnIndex.t4_7].Value = VarCh4;
                     dgTrt.Rows[row].Cells[(int)ColumnIndex.IL1_9].Value = VarCh6;
-                    dgTrt.Rows[row].Cells[(int)ColumnIndex.IO1_10].Value = VarCh5;
+                    dgTrt.Rows[row].Cells[(int)ColumnIndex.IO1_10].Value = VarCh7;
                     dgTrt.Rows[row].Cells[(int)ColumnIndex.IL2_11].Value = VarCh8;
                     dgTrt.Rows[row].Cells[(int)ColumnIndex.IO2_12].Value = VarCh7;
-                    dgTrt.Rows[row].Cells[(int)ColumnIndex.TOPOil_13].Value = VarCh4;
+                    dgTrt.Rows[row].Cells[(int)ColumnIndex.TOPOil_13].Value = VarCh5;
                     dgTrt.Rows[row].Cells[(int)ColumnIndex.TopOil2_13_54].Value = VarCh14;
                     dgTrt.Rows[row].Cells[(int)ColumnIndex.TopOil3_13_55].Value = VarCh15;
 
