@@ -531,7 +531,10 @@ namespace Transformer
                 DTRatedVolValue = await DbScopeAsync(sp =>
                     (sp?.GetRequiredService<TransformerService>() ?? _transformerService)
                         .GetRatedVoltageAsync(GlobalState.BulkMainID, GlobalState._TapNo1, isThreePhase));
-
+                var rootValue = await DbScopeAsync(sp =>
+                        (sp?.GetRequiredService<MasterDataService>() ?? _masterDataService)
+                            .GetMasterValueById(transformer.Root ?? 0));
+                root3 = Convert.ToDouble(rootValue);
                 if (DTRatedVolValue != null)
                 {
                     u1dt = (decimal)((DTRatedVolValue.RatedVolP1 ?? 0) / 1000);
