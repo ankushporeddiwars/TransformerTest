@@ -276,7 +276,7 @@ namespace Transformer
                                     Thread.Sleep(1000);
                                     PLCIov.writeword("40005", 32);
                                     pass_fail = true;
-                                    varstring = $"Applied {IOV_Voltage:F2} volts at {IOV_Frq} HZ for {IOVTTestTime:0.000} seconds.";
+                                    varstring = $"Applied {IOV_Voltage:F2} volts at {IOV_Frq:F2} HZ for {IOVTTestTime:0.000} seconds.";
                                     Thread.Sleep(500);
                                     pa?.senddata(":INPUT:VOLTAGE:RANGE 600.0E+00");
                                     Thread.Sleep(500);
@@ -337,7 +337,7 @@ namespace Transformer
                                             if (uAvgForTripping < voltagetrip1_AvgVolt_IOVT)
                                             {
                                                 if (IOV_Voltage > 0)
-                                                    varstring = $"Applied {IOV_Voltage:F2} volts at {IOV_Frq} HZ for {IOVTTestTime:0.000} seconds.";
+                                                    varstring = $"Applied {IOV_Voltage:F2} volts at {IOV_Frq:F2} HZ for {IOVTTestTime:0.000} seconds.";
                                             }
                                             else
                                                 await HandleOverVoltageTrip_Three(PLCIov, uAvgForTripping);
@@ -352,7 +352,7 @@ namespace Transformer
                                             if (uAvgForTripping < voltagetrip1_U)
                                             {
                                                 if (IOV_Voltage > 0)
-                                                    varstring = $"Applied {IOV_Voltage:F2} volts at {IOV_Frq} HZ for {IOVTTestTime:0.000} seconds.";
+                                                    varstring = $"Applied {IOV_Voltage:F2} volts at {IOV_Frq:F2} HZ for {IOVTTestTime:0.000} seconds.";
                                             }
                                             else
                                                 await HandleOverVoltageTrip_Single(PLCIov);
