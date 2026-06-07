@@ -30,7 +30,7 @@ namespace Transformer.Applications.DTOs
         public DateTime? FromTestDate   { get; set; }
         public DateTime? ToTestDate     { get; set; }
         public DateTime? WoIdate        { get; set; }
-        public string?   CustAddr       { get; set; }
+        public string?   custaddr       { get; set; }
         public string?   note1          { get; set; }
         public string?   note2          { get; set; }
         public string?   note3          { get; set; }
