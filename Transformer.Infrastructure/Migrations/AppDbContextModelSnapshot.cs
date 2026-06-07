@@ -558,7 +558,7 @@ namespace Transformer.Infrastructure.Migrations
                         .HasColumnType("nvarchar(50)")
                         .HasColumnName("rating");
 
-                    b.Property<string>("Srno")
+                    b.Property<string>("srno")
                         .HasMaxLength(100)
                         .HasColumnType("nvarchar(100)")
                         .HasColumnName("srno");
@@ -625,7 +625,7 @@ namespace Transformer.Infrastructure.Migrations
                     b.Property<int>("Mainid")
                         .HasColumnType("int");
 
-                    b.Property<string>("Srno")
+                    b.Property<string>("srno")
                         .HasMaxLength(50)
                         .HasColumnType("nvarchar(50)");
 
@@ -671,7 +671,7 @@ namespace Transformer.Infrastructure.Migrations
                         .IsRequired()
                         .HasColumnType("nvarchar(max)");
 
-                    b.Property<string>("Srno")
+                    b.Property<string>("srno")
                         .IsRequired()
                         .HasColumnType("nvarchar(max)");
 
@@ -764,7 +764,7 @@ namespace Transformer.Infrastructure.Migrations
                     b.Property<string>("Result")
                         .HasColumnType("nvarchar(max)");
 
-                    b.Property<string>("Srno")
+                    b.Property<string>("srno")
                         .HasColumnType("nvarchar(max)");
 
                     b.Property<int?>("TapNo")
@@ -990,7 +990,7 @@ namespace Transformer.Infrastructure.Migrations
                     b.Property<string>("Result")
                         .HasColumnType("nvarchar(max)");
 
-                    b.Property<string>("Srno")
+                    b.Property<string>("srno")
                         .HasColumnType("nvarchar(max)");
 
                     b.Property<int?>("TapNo")
@@ -1290,7 +1290,7 @@ namespace Transformer.Infrastructure.Migrations
                     b.Property<string>("Result")
                         .HasColumnType("nvarchar(max)");
 
-                    b.Property<string>("Srno")
+                    b.Property<string>("srno")
                         .HasColumnType("nvarchar(max)");
 
                     b.Property<int?>("TapNo")
@@ -1426,7 +1426,7 @@ namespace Transformer.Infrastructure.Migrations
                     b.Property<int?>("SampleSrno")
                         .HasColumnType("int");
 
-                    b.Property<string>("Srno")
+                    b.Property<string>("srno")
                         .HasColumnType("nvarchar(max)");
 
                     b.HasKey("Id");
@@ -1451,7 +1451,7 @@ namespace Transformer.Infrastructure.Migrations
                     b.Property<bool?>("Showdata")
                         .HasColumnType("bit");
 
-                    b.Property<string>("Srno")
+                    b.Property<string>("srno")
                         .HasColumnType("nvarchar(max)");
 
                     b.Property<string>("TestDetails")
@@ -2376,7 +2376,7 @@ namespace Transformer.Infrastructure.Migrations
                     b.Property<string>("SampleRemark")
                         .HasColumnType("nvarchar(max)");
 
-                    b.Property<string>("Srno")
+                    b.Property<string>("srno")
                         .HasColumnType("nvarchar(max)");
 
                     b.Property<string>("TestedBy")
@@ -2434,11 +2434,11 @@ namespace Transformer.Infrastructure.Migrations
 
             modelBuilder.Entity("Transformer.Domain.Entities.TblCTPanel", b =>
                 {
-                    b.Property<int>("Srno")
+                    b.Property<int>("srno")
                         .ValueGeneratedOnAdd()
                         .HasColumnType("int");
 
-                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("Srno"));
+                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("srno"));
 
                     b.Property<string>("BackupPath")
                         .HasColumnType("nvarchar(max)");
@@ -2770,7 +2770,7 @@ namespace Transformer.Infrastructure.Migrations
                     b.Property<bool?>("ZPSIFormula")
                         .HasColumnType("bit");
 
-                    b.HasKey("Srno");
+                    b.HasKey("srno");
 
                     b.ToTable("TblCTPanel");
                 });

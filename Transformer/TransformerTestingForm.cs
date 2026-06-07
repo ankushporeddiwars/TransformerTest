@@ -672,7 +672,7 @@ namespace Transformer
             btnSave.Click += async (s, e) => await SaveWindingResistanceTestAsync();
             btnRatioSave.Click += async (s, e) => await SaveVoltageRatioTestAsync();
             btnSaveIR.Click += async (s, e) => await SaveInsulationTestAsync();
-           // btnSaveLL.Click += btnSaveLoadLoss_Click;
+            // btnSaveLL.Click += btnSaveLoadLoss_Click;
             btnCloseLV.Click += (s, e) =>
             {
                 pnlLvTests.Visible = false;
@@ -1156,7 +1156,7 @@ namespace Transformer
                     TransformerTestId = GlobalState.BulkMainID,
                     LotId = _currentLotId,
                     SerialNumber = _currentSerialNumber,
-                    Tap = dgvWindingResistance.Rows[0].Cells[0].Value?.ToString() ?? string.Empty,
+                    Tap = NormalizeTap(dgvWindingResistance.Rows[0].Cells[0].Value?.ToString()),
                     Temperature = (int)temp,
                     HV_1U = dgvWindingResistance.Rows[0].Cells[2].Value?.ToString(),
                     HV_1V = dgvWindingResistance.Rows[0].Cells[3].Value?.ToString(),
@@ -1232,7 +1232,7 @@ namespace Transformer
                     TransformerTestId = GlobalState.BulkMainID,
                     LotId = _currentLotId,
                     SerialNumber = _currentSerialNumber,
-                    TapNumber = dgvVoltageRatio.Rows[0].Cells[0].Value?.ToString(),
+                    TapNumber = NormalizeTap(dgvVoltageRatio.Rows[0].Cells[0].Value?.ToString()),
                     UV = Convert.ToDecimal(dgvVoltageRatio.Rows[0].Cells[1].Value),
                     VW = Convert.ToDecimal(dgvVoltageRatio.Rows[0].Cells[2].Value),
                     WU = Convert.ToDecimal(dgvVoltageRatio.Rows[0].Cells[3].Value),
@@ -1786,10 +1786,10 @@ namespace Transformer
                 var testData = await _testManager.LoadTestsByCompositeKeyAsync(GlobalState.BulkMainID, _currentLotId, _currentSerialNumber);
                 string? tap = ActiveTapFilter;
                 _savedWindingResistanceId = (tap != null
-                    ? testData.WindingResistanceTests?.FirstOrDefault(t => t.Tap == tap)
+                    ? testData.WindingResistanceTests?.FirstOrDefault(t => NormalizeTap(t.Tap) == NormalizeTap(tap))
                     : testData.WindingResistanceTests?.FirstOrDefault())?.Id ?? 0;
                 _savedVoltageRatioId = (tap != null
-                    ? testData.VoltageRatioTests?.FirstOrDefault(t => t.TapNumber == tap)
+                    ? testData.VoltageRatioTests?.FirstOrDefault(t => NormalizeTap(t.TapNumber) == NormalizeTap(tap))
                     : testData.VoltageRatioTests?.FirstOrDefault())?.Id ?? 0;
                 _savedInsulationId = testData.InsulationTests?.FirstOrDefault()?.Id ?? 0;
                 PopulateLVGrids(testData);
@@ -1810,15 +1810,15 @@ namespace Transformer
                 string? tapHV = ActiveTapFilter;
                 string? hvTapId = ActiveTapFilterHV;
                 _savedWindingResistanceId = (tapHV != null
-                    ? testData.WindingResistanceTests?.FirstOrDefault(t => t.Tap == tapHV)
+                    ? testData.WindingResistanceTests?.FirstOrDefault(t => NormalizeTap(t.Tap) == NormalizeTap(tapHV))
                     : testData.WindingResistanceTests?.FirstOrDefault())?.Id ?? 0;
                 _savedVoltageRatioId = (tapHV != null
-                    ? testData.VoltageRatioTests?.FirstOrDefault(t => t.TapNumber == tapHV)
+                    ? testData.VoltageRatioTests?.FirstOrDefault(t => NormalizeTap(t.TapNumber) == NormalizeTap(tapHV))
                     : testData.VoltageRatioTests?.FirstOrDefault())?.Id ?? 0;
                 _savedInsulationId = testData.InsulationTests?.FirstOrDefault()?.Id ?? 0;
                 _savedNoLoadLossId = testData.NoLoadLossTests?.FirstOrDefault()?.Id ?? 0;
                 _savedLoadLossId = (hvTapId != null
-                    ? testData.LoadLossTests?.FirstOrDefault(t => t.Tap?.ToString() == hvTapId)
+                    ? testData.LoadLossTests?.FirstOrDefault(t => NormalizeTap(t.Tap?.ToString()) == NormalizeTap(hvTapId))
                     : testData.LoadLossTests?.FirstOrDefault())?.Id ?? 0;
                 _savedInducedOverVoltageId = testData.InducedOverVoltageTests?.FirstOrDefault()?.Id ?? 0;
                 _savedHighVoltageId = testData.HighVoltageTests?.FirstOrDefault()?.Id ?? 0;
@@ -1852,15 +1852,15 @@ namespace Transformer
                 string? tapAll = ActiveTapFilter;
                 string? hvTapAll = ActiveTapFilterHV;
                 _savedWindingResistanceId = (tapAll != null
-                    ? testData.WindingResistanceTests?.FirstOrDefault(t => t.Tap == tapAll)
+                    ? testData.WindingResistanceTests?.FirstOrDefault(t => NormalizeTap(t.Tap) == NormalizeTap(tapAll))
                     : testData.WindingResistanceTests?.FirstOrDefault())?.Id ?? 0;
                 _savedVoltageRatioId = (tapAll != null
-                    ? testData.VoltageRatioTests?.FirstOrDefault(t => t.TapNumber == tapAll)
+                    ? testData.VoltageRatioTests?.FirstOrDefault(t => NormalizeTap(t.TapNumber) == NormalizeTap(tapAll))
                     : testData.VoltageRatioTests?.FirstOrDefault())?.Id ?? 0;
                 _savedInsulationId = testData.InsulationTests?.FirstOrDefault()?.Id ?? 0;
                 _savedNoLoadLossId = testData.NoLoadLossTests?.FirstOrDefault()?.Id ?? 0;
                 _savedLoadLossId = (hvTapAll != null
-                    ? testData.LoadLossTests?.FirstOrDefault(t => t.Tap?.ToString() == hvTapAll)
+                    ? testData.LoadLossTests?.FirstOrDefault(t => NormalizeTap(t.Tap?.ToString()) == NormalizeTap(hvTapAll))
                     : testData.LoadLossTests?.FirstOrDefault())?.Id ?? 0;
                 _savedInducedOverVoltageId = testData.InducedOverVoltageTests?.FirstOrDefault()?.Id ?? 0;
                 _savedHighVoltageId = testData.HighVoltageTests?.FirstOrDefault()?.Id ?? 0;
@@ -1888,13 +1888,21 @@ namespace Transformer
             (!string.IsNullOrEmpty(TapChanger) && TapChanger != "NONE" && !string.IsNullOrEmpty(CmbTapHV.Text))
                 ? CmbTapHV.Text : null;
 
+        // "-", "0", and "N (NOR)" all represent the neutral/no-tap or normal tap; normalize to a clean numeric string.
+        private static string NormalizeTap(string? tap)
+        {
+            if (string.IsNullOrWhiteSpace(tap)) return "0";
+            string t = tap.Trim().Replace("(NOR)", "").Trim();
+            return (t == "-" || t == "") ? "0" : t;
+        }
+
         private void PopulateLVGrids(TestData testData)
         {
             string? tap = ActiveTapFilter;
 
             // ── Winding Resistance ────────────────────────────────────────────
             var wrTest = tap != null
-                ? testData.WindingResistanceTests?.FirstOrDefault(t => t.Tap == tap)
+                ? testData.WindingResistanceTests?.FirstOrDefault(t => NormalizeTap(t.Tap) == NormalizeTap(tap))
                 : testData.WindingResistanceTests?.FirstOrDefault();
 
             if (wrTest != null && dgvWindingResistance.Rows.Count > 0)
@@ -1916,7 +1924,7 @@ namespace Transformer
 
             // ── Voltage Ratio ─────────────────────────────────────────────────
             var vrTest = tap != null
-                ? testData.VoltageRatioTests?.FirstOrDefault(t => t.TapNumber == tap)
+                ? testData.VoltageRatioTests?.FirstOrDefault(t => NormalizeTap(t.TapNumber) == NormalizeTap(tap))
                 : testData.VoltageRatioTests?.FirstOrDefault();
 
             if (vrTest != null && dgvVoltageRatio.Rows.Count > 0)
@@ -3804,51 +3812,55 @@ namespace Transformer
             //    }
 
             //    // 4. Tap Changer Logic
-            //    if (!string.IsNullOrEmpty(SerialNo))
-            //    {
-            //        // Replace GetDataTable with your async service/repository
-            //        var tapChangerId = manufacturers.FirstOrDefault(m => m.Id == GlobalState.BulkMainID)?.TapChanger;
-            //        if (tapChangerId.HasValue) // Ensure tapChangerId is not null  
-            //        {
-            //            var tapChangerType = await _masterDataService.GetMasterValueById(tapChangerId.Value);
+            if (!string.IsNullOrEmpty(GlobalState.SerialNo))
+            {
+                // Replace GetDataTable with your async service/repository
+                var tapChangerId = manufacturers.FirstOrDefault(m => m.Id == GlobalState.BulkMainID)?.TapChanger;
+                if (tapChangerId.HasValue) // Ensure tapChangerId is not null  
+                {
+                    var tapChangerType = await _masterDataService.GetMasterValueById(tapChangerId.Value);
 
-            //            if (tapChangerType != "NONE")
-            //            {
-            //                Label26_LV.Visible = true;
-            //                cmbTapLV.Visible = true;
-            //                cmbTapLV.Items.Clear();
+                    if (tapChangerType != "NONE")
+                    {
+                        Label26_LV.Visible = true;
+                        cmbTapLV.Visible = true;
+                        cmbTapLV.Items.Clear();
 
-            //                int serialNo = GlobalState.BulkMainID;
-            //                // Fetch tap details
-            //                var tapList = (await _transformerService.GetVoltageRatioBySerialNoAsync(serialNo)).ToList();
+                        int serialNo = GlobalState.BulkMainID;
+                        // Fetch tap details
+                        var tapList = (await _transformerService.GetVoltageRatioBySerialNoAsync(GlobalState.SerialNo)).ToList();
 
-            //                for (int i = 0; i < tapList.Count; i++)
-            //                {
-            //                    var row = tapList[i];
+                        for (int i = 0; i < tapList.Count; i++)
+                        {
+                            var row = tapList[i];
 
-            //                    if (row.VolVariation == 0)
-            //                    {
-            //                        index_select1 = i;
-            //                        cmbTapLV.Items.Add($"{row.TapNo} (NOR)");
-            //                    }
-            //                    else
-            //                    {
-            //                        cmbTapLV.Items.Add(row.TapNo.ToString());
-            //                    }
-            //                }
+                            if (row.VolVariation == "0")
+                            {
+                                index_select1 = i;
+                                cmbTapLV.Items.Add($"{row.TapNo} (NOR)");
+                            }
+                            else
+                            {
+                                cmbTapLV.Items.Add(row.TapNo.ToString());
+                            }
+                        }
 
-            //                if (cmbTapLV.Items.Count > 0)
-            //                    cmbTapLV.SelectedIndex = index_select1;
-            //            }
-            //            else
-            //            {
-            //                GlobalState._TapNo1 = 0;
-            //                Label26_LV.Visible = false;
-            //                cmbTapLV.Visible = false;
-            //            }
-            //        }
-            //    }
-            //    btnSelectTest.Visible = true;
+                        if (cmbTapLV.Items.Count > 0)
+                            cmbTapLV.SelectedIndex = index_select1;
+                    }
+                    else
+                    {
+                        GlobalState._TapNo1 = 3;
+                        Label26_LV.Visible = false;
+                        cmbTapLV.Visible = false;
+                        if (dgvWindingResistance.Rows.Count > 0)
+                            dgvWindingResistance.Rows[0].Cells[0].Value = "3";
+                        if (dgvVoltageRatio.Rows.Count > 0)
+                            dgvVoltageRatio.Rows[0].Cells[0].Value = "3";
+                    }
+                }
+            }
+            btnSelectTest.Visible = true;
             //}
             //catch (Exception ex)
             //{
@@ -4062,18 +4074,32 @@ namespace Transformer
                             label114.Visible = true;
                             CmbTapHV.Visible = true;
                             CmbTapHV.Items.Clear();
+                            index_select2 = 0;
 
-                            int steps = int.TryParse(transformer?.VoltageSteps, out int vs) ? vs : 0;
-                            for (int i = 1; i <= steps; i++)
-                                CmbTapHV.Items.Add(i.ToString());
+                            var tapData = await DbScopeAsync(sp => (sp?.GetRequiredService<TransformerService>() ?? _transformerService).GetVoltageRatioBySerialNoAsync(GlobalState.SerialNo));
+                            var tapList = tapData.ToList();
+                            for (int i = 0; i < tapList.Count; i++)
+                            {
+                                if (Convert.ToInt32(tapList[i].VolVariation) == 0)
+                                {
+                                    index_select2 = i;
+                                    CmbTapHV.Items.Add($"{tapList[i].TapNo} (NOR)");
+                                }
+                                else
+                                {
+                                    CmbTapHV.Items.Add(tapList[i].TapNo.ToString());
+                                }
+                            }
                             if (CmbTapHV.Items.Count > 0)
-                                CmbTapHV.SelectedIndex = 0;
+                                CmbTapHV.SelectedIndex = index_select2;
                         }
                         else
                         {
-                            GlobalState._TapNo2 = 0;
+                            GlobalState._TapNo2 = 3;
                             label114.Visible = false;
                             CmbTapHV.Visible = false;
+                            txtTapNo.Text = "3";
+                            txtLoadLossTap.Text = "3";
                         }
                     }
                 }
@@ -4198,8 +4224,13 @@ namespace Transformer
                 if (CmbTapHV.Visible && !string.IsNullOrEmpty(CmbTapHV.Text))
                 {
                     string tapVal = CmbTapHV.Text;
-                    txtTapNo.Text = tapVal;   // no-load loss tap
-                    txtLoadLossTap.Text = tapVal;   // load loss tap
+                    txtTapNo.Text = tapVal;
+                    txtLoadLossTap.Text = tapVal;
+                }
+                else
+                {
+                    txtTapNo.Text = GlobalState._TapNo2.ToString();
+                    txtLoadLossTap.Text = GlobalState._TapNo2.ToString();
                 }
 
                 GlobalState._TestNo2 = 0;
@@ -4303,15 +4334,21 @@ namespace Transformer
                     ChkInsulation.Checked = true;
                     ChkWinding.CheckState = CheckState.Checked;
 
+                    string norTapText = GlobalState._TapNo1.ToString();
+                    if (dgvWindingResistance.Rows.Count > 0)
+                        dgvWindingResistance.Rows[0].Cells[0].Value = norTapText;
+                    if (dgvVoltageRatio.Rows.Count > 0)
+                        dgvVoltageRatio.Rows[0].Cells[0].Value = norTapText;
+
                     if (Phase_lV == "Single")
                     {
                         if (!tapchng)
                         {
-                            GlobalState._TapNo1 = 0;
+                            GlobalState._TapNo1 = 3;
                         }
                         else if (booster_lv)
                         {
-                            GlobalState._TapNo1 = 0;
+                            GlobalState._TapNo1 = 3;
                         }
                         chkVector_1.Enabled = false;
                         ChkVector.Enabled = true;
@@ -4396,7 +4433,7 @@ namespace Transformer
                     {
                         if (!CmbTapHV.Visible)
                         {
-                            GlobalState._TapNo2 = 0;
+                            GlobalState._TapNo2 = 3;
                         }
                     }
                 }
@@ -4409,6 +4446,11 @@ namespace Transformer
                     ChkHV.Enabled = true;
                     GlobalState._TapNo2 = VBVal.Val(CmbTapHV.Text);
                 }
+
+                // Reflect selected HV tap into the tap textboxes
+                string hvTapText = GlobalState._TapNo2.ToString();
+                txtTapNo.Text = hvTapText;
+                txtLoadLossTap.Text = hvTapText;
 
                 // Reload HV grid data for the newly selected tap (per-tap data isolation)
                 if (!string.IsNullOrEmpty(TapChanger) && TapChanger != "NONE"
@@ -5039,7 +5081,9 @@ namespace Transformer
                                 // VB: Label30.Visible = False / CmbTapHV.Visible = False / _TapNo2 = 0
                                 label114.Visible = false;
                                 CmbTapHV.Visible = false;
-                                GlobalState._TapNo2 = 0;
+                                GlobalState._TapNo2 = 3;
+                                txtTapNo.Text = "3";
+                                txtLoadLossTap.Text = "3";
                             }
                         }
                         else
@@ -5047,7 +5091,9 @@ namespace Transformer
                             // VB: Else (nomnl2 not "0"/"") -> Label30.Visible = False / CmbTapHV.Visible = False / _TapNo2 = 0
                             label114.Visible = false;
                             CmbTapHV.Visible = false;
-                            GlobalState._TapNo2 = 0;
+                            GlobalState._TapNo2 = 3;
+                            txtTapNo.Text = "3";
+                            txtLoadLossTap.Text = "3";
                         }
                     }
                     btnSelectTestHv.Visible = true;
@@ -5102,44 +5148,53 @@ namespace Transformer
                     if (!string.IsNullOrEmpty(GlobalState.SerialNo))
                     {
                         // VB: If Not Cmbpartno.Text = "Select One" Then (already guarded at top)
-                        // VB: If nomnl2_lv = "0" Or nomnl2_lv = "" Then
-                        if (nomnl2_lv == "0" || nomnl2_lv == "")
-                        {
-                            // VB: select tap_changer from bulkmain JOIN TemplateMaster JOIN bulkmaindet WHERE SrNo=Txt_Trafosrno.Text
-                            var transformer = await DbScopeAsync(sp => (sp?.GetRequiredService<TransformerService>() ?? _transformerService).GetByIdAsync(GlobalState.BulkMainID));
-                            var tapChangerValue2 = transformer?.TapChanger != 0
-                                ? await DbScopeAsync(sp => (sp?.GetRequiredService<MasterDataService>() ?? _masterDataService).GetMasterValueById(transformer.TapChanger))
-                                : "NONE";
+                        //// VB: If nomnl2_lv = "0" Or nomnl2_lv = "" Then
+                        //if (nomnl2_lv == "0" || nomnl2_lv == "")
+                        //{
+                        //    // VB: select tap_changer from bulkmain JOIN TemplateMaster JOIN bulkmaindet WHERE SrNo=Txt_Trafosrno.Text
+                        //    var transformer = await DbScopeAsync(sp => (sp?.GetRequiredService<TransformerService>() ?? _transformerService).GetByIdAsync(GlobalState.BulkMainID));
+                        //    var tapChangerValue2 = transformer?.TapChanger != 0
+                        //        ? await DbScopeAsync(sp => (sp?.GetRequiredService<MasterDataService>() ?? _masterDataService).GetMasterValueById(transformer.TapChanger))
+                        //        : "NONE";
 
-                            if (tapChangerValue2 != "NONE")
-                            {
-                                tapchng = true;
-                                Label26_LV.Visible = true;
-                                cmbTapLV.Visible = true;
-                                cmbTapLV.Items.Clear();
+                        //    if (tapChangerValue2 != "NONE")
+                        //    {
+                        //        tapchng = true;
+                        //        Label26_LV.Visible = true;
+                        //        cmbTapLV.Visible = true;
+                        //        cmbTapLV.Items.Clear();
 
-                                int steps = int.TryParse(transformer?.VoltageSteps, out int vs) ? vs : 0;
-                                for (int i = 1; i <= steps; i++)
-                                    cmbTapLV.Items.Add(i.ToString());
-                                if (cmbTapLV.Items.Count > 0)
-                                    cmbTapLV.SelectedIndex = 0;
-                            }
-                            else
-                            {
-                                // VB: tapchng=False, Label26_LV.Visible=False, cmbTapLV.Visible=False, _TapNo1=0
-                                tapchng = false;
-                                Label26_LV.Visible = false;
-                                cmbTapLV.Visible = false;
-                                GlobalState._TapNo1 = 0;
-                            }
-                        }
-                        else
-                        {
-                            // VB: Else (nomnl2 not "0"/"") -> tapchng=False, hide tap controls
-                            tapchng = false;
-                            Label26_LV.Visible = false;
-                            cmbTapLV.Visible = false;
-                        }
+                        //        int steps = int.TryParse(transformer?.VoltageSteps, out int vs) ? vs : 0;
+                        //        for (int i = 1; i <= steps; i++)
+                        //            cmbTapLV.Items.Add(i.ToString());
+                        //        if (cmbTapLV.Items.Count > 0)
+                        //            cmbTapLV.SelectedIndex = 0;
+                        //    }
+                        //    else
+                        //    {
+                        //        // VB: tapchng=False, Label26_LV.Visible=False, cmbTapLV.Visible=False, _TapNo1=0
+                        //        tapchng = false;
+                        //        Label26_LV.Visible = false;
+                        //        cmbTapLV.Visible = false;
+                        //        GlobalState._TapNo1 = 3;
+                        //        if (dgvWindingResistance.Rows.Count > 0)
+                        //            dgvWindingResistance.Rows[0].Cells[0].Value = "3";
+                        //        if (dgvVoltageRatio.Rows.Count > 0)
+                        //            dgvVoltageRatio.Rows[0].Cells[0].Value = "3";
+                        //    }
+                        //}
+                        //else
+                        //{
+                        //    // VB: Else (nomnl2 not "0"/"") -> tapchng=False, hide tap controls
+                        //    tapchng = false;
+                        //    Label26_LV.Visible = false;
+                        //    cmbTapLV.Visible = false;
+                        //    GlobalState._TapNo1 = 3;
+                        //    if (dgvWindingResistance.Rows.Count > 0)
+                        //        dgvWindingResistance.Rows[0].Cells[0].Value = "3";
+                        //    if (dgvVoltageRatio.Rows.Count > 0)
+                        //        dgvVoltageRatio.Rows[0].Cells[0].Value = "3";
+                        //}
 
                         // VB: BtnSelectTestLV.Visible = True
                         btnSelectTest.Visible = true;
@@ -7137,7 +7192,7 @@ namespace Transformer
         {
             try
             {
-                _logger.LogInfo($"LL: SaveLLTestResultAsync — MainID={GlobalState.BulkMainID} Srno={GlobalState.SerialNo1} TapNo={GlobalState._TapNo2} TestType={testType} Result={result}");
+                _logger.LogInfo($"LL: SaveLLTestResultAsync — MainID={GlobalState.BulkMainID} srno={GlobalState.SerialNo1} TapNo={GlobalState._TapNo2} TestType={testType} Result={result}");
                 using var scope = _scopeFactory.CreateScope();
                 var testService = scope.ServiceProvider.GetRequiredService<TransformerTestService>();
 
@@ -7165,7 +7220,7 @@ namespace Transformer
         {
             try
             {
-                _logger.LogInfo($"NLL: SaveNLLTestResultAsync — MainID={GlobalState.BulkMainID} Srno={GlobalState.SerialNo1} TapNo={GlobalState._TapNo2} TestType={testType} Result={result}");
+                _logger.LogInfo($"NLL: SaveNLLTestResultAsync — MainID={GlobalState.BulkMainID} srno={GlobalState.SerialNo1} TapNo={GlobalState._TapNo2} TestType={testType} Result={result}");
                 using var scope = _scopeFactory.CreateScope();
                 var testService = scope.ServiceProvider.GetRequiredService<TransformerTestService>();
 

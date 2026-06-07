@@ -217,7 +217,7 @@ namespace Transformer.Applications.Services
         public async Task<IEnumerable<FaultData>> GetBySrnoAsync(string srno)
         {
             try { return await _repository.GetBySrnoAsync(srno); }
-            catch (Exception ex) { _logger.LogError($"FaultDataService: GetBySrnoAsync failed for Srno={srno}", ex); throw; }
+            catch (Exception ex) { _logger.LogError($"FaultDataService: GetBySrnoAsync failed for srno={srno}", ex); throw; }
         }
 
         public async Task<IEnumerable<FaultData>> GetByFaultTypeAsync(string faultType)
@@ -245,7 +245,7 @@ namespace Transformer.Applications.Services
                 };
                 return await _repository.AddAsync(fault);
             }
-            catch (Exception ex) { _logger.LogError($"FaultDataService: LogFaultAsync failed for Srno={srno}", ex); throw; }
+            catch (Exception ex) { _logger.LogError($"FaultDataService: LogFaultAsync failed for srno={srno}", ex); throw; }
         }
 
         public async Task DeleteAsync(int id)

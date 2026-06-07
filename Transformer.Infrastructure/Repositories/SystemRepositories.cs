@@ -249,7 +249,7 @@ namespace Transformer.Infrastructure.Repositories
         public async Task<IEnumerable<FaultData>> GetBySrnoAsync(string srno)
         {
             try { return await _context.FaultData.Where(x => x.Srno == srno).OrderByDescending(x => x.FaultTime).ToListAsync(); }
-            catch (Exception ex) { _logger.LogError($"FaultDataRepository: GetBySrnoAsync failed for Srno={srno}", ex); throw; }
+            catch (Exception ex) { _logger.LogError($"FaultDataRepository: GetBySrnoAsync failed for srno={srno}", ex); throw; }
         }
 
         public async Task<IEnumerable<FaultData>> GetByFaultTypeAsync(string faultType)
@@ -267,7 +267,7 @@ namespace Transformer.Infrastructure.Repositories
                 await _context.SaveChangesAsync();
                 return faultData;
             }
-            catch (Exception ex) { _logger.LogError($"FaultDataRepository: AddAsync failed for Srno={faultData.Srno}", ex); throw; }
+            catch (Exception ex) { _logger.LogError($"FaultDataRepository: AddAsync failed for srno={faultData.Srno}", ex); throw; }
         }
 
         public async Task DeleteAsync(int id)

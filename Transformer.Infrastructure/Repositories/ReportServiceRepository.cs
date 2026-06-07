@@ -304,7 +304,7 @@ namespace Transformer.Infrastructure.Repositories
                     FROM            
                     NLLTestResult NLL
                     WHERE NLL.MainID = @mainid
-                      AND NLL.Srno      = @srno  AND (TestType = 'NLL')";
+                      AND NLL.srno      = @srno  AND (TestType = 'NLL')";
 
                 return await (await Db()).SqlQueryRaw<NoLoadLossReportListDto>(sql,
                         new SqlParameter("@mainid", mainId),
@@ -449,7 +449,7 @@ namespace Transformer.Infrastructure.Repositories
                     SELECT Result, Remark, Conclusion, TapNo, TestType
                     FROM HVTestResult
                     WHERE TransformerTestID = @mainid
-                      AND Srno              = @srno
+                      AND srno              = @srno
                       AND TestType          = 'HV'";
 
                 return await (await Db()).SqlQueryRaw<HVTestResultDto>(sql,
@@ -471,7 +471,7 @@ namespace Transformer.Infrastructure.Repositories
                         AppliedVoltage, CreatedDate, ModifiedDate,
                         LotId, SerialNumber,Res.Conclusion,Res.Remark,Res.Result,CAST(Res.TapNo AS NVARCHAR(50)) AS TapNo,Res.TestType
                         FROM  InducedOverVoltageTests IOT
-                        Left JOIN IOVTTestResult Res ON Res.MainID=IOT.TransformerTestId AND IOT.LotId=Res.Lot AND IOT.SerialNumber=Res.Srno
+                        Left JOIN IOVTTestResult Res ON Res.MainID=IOT.TransformerTestId AND IOT.LotId=Res.Lot AND IOT.SerialNumber=Res.srno
                         WHERE TransformerTestID = @mainid
                         AND SerialNumber      = @srno";
 
@@ -650,7 +650,7 @@ namespace Transformer.Infrastructure.Repositories
                         torder_TAT.note3, torder_TAT.note4,
                         torder_TAT.WoId,
                         T.Make,
-                        T.ReferenceStandard,
+                        M.Value ReferenceStandard,
                         T.Rating, torder_TAT.srno,
                         TblCTPanel.DateFormat,
                         torder_TAT.headoflab,
@@ -663,6 +663,7 @@ namespace Transformer.Infrastructure.Repositories
                         torder_TAT.WoIssueDate
                     FROM torder_TAT
                     INNER JOIN TransformerTests T ON torder_TAT.MainID = T.Id
+                    LEFT JOIN MasterData M ON M.Id=T.ReferenceStandard
                     CROSS JOIN TblCTPanel
                     CROSS JOIN ReportHeaders H
                     WHERE (torder_TAT.MainID = @mainid) AND (torder_TAT.srno = @srno)";

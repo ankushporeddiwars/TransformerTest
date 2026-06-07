@@ -37,9 +37,9 @@ namespace Transformer.Applications.DTOs
         public string?   note4          { get; set; }
         public string?   WoId           { get; set; }
         public string?   Make           { get; set; }
-        public int?      ReferenceStandard { get; set; }
+        public string?      ReferenceStandard { get; set; }
         public int?      Rating         { get; set; }
-        public string?   Srno           { get; set; }
+        public string?   srno           { get; set; }
         public string?   DateFormat     { get; set; }
         public string?   HeadOfLab      { get; set; }
         public string?   HeadOfLabDesg  { get; set; }

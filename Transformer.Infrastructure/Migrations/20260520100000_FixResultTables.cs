@@ -19,7 +19,7 @@ BEGIN
     CREATE TABLE [LLTestResult] (
         [Id]         int            IDENTITY(1,1) NOT NULL,
         [MainID]     int            NULL,
-        [Srno]       nvarchar(max)  NULL,
+        [srno]       nvarchar(max)  NULL,
         [Lot]        nvarchar(max)  NULL,
         [TestType]   nvarchar(max)  NULL,
         [TapNo]      int            NULL,
@@ -40,7 +40,7 @@ BEGIN
     CREATE TABLE [IOVTTestResult] (
         [Id]         int            IDENTITY(1,1) NOT NULL,
         [MainID]     int            NULL,
-        [Srno]       nvarchar(max)  NULL,
+        [srno]       nvarchar(max)  NULL,
         [Lot]        nvarchar(max)  NULL,
         [TestType]   nvarchar(max)  NULL,
         [TapNo]      int            NULL,
@@ -67,7 +67,7 @@ BEGIN
     -- Preserve existing rows in a staging table
     SELECT
         ISNULL(CAST(MainID AS int),   NULL) AS MainID,
-        ISNULL(CAST(Srno   AS nvarchar(max)), NULL) AS Srno,
+        ISNULL(CAST(srno   AS nvarchar(max)), NULL) AS srno,
         -- Lot column may not exist in the legacy table; default to NULL
         CAST(NULL AS nvarchar(max))          AS Lot,
         ISNULL(CAST(TestType AS nvarchar(max)), NULL) AS TestType,
@@ -83,7 +83,7 @@ BEGIN
     CREATE TABLE [NLLTestResult] (
         [Id]         int            IDENTITY(1,1) NOT NULL,
         [MainID]     int            NULL,
-        [Srno]       nvarchar(max)  NULL,
+        [srno]       nvarchar(max)  NULL,
         [Lot]        nvarchar(max)  NULL,
         [TestType]   nvarchar(max)  NULL,
         [TapNo]      int            NULL,
@@ -93,8 +93,8 @@ BEGIN
         CONSTRAINT [PK_NLLTestResult] PRIMARY KEY ([Id])
     );
 
-    INSERT INTO [NLLTestResult] (MainID, Srno, Lot, TestType, TapNo, [Result], Remark, Conclusion)
-    SELECT MainID, Srno, Lot, TestType, TapNo, [Result], Remark, Conclusion
+    INSERT INTO [NLLTestResult] (MainID, srno, Lot, TestType, TapNo, [Result], Remark, Conclusion)
+    SELECT MainID, srno, Lot, TestType, TapNo, [Result], Remark, Conclusion
     FROM [NLLTestResult_Migration_Backup];
 
     DROP TABLE [NLLTestResult_Migration_Backup];
@@ -104,7 +104,7 @@ BEGIN
     CREATE TABLE [NLLTestResult] (
         [Id]         int            IDENTITY(1,1) NOT NULL,
         [MainID]     int            NULL,
-        [Srno]       nvarchar(max)  NULL,
+        [srno]       nvarchar(max)  NULL,
         [Lot]        nvarchar(max)  NULL,
         [TestType]   nvarchar(max)  NULL,
         [TapNo]      int            NULL,
