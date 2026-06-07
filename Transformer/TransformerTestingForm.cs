@@ -2524,9 +2524,9 @@ namespace Transformer
                 // Corrected loss calculation (ported from VB, 29-Oct-2020):
                 //   pc_corr = Nll / (0.5 + 0.5 * (Vrms / Vmean)^2)
                 // Cell[0]=Vms(Vrms), Cell[1]=VMean, Cell[9]=Losses(Nll)
-                double dVrms  = double.TryParse(nllCells[0], out double rVr) ? rVr : 0;
+                double dVrms = double.TryParse(nllCells[0], out double rVr) ? rVr : 0;
                 double dVmean = double.TryParse(nllCells[1], out double rVm) ? rVm : 0;
-                double dNll   = double.TryParse(nllCells[9], out double rNl) ? rNl : 0;
+                double dNll = double.TryParse(nllCells[9], out double rNl) ? rNl : 0;
                 double pcCorr = dVmean != 0
                     ? dNll / (0.5 + (0.5 * Math.Pow(dVrms / dVmean, 2)))
                     : 0;
@@ -2625,6 +2625,8 @@ namespace Transformer
                 // Load winding resistance at current tap (DTWindingResTapData)
                 var testData = await _testManager.LoadTestsByCompositeKeyAsync(GlobalState.BulkMainID, _currentLotId, _currentSerialNumber);
                 var DTWindingResTapData = testData.WindingResistanceTests?.FirstOrDefault(w => w.Tap == GlobalState._TapNo2.ToString());
+                if (DTWindingResTapData == null)
+                    DTWindingResTapData = testData.WindingResistanceTests?.FirstOrDefault(w => w.Tap == "-");
 
                 // VB: thirdpartyserver branch � both branches had identical SQL, so one path is used.
                 // VB: strsql = "Delete from bulkload where mainid=..." � handled by SaveLoadLossAsync (upsert by Id)
@@ -5497,8 +5499,9 @@ namespace Transformer
                 double cell13 = double.TryParse(dgvLoadLoss.Rows[k].Cells[7].Value?.ToString(), out var c13) ? c13 : 0; // W3
                 double cell14 = 0; // LoadLoss[W] � calculated below
                 double frq = this.frq; // frequency from class field (set by scanner, not stored in grid)
-                double ratedFreq = (double)transformer.Frequency;
-
+                double ratedFreq = transformer.Frequency != 0
+                     ? (double.TryParse(_masterDataService.GetMasterValueById(Convert.ToInt32(transformer.Frequency)).GetAwaiter().GetResult(), out var parsedFreq) ? parsedFreq : 50)
+                    : 50;
                 // VB: Calculate cell14 (Load Loss W) based on ptrCtrPA, Chk2Watt, Phase, LLPower
                 bool isKw = llPower == "kW";
                 if (cell13 != 0) // VB: If IsDBNull(DgvLL.Rows(k).Cells(13).Value) = False
@@ -5639,6 +5642,7 @@ namespace Transformer
 
                 double windTemp = DTWindingResTapData != null ? DTWindingResTapData.Temperature : 0;
                 double hvavg = DTWindingResTapData != null ? DTWindingResTapData.hvavg : 0;
+                LVavgResNormaltap = DTWindingResTapData != null ? DTWindingResTapData.lvavg : 0;
                 string hvUnit = transformer.HV_Unit == (int)UnitType.milliOhms ? "milliOhms" : "Ohms";
                 string lvUnit = transformer.LV_Unit == (int)UnitType.milliOhms ? "milliOhms" : "Ohms";
                 double hvavgOhm = hvUnit == "milliOhms" ? hvavg / 1000.0 : hvavg;

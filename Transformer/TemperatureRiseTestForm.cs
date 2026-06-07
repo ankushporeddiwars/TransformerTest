@@ -2,6 +2,7 @@
 using MaterialSkin;
 using MaterialSkin.Controls;
 using Microsoft.EntityFrameworkCore;
+using Microsoft.ReportingServices.ReportProcessing.ReportObjectModel;
 using Microsoft.VisualBasic.Logging;
 using System;
 using System.Collections;
@@ -878,8 +879,8 @@ namespace Transformer
             {
                 var ll = await _loadLossTestRepository.GetAt100PercentAsync(
                     GlobalState.BulkMainID, GlobalState.LotId, GlobalState.SerialNo1);
-                if (ll?.LoadLossAt100 > 0)
-                    Txtll.Text = ll.LoadLossAt100.Value.ToString("G");
+                if (ll?.LL2At75 > 0)
+                    Txtll.Text = ll.LL2At75.Value.ToString("G");
             }
 
             if (header.TotalLoss > 0) TxtTotalLoss.Text = header.TotalLoss.ToString("G");
@@ -3099,12 +3100,21 @@ namespace Transformer
             var nllTest = await _noLoadLossTestRepository.GetForTrtAsync(
                 GlobalState.BulkMainID, GlobalState.LotId, GlobalState.SerialNo1);
             if (nllTest?.Losses > 0)
-                Txtnll.Text = nllTest.Losses.Value.ToString("G");
+            {
+                if (nllTest.Vms.HasValue && nllTest.VMean.HasValue && nllTest.VMean.Value != 0)
+                {
+                    var ratio = nllTest.Vms.Value / nllTest.VMean.Value;
+                    Txtnll.Text = (nllTest.Losses.Value / (0.5m + (0.5m * ratio * ratio))).ToString("F2");
+                }
+                else
+                    Txtnll.Text = nllTest.Losses.Value.ToString("F2");
+            }
 
+            //Round(Fields!Losses.Value / (0.5 + (0.5 * ((Fields!Vms.Value / Fields!VMean.Value)
             var llTest = await _loadLossTestRepository.GetAt100PercentAsync(
                 GlobalState.BulkMainID, GlobalState.LotId, GlobalState.SerialNo1);
-            if (llTest?.LoadLossAt100 > 0)
-                Txtll.Text = llTest.LoadLossAt100.Value.ToString("G");
+            if (llTest?.LL2At75 > 0)
+                Txtll.Text = llTest.LL2At75.Value.ToString("G");
             // TxtTotalLoss is auto-updated by the Txtll/Txtnll TextChanged handlers
 
             // PT/CT ratio — stored as master-data IDs, resolve to display string
