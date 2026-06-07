@@ -1168,6 +1168,8 @@ namespace Transformer
                     LV_1V = dgvWindingResistance.Rows[0].Cells[6].Value?.ToString(),
                     LV_1W = dgvWindingResistance.Rows[0].Cells[7].Value?.ToString(),
                     ResistanceType = "Ohms",
+                    HV_Unit = 116, //"Ohms"
+                    LV_Unit = 117,// "milliOhms"
                     hvuphaseinput = headersList.Count > 0 ? headersList[0].Header1 : null,
                     hvvphaseinput = headersList.Count > 0 ? headersList[0].Header2 : null,
                     hvwphaseinput = headersList.Count > 0 ? headersList[0].Header3 : null,
@@ -2665,7 +2667,7 @@ namespace Transformer
 
                     string hvUnit = transformer.HV_Unit == (int)UnitType.milliOhms ? "milliOhms" : "Ohms";
                     string lvUnit = transformer.LV_Unit == (int)UnitType.milliOhms ? "milliOhms" : "Ohms";
-                    double hvavg = DTWindingResTapData != null ? DTWindingResTapData.hvavg : 0.0;
+                    double hvavg = DTWindingResTapData != null ? (DTWindingResTapData.hvavg ?? 0.0) : 0.0;
 
                     switch (llid)
                     {
@@ -5643,9 +5645,9 @@ namespace Transformer
                     ? lvRatedCurr - hvRatedCurr
                     : lvRatedCurr;
 
-                double windTemp = DTWindingResTapData != null ? DTWindingResTapData.Temperature : 0;
-                double hvavg = DTWindingResTapData != null ? DTWindingResTapData.hvavg : 0;
-                LVavgResNormaltap = DTWindingResTapData != null ? DTWindingResTapData.lvavg : 0;
+                double windTemp = DTWindingResTapData != null ? (DTWindingResTapData.Temperature ?? 0) : 0;
+                double hvavg = DTWindingResTapData != null ? (DTWindingResTapData.hvavg ?? 0) : 0;
+                LVavgResNormaltap = DTWindingResTapData != null ? (DTWindingResTapData.lvavg ?? 0) : 0;
                 string hvUnit = transformer.HV_Unit == (int)UnitType.milliOhms ? "milliOhms" : "Ohms";
                 string lvUnit = transformer.LV_Unit == (int)UnitType.milliOhms ? "milliOhms" : "Ohms";
                 double hvavgOhm = hvUnit == "milliOhms" ? hvavg / 1000.0 : hvavg;

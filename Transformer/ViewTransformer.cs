@@ -460,9 +460,9 @@ namespace Transformer
             {
                 _wrId = wr.Id;
                 dgvWindingResistance.Rows.Clear();
-                dgvWindingResistance.Rows.Add(wr.Tap, wr.Temperature, wr.HV_1U, wr.HV_1V, wr.HV_1W, wr.hv75.ToString("0.000"));
+                dgvWindingResistance.Rows.Add(wr.Tap, wr.Temperature, wr.HV_1U, wr.HV_1V, wr.HV_1W, (wr.hv75 ?? 0).ToString("0.000"));
                 dgvWindingLV.Rows.Clear();
-                dgvWindingLV.Rows.Add(wr.Tap, wr.Temperature, wr.LV_1U, wr.LV_1V, wr.LV_1W, wr.lv75.ToString("0.000"));
+                dgvWindingLV.Rows.Add(wr.Tap, wr.Temperature, wr.LV_1U, wr.LV_1V, wr.LV_1W, (wr.lv75 ?? 0).ToString("0.000"));
             }
             ApplyRowStyle(dgvWindingResistance);
             ApplyRowStyle(dgvWindingLV);

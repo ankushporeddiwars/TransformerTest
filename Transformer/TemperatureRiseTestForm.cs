@@ -128,6 +128,8 @@ namespace Transformer
         private string _tap = string.Empty;
         private object _pt;
         private object _ct;
+        private string _windingHvUnit;
+        private string _windingLvUnit;
         private bool _tabLoaded = false;
         private string _decimalPlaces = "";
         private bool _gradientCorrAtLesserGreaterIavg = false;
@@ -626,16 +628,17 @@ namespace Transformer
         #endregion
 
         #region Helper Methods
-        private void DefineRecord()
+        private async Task DefineRecord()
         {
             if (_transformerTest == null) return;
             Drytype = _coolingValue is "AN" or "ANAN" or "ANAF";
             Phase = _transformerTest.Phase == 1 ? "Single" : "Three";
             
             if (_transformerTest.Frequency > 0)
-                _designFrequency = _transformerTest.Frequency != 0
-                    ? (double.TryParse(_masterDataService.GetMasterValueById(Convert.ToInt32(_transformerTest.Frequency)).GetAwaiter().GetResult(), out var parsedFreq) ? parsedFreq : 50)
-                    : 50;
+            {
+                var freqStr = await _masterDataService.GetMasterValueById(Convert.ToInt32(_transformerTest.Frequency));
+                _designFrequency = double.TryParse(freqStr, out var parsedFreq) ? parsedFreq : 50;
+            }
 
             Txtfreq.Text = _designFrequency.ToString("F2");
         }
@@ -658,8 +661,21 @@ namespace Transformer
                 _tap = await _masterDataService.GetMasterValueById(_transformerTest.TapChanger);
                 _pt = await _masterDataService.GetMasterValueById(_transformerTest.PTRatio);
                 _ct = await _masterDataService.GetMasterValueById(_transformerTest.CTRatio);
+                var wrt = await _windingResistanceTestRepository.GetByCompositeKeyAsync(
+                   GlobalState.BulkMainID, GlobalState.LotId, GlobalState.SerialNo1 ?? string.Empty);
+
+                if (wrt != null)
+                {
+                    _windingLvUnit = wrt.LV_Unit.HasValue ? await _masterDataService.GetMasterValueById(wrt.LV_Unit.Value) : string.Empty;
+                    _windingHvUnit = wrt.HV_Unit.HasValue ? await _masterDataService.GetMasterValueById(wrt.HV_Unit.Value) : string.Empty;
+                    //if (_windingLvUnit == (int)UnitType.milliOhms)
+                    //{
+                    //    _windingLvUnit = UnitType.milliOhms;
+                    //}
             }
             DefineRecord();
+        }
+            await DefineRecord();
         }
 
         private (string wdg1, string wdg2, string wdg3) GetWindingDescriptions()

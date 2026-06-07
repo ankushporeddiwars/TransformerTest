@@ -6,7 +6,7 @@ namespace Transformer.Domain.Entities
     {
         public int Id { get; set; }
         public string Tap { get; set; } = string.Empty;
-        public int Temperature { get; set; }
+        public int? Temperature { get; set; }
         public int TransformerTestId { get; set; }
         public int LotId { get; set; }
         public string? SerialNumber { get; set; }
@@ -24,14 +24,14 @@ namespace Transformer.Domain.Entities
         public string? lvuphaseinput { get; set; }
         public string? lvvphaseinput { get; set; }
         public string? lvwphaseinput { get; set; }
-        public int HV_TestCurrent { get; set; }
-        public int LV_TestCurrent { get; set; }
-        public string ResistanceType { get; set; }
-        public double hvavg { get; set; }
-        public double lvavg { get; set; }
-        public double hv75 { get; set; }
-        public double  lv75 { get; set; }
-        public string Result { get; set; }
+        public int? HV_TestCurrent { get; set; }
+        public int? LV_TestCurrent { get; set; }
+        public string? ResistanceType { get; set; }
+        public double? hvavg { get; set; }
+        public double? lvavg { get; set; }
+        public double? hv75 { get; set; }
+        public double? lv75 { get; set; }
+        public string? Result { get; set; }
         public DateTime CreatedDate { get; set; }
         public DateTime? ModifiedDate { get; set; }
 
