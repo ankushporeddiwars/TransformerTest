@@ -13,12 +13,12 @@ namespace Transformer.Applications.DTOs
     //          FROM torder_TAT WHERE MainID=@mainid AND srno=@srno
     public class TOrderTATReportDto
     {
-        public string?   ApprovedBy     { get; set; }
-        public string?   ApprovedByDesg { get; set; }
-        public string?   TestedBy       { get; set; }
-        public string?   TestedByDesg   { get; set; }
-        public string?   WitnessBy      { get; set; }
-        public string?   WitnessByDesg  { get; set; }
+        public string?   approvedby     { get; set; }
+        public string?   approvedbydesg { get; set; }
+        public string?   testedby       { get; set; }
+        public string?   testedbydesg   { get; set; }
+        public string?   witnessby      { get; set; }
+        public string?   witnessbydesg  { get; set; }
         public string?   WoId           { get; set; }
         public string?   SampleCode     { get; set; }
         public DateTime? ToTestDate     { get; set; }
