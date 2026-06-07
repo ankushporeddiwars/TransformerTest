@@ -440,7 +440,7 @@ namespace Transformer
              );
                 BindComboBox<Dropdown>(
                 cmbTestedBy,
-                (IList<Dropdown>)await _masterDataService.GetDropdownValuesAsync("TestedBy"),
+                (IList<Dropdown>)await _masterDataService.GetDropdownValuesAsync("testedby"),
                 "Value",
                 "Id"
             );
