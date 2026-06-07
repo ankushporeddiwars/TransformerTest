@@ -14,6 +14,7 @@ using System.Linq;
 using System.Reflection;
 using System.Reflection.Metadata;
 using System.Security.Cryptography;
+using System.Security.Cryptography.Xml;
 using System.Threading;
 using System.Threading.Tasks;
 using System.Windows.Forms;
@@ -202,6 +203,7 @@ namespace Transformer
         private PLCEthernetReadWrite plc;
         private int index = 0;
         private string SelRV;
+        double _designFrequency = 50;
         #endregion
 
         #region Constructor
@@ -629,8 +631,13 @@ namespace Transformer
             if (_transformerTest == null) return;
             Drytype = _coolingValue is "AN" or "ANAN" or "ANAF";
             Phase = _transformerTest.Phase == 1 ? "Single" : "Three";
+            
             if (_transformerTest.Frequency > 0)
-                Txtfreq.Text = _transformerTest.Frequency.ToString("G");
+                _designFrequency = _transformerTest.Frequency != 0
+                    ? (double.TryParse(_masterDataService.GetMasterValueById(Convert.ToInt32(_transformerTest.Frequency)).GetAwaiter().GetResult(), out var parsedFreq) ? parsedFreq : 50)
+                    : 50;
+
+            Txtfreq.Text = _designFrequency.ToString("F2");
         }
 
         private void Alignment_Sequence()
@@ -880,7 +887,7 @@ namespace Transformer
 
             if (!string.IsNullOrWhiteSpace(header.PTRatio)) CmbPTR.Text = header.PTRatio;
             if (!string.IsNullOrWhiteSpace(header.CTRatio)) CmbCTR.Text = header.CTRatio;
-            if (header.Frequency > 0) Txtfreq.Text = header.Frequency.ToString("G");
+            if (header.Frequency > 0) Txtfreq.Text = header.Frequency.ToString("F2");
 
             CmbHSfact.Text = header.HotSpotFactor > 0 ? header.HotSpotFactor.ToString("G") : "1.3";
             CmbWType.Text = !string.IsNullOrWhiteSpace(header.WiringType) ? header.WiringType : "3P4W";
@@ -1192,7 +1199,7 @@ namespace Transformer
             ChkCooler.Checked = false;
             chkauto.Checked = false;
 
-            Txtfreq.Text = _transformerTest.Frequency.ToString() ?? "";
+            Txtfreq.Text = _designFrequency.ToString("F2") ?? "";
             txtival.Text = "30";
             txtCooler.Text = "";
             txtCooler.Visible = false;
@@ -3116,7 +3123,7 @@ namespace Transformer
             if (_transformerTest.CTRatio > 0 && _transformerTest.CTRatio > 0)
                 CmbCTR.Text = await _masterDataService.GetMasterValueById(_transformerTest.CTRatio);
 
-            Txtfreq.Text = _transformerTest.Frequency.ToString("G");
+            Txtfreq.Text = _designFrequency.ToString("F2")?? string.Empty;
             txtival.Text = "30";
             CmbHSfact.Text = "1.3";
             CmbWType.Text = "3P4W";
@@ -3241,7 +3248,7 @@ namespace Transformer
             cmbCooling.Text = string.Empty;
             CmbShort.Text = string.Empty;
             cmbShortCircuit.Text = string.Empty;
-            Txtfreq.Text = _transformerTest?.Frequency.ToString("G") ?? string.Empty;
+            Txtfreq.Text = _designFrequency.ToString("F2") ?? string.Empty;
             txtival.Text = "30";
             CmbPTR.Text = string.Empty;
             CmbCTR.Text = string.Empty;
@@ -3297,7 +3304,7 @@ namespace Transformer
         {
             if (e.Control && e.KeyCode == Keys.C)
             {
-                DataObject d = grid.GetClipboardContent();
+                System.Windows.Forms.DataObject d = grid.GetClipboardContent();
                 if (d != null) Clipboard.SetDataObject(d);
                 e.Handled = true;
             }
@@ -4087,7 +4094,7 @@ namespace Transformer
                 if (_transformerTest != null)
                 {
                     if (_transformerTest.Frequency > 0)
-                        Txtfreq.Text = _transformerTest.Frequency.ToString("G");
+                        Txtfreq.Text = _designFrequency.ToString("F2");
 
                     string tempRiseOil = _transformerTest.TempRise ?? string.Empty;
                     string tempRiseCoil = _transformerTest.TemperatureWinding ?? string.Empty;
