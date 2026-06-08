@@ -5822,6 +5822,18 @@ namespace Transformer
                     if (!dbPhases.Any())
                         dbPhases.Add(cmbPhase.Text.Trim());
 
+                    // If the user left cmbPhase on a phase that has no saved cool-curve data,
+                    // silently advance to the first phase that does so Tab 3 is not empty.
+                    if (dbPhases.Any() && !dbPhases.Contains(cmbPhase.Text.Trim()))
+                    {
+                        string validPhase = dbPhases[0];
+                        _boolFormLoad = false;
+                        if (!cmbPhase.Items.Contains(validPhase)) cmbPhase.Items.Add(validPhase);
+                        cmbPhase.SelectedItem = validPhase;
+                        _boolFormLoad = true;
+                        await LoadTab2DataAsync();
+                    }
+
                     foreach (var item in cmbWinding.Items)
                     {
                         string itemText = cmbWinding.GetItemText(item);
@@ -6190,10 +6202,19 @@ namespace Transformer
                 }
                 else if (SSTab1.SelectedIndex == 2 && !_fromTabIndex1)
                 {
-                    // ── Tab 3: Direct navigation (not arrived from Tab 2) ─────────────────
-                    // No cool-down curve data yet — compute from trt_cool_curve R₀/WindRes/WindTemp
+                    // ── Tab 3: Direct navigation (Tab 2 was never visited) ────────────────
+                    // Load Tab 2 data first so dgTrt2 is populated, then run the full
+                    // Tab 3 calculation exactly as if the user had come through Tab 2.
                     btnPrint3.Enabled = true;
-                    CalculateTemperatureDetermination();
+                    await RestoreTab2SelectionAsync();
+                    if (cmbWinding.Items.Count == 0)
+                    {
+                        MessageBox.Show("Please Shut down first.");
+                        SSTab1.SelectTab(0);
+                        return;
+                    }
+                    _fromTabIndex1 = true;
+                    SSTab1_SelectedIndexChanged(sender, e);
                 }
                 else
                 {
@@ -7329,6 +7350,24 @@ namespace Transformer
                         }
 
                         if (cmbWinding.Items.Contains(windLabel)) cmbWinding.SelectedItem = windLabel;
+
+                        // VB: setting CmbWinding.SelectedItem fired CmbWinding_SelectedIndexChanged
+                        // synchronously, which reloaded DgTrt2 for the new winding+phase before
+                        // the loop continued. C# async void cannot be awaited, so reload explicitly.
+                        // Extract the phase encoded in the column header ("HV-2" → "2") and apply it
+                        // so each column gets its own winding+phase combination from trt_cool_curve.
+                        {
+                            string colHdr = z < dgTrt3.Columns.Count ? (dgTrt3.Columns[z].HeaderText ?? "") : "";
+                            string colPh  = colHdr.Contains('-') ? colHdr[(colHdr.LastIndexOf('-') + 1)..].Trim() : "";
+                            if (!string.IsNullOrWhiteSpace(colPh))
+                            {
+                                _boolFormLoad = false;
+                                if (!cmbPhase.Items.Contains(colPh)) cmbPhase.Items.Add(colPh);
+                                cmbPhase.SelectedItem = colPh;
+                                _boolFormLoad = true;
+                            }
+                            await LoadTab2DataAsync();
+                        }
 
                         // Hot resistance from dgTrt2
                         if (dgTrt2.RowCount > 0)
