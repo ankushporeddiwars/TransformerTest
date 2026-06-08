@@ -351,3 +351,26 @@ ALTER TABLE InstrumentSettings
 ADD MeterSerialNumber NVARCHAR(100) NULL;
 INSERT INTO [__EFMigrationsHistory] (MigrationId, ProductVersion)
 VALUES ('20260608000001_AddMeterSerialNumber', '9.0.10');
+
+
+=======================================================
+CREATE TABLE [dbo].[GenerateULRnoAuto](
+    [ID]           INT          IDENTITY(1,1) NOT NULL,
+    [StartULRNo]   VARCHAR(50)  NULL,
+    [CurrentULRNo] INT          NOT NULL,
+    [Year]         INT          NOT NULL
+) ON [PRIMARY];
+
+INSERT INTO [__EFMigrationsHistory] (MigrationId, ProductVersion)
+VALUES ('20260608000002_AddGenerateAutoTables', '9.0.10');
+
+==========================================
+CREATE TABLE [dbo].[GenerateReportNoAuto](
+    [ID]              INT          IDENTITY(1,1) NOT NULL,
+    [StartReportNo]   VARCHAR(50)  NULL,
+    [CurrentReportNo] INT          NOT NULL,
+    [Year]            INT          NOT NULL
+) ON [PRIMARY];
+
+INSERT INTO [__EFMigrationsHistory] (MigrationId, ProductVersion)
+VALUES ('20260608000002_AddGenerateAutoTables', '9.0.10');

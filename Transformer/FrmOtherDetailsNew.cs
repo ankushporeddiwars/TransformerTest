@@ -16,6 +16,8 @@ using Font = System.Drawing.Font;
 using System.Threading.Tasks;
 using Microsoft.Reporting.WinForms;
 using Microsoft.Extensions.DependencyInjection;
+using Microsoft.EntityFrameworkCore;
+using Transformer.Infrastructure.Data;
 
 namespace Transformer
 {
@@ -659,10 +661,147 @@ namespace Transformer
             };
         }
 
-        private void BtnFreeze_Click(object sender, EventArgs e)
+        private async void BtnFreeze_Click(object sender, EventArgs e)
         {
-            try { MessageBox.Show("Record frozen.", "Freeze", MessageBoxButtons.OK, MessageBoxIcon.Information); }
-            catch (Exception ex) { _logger.LogError("BtnFreeze_Click", ex); }
+            try
+            {
+                // ── Guard 1: order details must be saved first ────────────────────
+                var tat = await _orderTATRepo.GetByKeyAsync(BulkMainID, GlobalState.SerialNo1, LotNo);
+                if (tat == null)
+                {
+                    MessageBox.Show("Please save order details first.");
+                    return;
+                }
+
+                using var scope = _scopeFactory!.CreateScope();
+                var context = scope.ServiceProvider.GetRequiredService<AppDbContext>();
+
+                // ── Guard 2: already frozen ───────────────────────────────────────
+                bool alreadyFrozen = await context.FreezeData
+                    .AnyAsync(f => f.MainId == BulkMainID && f.SrNo == GlobalState.SerialNo1);
+                if (alreadyFrozen)
+                {
+                    MessageBox.Show("You are already freezed data & generated Report No..");
+                    return;
+                }
+
+                // ── Double confirmation ───────────────────────────────────────────
+                if (MessageBox.Show(
+                        "Do you want to generate Report & ULR No.?\nYes: Test data will freeze permanently. Unable to retest serial number.",
+                        "Confirm Save", MessageBoxButtons.YesNo, MessageBoxIcon.Question) == DialogResult.No)
+                    return;
+
+                if (MessageBox.Show("Are you sure about freeze data?",
+                        "Confirm Save", MessageBoxButtons.YesNo, MessageBoxIcon.Question) == DialogResult.No)
+                    return;
+
+                // ── ULR Number generation ─────────────────────────────────────────
+                bool ulrExists = await context.GenerateULRnos
+                    .AnyAsync(u => u.Mainid == BulkMainID && u.Srno == GlobalState.SerialNo1);
+
+                if (ulrExists)
+                {
+                    MessageBox.Show("You are already Generated ULR Number.");
+                    // VB does NOT exit here — falls through to report number generation
+                }
+                else
+                {
+                    var ctPanel = await _trippingSettingsService.GetCTPanelAsync();
+                    string startingULRno = ctPanel?.ULRNo ?? "";
+
+                    if (!string.IsNullOrEmpty(startingULRno))
+                    {
+                        int year = DateTime.Now.Year;
+
+                        // Ensure row exists for this year
+                        var ulrAutoRow = await context.GenerateULRnoAutos
+                            .FirstOrDefaultAsync(r => r.Year == year);
+
+                        if (ulrAutoRow == null)
+                        {
+                            ulrAutoRow = new GenerateULRnoAuto
+                            {
+                                StartULRNo   = "1",
+                                CurrentULRNo = 0,
+                                Year         = year
+                            };
+                            context.GenerateULRnoAutos.Add(ulrAutoRow);
+                            await context.SaveChangesAsync();
+                        }
+
+                        // Increment counter
+                        ulrAutoRow.CurrentULRNo++;
+                        await context.SaveChangesAsync();
+
+                        int generatedULR = ulrAutoRow.CurrentULRNo;
+
+                        // Pad to 8 digits and append "F" suffix (NABL accredited)
+                        string ulrNo = startingULRno + generatedULR.ToString().PadLeft(8, '0') + "F";
+
+                        context.GenerateULRnos.Add(new GenerateULRno
+                        {
+                            ULRno    = ulrNo,
+                            Mainid   = BulkMainID,
+                            Srno     = GlobalState.SerialNo1,
+                            Lot      = LotNo,
+                            Testdate = DateOnly.FromDateTime(DateTime.Now)
+                        });
+                        await context.SaveChangesAsync();
+                    }
+                }
+
+                // ── Update torder_TAT.wo_id with the report number ────────────────
+                tat.WoId = txtReportNo.Text.Trim();
+
+                // ── Report Number generation ──────────────────────────────────────
+                int rptYear = DateTime.Now.Year;
+
+                var rptAutoRow = await context.GenerateReportNoAutos
+                    .FirstOrDefaultAsync(r => r.Year == rptYear);
+
+                if (rptAutoRow == null)
+                {
+                    rptAutoRow = new GenerateReportNoAuto
+                    {
+                        StartReportNo   = "1",
+                        CurrentReportNo = 0,
+                        Year            = rptYear
+                    };
+                    context.GenerateReportNoAutos.Add(rptAutoRow);
+                    await context.SaveChangesAsync();
+                }
+
+                rptAutoRow.CurrentReportNo++;
+                await context.SaveChangesAsync();
+
+                int freezeReportNum = rptAutoRow.CurrentReportNo;
+
+                // Pad to 5 digits
+                string freezeReportNo = freezeReportNum.ToString().PadLeft(5, '0');
+
+                context.FreezeData.Add(new FreezeData
+                {
+                    ReportNo = freezeReportNo,
+                    MainId   = BulkMainID,
+                    SrNo     = GlobalState.SerialNo1,
+                    Lot      = LotNo,
+                    TestDate = DateTime.Now
+                });
+                await context.SaveChangesAsync();
+
+                // ── Update issue date ─────────────────────────────────────────────
+                DtpIssueDateTAT.Value = DateTime.Now;
+                tat.WoIssueDate = DtpIssueDateTAT.Value;
+                await _orderTATRepo.UpdateAsync(tat);
+
+                MessageBox.Show("Data frozen and Report No. generated successfully.", "Freeze",
+                    MessageBoxButtons.OK, MessageBoxIcon.Information);
+            }
+            catch (Exception ex)
+            {
+                _logger.LogError("BtnFreeze_Click", ex);
+                MessageBox.Show(ex.Message, "Error", MessageBoxButtons.OK, MessageBoxIcon.Error);
+            }
         }
 
         private void BtnSendToAPI_Click(object sender, EventArgs e)

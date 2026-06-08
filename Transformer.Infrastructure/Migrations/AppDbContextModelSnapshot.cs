@@ -847,6 +847,46 @@ namespace Transformer.Infrastructure.Migrations
                     b.ToTable("InducedOverVoltageTests");
                 });
 
+            modelBuilder.Entity("Transformer.Domain.Entities.GenerateULRnoAuto", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("int")
+                        .HasColumnName("ID");
+
+                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("Id"));
+
+                    b.Property<string>("StartULRNo")
+                        .HasMaxLength(50)
+                        .HasColumnType("varchar(50)");
+
+                    b.Property<int>("CurrentULRNo").HasColumnType("int");
+                    b.Property<int>("Year").HasColumnType("int");
+
+                    b.HasKey("Id");
+                    b.ToTable("GenerateULRnoAuto");
+                });
+
+            modelBuilder.Entity("Transformer.Domain.Entities.GenerateReportNoAuto", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("int")
+                        .HasColumnName("ID");
+
+                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("Id"));
+
+                    b.Property<string>("StartReportNo")
+                        .HasMaxLength(50)
+                        .HasColumnType("varchar(50)");
+
+                    b.Property<int>("CurrentReportNo").HasColumnType("int");
+                    b.Property<int>("Year").HasColumnType("int");
+
+                    b.HasKey("Id");
+                    b.ToTable("GenerateReportNoAuto");
+                });
+
             modelBuilder.Entity("Transformer.Domain.Entities.InstrumentSettings", b =>
                 {
                     b.Property<int>("Id")

@@ -80,6 +80,8 @@ namespace Transformer.Infrastructure.Data
         public DbSet<TblChanel> TblChanels { get; set; }
         public DbSet<FreezeData> FreezeData { get; set; }
         public DbSet<GenerateULRno> GenerateULRnos { get; set; }
+        public DbSet<GenerateULRnoAuto> GenerateULRnoAutos { get; set; }
+        public DbSet<GenerateReportNoAuto> GenerateReportNoAutos { get; set; }
 
         [DbFunction("voltagevariation_count", "dbo")]
         public static int GetVoltageVariationCount(string serialNo)
