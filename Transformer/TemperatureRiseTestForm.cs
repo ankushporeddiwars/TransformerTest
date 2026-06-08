@@ -27,6 +27,7 @@ using Transformer.Applications.Interfaces;
 using Transformer.Applications.Services;
 using Transformer.Domain.Entities;
 using Transformer.Domain.Enums;
+using Transformer.Infrastructure.Data;
 using Transformer.Utility;
 using static System.Runtime.InteropServices.JavaScript.JSType;
 using static System.Windows.Forms.VisualStyles.VisualStyleElement;
@@ -2686,11 +2687,29 @@ namespace Transformer
                 cmbTap.Text = "-";
         }
 
+        private AppDbContext CreateDbContext()
+        {
+            string strcon = UtilityClass.GetConfig("ConnectionString");
+            return new AppDbContext(
+                new DbContextOptionsBuilder<AppDbContext>()
+                    .UseSqlServer(strcon)
+                    .Options);
+        }
+
         private async void LoadAllTransformersAsync()
         {
             try
             {
-                var transformers = (await _transformerRepository.GetAllAsync()).ToList();
+                using var ctx = CreateDbContext();
+                var frozenMainIds = await ctx.FreezeData
+                    .Select(f => f.MainId)
+                    .Distinct()
+                    .ToHashSetAsync();
+
+                var transformers = (await _transformerRepository.GetAllAsync())
+                    .Where(t => frozenMainIds.Contains(t.Id))
+                    .ToList();
+
                 cmbTransformer.DataSource = null;
                 cmbTransformer.DataSource = transformers;
                 cmbTransformer.DisplayMember = nameof(TransformerTest.Make);
@@ -2715,7 +2734,22 @@ namespace Transformer
 
             try
             {
-                var lots = (await _lotRepository.GetByMainIdAsync(transformerId)).ToList();
+                using var ctx = CreateDbContext();
+                var frozenLotIdStrings = await ctx.FreezeData
+                    .Where(f => f.MainId == transformerId && f.Lot != null)
+                    .Select(f => f.Lot!)
+                    .Distinct()
+                    .ToListAsync();
+
+                var frozenLotIds = frozenLotIdStrings
+                    .Select(s => int.TryParse(s, out var n) ? n : 0)
+                    .Where(n => n > 0)
+                    .ToHashSet();
+
+                var lots = (await _lotRepository.GetByMainIdAsync(transformerId))
+                    .Where(l => frozenLotIds.Contains(l.Id))
+                    .ToList();
+
                 cmbLot.DataSource = lots;
                 cmbLot.DisplayMember = nameof(Lot.LotName);
                 cmbLot.ValueMember = nameof(Lot.Id);
@@ -2738,7 +2772,17 @@ namespace Transformer
 
             try
             {
-                var items = (await _lotRepository.GetLotTransformersAsync(lotId)).ToList();
+                using var ctx = CreateDbContext();
+                var frozenSerialNos = await ctx.FreezeData
+                    .Where(f => f.MainId == GlobalState.BulkMainID && f.SrNo != null)
+                    .Select(f => f.SrNo!)
+                    .Distinct()
+                    .ToHashSetAsync();
+
+                var items = (await _lotRepository.GetLotTransformersAsync(lotId))
+                    .Where(lt => frozenSerialNos.Contains(lt.SerialNumber))
+                    .ToList();
+
                 cmbSerialNumber.DataSource = items;
                 cmbSerialNumber.DisplayMember = nameof(LotTransformer.SerialNumber);
                 cmbSerialNumber.ValueMember = nameof(LotTransformer.SerialNumber);
