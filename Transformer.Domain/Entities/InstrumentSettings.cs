@@ -18,6 +18,7 @@ namespace Transformer.Domain.Entities
         public bool IsEnabled { get; set; }
         public string CalibrationDate { get; set; }
         public string CalibrationDueDate { get; set; }
+        public string? MeterSerialNumber { get; set; }
         public DateTime CreatedDate { get; set; }
         public DateTime? ModifiedDate { get; set; }
 

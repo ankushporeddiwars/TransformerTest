@@ -1638,7 +1638,7 @@ namespace Transformer.Infrastructure.Migrations
                     b.Property<string>("TagLine")
                         .HasColumnType("nvarchar(max)");
 
-                    b.Property<string>("TestedBy")
+                    b.Property<string>("testedby")
                         .HasColumnType("nvarchar(max)");
 
                     b.Property<string>("WitnessedBy")
@@ -2337,10 +2337,10 @@ namespace Transformer.Infrastructure.Migrations
 
                     SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("Id"));
 
-                    b.Property<string>("ApprovedBy")
+                    b.Property<string>("approvedby")
                         .HasColumnType("nvarchar(max)");
 
-                    b.Property<string>("ApprovedByDesg")
+                    b.Property<string>("approvedbydesg")
                         .HasColumnType("nvarchar(max)");
 
                     b.Property<string>("CustAddr")
@@ -2382,19 +2382,19 @@ namespace Transformer.Infrastructure.Migrations
                     b.Property<string>("srno")
                         .HasColumnType("nvarchar(max)");
 
-                    b.Property<string>("TestedBy")
+                    b.Property<string>("testedby")
                         .HasColumnType("nvarchar(max)");
 
-                    b.Property<string>("TestedByDesg")
+                    b.Property<string>("testedbydesg")
                         .HasColumnType("nvarchar(max)");
 
                     b.Property<DateTime?>("ToTestDate")
                         .HasColumnType("datetime2");
 
-                    b.Property<string>("WitnessBy")
+                    b.Property<string>("witnessby")
                         .HasColumnType("nvarchar(max)");
 
-                    b.Property<string>("WitnessByDesg")
+                    b.Property<string>("witnessbydesg")
                         .HasColumnType("nvarchar(max)");
 
                     b.Property<string>("WitnessDesg1")
@@ -4687,7 +4687,7 @@ namespace Transformer.Infrastructure.Migrations
                     b.Property<DateOnly>("TestDate")
                         .HasColumnType("date");
 
-                    b.Property<int>("TestedBy")
+                    b.Property<int>("testedby")
                         .HasColumnType("int");
 
                     b.Property<decimal>("Time")

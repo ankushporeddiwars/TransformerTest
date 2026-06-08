@@ -162,6 +162,7 @@ namespace Transformer
                 {
                     dgvInstrumentSettings.Columns["Id"].Visible = false;
                     dgvInstrumentSettings.Columns["ConnectionString"].Visible = false;
+                    dgvInstrumentSettings.Columns["Scanners"].Visible = false;
                     dgvInstrumentSettings.Columns["CreatedDate"].HeaderText = "Created";
                     dgvInstrumentSettings.Columns["ModifiedDate"].HeaderText = "Modified";
                     dgvInstrumentSettings.Columns["InstrumentName"].HeaderText = "Name";
@@ -169,6 +170,7 @@ namespace Transformer
                     dgvInstrumentSettings.Columns["ComPort"].HeaderText = "Port";
                     dgvInstrumentSettings.Columns["BaudRate"].HeaderText = "Baud";
                     dgvInstrumentSettings.Columns["IsEnabled"].HeaderText = "Enabled";
+                    dgvInstrumentSettings.Columns["MeterSerialNumber"].HeaderText = "Meter S/N";
                 }
             }
             catch (Exception ex)
@@ -217,6 +219,9 @@ namespace Transformer
                 _currentInstrumentSettings.IsEnabled = chkIsEnabled.Checked;
                 _currentInstrumentSettings.CalibrationDate = dtpCalibrationDate.Value.ToShortDateString();
                 _currentInstrumentSettings.CalibrationDueDate = dtpCalibrationDue.Value.ToShortDateString();
+                _currentInstrumentSettings.MeterSerialNumber = string.IsNullOrWhiteSpace(txtMeterSerialNumber.Text)
+                    ? null
+                    : txtMeterSerialNumber.Text.Trim();
 
                 if (_isEditMode)
                 {
@@ -324,6 +329,7 @@ namespace Transformer
             chkIsEnabled.Checked = true;
             dtpCalibrationDate.Value = DateTime.Now;
             dtpCalibrationDue.Value = DateTime.Now.AddYears(1);
+            txtMeterSerialNumber.Clear();
         }
 
         private void PopulateForm(InstrumentSettings settings)
@@ -344,6 +350,8 @@ namespace Transformer
 
             if (DateTime.TryParse(settings.CalibrationDueDate, out DateTime calDueDate))
                 dtpCalibrationDue.Value = calDueDate;
+
+            txtMeterSerialNumber.Text = settings.MeterSerialNumber ?? "";
         }
 
         private void SetButtonStates(bool isEditing)
@@ -367,6 +375,7 @@ namespace Transformer
             chkIsEnabled.Enabled = isEditing;
             dtpCalibrationDate.Enabled = isEditing;
             dtpCalibrationDue.Enabled = isEditing;
+            txtMeterSerialNumber.Enabled = isEditing;
         }
 
         private void cmbConnectionString_SelectedIndexChanged(object sender, EventArgs e)

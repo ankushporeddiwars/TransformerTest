@@ -5846,7 +5846,7 @@ namespace Transformer
                     }
 
                     intF = _stra.Count(s => s != null);
-                    if (dgTrt3.Columns.Count > 1) dgTrt3.Columns[1].Width = 300;
+                    if (dgTrt3.Columns.Count > 1) dgTrt3.Columns[1].Width = 400;
                     if (dgTrt3.Columns.Count > 2) dgTrt3.Columns[2].Width = 100;
 
                     for (int col = 0; col < intF; col++)
@@ -5855,7 +5855,7 @@ namespace Transformer
                         int colIdx = 3 + col;
                         if (colIdx < dgTrt3.Columns.Count)
                         {
-                            dgTrt3.Columns[colIdx].Width = 100;
+                            dgTrt3.Columns[colIdx].Width = 150;
                             dgTrt3.Columns[colIdx].HeaderText = _stra[col]!;
                             if (dgTrt3.Rows.Count > 0)
                                 dgTrt3.Rows[0].Cells[dgTrt3.ColumnCount - 1].Value =

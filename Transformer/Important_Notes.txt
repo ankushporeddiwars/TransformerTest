@@ -344,3 +344,10 @@ Left Join MasterData M2 ON M2.Id =b.WindingPrimary
 Left Join MasterData M3 ON M3.Id =b.WindingSecondary
 RETURN    
 end 
+
+========================================================================
+
+ALTER TABLE InstrumentSettings
+ADD MeterSerialNumber NVARCHAR(100) NULL;
+INSERT INTO [__EFMigrationsHistory] (MigrationId, ProductVersion)
+VALUES ('20260608000001_AddMeterSerialNumber', '9.0.10');

@@ -52,6 +52,8 @@ namespace Transformer
             btnSave = new Button();
             btnEdit = new Button();
             btnNew = new Button();
+            txtMeterSerialNumber = new TextBox();
+            label1 = new Label();
             pnlHeader.SuspendLayout();
             pnlMain.SuspendLayout();
             pnlInstrumentDetails.SuspendLayout();
@@ -91,13 +93,15 @@ namespace Transformer
             pnlMain.Location = new Point(2, 84);
             pnlMain.Name = "pnlMain";
             pnlMain.Padding = new Padding(20);
-            pnlMain.Size = new Size(1382, 628);
+            pnlMain.Size = new Size(1382, 667);
             pnlMain.TabIndex = 1;
             // 
             // pnlInstrumentDetails
             // 
             pnlInstrumentDetails.BackColor = Color.White;
             pnlInstrumentDetails.BorderStyle = BorderStyle.FixedSingle;
+            pnlInstrumentDetails.Controls.Add(txtMeterSerialNumber);
+            pnlInstrumentDetails.Controls.Add(label1);
             pnlInstrumentDetails.Controls.Add(dtpCalibrationDue);
             pnlInstrumentDetails.Controls.Add(dtpCalibrationDate);
             pnlInstrumentDetails.Controls.Add(chkIsEnabled);
@@ -124,14 +128,14 @@ namespace Transformer
             pnlInstrumentDetails.Controls.Add(lblInstrumentDetails);
             pnlInstrumentDetails.Location = new Point(627, 20);
             pnlInstrumentDetails.Name = "pnlInstrumentDetails";
-            pnlInstrumentDetails.Size = new Size(545, 438);
+            pnlInstrumentDetails.Size = new Size(545, 473);
             pnlInstrumentDetails.TabIndex = 2;
             // 
             // dtpCalibrationDue
             // 
             dtpCalibrationDue.Font = new Font("Segoe UI", 10F);
             dtpCalibrationDue.Format = DateTimePickerFormat.Short;
-            dtpCalibrationDue.Location = new Point(180, 405);
+            dtpCalibrationDue.Location = new Point(180, 429);
             dtpCalibrationDue.Name = "dtpCalibrationDue";
             dtpCalibrationDue.Size = new Size(200, 25);
             dtpCalibrationDue.TabIndex = 23;
@@ -140,7 +144,7 @@ namespace Transformer
             // 
             dtpCalibrationDate.Font = new Font("Segoe UI", 10F);
             dtpCalibrationDate.Format = DateTimePickerFormat.Short;
-            dtpCalibrationDate.Location = new Point(180, 368);
+            dtpCalibrationDate.Location = new Point(180, 394);
             dtpCalibrationDate.Name = "dtpCalibrationDate";
             dtpCalibrationDate.Size = new Size(200, 25);
             dtpCalibrationDate.TabIndex = 22;
@@ -151,7 +155,7 @@ namespace Transformer
             chkIsEnabled.Checked = true;
             chkIsEnabled.CheckState = CheckState.Checked;
             chkIsEnabled.Font = new Font("Segoe UI", 10F);
-            chkIsEnabled.Location = new Point(180, 336);
+            chkIsEnabled.Location = new Point(180, 359);
             chkIsEnabled.Name = "chkIsEnabled";
             chkIsEnabled.Size = new Size(76, 23);
             chkIsEnabled.TabIndex = 21;
@@ -162,7 +166,7 @@ namespace Transformer
             // 
             txtTimeout.BorderStyle = BorderStyle.FixedSingle;
             txtTimeout.Font = new Font("Segoe UI", 10F);
-            txtTimeout.Location = new Point(180, 305);
+            txtTimeout.Location = new Point(180, 287);
             txtTimeout.Name = "txtTimeout";
             txtTimeout.Size = new Size(199, 25);
             txtTimeout.TabIndex = 20;
@@ -173,7 +177,7 @@ namespace Transformer
             cmbStopBits.DropDownStyle = ComboBoxStyle.DropDownList;
             cmbStopBits.Font = new Font("Segoe UI", 10F);
             cmbStopBits.FormattingEnabled = true;
-            cmbStopBits.Location = new Point(180, 276);
+            cmbStopBits.Location = new Point(180, 258);
             cmbStopBits.Name = "cmbStopBits";
             cmbStopBits.Size = new Size(200, 25);
             cmbStopBits.TabIndex = 19;
@@ -183,7 +187,7 @@ namespace Transformer
             cmbParity.DropDownStyle = ComboBoxStyle.DropDownList;
             cmbParity.Font = new Font("Segoe UI", 10F);
             cmbParity.FormattingEnabled = true;
-            cmbParity.Location = new Point(180, 241);
+            cmbParity.Location = new Point(180, 223);
             cmbParity.Name = "cmbParity";
             cmbParity.Size = new Size(200, 25);
             cmbParity.TabIndex = 18;
@@ -192,7 +196,7 @@ namespace Transformer
             // 
             txtDataBits.BorderStyle = BorderStyle.FixedSingle;
             txtDataBits.Font = new Font("Segoe UI", 10F);
-            txtDataBits.Location = new Point(180, 208);
+            txtDataBits.Location = new Point(180, 190);
             txtDataBits.Name = "txtDataBits";
             txtDataBits.Size = new Size(199, 25);
             txtDataBits.TabIndex = 17;
@@ -203,7 +207,7 @@ namespace Transformer
             cmbBaudRate.DropDownStyle = ComboBoxStyle.DropDownList;
             cmbBaudRate.Font = new Font("Segoe UI", 10F);
             cmbBaudRate.FormattingEnabled = true;
-            cmbBaudRate.Location = new Point(180, 175);
+            cmbBaudRate.Location = new Point(180, 157);
             cmbBaudRate.Name = "cmbBaudRate";
             cmbBaudRate.Size = new Size(200, 25);
             cmbBaudRate.TabIndex = 16;
@@ -213,7 +217,7 @@ namespace Transformer
             cmbComPort.DropDownStyle = ComboBoxStyle.DropDownList;
             cmbComPort.Font = new Font("Segoe UI", 10F);
             cmbComPort.FormattingEnabled = true;
-            cmbComPort.Location = new Point(180, 142);
+            cmbComPort.Location = new Point(180, 124);
             cmbComPort.Name = "cmbComPort";
             cmbComPort.Size = new Size(200, 25);
             cmbComPort.TabIndex = 15;
@@ -224,7 +228,7 @@ namespace Transformer
             cmbConnectionString.Font = new Font("Segoe UI", 10F);
             cmbConnectionString.FormattingEnabled = true;
             cmbConnectionString.Items.AddRange(new object[] { "RS-232", "USB", "Ethernet" });
-            cmbConnectionString.Location = new Point(180, 110);
+            cmbConnectionString.Location = new Point(180, 92);
             cmbConnectionString.Name = "cmbConnectionString";
             cmbConnectionString.Size = new Size(350, 25);
             cmbConnectionString.TabIndex = 14;
@@ -235,7 +239,7 @@ namespace Transformer
             cmbInstrumentType.DropDownStyle = ComboBoxStyle.DropDownList;
             cmbInstrumentType.Font = new Font("Segoe UI", 10F);
             cmbInstrumentType.FormattingEnabled = true;
-            cmbInstrumentType.Location = new Point(180, 77);
+            cmbInstrumentType.Location = new Point(180, 59);
             cmbInstrumentType.Name = "cmbInstrumentType";
             cmbInstrumentType.Size = new Size(350, 25);
             cmbInstrumentType.TabIndex = 13;
@@ -244,7 +248,7 @@ namespace Transformer
             // 
             txtInstrumentName.BorderStyle = BorderStyle.FixedSingle;
             txtInstrumentName.Font = new Font("Segoe UI", 10F);
-            txtInstrumentName.Location = new Point(180, 48);
+            txtInstrumentName.Location = new Point(180, 30);
             txtInstrumentName.Name = "txtInstrumentName";
             txtInstrumentName.Size = new Size(349, 25);
             txtInstrumentName.TabIndex = 12;
@@ -253,7 +257,7 @@ namespace Transformer
             // 
             lblCalibrationDue.AutoSize = true;
             lblCalibrationDue.Font = new Font("Segoe UI", 10F);
-            lblCalibrationDue.Location = new Point(20, 407);
+            lblCalibrationDue.Location = new Point(20, 431);
             lblCalibrationDue.Name = "lblCalibrationDue";
             lblCalibrationDue.Size = new Size(107, 19);
             lblCalibrationDue.TabIndex = 11;
@@ -263,7 +267,7 @@ namespace Transformer
             // 
             lblCalibrationDate.AutoSize = true;
             lblCalibrationDate.Font = new Font("Segoe UI", 10F);
-            lblCalibrationDate.Location = new Point(20, 370);
+            lblCalibrationDate.Location = new Point(20, 396);
             lblCalibrationDate.Name = "lblCalibrationDate";
             lblCalibrationDate.Size = new Size(111, 19);
             lblCalibrationDate.TabIndex = 10;
@@ -274,7 +278,7 @@ namespace Transformer
             lblTimeout.BackColor = Color.FromArgb(0, 150, 136);
             lblTimeout.Font = new Font("Segoe UI", 10F, FontStyle.Bold);
             lblTimeout.ForeColor = Color.White;
-            lblTimeout.Location = new Point(20, 305);
+            lblTimeout.Location = new Point(20, 287);
             lblTimeout.Name = "lblTimeout";
             lblTimeout.Size = new Size(178, 25);
             lblTimeout.TabIndex = 9;
@@ -285,7 +289,7 @@ namespace Transformer
             lblStopBits.BackColor = Color.FromArgb(0, 150, 136);
             lblStopBits.Font = new Font("Segoe UI", 10F, FontStyle.Bold);
             lblStopBits.ForeColor = Color.White;
-            lblStopBits.Location = new Point(20, 276);
+            lblStopBits.Location = new Point(20, 258);
             lblStopBits.Name = "lblStopBits";
             lblStopBits.Size = new Size(178, 25);
             lblStopBits.TabIndex = 8;
@@ -296,7 +300,7 @@ namespace Transformer
             lblParity.BackColor = Color.FromArgb(0, 150, 136);
             lblParity.Font = new Font("Segoe UI", 10F, FontStyle.Bold);
             lblParity.ForeColor = Color.White;
-            lblParity.Location = new Point(20, 241);
+            lblParity.Location = new Point(20, 223);
             lblParity.Name = "lblParity";
             lblParity.Size = new Size(166, 25);
             lblParity.TabIndex = 7;
@@ -307,7 +311,7 @@ namespace Transformer
             lblDataBits.BackColor = Color.FromArgb(0, 150, 136);
             lblDataBits.Font = new Font("Segoe UI", 10F, FontStyle.Bold);
             lblDataBits.ForeColor = Color.White;
-            lblDataBits.Location = new Point(20, 208);
+            lblDataBits.Location = new Point(20, 190);
             lblDataBits.Name = "lblDataBits";
             lblDataBits.Size = new Size(178, 25);
             lblDataBits.TabIndex = 6;
@@ -318,7 +322,7 @@ namespace Transformer
             lblBaudRate.BackColor = Color.FromArgb(0, 150, 136);
             lblBaudRate.Font = new Font("Segoe UI", 10F, FontStyle.Bold);
             lblBaudRate.ForeColor = Color.White;
-            lblBaudRate.Location = new Point(20, 175);
+            lblBaudRate.Location = new Point(20, 157);
             lblBaudRate.Name = "lblBaudRate";
             lblBaudRate.Size = new Size(186, 25);
             lblBaudRate.TabIndex = 5;
@@ -329,7 +333,7 @@ namespace Transformer
             lblComPort.BackColor = Color.FromArgb(0, 150, 136);
             lblComPort.Font = new Font("Segoe UI", 10F, FontStyle.Bold);
             lblComPort.ForeColor = Color.White;
-            lblComPort.Location = new Point(20, 142);
+            lblComPort.Location = new Point(20, 124);
             lblComPort.Name = "lblComPort";
             lblComPort.Size = new Size(166, 25);
             lblComPort.TabIndex = 4;
@@ -340,7 +344,7 @@ namespace Transformer
             lblConnectionString.BackColor = Color.FromArgb(0, 150, 136);
             lblConnectionString.Font = new Font("Segoe UI", 10F, FontStyle.Bold);
             lblConnectionString.ForeColor = Color.White;
-            lblConnectionString.Location = new Point(20, 110);
+            lblConnectionString.Location = new Point(20, 92);
             lblConnectionString.Name = "lblConnectionString";
             lblConnectionString.Size = new Size(186, 25);
             lblConnectionString.TabIndex = 3;
@@ -351,7 +355,7 @@ namespace Transformer
             lblInstrumentType.BackColor = Color.FromArgb(0, 150, 136);
             lblInstrumentType.Font = new Font("Segoe UI", 10F, FontStyle.Bold);
             lblInstrumentType.ForeColor = Color.White;
-            lblInstrumentType.Location = new Point(20, 77);
+            lblInstrumentType.Location = new Point(20, 59);
             lblInstrumentType.Name = "lblInstrumentType";
             lblInstrumentType.Size = new Size(213, 25);
             lblInstrumentType.TabIndex = 2;
@@ -362,7 +366,7 @@ namespace Transformer
             lblInstrumentName.BackColor = Color.FromArgb(0, 150, 136);
             lblInstrumentName.Font = new Font("Segoe UI", 10F, FontStyle.Bold);
             lblInstrumentName.ForeColor = Color.White;
-            lblInstrumentName.Location = new Point(20, 48);
+            lblInstrumentName.Location = new Point(20, 30);
             lblInstrumentName.Name = "lblInstrumentName";
             lblInstrumentName.Size = new Size(160, 25);
             lblInstrumentName.TabIndex = 1;
@@ -373,7 +377,7 @@ namespace Transformer
             lblInstrumentDetails.AutoSize = true;
             lblInstrumentDetails.Font = new Font("Segoe UI", 12F, FontStyle.Bold);
             lblInstrumentDetails.ForeColor = Color.FromArgb(30, 41, 59);
-            lblInstrumentDetails.Location = new Point(20, 7);
+            lblInstrumentDetails.Location = new Point(20, 3);
             lblInstrumentDetails.Name = "lblInstrumentDetails";
             lblInstrumentDetails.Size = new Size(151, 21);
             lblInstrumentDetails.TabIndex = 0;
@@ -387,7 +391,7 @@ namespace Transformer
             pnlInstrumentList.Controls.Add(lblInstrumentList);
             pnlInstrumentList.Location = new Point(20, 20);
             pnlInstrumentList.Name = "pnlInstrumentList";
-            pnlInstrumentList.Size = new Size(562, 438);
+            pnlInstrumentList.Size = new Size(562, 473);
             pnlInstrumentList.TabIndex = 1;
             // 
             // dgvInstrumentSettings
@@ -427,7 +431,7 @@ namespace Transformer
             pnlButtons.Controls.Add(btnEdit);
             pnlButtons.Controls.Add(btnNew);
             pnlButtons.Dock = DockStyle.Bottom;
-            pnlButtons.Location = new Point(20, 548);
+            pnlButtons.Location = new Point(20, 587);
             pnlButtons.Name = "pnlButtons";
             pnlButtons.Size = new Size(1342, 60);
             pnlButtons.TabIndex = 0;
@@ -502,11 +506,31 @@ namespace Transformer
             btnNew.Text = "New";
             btnNew.UseVisualStyleBackColor = false;
             // 
+            // txtMeterSerialNumber
+            // 
+            txtMeterSerialNumber.BorderStyle = BorderStyle.FixedSingle;
+            txtMeterSerialNumber.Font = new Font("Segoe UI", 10F);
+            txtMeterSerialNumber.Location = new Point(180, 318);
+            txtMeterSerialNumber.Name = "txtMeterSerialNumber";
+            txtMeterSerialNumber.Size = new Size(199, 25);
+            txtMeterSerialNumber.TabIndex = 25;
+            // 
+            // label1
+            // 
+            label1.BackColor = Color.FromArgb(0, 150, 136);
+            label1.Font = new Font("Segoe UI", 10F, FontStyle.Bold);
+            label1.ForeColor = Color.White;
+            label1.Location = new Point(20, 318);
+            label1.Name = "label1";
+            label1.Size = new Size(178, 25);
+            label1.TabIndex = 24;
+            label1.Text = "Meter Serial No.";
+            // 
             // InstrumentSettingsForm
             // 
             AutoScaleDimensions = new SizeF(7F, 15F);
             AutoScaleMode = AutoScaleMode.Font;
-            ClientSize = new Size(1386, 713);
+            ClientSize = new Size(1386, 752);
             Controls.Add(pnlMain);
             Controls.Add(pnlHeader);
             FormBorderStyle = FormBorderStyle.FixedSingle;
@@ -564,5 +588,7 @@ namespace Transformer
         private Button btnSave;
         private Button btnDelete;
         private Button btnCancel;
+        private TextBox txtMeterSerialNumber;
+        private Label label1;
     }
 }

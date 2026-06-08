@@ -35,6 +35,8 @@ namespace Transformer
             DataGridViewCellStyle dataGridViewCellStyle2 = new DataGridViewCellStyle();
             ChartArea chartArea1 = new ChartArea();
             Series series1 = new Series();
+            DataGridViewCellStyle dataGridViewCellStyle3 = new DataGridViewCellStyle();
+            DataGridViewCellStyle dataGridViewCellStyle4 = new DataGridViewCellStyle();
             grpMain = new GroupBox();
             lblDate = new Label();
             dtpDate = new DateTimePicker();
@@ -3770,6 +3772,14 @@ namespace Transformer
             dgTrt2.AutoSizeColumnsMode = DataGridViewAutoSizeColumnsMode.Fill;
             dgTrt2.BackgroundColor = Color.White;
             dgTrt2.ColumnHeadersBorderStyle = DataGridViewHeaderBorderStyle.Single;
+            dataGridViewCellStyle3.Alignment = DataGridViewContentAlignment.MiddleCenter;
+            dataGridViewCellStyle3.BackColor = SystemColors.Control;
+            dataGridViewCellStyle3.Font = new Font("Segoe UI", 9F, FontStyle.Bold);
+            dataGridViewCellStyle3.ForeColor = SystemColors.WindowText;
+            dataGridViewCellStyle3.SelectionBackColor = SystemColors.Highlight;
+            dataGridViewCellStyle3.SelectionForeColor = SystemColors.HighlightText;
+            dataGridViewCellStyle3.WrapMode = DataGridViewTriState.True;
+            dgTrt2.ColumnHeadersDefaultCellStyle = dataGridViewCellStyle3;
             dgTrt2.ColumnHeadersHeightSizeMode = DataGridViewColumnHeadersHeightSizeMode.AutoSize;
             dgTrt2.Columns.AddRange(new DataGridViewColumn[] { Column61, Column62, Column63, Column64, Column65, Column66 });
             dgTrt2.EditMode = DataGridViewEditMode.EditOnKeystroke;
@@ -3846,9 +3856,9 @@ namespace Transformer
             grpTempDetermine.Controls.Add(btnBack3);
             grpTempDetermine.Controls.Add(dgTrt3);
             grpTempDetermine.Controls.Add(btnPrint3);
-            grpTempDetermine.Location = new Point(6, 45);
+            grpTempDetermine.Location = new Point(6, 58);
             grpTempDetermine.Name = "grpTempDetermine";
-            grpTempDetermine.Size = new Size(1174, 540);
+            grpTempDetermine.Size = new Size(1174, 527);
             grpTempDetermine.TabIndex = 0;
             grpTempDetermine.TabStop = false;
             grpTempDetermine.Text = "Temperature Determination";
@@ -3928,8 +3938,17 @@ namespace Transformer
             // 
             dgTrt3.AllowUserToAddRows = false;
             dgTrt3.AllowUserToDeleteRows = false;
+            dgTrt3.BackgroundColor = Color.White;
+            dataGridViewCellStyle4.Alignment = DataGridViewContentAlignment.MiddleCenter;
+            dataGridViewCellStyle4.BackColor = SystemColors.Control;
+            dataGridViewCellStyle4.Font = new Font("Segoe UI", 9F, FontStyle.Bold);
+            dataGridViewCellStyle4.ForeColor = SystemColors.WindowText;
+            dataGridViewCellStyle4.SelectionBackColor = SystemColors.Highlight;
+            dataGridViewCellStyle4.SelectionForeColor = SystemColors.HighlightText;
+            dataGridViewCellStyle4.WrapMode = DataGridViewTriState.True;
+            dgTrt3.ColumnHeadersDefaultCellStyle = dataGridViewCellStyle4;
             dgTrt3.ColumnHeadersHeightSizeMode = DataGridViewColumnHeadersHeightSizeMode.AutoSize;
-            dgTrt3.Location = new Point(12, 57);
+            dgTrt3.Location = new Point(12, 35);
             dgTrt3.Name = "dgTrt3";
             dgTrt3.RowHeadersVisible = false;
             dgTrt3.RowHeadersWidth = 82;
