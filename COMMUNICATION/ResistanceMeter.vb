@@ -216,6 +216,27 @@ AcqAgain:
                                         objXWRM.SetCH1Range(AccessXWRM.enRangeCH1.R200m)
                                 End Select
                             End If
+
+                            If msgarr.Length > 2 AndAlso objXWRM.IsTestOn = False Then
+                                Threading.Thread.Sleep(1000)
+                                Select Case msgarr(2)
+                                    Case "2 Ohm"
+                                        objXWRM.SetCH2Range(AccessXWRM.enRangeCH2.R2)
+                                    Case "20 Ohm"
+                                        objXWRM.SetCH2Range(AccessXWRM.enRangeCH2.R20)
+                                    Case "200 Ohm"
+                                        objXWRM.SetCH2Range(AccessXWRM.enRangeCH2.R200)
+                                    Case "2K Ohm"
+                                        objXWRM.SetCH2Range(AccessXWRM.enRangeCH2.R2K)
+                                    Case "2m Ohm"
+                                        objXWRM.SetCH2Range(AccessXWRM.enRangeCH2.R2m)
+                                    Case "20m Ohm"
+                                        objXWRM.SetCH2Range(AccessXWRM.enRangeCH2.R20m)
+                                    Case "200m Ohm"
+                                        objXWRM.SetCH2Range(AccessXWRM.enRangeCH2.R200m)
+                                End Select
+                            End If
+
                             Threading.Thread.Sleep(2000)
                             objXWRM.SetTestOn()
                             Threading.Thread.Sleep(3000)
