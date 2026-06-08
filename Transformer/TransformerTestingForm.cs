@@ -4966,7 +4966,7 @@ namespace Transformer
         {
             try
             {
-                var lotTransformers = await _lotService.GetLotTransformersAsync(GlobalState.BulkMainID);
+                var lotTransformers = await _lotService.GetLotTransformersAsync(_currentLotId);
                 var lotTransformer = lotTransformers.FirstOrDefault(lt => lt.SerialNumber == GlobalState.SerialNo1);
 
                 if (lotTransformer == null)
@@ -4975,26 +4975,31 @@ namespace Transformer
                     return;
                 }
 
-                // Check if freeze data exists
-                //var freezeDataExists = await _context.Database
-                //    .SqlQuery<int>($"SELECT COUNT(*) FROM FreezeData WHERE MainID = {GlobalState.BulkMainID} AND SrNo = '{GlobalState.SerialNo1}'")
-                //    .FirstOrDefaultAsync() > 0;
+               // Check if freeze data exists
+                var freezeDataExists = await _context.Database
+                    .SqlQuery<int>($"SELECT COUNT(*) AS Value FROM FreezeData WHERE MainID = {GlobalState.BulkMainID} AND SrNo = '{GlobalState.SerialNo1}'")
+                    .FirstOrDefaultAsync() > 0;
 
-                //if (freezeDataExists)
-                //{
-                //    MessageBox.Show("You are already freezed data. Unable to transfer data to LV test.", "Information", MessageBoxButtons.OK, MessageBoxIcon.Information);
-                //    return;
-                //}
+                if (freezeDataExists)
+                {
+                    MessageBox.Show("You are already freezed data. Unable to transfer data to LV test.", "Information", MessageBoxButtons.OK, MessageBoxIcon.Information);
+                    return;
+                }
 
                 // Check if test flag exists
-                var testFlagExists = await _context.Database
-                    .SqlQuery<int>($"SELECT COUNT(*) FROM vwalltestdata1 WHERE srno = '{GlobalState.SerialNo1}' AND test_flag = 1")
-                    .FirstOrDefaultAsync() > 0;
+                var testFlagExists = await _context.LotTransformers
+                    .AnyAsync(lt => lt.SerialNumber == GlobalState.SerialNo1 && lt.IsCompleted);
 
                 if (testFlagExists)
                 {
-                    await _context.Database.ExecuteSqlRawAsync(
-                        $"UPDATE bulkmaindet SET test_flag = '0' WHERE srno = '{GlobalState.SerialNo1}' AND lot = '{cmbLotNo.Text}'");
+                    var ltRecord = await _context.LotTransformers
+                        .FirstOrDefaultAsync(lt => lt.SerialNumber == GlobalState.SerialNo1
+                                                && lt.LotNumber == cmbLotNo.Text);
+                    if (ltRecord != null)
+                    {
+                        ltRecord.IsCompleted = false;
+                        await _context.SaveChangesAsync();
+                    }
                 }
 
                 pnlHvTestParameters.Visible = false;
