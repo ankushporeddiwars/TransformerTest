@@ -112,7 +112,7 @@ namespace Transformer
             pnlHeader.Dock = DockStyle.Top;
             pnlHeader.Location = new Point(2, 30);
             pnlHeader.Name = "pnlHeader";
-            pnlHeader.Size = new Size(1333, 60);
+            pnlHeader.Size = new Size(1381, 60);
             pnlHeader.TabIndex = 0;
             // 
             // lblTitle
@@ -121,7 +121,7 @@ namespace Transformer
             lblTitle.AutoSize = true;
             lblTitle.Font = new Font("Segoe UI", 16F, FontStyle.Bold);
             lblTitle.ForeColor = Color.White;
-            lblTitle.Location = new Point(516, 15);
+            lblTitle.Location = new Point(540, 15);
             lblTitle.Name = "lblTitle";
             lblTitle.Size = new Size(350, 30);
             lblTitle.TabIndex = 0;
@@ -135,7 +135,7 @@ namespace Transformer
             pnlMain.Location = new Point(2, 90);
             pnlMain.Name = "pnlMain";
             pnlMain.Padding = new Padding(20);
-            pnlMain.Size = new Size(1333, 642);
+            pnlMain.Size = new Size(1381, 697);
             pnlMain.TabIndex = 1;
             // 
             // gbReportFormat
@@ -156,9 +156,9 @@ namespace Transformer
             gbReportFormat.Controls.Add(chkReportHeader);
             gbReportFormat.Font = new Font("Segoe UI", 12F, FontStyle.Bold);
             gbReportFormat.ForeColor = Color.FromArgb(30, 41, 59);
-            gbReportFormat.Location = new Point(19, 20);
+            gbReportFormat.Location = new Point(19, 6);
             gbReportFormat.Name = "gbReportFormat";
-            gbReportFormat.Size = new Size(1360, 600);
+            gbReportFormat.Size = new Size(1327, 580);
             gbReportFormat.TabIndex = 0;
             gbReportFormat.TabStop = false;
             gbReportFormat.Text = "Report Format Configuration";
@@ -207,7 +207,6 @@ namespace Transformer
             // 
             // lblCompanyAddress
             // 
-            lblCompanyAddress.AutoSize = true;
             lblCompanyAddress.Font = new Font("Segoe UI", 10F);
             lblCompanyAddress.Location = new Point(20, 503);
             lblCompanyAddress.Name = "lblCompanyAddress";
@@ -217,7 +216,6 @@ namespace Transformer
             // 
             // lblAuthSignatureTitle
             // 
-            lblAuthSignatureTitle.AutoSize = true;
             lblAuthSignatureTitle.Font = new Font("Segoe UI", 10F);
             lblAuthSignatureTitle.Location = new Point(20, 463);
             lblAuthSignatureTitle.Name = "lblAuthSignatureTitle";
@@ -262,7 +260,7 @@ namespace Transformer
             pnlReportFooter.Controls.Add(chkWitnessedBy);
             pnlReportFooter.Location = new Point(20, 320);
             pnlReportFooter.Name = "pnlReportFooter";
-            pnlReportFooter.Size = new Size(1260, 120);
+            pnlReportFooter.Size = new Size(1234, 120);
             pnlReportFooter.TabIndex = 5;
             // 
             // chkShowWitnessDesignation
@@ -275,12 +273,13 @@ namespace Transformer
             chkShowWitnessDesignation.TabIndex = 14;
             chkShowWitnessDesignation.Text = "Extra Short Report";
             chkShowWitnessDesignation.UseVisualStyleBackColor = true;
+            chkShowWitnessDesignation.Visible = false;
             // 
             // rbFormatXofN
             // 
             rbFormatXofN.AutoSize = true;
             rbFormatXofN.Font = new Font("Segoe UI", 9F);
-            rbFormatXofN.Location = new Point(970, 45);
+            rbFormatXofN.Location = new Point(1108, 45);
             rbFormatXofN.Name = "rbFormatXofN";
             rbFormatXofN.Size = new Size(58, 19);
             rbFormatXofN.TabIndex = 13;
@@ -292,7 +291,7 @@ namespace Transformer
             // 
             rbFormat123.AutoSize = true;
             rbFormat123.Font = new Font("Segoe UI", 9F);
-            rbFormat123.Location = new Point(970, 20);
+            rbFormat123.Location = new Point(1108, 20);
             rbFormat123.Name = "rbFormat123";
             rbFormat123.Size = new Size(64, 19);
             rbFormat123.TabIndex = 12;
@@ -303,16 +302,16 @@ namespace Transformer
             // txtPageNo
             // 
             txtPageNo.Font = new Font("Segoe UI", 9F);
-            txtPageNo.Location = new Point(850, 45);
+            txtPageNo.Location = new Point(951, 45);
             txtPageNo.Name = "txtPageNo";
-            txtPageNo.Size = new Size(100, 23);
+            txtPageNo.Size = new Size(149, 23);
             txtPageNo.TabIndex = 11;
             // 
             // lblPageNo
             // 
             lblPageNo.AutoSize = true;
             lblPageNo.Font = new Font("Segoe UI", 9F);
-            lblPageNo.Location = new Point(850, 20);
+            lblPageNo.Location = new Point(960, 20);
             lblPageNo.Name = "lblPageNo";
             lblPageNo.Size = new Size(55, 15);
             lblPageNo.TabIndex = 10;
@@ -321,17 +320,17 @@ namespace Transformer
             // txtHOL
             // 
             txtHOL.Font = new Font("Segoe UI", 9F);
-            txtHOL.Location = new Point(730, 45);
+            txtHOL.Location = new Point(789, 45);
             txtHOL.Name = "txtHOL";
             txtHOL.PlaceholderText = "HOL";
-            txtHOL.Size = new Size(100, 23);
+            txtHOL.Size = new Size(149, 23);
             txtHOL.TabIndex = 9;
             // 
             // chkCol4
             // 
             chkCol4.AutoSize = true;
             chkCol4.Font = new Font("Segoe UI", 9F);
-            chkCol4.Location = new Point(730, 20);
+            chkCol4.Location = new Point(798, 20);
             chkCol4.Name = "chkCol4";
             chkCol4.Size = new Size(78, 19);
             chkCol4.TabIndex = 8;
@@ -341,7 +340,7 @@ namespace Transformer
             // txtReviewedBy
             // 
             txtReviewedBy.Font = new Font("Segoe UI", 9F);
-            txtReviewedBy.Location = new Point(530, 45);
+            txtReviewedBy.Location = new Point(588, 45);
             txtReviewedBy.Name = "txtReviewedBy";
             txtReviewedBy.PlaceholderText = "Reviewed & Authorized By";
             txtReviewedBy.Size = new Size(180, 23);
@@ -351,7 +350,7 @@ namespace Transformer
             // 
             chkCol3.AutoSize = true;
             chkCol3.Font = new Font("Segoe UI", 9F);
-            chkCol3.Location = new Point(530, 20);
+            chkCol3.Location = new Point(588, 20);
             chkCol3.Name = "chkCol3";
             chkCol3.Size = new Size(78, 19);
             chkCol3.TabIndex = 6;
@@ -361,7 +360,7 @@ namespace Transformer
             // txtCol1_2
             // 
             txtCol1_2.Font = new Font("Segoe UI", 9F);
-            txtCol1_2.Location = new Point(360, 45);
+            txtCol1_2.Location = new Point(413, 45);
             txtCol1_2.Name = "txtCol1_2";
             txtCol1_2.Size = new Size(150, 23);
             txtCol1_2.TabIndex = 5;
@@ -370,7 +369,7 @@ namespace Transformer
             // 
             chkCol1_2.AutoSize = true;
             chkCol1_2.Font = new Font("Segoe UI", 9F);
-            chkCol1_2.Location = new Point(360, 20);
+            chkCol1_2.Location = new Point(413, 20);
             chkCol1_2.Name = "chkCol1_2";
             chkCol1_2.Size = new Size(89, 19);
             chkCol1_2.TabIndex = 4;
@@ -380,7 +379,7 @@ namespace Transformer
             // txtTestedBy
             // 
             txtTestedBy.Font = new Font("Segoe UI", 9F);
-            txtTestedBy.Location = new Point(190, 45);
+            txtTestedBy.Location = new Point(218, 45);
             txtTestedBy.Name = "txtTestedBy";
             txtTestedBy.PlaceholderText = "Tested By";
             txtTestedBy.Size = new Size(150, 23);
@@ -390,7 +389,7 @@ namespace Transformer
             // 
             chkCol1_1.AutoSize = true;
             chkCol1_1.Font = new Font("Segoe UI", 9F);
-            chkCol1_1.Location = new Point(190, 20);
+            chkCol1_1.Location = new Point(218, 20);
             chkCol1_1.Name = "chkCol1_1";
             chkCol1_1.Size = new Size(89, 19);
             chkCol1_1.TabIndex = 2;
@@ -443,7 +442,7 @@ namespace Transformer
             gbLogo2.Controls.Add(btnLoad2);
             gbLogo2.Controls.Add(pbLogo2);
             gbLogo2.Font = new Font("Segoe UI", 9F, FontStyle.Bold);
-            gbLogo2.Location = new Point(980, 70);
+            gbLogo2.Location = new Point(954, 70);
             gbLogo2.Name = "gbLogo2";
             gbLogo2.Size = new Size(300, 197);
             gbLogo2.TabIndex = 3;
@@ -455,7 +454,7 @@ namespace Transformer
             lblTop2.Font = new Font("Segoe UI", 7F);
             lblTop2.Location = new Point(156, 143);
             lblTop2.Name = "lblTop2";
-            lblTop2.Size = new Size(43, 17);
+            lblTop2.Size = new Size(43, 16);
             lblTop2.TabIndex = 9;
             lblTop2.Text = "Top:";
             // 
@@ -464,14 +463,14 @@ namespace Transformer
             lblLeft2.Font = new Font("Segoe UI", 7F);
             lblLeft2.Location = new Point(70, 143);
             lblLeft2.Name = "lblLeft2";
-            lblLeft2.Size = new Size(43, 17);
+            lblLeft2.Size = new Size(43, 16);
             lblLeft2.TabIndex = 8;
             lblLeft2.Text = "Left:";
             // 
             // txtMarginTop2
             // 
             txtMarginTop2.Font = new Font("Segoe UI", 8F);
-            txtMarginTop2.Location = new Point(156, 162);
+            txtMarginTop2.Location = new Point(156, 167);
             txtMarginTop2.Name = "txtMarginTop2";
             txtMarginTop2.Size = new Size(50, 22);
             txtMarginTop2.TabIndex = 7;
@@ -479,7 +478,7 @@ namespace Transformer
             // txtMarginLeft2
             // 
             txtMarginLeft2.Font = new Font("Segoe UI", 8F);
-            txtMarginLeft2.Location = new Point(70, 162);
+            txtMarginLeft2.Location = new Point(70, 167);
             txtMarginLeft2.Name = "txtMarginLeft2";
             txtMarginLeft2.Size = new Size(50, 22);
             txtMarginLeft2.TabIndex = 6;
@@ -487,7 +486,7 @@ namespace Transformer
             // lblMargin2
             // 
             lblMargin2.Font = new Font("Segoe UI", 8F);
-            lblMargin2.Location = new Point(20, 143);
+            lblMargin2.Location = new Point(7, 143);
             lblMargin2.Name = "lblMargin2";
             lblMargin2.Size = new Size(54, 17);
             lblMargin2.TabIndex = 5;
@@ -496,7 +495,7 @@ namespace Transformer
             // txtTagLine
             // 
             txtTagLine.Font = new Font("Segoe UI", 8F);
-            txtTagLine.Location = new Point(90, 118);
+            txtTagLine.Location = new Point(94, 118);
             txtTagLine.Name = "txtTagLine";
             txtTagLine.Size = new Size(180, 22);
             txtTagLine.TabIndex = 4;
@@ -505,7 +504,7 @@ namespace Transformer
             // 
             chkTagLine.AutoSize = true;
             chkTagLine.Font = new Font("Segoe UI", 8F);
-            chkTagLine.Location = new Point(20, 120);
+            chkTagLine.Location = new Point(8, 120);
             chkTagLine.Name = "chkTagLine";
             chkTagLine.Size = new Size(67, 17);
             chkTagLine.TabIndex = 3;
@@ -561,7 +560,7 @@ namespace Transformer
             gbLogo1.Controls.Add(btnLoad1);
             gbLogo1.Controls.Add(pbLogo1);
             gbLogo1.Font = new Font("Segoe UI", 9F, FontStyle.Bold);
-            gbLogo1.Location = new Point(650, 70);
+            gbLogo1.Location = new Point(638, 70);
             gbLogo1.Name = "gbLogo1";
             gbLogo1.Size = new Size(300, 197);
             gbLogo1.TabIndex = 2;
@@ -573,7 +572,7 @@ namespace Transformer
             lblTop1.Font = new Font("Segoe UI", 7F);
             lblTop1.Location = new Point(156, 143);
             lblTop1.Name = "lblTop1";
-            lblTop1.Size = new Size(43, 17);
+            lblTop1.Size = new Size(43, 16);
             lblTop1.TabIndex = 9;
             lblTop1.Text = "Top:";
             // 
@@ -582,14 +581,14 @@ namespace Transformer
             lblLeft1.Font = new Font("Segoe UI", 7F);
             lblLeft1.Location = new Point(70, 143);
             lblLeft1.Name = "lblLeft1";
-            lblLeft1.Size = new Size(43, 17);
+            lblLeft1.Size = new Size(43, 16);
             lblLeft1.TabIndex = 8;
             lblLeft1.Text = "Left:";
             // 
             // txtMarginTop1
             // 
             txtMarginTop1.Font = new Font("Segoe UI", 8F);
-            txtMarginTop1.Location = new Point(156, 162);
+            txtMarginTop1.Location = new Point(156, 168);
             txtMarginTop1.Name = "txtMarginTop1";
             txtMarginTop1.Size = new Size(50, 22);
             txtMarginTop1.TabIndex = 7;
@@ -597,7 +596,7 @@ namespace Transformer
             // txtMarginLeft1
             // 
             txtMarginLeft1.Font = new Font("Segoe UI", 8F);
-            txtMarginLeft1.Location = new Point(70, 162);
+            txtMarginLeft1.Location = new Point(70, 168);
             txtMarginLeft1.Name = "txtMarginLeft1";
             txtMarginLeft1.Size = new Size(50, 22);
             txtMarginLeft1.TabIndex = 6;
@@ -605,7 +604,7 @@ namespace Transformer
             // lblMargin1
             // 
             lblMargin1.Font = new Font("Segoe UI", 8F);
-            lblMargin1.Location = new Point(20, 143);
+            lblMargin1.Location = new Point(8, 143);
             lblMargin1.Name = "lblMargin1";
             lblMargin1.Size = new Size(54, 17);
             lblMargin1.TabIndex = 5;
@@ -614,7 +613,7 @@ namespace Transformer
             // txtCertNo
             // 
             txtCertNo.Font = new Font("Segoe UI", 8F);
-            txtCertNo.Location = new Point(120, 118);
+            txtCertNo.Location = new Point(130, 118);
             txtCertNo.Name = "txtCertNo";
             txtCertNo.Size = new Size(150, 22);
             txtCertNo.TabIndex = 4;
@@ -623,7 +622,7 @@ namespace Transformer
             // 
             chkCertNo.AutoSize = true;
             chkCertNo.Font = new Font("Segoe UI", 8F);
-            chkCertNo.Location = new Point(20, 120);
+            chkCertNo.Location = new Point(8, 120);
             chkCertNo.Name = "chkCertNo";
             chkCertNo.Size = new Size(99, 17);
             chkCertNo.TabIndex = 3;
@@ -700,7 +699,7 @@ namespace Transformer
             // 
             rbUnit.AutoSize = true;
             rbUnit.Font = new Font("Segoe UI", 9F);
-            rbUnit.Location = new Point(450, 105);
+            rbUnit.Location = new Point(555, 105);
             rbUnit.Name = "rbUnit";
             rbUnit.Size = new Size(47, 19);
             rbUnit.TabIndex = 11;
@@ -712,7 +711,7 @@ namespace Transformer
             // 
             rbJobRating.AutoSize = true;
             rbJobRating.Font = new Font("Segoe UI", 9F);
-            rbJobRating.Location = new Point(350, 105);
+            rbJobRating.Location = new Point(455, 105);
             rbJobRating.Name = "rbJobRating";
             rbJobRating.Size = new Size(80, 19);
             rbJobRating.TabIndex = 10;
@@ -722,9 +721,8 @@ namespace Transformer
             // 
             // lblDate
             // 
-            lblDate.AutoSize = true;
             lblDate.Font = new Font("Segoe UI", 9F);
-            lblDate.Location = new Point(383, 168);
+            lblDate.Location = new Point(371, 168);
             lblDate.Name = "lblDate";
             lblDate.Size = new Size(34, 15);
             lblDate.TabIndex = 21;
@@ -732,9 +730,8 @@ namespace Transformer
             // 
             // lblRefStandard
             // 
-            lblRefStandard.AutoSize = true;
             lblRefStandard.Font = new Font("Segoe UI", 9F);
-            lblRefStandard.Location = new Point(9, 168);
+            lblRefStandard.Location = new Point(6, 168);
             lblRefStandard.Name = "lblRefStandard";
             lblRefStandard.Size = new Size(112, 15);
             lblRefStandard.TabIndex = 20;
@@ -742,9 +739,8 @@ namespace Transformer
             // 
             // lblSerialNo
             // 
-            lblSerialNo.AutoSize = true;
             lblSerialNo.Font = new Font("Segoe UI", 9F);
-            lblSerialNo.Location = new Point(360, 138);
+            lblSerialNo.Location = new Point(371, 138);
             lblSerialNo.Name = "lblSerialNo";
             lblSerialNo.Size = new Size(57, 15);
             lblSerialNo.TabIndex = 19;
@@ -752,9 +748,8 @@ namespace Transformer
             // 
             // lblSalesOrderNo
             // 
-            lblSalesOrderNo.AutoSize = true;
             lblSalesOrderNo.Font = new Font("Segoe UI", 9F);
-            lblSalesOrderNo.Location = new Point(9, 138);
+            lblSalesOrderNo.Location = new Point(6, 138);
             lblSalesOrderNo.Name = "lblSalesOrderNo";
             lblSalesOrderNo.Size = new Size(88, 15);
             lblSalesOrderNo.TabIndex = 18;
@@ -762,9 +757,8 @@ namespace Transformer
             // 
             // lblCustomerName
             // 
-            lblCustomerName.AutoSize = true;
             lblCustomerName.Font = new Font("Segoe UI", 9F);
-            lblCustomerName.Location = new Point(9, 108);
+            lblCustomerName.Location = new Point(6, 108);
             lblCustomerName.Name = "lblCustomerName";
             lblCustomerName.Size = new Size(97, 15);
             lblCustomerName.TabIndex = 17;
@@ -772,9 +766,8 @@ namespace Transformer
             // 
             // lblCertificateHeader
             // 
-            lblCertificateHeader.AutoSize = true;
             lblCertificateHeader.Font = new Font("Segoe UI", 9F);
-            lblCertificateHeader.Location = new Point(9, 78);
+            lblCertificateHeader.Location = new Point(6, 78);
             lblCertificateHeader.Name = "lblCertificateHeader";
             lblCertificateHeader.Size = new Size(105, 15);
             lblCertificateHeader.TabIndex = 16;
@@ -782,9 +775,8 @@ namespace Transformer
             // 
             // lblDivision
             // 
-            lblDivision.AutoSize = true;
             lblDivision.Font = new Font("Segoe UI", 9F);
-            lblDivision.Location = new Point(365, 48);
+            lblDivision.Location = new Point(371, 48);
             lblDivision.Name = "lblDivision";
             lblDivision.Size = new Size(52, 15);
             lblDivision.TabIndex = 15;
@@ -792,9 +784,8 @@ namespace Transformer
             // 
             // lblCompanyName
             // 
-            lblCompanyName.AutoSize = true;
             lblCompanyName.Font = new Font("Segoe UI", 9F);
-            lblCompanyName.Location = new Point(9, 48);
+            lblCompanyName.Location = new Point(6, 48);
             lblCompanyName.Name = "lblCompanyName";
             lblCompanyName.Size = new Size(97, 15);
             lblCompanyName.TabIndex = 14;
@@ -802,9 +793,8 @@ namespace Transformer
             // 
             // lblRevisionNo
             // 
-            lblRevisionNo.AutoSize = true;
             lblRevisionNo.Font = new Font("Segoe UI", 9F);
-            lblRevisionNo.Location = new Point(345, 18);
+            lblRevisionNo.Location = new Point(371, 18);
             lblRevisionNo.Name = "lblRevisionNo";
             lblRevisionNo.Size = new Size(73, 15);
             lblRevisionNo.TabIndex = 13;
@@ -812,9 +802,8 @@ namespace Transformer
             // 
             // lblDocumentNo
             // 
-            lblDocumentNo.AutoSize = true;
             lblDocumentNo.Font = new Font("Segoe UI", 9F);
-            lblDocumentNo.Location = new Point(9, 18);
+            lblDocumentNo.Location = new Point(6, 18);
             lblDocumentNo.Name = "lblDocumentNo";
             lblDocumentNo.Size = new Size(85, 15);
             lblDocumentNo.TabIndex = 12;
@@ -823,55 +812,55 @@ namespace Transformer
             // txtDate
             // 
             txtDate.Font = new Font("Segoe UI", 9F);
-            txtDate.Location = new Point(435, 165);
+            txtDate.Location = new Point(452, 165);
             txtDate.Name = "txtDate";
-            txtDate.Size = new Size(100, 23);
+            txtDate.Size = new Size(150, 23);
             txtDate.TabIndex = 9;
             // 
             // txtRefStandard
             // 
             txtRefStandard.Font = new Font("Segoe UI", 9F);
-            txtRefStandard.Location = new Point(129, 165);
+            txtRefStandard.Location = new Point(124, 165);
             txtRefStandard.Name = "txtRefStandard";
-            txtRefStandard.Size = new Size(200, 23);
+            txtRefStandard.Size = new Size(221, 23);
             txtRefStandard.TabIndex = 8;
             // 
             // txtSerialNo
             // 
             txtSerialNo.Font = new Font("Segoe UI", 9F);
-            txtSerialNo.Location = new Point(435, 135);
+            txtSerialNo.Location = new Point(452, 135);
             txtSerialNo.Name = "txtSerialNo";
-            txtSerialNo.Size = new Size(120, 23);
+            txtSerialNo.Size = new Size(150, 23);
             txtSerialNo.TabIndex = 7;
             // 
             // txtSalesOrderNo
             // 
             txtSalesOrderNo.Font = new Font("Segoe UI", 9F);
-            txtSalesOrderNo.Location = new Point(129, 135);
+            txtSalesOrderNo.Location = new Point(124, 135);
             txtSalesOrderNo.Name = "txtSalesOrderNo";
-            txtSalesOrderNo.Size = new Size(150, 23);
+            txtSalesOrderNo.Size = new Size(221, 23);
             txtSalesOrderNo.TabIndex = 6;
             // 
             // txtCustomerName
             // 
             txtCustomerName.Font = new Font("Segoe UI", 9F);
-            txtCustomerName.Location = new Point(129, 105);
+            txtCustomerName.Location = new Point(124, 105);
             txtCustomerName.Name = "txtCustomerName";
-            txtCustomerName.Size = new Size(200, 23);
+            txtCustomerName.Size = new Size(221, 23);
             txtCustomerName.TabIndex = 5;
             // 
             // txtCertificateHeader
             // 
             txtCertificateHeader.Font = new Font("Segoe UI", 9F);
-            txtCertificateHeader.Location = new Point(129, 75);
+            txtCertificateHeader.Location = new Point(124, 75);
             txtCertificateHeader.Name = "txtCertificateHeader";
-            txtCertificateHeader.Size = new Size(300, 23);
+            txtCertificateHeader.Size = new Size(221, 23);
             txtCertificateHeader.TabIndex = 4;
             // 
             // txtDivision
             // 
             txtDivision.Font = new Font("Segoe UI", 9F);
-            txtDivision.Location = new Point(435, 45);
+            txtDivision.Location = new Point(452, 45);
             txtDivision.Name = "txtDivision";
             txtDivision.Size = new Size(150, 23);
             txtDivision.TabIndex = 3;
@@ -879,25 +868,25 @@ namespace Transformer
             // txtCompanyName
             // 
             txtCompanyName.Font = new Font("Segoe UI", 9F);
-            txtCompanyName.Location = new Point(129, 45);
+            txtCompanyName.Location = new Point(124, 45);
             txtCompanyName.Name = "txtCompanyName";
-            txtCompanyName.Size = new Size(200, 23);
+            txtCompanyName.Size = new Size(221, 23);
             txtCompanyName.TabIndex = 2;
             // 
             // txtRevisionNo
             // 
             txtRevisionNo.Font = new Font("Segoe UI", 9F);
-            txtRevisionNo.Location = new Point(435, 15);
+            txtRevisionNo.Location = new Point(452, 15);
             txtRevisionNo.Name = "txtRevisionNo";
-            txtRevisionNo.Size = new Size(100, 23);
+            txtRevisionNo.Size = new Size(150, 23);
             txtRevisionNo.TabIndex = 1;
             // 
             // txtDocumentNo
             // 
             txtDocumentNo.Font = new Font("Segoe UI", 9F);
-            txtDocumentNo.Location = new Point(129, 15);
+            txtDocumentNo.Location = new Point(124, 15);
             txtDocumentNo.Name = "txtDocumentNo";
-            txtDocumentNo.Size = new Size(150, 23);
+            txtDocumentNo.Size = new Size(221, 23);
             txtDocumentNo.TabIndex = 0;
             // 
             // chkReportHeader
@@ -919,7 +908,7 @@ namespace Transformer
             AutoScaleDimensions = new SizeF(7F, 15F);
             AutoScaleMode = AutoScaleMode.Font;
             BackColor = Color.FromArgb(248, 250, 252);
-            ClientSize = new Size(1337, 733);
+            ClientSize = new Size(1385, 788);
             Controls.Add(pnlMain);
             Controls.Add(pnlHeader);
             FormBorderStyle = FormBorderStyle.FixedSingle;
