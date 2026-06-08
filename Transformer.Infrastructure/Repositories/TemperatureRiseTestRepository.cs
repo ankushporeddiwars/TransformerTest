@@ -258,11 +258,14 @@ namespace Transformer.Infrastructure.Repositories
         public async Task<IEnumerable<TrtCoolCurve>> GetCoolCurvesAsync(string serialNo, string supp,
             string shortCircuit, string winding, string phase, string dry, string coolType)
         {
+            // VB used: coolc LIKE 'winding%' for the initial fetch, then an in-memory exact
+            // filter on cool_type + coolc + phase. StartsWith matches that LIKE behaviour while
+            // the remaining predicates replicate the secondary exact filter.
             return await _context.TrtCoolCurves
                 .Where(c => c.TrSrNo == serialNo
                          && c.Supp == supp
                          && c.Short == shortCircuit
-                         && c.CoolC == winding
+                         && c.CoolC != null && c.CoolC.StartsWith(winding)
                          && c.Phase == phase
                          && c.Dry == dry
                          && c.CoolType == coolType)

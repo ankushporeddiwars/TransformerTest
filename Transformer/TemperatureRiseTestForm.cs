@@ -633,7 +633,7 @@ namespace Transformer
             if (_transformerTest == null) return;
             Drytype = _coolingValue is "AN" or "ANAN" or "ANAF";
             Phase = _transformerTest.Phase == 1 ? "Single" : "Three";
-            
+
             if (_transformerTest.Frequency > 0)
             {
                 var freqStr = await _masterDataService.GetMasterValueById(Convert.ToInt32(_transformerTest.Frequency));
@@ -668,13 +668,25 @@ namespace Transformer
                 {
                     _windingLvUnit = wrt.LV_Unit.HasValue ? await _masterDataService.GetMasterValueById(wrt.LV_Unit.Value) : string.Empty;
                     _windingHvUnit = wrt.HV_Unit.HasValue ? await _masterDataService.GetMasterValueById(wrt.HV_Unit.Value) : string.Empty;
-                    //if (_windingLvUnit == (int)UnitType.milliOhms)
-                    //{
-                    //    _windingLvUnit = UnitType.milliOhms;
-                    //}
+                    if (_windingLvUnit.Contains("m"))
+                    {
+                        _windingLvUnit = "milliOhms";
+                    }
+                    else
+                    {
+                        _windingLvUnit = "Ohms";
+                    }
+                    if (_windingHvUnit.Contains("m"))
+                    {
+                        _windingHvUnit = "milliOhms";
+                    }
+                    else
+                    {
+                        _windingHvUnit = "Ohms";
+                    }
+                }
+                DefineRecord();
             }
-            DefineRecord();
-        }
             await DefineRecord();
         }
 
@@ -3139,7 +3151,7 @@ namespace Transformer
             if (_transformerTest.CTRatio > 0 && _transformerTest.CTRatio > 0)
                 CmbCTR.Text = await _masterDataService.GetMasterValueById(_transformerTest.CTRatio);
 
-            Txtfreq.Text = _designFrequency.ToString("F2")?? string.Empty;
+            Txtfreq.Text = _designFrequency.ToString("F2") ?? string.Empty;
             txtival.Text = "30";
             CmbHSfact.Text = "1.3";
             CmbWType.Text = "3P4W";
@@ -5964,31 +5976,32 @@ namespace Transformer
                                     _phaseTrt = avga.Length >= 7 ? avga[^7..] : avga;
                                 }
                                 cmbWinding.Text = wt.Trim().ToUpper();
-                                cmbWinding_SelectedIndexChanged(cmbWinding, EventArgs.Empty);
-                                cmbPhase.SelectedItem = _phaseTrt;
-                                cmbWinding_SelectedIndexChanged(cmbPhase, EventArgs.Empty);
+                                if (cmbPhase.Items.Contains(_phaseTrt)) cmbPhase.SelectedItem = _phaseTrt;
+                                await LoadTab2DataAsync();
 
                                 if (dgTrt2.RowCount > 0)
                                 {
                                     // VB 7634: udtr(crow, wt) — supply winding first
                                     SetupWinding(tt, cmbSupply.Text.Trim());
-                                    udtr(_crow, cmbSupply.Text.Trim());
+                                    await udtr(_crow, cmbSupply.Text.Trim());
 
                                     // VB 7678/7680: udtr(crow, LV1 or CmbShortCircuit)
                                     string scWind = cmbShortCircuit.Text == "LV1+LV2" ? "LV1" : cmbShortCircuit.Text;
                                     cmbWinding.Text = scWind;
+                                    await LoadTab2DataAsync();
                                     SetupWinding(tt, scWind.Trim());
                                     if (cmbShortCircuit.Text == "LV1+LV2")
-                                        udtr(_crow, cmbWinding.Text);       // VB 7678: CmbWinding.Text = "LV1"
+                                        await udtr(_crow, cmbWinding.Text);       // VB 7678: CmbWinding.Text = "LV1"
                                     else
-                                        udtr(_crow, cmbShortCircuit.Text);  // VB 7680
+                                        await udtr(_crow, cmbShortCircuit.Text);  // VB 7680
 
                                     // VB 7711: udtr(crow, CmbWinding.Text="LV2") — LV1+LV2 only
                                     if (cmbShortCircuit.Text == "LV1+LV2")
                                     {
                                         cmbWinding.Text = "LV2";
+                                        await LoadTab2DataAsync();
                                         SetupWinding(tt, "LV2");
-                                        udtr(_crow, cmbWinding.Text);       // VB 7711
+                                        await udtr(_crow, cmbWinding.Text);       // VB 7711
                                     }
                                 }
                             }
@@ -5998,21 +6011,21 @@ namespace Transformer
                                 if (hasRatedVolP2 && !string.IsNullOrEmpty(wt1))
                                 {
                                     cmbWinding.Text = wt1;
-                                    cmbWinding_SelectedIndexChanged(sender, EventArgs.Empty);
+                                    await LoadTab2DataAsync();
                                     if (dgTrt2.RowCount > 0)
                                     {
                                         SetupWinding(tt, wt1.Trim());
-                                        udtr(_crow, wt1);   // VB 7757: udtr(crow, wt1) when rated_vol_p2 != 0
+                                        await udtr(_crow, wt1);   // VB 7757: udtr(crow, wt1) when rated_vol_p2 != 0
                                     }
                                 }
                                 else
                                 {
                                     cmbWinding.Text = wt;
-                                    cmbWinding_SelectedIndexChanged(sender, EventArgs.Empty);
+                                    await LoadTab2DataAsync();
                                     if (dgTrt2.RowCount > 0)
                                     {
                                         SetupWinding(tt, wt.Trim());
-                                        udtr(_crow, wt);    // VB 7759: udtr(crow, wt) when rated_vol_p2 == 0
+                                        await udtr(_crow, wt);    // VB 7759: udtr(crow, wt) when rated_vol_p2 == 0
                                     }
                                 }
                             }
@@ -6039,28 +6052,29 @@ namespace Transformer
                             if (wt.Length > 3)
                             {
                                 cmbWinding.Text = cmbSupply.Text;
-                                cmbWinding_SelectedIndexChanged(sender, EventArgs.Empty);
+                                await LoadTab2DataAsync();
                                 if (dgTrt2.RowCount > 0)
                                 {
                                     // VB 7805: OFWF supply — reads DgTrt2 directly, bypasses polygraph
                                     SetupWindingOfwfFirst(tt, cmbSupply.Text.Trim());
-                                    udtr(_crow, cmbSupply.Text);        // VB 7805
+                                    await udtr(_crow, cmbSupply.Text);        // VB 7805
 
                                     // VB 7833: OFWF shortcircuit — standard polygraph-aware hotr
                                     cmbWinding.Text = cmbShortCircuit.Text;
+                                    await LoadTab2DataAsync();
                                     SetupWinding(tt, cmbShortCircuit.Text.Trim());
-                                    udtr(_crow, cmbShortCircuit.Text);  // VB 7833
+                                    await udtr(_crow, cmbShortCircuit.Text);  // VB 7833
                                 }
                             }
                             else if (wt.Length <= 3)
                             {
                                 cmbWinding.Text = wt;
-                                cmbWinding_SelectedIndexChanged(sender, EventArgs.Empty);
+                                await LoadTab2DataAsync();
                                 if (dgTrt2.RowCount > 0)
                                 {
                                     // VB 7865: OFWF simple winding
                                     SetupWinding(tt, wt.Trim());
-                                    udtr(_crow, wt);    // VB 7865
+                                    await udtr(_crow, wt);    // VB 7865
                                 }
                             }
                         }
@@ -6912,7 +6926,7 @@ namespace Transformer
         //   Row 23  → Top Oil Temp Rise (result copy of row 5)
         //   Row 24  → Winding Temp Rise (result copy of row 20)
         //   Row 25  → Hot Spot Temp Rise (hidden)
-        private void udtr(int crow, string winding)
+        private async Task udtr(int crow, string winding)
         {
             try
             {
@@ -7016,6 +7030,9 @@ namespace Transformer
                     for (int z = 3; z < dgTrt3.ColumnCount; z++)
                     {
                         string wl3 = dgTrt3.Rows[0].Cells[z].Value?.ToString() ?? "";
+                        bool milliNC = wl3 == "HV" ? _windingHvUnit.Contains("milli") : _windingLvUnit.Contains("milli") == true;
+                        bool isMilli = dgTrt2.Columns[3].HeaderText.Contains("milli");
+
                         for (int d = 0; d < dgTrt.RowCount; d++)
                         {
                             if (!(dgTrt.Rows[d].Cells[(int)ColumnIndex.x_28].Value?.ToString() ?? "").Contains(wl3)) continue;
@@ -7039,7 +7056,7 @@ namespace Transformer
                                 $"SELECT DISTINCT windres, cool_unit FROM trt_cool_curve WHERE trsrno='{Esc(serialNo)}' AND coolc='{Esc(wl3)}'");
                             if (dtWRnc.Rows.Count > 0)
                             {
-                                bool milliNC = dtWRnc.Rows[0][1]?.ToString()?.Contains("milli") == true;
+                                //bool milliNC = dtWRnc.Rows[0][1]?.ToString()?.Contains("milli") == true;
                                 dgTrt3.Rows[11].Cells[z].Value = (chkRes || !milliNC) ? _windr : _windr / 1000;
                             }
 
@@ -7047,7 +7064,7 @@ namespace Transformer
                             if (dgTrt2.RowCount > 0)
                             {
                                 double rHotNC = _resistVI ? V(dgTrt2.Rows[0].Cells[5].Value) : V(dgTrt2.Rows[0].Cells[3].Value);
-                                if (dgTrt2.Columns.Count > 3 && dgTrt2.Columns[3].HeaderText.Contains("milli"))
+                                if (dgTrt2.Columns.Count > 3 && isMilli)
                                     rHotNC /= 1000;
                                 dgTrt3.Rows[12].Cells[z].Value = rHotNC;
                             }
@@ -7072,6 +7089,7 @@ namespace Transformer
                 {
                     for (int z = 3; z < dgTrt3.ColumnCount; z++)
                     {
+                        bool isMilli = dgTrt2.Columns[3].HeaderText.Contains("milli");
                         dgTrt3.Rows[2].Cells[z].Value = V(dgTrt.Rows[dgTrt.RowCount - 2].Cells[(int)ColumnIndex.tAvg_8].Value);
                         windres(dgTrt3.Rows[0].Cells[z].Value?.ToString() ?? "");
                         dgTrt3.Rows[3].Cells[z].Value = _windr;
@@ -7083,7 +7101,7 @@ namespace Transformer
                             if (polygraph == 0)
                             {
                                 double rH = _resistVI ? V(dgTrt2.Rows[0].Cells[5].Value) : V(dgTrt2.Rows[0].Cells[3].Value);
-                                if (dgTrt2.Columns.Count > 3 && dgTrt2.Columns[3].HeaderText.Contains("milli")) rH /= 1000;
+                                if (dgTrt2.Columns.Count > 3 && isMilli) rH /= 1000;
                                 dgTrt3.Rows[4].Cells[z].Value = rH;
                             }
                             else
@@ -7293,7 +7311,7 @@ namespace Transformer
                             $"SELECT DISTINCT windres, cool_unit FROM trt_cool_curve WHERE trsrno='{Esc(serialNo)}' AND coolc='{Esc(windLabel)}'");
                         if (dtWR.Rows.Count > 0)
                         {
-                            bool milliWR = dtWR.Rows[0][1]?.ToString()?.Contains("milli") == true;
+                            bool milliWR = windLabel == "HV" ? _windingHvUnit.Contains("milli") : _windingLvUnit.Contains("milli") == true;
                             if (!chkRes)
                             {
                                 // VB: compare Txtcoolres1 & doblWindr against DB value to decide which to use.
@@ -7315,13 +7333,14 @@ namespace Transformer
                         // Hot resistance from dgTrt2
                         if (dgTrt2.RowCount > 0)
                         {
+                            bool milliWR = windLabel == "HV" ? _windingHvUnit.Contains("milli") : _windingLvUnit.Contains("milli") == true;
                             string windingPoly;
                             if (cool == "OFWF")
                             {
                                 if (polygraph == 0)
                                 {
                                     double rHotOF = _resistVI ? V(dgTrt2.Rows[0].Cells[5].Value) : V(dgTrt2.Rows[0].Cells[3].Value);
-                                    if (dgTrt2.Columns.Count > 3 && dgTrt2.Columns[3].HeaderText.Contains("milli")) rHotOF /= 1000;
+                                    if (dgTrt2.Columns.Count > 3 && milliWR) rHotOF /= 1000;
                                     dgTrt3.Rows[18].Cells[z].Value = rHotOF;
                                 }
                                 else
@@ -7339,7 +7358,7 @@ namespace Transformer
                                     double r16raw = _resistVI
                                         ? (dgTrt2.Rows[0].Cells[5].Value == null ? 0.0 : V(dgTrt2.Rows[0].Cells[5].Value))
                                         : V(dgTrt2.Rows[0].Cells[3].Value);
-                                    bool milliHot = dgTrt2.Columns.Count > 3 && dgTrt2.Columns[3].HeaderText.Contains("milli");
+                                    bool milliHot = dgTrt2.Columns.Count > 3 && milliWR;
                                     dgTrt3.Rows[16].Cells[z].Value = (milliHot ? r16raw / 1000 : r16raw).ToString("F6");
                                 }
                                 else
@@ -7584,7 +7603,7 @@ namespace Transformer
                             // Non-OFWF multi-cooler
                             windres(wlMC);
                             if (cmbWinding.Items.Contains(wlMC)) cmbWinding.SelectedItem = wlMC;
-                            cmbWinding_SelectedIndexChanged(cmbWinding, EventArgs.Empty);
+                            await LoadTab2DataAsync();
 
                             if (dgTrt3.RowCount > 22)
                             {
@@ -7736,17 +7755,18 @@ namespace Transformer
         {
             if (dgTrt2.Columns.Count < 6) return;
             string unit = CmbUnit.Text.Trim();
+            string winding = cmbWinding.Text;
             if (string.IsNullOrWhiteSpace(unit)) unit = "Ω";
             string label = string.IsNullOrWhiteSpace(_tnot) ? string.Empty : _tnot + " ";
-
+            string header = winding == "HV" ? _windingHvUnit : _windingLvUnit;
             if (_resistVI)
             {
                 dgTrt2.Columns[0].HeaderText = "Time";
                 dgTrt2.Columns[1].HeaderText = "Sec.";
                 dgTrt2.Columns[2].HeaderText = "Voltage (V)";
                 dgTrt2.Columns[3].HeaderText = "Current (A)";
-                dgTrt2.Columns[4].HeaderText = label + "R (" + unit + ")";
-                dgTrt2.Columns[5].HeaderText = label + "Ex. R (" + unit + ")";
+                dgTrt2.Columns[4].HeaderText = label + "R (" + header + ")";
+                dgTrt2.Columns[5].HeaderText = label + "Ex. R (" + header + ")";
                 dgTrt2.Columns[4].Visible = true;
                 dgTrt2.Columns[5].Visible = true;
             }
@@ -7754,8 +7774,8 @@ namespace Transformer
             {
                 dgTrt2.Columns[0].HeaderText = "Time";
                 dgTrt2.Columns[1].HeaderText = "Sec.";
-                dgTrt2.Columns[2].HeaderText = label + "R (" + unit + ")";
-                dgTrt2.Columns[3].HeaderText = label + "Ex. R (" + unit + ")";
+                dgTrt2.Columns[2].HeaderText = label + "R (" + header + ")";
+                dgTrt2.Columns[3].HeaderText = label + "Ex. R (" + header + ")";
                 dgTrt2.Columns[4].Visible = false;
                 dgTrt2.Columns[5].Visible = false;
             }
@@ -8597,7 +8617,7 @@ namespace Transformer
                 _windr = wr;
 
             Txtres.Text = wrt.Temperature.ToString();
-            _windt = wrt.Temperature;
+            _windt = wrt.Temperature ?? 0;
         }
 
         private async void cmbWinding_SelectedIndexChanged(object sender, EventArgs e)
@@ -8606,6 +8626,43 @@ namespace Transformer
             {
                 if (!_boolFormLoad) return;
                 list.Add("cmbWinding_SelectedIndexChanged");
+
+                // VB sender.Name="CmbWinding" branch: rebuild cmbPhase from DB for this winding.
+                // Only for simple windings (compound "HV/LV" keeps static 1/2/3 list).
+                string selectedWinding = cmbWinding.Text.Trim();
+                if (!string.IsNullOrWhiteSpace(selectedWinding) && !selectedWinding.Contains("/"))
+                {
+                    string sn = (GlobalState.SerialNo1 ?? "").Replace("'", "''");
+                    string supp = cmbSupply.Text.Replace("'", "''");
+                    string shrt = cmbShortCircuit.Text.Replace("'", "''");
+                    string dry = comboBox1.Text.Replace("'", "''");
+                    string wind = selectedWinding.Replace("'", "''");
+                    var dtPhases = QueryDataTable(
+                        $"SELECT DISTINCT phase FROM trt_cool_curve " +
+                        $"WHERE trsrno='{sn}' AND supp='{supp}' AND [short]='{shrt}' " +
+                        $"AND coolc LIKE '{wind}%'" +
+                        $"AND phase IS NOT NULL AND phase <> ''");
+
+                    if (dtPhases.Rows.Count > 0)
+                    {
+                        string currentPhase = cmbPhase.Text;
+                        _boolFormLoad = false;
+                        cmbPhase.Items.Clear();
+                        foreach (System.Data.DataRow row in dtPhases.Rows)
+                        {
+                            string ph = row[0]?.ToString() ?? "";
+                            if (!string.IsNullOrWhiteSpace(ph))
+                                cmbPhase.Items.Add(ph);
+                        }
+                        _boolFormLoad = true;
+
+                        if (cmbPhase.Items.Contains(currentPhase))
+                            cmbPhase.SelectedItem = currentPhase;
+                        else if (cmbPhase.Items.Count > 0)
+                            cmbPhase.SelectedIndex = 0;
+                    }
+                }
+
                 _tnot = cmbWinding.Text.Trim() +
                         (string.IsNullOrWhiteSpace(cmbPhase.Text) ? string.Empty : "-" + cmbPhase.Text.Trim());
                 InitializeDgTrt2ColumnHeaders();
@@ -8764,6 +8821,29 @@ namespace Transformer
                 CmbUnit.Text = first.CoolUnit;
             _r0 = first.R0 ?? 0;
             TxtR0.Text = _r0.ToString("0.000000");
+
+            // Gap 5: override cold resistance with the value stored in trt_cool_curve
+            // (VB: windres() + DtWinres query → Txtcoolres1.Text = windr).
+            // This takes priority over the WRT design value set by ApplyCoolResFromWrt.
+            if (!string.IsNullOrEmpty(first.WindRes))
+            {
+                txtCoolRes1.Text = first.WindRes;
+                if (double.TryParse(first.WindRes, System.Globalization.NumberStyles.Any,
+                        System.Globalization.CultureInfo.InvariantCulture, out double wr))
+                    _windr = wr;
+            }
+
+            // Gap 3: derive measurement interval from saved time deltas (VB: cmbresinterval from sec delta).
+            if (rows.Count >= 2 &&
+                double.TryParse(rows[0].Sec, System.Globalization.NumberStyles.Any,
+                    System.Globalization.CultureInfo.InvariantCulture, out double sec0) &&
+                double.TryParse(rows[1].Sec, System.Globalization.NumberStyles.Any,
+                    System.Globalization.CultureInfo.InvariantCulture, out double sec1))
+            {
+                double intervalSec = sec1 - sec0;
+                if (intervalSec > 0)
+                    cmbresinterval.Text = ((int)intervalSec).ToString();
+            }
 
             // Fill the grid — column layout mirrors BtnSave2_Click
             for (int i = 0; i < rows.Count; i++)
