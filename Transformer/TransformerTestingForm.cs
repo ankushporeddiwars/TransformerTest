@@ -2035,23 +2035,26 @@ namespace Transformer
                 else if (dgvNoloadLoss.Rows.Count > 0)
                 {
                     var row = dgvNoloadLoss.Rows[0];
-                    row.Cells[0].Value = noLoadTest.Vms;
-                    row.Cells[1].Value = noLoadTest.VMean;
-                    row.Cells[2].Value = noLoadTest.I1;
-                    row.Cells[3].Value = noLoadTest.I2;
-                    row.Cells[4].Value = noLoadTest.I3;
-                    row.Cells[5].Value = noLoadTest.IAvg;
-                    row.Cells[6].Value = noLoadTest.W1;
-                    row.Cells[7].Value = noLoadTest.W2;
-                    row.Cells[8].Value = noLoadTest.W3;
-                    row.Cells[9].Value = noLoadTest.Losses;
-                    row.Cells[10].Value = noLoadTest.CurrentInput1;
-                    row.Cells[11].Value = noLoadTest.CurrentInput2;
-                    row.Cells[12].Value = noLoadTest.Volts;
-                    row.Cells[13].Value = noLoadTest.Current100Phase1;
-                    row.Cells[14].Value = noLoadTest.Current100Phase2;
-                    row.Cells[15].Value = noLoadTest.Current100Phase3;
-                    row.Cells[16].Value = noLoadTest.PCorr;
+                    int nllCols = row.Cells.Count;
+                    void SetNll(int col, object? val) { if (col < nllCols) row.Cells[col].Value = val; }
+
+                    SetNll(0,  noLoadTest.Vms);
+                    SetNll(1,  noLoadTest.VMean);
+                    SetNll(2,  noLoadTest.I1);
+                    SetNll(3,  noLoadTest.I2);
+                    SetNll(4,  noLoadTest.I3);
+                    SetNll(5,  noLoadTest.IAvg);
+                    SetNll(6,  noLoadTest.W1);
+                    SetNll(7,  noLoadTest.W2);
+                    SetNll(8,  noLoadTest.W3);
+                    SetNll(9,  noLoadTest.Losses);
+                    SetNll(10, noLoadTest.CurrentInput1);
+                    SetNll(11, noLoadTest.CurrentInput2);
+                    SetNll(12, noLoadTest.Volts);
+                    SetNll(13, noLoadTest.Current100Phase1);
+                    SetNll(14, noLoadTest.Current100Phase2);
+                    SetNll(15, noLoadTest.Current100Phase3);
+                    SetNll(16, noLoadTest.PCorr);
                 }
             }
 
