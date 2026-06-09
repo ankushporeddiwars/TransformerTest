@@ -45,27 +45,6 @@ namespace Transformer
             SSTab1 = new TabControl();
             _SSTab1_TabPage0 = new TabPage();
             GrpTempDetails = new GroupBox();
-            GrpChannelSelect = new GroupBox();
-            BtnCancelChannel = new Button();
-            BtnOkChannel = new Button();
-            Cmbch8 = new ComboBox();
-            label54 = new Label();
-            Cmbch6 = new ComboBox();
-            label52 = new Label();
-            Cmbch9 = new ComboBox();
-            Cmbch4 = new ComboBox();
-            Cmbch7 = new ComboBox();
-            label44 = new Label();
-            Cmbch5 = new ComboBox();
-            label55 = new Label();
-            Cmbch2 = new ComboBox();
-            label53 = new Label();
-            Cmbch3 = new ComboBox();
-            label51 = new Label();
-            label40 = new Label();
-            label43 = new Label();
-            Cmbch1 = new ComboBox();
-            label39 = new Label();
             btnUploadImage = new Button();
             chkRemoveImages = new CheckBox();
             panel3 = new Panel();
@@ -178,6 +157,27 @@ namespace Transformer
             TxtTotalPageNo = new TextBox();
             ChkEditPage = new CheckBox();
             panel1 = new Panel();
+            GrpChannelSelect = new GroupBox();
+            BtnCancelChannel = new Button();
+            BtnOkChannel = new Button();
+            Cmbch8 = new ComboBox();
+            label54 = new Label();
+            Cmbch6 = new ComboBox();
+            label52 = new Label();
+            Cmbch9 = new ComboBox();
+            Cmbch4 = new ComboBox();
+            Cmbch7 = new ComboBox();
+            label44 = new Label();
+            Cmbch5 = new ComboBox();
+            label55 = new Label();
+            Cmbch2 = new ComboBox();
+            label53 = new Label();
+            Cmbch3 = new ComboBox();
+            label51 = new Label();
+            label40 = new Label();
+            label43 = new Label();
+            Cmbch1 = new ComboBox();
+            label39 = new Label();
             cmbSerialNumber = new ComboBox();
             label59 = new Label();
             cmbLot = new ComboBox();
@@ -412,7 +412,6 @@ namespace Transformer
             SSTab1.SuspendLayout();
             _SSTab1_TabPage0.SuspendLayout();
             GrpTempDetails.SuspendLayout();
-            GrpChannelSelect.SuspendLayout();
             panel3.SuspendLayout();
             PnlFODetails.SuspendLayout();
             ((System.ComponentModel.ISupportInitialize)DGVFODetails).BeginInit();
@@ -420,6 +419,7 @@ namespace Transformer
             pnlButtons.SuspendLayout();
             panel4.SuspendLayout();
             panel1.SuspendLayout();
+            GrpChannelSelect.SuspendLayout();
             PnlHotLosses.SuspendLayout();
             GrpHotLoss.SuspendLayout();
             panel7.SuspendLayout();
@@ -521,7 +521,6 @@ namespace Transformer
             // 
             // GrpTempDetails
             // 
-            GrpTempDetails.Controls.Add(GrpChannelSelect);
             GrpTempDetails.Controls.Add(btnUploadImage);
             GrpTempDetails.Controls.Add(chkRemoveImages);
             GrpTempDetails.Controls.Add(panel3);
@@ -549,228 +548,6 @@ namespace Transformer
             GrpTempDetails.TabIndex = 11;
             GrpTempDetails.TabStop = false;
             GrpTempDetails.Text = "Temperature (°C)";
-            // 
-            // GrpChannelSelect
-            // 
-            GrpChannelSelect.Controls.Add(BtnCancelChannel);
-            GrpChannelSelect.Controls.Add(BtnOkChannel);
-            GrpChannelSelect.Controls.Add(Cmbch8);
-            GrpChannelSelect.Controls.Add(label54);
-            GrpChannelSelect.Controls.Add(Cmbch6);
-            GrpChannelSelect.Controls.Add(label52);
-            GrpChannelSelect.Controls.Add(Cmbch9);
-            GrpChannelSelect.Controls.Add(Cmbch4);
-            GrpChannelSelect.Controls.Add(Cmbch7);
-            GrpChannelSelect.Controls.Add(label44);
-            GrpChannelSelect.Controls.Add(Cmbch5);
-            GrpChannelSelect.Controls.Add(label55);
-            GrpChannelSelect.Controls.Add(Cmbch2);
-            GrpChannelSelect.Controls.Add(label53);
-            GrpChannelSelect.Controls.Add(Cmbch3);
-            GrpChannelSelect.Controls.Add(label51);
-            GrpChannelSelect.Controls.Add(label40);
-            GrpChannelSelect.Controls.Add(label43);
-            GrpChannelSelect.Controls.Add(Cmbch1);
-            GrpChannelSelect.Controls.Add(label39);
-            GrpChannelSelect.Location = new Point(220, 1);
-            GrpChannelSelect.Margin = new Padding(2, 1, 2, 1);
-            GrpChannelSelect.Name = "GrpChannelSelect";
-            GrpChannelSelect.Padding = new Padding(2, 1, 2, 1);
-            GrpChannelSelect.Size = new Size(302, 245);
-            GrpChannelSelect.TabIndex = 3;
-            GrpChannelSelect.TabStop = false;
-            GrpChannelSelect.Text = "Channel Selection";
-            GrpChannelSelect.Visible = false;
-            // 
-            // BtnCancelChannel
-            // 
-            BtnCancelChannel.Location = new Point(94, 197);
-            BtnCancelChannel.Name = "BtnCancelChannel";
-            BtnCancelChannel.Size = new Size(53, 30);
-            BtnCancelChannel.TabIndex = 0;
-            BtnCancelChannel.Text = "Cancel";
-            BtnCancelChannel.UseVisualStyleBackColor = true;
-            // 
-            // BtnOkChannel
-            // 
-            BtnOkChannel.Anchor = AnchorStyles.Top | AnchorStyles.Right;
-            BtnOkChannel.Location = new Point(170, 197);
-            BtnOkChannel.Name = "BtnOkChannel";
-            BtnOkChannel.Size = new Size(53, 30);
-            BtnOkChannel.TabIndex = 6;
-            BtnOkChannel.Text = "OK";
-            BtnOkChannel.UseVisualStyleBackColor = true;
-            // 
-            // Cmbch8
-            // 
-            Cmbch8.DropDownStyle = ComboBoxStyle.DropDownList;
-            Cmbch8.FormattingEnabled = true;
-            Cmbch8.Items.AddRange(new object[] { "CH1", "CH2", "CH3", "CH4", "CH5", "CH6", "CH7", "CH8", "CH9", "CH10", "CH11", "CH12", "CH13", "CH14", "CH15", "CH16" });
-            Cmbch8.Location = new Point(214, 108);
-            Cmbch8.Name = "Cmbch8";
-            Cmbch8.Size = new Size(45, 23);
-            Cmbch8.TabIndex = 1;
-            // 
-            // label54
-            // 
-            label54.AutoSize = true;
-            label54.Location = new Point(175, 108);
-            label54.Name = "label54";
-            label54.Size = new Size(30, 15);
-            label54.TabIndex = 0;
-            label54.Text = "I/O2";
-            // 
-            // Cmbch6
-            // 
-            Cmbch6.DropDownStyle = ComboBoxStyle.DropDownList;
-            Cmbch6.FormattingEnabled = true;
-            Cmbch6.Items.AddRange(new object[] { "CH1", "CH2", "CH3", "CH4", "CH5", "CH6", "CH7", "CH8", "CH9", "CH10", "CH11", "CH12", "CH13", "CH14", "CH15", "CH16" });
-            Cmbch6.Location = new Point(214, 80);
-            Cmbch6.Name = "Cmbch6";
-            Cmbch6.Size = new Size(45, 23);
-            Cmbch6.TabIndex = 1;
-            // 
-            // label52
-            // 
-            label52.AutoSize = true;
-            label52.Location = new Point(175, 81);
-            label52.Name = "label52";
-            label52.Size = new Size(30, 15);
-            label52.TabIndex = 0;
-            label52.Text = "I/O1";
-            // 
-            // Cmbch9
-            // 
-            Cmbch9.DropDownStyle = ComboBoxStyle.DropDownList;
-            Cmbch9.FormattingEnabled = true;
-            Cmbch9.Items.AddRange(new object[] { "CH1", "CH2", "CH3", "CH4", "CH5", "CH6", "CH7", "CH8", "CH9", "CH10", "CH11", "CH12", "CH13", "CH14", "CH15", "CH16" });
-            Cmbch9.Location = new Point(88, 134);
-            Cmbch9.Name = "Cmbch9";
-            Cmbch9.Size = new Size(45, 23);
-            Cmbch9.TabIndex = 1;
-            // 
-            // Cmbch4
-            // 
-            Cmbch4.DropDownStyle = ComboBoxStyle.DropDownList;
-            Cmbch4.FormattingEnabled = true;
-            Cmbch4.Items.AddRange(new object[] { "CH1", "CH2", "CH3", "CH4", "CH5", "CH6", "CH7", "CH8", "CH9", "CH10", "CH11", "CH12", "CH13", "CH14", "CH15", "CH16" });
-            Cmbch4.Location = new Point(214, 52);
-            Cmbch4.Name = "Cmbch4";
-            Cmbch4.Size = new Size(45, 23);
-            Cmbch4.TabIndex = 1;
-            // 
-            // Cmbch7
-            // 
-            Cmbch7.DropDownStyle = ComboBoxStyle.DropDownList;
-            Cmbch7.FormattingEnabled = true;
-            Cmbch7.Items.AddRange(new object[] { "CH1", "CH2", "CH3", "CH4", "CH5", "CH6", "CH7", "CH8", "CH9", "CH10", "CH11", "CH12", "CH13", "CH14", "CH15", "CH16" });
-            Cmbch7.Location = new Point(88, 106);
-            Cmbch7.Name = "Cmbch7";
-            Cmbch7.Size = new Size(45, 23);
-            Cmbch7.TabIndex = 1;
-            // 
-            // label44
-            // 
-            label44.AutoSize = true;
-            label44.Location = new Point(175, 51);
-            label44.Name = "label44";
-            label44.Size = new Size(20, 15);
-            label44.TabIndex = 0;
-            label44.Text = "T4";
-            // 
-            // Cmbch5
-            // 
-            Cmbch5.DropDownStyle = ComboBoxStyle.DropDownList;
-            Cmbch5.FormattingEnabled = true;
-            Cmbch5.Items.AddRange(new object[] { "CH1", "CH2", "CH3", "CH4", "CH5", "CH6", "CH7", "CH8", "CH9", "CH10", "CH11", "CH12", "CH13", "CH14", "CH15", "CH16" });
-            Cmbch5.Location = new Point(88, 78);
-            Cmbch5.Name = "Cmbch5";
-            Cmbch5.Size = new Size(45, 23);
-            Cmbch5.TabIndex = 1;
-            // 
-            // label55
-            // 
-            label55.AutoSize = true;
-            label55.Location = new Point(53, 136);
-            label55.Name = "label55";
-            label55.Size = new Size(27, 15);
-            label55.TabIndex = 0;
-            label55.Text = "I/L2";
-            // 
-            // Cmbch2
-            // 
-            Cmbch2.DropDownStyle = ComboBoxStyle.DropDownList;
-            Cmbch2.FormattingEnabled = true;
-            Cmbch2.Items.AddRange(new object[] { "CH1", "CH2", "CH3", "CH4", "CH5", "CH6", "CH7", "CH8", "CH9", "CH10", "CH11", "CH12", "CH13", "CH14", "CH15", "CH16", "CH1", "CH2", "CH3", "CH4", "CH5", "CH6", "CH7", "CH8", "CH9", "CH10", "CH11", "CH12", "CH13", "CH14", "CH15", "CH16" });
-            Cmbch2.Location = new Point(214, 23);
-            Cmbch2.Name = "Cmbch2";
-            Cmbch2.Size = new Size(45, 23);
-            Cmbch2.TabIndex = 1;
-            // 
-            // label53
-            // 
-            label53.AutoSize = true;
-            label53.Location = new Point(53, 107);
-            label53.Name = "label53";
-            label53.Size = new Size(27, 15);
-            label53.TabIndex = 0;
-            label53.Text = "I/L1";
-            // 
-            // Cmbch3
-            // 
-            Cmbch3.DropDownStyle = ComboBoxStyle.DropDownList;
-            Cmbch3.FormattingEnabled = true;
-            Cmbch3.Items.AddRange(new object[] { "CH1", "CH2", "CH3", "CH4", "CH5", "CH6", "CH7", "CH8", "CH9", "CH10", "CH11", "CH12", "CH13", "CH14", "CH15", "CH16", "CH1", "CH2", "CH3", "CH4", "CH5", "CH6", "CH7", "CH8", "CH9", "CH10", "CH11", "CH12", "CH13", "CH14", "CH15", "CH16" });
-            Cmbch3.Location = new Point(88, 51);
-            Cmbch3.Name = "Cmbch3";
-            Cmbch3.Size = new Size(45, 23);
-            Cmbch3.TabIndex = 1;
-            // 
-            // label51
-            // 
-            label51.AutoSize = true;
-            label51.Location = new Point(53, 80);
-            label51.Name = "label51";
-            label51.Size = new Size(19, 15);
-            label51.TabIndex = 0;
-            label51.Text = "Ty";
-            // 
-            // label40
-            // 
-            label40.AutoSize = true;
-            label40.Location = new Point(175, 25);
-            label40.Name = "label40";
-            label40.Size = new Size(20, 15);
-            label40.TabIndex = 0;
-            label40.Text = "T2";
-            // 
-            // label43
-            // 
-            label43.AutoSize = true;
-            label43.Location = new Point(52, 51);
-            label43.Name = "label43";
-            label43.Size = new Size(20, 15);
-            label43.TabIndex = 0;
-            label43.Text = "T3";
-            // 
-            // Cmbch1
-            // 
-            Cmbch1.DropDownStyle = ComboBoxStyle.DropDownList;
-            Cmbch1.FormattingEnabled = true;
-            Cmbch1.Items.AddRange(new object[] { "CH1", "CH2", "CH3", "CH4", "CH5", "CH6", "CH7", "CH8", "CH9", "CH10", "CH11", "CH12", "CH13", "CH14", "CH15", "CH16", "CH1", "CH2", "CH3", "CH4", "CH5", "CH6", "CH7", "CH8", "CH9", "CH10", "CH11", "CH12", "CH13", "CH14", "CH15", "CH16" });
-            Cmbch1.Location = new Point(88, 23);
-            Cmbch1.Name = "Cmbch1";
-            Cmbch1.Size = new Size(45, 23);
-            Cmbch1.TabIndex = 1;
-            // 
-            // label39
-            // 
-            label39.AutoSize = true;
-            label39.Location = new Point(52, 24);
-            label39.Name = "label39";
-            label39.Size = new Size(20, 15);
-            label39.TabIndex = 0;
-            label39.Text = "T1";
             // 
             // btnUploadImage
             // 
@@ -1724,6 +1501,7 @@ namespace Transformer
             // 
             // panel1
             // 
+            panel1.Controls.Add(GrpChannelSelect);
             panel1.Controls.Add(cmbSerialNumber);
             panel1.Controls.Add(label59);
             panel1.Controls.Add(cmbLot);
@@ -1803,6 +1581,228 @@ namespace Transformer
             panel1.Name = "panel1";
             panel1.Size = new Size(1266, 221);
             panel1.TabIndex = 10;
+            // 
+            // GrpChannelSelect
+            // 
+            GrpChannelSelect.Controls.Add(BtnCancelChannel);
+            GrpChannelSelect.Controls.Add(BtnOkChannel);
+            GrpChannelSelect.Controls.Add(Cmbch8);
+            GrpChannelSelect.Controls.Add(label54);
+            GrpChannelSelect.Controls.Add(Cmbch6);
+            GrpChannelSelect.Controls.Add(label52);
+            GrpChannelSelect.Controls.Add(Cmbch9);
+            GrpChannelSelect.Controls.Add(Cmbch4);
+            GrpChannelSelect.Controls.Add(Cmbch7);
+            GrpChannelSelect.Controls.Add(label44);
+            GrpChannelSelect.Controls.Add(Cmbch5);
+            GrpChannelSelect.Controls.Add(label55);
+            GrpChannelSelect.Controls.Add(Cmbch2);
+            GrpChannelSelect.Controls.Add(label53);
+            GrpChannelSelect.Controls.Add(Cmbch3);
+            GrpChannelSelect.Controls.Add(label51);
+            GrpChannelSelect.Controls.Add(label40);
+            GrpChannelSelect.Controls.Add(label43);
+            GrpChannelSelect.Controls.Add(Cmbch1);
+            GrpChannelSelect.Controls.Add(label39);
+            GrpChannelSelect.Location = new Point(372, 9);
+            GrpChannelSelect.Margin = new Padding(2, 1, 2, 1);
+            GrpChannelSelect.Name = "GrpChannelSelect";
+            GrpChannelSelect.Padding = new Padding(2, 1, 2, 1);
+            GrpChannelSelect.Size = new Size(302, 245);
+            GrpChannelSelect.TabIndex = 3;
+            GrpChannelSelect.TabStop = false;
+            GrpChannelSelect.Text = "Channel Selection";
+            GrpChannelSelect.Visible = false;
+            // 
+            // BtnCancelChannel
+            // 
+            BtnCancelChannel.Location = new Point(94, 177);
+            BtnCancelChannel.Name = "BtnCancelChannel";
+            BtnCancelChannel.Size = new Size(53, 30);
+            BtnCancelChannel.TabIndex = 0;
+            BtnCancelChannel.Text = "Cancel";
+            BtnCancelChannel.UseVisualStyleBackColor = true;
+            // 
+            // BtnOkChannel
+            // 
+            BtnOkChannel.Anchor = AnchorStyles.Top | AnchorStyles.Right;
+            BtnOkChannel.Location = new Point(170, 177);
+            BtnOkChannel.Name = "BtnOkChannel";
+            BtnOkChannel.Size = new Size(53, 30);
+            BtnOkChannel.TabIndex = 6;
+            BtnOkChannel.Text = "OK";
+            BtnOkChannel.UseVisualStyleBackColor = true;
+            // 
+            // Cmbch8
+            // 
+            Cmbch8.DropDownStyle = ComboBoxStyle.DropDownList;
+            Cmbch8.FormattingEnabled = true;
+            Cmbch8.Items.AddRange(new object[] { "CH1", "CH2", "CH3", "CH4", "CH5", "CH6", "CH7", "CH8", "CH9", "CH10", "CH11", "CH12", "CH13", "CH14", "CH15", "CH16" });
+            Cmbch8.Location = new Point(214, 108);
+            Cmbch8.Name = "Cmbch8";
+            Cmbch8.Size = new Size(45, 23);
+            Cmbch8.TabIndex = 1;
+            // 
+            // label54
+            // 
+            label54.AutoSize = true;
+            label54.Location = new Point(175, 108);
+            label54.Name = "label54";
+            label54.Size = new Size(30, 15);
+            label54.TabIndex = 0;
+            label54.Text = "I/O2";
+            // 
+            // Cmbch6
+            // 
+            Cmbch6.DropDownStyle = ComboBoxStyle.DropDownList;
+            Cmbch6.FormattingEnabled = true;
+            Cmbch6.Items.AddRange(new object[] { "CH1", "CH2", "CH3", "CH4", "CH5", "CH6", "CH7", "CH8", "CH9", "CH10", "CH11", "CH12", "CH13", "CH14", "CH15", "CH16" });
+            Cmbch6.Location = new Point(214, 80);
+            Cmbch6.Name = "Cmbch6";
+            Cmbch6.Size = new Size(45, 23);
+            Cmbch6.TabIndex = 1;
+            // 
+            // label52
+            // 
+            label52.AutoSize = true;
+            label52.Location = new Point(175, 81);
+            label52.Name = "label52";
+            label52.Size = new Size(30, 15);
+            label52.TabIndex = 0;
+            label52.Text = "I/O1";
+            // 
+            // Cmbch9
+            // 
+            Cmbch9.DropDownStyle = ComboBoxStyle.DropDownList;
+            Cmbch9.FormattingEnabled = true;
+            Cmbch9.Items.AddRange(new object[] { "CH1", "CH2", "CH3", "CH4", "CH5", "CH6", "CH7", "CH8", "CH9", "CH10", "CH11", "CH12", "CH13", "CH14", "CH15", "CH16" });
+            Cmbch9.Location = new Point(88, 134);
+            Cmbch9.Name = "Cmbch9";
+            Cmbch9.Size = new Size(45, 23);
+            Cmbch9.TabIndex = 1;
+            // 
+            // Cmbch4
+            // 
+            Cmbch4.DropDownStyle = ComboBoxStyle.DropDownList;
+            Cmbch4.FormattingEnabled = true;
+            Cmbch4.Items.AddRange(new object[] { "CH1", "CH2", "CH3", "CH4", "CH5", "CH6", "CH7", "CH8", "CH9", "CH10", "CH11", "CH12", "CH13", "CH14", "CH15", "CH16" });
+            Cmbch4.Location = new Point(214, 52);
+            Cmbch4.Name = "Cmbch4";
+            Cmbch4.Size = new Size(45, 23);
+            Cmbch4.TabIndex = 1;
+            // 
+            // Cmbch7
+            // 
+            Cmbch7.DropDownStyle = ComboBoxStyle.DropDownList;
+            Cmbch7.FormattingEnabled = true;
+            Cmbch7.Items.AddRange(new object[] { "CH1", "CH2", "CH3", "CH4", "CH5", "CH6", "CH7", "CH8", "CH9", "CH10", "CH11", "CH12", "CH13", "CH14", "CH15", "CH16" });
+            Cmbch7.Location = new Point(88, 106);
+            Cmbch7.Name = "Cmbch7";
+            Cmbch7.Size = new Size(45, 23);
+            Cmbch7.TabIndex = 1;
+            // 
+            // label44
+            // 
+            label44.AutoSize = true;
+            label44.Location = new Point(175, 51);
+            label44.Name = "label44";
+            label44.Size = new Size(20, 15);
+            label44.TabIndex = 0;
+            label44.Text = "T4";
+            // 
+            // Cmbch5
+            // 
+            Cmbch5.DropDownStyle = ComboBoxStyle.DropDownList;
+            Cmbch5.FormattingEnabled = true;
+            Cmbch5.Items.AddRange(new object[] { "CH1", "CH2", "CH3", "CH4", "CH5", "CH6", "CH7", "CH8", "CH9", "CH10", "CH11", "CH12", "CH13", "CH14", "CH15", "CH16" });
+            Cmbch5.Location = new Point(88, 78);
+            Cmbch5.Name = "Cmbch5";
+            Cmbch5.Size = new Size(45, 23);
+            Cmbch5.TabIndex = 1;
+            // 
+            // label55
+            // 
+            label55.AutoSize = true;
+            label55.Location = new Point(53, 136);
+            label55.Name = "label55";
+            label55.Size = new Size(27, 15);
+            label55.TabIndex = 0;
+            label55.Text = "I/L2";
+            // 
+            // Cmbch2
+            // 
+            Cmbch2.DropDownStyle = ComboBoxStyle.DropDownList;
+            Cmbch2.FormattingEnabled = true;
+            Cmbch2.Items.AddRange(new object[] { "CH1", "CH2", "CH3", "CH4", "CH5", "CH6", "CH7", "CH8", "CH9", "CH10", "CH11", "CH12", "CH13", "CH14", "CH15", "CH16", "CH1", "CH2", "CH3", "CH4", "CH5", "CH6", "CH7", "CH8", "CH9", "CH10", "CH11", "CH12", "CH13", "CH14", "CH15", "CH16" });
+            Cmbch2.Location = new Point(214, 23);
+            Cmbch2.Name = "Cmbch2";
+            Cmbch2.Size = new Size(45, 23);
+            Cmbch2.TabIndex = 1;
+            // 
+            // label53
+            // 
+            label53.AutoSize = true;
+            label53.Location = new Point(53, 107);
+            label53.Name = "label53";
+            label53.Size = new Size(27, 15);
+            label53.TabIndex = 0;
+            label53.Text = "I/L1";
+            // 
+            // Cmbch3
+            // 
+            Cmbch3.DropDownStyle = ComboBoxStyle.DropDownList;
+            Cmbch3.FormattingEnabled = true;
+            Cmbch3.Items.AddRange(new object[] { "CH1", "CH2", "CH3", "CH4", "CH5", "CH6", "CH7", "CH8", "CH9", "CH10", "CH11", "CH12", "CH13", "CH14", "CH15", "CH16", "CH1", "CH2", "CH3", "CH4", "CH5", "CH6", "CH7", "CH8", "CH9", "CH10", "CH11", "CH12", "CH13", "CH14", "CH15", "CH16" });
+            Cmbch3.Location = new Point(88, 51);
+            Cmbch3.Name = "Cmbch3";
+            Cmbch3.Size = new Size(45, 23);
+            Cmbch3.TabIndex = 1;
+            // 
+            // label51
+            // 
+            label51.AutoSize = true;
+            label51.Location = new Point(53, 80);
+            label51.Name = "label51";
+            label51.Size = new Size(19, 15);
+            label51.TabIndex = 0;
+            label51.Text = "Ty";
+            // 
+            // label40
+            // 
+            label40.AutoSize = true;
+            label40.Location = new Point(175, 25);
+            label40.Name = "label40";
+            label40.Size = new Size(20, 15);
+            label40.TabIndex = 0;
+            label40.Text = "T2";
+            // 
+            // label43
+            // 
+            label43.AutoSize = true;
+            label43.Location = new Point(52, 51);
+            label43.Name = "label43";
+            label43.Size = new Size(20, 15);
+            label43.TabIndex = 0;
+            label43.Text = "T3";
+            // 
+            // Cmbch1
+            // 
+            Cmbch1.DropDownStyle = ComboBoxStyle.DropDownList;
+            Cmbch1.FormattingEnabled = true;
+            Cmbch1.Items.AddRange(new object[] { "CH1", "CH2", "CH3", "CH4", "CH5", "CH6", "CH7", "CH8", "CH9", "CH10", "CH11", "CH12", "CH13", "CH14", "CH15", "CH16", "CH1", "CH2", "CH3", "CH4", "CH5", "CH6", "CH7", "CH8", "CH9", "CH10", "CH11", "CH12", "CH13", "CH14", "CH15", "CH16" });
+            Cmbch1.Location = new Point(88, 23);
+            Cmbch1.Name = "Cmbch1";
+            Cmbch1.Size = new Size(45, 23);
+            Cmbch1.TabIndex = 1;
+            // 
+            // label39
+            // 
+            label39.AutoSize = true;
+            label39.Location = new Point(52, 24);
+            label39.Name = "label39";
+            label39.Size = new Size(20, 15);
+            label39.TabIndex = 0;
+            label39.Text = "T1";
             // 
             // cmbSerialNumber
             // 
@@ -2334,9 +2334,9 @@ namespace Transformer
             // 
             // BtnSelectChannel
             // 
-            BtnSelectChannel.Location = new Point(760, 167);
+            BtnSelectChannel.Location = new Point(788, 179);
             BtnSelectChannel.Name = "BtnSelectChannel";
-            BtnSelectChannel.Size = new Size(61, 39);
+            BtnSelectChannel.Size = new Size(121, 27);
             BtnSelectChannel.TabIndex = 0;
             BtnSelectChannel.Text = "Select Channels";
             BtnSelectChannel.UseVisualStyleBackColor = true;
@@ -2362,9 +2362,9 @@ namespace Transformer
             // 
             // BtnInstrument
             // 
-            BtnInstrument.Location = new Point(673, 167);
+            BtnInstrument.Location = new Point(679, 179);
             BtnInstrument.Name = "BtnInstrument";
-            BtnInstrument.Size = new Size(78, 39);
+            BtnInstrument.Size = new Size(94, 27);
             BtnInstrument.TabIndex = 0;
             BtnInstrument.Text = "Instrument";
             BtnInstrument.UseVisualStyleBackColor = true;
@@ -2373,7 +2373,7 @@ namespace Transformer
             // TxtCB
             // 
             TxtCB.BackColor = SystemColors.Window;
-            TxtCB.Location = new Point(1027, 187);
+            TxtCB.Location = new Point(1179, 183);
             TxtCB.Name = "TxtCB";
             TxtCB.ReadOnly = true;
             TxtCB.Size = new Size(52, 23);
@@ -2382,7 +2382,7 @@ namespace Transformer
             // txtMB
             // 
             txtMB.BackColor = SystemColors.Window;
-            txtMB.Location = new Point(1027, 164);
+            txtMB.Location = new Point(1027, 186);
             txtMB.Name = "txtMB";
             txtMB.ReadOnly = true;
             txtMB.Size = new Size(52, 23);
@@ -2391,7 +2391,7 @@ namespace Transformer
             // txtfiber
             // 
             txtfiber.BackColor = SystemColors.Window;
-            txtfiber.Location = new Point(1027, 141);
+            txtfiber.Location = new Point(1027, 163);
             txtfiber.Name = "txtfiber";
             txtfiber.ReadOnly = true;
             txtfiber.Size = new Size(52, 23);
@@ -2400,7 +2400,7 @@ namespace Transformer
             // TxtWti
             // 
             TxtWti.BackColor = SystemColors.Window;
-            TxtWti.Location = new Point(1027, 119);
+            TxtWti.Location = new Point(1027, 141);
             TxtWti.Name = "TxtWti";
             TxtWti.ReadOnly = true;
             TxtWti.Size = new Size(52, 23);
@@ -2418,7 +2418,7 @@ namespace Transformer
             // TxtFactor
             // 
             TxtFactor.BackColor = SystemColors.Window;
-            TxtFactor.Location = new Point(1027, 76);
+            TxtFactor.Location = new Point(1027, 71);
             TxtFactor.Name = "TxtFactor";
             TxtFactor.ReadOnly = true;
             TxtFactor.Size = new Size(52, 23);
@@ -2426,9 +2426,9 @@ namespace Transformer
             // 
             // BtnLog1
             // 
-            BtnLog1.Location = new Point(602, 167);
+            BtnLog1.Location = new Point(602, 179);
             BtnLog1.Name = "BtnLog1";
-            BtnLog1.Size = new Size(61, 39);
+            BtnLog1.Size = new Size(67, 27);
             BtnLog1.TabIndex = 0;
             BtnLog1.Text = "Log";
             BtnLog1.UseVisualStyleBackColor = true;
@@ -2436,9 +2436,9 @@ namespace Transformer
             // 
             // BtnAcquire1
             // 
-            BtnAcquire1.Location = new Point(529, 167);
+            BtnAcquire1.Location = new Point(506, 178);
             BtnAcquire1.Name = "BtnAcquire1";
-            BtnAcquire1.Size = new Size(61, 39);
+            BtnAcquire1.Size = new Size(81, 28);
             BtnAcquire1.TabIndex = 0;
             BtnAcquire1.Text = "Aquire";
             BtnAcquire1.UseVisualStyleBackColor = true;
@@ -2474,7 +2474,7 @@ namespace Transformer
             // ChkCB
             // 
             ChkCB.AutoSize = true;
-            ChkCB.Location = new Point(933, 188);
+            ChkCB.Location = new Point(1117, 184);
             ChkCB.Name = "ChkCB";
             ChkCB.Size = new Size(41, 19);
             ChkCB.TabIndex = 6;
@@ -2504,7 +2504,7 @@ namespace Transformer
             // ChkMB
             // 
             ChkMB.AutoSize = true;
-            ChkMB.Location = new Point(933, 165);
+            ChkMB.Location = new Point(933, 187);
             ChkMB.Name = "ChkMB";
             ChkMB.Size = new Size(44, 19);
             ChkMB.TabIndex = 6;
@@ -2524,7 +2524,7 @@ namespace Transformer
             // ChkFiber
             // 
             ChkFiber.AutoSize = true;
-            ChkFiber.Location = new Point(933, 142);
+            ChkFiber.Location = new Point(933, 164);
             ChkFiber.Name = "ChkFiber";
             ChkFiber.Size = new Size(84, 19);
             ChkFiber.TabIndex = 6;
@@ -2544,7 +2544,7 @@ namespace Transformer
             // ChkCooler
             // 
             ChkCooler.AutoSize = true;
-            ChkCooler.Location = new Point(933, 100);
+            ChkCooler.Location = new Point(933, 98);
             ChkCooler.Name = "ChkCooler";
             ChkCooler.Size = new Size(61, 19);
             ChkCooler.TabIndex = 6;
@@ -2554,7 +2554,7 @@ namespace Transformer
             // chkauto
             // 
             chkauto.AutoSize = true;
-            chkauto.Location = new Point(1117, 76);
+            chkauto.Location = new Point(933, 121);
             chkauto.Name = "chkauto";
             chkauto.Size = new Size(52, 19);
             chkauto.TabIndex = 6;
@@ -2564,7 +2564,7 @@ namespace Transformer
             // Chkwti
             // 
             Chkwti.AutoSize = true;
-            Chkwti.Location = new Point(933, 120);
+            Chkwti.Location = new Point(933, 142);
             Chkwti.Name = "Chkwti";
             Chkwti.Size = new Size(70, 19);
             Chkwti.TabIndex = 6;
@@ -2575,7 +2575,7 @@ namespace Transformer
             // ChkFactor
             // 
             ChkFactor.AutoSize = true;
-            ChkFactor.Location = new Point(933, 77);
+            ChkFactor.Location = new Point(933, 72);
             ChkFactor.Name = "ChkFactor";
             ChkFactor.Size = new Size(80, 19);
             ChkFactor.TabIndex = 6;
@@ -2930,7 +2930,7 @@ namespace Transformer
             PnlRated.Controls.Add(label28);
             PnlRated.Controls.Add(Cmbratedvtg1d);
             PnlRated.Controls.Add(label26);
-            PnlRated.Location = new Point(619, 98);
+            PnlRated.Location = new Point(423, 69);
             PnlRated.Margin = new Padding(2, 1, 2, 1);
             PnlRated.Name = "PnlRated";
             PnlRated.Size = new Size(474, 86);
@@ -3110,6 +3110,7 @@ namespace Transformer
             // 
             // PnlAutoWind
             // 
+            PnlAutoWind.BorderStyle = BorderStyle.FixedSingle;
             PnlAutoWind.Controls.Add(pnlHVLVConnection);
             PnlAutoWind.Controls.Add(LblCurr);
             PnlAutoWind.Controls.Add(CmbCurrent);
@@ -3117,10 +3118,10 @@ namespace Transformer
             PnlAutoWind.Controls.Add(BtnOkAutoWind);
             PnlAutoWind.Controls.Add(BtnCancelAutoWind);
             PnlAutoWind.Controls.Add(LblPnlAutoWind);
-            PnlAutoWind.Location = new Point(217, 259);
+            PnlAutoWind.Location = new Point(217, 215);
             PnlAutoWind.Margin = new Padding(2, 1, 2, 1);
             PnlAutoWind.Name = "PnlAutoWind";
-            PnlAutoWind.Size = new Size(441, 161);
+            PnlAutoWind.Size = new Size(441, 174);
             PnlAutoWind.TabIndex = 11;
             PnlAutoWind.Visible = false;
             // 
@@ -3175,7 +3176,6 @@ namespace Transformer
             // 
             // LblCurr
             // 
-            LblCurr.AutoSize = true;
             LblCurr.Location = new Point(46, 29);
             LblCurr.Name = "LblCurr";
             LblCurr.Size = new Size(47, 15);
@@ -3193,16 +3193,17 @@ namespace Transformer
             // 
             // PnlMotwane
             // 
+            PnlMotwane.BorderStyle = BorderStyle.FixedSingle;
             PnlMotwane.Controls.Add(RdoTwoCh);
             PnlMotwane.Controls.Add(RdoSingleCh);
             PnlMotwane.Controls.Add(CmbResCH2);
             PnlMotwane.Controls.Add(label31);
             PnlMotwane.Controls.Add(CmbResCh1);
             PnlMotwane.Controls.Add(label30);
-            PnlMotwane.Location = new Point(21, 65);
+            PnlMotwane.Location = new Point(21, 62);
             PnlMotwane.Margin = new Padding(2, 1, 2, 1);
             PnlMotwane.Name = "PnlMotwane";
-            PnlMotwane.Size = new Size(398, 55);
+            PnlMotwane.Size = new Size(398, 64);
             PnlMotwane.TabIndex = 4;
             // 
             // RdoTwoCh
@@ -3233,15 +3234,14 @@ namespace Transformer
             // 
             CmbResCH2.DropDownStyle = ComboBoxStyle.DropDownList;
             CmbResCH2.FormattingEnabled = true;
-            CmbResCH2.Location = new Point(277, 25);
+            CmbResCH2.Location = new Point(277, 31);
             CmbResCH2.Name = "CmbResCH2";
-            CmbResCH2.Size = new Size(77, 23);
+            CmbResCH2.Size = new Size(107, 23);
             CmbResCH2.TabIndex = 9;
             // 
             // label31
             // 
-            label31.AutoSize = true;
-            label31.Location = new Point(239, 25);
+            label31.Location = new Point(232, 34);
             label31.Name = "label31";
             label31.Size = new Size(30, 15);
             label31.TabIndex = 2;
@@ -3251,15 +3251,14 @@ namespace Transformer
             // 
             CmbResCh1.DropDownStyle = ComboBoxStyle.DropDownList;
             CmbResCh1.FormattingEnabled = true;
-            CmbResCh1.Location = new Point(60, 24);
+            CmbResCh1.Location = new Point(66, 30);
             CmbResCh1.Name = "CmbResCh1";
-            CmbResCh1.Size = new Size(77, 23);
+            CmbResCh1.Size = new Size(107, 23);
             CmbResCh1.TabIndex = 9;
             // 
             // label30
             // 
-            label30.AutoSize = true;
-            label30.Location = new Point(22, 28);
+            label30.Location = new Point(22, 34);
             label30.Name = "label30";
             label30.Size = new Size(30, 15);
             label30.TabIndex = 2;
@@ -3267,7 +3266,7 @@ namespace Transformer
             // 
             // BtnOkAutoWind
             // 
-            BtnOkAutoWind.Location = new Point(213, 134);
+            BtnOkAutoWind.Location = new Point(216, 140);
             BtnOkAutoWind.Name = "BtnOkAutoWind";
             BtnOkAutoWind.Size = new Size(93, 24);
             BtnOkAutoWind.TabIndex = 0;
@@ -3276,7 +3275,7 @@ namespace Transformer
             // 
             // BtnCancelAutoWind
             // 
-            BtnCancelAutoWind.Location = new Point(108, 134);
+            BtnCancelAutoWind.Location = new Point(111, 140);
             BtnCancelAutoWind.Name = "BtnCancelAutoWind";
             BtnCancelAutoWind.Size = new Size(94, 24);
             BtnCancelAutoWind.TabIndex = 0;
@@ -3307,95 +3306,95 @@ namespace Transformer
             panel5.Controls.Add(BtnPrint2);
             panel5.Location = new Point(86, 555);
             panel5.Name = "panel5";
-            panel5.Size = new Size(932, 36);
+            panel5.Size = new Size(932, 50);
             panel5.TabIndex = 26;
             // 
             // BtnBack2
             // 
-            BtnBack2.Location = new Point(3, 5);
+            BtnBack2.Location = new Point(5, 11);
             BtnBack2.Name = "BtnBack2";
-            BtnBack2.Size = new Size(75, 23);
+            BtnBack2.Size = new Size(75, 26);
             BtnBack2.TabIndex = 0;
             BtnBack2.Text = "Back";
             BtnBack2.UseVisualStyleBackColor = true;
             // 
             // BtnDelRow2
             // 
-            BtnDelRow2.Location = new Point(335, 5);
+            BtnDelRow2.Location = new Point(337, 11);
             BtnDelRow2.Name = "BtnDelRow2";
-            BtnDelRow2.Size = new Size(75, 23);
+            BtnDelRow2.Size = new Size(75, 26);
             BtnDelRow2.TabIndex = 0;
             BtnDelRow2.Text = "Del Row";
             BtnDelRow2.UseVisualStyleBackColor = true;
             // 
             // BtnAddRow2
             // 
-            BtnAddRow2.Location = new Point(248, 5);
+            BtnAddRow2.Location = new Point(250, 11);
             BtnAddRow2.Name = "BtnAddRow2";
-            BtnAddRow2.Size = new Size(75, 23);
+            BtnAddRow2.Size = new Size(75, 26);
             BtnAddRow2.TabIndex = 0;
             BtnAddRow2.Text = "Add Row";
             BtnAddRow2.UseVisualStyleBackColor = true;
             // 
             // BtnExtraPolate
             // 
-            BtnExtraPolate.Location = new Point(433, 5);
+            BtnExtraPolate.Location = new Point(435, 11);
             BtnExtraPolate.Name = "BtnExtraPolate";
-            BtnExtraPolate.Size = new Size(88, 23);
+            BtnExtraPolate.Size = new Size(88, 26);
             BtnExtraPolate.TabIndex = 2;
             BtnExtraPolate.Text = "Extrapolate";
             BtnExtraPolate.UseVisualStyleBackColor = true;
             // 
             // BtnLog2
             // 
-            BtnLog2.Location = new Point(800, 5);
+            BtnLog2.Location = new Point(802, 11);
             BtnLog2.Name = "BtnLog2";
-            BtnLog2.Size = new Size(75, 23);
+            BtnLog2.Size = new Size(75, 26);
             BtnLog2.TabIndex = 3;
             BtnLog2.Text = "Log";
             BtnLog2.UseVisualStyleBackColor = true;
             // 
             // BtnAcquire2
             // 
-            BtnAcquire2.Location = new Point(710, 5);
+            BtnAcquire2.Location = new Point(712, 11);
             BtnAcquire2.Name = "BtnAcquire2";
-            BtnAcquire2.Size = new Size(75, 23);
+            BtnAcquire2.Size = new Size(75, 26);
             BtnAcquire2.TabIndex = 3;
             BtnAcquire2.Text = "Aquire";
             BtnAcquire2.UseVisualStyleBackColor = true;
             // 
             // BtnResetGraph2
             // 
-            BtnResetGraph2.Location = new Point(611, 5);
+            BtnResetGraph2.Location = new Point(613, 11);
             BtnResetGraph2.Name = "BtnResetGraph2";
-            BtnResetGraph2.Size = new Size(84, 23);
+            BtnResetGraph2.Size = new Size(84, 26);
             BtnResetGraph2.TabIndex = 3;
             BtnResetGraph2.Text = "Rese&t Graph";
             BtnResetGraph2.UseVisualStyleBackColor = true;
             // 
             // BtnGraph2
             // 
-            BtnGraph2.Location = new Point(527, 5);
+            BtnGraph2.Location = new Point(529, 11);
             BtnGraph2.Name = "BtnGraph2";
-            BtnGraph2.Size = new Size(75, 23);
+            BtnGraph2.Size = new Size(75, 26);
             BtnGraph2.TabIndex = 3;
             BtnGraph2.Text = "&Graph";
             BtnGraph2.UseVisualStyleBackColor = true;
             // 
             // BtnSave2
             // 
-            BtnSave2.Location = new Point(85, 5);
+            BtnSave2.Location = new Point(87, 11);
             BtnSave2.Name = "BtnSave2";
-            BtnSave2.Size = new Size(75, 23);
+            BtnSave2.Size = new Size(75, 26);
             BtnSave2.TabIndex = 4;
             BtnSave2.Text = "Save";
             BtnSave2.UseVisualStyleBackColor = true;
             // 
             // BtnPrint2
             // 
-            BtnPrint2.Location = new Point(167, 5);
+            BtnPrint2.Location = new Point(169, 11);
             BtnPrint2.Name = "BtnPrint2";
-            BtnPrint2.Size = new Size(75, 23);
+            BtnPrint2.Size = new Size(75, 26);
             BtnPrint2.TabIndex = 5;
             BtnPrint2.Text = "Print";
             BtnPrint2.UseVisualStyleBackColor = true;
@@ -3562,16 +3561,16 @@ namespace Transformer
             grpHeader2.Controls.Add(label1_19);
             grpHeader2.Location = new Point(6, 6);
             grpHeader2.Name = "grpHeader2";
-            grpHeader2.Size = new Size(1174, 68);
+            grpHeader2.Size = new Size(1174, 77);
             grpHeader2.TabIndex = 0;
             grpHeader2.TabStop = false;
             grpHeader2.Text = "Resistance Measurement Settings";
             // 
             // BtnBrowse2
             // 
-            BtnBrowse2.Location = new Point(332, 42);
+            BtnBrowse2.Location = new Point(345, 45);
             BtnBrowse2.Name = "BtnBrowse2";
-            BtnBrowse2.Size = new Size(75, 23);
+            BtnBrowse2.Size = new Size(79, 28);
             BtnBrowse2.TabIndex = 24;
             BtnBrowse2.Text = "Browse";
             BtnBrowse2.UseVisualStyleBackColor = true;
@@ -3604,9 +3603,9 @@ namespace Transformer
             // 
             // BtnChange
             // 
-            BtnChange.Location = new Point(250, 41);
+            BtnChange.Location = new Point(250, 45);
             BtnChange.Name = "BtnChange";
-            BtnChange.Size = new Size(75, 23);
+            BtnChange.Size = new Size(85, 28);
             BtnChange.TabIndex = 21;
             BtnChange.Text = "Change";
             BtnChange.UseVisualStyleBackColor = true;
@@ -3703,9 +3702,9 @@ namespace Transformer
             // 
             // text1_9
             // 
-            text1_9.Location = new Point(500, 70);
+            text1_9.Location = new Point(558, 48);
             text1_9.Name = "text1_9";
-            text1_9.Size = new Size(75, 23);
+            text1_9.Size = new Size(80, 23);
             text1_9.TabIndex = 11;
             text1_9.Visible = false;
             // 
@@ -3785,7 +3784,7 @@ namespace Transformer
             dgTrt2.EditMode = DataGridViewEditMode.EditOnKeystroke;
             dgTrt2.EnableHeadersVisualStyles = false;
             dgTrt2.GridColor = SystemColors.ControlDark;
-            dgTrt2.Location = new Point(6, 80);
+            dgTrt2.Location = new Point(6, 87);
             dgTrt2.Name = "dgTrt2";
             dgTrt2.RowHeadersVisible = false;
             dgTrt2.RowHeadersWidth = 82;
@@ -3832,7 +3831,7 @@ namespace Transformer
             // pbGraph
             // 
             pbGraph.BorderStyle = BorderStyle.FixedSingle;
-            pbGraph.Location = new Point(600, 80);
+            pbGraph.Location = new Point(600, 87);
             pbGraph.Name = "pbGraph";
             pbGraph.Size = new Size(580, 450);
             pbGraph.TabIndex = 3;
@@ -4034,8 +4033,6 @@ namespace Transformer
             _SSTab1_TabPage0.PerformLayout();
             GrpTempDetails.ResumeLayout(false);
             GrpTempDetails.PerformLayout();
-            GrpChannelSelect.ResumeLayout(false);
-            GrpChannelSelect.PerformLayout();
             panel3.ResumeLayout(false);
             panel3.PerformLayout();
             PnlFODetails.ResumeLayout(false);
@@ -4047,6 +4044,8 @@ namespace Transformer
             panel4.PerformLayout();
             panel1.ResumeLayout(false);
             panel1.PerformLayout();
+            GrpChannelSelect.ResumeLayout(false);
+            GrpChannelSelect.PerformLayout();
             PnlHotLosses.ResumeLayout(false);
             GrpHotLoss.ResumeLayout(false);
             GrpHotLoss.PerformLayout();
