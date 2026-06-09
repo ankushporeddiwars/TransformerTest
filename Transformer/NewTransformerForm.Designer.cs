@@ -554,7 +554,8 @@ namespace Transformer
             txtVoltageIn.Name = "txtVoltageIn";
             txtVoltageIn.Size = new Size(57, 21);
             txtVoltageIn.TabIndex = 11;
-            // 
+            txtVoltageIn.Leave += txtVoltageIn_Leave;
+            //
             // txtVoltageto
             // 
             txtVoltageto.BorderStyle = BorderStyle.FixedSingle;

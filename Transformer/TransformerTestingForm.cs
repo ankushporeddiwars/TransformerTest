@@ -527,6 +527,19 @@ namespace Transformer
                         (sp?.GetRequiredService<MasterDataService>() ?? _masterDataService).GetMasterValueById(transformer.RefTemprature));
                     _RefTemprature = Convert.ToDouble(Temprature);
                 }
+            }
+            catch (Exception ex)
+            {
+                _logger.LogError("Error in LoadPhaseAndRatedVoltageAsync", ex);
+            }
+        }
+
+        private async Task LoadRatedVoltageForTapAsync()
+        {
+            try
+            {
+                if (GlobalState.BulkMainID == 0 || transformer == null) return;
+
                 bool isThreePhase = Phase_hv != "Single";
                 DTRatedVolValue = await DbScopeAsync(sp =>
                     (sp?.GetRequiredService<TransformerService>() ?? _transformerService)
@@ -605,7 +618,7 @@ namespace Transformer
                         _accCritData = valTolMin.ToString("0.00") + " TO " + valTolMax.ToString("0.00");
                     }
 
-                    if (DTRatedVolValue != null && dgvVoltageRatio.Rows.Count > 0)
+                    if (dgvVoltageRatio.Rows.Count > 0)
                     {
                         dgvVoltageRatio.Rows[0].Cells[4].Value = u1dt.ToString(DecimalPlaces);
                         dgvVoltageRatio.Rows[0].Cells[5].Value = u2dt.ToString(DecimalPlaces);
@@ -615,7 +628,7 @@ namespace Transformer
             }
             catch (Exception ex)
             {
-                _logger.LogError("Error in LoadPhaseAndRatedVoltageAsync", ex);
+                _logger.LogError("Error in LoadRatedVoltageForTapAsync", ex);
             }
         }
 
@@ -1176,6 +1189,8 @@ namespace Transformer
                     lvuphaseinput = headersList.Count > 1 ? headersList[1].Header1 : null,
                     lvvphaseinput = headersList.Count > 1 ? headersList[1].Header2 : null,
                     lvwphaseinput = headersList.Count > 1 ? headersList[1].Header3 : null,
+                    LV_TestCurrent = GetSelectedId(cmbLvCurrent),
+                    HV_TestCurrent = GetSelectedId(cmbHvCurrent),
                     hvavg = hvavg,
                     lvavg = lvavg,
                     hv75 = hv75,
@@ -1267,6 +1282,45 @@ namespace Transformer
             }
             finally { _isSaving = false; }
         }
+
+        private async Task LoadVoltageRatioForTapAsync(string tap)
+        {
+            if (dgvVoltageRatio.Rows.Count == 0) return;
+            try
+            {
+                var vrTests = (await DbScopeAsync(sp =>
+                    sp!.GetRequiredService<TransformerTestService>()
+                        .GetVoltageRatioTestsAsync(GlobalState.BulkMainID)))
+                    ?.Where(t => t.SerialNumber == _currentSerialNumber)
+                    .ToList();
+
+                var vrTest = vrTests?.FirstOrDefault(t => NormalizeTap(t.TapNumber) == NormalizeTap(tap));
+
+                if (vrTest != null)
+                {
+                    dgvVoltageRatio.Rows[0].Cells[0].Value = vrTest.TapNumber;
+                    dgvVoltageRatio.Rows[0].Cells[1].Value = vrTest.UV;
+                    dgvVoltageRatio.Rows[0].Cells[2].Value = vrTest.VW;
+                    dgvVoltageRatio.Rows[0].Cells[3].Value = vrTest.WU;
+                    dgvVoltageRatio.Rows[0].Cells[4].Value = vrTest.HVVoltage;
+                    dgvVoltageRatio.Rows[0].Cells[5].Value = vrTest.LVVoltage;
+                    dgvVoltageRatio.Rows[0].Cells[6].Value = vrTest.Ratio;
+                    _savedVoltageRatioId = vrTest.Id;
+                }
+                else
+                {
+                    dgvVoltageRatio.Rows[0].Cells[0].Value = tap;
+                    for (int c = 1; c <= 6; c++)
+                        dgvVoltageRatio.Rows[0].Cells[c].Value = null;
+                    _savedVoltageRatioId = 0;
+                }
+            }
+            catch (Exception ex)
+            {
+                _logger.LogError("TransformerTestingForm.LoadVoltageRatioForTapAsync", ex);
+            }
+        }
+
         private async Task SaveInsulationTestAsync()
         {
             if (_isSaving) return;
@@ -1920,11 +1974,26 @@ namespace Transformer
                 dgvWindingResistance.Rows[0].Cells[5].Value = wrTest.LV_1U;
                 dgvWindingResistance.Rows[0].Cells[6].Value = wrTest.LV_1V;
                 dgvWindingResistance.Rows[0].Cells[7].Value = wrTest.LV_1W;
+                ApplyHvWindingColors(0);
             }
             else if (tap != null && dgvWindingResistance.Rows.Count > 0)
             {
-                // No saved data for this tap yet — show tap label only
+                // No saved data for this tap yet — show tap label and pre-fill LV from any other saved tap
                 dgvWindingResistance.Rows[0].Cells[0].Value = tap;
+                dgvWindingResistance.Rows[0].Cells[2].Value = null;
+                dgvWindingResistance.Rows[0].Cells[3].Value = null;
+                dgvWindingResistance.Rows[0].Cells[4].Value = null;
+
+                var lvSource = testData.WindingResistanceTests?
+                    .FirstOrDefault(t => NormalizeTap(t.Tap) != NormalizeTap(tap)
+                                      && (!string.IsNullOrEmpty(t.LV_1U)
+                                          || !string.IsNullOrEmpty(t.LV_1V)
+                                          || !string.IsNullOrEmpty(t.LV_1W)));
+
+                dgvWindingResistance.Rows[0].Cells[5].Value = lvSource?.LV_1U;
+                dgvWindingResistance.Rows[0].Cells[6].Value = lvSource?.LV_1V;
+                dgvWindingResistance.Rows[0].Cells[7].Value = lvSource?.LV_1W;
+                ApplyHvWindingColors(0); // no HV data → resets to white
             }
 
             // ── Voltage Ratio ─────────────────────────────────────────────────
@@ -3152,6 +3221,21 @@ namespace Transformer
             pnlStartLVTest.Visible = false;
             setLVGridColumns();
             await LoadLVTestDataAsync();
+            if(ChkVector.Checked)
+            {
+                if(dgvVoltageRatio.Rows.Count == 0)
+                    dgvVoltageRatio.Rows.Add();
+
+                dgvVoltageRatio.Rows[index].Cells[4].Value = "11000";
+                dgvVoltageRatio.Rows[index].Cells[5].Value = "433";
+                dgvVoltageRatio.Rows[index].Cells[6].Value = _accCritData;
+            }
+            if(ChkInsulation.Checked)
+            {
+                if (dgvInsulationResistance.Rows.Count == 0)
+                    dgvInsulationResistance.Rows.Add();
+                dgvInsulationResistance.Rows[0].Cells[0].Value = cmbTime.Text.ToString();
+            }
             ///*************Mistakenly added COde ***********
             //pnlStartLVTest.Visible = false;
             //GlobalState._TestNo2 = 0;
@@ -3819,6 +3903,9 @@ namespace Transformer
             //    }
 
             //    // 4. Tap Changer Logic
+            if (pnlLeftSlider.FocusedItem != null)
+                GlobalState.SerialNo = pnlLeftSlider.FocusedItem.Text;
+
             if (!string.IsNullOrEmpty(GlobalState.SerialNo))
             {
                 // Replace GetDataTable with your async service/repository
@@ -4083,11 +4170,11 @@ namespace Transformer
                             CmbTapHV.Items.Clear();
                             index_select2 = 0;
 
-                            var tapData = await DbScopeAsync(sp => (sp?.GetRequiredService<TransformerService>() ?? _transformerService).GetVoltageRatioBySerialNoAsync(GlobalState.SerialNo));
+                            var tapData = await DbScopeAsync(sp => (sp?.GetRequiredService<TransformerService>() ?? _transformerService).GetVoltageRatioBySerialNoAsync(GlobalState.SerialNo1));
                             var tapList = tapData.ToList();
                             for (int i = 0; i < tapList.Count; i++)
                             {
-                                if (Convert.ToInt32(tapList[i].VolVariation) == 0)
+                                if ((tapList[i].VolVariation).ToString() == "0")
                                 {
                                     index_select2 = i;
                                     CmbTapHV.Items.Add($"{tapList[i].TapNo} (NOR)");
@@ -4259,6 +4346,16 @@ namespace Transformer
         {
             try
             {
+                // Reset HV column colors when tap changes
+                if (dgvWindingResistance.Rows.Count > 0)
+                {
+                    foreach (DataGridViewCell cell in dgvWindingResistance.Rows[0].Cells)
+                    {
+                        if (cell.ColumnIndex is 2 or 3 or 4)
+                            cell.Style.BackColor = Color.Empty;
+                    }
+                }
+
                 // --- Tap Selection & Resistance Disable Logic ---
                 if (!cmbTapLV.Text.Contains("NOR"))
                 {
@@ -4275,12 +4372,11 @@ namespace Transformer
                 {
                     GlobalState._TapNo1 = VBVal.Val(cmbTapLV.Text);
 
-                    // Update tap column in test grids immediately on selection change
+                    // Update tap column in winding grid; load saved VR row for this tap (or clear for new tap)
                     string tapText = cmbTapLV.Text;
                     if (dgvWindingResistance.Rows.Count > 0)
                         dgvWindingResistance.Rows[0].Cells[0].Value = tapText;
-                    if (dgvVoltageRatio.Rows.Count > 0)
-                        dgvVoltageRatio.Rows[0].Cells[0].Value = tapText;
+                    await LoadVoltageRatioForTapAsync(tapText);
 
                     // null TapChanger treated same as "NONE"
                     if (string.IsNullOrEmpty(TapChanger) || TapChanger == "NONE")
@@ -4331,6 +4427,11 @@ namespace Transformer
                         ChkVector.CheckState = CheckState.Checked;
                         chkVector_1.CheckState = CheckState.Unchecked;
                     }
+
+                    // Insulation test is only acquired on NOR tap
+                    ChkInsulation.Enabled = false;
+                    ChkInsulation.CheckState = CheckState.Unchecked;
+                    panel4.Enabled = false;
                 }
                 else
                 {
@@ -4339,13 +4440,13 @@ namespace Transformer
                     ChkAll1.Enabled = true;
                     ChkInsulation.Enabled = true;
                     ChkInsulation.Checked = true;
+                    panel4.Enabled = true;
                     ChkWinding.CheckState = CheckState.Checked;
 
                     string norTapText = GlobalState._TapNo1.ToString();
                     if (dgvWindingResistance.Rows.Count > 0)
                         dgvWindingResistance.Rows[0].Cells[0].Value = norTapText;
-                    if (dgvVoltageRatio.Rows.Count > 0)
-                        dgvVoltageRatio.Rows[0].Cells[0].Value = norTapText;
+                    await LoadVoltageRatioForTapAsync(norTapText);
 
                     if (Phase_lV == "Single")
                     {
@@ -4372,39 +4473,7 @@ namespace Transformer
                     }
                 }
 
-                // --- Database Fetching Logic ---
-                DataTable DTRatedVolValue = new DataTable();
-                string query = "";
-
-                //if (Phase_lV == "Single")
-                //{
-                //    if (booster_lv)
-                //    {
-                //        query = $"select rated_vol_p1,rated_vol_s1,(rated_vol_p1/rated_vol_s1) from FunVoltageRatio_TAT('{BulkMainID}') where TapNo={tap_booster}";
-                //    }
-                //    else
-                //    {
-                //        string filter = (nomnl2_lv == "3") ? "where volvariation=0" : $"where TapNo={GlobalState._TapNo1}";
-                //        query = $"select rated_vol_p1,rated_vol_s1,(rated_vol_p1/rated_vol_s1) from FunVoltageRatio_TAT('{BulkMainID}') {filter}";
-                //    }
-                //}
-                //else
-                //{
-                //    // 1.732 is used for 3-Phase Voltage Ratio (Sqrt of 3)
-                //    query = $"select rated_vol_p1,rated_vol_s1,(rated_vol_p1/rated_vol_s1)*1.732 from FunVoltageRatio_TAT('{BulkMainID}') where TapNo={_TapNo1}";
-                //}
-
-                //DTRatedVolValue = GetDataTable_lV(query);
-
-                //// --- Update Grid with Formatted Values ---
-                //if (DTRatedVolValue.Rows.Count > 0)
-                //{
-                //    var grid = FrmLVManual.dgvRatedVolGrid;
-                //    grid.RowCount = 1;
-                //    grid.Rows[0].Cells[0].Value = string.Format("{0:0.0000}", DTRatedVolValue.Rows[0][0]);
-                //    grid.Rows[0].Cells[1].Value = string.Format("{0:0.0000}", DTRatedVolValue.Rows[0][1]);
-                //    grid.Rows[0].Cells[2].Value = string.Format("{0:0.0000}", DTRatedVolValue.Rows[0][2]);
-                //}
+                await LoadRatedVoltageForTapAsync();
 
                 // Reload LV grid data for the newly selected tap (per-tap data isolation)
                 if (!string.IsNullOrEmpty(TapChanger) && TapChanger != "NONE"
@@ -7128,10 +7197,6 @@ namespace Transformer
         {
             try
             {
-                dgvVoltageRatio.Rows[index].Cells[4].Value = "11000";
-                dgvVoltageRatio.Rows[index].Cells[5].Value = "433";
-                dgvVoltageRatio.Rows[index].Cells[6].Value = "44";
-
                 VectorDetected = "";
                 string VectorGrp = Phase_hv == "Single"
                     ? _vectorSingle ?? ""
@@ -7337,6 +7402,47 @@ namespace Transformer
             }
         }
 
+        private void ApplyHvWindingColors(int rowIndex)
+        {
+            if (dgvWindingResistance.Rows.Count <= rowIndex) return;
+
+            var row = dgvWindingResistance.Rows[rowIndex];
+
+            double CellVal(int col)
+            {
+                var v = row.Cells[col].Value?.ToString();
+                return double.TryParse(v, out double d) ? d : 0.0;
+            }
+
+            bool hasV2 = row.Cells[2].Value != null && double.TryParse(row.Cells[2].Value.ToString(), out _);
+            bool hasV3 = row.Cells[3].Value != null && double.TryParse(row.Cells[3].Value.ToString(), out _);
+            bool hasV4 = row.Cells[4].Value != null && double.TryParse(row.Cells[4].Value.ToString(), out _);
+
+            foreach (DataGridViewCell cell in row.Cells)
+            {
+                if (cell.ColumnIndex is not (2 or 3 or 4)) continue;
+
+                if (!double.TryParse(cell.Value?.ToString(), out double val))
+                {
+                    cell.Style.BackColor = Color.White;
+                    continue;
+                }
+
+                // Only color when all three values are present so avg is meaningful
+                if (!hasV2 || !hasV3 || !hasV4)
+                {
+                    cell.Style.BackColor = Color.White;
+                    continue;
+                }
+
+                double windTol = double.TryParse(transformer?.AcceptanceTolerence, out double wt) ? wt : 2.0;
+                double hvAvg = Math.Round((CellVal(2) + CellVal(3) + CellVal(4)) / 3, 4);
+                double min = hvAvg - (hvAvg * windTol / 100);
+                double max = hvAvg + (hvAvg * windTol / 100);
+                cell.Style.BackColor = (val > min && val < max) ? Color.GreenYellow : Color.Red;
+            }
+        }
+
         private void DgvWindingResistance_CellValueChanged(object sender, DataGridViewCellEventArgs e)
         {
             try
@@ -7354,7 +7460,7 @@ namespace Transformer
                 }
                 CurrentData = c;
 
-                double windTol = double.TryParse(transformer.AcceptanceTolerence, out double wt) ? wt : 2.0;
+                double windTol = double.TryParse(transformer?.AcceptanceTolerence, out double wt) ? wt : 2.0;
 
                 double CellVal(int row, int col)
                 {
@@ -7368,18 +7474,7 @@ namespace Transformer
                     case 3:
                     case 4:
                         {
-                            double hvAvg = Math.Round((CellVal(dgvindex1, 2) + CellVal(dgvindex1, 3) + CellVal(dgvindex1, 4)) / 3, 4);
-                            double min = hvAvg - (hvAvg * windTol / 100);
-                            double max = hvAvg + (hvAvg * windTol / 100);
-                            foreach (DataGridViewCell dgCl in dgvWindingResistance.Rows[e.RowIndex].Cells)
-                            {
-                                if (dgCl.ColumnIndex is 2 or 3 or 4 &&
-                                    dgCl.Value != null &&
-                                    double.TryParse(dgCl.Value.ToString(), out double val))
-                                {
-                                    dgCl.Style.BackColor = (val > min && val < max) ? Color.GreenYellow : Color.Red;
-                                }
-                            }
+                            ApplyHvWindingColors(e.RowIndex);
                             break;
                         }
                     case 5:

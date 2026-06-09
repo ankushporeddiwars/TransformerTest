@@ -494,7 +494,8 @@
             txtVoltageIn.Name = "txtVoltageIn";
             txtVoltageIn.Size = new Size(49, 23);
             txtVoltageIn.TabIndex = 4;
-            // 
+            txtVoltageIn.Leave += txtVoltageIn_Leave;
+            //
             // txtVoltageto
             // 
             txtVoltageto.Font = new Font("Segoe UI", 9F);
