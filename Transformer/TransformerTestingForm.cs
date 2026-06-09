@@ -1441,6 +1441,7 @@ namespace Transformer
         {
             try
             {
+                bool isThreePhase = Phase_hv != "Single";
                 index = 0;
                 llcompleted = false;
                 PanelOn = true;
@@ -1477,6 +1478,10 @@ namespace Transformer
                     _Tap_Normal = normalTap?.TapNo ?? 0;
                 }
 
+                // Get rated voltages at current tap                
+                DTRatedVolValue = await DbScopeAsync(sp =>
+                    (sp?.GetRequiredService<TransformerService>() ?? _transformerService)
+                        .GetRatedVoltageAsync(GlobalState.BulkMainID, GlobalState._TapNo2, isThreePhase));
                 // Get winding resistance at normal tap
                 //var testData = await _testManager.LoadTestsByCompositeKeyAsync(
                 //    GlobalState.BulkMainID, _currentLotId, _currentSerialNumber);
@@ -1562,12 +1567,6 @@ namespace Transformer
                     lbl100.Visible = true;
                 }
 
-                // Get rated voltages at current tap
-                bool isThreePhase = Phase_hv != "Single";
-                DTRatedVolValue = await DbScopeAsync(sp =>
-                    (sp?.GetRequiredService<TransformerService>() ?? _transformerService)
-                        .GetRatedVoltageAsync(GlobalState.BulkMainID, GlobalState._TapNo2, isThreePhase));
-
                 // Fetch MetalVal from METALMASTER using transformer.WindingMaterial
                 if (!string.IsNullOrEmpty(_Winding))
                 {
@@ -1584,12 +1583,8 @@ namespace Transformer
                 for (int i = 0; i < rowCount; i++) dgvLoadLoss.Rows.Add();
                 dgvLoadLoss.AllowUserToAddRows = false;
 
-                // Col 0 = Temp, Col 1 = V — do not store SrNo/SerialNo in visible columns
                 for (int i = 0; i < dgvLoadLoss.RowCount; i++)
-                {
                     dgvLoadLoss.Rows[i].Cells[0].Value = i + 1;
-                    dgvLoadLoss.Rows[i].Cells[1].Value = _currentSerialNumber;
-                }
 
                 if (Phase_hv == "Single")
                 {
