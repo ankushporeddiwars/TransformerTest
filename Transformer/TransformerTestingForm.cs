@@ -2843,30 +2843,30 @@ namespace Transformer
                         PTRatio = transformer?.PTRatioLoadLoss != 0 ? (int?)transformer.PTRatioLoadLoss : null,
                         CTRatio = transformer?.CTRatioLoadLoss != 0 ? (int?)transformer.CTRatioLoadLoss : null,
                         Tap = (int)GlobalState._TapNo2,
-                        Freq = Convert.ToDecimal(frq),
-                        Temprature = (decimal)temp,
+                        Freq = SafeDecimal(frq),
+                        Temprature = SafeDecimal(temp),
                         V = decimal.TryParse(row[1], out var v) ? v : 0,
                         I1 = decimal.TryParse(row[2], out var i1) ? i1 : null,
                         I2 = decimal.TryParse(row[3], out var i2) ? i2 : null,
-                        I3 = decimal.TryParse(row[4], out var i3) ? (decimal)i3 : 0m,
-                        W1 = (decimal)w1val,
-                        W2 = (decimal)w2val,
-                        W3 = (decimal)w3val,
-                        LoadLossAt100 = (decimal)cell14,
-                        LL1At75 = (decimal)ll75Final,
-                        LL2At75 = (decimal)ll75,
+                        I3 = decimal.TryParse(row[4], out var i3) ? i3 : 0m,
+                        W1 = SafeDecimal(w1val),
+                        W2 = SafeDecimal(w2val),
+                        W3 = SafeDecimal(w3val),
+                        LoadLossAt100 = SafeDecimal(cell14),
+                        LL1At75 = SafeDecimal(ll75Final),
+                        LL2At75 = SafeDecimal(ll75),
                         TLAt100 = decimal.TryParse(row[10], out var tl100) ? tl100 : null,
-                        Zamb = (decimal)varZamb,
-                        Ramb = (decimal)varRamb,
-                        Xamb = (decimal)varx,
-                        R75 = (decimal)varR75,
-                        Z75 = (decimal)varZ75,
+                        Zamb = SafeDecimal(varZamb),
+                        Ramb = SafeDecimal(varRamb),
+                        Xamb = SafeDecimal(varx),
+                        R75 = SafeDecimal(varR75),
+                        Z75 = SafeDecimal(varZ75),
                         Voltage1 = decimal.TryParse(row[1], out var vol1) ? vol1 : null,
                         Voltage2 = decimal.TryParse(row[12], out var vol2) ? vol2 : null,
                         Voltage3 = decimal.TryParse(row[13], out var vol3) ? vol3 : null,
                         Percentage50_100 = k,
-                        Rating = (decimal)primMva,
-                        RatedVolt = (decimal)primRatedVol,
+                        Rating = SafeDecimal(primMva),
+                        RatedVolt = SafeDecimal(primRatedVol),
                     };
 
                     var saved = await _testManager.SaveLoadLossAsync(GlobalState.BulkMainID, _currentLotId, _currentSerialNumber, test);
@@ -3228,7 +3228,7 @@ namespace Transformer
 
                 dgvVoltageRatio.Rows[index].Cells[4].Value = "11000";
                 dgvVoltageRatio.Rows[index].Cells[5].Value = "433";
-                dgvVoltageRatio.Rows[index].Cells[6].Value = _accCritData;
+                dgvVoltageRatio.Rows[index].Cells[6].Value = calratio;
             }
             if(ChkInsulation.Checked)
             {
@@ -4346,6 +4346,11 @@ namespace Transformer
         {
             try
             {
+                // Resolve the NOR tap number from items (e.g. "3 (NOR)" → 3)
+                foreach (var item in cmbTapLV.Items)
+                    if (item.ToString()!.Contains("NOR"))
+                    { _Tap_Normal = VBVal.Val(item.ToString()); break; }
+
                 // Reset HV column colors when tap changes
                 if (dgvWindingResistance.Rows.Count > 0)
                 {
@@ -4386,8 +4391,8 @@ namespace Transformer
                     }
                     else
                     {
-                        // Enable insulation only for Tap 3 when tap changer is active
-                        bool isTap3 = VBVal.Val(cmbTapLV.Text) == 3;
+                        // Enable insulation only for NOR tap when tap changer is active
+                        bool isTap3 = VBVal.Val(cmbTapLV.Text) == _Tap_Normal;
                         ChkInsulation.Enabled = isTap3;
                         if (!isTap3)
                             ChkInsulation.CheckState = CheckState.Unchecked;
@@ -4428,10 +4433,17 @@ namespace Transformer
                         chkVector_1.CheckState = CheckState.Unchecked;
                     }
 
-                    // Insulation test is only acquired on NOR tap
-                    ChkInsulation.Enabled = false;
-                    ChkInsulation.CheckState = CheckState.Unchecked;
-                    panel4.Enabled = false;
+                    // Disable insulation for non-NOR taps only when a tap changer is active
+                    //if (!string.IsNullOrEmpty(TapChanger) && TapChanger != "NONE")
+                    //{
+                    //    ChkInsulation.Enabled = false;
+                    //    ChkInsulation.CheckState = CheckState.Unchecked;
+                    //    panel4.Enabled = false;
+                    //}
+                    //else
+                    //{
+                    //    panel4.Enabled = true;
+                    //}
                 }
                 else
                 {
@@ -4462,14 +4474,6 @@ namespace Transformer
                         ChkVector.Enabled = true;
                         ChkVector.CheckState = CheckState.Checked;
                         chkVector_1.CheckState = CheckState.Unchecked;
-                    }
-                }
-
-                for (int i = 0; i < cmbTapLV.Items.Count; i++)
-                {
-                    if (cmbTapLV.Items[i].ToString().Contains("NOR"))
-                    {
-                        _Tap_Normal = VBVal.Val(cmbTapLV.Items[i].ToString());
                     }
                 }
 
@@ -7274,12 +7278,13 @@ namespace Transformer
                 _logger.LogInfo($"LL: SaveLLTestResultAsync — MainID={GlobalState.BulkMainID} srno={GlobalState.SerialNo1} TapNo={GlobalState._TapNo2} TestType={testType} Result={result}");
                 using var scope = _scopeFactory.CreateScope();
                 var testService = scope.ServiceProvider.GetRequiredService<TransformerTestService>();
+                string lotNo = InvokeRequired ? (string)Invoke(new Func<string>(() => cmbLotNo.Text)) : cmbLotNo.Text;
 
                 var llResult = new LLTestResult
                 {
                     MainID = GlobalState.BulkMainID,
                     Srno = GlobalState.SerialNo1,
-                    Lot = cmbLotNo.Text,
+                    Lot = lotNo,
                     TestType = testType,
                     TapNo = (int)GlobalState._TapNo2,
                     Result = result,
@@ -7302,12 +7307,13 @@ namespace Transformer
                 _logger.LogInfo($"NLL: SaveNLLTestResultAsync — MainID={GlobalState.BulkMainID} srno={GlobalState.SerialNo1} TapNo={GlobalState._TapNo2} TestType={testType} Result={result}");
                 using var scope = _scopeFactory.CreateScope();
                 var testService = scope.ServiceProvider.GetRequiredService<TransformerTestService>();
+                string lotNo = InvokeRequired ? (string)Invoke(new Func<string>(() => cmbLotNo.Text)) : cmbLotNo.Text;
 
                 var nllResult = new NLLTestResult
                 {
                     MainID = GlobalState.BulkMainID,
                     Srno = GlobalState.SerialNo1,
-                    Lot = cmbLotNo.Text,
+                    Lot = lotNo,
                     TestType = testType,
                     TapNo = GlobalState._TapNo2.ToString(),
                     Result = result,
@@ -7401,6 +7407,9 @@ namespace Transformer
                 _logger.LogError("TransformerTestingForm.DgvVoltageRatio_CellValueChanged", ex);
             }
         }
+
+        private static decimal SafeDecimal(double d) =>
+            double.IsFinite(d) ? (decimal)d : 0m;
 
         private void ApplyHvWindingColors(int rowIndex)
         {
