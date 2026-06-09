@@ -957,6 +957,39 @@ namespace Transformer
             txtSecondaryCurrent.Text = current.ToString();
         }
 
+        private void txtVoltageIn_Leave(object sender, EventArgs e)
+        {
+            try
+            {
+                if (string.IsNullOrWhiteSpace(txtVoltageIn.Text))
+                    return;
+
+                double varRV = 0;
+                string variationText = cmbWindingVariation.Text.Trim();
+                string primText      = cmbwindingPrimary.Text.Trim();
+                string secText       = cmbwindingSecondary.Text.Trim();
+
+                if (variationText == primText)
+                    double.TryParse(txtPrimaryVoltage.Text, out varRV);
+                else if (variationText == secText)
+                    double.TryParse(txtSecondaryVoltage.Text, out varRV);
+
+                double.TryParse(txtVoltage.Text,  out double volts1);
+                double.TryParse(txtVoltageto.Text, out double volts2);
+                double.TryParse(txtVoltageIn.Text, out double perSteps);
+
+                double varVP1 = varRV * (1 + volts1 / 100);
+                double varVP2 = varRV * (1 + volts2 / 100);
+
+                if (perSteps != 0 && varRV != 0)
+                    txtVoltageSteps.Text = Math.Round(((Math.Abs(varVP1 - varVP2) / perSteps) / varRV) * 100, 0).ToString();
+            }
+            catch (Exception ex)
+            {
+                _logger.LogError("TransformerDesign.txtVoltageIn_Leave", ex);
+            }
+        }
+
         private void txthv1u_TextChanged(object sender, EventArgs e)
         {
             string phase = (cmbPhase.SelectedItem as Dropdown)?.Value ?? "";

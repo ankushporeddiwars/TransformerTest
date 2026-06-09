@@ -439,19 +439,85 @@ namespace Transformer
                 btn.Cursor = Cursors.Hand;
             }
 
-            StyleBtn(BtnSave1, Color.FromArgb(67, 160, 71));             // green
-            StyleBtn(BtnFODetOk, Color.FromArgb(244, 67, 54));             // red
-            StyleBtn(BtnNew1, Color.FromArgb(33, 150, 243));            // blue
+            // Apply default material style to every Button on the form
+            void StyleAllBtns(Control parent)
+            {
+                foreach (Control c in parent.Controls)
+                {
+                    if (c is System.Windows.Forms.Button b && c is not MaterialSkin.Controls.MaterialButton)
+                        StyleBtn(b, Color.FromArgb(33, 150, 243)); // default: Material Blue 500
+                    if (c.HasChildren) StyleAllBtns(c);
+                }
+            }
+            StyleAllBtns(this);
+
+            // Semantic colour overrides for specific buttons
+            StyleBtn(BtnSave1, Color.FromArgb(67, 160, 71));              // green
+            StyleBtn(BtnSave2, Color.FromArgb(67, 160, 71));              // green
+            StyleBtn(BtnSaveHotLoss, Color.FromArgb(67, 160, 71));        // green
+            StyleBtn(BtnOkAutoWind, Color.FromArgb(67, 160, 71));         // green
+            StyleBtn(BtnOkChannel, Color.FromArgb(67, 160, 71));          // green
+            StyleBtn(btnOk, Color.FromArgb(67, 160, 71));                 // green
+            StyleBtn(btnTimeOK, Color.FromArgb(67, 160, 71));             // green
+
+            StyleBtn(BtnFODetOk, Color.FromArgb(244, 67, 54));            // red
+            StyleBtn(BtnDelete1, Color.FromArgb(255, 87, 34));            // deep orange
+            StyleBtn(BtnDelRow1, Color.FromArgb(255, 152, 0));            // orange
+            StyleBtn(BtnDelRow2, Color.FromArgb(255, 152, 0));            // orange
+            StyleBtn(BtnDeleteHotLoss, Color.FromArgb(255, 87, 34));      // deep orange
+
+            StyleBtn(BtnNew1, Color.FromArgb(33, 150, 243));              // blue
+            StyleBtn(BtnAddRow1, Color.FromArgb(0, 150, 136));            // teal
+            StyleBtn(BtnAddRow2, Color.FromArgb(0, 150, 136));            // teal
+            StyleBtn(BtnDownRated, Color.FromArgb(63, 81, 181));          // indigo
+
             StyleBtn(BtnPrint1, Color.FromArgb(96, 125, 139));            // blue-grey
-            StyleBtn(BtnDelete1, Color.FromArgb(255, 87, 34));             // deep orange
-            StyleBtn(BtnAddRow1, Color.FromArgb(0, 150, 136));             // teal
-            StyleBtn(BtnDelRow1, Color.FromArgb(255, 152, 0));             // orange
-            StyleBtn(BtnDownRated, Color.FromArgb(63, 81, 181));             // indigo
-            //StyleBtn(BtnBrowse1, Color.FromArgb(156, 39, 176));            // purple — hidden
-            //StyleBtn(BtnDiagram, Color.FromArgb(0, 188, 212));             // cyan — hidden
-            //StyleBtn(BtnProcedure, Color.FromArgb(121, 85, 72));           // brown — hidden
-            //StyleBtn(BtnOverload, Color.FromArgb(255, 193, 7), Color.FromArgb(33, 33, 33)); // amber — hidden
-            StyleBtn(BtnShutDown, Color.FromArgb(55, 71, 79));              // dark blue-grey
+            StyleBtn(BtnPrint2, Color.FromArgb(96, 125, 139));            // blue-grey
+            StyleBtn(BtnPrintHotLoss, Color.FromArgb(96, 125, 139));      // blue-grey
+            StyleBtn(btnPrint3, Color.FromArgb(96, 125, 139));            // blue-grey
+
+            StyleBtn(BtnAcquire1, Color.FromArgb(67, 160, 71));             // green
+            StyleBtn(BtnLog1, Color.FromArgb(67, 160, 71));               // green
+            StyleBtn(BtnInstrument, Color.FromArgb(67, 160, 71));         // green
+            StyleBtn(BtnSelectChannel, Color.FromArgb(67, 160, 71));      // green
+            StyleBtn(BtnLog2, Color.FromArgb(67, 160, 71));               // green
+            StyleBtn(BtnAcquire2, Color.FromArgb(67, 160, 71));           // green
+            StyleBtn(BtnResetGraph2, Color.FromArgb(67, 160, 71));        // green
+            StyleBtn(BtnGraph2, Color.FromArgb(67, 160, 71));             // green
+            StyleBtn(BtnExtraPolate, Color.FromArgb(67, 160, 71));        // green
+            StyleBtn(BtnChange, Color.FromArgb(67, 160, 71));        // green
+            StyleBtn(BtnBrowse2, Color.FromArgb(67, 160, 71));        // green
+
+            StyleBtn(BtnShutDown, Color.FromArgb(55, 71, 79));            // dark blue-grey
+            StyleBtn(BtnBack2, Color.FromArgb(55, 71, 79));               // dark blue-grey
+            StyleBtn(btnBack3, Color.FromArgb(55, 71, 79));               // dark blue-grey
+            StyleBtn(BtnCancelAutoWind, Color.FromArgb(117, 117, 117));   // grey
+            StyleBtn(BtnCancelChannel, Color.FromArgb(117, 117, 117));    // grey
+            StyleBtn(BtnCloseHotLoss, Color.FromArgb(117, 117, 117));     // grey
+            StyleBtn(BtnClosePnlRated, Color.FromArgb(117, 117, 117));    // grey
+            StyleBtn(btnTimeCancel, Color.FromArgb(117, 117, 117));       // grey
+            //StyleBtn(BtnBrowse1, Color.FromArgb(156, 39, 176));         // hidden
+            //StyleBtn(BtnDiagram, Color.FromArgb(0, 188, 212));          // hidden
+            //StyleBtn(BtnProcedure, Color.FromArgb(121, 85, 72));        // hidden
+            //StyleBtn(BtnOverload, Color.FromArgb(255, 193, 7), Color.FromArgb(33, 33, 33)); // hidden
+
+            // Apply material header style to all grids
+            void StyleGrid(DataGridView dgv)
+            {
+                dgv.EnableHeadersVisualStyles = false;
+                dgv.ColumnHeadersDefaultCellStyle.BackColor = Color.FromArgb(67, 160, 71);
+                dgv.ColumnHeadersDefaultCellStyle.ForeColor = Color.White;
+                dgv.ColumnHeadersDefaultCellStyle.Font = new Font("Segoe UI", 9F, FontStyle.Bold);
+                dgv.ColumnHeadersDefaultCellStyle.Alignment = DataGridViewContentAlignment.MiddleCenter;
+                dgv.ColumnHeadersBorderStyle = DataGridViewHeaderBorderStyle.Single;
+                dgv.BorderStyle = BorderStyle.FixedSingle;
+                dgv.GridColor = Color.FromArgb(200, 230, 201);
+                dgv.BackgroundColor = Color.White;
+            }
+            StyleGrid(dgTrt);
+            StyleGrid(dgTrt2);
+            StyleGrid(dgTrt3);
+            StyleGrid(DGVFODetails);
 
             SetFontRecursive(this, 10F);
         }
