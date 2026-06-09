@@ -212,6 +212,12 @@ namespace Transformer
             ScannerService scannerService, IServiceScopeFactory scopeFactory = null)
         {
             InitializeComponent();
+            // Designer only defined hidden columns "Column14" and "Column15" at indices 13-14.
+            // Code expects named hidden columns at indices 13-16 for NLL 100% current / PCorr storage.
+            dgvNoloadLoss.Columns["Column14"].Name = "Current100Phase1";
+            dgvNoloadLoss.Columns["Column15"].Name = "Current100Phase2";
+            dgvNoloadLoss.Columns.Add(new DataGridViewTextBoxColumn { Name = "Current100Phase3", HeaderText = "Current100Phase3", Visible = false, MinimumWidth = 10, Width = 200 });
+            dgvNoloadLoss.Columns.Add(new DataGridViewTextBoxColumn { Name = "PCorr", HeaderText = "PCorr", Visible = false, MinimumWidth = 10, Width = 200 });
             SetupMaterialDesign();
             // LV side "Test In Progress" label — positioned below label44 inside pnlLvTests
             lblmsg3 = lblmsg3 ?? new LabelMsg
