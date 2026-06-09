@@ -235,6 +235,8 @@ AcqAgain:
                                     Case "200m Ohm"
                                         objXWRM.SetCH2Range(AccessXWRM.enRangeCH2.R200m)
                                 End Select
+                                Threading.Thread.Sleep(2000)
+                                objXWRM.SetDualMode()
                             End If
 
                             Threading.Thread.Sleep(2000)

@@ -7402,7 +7402,7 @@ namespace Transformer
                         // so each column gets its own winding+phase combination from trt_cool_curve.
                         {
                             string colHdr = z < dgTrt3.Columns.Count ? (dgTrt3.Columns[z].HeaderText ?? "") : "";
-                            string colPh  = colHdr.Contains('-') ? colHdr[(colHdr.LastIndexOf('-') + 1)..].Trim() : "";
+                            string colPh = colHdr.Contains('-') ? colHdr[(colHdr.LastIndexOf('-') + 1)..].Trim() : "";
                             if (!string.IsNullOrWhiteSpace(colPh))
                             {
                                 _boolFormLoad = false;
@@ -9389,17 +9389,16 @@ namespace Transformer
                         case 2:
                             if (RES == null)
                                 RES = new ResistanceMeter(Con);
-                            bool hasCh1 = !string.IsNullOrWhiteSpace(CmbResCh1.Text);
-                            bool hasCh2 = !string.IsNullOrWhiteSpace(CmbResCH2.Text);
-                            if (hasCh1 || hasCh2)
+                            string rangeArg = "";
+                            if (RdoSingleCh.Checked)
                             {
-                                string rangeArg = (hasCh1 && hasCh2)
-                                    ? $"{CmbCurrent.Text}-{CmbResCh1.Text}-{CmbResCH2.Text}"
-                                    : hasCh1
-                                        ? $"{CmbCurrent.Text}-{CmbResCh1.Text}"
-                                        : $"{CmbCurrent.Text}--{CmbResCH2.Text}";
-                                RES.senddata("SET_RANGE", rangeArg);
+                                rangeArg = $"{CmbCurrent.Text}-{CmbResCh1.Text}";
                             }
+                            if (RdoTwoCh.Checked)
+                            {
+                                rangeArg = $"{CmbCurrent.Text}-{CmbResCh1.Text}-{CmbResCH2.Text}";
+                            }
+                            RES.senddata("SET_RANGE", rangeArg);
                             ResStarted = true;
                             break;
                     }
