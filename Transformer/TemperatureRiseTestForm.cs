@@ -103,6 +103,7 @@ namespace Transformer
         private string[] _strCool, _strA = new string[9];
         private string _strSql, _strSql1;
         private bool _boolFlag, _boolFormLoad;
+        private bool _isLoadingTab2;
         private double _mll, _tp, _mnll;
         private string _ccType;
         private int _cflag, _sdown, _t, _bcount, _spos, _k;
@@ -144,6 +145,7 @@ namespace Transformer
         private PowerAnalyser pa;
         private TempScanRadix tempScan;
         // VB module-level fields used in Timer1_Tick
+        private int _paTickCount = 0;
         private double frequency = 0;
         private string RatingUnit = "KVA";
         private double MVAKVAval = 1;
@@ -1719,6 +1721,7 @@ namespace Transformer
                         {
                             tempScan = new Communication.TempScanRadix(con2);
                             SetupPowerAnalyser(instName, con2);
+                            _paTickCount = 0;
                             Timer1_Tick(sender, e);
                             Timer1.Enabled = true;
                         }
@@ -1740,6 +1743,7 @@ namespace Transformer
                     {
                         // tempscan = new Communication.TempScanRadix(con2);
                         SetupPowerAnalyser(instName, con2);
+                        _paTickCount = 0;
                         Timer1_Tick(sender, e);
                         Timer1.Enabled = true;
                     }
@@ -1929,7 +1933,18 @@ namespace Transformer
                 }
                 else
                 {
-                    // Power Analyser branch — pa is created once in SetupPowerAnalyser, reused each tick
+                    // _paTickCount == 0 : first call from BtnAcquire — pa already set up by SetupPowerAnalyser (PT/CT scaling sent once)
+                    // _paTickCount  > 0 : subsequent timer ticks — reconnect fresh, instrument retains PT/CT scaling in memory
+                    if (_paTickCount > 0)
+                    {
+                        try { pa?.tmctl?.Finish(0); } catch { }
+                        pa = null;
+
+                        string strcon = UtilityClass.GetConfig("ConnectionString");
+                        var con2 = new Microsoft.Data.SqlClient.SqlConnection(strcon);
+                        pa = new PowerAnalyser(con2);
+                    }
+
                     if (pa == null) return;
                     Application.DoEvents();
                     pa.GetDataTRT();
@@ -1962,7 +1977,10 @@ namespace Transformer
                         W2 = _w2;
                         W3 = _w3;
                     }
-                    // pa stays alive — do NOT null it here; it was initialised once in SetupPowerAnalyser
+                    // Disconnect after reading — next tick will reconnect fresh
+                    try { pa?.tmctl?.Finish(0); } catch { }
+                    pa = null;
+                    _paTickCount++;
                 }
 
                 GetDataCnt = 0;
@@ -8903,14 +8921,24 @@ namespace Transformer
             InitializeDgTrt2ColumnHeaders();
             await LoadTab2DataAsync();
         }
-
         private async Task LoadTab2DataAsync()
+        {
+            if (_isLoadingTab2) return;
+            _isLoadingTab2 = true;
+            try
+            {
+                await LoadTab2DataCoreAsync();
+            }
+            finally
+            {
+                _isLoadingTab2 = false;
+            }
+        }
+
+        private async Task LoadTab2DataCoreAsync()
         {
             string testKey = cmbKey.Text.Trim();
             if (string.IsNullOrWhiteSpace(testKey)) return;
-
-            //var tests = await _temperatureRiseTestRepository.GetByKeyAsync(GlobalState.BulkMainID, GlobalState.LotId, GlobalState.SerialNo1);
-            //if (!tests.Any(t => string.Equals(t.TestKey, testKey, StringComparison.OrdinalIgnoreCase))) return;
 
             string winding = cmbWinding.Text.Trim();
             string phase = cmbPhase.Text.Trim();
@@ -8927,8 +8955,12 @@ namespace Transformer
             int lotId = cmbLot.SelectedValue is int lid ? lid : 0;
             if (lotId > 0)
             {
-                var wrTest = await _windingResistanceTestRepository.GetByCompositeKeyAsync(
-                    GlobalState.BulkMainID, lotId, GlobalState.SerialNo1 ?? string.Empty);
+                WindingResistanceTest? wrTest;
+                using (var ctx = CreateDbContext())
+                    wrTest = await ctx.WindingResistanceTests
+                        .FirstOrDefaultAsync(x => x.TransformerTestId == GlobalState.BulkMainID
+                                               && x.LotId == lotId
+                                               && x.SerialNumber == (GlobalState.SerialNo1 ?? string.Empty));
 
                 if (wrTest != null)
                 {
