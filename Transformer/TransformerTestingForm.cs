@@ -212,6 +212,12 @@ namespace Transformer
             ScannerService scannerService, IServiceScopeFactory scopeFactory = null)
         {
             InitializeComponent();
+            // Designer only defined hidden columns "Column14" and "Column15" at indices 13-14.
+            // Code expects named hidden columns at indices 13-16 for NLL 100% current / PCorr storage.
+            dgvNoloadLoss.Columns["Column14"].Name = "Current100Phase1";
+            dgvNoloadLoss.Columns["Column15"].Name = "Current100Phase2";
+            dgvNoloadLoss.Columns.Add(new DataGridViewTextBoxColumn { Name = "Current100Phase3", HeaderText = "Current100Phase3", Visible = false, MinimumWidth = 10, Width = 200 });
+            dgvNoloadLoss.Columns.Add(new DataGridViewTextBoxColumn { Name = "PCorr", HeaderText = "PCorr", Visible = false, MinimumWidth = 10, Width = 200 });
             SetupMaterialDesign();
             // LV side "Test In Progress" label — positioned below label44 inside pnlLvTests
             lblmsg3 = lblmsg3 ?? new LabelMsg
@@ -1435,6 +1441,7 @@ namespace Transformer
         {
             try
             {
+                bool isThreePhase = Phase_hv != "Single";
                 index = 0;
                 llcompleted = false;
                 PanelOn = true;
@@ -1471,6 +1478,10 @@ namespace Transformer
                     _Tap_Normal = normalTap?.TapNo ?? 0;
                 }
 
+                // Get rated voltages at current tap                
+                DTRatedVolValue = await DbScopeAsync(sp =>
+                    (sp?.GetRequiredService<TransformerService>() ?? _transformerService)
+                        .GetRatedVoltageAsync(GlobalState.BulkMainID, GlobalState._TapNo2, isThreePhase));
                 // Get winding resistance at normal tap
                 //var testData = await _testManager.LoadTestsByCompositeKeyAsync(
                 //    GlobalState.BulkMainID, _currentLotId, _currentSerialNumber);
@@ -1556,12 +1567,6 @@ namespace Transformer
                     lbl100.Visible = true;
                 }
 
-                // Get rated voltages at current tap
-                bool isThreePhase = Phase_hv != "Single";
-                DTRatedVolValue = await DbScopeAsync(sp =>
-                    (sp?.GetRequiredService<TransformerService>() ?? _transformerService)
-                        .GetRatedVoltageAsync(GlobalState.BulkMainID, GlobalState._TapNo2, isThreePhase));
-
                 // Fetch MetalVal from METALMASTER using transformer.WindingMaterial
                 if (!string.IsNullOrEmpty(_Winding))
                 {
@@ -1578,12 +1583,8 @@ namespace Transformer
                 for (int i = 0; i < rowCount; i++) dgvLoadLoss.Rows.Add();
                 dgvLoadLoss.AllowUserToAddRows = false;
 
-                // Col 0 = Temp, Col 1 = V — do not store SrNo/SerialNo in visible columns
                 for (int i = 0; i < dgvLoadLoss.RowCount; i++)
-                {
                     dgvLoadLoss.Rows[i].Cells[0].Value = i + 1;
-                    dgvLoadLoss.Rows[i].Cells[1].Value = _currentSerialNumber;
-                }
 
                 if (Phase_hv == "Single")
                 {
@@ -3009,13 +3010,21 @@ namespace Transformer
             _isSaving = true;
             try
             {
-                // ── 1. Determine current tap ──────────────────────────────────────────────
-                string currentTapText = ActiveTapFilterHV ?? GlobalState._TapNo2.ToString();
-                int currentTapInt = int.TryParse(
-                                            CmbTapHV.Visible && !string.IsNullOrEmpty(CmbTapHV.Text)
-                                                ? CmbTapHV.Text.Replace("(NOR)", "").Trim()
-                                                : GlobalState._TapNo2.ToString(),
-                                            out int parsedTap) ? parsedTap : (int)GlobalState._TapNo2;
+                // ── 1. Determine current tap (captured on UI thread) ─────────────────────
+                string currentTapText;
+                int currentTapInt;
+                {
+                    string cmbTapText = InvokeRequired
+                        ? (string)Invoke(new Func<string>(() =>
+                            CmbTapHV.Visible && !string.IsNullOrEmpty(CmbTapHV.Text)
+                                ? CmbTapHV.Text.Replace("(NOR)", "").Trim()
+                                : GlobalState._TapNo2.ToString()))
+                        : (CmbTapHV.Visible && !string.IsNullOrEmpty(CmbTapHV.Text)
+                                ? CmbTapHV.Text.Replace("(NOR)", "").Trim()
+                                : GlobalState._TapNo2.ToString());
+                    currentTapText = ActiveTapFilterHV ?? cmbTapText;
+                    currentTapInt = int.TryParse(cmbTapText, out int parsedTap) ? parsedTap : (int)GlobalState._TapNo2;
+                }
 
                 // ── 2. Resolve the saved Id for THIS tap (0 = new insert) ─────────────
                 //      We re-query instead of trusting _savedLoadLossId because the user
@@ -4189,11 +4198,11 @@ namespace Transformer
                         }
                         else
                         {
-                            GlobalState._TapNo2 = 3;
+                            GlobalState._TapNo2 = 0;
                             label114.Visible = false;
                             CmbTapHV.Visible = false;
-                            txtTapNo.Text = "3";
-                            txtLoadLossTap.Text = "3";
+                            txtTapNo.Text = "0";
+                            txtLoadLossTap.Text = "0";
                         }
                     }
                 }
@@ -4513,7 +4522,7 @@ namespace Transformer
                     {
                         if (!CmbTapHV.Visible)
                         {
-                            GlobalState._TapNo2 = 3;
+                            GlobalState._TapNo2 = 0;
                         }
                     }
                 }
@@ -5166,9 +5175,9 @@ namespace Transformer
                                 // VB: Label30.Visible = False / CmbTapHV.Visible = False / _TapNo2 = 0
                                 label114.Visible = false;
                                 CmbTapHV.Visible = false;
-                                GlobalState._TapNo2 = 3;
-                                txtTapNo.Text = "3";
-                                txtLoadLossTap.Text = "3";
+                                GlobalState._TapNo2 = 0;
+                                txtTapNo.Text = "0";
+                                txtLoadLossTap.Text = "0";
                             }
                         }
                         else
@@ -5176,9 +5185,9 @@ namespace Transformer
                             // VB: Else (nomnl2 not "0"/"") -> Label30.Visible = False / CmbTapHV.Visible = False / _TapNo2 = 0
                             label114.Visible = false;
                             CmbTapHV.Visible = false;
-                            GlobalState._TapNo2 = 3;
-                            txtTapNo.Text = "3";
-                            txtLoadLossTap.Text = "3";
+                            GlobalState._TapNo2 = 0;
+                            txtTapNo.Text = "0";
+                            txtLoadLossTap.Text = "0";
                         }
                     }
                     btnSelectTestHv.Visible = true;
@@ -6008,8 +6017,8 @@ namespace Transformer
                                     {
                                         if (!workcompleted)
                                         {
-                                            bool paDataValid = Convert.ToString(pa.C1) != "9.91E+37" && Convert.ToString(pa.W1) != "9.91E+37"
-                                                                    && Convert.ToString(pa.V1) != "9.91E+37" && Convert.ToString(pa.Frq) != "9.91E+37";
+                                            bool paDataValid = ValidReading(pa.C1) && ValidReading(pa.W1)
+                                                                    && ValidReading(pa.V1) && ValidReading(pa.Frq);
 
                                             double cell7 = Convert.ToDouble(dgvLoadLoss.Rows[index].Cells[1].Value); // I1 (Col 2)
                                             double cell8 = Convert.ToDouble(dgvLoadLoss.Rows[index].Cells[2].Value); // I2 (Col 3)
@@ -6167,7 +6176,7 @@ namespace Transformer
                 var scanner = _scannerService.GetLatestScannerAsync().GetAwaiter().GetResult();
                 if (scanner == null) return;
 
-                bool paRawValid = pa.C1 != "9.91+37" && pa.V1 != "9.91+37" && pa.W1 != "9.91+37";
+                bool paRawValid = ValidReading(pa.C1) && ValidReading(pa.V1) && ValidReading(pa.W1);
                 if (!paRawValid) return;
 
                 if (Convert.ToDouble(plcload.ReadWord("40131")) == 1 && Convert.ToString(_tblPanel.ChkTestLeadResist) == "1")
@@ -6253,8 +6262,8 @@ namespace Transformer
                     ? PlcVal(pa.Cavg, 100)   // Three phase
                     : PlcVal(pa.C1, 100)); // Single phase
 
-                bool paValidFull = pa.C1 != "9.91E+37" && pa.W1 != "9.91E+37"
-                                && pa.V1 != "9.91E+37" && pa.Frq != "9.91E+37";
+                bool paValidFull = ValidReading(pa.C1) && ValidReading(pa.W1)
+                                && ValidReading(pa.V1) && ValidReading(pa.Frq);
 
                 if (Phase_hv == "Three")
                 {
@@ -6458,15 +6467,18 @@ namespace Transformer
 
                                             if (pa.V1.ToString() != pa.C1.ToString())
                                             {
+                                                _logger.LogInfo($"NLL: Voltage current comparision");
                                                 if ((Phase_hv == "Single" && Convert.ToDouble(pa.C1) < Current_U) ||
                                                     (Convert.ToDouble(pa.C1) < Current_U && Convert.ToDouble(pa.C2) < Current_V && Convert.ToDouble(pa.C3) < Current_W))
                                                 {
+                                                    _logger.LogInfo($"NLL: Tripping Current comparision");
                                                     if ((Phase_hv == "Single" && Convert.ToDouble(pa.V1) < voltagetrip_U) || Convert.ToDouble(pa.get_Vavg()) < voltagetrip_AvgVolt)
                                                     {
+                                                        _logger.LogInfo($"NLL: Tripping Voltage comparision");
                                                         if (!nllcompleted)
                                                         {
-                                                            if ((Phase_hv == "Single" && pa.C1.ToString() != "9.91E+37" && pa.W1.ToString() != "9.91E+37" && pa.V1.ToString() != "9.91E+37") ||
-                                                                (pa.C1.ToString() != "9.91E+37" && pa.W1.ToString() != "9.91E+37" && pa.V1.ToString() != "9.91E+37" && pa.Frq.ToString() != "9.91E+37"))
+                                                            if (ValidReading(Convert.ToDouble(pa.C1)) && ValidReading(Convert.ToDouble(pa.W1)) && ValidReading(Convert.ToDouble(pa.V1)) &&
+                                                                (Phase_hv == "Single" || ValidReading(Convert.ToDouble(pa.Frq))))
                                                             {
                                                                 _logger.LogInfo($"NLL: PA data valid — V1={pa.V1} C1={pa.C1} W1={pa.W1} Frq={pa.Frq}. Saving result.");
                                                                 Thread.Sleep(500);
@@ -6758,8 +6770,8 @@ namespace Transformer
 
         private void NllCurrentTrip(ref PLCEthernetReadWrite PLCNoload, ref PowerAnalyser? pa)
         {
-            if ((Phase_hv == "Single" && pa.C1.ToString() != "9.91E+37") ||
-                                                                (pa.C1.ToString() != "9.91E+37" && pa.C2.ToString() != "9.91E+37" && pa.C3.ToString() != "9.91E+37" && pa.Frq.ToString() != "9.91E+37"))
+            if ((Phase_hv == "Single" && ValidReading(pa.C1)) ||
+                (ValidReading(pa.C1) && ValidReading(pa.C2) && ValidReading(pa.C3) && ValidReading(pa.Frq)))
             {
                 if (Math.Abs(Convert.ToDouble(dgvNoloadLoss.Rows[index].Cells[9].Value) - Convert.ToDouble(pa.V1)) > 0)
                 {
@@ -6845,8 +6857,8 @@ namespace Transformer
                 {
                     if (Phase_hv == "Three")
                     {
-                        if (Convert.ToString(pa.C1) != "9.91E+37" && Convert.ToString(pa.W1) != "9.91E+37"
-                                && Convert.ToString(pa.V1) != "9.91E+37" && Convert.ToString(pa.Frq) != "9.91E+37")
+                        if (ValidReading(pa.C1) && ValidReading(pa.W1)
+                                && ValidReading(pa.V1) && ValidReading(pa.Frq))
                         {
                             nll_voltage = DBNull.Value.Equals(dtScaner.Ch4) ? 0 : Convert.ToDouble(dtScaner.Ch4);
 
@@ -6902,7 +6914,7 @@ namespace Transformer
                     }
                     else
                     {
-                        if (pa.C1.ToString() != "9.91E+37" && pa.W1.ToString() != "9.91E+37" && pa.V1.ToString() != "9.91E+37")
+                        if (ValidReading(pa.C1) && ValidReading(pa.W1) && ValidReading(pa.V1))
                         {
                             nll_voltage = DBNull.Value.Equals(dtScaner.Ch1) ? 0 : Convert.ToDouble(dtScaner.Ch1);
                             pa.V1 = DBNull.Value.Equals(dtScaner.Ch1) ? "0" : Convert.ToString(dtScaner.Ch1);
@@ -7409,6 +7421,12 @@ namespace Transformer
 
         private static decimal SafeDecimal(double d) =>
             double.IsFinite(d) ? (decimal)d : 0m;
+
+        private static bool ValidReading(double v) => v <= int.MaxValue;
+        private static bool ValidReading(string v) =>
+            double.TryParse(v, System.Globalization.NumberStyles.Any,
+                System.Globalization.CultureInfo.InvariantCulture, out double d)
+            && d <= int.MaxValue;
 
         private void ApplyHvWindingColors(int rowIndex)
         {
