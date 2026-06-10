@@ -33,35 +33,20 @@ Partial Public Class PowerAnalyser
         Dim rtn As Short 'return flag
         Dim msg As String 'message to be send
         Dim realLength As Integer 'real length tmctl returned
-        Dim maxLength As Integer = 1000 ''480 'max length can be receive
+        Dim maxLength As Integer = 650
         Dim value As StringBuilder 'receive buffer
-
-        Dim n As Short 'loop
-        Dim tmpbuf As String
-        Dim sourcebuf As String
-        Dim sysTime As DateTime
-        Dim isEnd As Integer
-        Dim valueB(1000) As Byte 'receive buffer
-        Dim singleValue(1) As Single 'var for conversion use(4byte -> 1single)
 
         value = New StringBuilder(20000)
 
         '--Get Data--
         msg = ":NUMERIC:NORMAL:VALUE?"
-        'ASCII:TmctlDev.TmcSend(), FLOAT:TmctlDev.TmcSendByLength()
         rtn = tmctl.Send(CommID, msg)
-        ' setSendMonitor(Trim(msg))
-
-        maxLength = 120
-        'value(0) = Space(maxLength)
 
         rtn = tmctl.Receive(CommID, value, maxLength, realLength)
 
-
-
-        '--Result Edit--
-        Call SplitStr(value(0), vbLf, value(0))
-        savedata(value.ToString)
+        If value.Length > 0 Then
+            savedata1(value.ToString, 1.732)
+        End If
     End Sub
     Dim strsql1 As String
     Public Sub savedata(ByVal valuestr As String)

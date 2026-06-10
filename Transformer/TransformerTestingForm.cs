@@ -900,16 +900,34 @@ namespace Transformer
             {
                 dgvHVWindingResistance.Rows.Add();
                 dgvHVWindingResistance.AllowUserToAddRows = false;
+                dgvHVWindingResistance.Columns[0].Width = label125.Width - padding;  // Tap No.
+                dgvHVWindingResistance.Columns[1].Width = label128.Width - padding;  // Temp
+                dgvHVWindingResistance.Columns[2].Width = label127.Width - padding;  // 1U-1V
+                dgvHVWindingResistance.Columns[3].Width = label131.Width - padding;  // 1V-1W
+                dgvHVWindingResistance.Columns[4].Width = label133.Width - padding;  // 1W-1U
+                dgvHVWindingResistance.Columns[5].Width = label132.Width - padding;  // 2U-2N
+                dgvHVWindingResistance.Columns[6].Width = label124.Width - padding;  // 2V-2N
+                dgvHVWindingResistance.Columns[7].Width = label130.Width - padding;  // 2W-2N
             }
             if (dgvHVVoltRatio.Rows.Count == 0)
             {
                 dgvHVVoltRatio.Rows.Add();
                 dgvHVVoltRatio.AllowUserToAddRows = false;
+                dgvHVVoltRatio.Columns[0].Width = label134.Width - padding;
+                dgvHVVoltRatio.Columns[1].Width = label138.Width - padding;
+                dgvHVVoltRatio.Columns[2].Width = label137.Width - padding;
+                dgvHVVoltRatio.Columns[3].Width = label139.Width - padding;
             }
             if (dgvHVIR.Rows.Count == 0)
             {
                 dgvHVIR.Rows.Add();
                 dgvHVIR.AllowUserToAddRows = false;
+                dgvHVIR.Columns[0].Width = label151.Width - padding;  // Winding
+                dgvHVIR.Columns[1].Width = label150.Width - padding;  // HV/E
+                dgvHVIR.Columns[2].Width = label149.Width - padding;  // LV/E
+                dgvHVIR.Columns[3].Width = label143.Width - padding;  // HV/LV
+                dgvHVIR.Columns[4].AutoSizeMode = DataGridViewAutoSizeColumnMode.None;
+                dgvHVIR.Columns[4].Width = label141.Width - padding;  // Temp
             }
             int padding = 2;
             if (dgvNoloadLoss.Rows.Count == 0)
@@ -1000,7 +1018,6 @@ namespace Transformer
                 {
                     AutoSize = false,
                     Size = new Size(220, 28),
-                    Location = new Point(156, 17),   // centred ≈ (266, 31) in pnlLvTests
                     Font = new Font("Segoe UI", 10F, FontStyle.Bold),
                     TextAlign = ContentAlignment.MiddleCenter,
                     ForeColor = Color.White,
@@ -1008,6 +1025,14 @@ namespace Transformer
                 };
                 pnlLvTests.Controls.Add(_lblLvStatus);
             }
+
+            // Always place the label centred in the gap between panel1 (WR) and panel2 (VR)
+            int gapCenterY = (panel1.Bottom + panel2.Top) / 2;
+            int centerX = (Math.Min(panel1.Left, panel2.Left) + Math.Max(panel1.Right, panel2.Right)) / 2;
+            _lblLvStatus.Location = new Point(
+                centerX - _lblLvStatus.Width / 2,
+                gapCenterY - _lblLvStatus.Height / 2);
+
             _lblLvStatus.Text = text;
             _lblLvStatus.BackColor = backColor;
             _lblLvStatus.Visible = true;
@@ -1028,7 +1053,6 @@ namespace Transformer
                 {
                     AutoSize = false,
                     Size = new Size(320, 34),
-                    Location = new Point(10, 10),
                     Font = new Font("Segoe UI", 11F, FontStyle.Bold),
                     TextAlign = ContentAlignment.MiddleCenter,
                     ForeColor = Color.White,
@@ -1036,6 +1060,14 @@ namespace Transformer
                 };
                 pnlHV.Controls.Add(_lblHvStatus);
             }
+
+            // Always place the label centred in the gap between panel5 (NLL) and panel6 (LL)
+            int gapCenterY = (panel5.Bottom + panel6.Top) / 2;
+            int centerX = (Math.Min(panel5.Left, panel6.Left) + Math.Max(panel5.Right, panel6.Right)) / 2;
+            _lblHvStatus.Location = new Point(
+                centerX - _lblHvStatus.Width / 2,
+                gapCenterY - _lblHvStatus.Height / 2);
+
             _lblHvStatus.Text = text;
             _lblHvStatus.BackColor = backColor;
             _lblHvStatus.Visible = true;
@@ -1342,12 +1374,12 @@ namespace Transformer
                         double hve = double.TryParse(dgvInsulationResistance.Rows[i].Cells[1].Value?.ToString(), out var h) ? h : 0;
                         double lve = double.TryParse(dgvInsulationResistance.Rows[i].Cells[2].Value?.ToString(), out var l) ? l : 0;
                         double hvlv = double.TryParse(dgvInsulationResistance.Rows[i].Cells[3].Value?.ToString(), out var v) ? v : 0;
-                        if (hve == 0 || lve == 0 || hvlv == 0)
-                        {
-                            //ShowLvStatus("Enter IR Values", Color.FromArgb(220, 38, 38));
-                            //await HideLvStatusAsync();
-                            return;
-                        }
+                        //if (hve == 0 || lve == 0 || hvlv == 0)
+                        //{
+                        //    //ShowLvStatus("Enter IR Values", Color.FromArgb(220, 38, 38));
+                        //    //await HideLvStatusAsync();
+                        //    return;
+                        //}
                     }
                 }
 
