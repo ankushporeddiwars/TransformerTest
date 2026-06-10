@@ -22,8 +22,7 @@ Partial Public Class PowerAnalyser
         maxLength = 120
         rtn = tmctl.Receive(commid, value, maxLength, realLength)
 
-        ' Same header-strip call as GetData() for consistency
-        Call SplitStr(value(0), vbLf, value(0))
+        If realLength <= 0 OrElse value.Length = 0 Then Return
 
         ' Parse exactly as savedata() does — comma split + Val()
         Dim str() As String = value.ToString().Split(",")
