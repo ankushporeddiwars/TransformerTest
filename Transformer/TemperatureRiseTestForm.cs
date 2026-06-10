@@ -1931,7 +1931,7 @@ namespace Transformer
                     // Power Analyser branch — pa is created once in SetupPowerAnalyser, reused each tick
                     if (pa == null) return;
                     Application.DoEvents();
-                    pa.GetDataTRT();   // TRT-only fixed parse (PowerAnalyserWT3000TRT.vb)
+                    pa.GetDataTRT();
                     Application.DoEvents();
                     if (!double.TryParse(pa.C1TRT, out double _c1)) _c1 = 0;
                     if (!double.TryParse(pa.C2TRT, out double _c2)) _c2 = 0;

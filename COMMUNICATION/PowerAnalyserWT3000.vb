@@ -49,13 +49,13 @@ Partial Public Class PowerAnalyser
         '--Get Data--
         msg = ":NUMERIC:NORMAL:VALUE?"
         'ASCII:TmctlDev.TmcSend(), FLOAT:TmctlDev.TmcSendByLength()
-        rtn = tmctl.Send(commid, msg)
+        rtn = tmctl.Send(CommID, msg)
         ' setSendMonitor(Trim(msg))
 
         maxLength = 120
         'value(0) = Space(maxLength)
 
-        rtn = tmctl.Receive(commid, value, maxLength, realLength)
+        rtn = tmctl.Receive(CommID, value, maxLength, realLength)
 
 
 
