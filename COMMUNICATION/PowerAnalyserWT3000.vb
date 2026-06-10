@@ -32,7 +32,8 @@ Partial Public Class PowerAnalyser
 
     Public Sub GetData()
         Try
-            Threading.Thread.Sleep(1000)
+            ' Flush USB endpoint buffer before each read to prevent stale data on 3rd+ reads
+            ReconnectAndSetup()
 
             Dim rtn As Short
             Dim msg As String
@@ -40,22 +41,15 @@ Partial Public Class PowerAnalyser
             Dim maxLength As Integer = 650
             Dim value As New StringBuilder(20000)
 
-            msg = "NUMERIC:NORMAL:VALUE?"
+            msg = ":NUMERIC:NORMAL:VALUE?"
             rtn = tmctl.Send(CommID, msg)
             If rtn <> 0 Then
-                ReconnectAndSetup()
-                rtn = tmctl.Send(CommID, msg)
+                MsgBox("Send failed after reconnect. Error: " & rtn)
+                Exit Sub
             End If
 
-            Threading.Thread.Sleep(250)
+            Threading.Thread.Sleep(500)
             rtn = tmctl.Receive(CommID, value, maxLength, realLength)
-
-            If rtn <> 0 OrElse value.Length = 0 Then
-                ReconnectAndSetup()
-                rtn = tmctl.Send(CommID, msg)
-                Threading.Thread.Sleep(250)
-                rtn = tmctl.Receive(CommID, value, maxLength, realLength)
-            End If
 
             If value.Length > 0 Then
                 savedata1(value.ToString, 1.732)
