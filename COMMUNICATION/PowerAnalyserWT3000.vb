@@ -32,19 +32,21 @@ Partial Public Class PowerAnalyser
 
     Public Sub GetData()
         Try
-            ' Flush USB endpoint buffer before each read to prevent stale data on 3rd+ reads
-            ReconnectAndSetup()
-
             Dim rtn As Short
             Dim msg As String
             Dim realLength As Integer
             Dim maxLength As Integer = 650
             Dim value As New StringBuilder(20000)
 
+            ' Resend config before each query — advances TMCTL sequence state
+            ' and forces instrument to prepare a fresh measurement response
+            SetAllItemsCommand()
+            Threading.Thread.Sleep(1000)
+
             msg = ":NUMERIC:NORMAL:VALUE?"
             rtn = tmctl.Send(CommID, msg)
             If rtn <> 0 Then
-                MsgBox("Send failed after reconnect. Error: " & rtn)
+                MsgBox("Power Analyser send failed. Error: " & rtn)
                 Exit Sub
             End If
 
@@ -54,29 +56,6 @@ Partial Public Class PowerAnalyser
             If value.Length > 0 Then
                 savedata1(value.ToString, 1.732)
             End If
-        Catch ex As Exception
-            MsgBox(ex.Message)
-        End Try
-    End Sub
-
-    Private Sub ReconnectAndSetup()
-        Try
-            tmctl.Finish(CommID)
-            Select Case DTSettings.Rows(0)("Id")
-                Case 1
-                    Dim newConnID As Integer
-                    Dim encode As New StringBuilder(30)
-                    Dim ConnectionInfo As String = If(DTSettings.Rows(0)("MeterSerialNumber") IsNot DBNull.Value, DTSettings.Rows(0)("MeterSerialNumber").ToString().Trim(), "")
-                    ret = tmctl.EncodeSerialNumber(encode, encode.Capacity, ConnectionInfo)
-                    ret = tmctl.Initialize(7, encode.ToString(), newConnID)
-                    CommID = newConnID
-                Case 3
-                    Dim newConnID As Integer
-                    ret = tmctl.Initialize(2, DTSettings.Rows(0)("id").Substring(3, 1) & ",3,0,2", newConnID)
-                    CommID = newConnID
-            End Select
-            Threading.Thread.Sleep(500)
-            SetAllItemsCommand()
         Catch ex As Exception
             MsgBox(ex.Message)
         End Try
