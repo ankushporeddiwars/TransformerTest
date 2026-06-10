@@ -7926,7 +7926,10 @@ namespace Transformer
             string winding = cmbWinding.Text;
             if (string.IsNullOrWhiteSpace(unit)) unit = "Ω";
             string label = string.IsNullOrWhiteSpace(_tnot) ? string.Empty : _tnot + " ";
-            string header = winding == "HV" ? _windingHvUnit : _windingLvUnit;
+            bool isHvLv = winding == "HV/LV";
+            string header = winding == "HV" ? _windingHvUnit : winding == "LV" ? _windingLvUnit : _windingHvUnit;
+            string header5 = isHvLv ? _windingLvUnit : header;
+            string exPrefix = isHvLv ? "" : "Ex. ";
             if (_resistVI)
             {
                 dgTrt2.Columns[0].HeaderText = "Time";
@@ -7934,7 +7937,7 @@ namespace Transformer
                 dgTrt2.Columns[2].HeaderText = "Voltage (V)";
                 dgTrt2.Columns[3].HeaderText = "Current (A)";
                 dgTrt2.Columns[4].HeaderText = label + "R (" + header + ")";
-                dgTrt2.Columns[5].HeaderText = label + "Ex. R (" + header + ")";
+                dgTrt2.Columns[5].HeaderText = label + exPrefix + "R (" + header5 + ")";
                 dgTrt2.Columns[4].Visible = true;
                 dgTrt2.Columns[5].Visible = true;
             }
@@ -7943,7 +7946,7 @@ namespace Transformer
                 dgTrt2.Columns[0].HeaderText = "Time";
                 dgTrt2.Columns[1].HeaderText = "Sec.";
                 dgTrt2.Columns[2].HeaderText = label + "R (" + header + ")";
-                dgTrt2.Columns[3].HeaderText = label + "Ex. R (" + header + ")";
+                dgTrt2.Columns[3].HeaderText = label + exPrefix + "R (" + header5 + ")";
                 dgTrt2.Columns[4].Visible = false;
                 dgTrt2.Columns[5].Visible = false;
             }

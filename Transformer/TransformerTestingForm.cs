@@ -7033,6 +7033,19 @@ namespace Transformer
                         }
                     }
                 }
+                else
+                {
+                    var RM = new ResistanceMeter(con1);
+                    RM.senddata("STOP");
+                    timer2.Stop();
+                    RM.MSComm1.Close();
+                    lblmsg3.Visible = false;
+                    SaveWindingResistanceTestAsync();
+                    //windingcompleted = true;
+                    workcompleted = true;
+                    btnAquire.Text = "Aquire";
+                    return;
+                }
 
                 // DtBulkMainDet = GetDataTable_lV("select * from vwBulkMain where srno=...");
 
