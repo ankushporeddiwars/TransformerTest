@@ -145,6 +145,7 @@ namespace Transformer
         private PowerAnalyser pa;
         private TempScanRadix tempScan;
         // VB module-level fields used in Timer1_Tick
+        private int _paTickCount = 0;   // 0 = first call via BtnAcquire (pa already set up); >0 = reconnect each tick
         private double frequency = 0;
         private string RatingUnit = "KVA";
         private double MVAKVAval = 1;
@@ -1720,6 +1721,7 @@ namespace Transformer
                         {
                             tempScan = new Communication.TempScanRadix(con2);
                             SetupPowerAnalyser(instName, con2);
+                            _paTickCount = 0;
                             Timer1_Tick(sender, e);
                             Timer1.Enabled = true;
                         }
@@ -1741,6 +1743,7 @@ namespace Transformer
                     {
                         // tempscan = new Communication.TempScanRadix(con2);
                         SetupPowerAnalyser(instName, con2);
+                        _paTickCount = 0;
                         Timer1_Tick(sender, e);
                         Timer1.Enabled = true;
                     }
@@ -1930,11 +1933,24 @@ namespace Transformer
                 }
                 else
                 {
-                    // Power Analyser branch — pa is created once in SetupPowerAnalyser, reused each tick
+                    // _paTickCount == 0 : first call from BtnAcquire — pa already set up by SetupPowerAnalyser (PT/CT scaling sent once)
+                    // _paTickCount  > 0 : subsequent timer ticks — reconnect fresh, instrument retains PT/CT scaling in memory
+                    if (_paTickCount > 0)
+                    {
+                        try { pa?.tmctl?.Finish(0); } catch { }
+                        pa = null;
+
+                        string strcon = UtilityClass.GetConfig("ConnectionString");
+                        var con2 = new Microsoft.Data.SqlClient.SqlConnection(strcon);
+                        pa = new PowerAnalyser(con2);
+                    }
+
                     if (pa == null) return;
+
                     Application.DoEvents();
                     pa.GetData();
                     Application.DoEvents();
+
                     if (!double.TryParse(pa.C1, out double _c1)) _c1 = 0;
                     if (!double.TryParse(pa.C2, out double _c2)) _c2 = 0;
                     if (!double.TryParse(pa.C3, out double _c3)) _c3 = 0;
@@ -1963,7 +1979,11 @@ namespace Transformer
                         W2 = _w2;
                         W3 = _w3;
                     }
-                    // pa stays alive — do NOT null it here; it was initialised once in SetupPowerAnalyser
+
+                    // Disconnect after reading — next tick will reconnect fresh
+                    try { pa?.tmctl?.Finish(0); } catch { }
+                    pa = null;
+                    _paTickCount++;
                 }
 
                 GetDataCnt = 0;

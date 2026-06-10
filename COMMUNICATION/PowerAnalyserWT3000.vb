@@ -38,17 +38,9 @@ Partial Public Class PowerAnalyser
             Dim maxLength As Integer = 650
             Dim value As New StringBuilder(20000)
 
-            ' Resend config before each query — advances TMCTL sequence state
-            ' and forces instrument to prepare a fresh measurement response
-            SetAllItemsCommand()
-            Threading.Thread.Sleep(1000)
-
             msg = ":NUMERIC:NORMAL:VALUE?"
             rtn = tmctl.Send(CommID, msg)
-            If rtn <> 0 Then
-                MsgBox("Power Analyser send failed. Error: " & rtn)
-                Exit Sub
-            End If
+            If rtn <> 0 Then Exit Sub
 
             Threading.Thread.Sleep(500)
             rtn = tmctl.Receive(CommID, value, maxLength, realLength)
