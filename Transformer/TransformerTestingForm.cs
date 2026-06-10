@@ -3221,16 +3221,16 @@ namespace Transformer
             pnlStartLVTest.Visible = false;
             setLVGridColumns();
             await LoadLVTestDataAsync();
-            if(ChkVector.Checked)
+            if (ChkVector.Checked)
             {
-                if(dgvVoltageRatio.Rows.Count == 0)
+                if (dgvVoltageRatio.Rows.Count == 0)
                     dgvVoltageRatio.Rows.Add();
 
                 dgvVoltageRatio.Rows[index].Cells[4].Value = "11000";
                 dgvVoltageRatio.Rows[index].Cells[5].Value = "433";
                 dgvVoltageRatio.Rows[index].Cells[6].Value = calratio;
             }
-            if(ChkInsulation.Checked)
+            if (ChkInsulation.Checked)
             {
                 if (dgvInsulationResistance.Rows.Count == 0)
                     dgvInsulationResistance.Rows.Add();
@@ -5048,7 +5048,7 @@ namespace Transformer
                     return;
                 }
 
-               // Check if freeze data exists
+                // Check if freeze data exists
                 var freezeDataExists = await _context.Database
                     .SqlQuery<int>($"SELECT COUNT(*) AS Value FROM FreezeData WHERE MainID = {GlobalState.BulkMainID} AND SrNo = '{GlobalState.SerialNo1}'")
                     .FirstOrDefaultAsync() > 0;
@@ -6965,6 +6965,8 @@ namespace Transformer
         {
             try
             {
+                string strcon = UtilityClass.GetConfig("ConnectionString");
+                var con1 = new SqlConnection(strcon);
                 if (btnAquire.Text == "Aquire")
                 {
                     if (UtilityClass.IsPlcConnected())
@@ -6988,9 +6990,6 @@ namespace Transformer
                         }
                     }
                 }
-
-                string strcon = UtilityClass.GetConfig("ConnectionString");
-                var con1 = new SqlConnection(strcon);
 
                 // DtBulkMainDet = GetDataTable_lV("select * from vwBulkMain where srno=...");
 
@@ -7074,7 +7073,7 @@ namespace Transformer
                 {
                     var RM = new ResistanceMeter(con1);
                     RM.senddata("STOP");
-                    // CurrentForm.Name = "" -- not found, commented
+                    timer2.Stop();
                     RM.MSComm1.Close();
                     lblmsg3.Visible = false;
                     SaveWindingResistanceTestAsync();

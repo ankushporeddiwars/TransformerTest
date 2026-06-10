@@ -344,6 +344,7 @@ namespace Transformer
 
             // Timers
             Timer1.Tick += Timer1_Tick;
+            Timer1.Interval = 1000;
             Timer4.Interval = 1000;
             Timer4.Tick += Timer4_Tick;
             Timer2.Tick += Timer2_Tick;
