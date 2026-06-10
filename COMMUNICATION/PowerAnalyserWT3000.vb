@@ -30,23 +30,25 @@ Partial Public Class PowerAnalyser
         End Try
     End Sub
     Public Sub GetData()
-        Dim rtn As Short 'return flag
-        Dim msg As String 'message to be send
-        Dim realLength As Integer 'real length tmctl returned
-        Dim maxLength As Integer = 650
-        Dim value As StringBuilder 'receive buffer
+        Try
+            Threading.Thread.Sleep(1000)
 
-        value = New StringBuilder(20000)
+            Dim rtn As Short
+            Dim msg As String
+            Dim realLength As Integer
+            Dim maxLength As Integer = 650
+            Dim value As New StringBuilder(20000)
 
-        '--Get Data--
-        msg = ":NUMERIC:NORMAL:VALUE?"
-        rtn = tmctl.Send(CommID, msg)
+            msg = ":NUMERIC:NORMAL:VALUE?"
+            rtn = tmctl.Send(CommID, msg)
+            rtn = tmctl.Receive(CommID, value, maxLength, realLength)
 
-        rtn = tmctl.Receive(CommID, value, maxLength, realLength)
-
-        If value.Length > 0 Then
-            savedata1(value.ToString, 1.732)
-        End If
+            If value.Length > 0 Then
+                savedata1(value.ToString, 1.732)
+            End If
+        Catch ex As Exception
+            MsgBox(ex.Message)
+        End Try
     End Sub
     Dim strsql1 As String
     Public Sub savedata(ByVal valuestr As String)
