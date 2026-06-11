@@ -7465,12 +7465,13 @@ namespace Transformer
                     {
                         var pVoltage = Convert.ToDouble(transformer.PrimaryVoltage);
                         var sVoltage = Convert.ToDouble(transformer.SecondaryVoltage);
-                        var stdvol = ((pVoltage / sVoltage) * 1.75);
-                        double varAccp = stdvol != 0 ? ((stdvol - measured) / stdvol) * 100 : 0;
+                        var stdvol = sVoltage != 0 ? (pVoltage / sVoltage) * 1.75 : 0;
                         double tolerance = double.TryParse(transformer.AcceptanceCriteriavoltageRatio, out double t) ? t : 0;
-                        dgCl.Style.BackColor = (varAccp <= tolerance && varAccp >= -tolerance)
-                            ? Color.LightGreen
-                            : Color.Red;
+                        double varAccpPos = stdvol != 0 ? ((stdvol - measured) / stdvol) * 100 : 0;
+                        double varAccpNeg = stdvol != 0 ? ((stdvol + measured) / stdvol) * 100 : 0;
+                        bool passPos = varAccpPos <= tolerance && varAccpPos >= -tolerance;
+                        bool passNeg = varAccpNeg <= tolerance && varAccpNeg >= -tolerance;
+                        dgCl.Style.BackColor = (passPos || passNeg) ? Color.LightGreen : Color.Red;
                     }
                 }
             }
