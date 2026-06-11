@@ -9119,7 +9119,7 @@ namespace Transformer
                     }
                 }
 
-                if (!int.TryParse(Txtres.Text, out int intervalSec) || intervalSec <= 0)
+                if (!int.TryParse(cmbresinterval.Text, out int intervalSec) || intervalSec <= 0)
                     intervalSec = 30;
 
                 bool isDual = cmbWinding.Text.Contains("/");
