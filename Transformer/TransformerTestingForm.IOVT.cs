@@ -264,9 +264,9 @@ namespace Transformer
                                 SetUIIovt(() =>
                                 {
                                     TxtLV.Visible = true;
-                                    lbl_iov_curr1.Text = IOV_Curr1.ToString("0.000");
-                                    lbl_iov_curr2.Text = IOV_Curr2.ToString("0.000");
-                                    lbl_iov_curr3.Text = IOV_curr3.ToString("0.000");
+                                    lbl_iov_curr1.Text = IOV_Curr1.ToString("0.00");
+                                    lbl_iov_curr2.Text = IOV_Curr2.ToString("0.00");
+                                    lbl_iov_curr3.Text = IOV_curr3.ToString("0.00");
                                     if (!string.IsNullOrEmpty(varstring))
                                         txtInducedVoltage.Text = varstring;
                                 });
