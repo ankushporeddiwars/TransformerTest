@@ -1264,24 +1264,34 @@ namespace Transformer
                     else vectorDetectedStr = $"Vectorgroup {_vectorGrp} Found & Confirmed.";
                 }
 
-                // Determine result from cell back colors
+                // Determine result using the same acceptance formula applied during cell validation
                 string result = "Pass";
-                for (int i = 0; i < dgvVoltageRatio.RowCount; i++)
                 {
-                    int colStart = 1, colEnd = Phase_lV == "Single" ? 1 : 3;
-                    for (int j = colStart; j <= colEnd; j++)
+                    var pVoltage = Convert.ToDouble(transformer.PrimaryVoltage);
+                    var sVoltage = Convert.ToDouble(transformer.SecondaryVoltage);
+                    var stdvol = sVoltage != 0 ? (pVoltage / sVoltage) * 1.75 : 0;
+                    double tolerance = double.TryParse(transformer.AcceptanceCriteriavoltageRatio, out double _t) ? _t : 0;
+                    for (int i = 0; i < dgvVoltageRatio.RowCount; i++)
                     {
-                        if (!string.IsNullOrEmpty(dgvVoltageRatio.Rows[i].Cells[j].Value?.ToString()))
-                            if (dgvVoltageRatio.Rows[i].Cells[j].Style.BackColor == Color.Red) { result = "Fail"; break; }
+                        int colStart = 1, colEnd = Phase_lV == "Single" ? 1 : 3;
+                        for (int j = colStart; j <= colEnd; j++)
+                        {
+                            string val = dgvVoltageRatio.Rows[i].Cells[j].Value?.ToString() ?? "";
+                            if (!string.IsNullOrEmpty(val) && double.TryParse(val, out double measured))
+                            {
+                                double varAccp = stdvol != 0 ? ((stdvol - measured) / stdvol) * 100 : 0;
+                                if (varAccp > tolerance || varAccp < -tolerance) { result = "Fail"; break; }
+                            }
+                        }
+                        if (result == "Fail") break;
                     }
-                    if (result == "Fail") break;
                 }
 
                 var headers = await _transformerService.GetHeadersForVectorAsync(GlobalState.BulkMainID);
                 var headersList = headers.ToList();
 
-                var transformer = await DbScopeAsync(sp =>
-                    (sp?.GetRequiredService<TransformerService>() ?? _transformerService).GetByIdAsync(GlobalState.BulkMainID));
+                //var transformer = await DbScopeAsync(sp =>
+                //    (sp?.GetRequiredService<TransformerService>() ?? _transformerService).GetByIdAsync(GlobalState.BulkMainID));
 
                 var test = new VoltageRatioTest
                 {
@@ -2192,14 +2202,34 @@ namespace Transformer
                 }
                 else if (dgvLoadLoss.Rows.Count > 0)
                 {
-                    var row = dgvLoadLoss.Rows[0];
-                    row.Cells[0].Value = loadTest.Temprature;
-                    row.Cells[1].Value = loadTest.V;
-                    row.Cells[2].Value = loadTest.I1;
-                    row.Cells[3].Value = loadTest.I2;
-                    row.Cells[4].Value = loadTest.I3;
-                    row.Cells[5].Value = loadTest.W1;
-                    row.Cells[6].Value = loadTest.W2;
+                    var loadTest50 = hvTap != null
+                        ? testData.LoadLossTests.FirstOrDefault(t => t.Tap?.ToString() == hvTap && t.Percentage50_100 == 0)
+                        : testData.LoadLossTests.FirstOrDefault(t => t.Percentage50_100 == 0);
+                    loadTest50 ??= loadTest;
+
+                    void FillRow(DataGridViewRow r, LoadLossTest lt)
+                    {
+                        r.Cells[0].Value = lt.Temprature;
+                        r.Cells[1].Value = lt.V;
+                        r.Cells[2].Value = lt.I1;
+                        r.Cells[3].Value = lt.I2;
+                        r.Cells[4].Value = lt.I3;
+                        r.Cells[5].Value = lt.W1;
+                        r.Cells[6].Value = lt.W2;
+                        r.Cells[7].Value = lt.W3;
+                    }
+
+                    if (loadTest50 != null)
+                        FillRow(dgvLoadLoss.Rows[0], loadTest50);
+
+                    if (dgvLoadLoss.Rows.Count > 1)
+                    {
+                        var loadTest100 = hvTap != null
+                            ? testData.LoadLossTests.FirstOrDefault(t => t.Tap?.ToString() == hvTap && t.Percentage50_100 == 1)
+                            : testData.LoadLossTests.FirstOrDefault(t => t.Percentage50_100 == 1);
+                        if (loadTest100 != null)
+                            FillRow(dgvLoadLoss.Rows[1], loadTest100);
+                    }
                 }
             }
         skipLoadLoss:
