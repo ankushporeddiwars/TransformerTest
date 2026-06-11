@@ -1279,8 +1279,11 @@ namespace Transformer
                             string val = dgvVoltageRatio.Rows[i].Cells[j].Value?.ToString() ?? "";
                             if (!string.IsNullOrEmpty(val) && double.TryParse(val, out double measured))
                             {
-                                double varAccp = stdvol != 0 ? ((stdvol - measured) / stdvol) * 100 : 0;
-                                if (varAccp > tolerance || varAccp < -tolerance) { result = "Fail"; break; }
+                                double varAccpPos = stdvol != 0 ? ((stdvol - measured) / stdvol) * 100 : 0;
+                                double varAccpNeg = stdvol != 0 ? ((stdvol + measured) / stdvol) * 100 : 0;
+                                bool passPos = varAccpPos <= tolerance && varAccpPos >= -tolerance;
+                                bool passNeg = varAccpNeg <= tolerance && varAccpNeg >= -tolerance;
+                                if (!passPos && !passNeg) { result = "Fail"; break; }
                             }
                         }
                         if (result == "Fail") break;
