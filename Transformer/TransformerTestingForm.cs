@@ -7010,44 +7010,44 @@ namespace Transformer
             {
                 string strcon = UtilityClass.GetConfig("ConnectionString");
                 var con1 = new SqlConnection(strcon);
-                if (btnAquire.Text == "Aquire")
+                if (btnAquire.Text == "Log")
                 {
-                    if (UtilityClass.IsPlcConnected())
+                    // LOG path — use existing class-level RM (already connected and measuring)
+                    if (RM != null)
                     {
-                        string plcIp = UtilityClass.GetConfig("PlcIP");
-                        var plc = new PLCEthernetReadWrite(plcIp, "502");
-                        double top_oil = Convert.ToDouble(plc.ReadWord("40027")) / 100.0;
-                        double bot_oil = Convert.ToDouble(plc.ReadWord("40026")) / 100.0;
-                        plc.modcom.TCPClose();
-
-                        if (top_oil == 0)
-                            dgvWindingResistance.Rows[0].Cells[2].Value = bot_oil.ToString("##0.#0");
-                        else
-                            dgvWindingResistance.Rows[0].Cells[2].Value = ((top_oil + bot_oil) / 2).ToString("##0.#0");
-
-                        double tempVal = double.TryParse(dgvWindingResistance.Rows[index].Cells[2].Value?.ToString(), out var tv) ? tv : 0;
-                        if (tempVal <= 0)
-                        {
-                            MessageBox.Show("Please Take Winding Resistance Test Greater Than Zero Temperature.");
-                            return;
-                        }
+                        RM.senddata("STOP");
+                        timer2.Stop();
+                        RM.MSComm1.Close();
+                        RM = null;
                     }
-                }
-                else
-                {
-                    var RM = new ResistanceMeter(con1);
-                    RM.senddata("STOP");
-                    timer2.Stop();
-                    RM.MSComm1.Close();
                     lblmsg3.Visible = false;
                     SaveWindingResistanceTestAsync();
-                    //windingcompleted = true;
                     workcompleted = true;
                     btnAquire.Text = "Aquire";
                     return;
                 }
 
-                // DtBulkMainDet = GetDataTable_lV("select * from vwBulkMain where srno=...");
+                // ACQUIRE path — text is "Aquire"
+                if (UtilityClass.IsPlcConnected())
+                {
+                    string plcIp = UtilityClass.GetConfig("PlcIP");
+                    var plc = new PLCEthernetReadWrite(plcIp, "502");
+                    double top_oil = Convert.ToDouble(plc.ReadWord("40027")) / 100.0;
+                    double bot_oil = Convert.ToDouble(plc.ReadWord("40026")) / 100.0;
+                    plc.modcom.TCPClose();
+
+                    if (top_oil == 0)
+                        dgvWindingResistance.Rows[0].Cells[2].Value = bot_oil.ToString("##0.#0");
+                    else
+                        dgvWindingResistance.Rows[0].Cells[2].Value = ((top_oil + bot_oil) / 2).ToString("##0.#0");
+
+                    double tempVal = double.TryParse(dgvWindingResistance.Rows[index].Cells[2].Value?.ToString(), out var tv) ? tv : 0;
+                    if (tempVal <= 0)
+                    {
+                        MessageBox.Show("Please Take Winding Resistance Test Greater Than Zero Temperature.");
+                        return;
+                    }
+                }
 
                 var designData = transformer?.TemplateID > 0
                     ? DbScopeAsync(sp =>
@@ -7071,7 +7071,6 @@ namespace Transformer
                     lvCUrrent = (string.IsNullOrEmpty(lvCUrrent) ? "10mA-2K Ohm" : lvCUrrent);
                 }
 
-                // DtBulkMainDet.Rows.Count -- not available, using Phase_lV directly
                 if (Phase_lV == "Three")
                 {
                     int colIdx = dgvWindingResistance.CurrentCell?.ColumnIndex ?? -1;
@@ -7085,62 +7084,37 @@ namespace Transformer
                 string plcIp2 = UtilityClass.GetConfig("PlcIP");
                 var plcresist = new PLCEthernetReadWrite(plcIp2, "502");
 
-                if (btnAquire.Text == "Aquire")
+                Application.DoEvents();
+                btnAquire.Text = "Log";
+                Thread.Sleep(300);
+
+                RM = new ResistanceMeter(con1);
+                if (RM.Meter_Connected)
                 {
-                    Application.DoEvents();
-                    btnAquire.Text = "Log";
-                    Thread.Sleep(300);
-
-                    // RM = ResistanceMeter -- con1 used as per original
-                    RM = new ResistanceMeter(con1);
-                    if (RM.Meter_Connected)
+                    if (dgvWindingResistance.ColumnCount > 0)
                     {
-                        if (dgvWindingResistance.ColumnCount > 0)
-                        {
-                            if (windng == "HV")
-                                RM.senddata("SET_RANGE", hvCUrrent);
-                            else
-                                RM.senddata("SET_RANGE", lvCUrrent);
+                        if (windng == "HV")
+                            RM.senddata("SET_RANGE", hvCUrrent);
+                        else
+                            RM.senddata("SET_RANGE", lvCUrrent);
 
-                            Thread.Sleep(1000);
-                            timer2.Start();
-                            lblmsg3.Visible = true;
-                            lblmsg3.BringToFront();
-                            // OnOff -- not found in current project, commented
-                            // OnOff = true;
-                        }
-                    }
-                    else
-                    {
-                        RM.senddata("STOP");
-                        // CurrentForm -- not found in current project, commented
-                        // CurrentForm.Name = "";
                         Thread.Sleep(1000);
-                        timer2.Stop();
-                        lblmsg3.Visible = false;
-                        RM.MSComm1.Close();
-                        RM = null;
-                        //windingcompleted = true;
-                        workcompleted = true;
-                        btnAquire.Text = "Aquire";
+                        timer2.Start();
+                        lblmsg3.Visible = true;
+                        lblmsg3.BringToFront();
                     }
                 }
                 else
                 {
-                    var RM = new ResistanceMeter(con1);
                     RM.senddata("STOP");
+                    Thread.Sleep(1000);
                     timer2.Stop();
-                    RM.MSComm1.Close();
                     lblmsg3.Visible = false;
-                    SaveWindingResistanceTestAsync();
-                    //windingcompleted = true;
+                    RM.MSComm1.Close();
+                    RM = null;
                     workcompleted = true;
                     btnAquire.Text = "Aquire";
                 }
-
-                // CurrentForm.Name = "" -- not found, commented
-                workcompleted = true;
-                //windingcompleted = true;
             }
             catch (Exception ex)
             {
@@ -7159,9 +7133,15 @@ namespace Transformer
 
             RM.senddata("READDATA");
 
+            // Guard: meter returns "--" or other non-numeric strings while measurement is not yet stable.
+            // Skip this tick silently — the timer will fire again on the next interval.
+            string raw = RM.ResistanceCH1?.Trim() ?? "";
+            if (string.IsNullOrEmpty(raw) || raw.Replace("-", "").Replace(".", "").Trim() == "")
+                return;
+
             if (windng == "LV")
             {
-                if (RM.ResistanceCH1 == "OL")
+                if (raw == "OL")
                 {
                     if (string.IsNullOrEmpty(hvCUrrent))
                     {
@@ -7181,32 +7161,35 @@ namespace Transformer
                     {
                         Resistance = 2000;
                     }
-
                 }
-                else if (RM.ResistanceCH1.Contains(" kO"))
+                else if (raw.Contains(" kO"))
                 {
-                    StringResistance = RM.ResistanceCH1.Substring(0, RM.ResistanceCH1.Length - 3);
-                    Resistance = Convert.ToDouble(StringResistance);
+                    StringResistance = raw.Substring(0, raw.Length - 3);
+                    if (!double.TryParse(StringResistance, System.Globalization.NumberStyles.Any,
+                            System.Globalization.CultureInfo.InvariantCulture, out Resistance)) return;
                     Resistance = transformer.LV_Unit == (int)UnitType.Ohms ? Resistance * 1000 : Resistance * 1000000;
                 }
-                else if (RM.ResistanceCH1.Contains(" mO"))
+                else if (raw.Contains(" mO"))
                 {
-                    StringResistance = RM.ResistanceCH1.Substring(0, RM.ResistanceCH1.Length - 3);
-                    Resistance = Convert.ToDouble(StringResistance);
+                    StringResistance = raw.Substring(0, raw.Length - 3);
+                    if (!double.TryParse(StringResistance, System.Globalization.NumberStyles.Any,
+                            System.Globalization.CultureInfo.InvariantCulture, out Resistance)) return;
                     if (transformer.LV_Unit == (int)UnitType.Ohms)
                         Resistance /= 1000;
                 }
                 else
                 {
-                    StringResistance = RM.ResistanceCH1.Substring(0, RM.ResistanceCH1.Length - 2);
-                    Resistance = Convert.ToDouble(StringResistance);
+                    if (raw.Length < 2) return;
+                    StringResistance = raw.Substring(0, raw.Length - 2);
+                    if (!double.TryParse(StringResistance, System.Globalization.NumberStyles.Any,
+                            System.Globalization.CultureInfo.InvariantCulture, out Resistance)) return;
                     if (transformer.LV_Unit != (int)UnitType.Ohms)
                         Resistance /= 1000;
                 }
             }
             else // HV
             {
-                if (RM.ResistanceCH1 == "OL")
+                if (raw == "OL")
                 {
                     if (string.IsNullOrEmpty(lvCUrrent))
                     {
@@ -7227,23 +7210,27 @@ namespace Transformer
                     if (transformer.HV_Unit != (int)UnitType.Ohms)
                         Resistance *= 1000;
                 }
-                else if (RM.ResistanceCH1.Contains(" kO"))
+                else if (raw.Contains(" kO"))
                 {
-                    StringResistance = RM.ResistanceCH1.Substring(0, RM.ResistanceCH1.Length - 3);
-                    Resistance = Convert.ToDouble(StringResistance);
+                    StringResistance = raw.Substring(0, raw.Length - 3);
+                    if (!double.TryParse(StringResistance, System.Globalization.NumberStyles.Any,
+                            System.Globalization.CultureInfo.InvariantCulture, out Resistance)) return;
                     Resistance = transformer.HV_Unit == (int)UnitType.Ohms ? Resistance * 1000 : Resistance * 1000000;
                 }
-                else if (RM.ResistanceCH1.Contains(" mO"))
+                else if (raw.Contains(" mO"))
                 {
-                    StringResistance = RM.ResistanceCH1.Substring(0, RM.ResistanceCH1.Length - 3);
-                    Resistance = Convert.ToDouble(StringResistance);
+                    StringResistance = raw.Substring(0, raw.Length - 3);
+                    if (!double.TryParse(StringResistance, System.Globalization.NumberStyles.Any,
+                            System.Globalization.CultureInfo.InvariantCulture, out Resistance)) return;
                     if (transformer.HV_Unit == (int)UnitType.Ohms)
                         Resistance /= 1000;
                 }
                 else
                 {
-                    StringResistance = RM.ResistanceCH1.Substring(0, RM.ResistanceCH1.Length - 2);
-                    Resistance = Convert.ToDouble(StringResistance);
+                    if (raw.Length < 2) return;
+                    StringResistance = raw.Substring(0, raw.Length - 2);
+                    if (!double.TryParse(StringResistance, System.Globalization.NumberStyles.Any,
+                            System.Globalization.CultureInfo.InvariantCulture, out Resistance)) return;
                     if (transformer.HV_Unit != (int)UnitType.Ohms)
                         Resistance /= 1000;
                 }
