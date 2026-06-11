@@ -1103,18 +1103,18 @@ namespace Transformer
                         double c5 = double.TryParse(dgvWindingResistance.Rows[i].Cells[5].Value?.ToString(), out var v5) ? v5 : 0;
                         double c6 = double.TryParse(dgvWindingResistance.Rows[i].Cells[6].Value?.ToString(), out var v6) ? v6 : 0;
                         double c7 = double.TryParse(dgvWindingResistance.Rows[i].Cells[7].Value?.ToString(), out var v7) ? v7 : 0;
-                        if (Phase_lV == "Single" && (c2 == 0 || c5 == 0))
-                        {
-                            ShowLvStatus("Enter Resistance Values", Color.FromArgb(220, 38, 38));
-                            await HideLvStatusAsync();
-                            return;
-                        }
-                        else if (Phase_lV == "Three" && (c2 == 0 || c3 == 0 || c4 == 0 || c5 == 0 || c6 == 0 || c7 == 0))
-                        {
-                            ShowLvStatus("Enter Resistance Values", Color.FromArgb(220, 38, 38));
-                            await HideLvStatusAsync();
-                            return;
-                        }
+                        //if (Phase_lV == "Single" && (c2 == 0 || c5 == 0))
+                        //{
+                        //    ShowLvStatus("Enter Resistance Values", Color.FromArgb(220, 38, 38));
+                        //    await HideLvStatusAsync();
+                        //    return;
+                        //}
+                        //else if (Phase_lV == "Three" && (c2 == 0 || c3 == 0 || c4 == 0 || c5 == 0 || c6 == 0 || c7 == 0))
+                        //{
+                        //    ShowLvStatus("Enter Resistance Values", Color.FromArgb(220, 38, 38));
+                        //    await HideLvStatusAsync();
+                        //    return;
+                        //}
                     }
                 }
 
@@ -7037,11 +7037,11 @@ namespace Transformer
                     plc.modcom.TCPClose();
 
                     if (top_oil == 0)
-                        dgvWindingResistance.Rows[0].Cells[2].Value = bot_oil.ToString("##0.#0");
+                        dgvWindingResistance.Rows[0].Cells[1].Value = bot_oil.ToString("##0.#0");
                     else
-                        dgvWindingResistance.Rows[0].Cells[2].Value = ((top_oil + bot_oil) / 2).ToString("##0.#0");
+                        dgvWindingResistance.Rows[0].Cells[1].Value = ((top_oil + bot_oil) / 2).ToString("##0.#0");
 
-                    double tempVal = double.TryParse(dgvWindingResistance.Rows[index].Cells[2].Value?.ToString(), out var tv) ? tv : 0;
+                    double tempVal = double.TryParse(dgvWindingResistance.Rows[index].Cells[1].Value?.ToString(), out var tv) ? tv : 0;
                     if (tempVal <= 0)
                     {
                         MessageBox.Show("Please Take Winding Resistance Test Greater Than Zero Temperature.");
@@ -7055,30 +7055,27 @@ namespace Transformer
                             .GetByIdAsync(transformer.TemplateID ?? 0))
                     : null;
 
-                if (transformer.HV_TestCurrent != 0)
-                {
-                    hvCUrrent = await DbScopeAsync(sp =>
-                       (sp?.GetRequiredService<MasterDataService>() ?? _masterDataService).GetMasterValueById(transformer.HV_TestCurrent));
-                }
-                if (transformer.LV_TestCurrent != 0)
-                {
-                    lvCUrrent = await DbScopeAsync(sp =>
-                       (sp?.GetRequiredService<MasterDataService>() ?? _masterDataService).GetMasterValueById(transformer.LV_TestCurrent));
-                }
-                if (designData != null)
-                {
-                    hvCUrrent = (string.IsNullOrEmpty(hvCUrrent) ? "10mA-2K Ohm" : hvCUrrent);
-                    lvCUrrent = (string.IsNullOrEmpty(lvCUrrent) ? "10mA-2K Ohm" : lvCUrrent);
-                }
+                //if (transformer.HV_TestCurrent != 0)
+                //{
+                //    hvCUrrent = await DbScopeAsync(sp =>
+                //       (sp?.GetRequiredService<MasterDataService>() ?? _masterDataService).GetMasterValueById(transformer.HV_TestCurrent));
+                //}
+                //if (transformer.LV_TestCurrent != 0)
+                //{
+                //    lvCUrrent = await DbScopeAsync(sp =>
+                //       (sp?.GetRequiredService<MasterDataService>() ?? _masterDataService).GetMasterValueById(transformer.LV_TestCurrent));
+                //}
+                hvCUrrent = (string.IsNullOrEmpty(cmbHvCurrent.Text) ? "10mA-2K Ohm" : cmbHvCurrent.Text);
+                lvCUrrent = (string.IsNullOrEmpty(cmbLvCurrent.Text) ? "10mA-2K Ohm" : cmbLvCurrent.Text);
 
                 if (Phase_lV == "Three")
                 {
                     int colIdx = dgvWindingResistance.CurrentCell?.ColumnIndex ?? -1;
-                    windng = (colIdx == 6 || colIdx == 7 || colIdx == 8) ? "LV" : "HV";
+                    windng = (colIdx == 5 || colIdx == 6 || colIdx == 7) ? "LV" : "HV";
                 }
                 else if (Phase_lV == "Single")
                 {
-                    windng = dgvWindingResistance.CurrentCell?.ColumnIndex == 6 ? "LV" : "HV";
+                    windng = dgvWindingResistance.CurrentCell?.ColumnIndex == 5 ? "LV" : "HV";
                 }
 
                 string plcIp2 = UtilityClass.GetConfig("PlcIP");
@@ -7162,14 +7159,14 @@ namespace Transformer
                         Resistance = 2000;
                     }
                 }
-                else if (raw.Contains(" kO"))
+                else if (raw.Contains(" kΩ"))
                 {
                     StringResistance = raw.Substring(0, raw.Length - 3);
                     if (!double.TryParse(StringResistance, System.Globalization.NumberStyles.Any,
                             System.Globalization.CultureInfo.InvariantCulture, out Resistance)) return;
                     Resistance = transformer.LV_Unit == (int)UnitType.Ohms ? Resistance * 1000 : Resistance * 1000000;
                 }
-                else if (raw.Contains(" mO"))
+                else if (raw.Contains(" mΩ"))
                 {
                     StringResistance = raw.Substring(0, raw.Length - 3);
                     if (!double.TryParse(StringResistance, System.Globalization.NumberStyles.Any,
@@ -7210,14 +7207,14 @@ namespace Transformer
                     if (transformer.HV_Unit != (int)UnitType.Ohms)
                         Resistance *= 1000;
                 }
-                else if (raw.Contains(" kO"))
+                else if (raw.Contains(" kΩ"))
                 {
                     StringResistance = raw.Substring(0, raw.Length - 3);
                     if (!double.TryParse(StringResistance, System.Globalization.NumberStyles.Any,
                             System.Globalization.CultureInfo.InvariantCulture, out Resistance)) return;
                     Resistance = transformer.HV_Unit == (int)UnitType.Ohms ? Resistance * 1000 : Resistance * 1000000;
                 }
-                else if (raw.Contains(" mO"))
+                else if (raw.Contains(" mΩ"))
                 {
                     StringResistance = raw.Substring(0, raw.Length - 3);
                     if (!double.TryParse(StringResistance, System.Globalization.NumberStyles.Any,
@@ -8018,6 +8015,7 @@ namespace Transformer
                             }
 
                         }
+                        Thread.Sleep(500);
                         IT.senddata("READDATA");
                         timer3.Start();
                         lblmsg3.Visible = true;

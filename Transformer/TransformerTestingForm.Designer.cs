@@ -166,7 +166,6 @@ namespace Transformer
             label34 = new Label();
             label35 = new Label();
             btnAquireIR = new MaterialSkin.Controls.MaterialButton();
-            btnTransfer = new MaterialSkin.Controls.MaterialButton();
             btnDelete = new MaterialSkin.Controls.MaterialButton();
             btnSaveIR = new MaterialSkin.Controls.MaterialButton();
             label39 = new Label();
@@ -178,6 +177,7 @@ namespace Transformer
             label43 = new Label();
             label45 = new Label();
             label44 = new Label();
+            btnTransfer = new MaterialSkin.Controls.MaterialButton();
             pnlTestParameter = new Panel();
             btnTestParameterOk = new MaterialSkin.Controls.MaterialButton();
             grpIR = new GroupBox();
@@ -1001,9 +1001,9 @@ namespace Transformer
             pnlLeft.Controls.Add(btnSelectTest);
             pnlLeft.Controls.Add(btnTestingParameter);
             pnlLeft.Controls.Add(pnlStartLVTest);
+            pnlLeft.Controls.Add(pnlTestParameter);
             pnlLeft.Controls.Add(pnlSelectTest);
             pnlLeft.Controls.Add(pnlLvTests);
-            pnlLeft.Controls.Add(pnlTestParameter);
             pnlLeft.Dock = DockStyle.Fill;
             pnlLeft.Location = new Point(0, 0);
             pnlLeft.Margin = new Padding(3, 2, 3, 2);
@@ -2113,28 +2113,6 @@ namespace Transformer
             btnAquireIR.UseAccentColor = false;
             btnAquireIR.Click += btnAquireIR_Click;
             // 
-            // btnTransfer
-            // 
-            btnTransfer.AutoSize = false;
-            btnTransfer.AutoSizeMode = AutoSizeMode.GrowAndShrink;
-            btnTransfer.Density = MaterialSkin.Controls.MaterialButton.MaterialButtonDensity.Default;
-            btnTransfer.Depth = 0;
-            btnTransfer.Font = new Font("Segoe UI", 9F, FontStyle.Bold);
-            btnTransfer.ForeColor = Color.White;
-            btnTransfer.HighEmphasis = true;
-            btnTransfer.Icon = null;
-            btnTransfer.Location = new Point(283, 507);
-            btnTransfer.Margin = new Padding(3, 2, 3, 2);
-            btnTransfer.MouseState = MaterialSkin.MouseState.HOVER;
-            btnTransfer.Name = "btnTransfer";
-            btnTransfer.NoAccentTextColor = Color.Empty;
-            btnTransfer.Size = new Size(118, 36);
-            btnTransfer.TabIndex = 29;
-            btnTransfer.Text = "Transfer to HV";
-            btnTransfer.Type = MaterialSkin.Controls.MaterialButton.MaterialButtonType.Contained;
-            btnTransfer.UseAccentColor = false;
-            btnTransfer.Click += btnTransfer_Click;
-            // 
             // btnDelete
             // 
             btnDelete.AutoSize = false;
@@ -2287,6 +2265,28 @@ namespace Transformer
             label44.Size = new Size(49, 15);
             label44.TabIndex = 37;
             label44.Text = "Sr. No. :";
+            // 
+            // btnTransfer
+            // 
+            btnTransfer.AutoSize = false;
+            btnTransfer.AutoSizeMode = AutoSizeMode.GrowAndShrink;
+            btnTransfer.Density = MaterialSkin.Controls.MaterialButton.MaterialButtonDensity.Default;
+            btnTransfer.Depth = 0;
+            btnTransfer.Font = new Font("Segoe UI", 9F, FontStyle.Bold);
+            btnTransfer.ForeColor = Color.White;
+            btnTransfer.HighEmphasis = true;
+            btnTransfer.Icon = null;
+            btnTransfer.Location = new Point(283, 507);
+            btnTransfer.Margin = new Padding(3, 2, 3, 2);
+            btnTransfer.MouseState = MaterialSkin.MouseState.HOVER;
+            btnTransfer.Name = "btnTransfer";
+            btnTransfer.NoAccentTextColor = Color.Empty;
+            btnTransfer.Size = new Size(118, 36);
+            btnTransfer.TabIndex = 29;
+            btnTransfer.Text = "Transfer to HV";
+            btnTransfer.Type = MaterialSkin.Controls.MaterialButton.MaterialButtonType.Contained;
+            btnTransfer.UseAccentColor = false;
+            btnTransfer.Click += btnTransfer_Click;
             // 
             // pnlTestParameter
             // 
