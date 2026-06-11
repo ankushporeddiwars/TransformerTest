@@ -1269,7 +1269,7 @@ namespace Transformer
                 {
                     var pVoltage = Convert.ToDouble(transformer.PrimaryVoltage);
                     var sVoltage = Convert.ToDouble(transformer.SecondaryVoltage);
-                    var stdvol = sVoltage != 0 ? (pVoltage / sVoltage) * 1.75 : 0;
+                    var stdvol = sVoltage != 0 ? (pVoltage / sVoltage) * 1.732 : 0;
                     double tolerance = double.TryParse(transformer.AcceptanceCriteriavoltageRatio, out double _t) ? _t : 0;
                     for (int i = 0; i < dgvVoltageRatio.RowCount; i++)
                     {
@@ -7465,12 +7465,13 @@ namespace Transformer
                     {
                         var pVoltage = Convert.ToDouble(transformer.PrimaryVoltage);
                         var sVoltage = Convert.ToDouble(transformer.SecondaryVoltage);
-                        var stdvol = ((pVoltage / sVoltage) * 1.75);
-                        double varAccp = stdvol != 0 ? ((stdvol - measured) / stdvol) * 100 : 0;
+                        var stdvol = sVoltage != 0 ? (pVoltage / sVoltage) * 1.732 : 0;
                         double tolerance = double.TryParse(transformer.AcceptanceCriteriavoltageRatio, out double t) ? t : 0;
-                        dgCl.Style.BackColor = (varAccp <= tolerance && varAccp >= -tolerance)
-                            ? Color.LightGreen
-                            : Color.Red;
+                        double varAccpPos = stdvol != 0 ? ((stdvol - measured) / stdvol) * 100 : 0;
+                        double varAccpNeg = stdvol != 0 ? ((stdvol + measured) / stdvol) * 100 : 0;
+                        bool passPos = varAccpPos <= tolerance && varAccpPos >= -tolerance;
+                        bool passNeg = varAccpNeg <= tolerance && varAccpNeg >= -tolerance;
+                        dgCl.Style.BackColor = (passPos || passNeg) ? Color.LightGreen : Color.Red;
                     }
                 }
             }
@@ -8048,8 +8049,8 @@ namespace Transformer
                             }
 
                         }
-                        Thread.Sleep(500);
-                        IT.senddata("READDATA");
+                        Thread.Sleep(2000);  // meter needs ~2s after START to configure test before accepting PRINT_RESULTS
+                        IT.senddata("READDATA");  // internally: 2s before write + 3s after write (matches VB timing)
                         timer3.Start();
                         lblmsg3.Visible = true;
                         lblmsg3.BringToFront();
