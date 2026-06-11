@@ -8049,8 +8049,8 @@ namespace Transformer
                             }
 
                         }
-                        Thread.Sleep(500);
-                        IT.senddata("READDATA");
+                        Thread.Sleep(2000);  // meter needs ~2s after START to configure test before accepting PRINT_RESULTS
+                        IT.senddata("READDATA");  // internally: 2s before write + 3s after write (matches VB timing)
                         timer3.Start();
                         lblmsg3.Visible = true;
                         lblmsg3.BringToFront();

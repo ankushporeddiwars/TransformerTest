@@ -81,8 +81,9 @@ Public Class InsulationTester
             If msg = "START" Then
                 MSComm1.Write("~RUN;CUSTOM;" & par1 & vbCrLf)
             ElseIf msg = "READDATA" Then
-                Threading.Thread.Sleep(500)
+                Threading.Thread.Sleep(2000)   ' wait for meter to finish configuring after START command
                 MSComm1.Write("~REZIM;PRINT_RESULTS;ON" & vbCrLf)
+                Threading.Thread.Sleep(3000)   ' wait for meter to begin streaming before caller starts reading
             ElseIf msg = "STOP" Then
                 MSComm1.Write("~KEY;STOP" & vbCrLf)
                 Threading.Thread.Sleep(500)
