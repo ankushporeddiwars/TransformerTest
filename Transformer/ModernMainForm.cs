@@ -99,9 +99,9 @@ namespace Transformer
             y += 40;
 
             SetupSubItem(rowInstrumentSettings, indInstrumentSettings, lblIconInstrumentSettings, "⚙",  lblTextInstrumentSettings, "Instrument Settings", bgSidebar, clrItem, fIcon, fItem, y); y += 36;
-            SetupSubItem(rowMultimeter,         indMultimeter,         lblIconMultimeter,         "📏", lblTextMultimeter,         "Multimeter",          bgSidebar, clrItem, fIcon, fItem, y); y += 36;
-            SetupSubItem(rowPowerAnalyzer,      indPowerAnalyzer,      lblIconPowerAnalyzer,      "⚡", lblTextPowerAnalyzer,      "Power Analyzer",      bgSidebar, clrItem, fIcon, fItem, y); y += 36;
-            SetupSubItem(rowOscilloscope,       indOscilloscope,       lblIconOscilloscope,       "📡", lblTextOscilloscope,       "Oscilloscope",        bgSidebar, clrItem, fIcon, fItem, y); y += 36;
+            rowMultimeter.Visible    = false;
+            rowPowerAnalyzer.Visible = false;
+            rowOscilloscope.Visible  = false;
 
             y += 6;
 
@@ -364,7 +364,7 @@ namespace Transformer
             WireRow(rowPowerAnalyzer,      indPowerAnalyzer,      lblIconPowerAnalyzer,      lblTextPowerAnalyzer,      null);
             WireRow(rowOscilloscope,       indOscilloscope,       lblIconOscilloscope,       lblTextOscilloscope,       null);
             WireGroupHeader(pnlGrpHdrInstruments, lblChevronInstruments,
-                new[] { rowInstrumentSettings, rowMultimeter, rowPowerAnalyzer, rowOscilloscope });
+                new[] { rowInstrumentSettings });
 
             // UTILITIES
             WireRow(rowReportHeader,     indReportHeader,     lblIconReportHeader,     lblTextReportHeader,     () => Open(CreateReportDetailsForm()));
@@ -481,9 +481,6 @@ namespace Transformer
 
             Place(pnlGrpHdrInstruments, GH);
             if (rowInstrumentSettings.Visible) Place(rowInstrumentSettings, IH);
-            if (rowMultimeter.Visible)         Place(rowMultimeter,         IH);
-            if (rowPowerAnalyzer.Visible)      Place(rowPowerAnalyzer,      IH);
-            if (rowOscilloscope.Visible)       Place(rowOscilloscope,       IH);
             y += GROUP_GAP;
 
             Place(pnlGrpHdrUtilities, GH);

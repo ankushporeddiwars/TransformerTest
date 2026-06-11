@@ -584,12 +584,12 @@ namespace Transformer
             panel3.Location = new Point(8, 249);
             panel3.Margin = new Padding(2, 1, 2, 1);
             panel3.Name = "panel3";
-            panel3.Size = new Size(465, 51);
+            panel3.Size = new Size(486, 51);
             panel3.TabIndex = 10;
             // 
             // BtnCancel
             // 
-            BtnCancel.Location = new Point(341, 9);
+            BtnCancel.Location = new Point(353, 9);
             BtnCancel.Name = "BtnCancel";
             BtnCancel.Size = new Size(53, 30);
             BtnCancel.TabIndex = 0;
@@ -655,7 +655,7 @@ namespace Transformer
             // btnOk
             // 
             btnOk.Anchor = AnchorStyles.Top | AnchorStyles.Right;
-            btnOk.Location = new Point(396, 9);
+            btnOk.Location = new Point(417, 9);
             btnOk.Name = "btnOk";
             btnOk.Size = new Size(53, 30);
             btnOk.TabIndex = 6;
@@ -690,6 +690,7 @@ namespace Transformer
             CmbHSfact.Name = "CmbHSfact";
             CmbHSfact.Size = new Size(77, 23);
             CmbHSfact.TabIndex = 9;
+            CmbHSfact.Visible = false;
             // 
             // ChkMLAndAOT
             // 
@@ -709,6 +710,7 @@ namespace Transformer
             label32.Size = new Size(85, 15);
             label32.TabIndex = 0;
             label32.Text = "Temp Rise [°C]";
+            label32.Visible = false;
             // 
             // Txttemp3
             // 
@@ -716,6 +718,7 @@ namespace Transformer
             Txttemp3.Name = "Txttemp3";
             Txttemp3.Size = new Size(77, 23);
             Txttemp3.TabIndex = 4;
+            Txttemp3.Visible = false;
             // 
             // Check6
             // 
@@ -746,6 +749,7 @@ namespace Transformer
             LblYrAvgVal.Size = new Size(303, 15);
             LblYrAvgVal.TabIndex = 2;
             LblYrAvgVal.Text = "Yearly Avg. Ambient Temp. for Hot Spot calculation [ºC]";
+            LblYrAvgVal.Visible = false;
             // 
             // Chk2watt
             // 
@@ -771,6 +775,7 @@ namespace Transformer
             TxtYrlyAvgTemp.Name = "TxtYrlyAvgTemp";
             TxtYrlyAvgTemp.Size = new Size(77, 23);
             TxtYrlyAvgTemp.TabIndex = 4;
+            TxtYrlyAvgTemp.Visible = false;
             // 
             // label36
             // 
@@ -789,6 +794,7 @@ namespace Transformer
             label33.Size = new Size(90, 15);
             label33.TabIndex = 2;
             label33.Text = "Hot Spot Factor";
+            label33.Visible = false;
             // 
             // CmbWType
             // 
