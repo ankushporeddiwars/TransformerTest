@@ -1269,7 +1269,7 @@ namespace Transformer
                 {
                     var pVoltage = Convert.ToDouble(transformer.PrimaryVoltage);
                     var sVoltage = Convert.ToDouble(transformer.SecondaryVoltage);
-                    var stdvol = sVoltage != 0 ? (pVoltage / sVoltage) * 1.75 : 0;
+                    var stdvol = sVoltage != 0 ? (pVoltage / sVoltage) * 1.732 : 0;
                     double tolerance = double.TryParse(transformer.AcceptanceCriteriavoltageRatio, out double _t) ? _t : 0;
                     for (int i = 0; i < dgvVoltageRatio.RowCount; i++)
                     {
@@ -7465,7 +7465,7 @@ namespace Transformer
                     {
                         var pVoltage = Convert.ToDouble(transformer.PrimaryVoltage);
                         var sVoltage = Convert.ToDouble(transformer.SecondaryVoltage);
-                        var stdvol = sVoltage != 0 ? (pVoltage / sVoltage) * 1.75 : 0;
+                        var stdvol = sVoltage != 0 ? (pVoltage / sVoltage) * 1.732 : 0;
                         double tolerance = double.TryParse(transformer.AcceptanceCriteriavoltageRatio, out double t) ? t : 0;
                         double varAccpPos = stdvol != 0 ? ((stdvol - measured) / stdvol) * 100 : 0;
                         double varAccpNeg = stdvol != 0 ? ((stdvol + measured) / stdvol) * 100 : 0;
