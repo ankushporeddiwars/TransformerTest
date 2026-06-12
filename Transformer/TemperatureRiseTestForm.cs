@@ -103,7 +103,7 @@ namespace Transformer
         private string[] _strCool, _strA = new string[9];
         private string _strSql, _strSql1;
         private bool _boolFlag, _boolFormLoad;
-        private bool _isLoadingTab2;
+        // _isLoadingTab2 removed: guard blocked explicit await LoadTab2DataAsync() calls in udtr/SSTab1
         private double _mll, _tp, _mnll;
         private string _ccType;
         private int _cflag, _sdown, _t, _bcount, _spos, _k;
@@ -7478,7 +7478,9 @@ namespace Transformer
                                 dgTrt3.Rows[15].Cells[z].Value = (chkRes || !milliWR) ? _windr : _windr / 1000;
                         }
 
+                        _boolFormLoad = false;
                         if (cmbWinding.Items.Contains(windLabel)) cmbWinding.SelectedItem = windLabel;
+                        _boolFormLoad = true;
 
                         // VB: setting CmbWinding.SelectedItem fired CmbWinding_SelectedIndexChanged
                         // synchronously, which reloaded DgTrt2 for the new winding+phase before
@@ -7527,7 +7529,7 @@ namespace Transformer
                                         ? (dgTrt2.Rows[0].Cells[5].Value == null ? 0.0 : V(dgTrt2.Rows[0].Cells[5].Value))
                                         : V(dgTrt2.Rows[0].Cells[3].Value);
                                     bool milliHot = dgTrt2.Columns.Count > 3 && milliWR;
-                                    dgTrt3.Rows[16].Cells[z].Value = (milliHot ? r16raw / 1000 : r16raw).ToString("F6");
+                                    dgTrt3.Rows[16].Cells[z].Value = (milliHot ? r16raw : r16raw).ToString("F6");
                                 }
                                 else
                                 {
@@ -7770,7 +7772,9 @@ namespace Transformer
                         {
                             // Non-OFWF multi-cooler
                             windres(wlMC);
+                            _boolFormLoad = false;
                             if (cmbWinding.Items.Contains(wlMC)) cmbWinding.SelectedItem = wlMC;
+                            _boolFormLoad = true;
                             await LoadTab2DataAsync();
 
                             if (dgTrt3.RowCount > 22)
@@ -8926,16 +8930,7 @@ namespace Transformer
         }
         private async Task LoadTab2DataAsync()
         {
-            if (_isLoadingTab2) return;
-            _isLoadingTab2 = true;
-            try
-            {
-                await LoadTab2DataCoreAsync();
-            }
-            finally
-            {
-                _isLoadingTab2 = false;
-            }
+            await LoadTab2DataCoreAsync();
         }
 
         private async Task LoadTab2DataCoreAsync()
