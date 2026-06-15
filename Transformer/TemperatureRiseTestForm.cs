@@ -731,8 +731,7 @@ namespace Transformer
                 _tap = await _masterDataService.GetMasterValueById(_transformerTest.TapChanger);
                 _pt = await _masterDataService.GetMasterValueById(_transformerTest.PTRatio);
                 _ct = await _masterDataService.GetMasterValueById(_transformerTest.CTRatio);
-                var wrt = await _windingResistanceTestRepository.GetByCompositeKeyAsync(
-                   GlobalState.BulkMainID, GlobalState.LotId, GlobalState.SerialNo1 ?? string.Empty);
+                var wrt = await FetchWrtForTrtAsync(GlobalState.LotId);
 
                 if (wrt != null)
                 {
@@ -965,8 +964,7 @@ namespace Transformer
                 Txtnll.Text = header.NoLoadLoss.ToString("G");
             else
             {
-                var nll = await _noLoadLossTestRepository.GetForTrtAsync(
-                    GlobalState.BulkMainID, GlobalState.LotId, GlobalState.SerialNo1);
+                var nll = await FetchNllForTrtAsync();
                 if (nll?.Losses > 0)
                     Txtnll.Text = nll.Losses.Value.ToString("G");
             }
@@ -975,8 +973,7 @@ namespace Transformer
                 Txtll.Text = header.LoadLoss.ToString("G");
             else
             {
-                var ll = await _loadLossTestRepository.GetAt100PercentAsync(
-                    GlobalState.BulkMainID, GlobalState.LotId, GlobalState.SerialNo1);
+                var ll = await FetchLlForTrtAsync();
                 if (ll?.LL2At75 > 0)
                     Txtll.Text = ll.LL2At75.Value.ToString("G");
             }
@@ -1608,6 +1605,65 @@ namespace Transformer
         }
 
         private async Task RefreshTestKeysAsync(string selectedKey) => await PopulateCmbKeyAsync(selectedKey);
+
+        // Returns the WR record to use for TRT:
+        // - TapChanger == NONE → first record (no tap filter)
+        // - TapChanger active  → record with the highest Tap for this serial
+        private async Task<WindingResistanceTest?> FetchWrtForTrtAsync(int lotId)
+        {
+            bool hasTapChanger = !string.IsNullOrEmpty(_tap) && _tap != "NONE";
+            if (hasTapChanger)
+            {
+                var all = await _windingResistanceTestRepository.GetAllBySerialAsync(
+                    GlobalState.BulkMainID, lotId, GlobalState.SerialNo1 ?? "");
+                return all.Where(x => x.Tap != null && x.Tap != "-")
+                          .OrderByDescending(x => { int.TryParse(x.Tap, out int t); return t; })
+                          .FirstOrDefault()
+                       ?? all.OrderByDescending(x => x.Id).FirstOrDefault();
+            }
+            return await _windingResistanceTestRepository.GetByCompositeKeyAsync(
+                GlobalState.BulkMainID, lotId, GlobalState.SerialNo1 ?? "");
+        }
+
+        // Returns the NLL record to use for TRT:
+        // - TapChanger == NONE → latest record (no tap filter)
+        // - TapChanger active  → record with the highest TapNo for this serial
+        private async Task<NoLoadLossTest?> FetchNllForTrtAsync()
+        {
+            bool hasTapChanger = !string.IsNullOrEmpty(_tap) && _tap != "NONE";
+            if (hasTapChanger)
+            {
+                var all = await _noLoadLossTestRepository.GetByTransformerTestNLLAsync(
+                    GlobalState.BulkMainID, GlobalState.LotId, GlobalState.SerialNo1 ?? "");
+                return all.Where(x => x.TapNo.HasValue)
+                          .OrderByDescending(x => x.TapNo)
+                          .FirstOrDefault()
+                       ?? all.OrderByDescending(x => x.Id).FirstOrDefault();
+            }
+            return await _noLoadLossTestRepository.GetForTrtAsync(
+                GlobalState.BulkMainID, GlobalState.LotId, GlobalState.SerialNo1 ?? "");
+        }
+
+        // Returns the LL record to use for TRT:
+        // - TapChanger == NONE → 100% record (no tap filter)
+        // - TapChanger active  → 100% record with the highest Tap for this serial
+        private async Task<LoadLossTest?> FetchLlForTrtAsync()
+        {
+            bool hasTapChanger = !string.IsNullOrEmpty(_tap) && _tap != "NONE";
+            if (hasTapChanger)
+            {
+                var all = await _loadLossTestRepository.GetAllBySerialAsync(
+                    GlobalState.BulkMainID, GlobalState.LotId, GlobalState.SerialNo1 ?? "");
+                return all.Where(x => x.Percentage50_100 == 1 && x.Tap.HasValue)
+                          .OrderByDescending(x => x.Tap)
+                          .FirstOrDefault()
+                       ?? all.Where(x => x.Percentage50_100 == 1)
+                             .OrderByDescending(x => x.Id)
+                             .FirstOrDefault();
+            }
+            return await _loadLossTestRepository.GetAt100PercentAsync(
+                GlobalState.BulkMainID, GlobalState.LotId, GlobalState.SerialNo1 ?? "");
+        }
 
         private static decimal ParseDecimal(string? value)
         {
@@ -3254,8 +3310,7 @@ namespace Transformer
                 cmbCooling.SelectedIndex = 0;
             cmbRatedCurrent.Text = _transformerTest.PrimaryCurrent.ToString("G");
 
-            var nllTest = await _noLoadLossTestRepository.GetForTrtAsync(
-                GlobalState.BulkMainID, GlobalState.LotId, GlobalState.SerialNo1);
+            var nllTest = await FetchNllForTrtAsync();
             if (nllTest?.Losses > 0)
             {
                 if (nllTest.Vms.HasValue && nllTest.VMean.HasValue && nllTest.VMean.Value != 0)
@@ -3267,9 +3322,7 @@ namespace Transformer
                     Txtnll.Text = nllTest.Losses.Value.ToString("F2");
             }
 
-            //Round(Fields!Losses.Value / (0.5 + (0.5 * ((Fields!Vms.Value / Fields!VMean.Value)
-            var llTest = await _loadLossTestRepository.GetAt100PercentAsync(
-                GlobalState.BulkMainID, GlobalState.LotId, GlobalState.SerialNo1);
+            var llTest = await FetchLlForTrtAsync();
             if (llTest?.LL2At75 > 0)
                 Txtll.Text = llTest.LL2At75.Value.ToString("G");
             // TxtTotalLoss is auto-updated by the Txtll/Txtnll TextChanged handlers
@@ -5484,8 +5537,7 @@ namespace Transformer
 
                 // Populate txtCoolRes / Txtres from WindingResistanceTest based on CmbWind + phase selection
                 string phaseNum = Opt1.Checked ? "1" : Opt2.Checked ? "2" : Opt3.Checked ? "3" : "1";
-                var wrt = await _windingResistanceTestRepository.GetByCompositeKeyAsync(
-                    GlobalState.BulkMainID, GlobalState.LotId, GlobalState.SerialNo1 ?? string.Empty);
+                var wrt = await FetchWrtForTrtAsync(GlobalState.LotId);
                 if (wrt != null)
                     ApplyCoolResFromWrt(wrt, CmbWind.Text, phaseNum);
 
@@ -8953,12 +9005,7 @@ namespace Transformer
             int lotId = cmbLot.SelectedValue is int lid ? lid : 0;
             if (lotId > 0)
             {
-                WindingResistanceTest? wrTest;
-                using (var ctx = CreateDbContext())
-                    wrTest = await ctx.WindingResistanceTests
-                        .FirstOrDefaultAsync(x => x.TransformerTestId == GlobalState.BulkMainID
-                                               && x.LotId == lotId
-                                               && x.SerialNumber == (GlobalState.SerialNo1 ?? string.Empty));
+                var wrTest = await FetchWrtForTrtAsync(lotId);
 
                 if (wrTest != null)
                 {

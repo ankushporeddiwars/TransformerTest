@@ -1507,7 +1507,6 @@ namespace Transformer
             // 
             // panel1
             // 
-            panel1.Controls.Add(GrpChannelSelect);
             panel1.Controls.Add(cmbSerialNumber);
             panel1.Controls.Add(label59);
             panel1.Controls.Add(cmbLot);
@@ -1582,6 +1581,7 @@ namespace Transformer
             panel1.Controls.Add(cmbKey);
             panel1.Controls.Add(label1);
             panel1.Controls.Add(PnlRated);
+            panel1.Controls.Add(GrpChannelSelect);
             panel1.Location = new Point(9, 4);
             panel1.Margin = new Padding(2, 1, 2, 1);
             panel1.Name = "panel1";

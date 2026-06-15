@@ -1911,13 +1911,12 @@ namespace Transformer
                 ClearHVGridRows();
                 if (_currentLotId == 0 || string.IsNullOrEmpty(_currentSerialNumber)) return;
                 var testData = await _testManager.LoadTestsByCompositeKeyAsync(GlobalState.BulkMainID, _currentLotId, _currentSerialNumber);
-                string? tapHV = ActiveTapFilter;
                 string? hvTapId = ActiveTapFilterHV;
-                _savedWindingResistanceId = (tapHV != null
-                    ? testData.WindingResistanceTests?.FirstOrDefault(t => NormalizeTap(t.Tap) == NormalizeTap(tapHV))
+                _savedWindingResistanceId = (hvTapId != null
+                    ? testData.WindingResistanceTests?.FirstOrDefault(t => NormalizeTap(t.Tap) == NormalizeTap(hvTapId))
                     : testData.WindingResistanceTests?.FirstOrDefault())?.Id ?? 0;
-                _savedVoltageRatioId = (tapHV != null
-                    ? testData.VoltageRatioTests?.FirstOrDefault(t => NormalizeTap(t.TapNumber) == NormalizeTap(tapHV))
+                _savedVoltageRatioId = (hvTapId != null
+                    ? testData.VoltageRatioTests?.FirstOrDefault(t => NormalizeTap(t.TapNumber) == NormalizeTap(hvTapId))
                     : testData.VoltageRatioTests?.FirstOrDefault())?.Id ?? 0;
                 _savedInsulationId = testData.InsulationTests?.FirstOrDefault()?.Id ?? 0;
                 _savedNoLoadLossId = testData.NoLoadLossTests?.FirstOrDefault()?.Id ?? 0;
@@ -2074,34 +2073,37 @@ namespace Transformer
 
         private async Task PopulateHVGrids(TestData testData)
         {
-            if (testData.WindingResistanceTests?.Any() == true)
+            string? hvTap = ActiveTapFilterHV;
+
+            // Winding Resistance — filter by current HV tap when tap changer is active
+            var windingTest = hvTap != null
+                ? testData.WindingResistanceTests?.FirstOrDefault(t => NormalizeTap(t.Tap) == NormalizeTap(hvTap))
+                : testData.WindingResistanceTests?.FirstOrDefault();
+            if (windingTest != null && dgvHVWindingResistance.Rows.Count > 0)
             {
-                var windingTest = testData.WindingResistanceTests.First();
-                if (dgvHVWindingResistance.Rows.Count > 0)
-                {
-                    dgvHVWindingResistance.Rows[0].Cells[0].Value = windingTest.Tap;
-                    dgvHVWindingResistance.Rows[0].Cells[1].Value = windingTest.Temperature;
-                    dgvHVWindingResistance.Rows[0].Cells[2].Value = windingTest.HV_1U;
-                    dgvHVWindingResistance.Rows[0].Cells[3].Value = windingTest.HV_1V;
-                    dgvHVWindingResistance.Rows[0].Cells[4].Value = windingTest.HV_1W;
-                    dgvHVWindingResistance.Rows[0].Cells[5].Value = windingTest.LV_1U;
-                    dgvHVWindingResistance.Rows[0].Cells[6].Value = windingTest.LV_1V;
-                    dgvHVWindingResistance.Rows[0].Cells[7].Value = windingTest.LV_1W;
-                }
+                dgvHVWindingResistance.Rows[0].Cells[0].Value = windingTest.Tap;
+                dgvHVWindingResistance.Rows[0].Cells[1].Value = windingTest.Temperature;
+                dgvHVWindingResistance.Rows[0].Cells[2].Value = windingTest.HV_1U;
+                dgvHVWindingResistance.Rows[0].Cells[3].Value = windingTest.HV_1V;
+                dgvHVWindingResistance.Rows[0].Cells[4].Value = windingTest.HV_1W;
+                dgvHVWindingResistance.Rows[0].Cells[5].Value = windingTest.LV_1U;
+                dgvHVWindingResistance.Rows[0].Cells[6].Value = windingTest.LV_1V;
+                dgvHVWindingResistance.Rows[0].Cells[7].Value = windingTest.LV_1W;
             }
 
-            if (testData.VoltageRatioTests?.Any() == true)
+            // Voltage Ratio — filter by current HV tap when tap changer is active
+            var voltageTest = hvTap != null
+                ? testData.VoltageRatioTests?.FirstOrDefault(t => NormalizeTap(t.TapNumber) == NormalizeTap(hvTap))
+                : testData.VoltageRatioTests?.FirstOrDefault();
+            if (voltageTest != null && dgvHVVoltRatio.Rows.Count > 0)
             {
-                var voltageTest = testData.VoltageRatioTests.First();
-                if (dgvHVVoltRatio.Rows.Count > 0)
-                {
-                    dgvHVVoltRatio.Rows[0].Cells[0].Value = voltageTest.TapNumber;
-                    dgvHVVoltRatio.Rows[0].Cells[1].Value = voltageTest.UV;
-                    dgvHVVoltRatio.Rows[0].Cells[2].Value = voltageTest.VW;
-                    dgvHVVoltRatio.Rows[0].Cells[3].Value = voltageTest.WU;
-                }
+                dgvHVVoltRatio.Rows[0].Cells[0].Value = voltageTest.TapNumber;
+                dgvHVVoltRatio.Rows[0].Cells[1].Value = voltageTest.UV;
+                dgvHVVoltRatio.Rows[0].Cells[2].Value = voltageTest.VW;
+                dgvHVVoltRatio.Rows[0].Cells[3].Value = voltageTest.WU;
             }
 
+            // Insulation Resistance — not tap-dependent, always use first record
             if (testData.InsulationTests?.Any() == true)
             {
                 var insulationTest = testData.InsulationTests.First();
@@ -2114,8 +2116,6 @@ namespace Transformer
                     dgvHVIR.Rows[0].Cells[4].Value = insulationTest.Temp;
                 }
             }
-
-            string? hvTap = ActiveTapFilterHV;
 
             if (testData.NoLoadLossTests?.Any() == true)
             {
@@ -4245,16 +4245,28 @@ namespace Transformer
 
                             var tapData = await DbScopeAsync(sp => (sp?.GetRequiredService<TransformerService>() ?? _transformerService).GetVoltageRatioBySerialNoAsync(GlobalState.SerialNo1));
                             var tapList = tapData.ToList();
+
+                            // Only show taps that have winding resistance test data
+                            var wrTests = await DbScopeAsync(sp =>
+                                (_testManager).GetWindingResistancesBySerialAsync(GlobalState.BulkMainID, _currentLotId, _currentSerialNumber));
+                            var wrTapSet = new HashSet<string>(
+                                (wrTests ?? Enumerable.Empty<WindingResistanceTest>())
+                                    .Select(w => w.Tap?.Trim() ?? ""),
+                                StringComparer.OrdinalIgnoreCase);
+
                             for (int i = 0; i < tapList.Count; i++)
                             {
+                                string tapNoStr = tapList[i].TapNo.ToString();
+                                if (!wrTapSet.Contains(tapNoStr)) continue;
+
                                 if ((tapList[i].VolVariation).ToString() == "0")
                                 {
-                                    index_select2 = i;
-                                    CmbTapHV.Items.Add($"{tapList[i].TapNo} (NOR)");
+                                    index_select2 = CmbTapHV.Items.Count;
+                                    CmbTapHV.Items.Add($"{tapNoStr} (NOR)");
                                 }
                                 else
                                 {
-                                    CmbTapHV.Items.Add(tapList[i].TapNo.ToString());
+                                    CmbTapHV.Items.Add(tapNoStr);
                                 }
                             }
                             if (CmbTapHV.Items.Count > 0)
@@ -4568,36 +4580,37 @@ namespace Transformer
         {
             try
             {
-                bool isNormalTap = CmbTapHV.Text.Contains("NOR");
+                GlobalState._TapNo2 = VBVal.Val(CmbTapHV.Text);
 
-                if (!isNormalTap)
+                if (!string.IsNullOrEmpty(TapChanger) && TapChanger != "NONE")
                 {
-                    GlobalState._TapNo2 = VBVal.Val(CmbTapHV.Text);
-
-                    // Allow all HV tests for any tap when tap changer is active
-                    LVResDisable = (TapChanger != "NONE");
+                    // Tap changer active: NOR tap → all tests enabled; any other tap → Load Loss only
+                    bool isNorTap = CmbTapHV.Text.Contains("NOR");
+                    LVResDisable = !isNorTap;
+                    chkNoLoadLoss.Enabled = isNorTap;
+                    chkiov.Enabled = isNorTap;
+                    ChkHV.Enabled = isNorTap;
+                    chkll.Enabled = true;
                     chkAll2.Enabled = true;
-                    chkNoLoadLoss.Enabled = true;
-                    chkiov.Enabled = true;
-                    ChkHV.Enabled = true;
-
-                    // Phase specific logic
-                    if (Phase_hv == "Single")
+                    if (!isNorTap)
                     {
-                        if (!CmbTapHV.Visible)
-                        {
-                            GlobalState._TapNo2 = 0;
-                        }
+                        chkNoLoadLoss.Checked = false;
+                        chkiov.Checked = false;
+                        ChkHV.Checked = false;
                     }
                 }
                 else
                 {
+                    // TapChanger == NONE: default tap 0, hide combo, all tests enabled
+                    GlobalState._TapNo2 = 0;
+                    CmbTapHV.Visible = false;
+                    label114.Visible = false;
                     LVResDisable = false;
-                    chkAll2.Enabled = true;
                     chkNoLoadLoss.Enabled = true;
                     chkiov.Enabled = true;
                     ChkHV.Enabled = true;
-                    GlobalState._TapNo2 = VBVal.Val(CmbTapHV.Text);
+                    chkll.Enabled = true;
+                    chkAll2.Enabled = true;
                 }
 
                 // Reflect selected HV tap into the tap textboxes

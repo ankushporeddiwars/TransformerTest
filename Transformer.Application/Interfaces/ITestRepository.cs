@@ -18,6 +18,7 @@ namespace Transformer.Applications.Interfaces
     public interface IWindingResistanceTestRepository : ITestRepository<WindingResistanceTest>
     {
         Task<WindingResistanceTest?> GetByTapWithLotAsync(int mainId, int lotId, string tap);
+        Task<IEnumerable<WindingResistanceTest>> GetAllBySerialAsync(int mainId, int lotId, string serialNumber);
     }
     public interface IVoltageRatioTestRepository : ITestRepository<VoltageRatioTest> { }
     public interface IInsulationTestRepository : ITestRepository<InsulationTest> { }
@@ -29,6 +30,7 @@ namespace Transformer.Applications.Interfaces
     {
         Task<LoadLossTest?> GetByCompositeKeyWithPercentageAsync(int mainId, int lotId, string serialNumber, int percentage);
         Task<LoadLossTest?> GetAt100PercentAsync(int mainId, int lotId, string serialNumber);
+        Task<IEnumerable<LoadLossTest>> GetAllBySerialAsync(int mainId, int lotId, string serialNumber);
     }
     public interface IInducedOverVoltageTestRepository : ITestRepository<InducedOverVoltageTest> { }
     public interface IHighVoltageTestRepository : ITestRepository<HighVoltageTest> { }

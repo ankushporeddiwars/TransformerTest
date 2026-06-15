@@ -49,6 +49,12 @@ namespace Transformer.Infrastructure.Repositories
             }
             catch (Exception ex) { _logger.LogError($"WindingResistanceTest: GetByTapWithLotAsync failed", ex); throw; }
         }
+
+        public async Task<IEnumerable<WindingResistanceTest>> GetAllBySerialAsync(int mainId, int lotId, string serialNumber)
+        {
+            try { return await _dbSet.Where(x => x.TransformerTestId == mainId && x.LotId == lotId && x.SerialNumber == serialNumber).ToListAsync(); }
+            catch (Exception ex) { _logger.LogError($"WindingResistanceTest: GetAllBySerialAsync failed", ex); throw; }
+        }
     }
 
     public class VoltageRatioTestRepository : TestRepository<VoltageRatioTest>, IVoltageRatioTestRepository
@@ -159,6 +165,12 @@ namespace Transformer.Infrastructure.Repositories
                 return records.FirstOrDefault(x => x.Percentage50_100 == 1);
             }
             catch (Exception ex) { _logger.LogError($"LoadLossTest: GetAt100PercentAsync failed", ex); throw; }
+        }
+
+        public async Task<IEnumerable<LoadLossTest>> GetAllBySerialAsync(int mainId, int lotId, string serialNumber)
+        {
+            try { return await _dbSet.Where(x => x.TransformerTestId == mainId && x.LotId == lotId && x.SerialNumber == serialNumber).ToListAsync(); }
+            catch (Exception ex) { _logger.LogError($"LoadLossTest: GetAllBySerialAsync failed", ex); throw; }
         }
     }
 

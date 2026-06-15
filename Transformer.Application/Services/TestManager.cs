@@ -117,6 +117,12 @@ namespace Transformer.Applications.Services
             catch (Exception ex) { _logger.LogError($"TestManager: GetWindingResistanceByTapWithLotAsync failed", ex); throw; }
         }
 
+        public async Task<IEnumerable<WindingResistanceTest>> GetWindingResistancesBySerialAsync(int mainId, int lotId, string serialNumber)
+        {
+            try { return await _testService.GetWindingResistancesBySerialAsync(mainId, lotId, serialNumber); }
+            catch (Exception ex) { _logger.LogError($"TestManager: GetWindingResistancesBySerialAsync failed", ex); throw; }
+        }
+
         public async Task<TestData> LoadTestsByCompositeKeyAsync(int mainId, int lotId, string serialNumber)
         {
             try
