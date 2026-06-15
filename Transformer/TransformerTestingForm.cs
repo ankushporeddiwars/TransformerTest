@@ -6050,6 +6050,8 @@ namespace Transformer
                 Thread.Sleep(250);
                 pa.senddata(":INPUT:SCALING:CT:ALL " + ctRatio);
                 Thread.Sleep(1000);
+
+                //Below Code is commented in VB
                 pa.senddata(":INPUT:SCALING:SFACtor:ALL 1");
                 Thread.Sleep(300);
 
@@ -6239,7 +6241,7 @@ namespace Transformer
 
                 var scanner = _scannerService.GetLatestScannerAsync().GetAwaiter().GetResult();
                 if (scanner == null) return;
-
+                    
                 bool paRawValid = ValidReading(pa.C1) && ValidReading(pa.V1) && ValidReading(pa.W1);
                 if (!paRawValid) return;
 

@@ -555,7 +555,7 @@ namespace Transformer
             txtVoltageIn.Size = new Size(57, 21);
             txtVoltageIn.TabIndex = 11;
             txtVoltageIn.Leave += txtVoltageIn_Leave;
-            //
+            // 
             // txtVoltageto
             // 
             txtVoltageto.BorderStyle = BorderStyle.FixedSingle;
@@ -1969,6 +1969,7 @@ namespace Transformer
             Rdo1.TabIndex = 0;
             Rdo1.Text = "Load Loss  && %Z  based on Direct Method";
             Rdo1.UseVisualStyleBackColor = true;
+            Rdo1.Visible = false;
             // 
             // Rdo3
             // 
@@ -1981,6 +1982,7 @@ namespace Transformer
             Rdo3.TabIndex = 0;
             Rdo3.Text = "Load Loss && %Z  based on I²R Method";
             Rdo3.UseVisualStyleBackColor = true;
+            Rdo3.Visible = false;
             // 
             // radioButton2
             // 
@@ -1992,6 +1994,7 @@ namespace Transformer
             radioButton2.Name = "radioButton2";
             radioButton2.Size = new Size(440, 19);
             radioButton2.TabIndex = 0;
+            radioButton2.TabStop = true;
             radioButton2.Text = "Load Loss Based on I²R Method and %Z Based on Direct Method";
             radioButton2.UseVisualStyleBackColor = true;
             // 
