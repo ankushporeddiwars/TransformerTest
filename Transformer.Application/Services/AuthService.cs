@@ -2,6 +2,7 @@
 using System.Text;
 using Transformer.Applications.DTOs;
 using Transformer.Applications.Interfaces;
+using Transformer.Domain.Entities;
 
 namespace Transformer.Applications.Services
 {
@@ -14,15 +15,18 @@ namespace Transformer.Applications.Services
             _userRepo = userRepo;
         }
 
-        public async Task<bool> LoginAsync(LoginRequestDto request)
+        /// <summary>
+        /// Returns the authenticated User on success, or null if credentials are wrong / account inactive.
+        /// </summary>
+        public async Task<User?> LoginAsync(LoginRequestDto request)
         {
             var user = await _userRepo.GetByUsernameAsync(request.Username);
             if (user == null || !user.IsActive)
-                return false;
+                return null;
 
             var hashedInputPassword = Hash(request.Password);
 
-            return user.PasswordHash == hashedInputPassword;
+            return user.PasswordHash == hashedInputPassword ? user : null;
         }
 
         private string Hash(string input)

@@ -256,13 +256,13 @@ namespace Transformer
                     Password = txtPassword.Text
                 };
 
-                bool success = await _auth.LoginAsync(request);
+                var loggedInUser = await _auth.LoginAsync(request);
 
-                if (success)
+                if (loggedInUser != null)
                 {
                     _logger.LogInfo($"Login successful for user: {txtUsername.Text.Trim()}");
                     this.Hide();
-                    ModernMainForm mainForm = new ModernMainForm(_transformerService, _serviceProvider);
+                    ModernMainForm mainForm = new ModernMainForm(_transformerService, _serviceProvider, loggedInUser);
                     mainForm.ShowDialog();
                     this.Close();
                 }

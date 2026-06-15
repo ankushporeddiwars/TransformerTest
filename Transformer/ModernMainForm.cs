@@ -40,6 +40,7 @@ namespace Transformer
         private readonly TransformerService _transformerService;
         private readonly IServiceProvider   _serviceProvider;
         private readonly ILogger            _logger;
+        private readonly User               _currentUser;
         private TransformerTest             _currentTransformer;
         private bool                        _isEditMode;
 
@@ -57,15 +58,17 @@ namespace Transformer
             SetupNavigation();
         }
 
-        public ModernMainForm(TransformerService transformerService, IServiceProvider serviceProvider)
+        public ModernMainForm(TransformerService transformerService, IServiceProvider serviceProvider, User currentUser)
         {
             InitializeComponent();
             SetupNavigation();
             _transformerService = transformerService;
             _serviceProvider    = serviceProvider;
+            _currentUser        = currentUser;
             _logger             = new Transformer.Infrastructure.Services.FileLogger();
             InitCollapseTimer();
             WireSidebar();
+            ApplyRoleRestrictions();
         }
 
         private void SetupNavigation()
@@ -314,19 +317,28 @@ namespace Transformer
             }
         }
 
-        private void AttachCollapseOnClick(Form childForm)
+        private void AttachExpandRecursive(Control parent)
         {
-            AttachClickRecursive(childForm);
-        }
-
-        private void AttachClickRecursive(Control parent)
-        {
-            parent.MouseClick += ContentArea_Click;
+            parent.MouseEnter += PnlSidebar_MouseEnter;
             foreach (Control c in parent.Controls)
-                AttachClickRecursive(c);
+                AttachExpandRecursive(c);
         }
 
-        private void ContentArea_Click(object sender, MouseEventArgs e)
+        private void AttachLeaveRecursive(Control parent)
+        {
+            parent.MouseLeave += PnlSidebar_MouseLeave;
+            foreach (Control c in parent.Controls)
+                AttachLeaveRecursive(c);
+        }
+
+        private void AttachCollapseOnEnterRecursive(Control parent)
+        {
+            parent.MouseEnter += ContentArea_MouseEnter;
+            foreach (Control c in parent.Controls)
+                AttachCollapseOnEnterRecursive(c);
+        }
+
+        private void ContentArea_MouseEnter(object sender, EventArgs e)
         {
             if (_sidebarExpanded) AnimateSidebar(false);
         }
@@ -334,6 +346,21 @@ namespace Transformer
         private void PnlSidebar_MouseEnter(object sender, EventArgs e)
         {
             if (!_sidebarExpanded) AnimateSidebar(true);
+        }
+
+        private void PnlSidebar_MouseLeave(object sender, EventArgs e)
+        {
+            // MouseLeave fires even when moving between child controls inside the sidebar,
+            // so check the real cursor position before collapsing.
+            bool stillInSidebar = pnlSidebar.RectangleToScreen(pnlSidebar.ClientRectangle)
+                                             .Contains(Cursor.Position);
+            if (!stillInSidebar && _sidebarExpanded)
+                AnimateSidebar(false);
+        }
+
+        private void ContentArea_Click(object sender, MouseEventArgs e)
+        {
+            if (_sidebarExpanded) AnimateSidebar(false);
         }
 
         private void PnlSidebar_Click(object sender, EventArgs e)
@@ -521,8 +548,8 @@ namespace Transformer
             pnlContent.Controls.Add(childForm);
             childForm.Show();
 
-            // Attach collapse on click to the child form
-            AttachCollapseOnClick(childForm);
+            // Collapse sidebar whenever the cursor enters the child form
+            AttachCollapseOnEnterRecursive(childForm);
         }
 
         private Form CreateNewTransformerForm()
@@ -616,14 +643,29 @@ namespace Transformer
             return form;
         }
 
+        private void ApplyRoleRestrictions()
+        {
+            bool isAdmin = string.Equals(_currentUser?.Role, "Admin", StringComparison.OrdinalIgnoreCase);
+            if (!isAdmin)
+            {
+                rowInstrumentSettings.Visible = false;
+                rowReportHeader.Visible       = false;
+                rowUserManagement.Visible     = false;
+                rowTrippingSettings.Visible   = false;
+                RelayoutNav();
+            }
+        }
+
         private void ModernMainForm_Load(object sender, EventArgs e)
         {
             _isEditMode = false;
-            pnlSidebar.MouseEnter   += PnlSidebar_MouseEnter;
-            pnlNavScroll.MouseEnter += PnlSidebar_MouseEnter;
-            pnlContent.MouseClick   += ContentArea_Click;
+            AttachExpandRecursive(pnlSidebar);
+            AttachLeaveRecursive(pnlSidebar);
+            btnToggle.MouseEnter    += PnlSidebar_MouseEnter;
+            btnToggle.MouseLeave    += PnlSidebar_MouseLeave;
             btnToggle.Click         += (s, ev) => AnimateSidebar(!_sidebarExpanded);
             btnToggle.Visible        = false;
+            pnlContent.MouseEnter   += ContentArea_MouseEnter;
             try
             {
                 string imgPath = System.IO.Path.Combine(Application.StartupPath, "Resources", "Backroun_Image.png");
