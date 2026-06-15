@@ -17,7 +17,7 @@ namespace Transformer.Applications.Services
         public async Task<bool> LoginAsync(LoginRequestDto request)
         {
             var user = await _userRepo.GetByUsernameAsync(request.Username);
-            if (user == null)
+            if (user == null || !user.IsActive)
                 return false;
 
             var hashedInputPassword = Hash(request.Password);

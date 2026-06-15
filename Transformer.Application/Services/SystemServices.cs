@@ -54,8 +54,8 @@ namespace Transformer.Applications.Services
 
         private string HashPassword(string password)
         {
-            // Simple hash for demo - use proper hashing in production
-            return System.Convert.ToBase64String(System.Text.Encoding.UTF8.GetBytes(password));
+            using var sha = System.Security.Cryptography.SHA256.Create();
+            return System.Convert.ToBase64String(sha.ComputeHash(System.Text.Encoding.UTF8.GetBytes(password)));
         }
     }
 

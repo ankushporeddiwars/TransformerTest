@@ -1,4 +1,5 @@
 using System.Drawing.Drawing2D;
+using Transformer.Applications.DTOs;
 using Transformer.Applications.Interfaces;
 using Transformer.Applications.Services;
 
@@ -22,6 +23,7 @@ namespace Transformer
             _serviceProvider = serviceProvider;
             _logger = new Transformer.Infrastructure.Services.FileLogger();
             _logger.LogInfo("Login form initialized");
+            AcceptButton = btnLogin;
             FixIconDisplay();
             CreateIconImages();
             CreateTransformerIcon();
@@ -214,6 +216,10 @@ namespace Transformer
                     e.Graphics.FillPath(brush, path);
                 }
             }
+
+            // Draw text on top of the custom gradient (base renderer draws text first, then our Paint fires and covers it)
+            TextRenderer.DrawText(e.Graphics, btnLogin.Text, btnLogin.Font, rect, Color.White,
+                TextFormatFlags.HorizontalCenter | TextFormatFlags.VerticalCenter);
         }
 
         private void btnLogin_MouseEnter(object sender, EventArgs e)
@@ -228,21 +234,56 @@ namespace Transformer
             btnLogin.Invalidate();
         }
 
-        private void btnLogin_Click(object sender, EventArgs e)
+        private async void btnLogin_Click(object sender, EventArgs e)
         {
-            _logger.LogInfo($"Login attempt for user: {txtUsername.Text}");
-            if (!string.IsNullOrEmpty(txtUsername.Text) && !string.IsNullOrEmpty(txtPassword.Text))
+            if (string.IsNullOrWhiteSpace(txtUsername.Text) || string.IsNullOrWhiteSpace(txtPassword.Text))
             {
-                _logger.LogInfo("Login successful, opening main form");
-                this.Hide();
-                ModernMainForm mainForm = new ModernMainForm(_transformerService, _serviceProvider);
-                mainForm.ShowDialog();
-                this.Close();
+                MessageBox.Show("Please enter username and password.", "Login Required", MessageBoxButtons.OK, MessageBoxIcon.Warning);
+                return;
             }
-            else
+
+            btnLogin.Enabled = false;
+            btnLogin.Text = "Signing in...";
+            btnLogin.Invalidate();
+
+            try
             {
-                _logger.LogWarning("Login failed - missing credentials");
-                MessageBox.Show("Please enter username and password", "Login Required", MessageBoxButtons.OK, MessageBoxIcon.Warning);
+                _logger.LogInfo($"Login attempt for user: {txtUsername.Text.Trim()}");
+
+                var request = new LoginRequestDto
+                {
+                    Username = txtUsername.Text.Trim(),
+                    Password = txtPassword.Text
+                };
+
+                bool success = await _auth.LoginAsync(request);
+
+                if (success)
+                {
+                    _logger.LogInfo($"Login successful for user: {txtUsername.Text.Trim()}");
+                    this.Hide();
+                    ModernMainForm mainForm = new ModernMainForm(_transformerService, _serviceProvider);
+                    mainForm.ShowDialog();
+                    this.Close();
+                }
+                else
+                {
+                    _logger.LogWarning($"Login failed - invalid credentials for user: {txtUsername.Text.Trim()}");
+                    MessageBox.Show("Invalid username or password.", "Login Failed", MessageBoxButtons.OK, MessageBoxIcon.Error);
+                    txtPassword.Clear();
+                    txtPassword.Focus();
+                }
+            }
+            catch (Exception ex)
+            {
+                _logger.LogError($"Login error for user {txtUsername.Text.Trim()}", ex);
+                MessageBox.Show("An error occurred during login. Please try again.", "Login Error", MessageBoxButtons.OK, MessageBoxIcon.Error);
+            }
+            finally
+            {
+                btnLogin.Enabled = true;
+                btnLogin.Text = "SIGN IN";
+                btnLogin.Invalidate();
             }
         }
 
@@ -250,7 +291,6 @@ namespace Transformer
         {
             GraphicsPath path = new GraphicsPath();
             int diameter = radius * 2;
-            btnLogin.ForeColor = Color.White;
             path.AddArc(rect.X, rect.Y, diameter, diameter, 180, 90);
             path.AddArc(rect.Right - diameter, rect.Y, diameter, diameter, 270, 90);
             path.AddArc(rect.Right - diameter, rect.Bottom - diameter, diameter, diameter, 0, 90);
