@@ -448,6 +448,11 @@ namespace Transformer
         }
         private void SetDefaultValues()
         {
+            cmbVectorGroup.SelectedIndex = 0;
+            cmbwindingSecondary.SelectedIndex = 2;
+            cmbRefStandard.SelectedIndex = 0;
+            cmbFrequency.SelectedIndex = 0;
+            cmbTimeiovt.SelectedIndex = 2;
             txtPrimaryOne.Text = "1U";
             txtPrimaryTwo.Text = "1V";
             txtPrimaryThree.Text = "1W";
@@ -1062,10 +1067,10 @@ namespace Transformer
                 comboBox.DisplayMember = displayMember;
                 comboBox.ValueMember = valueMember;
 
-                if (comboBox.Items.Count > 1)
-                    comboBox.SelectedIndex = 1;
-                else if (comboBox.Items.Count == 1)
+                if (comboBox.Items.Count == 1)
                     comboBox.SelectedIndex = 0;
+                else if (comboBox.Items.Count > 1)
+                    comboBox.SelectedIndex = 1;
             }
         }
     }

@@ -357,7 +357,6 @@
             // 
             // label12
             // 
-            label12.AutoSize = true;
             label12.Font = new Font("Segoe UI", 9F);
             label12.Location = new Point(169, 22);
             label12.Margin = new Padding(6, 0, 6, 0);
@@ -379,7 +378,6 @@
             // 
             // label11
             // 
-            label11.AutoSize = true;
             label11.Font = new Font("Segoe UI", 9F);
             label11.Location = new Point(6, 22);
             label11.Margin = new Padding(6, 0, 6, 0);
@@ -412,7 +410,6 @@
             // 
             // label19
             // 
-            label19.AutoSize = true;
             label19.Font = new Font("Segoe UI", 9F);
             label19.Location = new Point(719, 22);
             label19.Margin = new Padding(6, 0, 6, 0);
@@ -467,7 +464,6 @@
             // 
             // label13
             // 
-            label13.AutoSize = true;
             label13.Font = new Font("Segoe UI", 9F);
             label13.Location = new Point(373, 22);
             label13.Margin = new Padding(6, 0, 6, 0);
@@ -495,7 +491,7 @@
             txtVoltageIn.Size = new Size(49, 23);
             txtVoltageIn.TabIndex = 4;
             txtVoltageIn.Leave += txtVoltageIn_Leave;
-            //
+            // 
             // txtVoltageto
             // 
             txtVoltageto.Font = new Font("Segoe UI", 9F);
@@ -541,7 +537,7 @@
             txtWinding.Size = new Size(92, 23);
             txtWinding.TabIndex = 21;
             txtWinding.TextChanged += txtWinding_TextChanged;
-            //
+            // 
             // txtTempRise
             // 
             txtTempRise.Font = new Font("Segoe UI", 9F);
@@ -551,7 +547,7 @@
             txtTempRise.Size = new Size(90, 23);
             txtTempRise.TabIndex = 20;
             txtTempRise.TextChanged += txtTempRise_TextChanged;
-            //
+            // 
             // txtSecondaryFour
             // 
             txtSecondaryFour.Font = new Font("Segoe UI", 9F);
@@ -692,7 +688,7 @@
             txtSecondaryKVA.Size = new Size(69, 23);
             txtSecondaryKVA.TabIndex = 0;
             txtSecondaryKVA.TextChanged += txtSecondaryKVA_TextChanged;
-            //
+            // 
             // lblSecondaryKVA
             // 
             lblSecondaryKVA.AutoSize = true;
@@ -706,7 +702,6 @@
             // 
             // lblSecondaryCurrent
             // 
-            lblSecondaryCurrent.AutoSize = true;
             lblSecondaryCurrent.Font = new Font("Segoe UI", 9F);
             lblSecondaryCurrent.Location = new Point(7, 114);
             lblSecondaryCurrent.Margin = new Padding(6, 0, 6, 0);
@@ -724,7 +719,7 @@
             txtSecondaryVoltage.Size = new Size(69, 23);
             txtSecondaryVoltage.TabIndex = 1;
             txtSecondaryVoltage.TextChanged += txtSecondaryVoltage_TextChanged;
-            //
+            // 
             // lblSecondaryVoltage
             // 
             lblSecondaryVoltage.AutoSize = true;
@@ -791,7 +786,7 @@
             txtPrimaryKVA.Size = new Size(69, 23);
             txtPrimaryKVA.TabIndex = 0;
             txtPrimaryKVA.TextChanged += txtPrimaryKVA_TextChanged;
-            //
+            // 
             // lblPrimaryKVA
             // 
             lblPrimaryKVA.AutoSize = true;
@@ -812,7 +807,7 @@
             txtPrimaryVoltage.Size = new Size(69, 23);
             txtPrimaryVoltage.TabIndex = 1;
             txtPrimaryVoltage.TextChanged += txtPrimaryVoltage_TextChanged;
-            //
+            // 
             // lblPrimaryVoltage
             // 
             lblPrimaryVoltage.AutoSize = true;
@@ -826,7 +821,6 @@
             // 
             // lblPrimaryCurrent
             // 
-            lblPrimaryCurrent.AutoSize = true;
             lblPrimaryCurrent.Font = new Font("Segoe UI", 9F);
             lblPrimaryCurrent.Location = new Point(4, 114);
             lblPrimaryCurrent.Margin = new Padding(6, 0, 6, 0);
@@ -955,7 +949,7 @@
             lblJobRating.Text = "Job Rating:";
             // 
             // cmbStarRating
-            //
+            // 
             cmbStarRating.DropDownStyle = ComboBoxStyle.DropDownList;
             cmbStarRating.Font = new Font("Segoe UI", 9F);
             cmbStarRating.Items.AddRange(new object[] { "1 Star", "2 Star", "3 Star", "4 Star", "5 Star", "Conventional", "None" });
@@ -1052,7 +1046,7 @@
             cmbPhase.Size = new Size(119, 23);
             cmbPhase.TabIndex = 1;
             cmbPhase.SelectedValueChanged += cmbPhase_SelectedValueChanged;
-            //
+            // 
             // lblWinding
             // 
             lblWinding.AutoSize = true;
@@ -1108,7 +1102,7 @@
             cmbTapChanger.Size = new Size(145, 23);
             cmbTapChanger.TabIndex = 28;
             cmbTapChanger.SelectedIndexChanged += cmbTapChanger_SelectedIndexChanged;
-            //
+            // 
             // cmbVectorGroup
             // 
             cmbVectorGroup.DropDownStyle = ComboBoxStyle.DropDownList;
@@ -1143,7 +1137,7 @@
             cmbwindingSecondary.Size = new Size(90, 23);
             cmbwindingSecondary.TabIndex = 14;
             cmbwindingSecondary.SelectedIndexChanged += cmbwindingSecondary_SelectedIndexChanged;
-            //
+            // 
             // lblRoot
             // 
             lblRoot.AutoSize = true;
@@ -1166,7 +1160,7 @@
             cmbwindingPrimary.Size = new Size(90, 23);
             cmbwindingPrimary.TabIndex = 8;
             cmbwindingPrimary.SelectedIndexChanged += cmbwindingPrimary_SelectedIndexChanged;
-            //
+            // 
             // label10
             // 
             label10.AutoSize = true;
@@ -1382,7 +1376,7 @@
             txtlv1u.Text = "1";
             txtlv1u.TextAlign = HorizontalAlignment.Center;
             txtlv1u.TextChanged += txtlv1u_TextChanged;
-            //
+            // 
             // txthv1u
             // 
             txthv1u.Font = new Font("Segoe UI", 9F);
@@ -1393,7 +1387,7 @@
             txthv1u.Text = "1";
             txthv1u.TextAlign = HorizontalAlignment.Center;
             txthv1u.TextChanged += txthv1u_TextChanged;
-            //
+            // 
             // txtlv1v
             // 
             txtlv1v.Font = new Font("Segoe UI", 9F);
@@ -1732,6 +1726,7 @@
             groupBox5.TabIndex = 25;
             groupBox5.TabStop = false;
             groupBox5.Text = "Voltage Trip (%)";
+            groupBox5.Visible = false;
             // 
             // label55
             // 
@@ -1802,10 +1797,10 @@
             chkNllCT.TabIndex = 24;
             chkNllCT.Text = "CT";
             chkNllCT.UseVisualStyleBackColor = true;
+            chkNllCT.Visible = false;
             // 
             // label37
             // 
-            label37.AutoSize = true;
             label37.Font = new Font("Segoe UI", 9F);
             label37.Location = new Point(249, 137);
             label37.Margin = new Padding(6, 0, 6, 0);
@@ -1816,7 +1811,6 @@
             // 
             // label52
             // 
-            label52.AutoSize = true;
             label52.Font = new Font("Segoe UI", 9F);
             label52.Location = new Point(210, 178);
             label52.Margin = new Padding(6, 0, 6, 0);
@@ -1824,10 +1818,10 @@
             label52.Size = new Size(95, 15);
             label52.TabIndex = 23;
             label52.Text = "Energised From :";
+            label52.Visible = false;
             // 
             // label36
             // 
-            label36.AutoSize = true;
             label36.Font = new Font("Segoe UI", 9F);
             label36.Location = new Point(248, 103);
             label36.Margin = new Padding(6, 0, 6, 0);
@@ -1857,6 +1851,7 @@
             CmbNLLEnergised.Name = "CmbNLLEnergised";
             CmbNLLEnergised.Size = new Size(155, 23);
             CmbNLLEnergised.TabIndex = 22;
+            CmbNLLEnergised.Visible = false;
             // 
             // cmbCTRatio
             // 
@@ -1881,7 +1876,6 @@
             // 
             // label34
             // 
-            label34.AutoSize = true;
             label34.Font = new Font("Segoe UI", 9F);
             label34.Location = new Point(47, 71);
             label34.Margin = new Padding(6, 0, 6, 0);
@@ -1892,7 +1886,6 @@
             // 
             // label35
             // 
-            label35.AutoSize = true;
             label35.Font = new Font("Segoe UI", 9F);
             label35.Location = new Point(63, 37);
             label35.Margin = new Padding(6, 0, 6, 0);
@@ -1970,6 +1963,7 @@
             label42.Size = new Size(57, 15);
             label42.TabIndex = 35;
             label42.Text = "PT Ratio :";
+            label42.Visible = false;
             // 
             // label43
             // 
@@ -1981,6 +1975,7 @@
             label43.Size = new Size(58, 15);
             label43.TabIndex = 36;
             label43.Text = "CT Ratio :";
+            label43.Visible = false;
             // 
             // chkTotalLoss75
             // 
@@ -2032,6 +2027,7 @@
             label38.Size = new Size(147, 15);
             label38.TabIndex = 30;
             label38.Text = "Tolerence Impedence (%) :";
+            label38.Visible = false;
             // 
             // label39
             // 
@@ -2043,6 +2039,7 @@
             label39.Size = new Size(157, 15);
             label39.TabIndex = 31;
             label39.Text = "Guaranteed Impedence (%) :";
+            label39.Visible = false;
             // 
             // cmbPTRatioLoadLoss
             // 
@@ -2086,6 +2083,7 @@
             label40.Size = new Size(224, 15);
             label40.TabIndex = 26;
             label40.Text = "Guaranteed Total Loss at 100% Load (W) :";
+            label40.Visible = false;
             // 
             // label41
             // 
@@ -2097,6 +2095,7 @@
             label41.Size = new Size(218, 15);
             label41.TabIndex = 24;
             label41.Text = "Guaranteed Total Loss at 50% Load (W) :";
+            label41.Visible = false;
             // 
             // txtGuaranteedLoadLoss50
             // 
@@ -2259,7 +2258,7 @@
             txtFreqiovt.TabIndex = 41;
             txtFreqiovt.Text = "150";
             txtFreqiovt.TextChanged += txtFreqiovt_TextChanged;
-            //
+            // 
             // label46
             // 
             label46.AutoSize = true;
