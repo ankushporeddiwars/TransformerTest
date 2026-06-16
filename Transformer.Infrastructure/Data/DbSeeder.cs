@@ -10,11 +10,11 @@ namespace Transformer.Infrastructure.Data
         private const string DefaultAdminUsername = "admin";
         private const string DefaultAdminPassword = "Admin@1234";
 
+        private const string SeederEmail = "admin@transformer.local";
+
         public static async Task SeedAsync(AppDbContext db)
         {
-            string sha256Hash  = Hash(DefaultAdminPassword);
-            // Old UserManagementService stored passwords as plain Base64 (not SHA256)
-            string legacyHash  = Convert.ToBase64String(Encoding.UTF8.GetBytes(DefaultAdminPassword));
+            string correctHash = Hash(DefaultAdminPassword);
 
             var admin = await db.Users.FirstOrDefaultAsync(u => u.Username == DefaultAdminUsername);
 
@@ -23,27 +23,29 @@ namespace Transformer.Infrastructure.Data
                 // Fresh install — create the default admin
                 db.Users.Add(new User
                 {
-                    Username        = DefaultAdminUsername,
-                    PasswordHash    = sha256Hash,
-                    ConfirmPassword = sha256Hash,
-                    FullName        = "Administrator",
-                    Email           = "admin@transformer.local",
-                    Role            = "Admin",
-                    Designation     = "System Administrator",
-                    PhoneNumber     = string.Empty,
-                    Gender          = string.Empty,
+                    Username         = DefaultAdminUsername,
+                    PasswordHash     = correctHash,
+                    ConfirmPassword  = correctHash,
+                    FullName         = "Administrator",
+                    Email            = SeederEmail,
+                    Role             = "Admin",
+                    Designation      = "System Administrator",
+                    PhoneNumber      = string.Empty,
+                    Gender           = string.Empty,
                     SecurityQuestion = string.Empty,
-                    SecurityAnswer  = string.Empty,
-                    IsActive        = true,
-                    CreatedDate     = DateTime.Now
+                    SecurityAnswer   = string.Empty,
+                    IsActive         = true,
+                    CreatedDate      = DateTime.Now
                 });
                 await db.SaveChangesAsync();
             }
-            else if (admin.PasswordHash == legacyHash)
+            else if (admin.Email == SeederEmail && admin.PasswordHash != correctHash)
             {
-                // Admin exists but was saved with old plain-Base64 encoding — migrate to SHA256
-                admin.PasswordHash    = sha256Hash;
-                admin.ConfirmPassword = sha256Hash;
+                // System-generated admin has a stale or legacy hash — reset to correct SHA256
+                admin.PasswordHash    = correctHash;
+                admin.ConfirmPassword = correctHash;
+                admin.IsActive        = true;
+                admin.Role            = "Admin";
                 admin.ModifiedDate    = DateTime.Now;
                 await db.SaveChangesAsync();
             }

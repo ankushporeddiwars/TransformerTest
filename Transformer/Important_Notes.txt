@@ -374,3 +374,19 @@ CREATE TABLE [dbo].[GenerateReportNoAuto](
 
 INSERT INTO [__EFMigrationsHistory] (MigrationId, ProductVersion)
 VALUES ('20260608000002_AddGenerateAutoTables', '9.0.10');
+==============================16-June=======================================
+-- Check current state
+SELECT Username, PasswordHash, IsActive, Role FROM Users WHERE Username = 'admin';
+
+-- Fix or insert admin
+IF EXISTS (SELECT 1 FROM Users WHERE Username = 'admin')
+    UPDATE Users 
+    SET PasswordHash    = 'vHjljVXN4TRuaPjl/liN7fYvpFeqZGpQClM0f6/27iQ=',
+        ConfirmPassword = 'vHjljVXN4TRuaPjl/liN7fYvpFeqZGpQClM0f6/27iQ=',
+        IsActive        = 1,
+        Role            = 'Admin'
+    WHERE Username = 'admin';
+ELSE
+    INSERT INTO Users (Username, PasswordHash, ConfirmPassword, FullName, Email, Role, Designation, PhoneNumber, Gender, SecurityQuestion, SecurityAnswer, IsActive, CreatedDate)
+    VALUES ('admin', 'vHjljVXN4TRuaPjl/liN7fYvpFeqZGpQClM0f6/27iQ=', 'vHjljVXN4TRuaPjl/liN7fYvpFeqZGpQClM0f6/27iQ=',
+            'Administrator', 'admin@transformer.local', 'Admin', 'System Administrator', '', '', '', '', 1, GETDATE());

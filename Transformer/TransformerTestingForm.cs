@@ -4190,9 +4190,12 @@ namespace Transformer
         {
             try
             {
-                //pnlHvTestParameters.Visible = true;
-                pnlHvTestParameters.Visible = true;
+                pnlHvTestParameters.Visible = false;
+                GrpSelectHV.Visible = false;
+                btnHvStart.Visible = false;
 
+                pnlHvTestParameters.Visible = true;
+                pnlHvTestParameters.BringToFront();
                 // Safety check: Ensure an item is selected
                 if (pnlRightSlider.SelectedItems.Count > 0)
                 {
@@ -7825,6 +7828,8 @@ namespace Transformer
                 // Always return to Test Selection screen — normal completion, emer/footswitch abort, or exception.
                 void ReturnToTestSelection()
                 {
+                    pnlHvTestParameters.Visible = false;
+                    btnHvStart.Visible = false;
                     pnlHV.Visible = false;
                     GrpSelectHV.Visible = true;
                     GrpSelectHV.BringToFront();

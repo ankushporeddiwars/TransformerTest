@@ -52,7 +52,7 @@ namespace Transformer.Applications.Services
             await _userRepository.DeleteAsync(id);
         }
 
-        private string HashPassword(string password)
+        public string HashPassword(string password)
         {
             using var sha = System.Security.Cryptography.SHA256.Create();
             return System.Convert.ToBase64String(sha.ComputeHash(System.Text.Encoding.UTF8.GetBytes(password)));
