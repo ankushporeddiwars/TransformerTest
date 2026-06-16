@@ -118,6 +118,7 @@ namespace Transformer
             SetupSubItem(rowReportHeader,     indReportHeader,     lblIconReportHeader,     "📄", lblTextReportHeader,     "Report Header",     bgSidebar, clrItem, fIcon, fItem, y); y += 36;
             SetupSubItem(rowUserManagement,   indUserManagement,   lblIconUserManagement,   "👤", lblTextUserManagement,   "User Management",   bgSidebar, clrItem, fIcon, fItem, y); y += 36;
             SetupSubItem(rowTrippingSettings, indTrippingSettings, lblIconTrippingSettings, "⚡", lblTextTrippingSettings, "Tripping Settings", bgSidebar, clrItem, fIcon, fItem, y); y += 36;
+            SetupSubItem(rowDatabaseBackup,   indDatabaseBackup,   lblIconDatabaseBackup,   "🗄", lblTextDatabaseBackup,   "DB Backup & Restore", bgSidebar, clrItem, fIcon, fItem, y); y += 36;
 
             y += 6;
 
@@ -174,7 +175,7 @@ namespace Transformer
                 pnlGrpHdrInstruments,
                 rowInstrumentSettings, rowMultimeter, rowPowerAnalyzer, rowOscilloscope,
                 pnlGrpHdrUtilities,
-                rowReportHeader, rowUserManagement, rowTrippingSettings,
+                rowReportHeader, rowUserManagement, rowTrippingSettings, rowDatabaseBackup,
                 pnlGrpHdrReports,
                 rowPrintReport,
                 pnlDivider,
@@ -399,8 +400,9 @@ namespace Transformer
             WireRow(rowReportHeader,     indReportHeader,     lblIconReportHeader,     lblTextReportHeader,     () => Open(CreateReportDetailsForm()));
             WireRow(rowUserManagement,   indUserManagement,   lblIconUserManagement,   lblTextUserManagement,   () => Open(CreateUserManagementForm()));
             WireRow(rowTrippingSettings, indTrippingSettings, lblIconTrippingSettings, lblTextTrippingSettings, () => Open(CreateTrippingSettingsForm()));
+            WireRow(rowDatabaseBackup,   indDatabaseBackup,   lblIconDatabaseBackup,   lblTextDatabaseBackup,   () => Open(CreateDatabaseBackupForm()));
             WireGroupHeader(pnlGrpHdrUtilities, lblChevronUtilities,
-                new[] { rowReportHeader, rowUserManagement, rowTrippingSettings });
+                new[] { rowReportHeader, rowUserManagement, rowTrippingSettings, rowDatabaseBackup });
 
             // REPORTS
             WireRow(rowPrintReport, indPrintReport, lblIconPrintReport, lblTextPrintReport, () => Open(CreateReportSelectionForm()));
@@ -517,6 +519,7 @@ namespace Transformer
             if (rowReportHeader.Visible)     Place(rowReportHeader,     IH);
             if (rowUserManagement.Visible)   Place(rowUserManagement,   IH);
             if (rowTrippingSettings.Visible) Place(rowTrippingSettings, IH);
+            if (rowDatabaseBackup.Visible)   Place(rowDatabaseBackup,   IH);
             y += GROUP_GAP;
 
             Place(pnlGrpHdrReports, GH);
@@ -623,6 +626,9 @@ namespace Transformer
         private Form CreateTrippingSettingsForm() =>
             new TrippingSettingsForm(_serviceProvider.GetRequiredService<TrippingSettingsService>(), _logger);
 
+        private Form CreateDatabaseBackupForm() =>
+            new DatabaseBackupForm(_serviceProvider.GetRequiredService<Transformer.Infrastructure.Services.DatabaseBackupService>());
+
         private Form CreateDesignDataForm()
         {
             var md = _serviceProvider.GetRequiredService<MasterDataService>();
@@ -654,6 +660,7 @@ namespace Transformer
                 DisableRow(rowReportHeader);
                 DisableRow(rowUserManagement);
                 DisableRow(rowTrippingSettings);
+                DisableRow(rowDatabaseBackup);
             }
         }
 

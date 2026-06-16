@@ -2000,7 +2000,6 @@ namespace Transformer
             // 
             // label42
             // 
-            label42.AutoSize = true;
             label42.Font = new Font("Microsoft Sans Serif", 9F, FontStyle.Bold);
             label42.Location = new Point(426, 51);
             label42.Name = "label42";
@@ -2010,7 +2009,6 @@ namespace Transformer
             // 
             // label43
             // 
-            label43.AutoSize = true;
             label43.Font = new Font("Microsoft Sans Serif", 9F, FontStyle.Bold);
             label43.Location = new Point(425, 22);
             label43.Name = "label43";
@@ -2022,7 +2020,7 @@ namespace Transformer
             // 
             chkTotalLoss75.AutoSize = true;
             chkTotalLoss75.Font = new Font("Microsoft Sans Serif", 9F, FontStyle.Bold);
-            chkTotalLoss75.Location = new Point(137, 162);
+            chkTotalLoss75.Location = new Point(143, 162);
             chkTotalLoss75.Margin = new Padding(2, 1, 2, 1);
             chkTotalLoss75.Name = "chkTotalLoss75";
             chkTotalLoss75.Size = new Size(254, 19);
@@ -2062,9 +2060,8 @@ namespace Transformer
             // 
             // label38
             // 
-            label38.AutoSize = true;
             label38.Font = new Font("Microsoft Sans Serif", 9F, FontStyle.Bold);
-            label38.Location = new Point(132, 109);
+            label38.Location = new Point(119, 109);
             label38.Name = "label38";
             label38.Size = new Size(180, 15);
             label38.TabIndex = 30;
@@ -2072,9 +2069,8 @@ namespace Transformer
             // 
             // label39
             // 
-            label39.AutoSize = true;
             label39.Font = new Font("Microsoft Sans Serif", 9F, FontStyle.Bold);
-            label39.Location = new Point(124, 80);
+            label39.Location = new Point(108, 80);
             label39.Name = "label39";
             label39.Size = new Size(191, 15);
             label39.TabIndex = 31;
@@ -2111,9 +2107,8 @@ namespace Transformer
             // 
             // label40
             // 
-            label40.AutoSize = true;
             label40.Font = new Font("Microsoft Sans Serif", 9F, FontStyle.Bold);
-            label40.Location = new Point(39, 51);
+            label40.Location = new Point(21, 51);
             label40.Name = "label40";
             label40.Size = new Size(278, 15);
             label40.TabIndex = 26;
@@ -2121,9 +2116,8 @@ namespace Transformer
             // 
             // label41
             // 
-            label41.AutoSize = true;
             label41.Font = new Font("Microsoft Sans Serif", 9F, FontStyle.Bold);
-            label41.Location = new Point(47, 22);
+            label41.Location = new Point(29, 22);
             label41.Name = "label41";
             label41.Size = new Size(270, 15);
             label41.TabIndex = 24;
