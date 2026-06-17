@@ -1963,7 +1963,6 @@
             label42.Size = new Size(57, 15);
             label42.TabIndex = 35;
             label42.Text = "PT Ratio :";
-            label42.Visible = false;
             // 
             // label43
             // 
@@ -1975,7 +1974,6 @@
             label43.Size = new Size(58, 15);
             label43.TabIndex = 36;
             label43.Text = "CT Ratio :";
-            label43.Visible = false;
             // 
             // chkTotalLoss75
             // 
@@ -2027,7 +2025,6 @@
             label38.Size = new Size(147, 15);
             label38.TabIndex = 30;
             label38.Text = "Tolerence Impedence (%) :";
-            label38.Visible = false;
             // 
             // label39
             // 
@@ -2039,7 +2036,6 @@
             label39.Size = new Size(157, 15);
             label39.TabIndex = 31;
             label39.Text = "Guaranteed Impedence (%) :";
-            label39.Visible = false;
             // 
             // cmbPTRatioLoadLoss
             // 
@@ -2083,7 +2079,6 @@
             label40.Size = new Size(224, 15);
             label40.TabIndex = 26;
             label40.Text = "Guaranteed Total Loss at 100% Load (W) :";
-            label40.Visible = false;
             // 
             // label41
             // 
@@ -2095,7 +2090,6 @@
             label41.Size = new Size(218, 15);
             label41.TabIndex = 24;
             label41.Text = "Guaranteed Total Loss at 50% Load (W) :";
-            label41.Visible = false;
             // 
             // txtGuaranteedLoadLoss50
             // 
