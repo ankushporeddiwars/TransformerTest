@@ -3392,6 +3392,23 @@ namespace Transformer
             //    plc2 = null;
             //*********************************
             // }
+
+            var lvDetail = await _transformerService.GetBulkMainDetailAsync(GlobalState.BulkMainID, _currentSerialNumber);
+            string lvWindPhConn = (lvDetail?.WindPhConn ?? "").Trim();
+            string lvWindPhNorm = lvWindPhConn.Replace(" ", "").Replace("-", "").ToUpperInvariant();
+            if (lvWindPhNorm == "PHTOPH" || lvWindPhNorm == "PHPH")
+            {
+                label8.Text  = "2U-2V";
+                label9.Text  = "2V-2W";
+                label10.Text = "2W-2U";
+            }
+            else
+            {
+                label8.Text  = "2U-2N";
+                label9.Text  = "2V-2N";
+                label10.Text = "2W-2N";
+            }
+
             pnlLvTests.Visible = true;
         }
         public void HVCurrentAdd(System.Windows.Forms.ComboBox cmb)
