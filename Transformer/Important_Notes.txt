@@ -389,4 +389,4 @@ IF EXISTS (SELECT 1 FROM Users WHERE Username = 'admin')
 ELSE
     INSERT INTO Users (Username, PasswordHash, ConfirmPassword, FullName, Email, Role, Designation, PhoneNumber, Gender, SecurityQuestion, SecurityAnswer, IsActive, CreatedDate)
     VALUES ('admin', 'vHjljVXN4TRuaPjl/liN7fYvpFeqZGpQClM0f6/27iQ=', 'vHjljVXN4TRuaPjl/liN7fYvpFeqZGpQClM0f6/27iQ=',
-            'Administrator', 'admin@transformer.local', 'Admin', 'System Administrator', '', '', '', '', 1, GETDATE());
+            'Admin', 'admin@transformer.local', 'Admin', 'System Administrator', '', '', '', '', 1, GETDATE());
