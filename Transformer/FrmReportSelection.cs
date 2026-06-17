@@ -170,7 +170,8 @@ namespace Transformer
                 var nllListTask = _reportDataService.GetNoLoadLossReportListAsync(_selectedMainId, _selectedSerialNo);
                 var llTask = _reportDataService.GetLoadLossReportAsync(_selectedMainId, _selectedSerialNo);
                 var llTTask = _reportDataService.GetLoadLossTransformerAsync(_selectedMainId);
-                var tlrTask = _reportDataService.GetTotalLossRemarkAsync(_selectedMainId, _selectedSerialNo);
+                var tlrTask    = _reportDataService.GetTotalLossRemarkAsync(_selectedMainId, _selectedSerialNo);
+                var tlrDs2Task = _reportDataService.GetTotalLossDataSet2Async(_selectedMainId);
                 var ceTask = _reportDataService.GetCalEffLoadLossAsync(_selectedMainId, _selectedSerialNo);
                 var cerTask = _reportDataService.GetCalEffRegulationAsync(_selectedMainId, _selectedSerialNo);
                 var hvTask = _reportDataService.GetHighVoltageReportAsync(_selectedMainId, _selectedSerialNo);
@@ -191,7 +192,7 @@ namespace Transformer
                 var trtDetCpTask   = _reportDataService.GetTrtDetHeaderControlPanelAsync();
                 var subreportCountTask = _reportDataService.GetSubreportCountsAsync(_selectedMainId, _selectedLotId, _selectedSerialNo, _selectedTestKey, _selectedPhase);
                 await Task.WhenAll(ciTask, rhTask, wrTask, phaseTask, panelTask, vrTask, insTask,
-                                   nllTask, nllListTask, llTask, llTTask, tlrTask, ceTask, cerTask,
+                                   nllTask, nllListTask, llTask, llTTask, tlrTask, tlrDs2Task, ceTask, cerTask,
                                    hvTask, hvRTask, iovTask, rptVec2Task, tatDs1Task, tatDs2Task, tatDs3Task,
                                    trt3Ds1Task, trt3Ds5Task, trt3CpTask, trt3Ds8Task,
                                    rcDs1Task, rcDs5Task, rcDs10Task,
@@ -214,7 +215,8 @@ namespace Transformer
                 _cache.NoLoadLossListDto = nllListTask.Result.ToList();
                 _cache.LoadLossDto = llTask.Result.ToList();
                 _cache.LoadLossTransformer = llTTask.Result != null ? new[] { llTTask.Result }.ToList() : new();
-                _cache.TotalLossRemark = tlrTask.Result.ToList();
+                _cache.TotalLossRemark    = tlrTask.Result.ToList();
+                _cache.TotalLossDataSet2  = tlrDs2Task.Result != null ? new[] { tlrDs2Task.Result }.ToList() : new();
                 _cache.CalEffLoadLoss = ceTask.Result.ToList();
                 _cache.CalEffRegulation = cerTask.Result.ToList();
                 _cache.HighVoltageDto = hvTask.Result.ToList();
@@ -304,6 +306,7 @@ namespace Transformer
             else if (Is("RptTotalLossRemark"))
             {
                 e.DataSources.Add(new ReportDataSource("DataSet1", _cache.TotalLossRemark));
+                e.DataSources.Add(new ReportDataSource("DataSet2", _cache.TotalLossDataSet2));
                 e.DataSources.Add(new ReportDataSource("TblCTPanel", _cache.PanelDto));
             }
             else if (Is("Customerinfo"))
@@ -457,6 +460,7 @@ namespace Transformer
         public List<Applications.DTOs.LoadLossReportDto> LoadLossDto { get; set; } = new();
         public List<Applications.DTOs.LoadLossTransformerDto> LoadLossTransformer { get; set; } = new();
         public List<Applications.DTOs.TotalLossRemarkDto> TotalLossRemark { get; set; } = new();
+        public List<Applications.DTOs.TotalLossDataSet2Dto> TotalLossDataSet2 { get; set; } = new();
         public List<Applications.DTOs.LoadLossReportDto> CalEffLoadLoss { get; set; } = new();
         public List<Applications.DTOs.CalEffRegulationDto> CalEffRegulation { get; set; } = new();
         public List<Applications.DTOs.HighVoltageReportDto> HighVoltageDto { get; set; } = new();

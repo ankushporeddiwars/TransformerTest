@@ -16,7 +16,7 @@ namespace Transformer.Infrastructure.Repositories
         public ReportServiceRepository(IDbContextFactory<AppDbContext> contextFactory, ILogger logger)
         {
             _contextFactory = contextFactory;
-            _logger         = logger;
+            _logger = logger;
         }
 
         private async Task<DatabaseFacade> Db() => (await _contextFactory.CreateDbContextAsync()).Database;
@@ -52,7 +52,7 @@ namespace Transformer.Infrastructure.Repositories
 
                 return await (await Db()).SqlQueryRaw<WindingResistanceReportDto>(sql,
                         new SqlParameter("@mainid", mainId),
-                        new SqlParameter("@srno",   srNo))
+                        new SqlParameter("@srno", srNo))
                     .ToListAsync();
             }
             catch (Exception ex) { _logger.LogError("GetWindingResistanceReportAsync failed", ex); throw; }
@@ -142,7 +142,7 @@ namespace Transformer.Infrastructure.Repositories
                     LEFT JOIN MasterData Frq ON Frq.Id = T.Frequency";
 
                 return await (await Db()).SqlQueryRaw<CustomerInfoDto>(sql,
-                        new SqlParameter("@srno",   srNo),
+                        new SqlParameter("@srno", srNo),
                         new SqlParameter("@mainid", mainId))
                     .ToListAsync();
             }
@@ -200,7 +200,7 @@ namespace Transformer.Infrastructure.Repositories
 
                 return await (await Db()).SqlQueryRaw<VoltageRatioReportDto>(sql,
                         new SqlParameter("@mainId", mainId),
-                        new SqlParameter("@srno",   srNo))
+                        new SqlParameter("@srno", srNo))
                     .ToListAsync();
             }
             catch (Exception ex) { _logger.LogError("GetVoltageRatioReportAsync failed", ex); throw; }
@@ -230,7 +230,7 @@ namespace Transformer.Infrastructure.Repositories
 
                 return await (await Db()).SqlQueryRaw<InsulationReportDto>(sql,
                         new SqlParameter("@mainid", mainId),
-                        new SqlParameter("@srno",   srNo))
+                        new SqlParameter("@srno", srNo))
                     .ToListAsync();
             }
             catch (Exception ex) { _logger.LogError("GetInsulationReportAsync failed", ex); throw; }
@@ -285,7 +285,7 @@ namespace Transformer.Infrastructure.Repositories
 
                 return await (await Db()).SqlQueryRaw<NoLoadLossReportDto>(sql,
                         new SqlParameter("@mainid", mainId),
-                        new SqlParameter("@srno",   srNo))
+                        new SqlParameter("@srno", srNo))
                     .ToListAsync();
             }
             catch (Exception ex) { _logger.LogError("GetNoLoadLossReportAsync failed", ex); throw; }
@@ -328,16 +328,17 @@ namespace Transformer.Infrastructure.Repositories
                         LL.VoltsAt100, LL.LL1At75, LL.TLAt50, LL.LL2At75, LL.TLAt100,
                         LL.RatedVolt, LL.Rating, LL.Zamb, LL.Ramb, LL.Xamb,
                         LL.R75, LL.Z75, LL.Voltage1, LL.Voltage2, LL.Voltage3,
-                        LL.CreatedDate, LL.ModifiedDate
-                    FROM LoadLossTests LL
-                    JOIN Lots L              ON L.MainID = LL.TransformerTestId
-                    Join LotTransformers LTT ON LTT.LotId = L.Id AND LL.SerialNumber=LTT.SerialNumber
+                        LL.CreatedDate, LL.ModifiedDate,Tr.TotalLoss
+                        FROM TransformerTests Tr 
+                        JOIN LoadLossTests LL ON LL.TransformerTestId = Tr.Id
+                        Join Lots L ON L.MainID =LL.TransformerTestId
+                        Join LotTransformers LTT ON LTT.LotId = L.Id AND LL.SerialNumber=LTT.SerialNumber
                     WHERE LL.TransformerTestId = @mainid
                       AND LL.SerialNumber     = @srno";
 
                 return await (await Db()).SqlQueryRaw<LoadLossReportDto>(sql,
                         new SqlParameter("@mainid", mainId),
-                        new SqlParameter("@srno",   srNo))
+                        new SqlParameter("@srno", srNo))
                     .ToListAsync();
             }
             catch (Exception ex) { _logger.LogError("GetLoadLossReportAsync failed", ex); throw; }
@@ -372,10 +373,26 @@ namespace Transformer.Infrastructure.Repositories
 
                 return await (await Db()).SqlQueryRaw<TotalLossRemarkDto>(sql,
                         new SqlParameter("@mainid", mainId),
-                        new SqlParameter("@srno",   srNo))
+                        new SqlParameter("@srno", srNo))
                     .ToListAsync();
             }
             catch (Exception ex) { _logger.LogError("GetTotalLossRemarkAsync failed", ex); throw; }
+        }
+
+        public async Task<TotalLossDataSet2Dto?> GetTotalLossDataSet2Async(int mainId)
+        {
+            try
+            {
+                const string sql = @"
+                    SELECT TotalLoss, TotalLossCheckBox100
+                    FROM TransformerTests
+                    WHERE Id = @mainId";
+
+                return await (await Db()).SqlQueryRaw<TotalLossDataSet2Dto>(sql,
+                        new SqlParameter("@mainId", mainId))
+                    .FirstOrDefaultAsync();
+            }
+            catch (Exception ex) { _logger.LogError("GetTotalLossDataSet2Async failed", ex); throw; }
         }
 
         public async Task<IEnumerable<LoadLossReportDto>> GetCalEffLoadLossAsync(int mainId, string srNo)
@@ -390,14 +407,15 @@ namespace Transformer.Infrastructure.Repositories
                         LoadLossAt50, LoadLossAt100, Percentage50_100,
                         VoltsAt100, LL1At75, TLAt50, LL2At75, TLAt100,
                         RatedVolt, Rating, Zamb, Ramb, Xamb, R75, Z75,
-                        Voltage1, Voltage2, Voltage3, CreatedDate, ModifiedDate
+                        Voltage1, Voltage2, Voltage3, CreatedDate, ModifiedDate,
+                        CAST(NULL AS BIT) AS TotalLoss
                     FROM LoadLossTests
                     WHERE TransformerTestId = @mainid
                       AND SerialNumber      = @srno";
 
                 return await (await Db()).SqlQueryRaw<LoadLossReportDto>(sql,
                         new SqlParameter("@mainid", mainId),
-                        new SqlParameter("@srno",   srNo))
+                        new SqlParameter("@srno", srNo))
                     .ToListAsync();
             }
             catch (Exception ex) { _logger.LogError("GetCalEffLoadLossAsync failed", ex); throw; }
@@ -415,7 +433,7 @@ namespace Transformer.Infrastructure.Repositories
 
                 return await (await Db()).SqlQueryRaw<CalEffRegulationDto>(sql,
                         new SqlParameter("@mainid", mainId),
-                        new SqlParameter("@srno",   srNo))
+                        new SqlParameter("@srno", srNo))
                     .ToListAsync();
             }
             catch (Exception ex) { _logger.LogError("GetCalEffRegulationAsync failed", ex); throw; }
@@ -435,7 +453,7 @@ namespace Transformer.Infrastructure.Repositories
 
                 return await (await Db()).SqlQueryRaw<HighVoltageReportDto>(sql,
                         new SqlParameter("@mainid", mainId),
-                        new SqlParameter("@srno",   srNo))
+                        new SqlParameter("@srno", srNo))
                     .ToListAsync();
             }
             catch (Exception ex) { _logger.LogError("GetHighVoltageReportAsync failed", ex); throw; }
@@ -454,7 +472,7 @@ namespace Transformer.Infrastructure.Repositories
 
                 return await (await Db()).SqlQueryRaw<HVTestResultDto>(sql,
                         new SqlParameter("@mainid", mainId),
-                        new SqlParameter("@srno",   srNo))
+                        new SqlParameter("@srno", srNo))
                     .ToListAsync();
             }
             catch (Exception ex) { _logger.LogError("GetHVTestResultAsync failed", ex); throw; }
@@ -477,7 +495,7 @@ namespace Transformer.Infrastructure.Repositories
 
                 return await (await Db()).SqlQueryRaw<InducedOverVoltageReportDto>(sql,
                         new SqlParameter("@mainid", mainId),
-                        new SqlParameter("@srno",   srNo))
+                        new SqlParameter("@srno", srNo))
                     .ToListAsync();
             }
             catch (Exception ex) { _logger.LogError("GetInducedOverVoltageReportAsync failed", ex); throw; }
@@ -550,7 +568,7 @@ namespace Transformer.Infrastructure.Repositories
                     WHERE SerialNumber = @srno AND TransformerTestId = @mainid";
 
                 return await (await Db()).SqlQueryRaw<TATReportDataSet2Dto>(sql,
-                        new SqlParameter("@srno",   srNo),
+                        new SqlParameter("@srno", srNo),
                         new SqlParameter("@mainid", mainId))
                     .ToListAsync();
             }
@@ -596,7 +614,7 @@ namespace Transformer.Infrastructure.Repositories
 
                 return await (await Db()).SqlQueryRaw<TOrderTATReportDto>(sql,
                         new SqlParameter("@mainid", mainId),
-                        new SqlParameter("@srno",   srNo))
+                        new SqlParameter("@srno", srNo))
                     .ToListAsync();
             }
             catch (Exception ex) { _logger.LogError("GetTOrderTATReportAsync failed", ex); throw; }
@@ -614,7 +632,7 @@ namespace Transformer.Infrastructure.Repositories
 
                 return await (await Db()).SqlQueryRaw<FreezeDataReportDto>(sql,
                         new SqlParameter("@mainid", mainId),
-                        new SqlParameter("@srno",   srNo))
+                        new SqlParameter("@srno", srNo))
                     .ToListAsync();
             }
             catch (Exception ex) { _logger.LogError("GetFreezeDataReportAsync failed", ex); throw; }
@@ -632,7 +650,7 @@ namespace Transformer.Infrastructure.Repositories
 
                 return await (await Db()).SqlQueryRaw<GenerateULRnoDto>(sql,
                         new SqlParameter("@mainid", mainId),
-                        new SqlParameter("@srno",   srNo))
+                        new SqlParameter("@srno", srNo))
                     .ToListAsync();
             }
             catch (Exception ex) { _logger.LogError("GetGenerateULRnoAsync failed", ex); throw; }
@@ -670,7 +688,7 @@ namespace Transformer.Infrastructure.Repositories
 
                 return await (await Db()).SqlQueryRaw<TOrderTATFullDto>(sql,
                         new SqlParameter("@mainid", mainId),
-                        new SqlParameter("@srno",   srNo))
+                        new SqlParameter("@srno", srNo))
                     .ToListAsync();
             }
             catch (Exception ex) { _logger.LogError("GetTOrderTATFullAsync failed", ex); throw; }
@@ -689,7 +707,7 @@ namespace Transformer.Infrastructure.Repositories
 
                 return await (await Db()).SqlQueryRaw<OrderSampleDetailTATDto>(sql,
                         new SqlParameter("@mainid", mainId),
-                        new SqlParameter("@srno",   srNo))
+                        new SqlParameter("@srno", srNo))
                     .ToListAsync();
             }
             catch (Exception ex) { _logger.LogError("GetOrderSampleDetailTATAsync failed", ex); throw; }
@@ -708,7 +726,7 @@ namespace Transformer.Infrastructure.Repositories
 
                 return await (await Db()).SqlQueryRaw<OrderTestDetailTATDto>(sql,
                         new SqlParameter("@mainid", mainId),
-                        new SqlParameter("@srno",   srNo))
+                        new SqlParameter("@srno", srNo))
                     .ToListAsync();
             }
             catch (Exception ex) { _logger.LogError("GetOrderTestDetailTATAsync failed", ex); throw; }
@@ -726,7 +744,7 @@ namespace Transformer.Infrastructure.Repositories
 
                 return await (await Db()).SqlQueryRaw<SampleRemarkDto>(sql,
                         new SqlParameter("@mainid", mainId),
-                        new SqlParameter("@srno",   srNo))
+                        new SqlParameter("@srno", srNo))
                     .ToListAsync();
             }
             catch (Exception ex) { _logger.LogError("GetSampleRemarkAsync failed", ex); throw; }
@@ -805,9 +823,9 @@ namespace Transformer.Infrastructure.Repositories
                     ORDER  BY det.pindex";
 
                 return await (await Db()).SqlQueryRaw<Trt3DataSet1Dto>(sql,
-                        new SqlParameter("@srno",   srNo),
+                        new SqlParameter("@srno", srNo),
                         new SqlParameter("@mainId", mainId),
-                        new SqlParameter("@LotId",  lotId))
+                        new SqlParameter("@LotId", lotId))
                     .ToListAsync();
             }
             catch (Exception ex) { _logger.LogError("GetTrt3DataSet1Async failed", ex); throw; }
@@ -826,7 +844,7 @@ namespace Transformer.Infrastructure.Repositories
 
                 return await (await Db()).SqlQueryRaw<Trt3DataSet5Dto>(sql,
                         new SqlParameter("@mainId", mainId),
-                        new SqlParameter("@srno",   srNo))
+                        new SqlParameter("@srno", srNo))
                     .ToListAsync();
             }
             catch (Exception ex) { _logger.LogError("GetTrt3DataSet5Async failed", ex); throw; }
@@ -876,7 +894,7 @@ namespace Transformer.Infrastructure.Repositories
                     WHERE  trsrno = @srno AND phase = @phase";
 
                 return await (await Db()).SqlQueryRaw<ResistCurveDs1Dto>(sql,
-                        new SqlParameter("@srno",  srNo),
+                        new SqlParameter("@srno", srNo),
                         new SqlParameter("@phase", phase))
                     .ToListAsync();
             }
@@ -915,9 +933,9 @@ namespace Transformer.Infrastructure.Repositories
 
                 return await (await Db()).SqlQueryRaw<ResistCurveDs5Dto>(sql,
                         new SqlParameter("@mainid", mainId),
-                        new SqlParameter("@srno",   srNo),
-                        new SqlParameter("@phase",  phase),
-                        new SqlParameter("@llkey",  llKey))
+                        new SqlParameter("@srno", srNo),
+                        new SqlParameter("@phase", phase),
+                        new SqlParameter("@llkey", llKey))
                     .ToListAsync();
             }
             catch (Exception ex) { _logger.LogError("GetResistCurveDs5Async failed", ex); throw; }
@@ -961,10 +979,10 @@ namespace Transformer.Infrastructure.Repositories
                     ORDER BY CAST(d.cname4 AS int)";
 
                 return await (await Db()).SqlQueryRaw<TrtDetHeaderDs1Dto>(sql,
-                        new SqlParameter("@srno",   srNo),
+                        new SqlParameter("@srno", srNo),
                         new SqlParameter("@mainid", mainId),
-                        new SqlParameter("@lotid",  lotId),
-                        new SqlParameter("@key",    llKey))
+                        new SqlParameter("@lotid", lotId),
+                        new SqlParameter("@key", llKey))
                     .ToListAsync();
             }
             catch (Exception ex) { _logger.LogError("GetTrtDetHeaderDs1Async failed", ex); throw; }
@@ -1014,11 +1032,11 @@ namespace Transformer.Infrastructure.Repositories
                         ) AS resistcurve_count";
 
                 return await (await Db()).SqlQueryRaw<SubreportCountDto>(sql,
-                        new SqlParameter("@srno",   srNo),
+                        new SqlParameter("@srno", srNo),
                         new SqlParameter("@mainid", mainId),
-                        new SqlParameter("@lotid",  lotId),
-                        new SqlParameter("@llkey",  llKey),
-                        new SqlParameter("@phase",  phase))
+                        new SqlParameter("@lotid", lotId),
+                        new SqlParameter("@llkey", llKey),
+                        new SqlParameter("@phase", phase))
                     .FirstOrDefaultAsync()
                     ?? new SubreportCountDto();
             }

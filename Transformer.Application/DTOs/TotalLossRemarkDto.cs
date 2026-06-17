@@ -1,5 +1,11 @@
 namespace Transformer.Applications.DTOs
 {
+    public class TotalLossDataSet2Dto
+    {
+        public bool TotalLoss            { get; set; }
+        public bool TotalLossCheckBox100 { get; set; }
+    }
+
     public class TotalLossRemarkDto
     {
         // --- Guaranteed Values (Changed from string to decimal) ---
