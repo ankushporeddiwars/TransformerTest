@@ -445,7 +445,10 @@ namespace Transformer
             txtDesignation.Text = user.Designation ?? "";
             txtPhoneNumber.Text = user.PhoneNumber ?? "";
             txtSecurityAnswer.Text = user.SecurityAnswer ?? "";
-            cmbRole.Text = user.Role ?? "";
+            var roleItems = cmbRole.DataSource as List<Dropdown>;
+            var roleMatch = roleItems?.FirstOrDefault(r => string.Equals(r.Value, user.Role, StringComparison.OrdinalIgnoreCase));
+            if (roleMatch != null) cmbRole.SelectedValue = roleMatch.Id;
+            else cmbRole.SelectedIndex = -1;
             rdbMale.Checked = user.Gender == "Male";
             rdbFemale.Checked = user.Gender == "Female";
             cmbSecurityQuestions.Text = user.SecurityQuestion ?? "";

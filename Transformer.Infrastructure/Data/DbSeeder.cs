@@ -49,6 +49,52 @@ namespace Transformer.Infrastructure.Data
                 admin.ModifiedDate    = DateTime.Now;
                 await db.SaveChangesAsync();
             }
+
+            await SeedRolesAsync(db);
+        }
+
+        private static async Task SeedRolesAsync(AppDbContext db)
+        {
+            // Rename any legacy "Administrator" MasterData entry to "Admin"
+            var legacyRole = await db.MasterData
+                .FirstOrDefaultAsync(m => m.Category == "Role" && m.Value == "Administrator");
+            if (legacyRole != null)
+            {
+                legacyRole.Value = "Admin";
+                await db.SaveChangesAsync();
+            }
+
+            // Rename any Users whose Role is still "Administrator"
+            var legacyUsers = await db.Users
+                .Where(u => u.Role == "Administrator")
+                .ToListAsync();
+            foreach (var u in legacyUsers)
+                u.Role = "Admin";
+            if (legacyUsers.Count > 0)
+                await db.SaveChangesAsync();
+
+            // Ensure the three roles exist in MasterData
+            var existingRoles = await db.MasterData
+                .Where(m => m.Category == "Role")
+                .Select(m => m.Value)
+                .ToListAsync();
+
+            var required = new[] { ("Admin", 1), ("Operator", 2), ("Viewer", 3) };
+            foreach (var (value, sortOrder) in required)
+            {
+                if (!existingRoles.Contains(value))
+                {
+                    db.MasterData.Add(new MasterData
+                    {
+                        Category    = "Role",
+                        Value       = value,
+                        SortOrder   = sortOrder,
+                        IsActive    = true,
+                        CreatedDate = DateTime.Now
+                    });
+                }
+            }
+            await db.SaveChangesAsync();
         }
 
         private static string Hash(string input)
