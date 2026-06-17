@@ -1161,45 +1161,55 @@ namespace Transformer
                 double metalPrim = bulkDetail?.MetalvalPrim ?? 234.5;
                 double metalSec = bulkDetail?.MetalvalSec ?? 234.5;
                 double refTemp = bulkDetail?.RefTemp ?? 75.0;
-                string windPhConn = bulkDetail?.WindPhConn ?? "";
-                string primConn = bulkDetail?.lblPrim ?? "";
-                string secConn = bulkDetail?.lblSecondary ?? "";
+                string windPhConn = (bulkDetail?.WindPhConn ?? "").Trim();
+                string primConn   = (bulkDetail?.lblPrim     ?? "").Trim();
+                string secConn    = (bulkDetail?.lblSecondary ?? "").Trim();
+
+                // Normalize windPhConn: collapse spaces/dashes so "Ph - Ph", "phtoph", "Ph-Ph"
+                // and "Ph-N", "phton", "Ph - N" all resolve to the same canonical token.
+                string windPhNorm = windPhConn.Replace(" ", "").Replace("-", "").ToUpperInvariant();
+                bool isPhPh = windPhNorm == "PHTOPH" || windPhNorm == "PHPH";
+                bool isPhN  = windPhNorm == "PHTON"  || windPhNorm == "PHN";
 
                 double hv75 = ((metalPrim + refTemp) / (metalPrim + temp)) * hvavg;
                 if (Phase_lV == "Single")
                 {
-                    if (windPhConn == "phtoph" || windPhConn == "Ph - Ph") hv75 = Math.Round(hv75 / 2, 4);
-                    else if (windPhConn == "phton" || windPhConn == "Ph-N") hv75 = Math.Round(hv75, 4);
-                    if (primConn.Equals("Delta", StringComparison.OrdinalIgnoreCase) || primConn.Equals("DELTA", StringComparison.OrdinalIgnoreCase))
+                    if (isPhPh)      hv75 = Math.Round(hv75 / 2, 4);
+                    else if (isPhN)  hv75 = Math.Round(hv75, 4);
+                    if (primConn.Equals("DELTA", StringComparison.OrdinalIgnoreCase))
                         hv75 = Math.Round(hv75 * 1.5, 4);
                 }
                 else
                 {
-                    if (primConn == "DELTA") hv75 = Math.Round(hv75 * 1.5, 4);
-                    else if (primConn == "OPEN DELTA") hv75 = Math.Round(hv75 * 1.5 * 2, 4);
-                    else if (primConn.ToUpper().Contains("STAR"))
+                    if (primConn.Equals("DELTA", StringComparison.OrdinalIgnoreCase))
+                        hv75 = Math.Round(hv75 * 1.5, 4);
+                    else if (primConn.Equals("OPEN DELTA", StringComparison.OrdinalIgnoreCase))
+                        hv75 = Math.Round(hv75 * 1.5 * 2, 4);
+                    else if (primConn.Contains("STAR", StringComparison.OrdinalIgnoreCase))
                     {
-                        if (windPhConn == "phtoph" || windPhConn == "Ph - Ph") hv75 = Math.Round(hv75 / 2, 4);
-                        else if (windPhConn == "phton" || windPhConn == "Ph-N") hv75 = Math.Round(hv75, 4);
+                        if (isPhPh)     hv75 = Math.Round(hv75 / 2, 4);
+                        else if (isPhN) hv75 = Math.Round(hv75, 4);
                     }
                 }
 
                 double lv75 = ((metalSec + refTemp) / (metalSec + temp)) * lvavg;
                 if (Phase_lV == "Single")
                 {
-                    if (windPhConn == "phtoph" || windPhConn == "Ph - Ph") lv75 = Math.Round(lv75 / 2, 4);
-                    else if (windPhConn == "phton" || windPhConn == "Ph-N") lv75 = Math.Round(lv75, 4);
-                    if (secConn.Equals("Delta", StringComparison.OrdinalIgnoreCase) || secConn.Equals("DELTA", StringComparison.OrdinalIgnoreCase))
+                    if (isPhPh)      lv75 = Math.Round(lv75 / 2, 4);
+                    else if (isPhN)  lv75 = Math.Round(lv75, 4);
+                    if (secConn.Equals("DELTA", StringComparison.OrdinalIgnoreCase))
                         lv75 = Math.Round(lv75 * 1.5, 4);
                 }
                 else
                 {
-                    if (secConn == "DELTA") lv75 = Math.Round(lv75 * 1.5, 4);
-                    else if (secConn == "OPEN DELTA") lv75 = Math.Round(lv75 * 1.5 * 2, 4);
-                    else if (secConn.ToUpper().Contains("STAR"))
+                    if (secConn.Equals("DELTA", StringComparison.OrdinalIgnoreCase))
+                        lv75 = Math.Round(lv75 * 1.5, 4);
+                    else if (secConn.Equals("OPEN DELTA", StringComparison.OrdinalIgnoreCase))
+                        lv75 = Math.Round(lv75 * 1.5 * 2, 4);
+                    else if (secConn.Contains("STAR", StringComparison.OrdinalIgnoreCase))
                     {
-                        if (windPhConn == "phtoph" || windPhConn == "Ph - Ph") lv75 = Math.Round(lv75 / 2, 4);
-                        else if (windPhConn == "phton" || windPhConn == "Ph-N") lv75 = Math.Round(lv75, 4);
+                        if (isPhPh)     lv75 = Math.Round(lv75 / 2, 4);
+                        else if (isPhN) lv75 = Math.Round(lv75, 4);
                     }
                 }
 
