@@ -744,11 +744,11 @@ namespace Transformer.Infrastructure.Repositories
                         head.short       AS short,
                         head.cool_type   AS cool_type,
                         head.rcurr       AS rcurr,
-                        head.mnll        AS mnll,
-                        head.mll         AS mll,
-                        head.tll         AS tll,
+                        CAST(temp.NoLoadLoss AS NVARCHAR(50)) AS mnll,
+                        CAST(temp.LoadLoss   AS NVARCHAR(50)) AS mll,
+                        CAST(temp.TotalLoss  AS NVARCHAR(50)) AS tll,
                         head.tcp         AS tcp,
-                        head.tapdesg     AS tapdesg,
+                        temp.TapPosition AS tapdesg,
                         head.mf          AS mf,
                         head.h1  AS h1,  head.h2  AS h2,  head.h3  AS h3,  head.h4  AS h4,
                         head.h5  AS h5,  head.h6  AS h6,  head.h7  AS h7,  head.h8  AS h8,
@@ -795,6 +795,9 @@ namespace Transformer.Infrastructure.Repositories
                            AND (head.LotId  = det.LotId  OR (head.LotId  IS NULL AND det.LotId  IS NULL))
                            AND head.trsrno  = det.trsrno
                     INNER JOIN TransformerTests Tr ON head.MainId = Tr.Id
+                    JOIN TemperatureRiseTests temp ON temp.TransformerTestId=head.MainId
+                            AND temp.TestKey=head.ll_key
+                            AND temp.SerialNumber=head.trsrno
                     LEFT  JOIN MasterData M ON M.Id = Tr.ReferenceStandard
                     WHERE  head.trsrno = @srno
                       AND  (head.MainId = @mainId OR head.MainId IS NULL)
