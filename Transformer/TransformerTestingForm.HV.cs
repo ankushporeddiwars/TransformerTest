@@ -1,4 +1,4 @@
-﻿using Communication;
+using Communication;
 using Microsoft.Extensions.DependencyInjection;
 using System.Threading;
 using Transformer.Applications.Services;
@@ -23,6 +23,7 @@ namespace Transformer
         private double _lvTripVoltage = 0;
         private double _hvAmp = 0;
         private double _lvAmp = 0;
+
         private async Task LoadHVAsync()
         {
             try
@@ -41,22 +42,17 @@ namespace Transformer
                 HVSeparate2Text = string.Empty;
 
                 var hvkv = (double)(transformer?.HV_IOVT ?? 0);
-                var lvkv = (double)(transformer?.LV_IOVT ?? 0);
-                var tripHv = Convert.ToDouble(tripSettings.Hvkv);
-                var tripLv = Convert.ToDouble(tripSettings.Hvkv);
-
-                var hvtrip = (hvkv * (tripHv / 100)) + hvkv;
-                var lvtrip = (lvkv * (tripLv / 100)) + lvkv;
+                //var lvkv = (double)(transformer?.LV_IOVT ?? 0);
 
                 if (tripSettings != null)
                 {
                     double hvKvPct = double.TryParse(tripSettings.Hvkv, out var hk) ? hk : 0;
-                    double lvKvPct = double.TryParse(tripSettings.Lvkv, out var lk) ? lk : 0;
+                    //double lvKvPct = double.TryParse(tripSettings.Lvkv, out var lk) ? lk : 0;
                     _hvTripVoltage = (hvkv * (hvKvPct / 100)) + hvkv;
-                    _lvTripVoltage = (lvkv * (lvKvPct / 100)) + lvkv;
+                    //_lvTripVoltage = (lvkv * (lvKvPct / 100)) + lvkv;
 
                     _hvAmp = double.TryParse(tripSettings.Hv_Amp, out var ha) ? ha : 0;
-                    _lvAmp = double.TryParse(tripSettings.Lv_Amp, out var la) ? la : 0;
+                    //_lvAmp = double.TryParse(tripSettings.Lv_Amp, out var la) ? la : 0;
                 }
 
                 if (PanelOn)
@@ -64,8 +60,8 @@ namespace Transformer
                     string plcIp = UtilityClass.GetConfig("PlcIP");
                     var plc = new PLCEthernetReadWrite(plcIp, "502");
 
-                    int lvKvWord = lvkv == 2.5 ? 3 : (int)lvkv;
-                    plc.writeword("40015", lvKvWord);
+                    //int lvKvWord = lvkv == 2.5 ? 3 : (int)lvkv;
+                    //plc.writeword("40015", lvKvWord);
 
                     int hvKvWord = hvkv == 2.5 ? 3 : (int)hvkv;
                     plc.writeword("40016", hvKvWord);
@@ -75,7 +71,6 @@ namespace Transformer
                     lblmsg2.Start = true;
                     lblmsg2.Visible = true;
 
-                    // Add HV StopWatch to pnlHV so it renders on UI
                     if (_stopWatchHV.Parent == null)
                     {
                         _stopWatchHV.Size = new System.Drawing.Size(160, 50);
@@ -98,6 +93,75 @@ namespace Transformer
             }
         }
 
+        private async Task LoadLVAsync()
+        {
+            try
+            {
+                pass_fail = false;
+                HVTestTime = 0;
+                CurrentTest1 = "a9";
+                Curr_Windng = "LV";
+                HVLV_Voltage = 0;
+                HVLV_leakage = 0;
+                timestart = true;
+
+                var bulkDetail = await DbScopeAsync(sp =>
+                    (sp?.GetRequiredService<TransformerService>() ?? _transformerService)
+                        .GetBulkMainDetailAsync(GlobalState.BulkMainID, _currentSerialNumber));
+                var tripSettings = (await _trippingSettingsService.GetAllTrippingSettingsAsync()).FirstOrDefault();
+
+               // var hvkv = (double)(transformer?.HV_IOVT ?? 0);
+                var lvkv = (double)(transformer?.LV_IOVT ?? 0);
+
+                if (tripSettings != null)
+                {
+                   // double hvKvPct = double.TryParse(tripSettings.Hvkv, out var hk) ? hk : 0;
+                    double lvKvPct = double.TryParse(tripSettings.Lvkv, out var lk) ? lk : 0;
+                    //_hvTripVoltage = (hvkv * (hvKvPct / 100)) + hvkv;
+                    _lvTripVoltage = (lvkv * (lvKvPct / 100)) + lvkv;
+
+                   // _hvAmp = double.TryParse(tripSettings.Hv_Amp, out var ha) ? ha : 0;
+                    _lvAmp = double.TryParse(tripSettings.Lv_Amp, out var la) ? la : 0;
+                }
+
+                if (PanelOn)
+                {
+                    string plcIp = UtilityClass.GetConfig("PlcIP");
+                    var plc = new PLCEthernetReadWrite(plcIp, "502");
+
+                    int lvKvWord = lvkv == 2.5 ? 3 : (int)lvkv;
+                    plc.writeword("40015", lvKvWord);
+
+                    //int hvKvWord = hvkv == 2.5 ? 3 : (int)hvkv;
+                    //plc.writeword("40016", hvKvWord);
+
+                    plc.writeword("40009", 8);
+
+                    lblmsg2.Start = true;
+                    lblmsg2.Visible = true;
+
+                    if (_stopWatchHV.Parent == null)
+                    {
+                        _stopWatchHV.Size = new System.Drawing.Size(160, 50);
+                        _stopWatchHV.Location = new System.Drawing.Point(
+                            (pnlHV.Width - 160) / 2,
+                            (pnlHV.Height - 50) / 2);
+                        _stopWatchHV.Text = "00:00:000";
+                        _stopWatchHV.Visible = false;
+                        pnlHV.Controls.Add(_stopWatchHV);
+                        _stopWatchHV.BringToFront();
+                    }
+
+                    _timerIOVTWatch.Start();
+                    plc.modcom.TCPClose();
+                }
+            }
+            catch (Exception ex)
+            {
+                _logger.LogError("TransformerTestingForm.LoadLVAsync", ex);
+            }
+        }
+
         private void SetUIHV(Action a) { if (InvokeRequired) BeginInvoke(a); else a(); }
 
         private async Task TimerHV(CancellationToken ct)
@@ -113,7 +177,7 @@ namespace Transformer
                 string winDescG2 = (_WindingSecondary).ToUpper() ?? string.Empty;
 
                 string hvKv = transformer?.HV_IOVT?.ToString() ?? string.Empty;
-                string lvKv = transformer?.LV_IOVT?.ToString() ?? string.Empty;
+
                 if (transformer.TimeVoltageTest != 0)
                 {
                     var time = await DbScopeAsync(sp =>
@@ -127,30 +191,15 @@ namespace Transformer
 
                 workcompleted = false;
 
-                // Give PLC time to process the 40009=2 command and set 40103=1.
-                // VB had Thread.Sleep(450) here (commented out in frmbulkseperate_Load line 43).
-                // await Task.Delay(500, ct);
-
                 do
                 {
                     // MCB / winding current trip check (VB: ReadWord("40130") = 1)
                     if (PLCHv.ReadWord("40130") == "1")
                     {
-                        if (Curr_Windng == "HV")
-                        {
-                            GlobalState._HVTrip = true;
-                            pass_fail = false;
-                        }
-                        else if (Curr_Windng == "LV")
-                        {
-                            GlobalState._LVTrip = true;
-                            pass_fail = false;
-                        }
-
-                        // VB: BtnSave_Click sets HV_save_complete=True only on successful save
+                        GlobalState._HVTrip = true;
+                        pass_fail = false;
                         HV_save_complete = false;
                         await SaveHVHighVoltageAsync();
-                        // SaveHVHighVoltageAsync sets HV_save_complete=true internally on success
                         if (HV_save_complete)
                             _mcbcurrent = true;
                     }
@@ -163,117 +212,195 @@ namespace Transformer
                         {
                             if (PLCHv.ReadWord("40103") == "1")
                             {
-                                if (Curr_Windng == "HV")
+                                if (timestart)
                                 {
-                                    if (timestart)
-                                    {
-                                        HVLV_Voltage = Convert.ToDouble(PLCHv.ReadWord("40029")) / 100;
-                                        HVLV_leakage = Convert.ToDouble(PLCHv.ReadWord("40028")) / 10 * 10;
-                                        HVSeparate1Text = $"a) {HVLV_Voltage:0.000} kV was applied on {winDescG1} side, keeping {winDescG2} side shorted and earthed for {HVTestTime:0.000} seconds.";
+                                    HVLV_Voltage = Convert.ToDouble(PLCHv.ReadWord("40029")) / 100;
+                                    HVLV_leakage = Convert.ToDouble(PLCHv.ReadWord("40028")) / 10 * 10;
+                                    HVSeparate1Text = $"a) {HVLV_Voltage:0.000} kV was applied on {winDescG1} side, keeping {winDescG2} side shorted and earthed for {HVTestTime:0.000} seconds.";
 
-                                        if (PLCHv.ReadWord("40109") == "1")
-                                        {
-                                            test_started1 = true;
-                                            timestart = false;
-                                        }
-                                    }
-                                    else
+                                    if (PLCHv.ReadWord("40109") == "1")
                                     {
-                                        HVSeparate1Text = $"a) {HVLV_Voltage:0.000} kV was applied on {winDescG1} side, keeping {winDescG2} side shorted and earthed for {HVTestTime:0.000} seconds.";
+                                        test_started1 = true;
+                                        timestart = false;
                                     }
-                                    SetUIHV(() =>
-                                    {
-                                        TxtLV.Visible = true;
-                                        label71.Text = HVLV_Voltage.ToString("0.000");
-                                        label72.Text = HVLV_leakage.ToString();
-                                        TxtHV.Text = HVSeparate1Text;
-                                    });
                                 }
-                                else if (Curr_Windng == "LV")
+                                else
                                 {
-                                    if (timestart)
-                                    {
-                                        HVLV_Voltage = Convert.ToDouble(PLCHv.ReadWord("40029")) / 100;
-                                        HVLV_leakage = Convert.ToDouble(PLCHv.ReadWord("40028")) / 10 * 10;
-                                        HVSeparate2Text = $"b) {HVLV_Voltage:0.000} kV was applied on {winDescG2} side, keeping {winDescG1} side shorted and earthed for {HVTestTime:0.000} seconds.";
-
-                                        if (PLCHv.ReadWord("40110") == "1")
-                                        {
-                                            test_started1 = true;
-                                            timestart = false;
-                                        }
-                                    }
-                                    else
-                                    {
-                                        HVSeparate2Text = $"b) {HVLV_Voltage:0.000} kV was applied on {winDescG2} side, keeping {winDescG1} side shorted and earthed for {HVTestTime:0.000} seconds.";
-                                    }
-                                    SetUIHV(() =>
-                                    {
-                                        TxtLV.Visible = true;
-                                        label36.Text = HVLV_Voltage.ToString("0.000");
-                                        label37.Text = HVLV_leakage.ToString();
-                                        TxtLV.Text = HVSeparate2Text;
-                                    });
+                                    HVSeparate1Text = $"a) {HVLV_Voltage:0.000} kV was applied on {winDescG1} side, keeping {winDescG2} side shorted and earthed for {HVTestTime:0.000} seconds.";
                                 }
-
-                                // Replaced with timer finsihed Flag
-                                if (test_complte1)  //PLCHv.ReadWord("40111") == "1")
+                                SetUIHV(() =>
                                 {
-                                    if (Curr_Windng == "HV")
+                                    TxtHV.Visible = true;
+                                    label71.Text = HVLV_Voltage.ToString("0.000");
+                                    label72.Text = HVLV_leakage.ToString();
+                                    TxtHV.Text = HVSeparate1Text;
+                                });
+
+                                if (test_complte1)
+                                {
+                                    HVSeparate1Text = $"a) {hvKv} kV was applied on {winDescG1} side, keeping {winDescG2} side shorted and earthed for {HVTestTime:0.000} seconds.";
+
+                                    Thread.Sleep(1000);
+                                    PLCHv.writeword("40009", 4);
+                                    Thread.Sleep(1000);
+
+                                    // Wait for PLC word 40105 = 1 (ready for next step)
+                                    while (PLCHv.ReadWord("40105") != "1")
+                                        Thread.Sleep(1000);
+
+                                    HVLV_Voltage = 0;
+                                    HVLV_leakage = 0;
+                                    timestart = true;
+                                    test_complte1 = false;
+                                    workcompleted = true;
+                                }
+                            }
+                            else
+                            {
+                                Thread.Sleep(1000);
+                                PLCHv.writeword("40009", 8);
+                                Thread.Sleep(500);
+                                PLCHv.writeword("40009", 32);
+                                Thread.Sleep(500);
+                                PLCHv.writeword("40009", 0);
+                                try { PLCHv.modcom.TCPClose(); } catch { }
+                                _con2 = true;
+                                timestart = true;
+                                test_complte1 = false;
+                                workcompleted = true;
+                                GlobalState.HVCompleted = true;
+                            }
+                        }
+                        else
+                        {
+                            Thread.Sleep(1000);
+                            PLCHv.writeword("40009", 0);
+                            pass_fail = false;
+                            await SaveHVHighVoltageAsync();
+                            try { PLCHv.modcom.TCPClose(); } catch { }
+                            timestart = true;
+                            test_complte1 = false;
+                            workcompleted = true;
+                            GlobalState.HVCompleted = true;
+                        }
+                    }
+                    else
+                    {
+                        // Emergency / dead-switch
+                        Thread.Sleep(1000);
+                        PLCHv.writeword("40009", 0);
+                        try { PLCHv.modcom.TCPClose(); } catch { }
+                        timestart = true;
+                        test_complte1 = false;
+                        workcompleted = true;
+                        GlobalState.HVCompleted = true;
+                    }
+
+                } while (!workcompleted);
+
+                workcompleted = false;
+            }
+            catch (Exception ex)
+            {
+                _logger.LogError("TransformerTestingForm.TimerHV", ex);
+            }
+        }
+
+        private async Task TimerLV(CancellationToken ct)
+        {
+            try
+            {
+                chktime = 0;
+
+                var bulkDetail = await _transformerService.GetBulkMainDetailAsync(
+                    GlobalState.BulkMainID, _currentSerialNumber);
+
+                string winDescG1 = (_WindingPrimary).ToUpper() ?? string.Empty;
+                string winDescG2 = (_WindingSecondary).ToUpper() ?? string.Empty;
+
+                string lvKv = transformer?.LV_IOVT?.ToString() ?? string.Empty;
+
+                if (transformer.TimeVoltageTest != 0)
+                {
+                    var time = await DbScopeAsync(sp =>
+                        (sp?.GetRequiredService<MasterDataService>() ?? _masterDataService).GetMasterValueById(transformer.TimeVoltageTest));
+                    HVTestTime = Convert.ToDouble(time);
+                    HVTestSetTime = Convert.ToDouble(time);
+                }
+
+                string plcIp = UtilityClass.GetConfig("PlcIP");
+                var PLCHv = new PLCEthernetReadWrite(plcIp, "502");
+
+                workcompleted = false;
+
+                do
+                {
+                    // MCB / winding current trip check
+                    if (PLCHv.ReadWord("40130") == "1")
+                    {
+                        GlobalState._LVTrip = true;
+                        pass_fail = false;
+                        HV_save_complete = false;
+                        await SaveHVHighVoltageAsync();
+                        if (HV_save_complete)
+                            _mcbcurrent = true;
+                    }
+
+                    if (!emer && !dead_switch && !_isolator && !_contactor && !_barricade
+                        && !_Crane && !_partition && !_system_over_temp)
+                    {
+                        if (!_system_curr && !_system_volt && !_over_load
+                            && !GlobalState._HVTrip && !GlobalState._LVTrip && !_mcbcurrent && !_mastercurrent)
+                        {
+                            if (PLCHv.ReadWord("40103") == "1")
+                            {
+                                if (timestart)
+                                {
+                                    HVLV_Voltage = Convert.ToDouble(PLCHv.ReadWord("40029")) / 100;
+                                    HVLV_leakage = Convert.ToDouble(PLCHv.ReadWord("40028")) / 10 * 10;
+                                    HVSeparate2Text = $"b) {HVLV_Voltage:0.000} kV was applied on {winDescG2} side, keeping {winDescG1} side shorted and earthed for {HVTestTime:0.000} seconds.";
+
+                                    if (PLCHv.ReadWord("40110") == "1")
                                     {
-                                        HVSeparate1Text = $"a) {hvKv} kV was applied on {winDescG1} side, keeping {winDescG2} side shorted and earthed for {HVTestTime:0.000} seconds.";
-
-                                        // Re-establish TCP after async DB save — Modbus TCP
-                                        // times out (~10 s) while awaiting the database round-trip.
-                                        //try { PLCHv.modcom.TCPClose(); } catch { }
-                                        //PLCHv.ConnectPLC();
-                                        Thread.Sleep(1000);
-                                        PLCHv.writeword("40009", 4);
-
-                                        Thread.Sleep(1000);
-
-                                        // Wait for PLC word 40105 = 1
-                                        while (PLCHv.ReadWord("40105") != "1")
-                                            Thread.Sleep(1000);
-
-                                        // procwatch1 = Nothing -- not in current architecture
-                                        Curr_Windng = "LV";
-                                        HVLV_Voltage = 0;
-                                        HVLV_leakage = 0;
-                                        PLCHv.writeword("40009", 8);
-                                        timestart = true;
-                                        test_complte1 = false;
-                                        // HV winding done — defer save until LV completes
+                                        test_started1 = true;
+                                        timestart = false;
                                     }
-                                    else if (Curr_Windng == "LV")
-                                    {
-                                        HVSeparate2Text = $"b) {lvKv} kV was applied on {winDescG2} side, keeping {winDescG1} side shorted and earthed for {HVTestTime:0.000} seconds.";
+                                }
+                                else
+                                {
+                                    HVSeparate2Text = $"b) {HVLV_Voltage:0.000} kV was applied on {winDescG2} side, keeping {winDescG1} side shorted and earthed for {HVTestTime:0.000} seconds.";
+                                }
+                                SetUIHV(() =>
+                                {
+                                    TxtLV.Visible = true;
+                                    label36.Text = HVLV_Voltage.ToString("0.000");
+                                    label37.Text = HVLV_leakage.ToString();
+                                    TxtLV.Text = HVSeparate2Text;
+                                });
 
-                                        pass_fail = true;
+                                if (test_complte1)
+                                {
+                                    HVSeparate2Text = $"b) {lvKv} kV was applied on {winDescG2} side, keeping {winDescG1} side shorted and earthed for {HVTestTime:0.000} seconds.";
 
-                                        // Re-establish TCP after async DB save — Modbus TCP
-                                        // times out (~10 s) while awaiting the database round-trip.
-                                        //try { PLCHv.modcom.TCPClose(); } catch { }
-                                        //PLCHv.ConnectPLC();
+                                    pass_fail = true;
+
+                                    Thread.Sleep(1000);
+                                    PLCHv.writeword("40009", 16);
+
+                                    while (PLCHv.ReadWord("40105") != "1")
                                         Thread.Sleep(1000);
-                                        PLCHv.writeword("40009", 16);
+                                    Thread.Sleep(1000);
+                                    PLCHv.writeword("40009", 32);
 
-                                        while (PLCHv.ReadWord("40105") != "1")
-                                            Thread.Sleep(1000);
-                                        Thread.Sleep(1000);
-                                        PLCHv.writeword("40009", 32);
+                                    GlobalState._TestNo2 += 1;
+                                    try { PLCHv.modcom.TCPClose(); } catch { }
 
-                                        GlobalState._TestNo2 += 1;
-                                        try { PLCHv.modcom.TCPClose(); } catch { }
-
-                                        // All PLC writes done — defer save to after loop
-                                        _hvPendingSave = true;
-                                        timestart = true;
-                                        test_complte1 = false;
-                                        workcompleted = true;
-                                        GlobalState.HVCompleted = true;
-                                        // procwatch1 = Nothing -- not in current architecture
-                                    }
+                                    // All PLC writes done — defer save to after loop
+                                    _hvPendingSave = true;
+                                    timestart = true;
+                                    test_complte1 = false;
+                                    workcompleted = true;
+                                    GlobalState.HVCompleted = true;
                                 }
                             }
                             else
@@ -318,10 +445,6 @@ namespace Transformer
                         GlobalState.HVCompleted = true;
                     }
 
-                    // Throttle PLC polling — prevents flooding TCP stack (VB: thread context-switch provided natural pacing)
-                    //if (!workcompleted)
-                    //    await Task.Delay(200, ct);
-
                 } while (!workcompleted);
 
                 workcompleted = false;
@@ -335,7 +458,7 @@ namespace Transformer
             }
             catch (Exception ex)
             {
-                _logger.LogError("TransformerTestingForm.TimerHV", ex);
+                _logger.LogError("TransformerTestingForm.TimerLV", ex);
             }
         }
 

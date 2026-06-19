@@ -145,6 +145,7 @@ namespace Transformer
         private CancellationTokenSource _nllCts;
         private CancellationTokenSource _iovt;
         private CancellationTokenSource _hv;
+        private CancellationTokenSource _hvLv;
         private System.Windows.Forms.Timer TimerPLC_IOVT = new System.Windows.Forms.Timer();
         private System.Windows.Forms.Timer timer3 = new System.Windows.Forms.Timer();
         private System.Windows.Forms.Timer _timerIOVTWatch = new System.Windows.Forms.Timer(); // VB: FrmBulkIOVSSVW second timer polling flags in parallel
@@ -2272,11 +2273,10 @@ namespace Transformer
 
             if (testData.HighVoltageTests?.Any() == true)
             {
-                // TxtHV shows test result remarks — clear for re-test, restore otherwise
-                if (ChkHV.Checked)
-                    TxtHV.Text = string.Empty;
-                else
-                    TxtHV.Text = testData.HighVoltageTests.First().Remarks;
+                var firstHv = testData.HighVoltageTests.First();
+                // Clear for re-test; restore saved remarks otherwise
+                TxtHV.Text = ChkHV.Checked ? string.Empty : firstHv.Remarks;
+                TxtLV.Text = chkLV.Checked ? string.Empty : firstHv.LVRemarks;
             }
         }
         private void SlideTimer_Tick(object sender, EventArgs e)
@@ -4620,6 +4620,7 @@ namespace Transformer
                     chkNoLoadLoss.Enabled = isNorTap;
                     chkiov.Enabled = isNorTap;
                     ChkHV.Enabled = isNorTap;
+                    chkLV.Enabled = isNorTap;
                     chkll.Enabled = true;
                     chkAll2.Enabled = true;
                     if (!isNorTap)
@@ -4627,6 +4628,7 @@ namespace Transformer
                         chkNoLoadLoss.Checked = false;
                         chkiov.Checked = false;
                         ChkHV.Checked = false;
+                        chkLV.Checked = false;
                     }
                 }
                 else
@@ -4639,6 +4641,7 @@ namespace Transformer
                     chkNoLoadLoss.Enabled = true;
                     chkiov.Enabled = true;
                     ChkHV.Enabled = true;
+                    chkLV.Enabled = true;
                     chkll.Enabled = true;
                     chkAll2.Enabled = true;
                 }
@@ -7747,7 +7750,7 @@ namespace Transformer
             panel5.Enabled = chkNoLoadLoss.Checked;
             panel6.Enabled = chkll.Checked;
             panel7.Enabled = chkiov.Checked;
-            panel8.Enabled = ChkHV.Checked;
+            panel8.Enabled = ChkHV.Checked || chkLV.Checked;
         }
 
         // ── LV checkbox changed handlers ─────────────────────────────────────────
@@ -7844,6 +7847,23 @@ namespace Transformer
                         return;
                     }
                 }
+
+                // LV Test — runs after HV (or standalone if only chkLV is checked)
+                if (chkLV.Checked && !HVSequenceShouldStop())
+                {
+                    try
+                    {
+                        await LoadLVAsync();
+                        _hvLv = new CancellationTokenSource();
+                        await Task.Run(() => TimerLV(_hvLv.Token), _hvLv.Token);
+                    }
+                    catch (Exception ex)
+                    {
+                        _hvTestError = "Low Voltage Test stopped due to an error";
+                        _logger.LogError("LV test exception", ex);
+                        return;
+                    }
+                }
             }
             catch (Exception ex)
             {
@@ -7934,6 +7954,7 @@ namespace Transformer
             chkll.CheckedChanged += chkll_PanelChanged;
             chkiov.CheckedChanged += chkiov_PanelChanged;
             ChkHV.CheckedChanged += ChkHV_PanelChanged;
+            chkLV.CheckedChanged += ChkHV_PanelChanged;
 
             // Apply initial state
             ApplyLVCheckboxPanelState();
