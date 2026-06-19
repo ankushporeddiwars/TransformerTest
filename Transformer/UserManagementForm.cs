@@ -360,6 +360,13 @@ namespace Transformer
                 return false;
             }
 
+            if (!_isEditMode && string.Equals(txtUsername.Text.Trim(), "admin", StringComparison.OrdinalIgnoreCase))
+            {
+                MessageBox.Show("Username 'admin' is reserved and cannot be used. Please choose a different username.", "Validation Error", MessageBoxButtons.OK, MessageBoxIcon.Warning);
+                txtUsername.Focus();
+                return false;
+            }
+
             if (string.IsNullOrWhiteSpace(txtFullName.Text))
             {
                 MessageBox.Show("Full Name is required.", "Validation Error", MessageBoxButtons.OK, MessageBoxIcon.Warning);
