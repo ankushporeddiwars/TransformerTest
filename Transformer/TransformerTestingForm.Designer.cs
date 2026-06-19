@@ -69,7 +69,7 @@ namespace Transformer
             Cmbpartno = new ComboBox();
             label115 = new Label();
             lblManufacturer = new Label();
-            cmbManufacturer = new ComboBox();
+            txtManufacturer = new TextBox();
             lblLotNo = new Label();
             cmbLotNo = new ComboBox();
             pnlNavigation = new Panel();
@@ -496,7 +496,7 @@ namespace Transformer
             pnlHeader.Controls.Add(panel11);
             pnlHeader.Controls.Add(panel9);
             pnlHeader.Controls.Add(lblManufacturer);
-            pnlHeader.Controls.Add(cmbManufacturer);
+            pnlHeader.Controls.Add(txtManufacturer);
             pnlHeader.Controls.Add(lblLotNo);
             pnlHeader.Controls.Add(cmbLotNo);
             pnlHeader.Dock = DockStyle.Top;
@@ -708,15 +708,16 @@ namespace Transformer
             lblManufacturer.TabIndex = 0;
             lblManufacturer.Text = "Manufacturer";
             // 
-            // cmbManufacturer
-            // 
-            cmbManufacturer.DropDownStyle = ComboBoxStyle.DropDownList;
-            cmbManufacturer.Font = new Font("Segoe UI", 9F);
-            cmbManufacturer.Location = new Point(120, 11);
-            cmbManufacturer.Margin = new Padding(3, 2, 3, 2);
-            cmbManufacturer.Name = "cmbManufacturer";
-            cmbManufacturer.Size = new Size(148, 23);
-            cmbManufacturer.TabIndex = 1;
+            // txtManufacturer
+            //
+            txtManufacturer.Font = new Font("Segoe UI", 9F);
+            txtManufacturer.Location = new Point(120, 11);
+            txtManufacturer.Margin = new Padding(3, 2, 3, 2);
+            txtManufacturer.Name = "txtManufacturer";
+            txtManufacturer.Size = new Size(148, 23);
+            txtManufacturer.TabIndex = 1;
+            txtManufacturer.Text = "Select One";
+            txtManufacturer.ForeColor = Color.Silver;
             // 
             // lblLotNo
             // 
@@ -5605,7 +5606,7 @@ namespace Transformer
 
         private Panel pnlHeader;
         private Label lblManufacturer;
-        private ComboBox cmbManufacturer;
+        private TextBox txtManufacturer;
         private Label lblLotNo;
         private ComboBox cmbLotNo;
         private MaterialSkin.Controls.MaterialButton btnGenerateLot;
