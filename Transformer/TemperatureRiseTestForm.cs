@@ -2841,14 +2841,7 @@ namespace Transformer
         {
             try
             {
-                using var ctx = CreateDbContext();
-                var frozenMainIds = await ctx.FreezeData
-                    .Select(f => f.MainId)
-                    .Distinct()
-                    .ToHashSetAsync();
-
                 var transformers = (await _transformerRepository.GetAllAsync())
-                    .Where(t => frozenMainIds.Contains(t.Id))
                     .ToList();
 
                 cmbTransformer.DataSource = null;
@@ -2875,20 +2868,7 @@ namespace Transformer
 
             try
             {
-                using var ctx = CreateDbContext();
-                var frozenLotIdStrings = await ctx.FreezeData
-                    .Where(f => f.MainId == transformerId && f.Lot != null)
-                    .Select(f => f.Lot!)
-                    .Distinct()
-                    .ToListAsync();
-
-                var frozenLotIds = frozenLotIdStrings
-                    .Select(s => int.TryParse(s, out var n) ? n : 0)
-                    .Where(n => n > 0)
-                    .ToHashSet();
-
                 var lots = (await _lotRepository.GetByMainIdAsync(transformerId))
-                    .Where(l => frozenLotIds.Contains(l.Id))
                     .ToList();
 
                 cmbLot.DataSource = lots;
@@ -2913,15 +2893,7 @@ namespace Transformer
 
             try
             {
-                using var ctx = CreateDbContext();
-                var frozenSerialNos = await ctx.FreezeData
-                    .Where(f => f.MainId == GlobalState.BulkMainID && f.SrNo != null)
-                    .Select(f => f.SrNo!)
-                    .Distinct()
-                    .ToHashSetAsync();
-
                 var items = (await _lotRepository.GetLotTransformersAsync(lotId))
-                    .Where(lt => frozenSerialNos.Contains(lt.SerialNumber))
                     .ToList();
 
                 cmbSerialNumber.DataSource = items;
