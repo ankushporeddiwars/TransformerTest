@@ -447,7 +447,7 @@ namespace Transformer
             cmbSecurityQuestions.DropDownStyle = ComboBoxStyle.DropDownList;
             cmbSecurityQuestions.Font = new Font("Segoe UI", 10F);
             cmbSecurityQuestions.FormattingEnabled = true;
-            cmbSecurityQuestions.Items.AddRange(new object[] { "Administrator", "Operator", "Viewer" });
+            cmbSecurityQuestions.Items.AddRange(new object[] { "Admin", "Operator", "Viewer" });
             cmbSecurityQuestions.Location = new Point(228, 178);
             cmbSecurityQuestions.Margin = new Padding(6);
             cmbSecurityQuestions.Name = "cmbSecurityQuestions";
