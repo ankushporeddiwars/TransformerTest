@@ -84,6 +84,12 @@ namespace Transformer.Applications.Services
             catch (Exception ex) { _logger.LogError($"ReportDataService: GetTotalLossRemarkAsync failed for MainId={mainId}, SrNo={srNo}", ex); throw; }
         }
 
+        public async Task<TotalLossDataSet2Dto?> GetTotalLossDataSet2Async(int mainId)
+        {
+            try { return await _repository.GetTotalLossDataSet2Async(mainId); }
+            catch (Exception ex) { _logger.LogError($"ReportDataService: GetTotalLossDataSet2Async failed for MainId={mainId}", ex); throw; }
+        }
+
         public async Task<IEnumerable<LoadLossReportDto>> GetCalEffLoadLossAsync(int mainId, string srNo)
         {
             try { return await _repository.GetCalEffLoadLossAsync(mainId, srNo); }

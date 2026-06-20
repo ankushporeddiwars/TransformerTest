@@ -56,6 +56,14 @@ namespace Transformer
         private bool StartTest_1 = false;
         private bool StartTest_2 = false;
         private IEnumerable<TransformerTest> manufacturers;
+        private List<TransformerTest> _allManufacturers = new();
+        private TransformerTest _selectedManufacturer;
+        private Panel pnlManufacturerSuggest;
+        private ListBox lstManufacturerSuggest;
+        private Button btnManufacturerDropdown;
+        private bool _suppressManufacturerHide = false;
+        private IMessageFilter _manufacturerOutsideFilter;
+        private int _manufacturerHoverIndex = -1;
         private int index_select1;
         private int index_select2;
         private int MainID;
@@ -145,6 +153,7 @@ namespace Transformer
         private CancellationTokenSource _nllCts;
         private CancellationTokenSource _iovt;
         private CancellationTokenSource _hv;
+        private CancellationTokenSource _hvLv;
         private System.Windows.Forms.Timer TimerPLC_IOVT = new System.Windows.Forms.Timer();
         private System.Windows.Forms.Timer timer3 = new System.Windows.Forms.Timer();
         private System.Windows.Forms.Timer _timerIOVTWatch = new System.Windows.Forms.Timer(); // VB: FrmBulkIOVSSVW second timer polling flags in parallel
@@ -272,6 +281,7 @@ namespace Transformer
             _scopeFactory = scopeFactory;
             InitializeSlideAnimation();
             InitializeEvents();
+            InitializeManufacturerDropdown();
             _userManagementService = userManagementService;
             _scannerService = scannerService;
         }
@@ -638,17 +648,287 @@ namespace Transformer
             }
         }
 
+        private void InitializeManufacturerDropdown()
+        {
+            // Floating suggestion list — parented to form so it can overlap pnlHeader
+            lstManufacturerSuggest = new ListBox
+            {
+                Visible = false,
+                BorderStyle = BorderStyle.FixedSingle,
+                Font = new Font("Segoe UI", 9F),
+                IntegralHeight = false,
+                DrawMode = DrawMode.OwnerDrawFixed,
+                ItemHeight = 22
+            };
+            lstManufacturerSuggest.DrawItem += LstManufacturerSuggest_DrawItem;
+            lstManufacturerSuggest.MouseMove += (s, e) =>
+            {
+                int idx = lstManufacturerSuggest.IndexFromPoint(e.Location);
+                if (idx != _manufacturerHoverIndex)
+                {
+                    _manufacturerHoverIndex = idx;
+                    lstManufacturerSuggest.Invalidate();
+                }
+            };
+            lstManufacturerSuggest.MouseLeave += (s, e) =>
+            {
+                if (_manufacturerHoverIndex != -1)
+                {
+                    _manufacturerHoverIndex = -1;
+                    lstManufacturerSuggest.Invalidate();
+                }
+            };
+
+            pnlManufacturerSuggest = new Panel
+            {
+                Visible = false,
+                BorderStyle = BorderStyle.None,
+                Padding = new Padding(0)
+            };
+            pnlManufacturerSuggest.Controls.Add(lstManufacturerSuggest);
+            Controls.Add(pnlManufacturerSuggest);
+            pnlManufacturerSuggest.BringToFront();
+
+            // Fix text visibility: dark background so white typed text shows clearly
+            txtManufacturer.BackColor = Color.FromArgb(30, 42, 68);
+            txtManufacturer.Font = new Font("Segoe UI", 9F, FontStyle.Bold);
+            txtManufacturer.ForeColor = Color.Silver;   // placeholder colour
+
+            // Dropdown arrow button — sits flush at the right edge of txtManufacturer inside pnlHeader
+            const int arrowW = 20;
+            txtManufacturer.Width -= arrowW;
+
+            btnManufacturerDropdown = new Button
+            {
+                Text = "▼",
+                Font = new Font("Segoe UI", 7F),
+                Size = new Size(arrowW, txtManufacturer.Height),
+                Location = new Point(txtManufacturer.Right, txtManufacturer.Top),
+                FlatStyle = FlatStyle.Flat,
+                BackColor = Color.FromArgb(50, 60, 82),
+                ForeColor = Color.White,
+                Cursor = Cursors.Hand,
+                TabStop = false
+            };
+            btnManufacturerDropdown.FlatAppearance.BorderColor = Color.FromArgb(80, 90, 110);
+            btnManufacturerDropdown.FlatAppearance.BorderSize = 1;
+            txtManufacturer.Parent.Controls.Add(btnManufacturerDropdown);
+            btnManufacturerDropdown.BringToFront();
+
+            btnManufacturerDropdown.Click += (s, e) =>
+            {
+                if (pnlManufacturerSuggest.Visible)
+                {
+                    HideManufacturerPanel();
+                    return;
+                }
+                // Suppress the Leave-triggered hide that fires just before this Click
+                _suppressManufacturerHide = true;
+                ShowAllManufacturers();
+                // Detach TextChanged so the Enter-event placeholder-clear doesn't
+                // fire an empty-search and immediately collapse the panel we just opened
+                txtManufacturer.TextChanged -= TxtManufacturer_TextChanged;
+                txtManufacturer.Focus();
+                txtManufacturer.TextChanged += TxtManufacturer_TextChanged;
+            };
+
+            // Placeholder behaviour
+            txtManufacturer.Enter += (s, e) =>
+            {
+                if (txtManufacturer.Text == "Select One")
+                {
+                    txtManufacturer.Text = "";
+                    txtManufacturer.ForeColor = Color.Black;
+                }
+            };
+
+            txtManufacturer.Leave += (s, e) =>
+            {
+                if (string.IsNullOrWhiteSpace(txtManufacturer.Text))
+                {
+                    txtManufacturer.Text = "Select One";
+                    txtManufacturer.ForeColor = Color.Silver;
+                }
+                // Delay so a ListBox click can register before we hide.
+                // Arrow-button click sets _suppressManufacturerHide to prevent racing hide.
+                Task.Delay(200).ContinueWith(_ => Invoke(() =>
+                {
+                    if (_suppressManufacturerHide) { _suppressManufacturerHide = false; return; }
+                    HideManufacturerPanel();
+                }));
+            };
+
+            txtManufacturer.TextChanged += TxtManufacturer_TextChanged;
+            txtManufacturer.KeyDown += TxtManufacturer_KeyDown;
+            lstManufacturerSuggest.MouseDown += LstManufacturerSuggest_MouseDown;
+            lstManufacturerSuggest.KeyDown += (s, e) =>
+            {
+                if (e.KeyCode == Keys.Enter && lstManufacturerSuggest.SelectedItem is TransformerTest m)
+                    SelectManufacturer(m);
+            };
+        }
+
+        private void ShowAllManufacturers()
+        {
+            if (_allManufacturers.Count == 0) return;
+
+            lstManufacturerSuggest.DataSource = null;
+            lstManufacturerSuggest.DataSource = _allManufacturers;
+            lstManufacturerSuggest.DisplayMember = "Make";
+            lstManufacturerSuggest.ValueMember = "Id";
+
+            // Pre-select the currently chosen item so the user sees where they are
+            if (_selectedManufacturer != null)
+            {
+                var match = _allManufacturers.FirstOrDefault(m => m.Id == _selectedManufacturer.Id);
+                if (match != null) lstManufacturerSuggest.SelectedItem = match;
+            }
+
+            PositionAndShowSuggestPanel(_allManufacturers.Count);
+        }
+
+        private void TxtManufacturer_TextChanged(object sender, EventArgs e)
+        {
+            string search = txtManufacturer.Text.Trim();
+
+            if (string.IsNullOrEmpty(search) || _allManufacturers.Count == 0)
+            {
+                HideManufacturerPanel();
+                return;
+            }
+
+            var filtered = _allManufacturers
+                .Where(m => m.Make != null && m.Make.IndexOf(search, StringComparison.OrdinalIgnoreCase) >= 0)
+                .ToList();
+
+            if (filtered.Count == 0)
+            {
+                HideManufacturerPanel();
+                return;
+            }
+
+            lstManufacturerSuggest.DataSource = null;
+            lstManufacturerSuggest.DataSource = filtered;
+            lstManufacturerSuggest.DisplayMember = "Make";
+            lstManufacturerSuggest.ValueMember = "Id";
+
+            PositionAndShowSuggestPanel(filtered.Count);
+        }
+
+        private void HideManufacturerPanel()
+        {
+            pnlManufacturerSuggest.Visible = false;
+            lstManufacturerSuggest.Visible = false;
+            if (_manufacturerOutsideFilter != null)
+            {
+                Application.RemoveMessageFilter(_manufacturerOutsideFilter);
+                _manufacturerOutsideFilter = null;
+            }
+        }
+
+        private void PositionAndShowSuggestPanel(int itemCount)
+        {
+            // Full width = TextBox + arrow button so list aligns with the combined control
+            int totalWidth = txtManufacturer.Width + (btnManufacturerDropdown?.Width ?? 0);
+
+            Point screenPos = txtManufacturer.PointToScreen(Point.Empty);
+            Point formPos = PointToClient(screenPos);
+
+            int dropHeight = Math.Min(itemCount * (lstManufacturerSuggest.ItemHeight + 2) + 4, 200);
+            lstManufacturerSuggest.Size = new Size(totalWidth, dropHeight);
+            pnlManufacturerSuggest.Size = lstManufacturerSuggest.Size;
+            pnlManufacturerSuggest.Location = new Point(formPos.X, formPos.Y + txtManufacturer.Height);
+            lstManufacturerSuggest.Location = Point.Empty;
+
+            pnlManufacturerSuggest.Visible = true;
+            lstManufacturerSuggest.Visible = true;
+            pnlManufacturerSuggest.BringToFront();
+
+            // Install a global message filter so any click outside the dropdown hides it
+            if (_manufacturerOutsideFilter == null)
+            {
+                _manufacturerOutsideFilter = new ManufacturerOutsideClickFilter(
+                    hidePanel: HideManufacturerPanel,
+                    inside: pt =>
+                        txtManufacturer.RectangleToScreen(txtManufacturer.ClientRectangle).Contains(pt) ||
+                        btnManufacturerDropdown.RectangleToScreen(btnManufacturerDropdown.ClientRectangle).Contains(pt) ||
+                        pnlManufacturerSuggest.RectangleToScreen(pnlManufacturerSuggest.ClientRectangle).Contains(pt)
+                );
+                Application.AddMessageFilter(_manufacturerOutsideFilter);
+            }
+        }
+
+        private void TxtManufacturer_KeyDown(object sender, KeyEventArgs e)
+        {
+            if (!lstManufacturerSuggest.Visible) return;
+
+            if (e.KeyCode == Keys.Down)
+            {
+                lstManufacturerSuggest.Focus();
+                if (lstManufacturerSuggest.Items.Count > 0)
+                    lstManufacturerSuggest.SelectedIndex = 0;
+                e.Handled = true;
+            }
+            else if (e.KeyCode == Keys.Escape)
+            {
+                HideManufacturerPanel();
+                e.Handled = true;
+            }
+        }
+
+        private void LstManufacturerSuggest_DrawItem(object sender, DrawItemEventArgs e)
+        {
+            if (e.Index < 0 || e.Index >= lstManufacturerSuggest.Items.Count) return;
+
+            bool isHovered = e.Index == _manufacturerHoverIndex;
+            bool isSelected = (e.State & DrawItemState.Selected) != 0;
+
+            Color backColor = isHovered ? Color.FromArgb(0, 120, 215)   // blue highlight on hover
+                            : isSelected ? Color.FromArgb(0, 96, 180)
+                            : Color.White;
+            Color foreColor = (isHovered || isSelected) ? Color.White : Color.Black;
+
+            using var backBrush = new SolidBrush(backColor);
+            e.Graphics.FillRectangle(backBrush, e.Bounds);
+
+            string text = lstManufacturerSuggest.Items[e.Index] is TransformerTest t ? t.Make ?? "" : "";
+            TextRenderer.DrawText(e.Graphics, text, e.Font, e.Bounds,
+                foreColor, TextFormatFlags.VerticalCenter | TextFormatFlags.Left | TextFormatFlags.NoPadding
+                          | TextFormatFlags.SingleLine);
+        }
+
+        private void LstManufacturerSuggest_MouseDown(object sender, MouseEventArgs e)
+        {
+            int index = lstManufacturerSuggest.IndexFromPoint(e.Location);
+            if (index != ListBox.NoMatches && lstManufacturerSuggest.Items[index] is TransformerTest m)
+                SelectManufacturer(m);
+        }
+
+        private void SelectManufacturer(TransformerTest m)
+        {
+            _selectedManufacturer = m;
+            txtManufacturer.TextChanged -= TxtManufacturer_TextChanged;
+            txtManufacturer.Text = m.Make;
+            txtManufacturer.ForeColor = Color.Black;
+            txtManufacturer.TextChanged += TxtManufacturer_TextChanged;
+
+            HideManufacturerPanel();
+            txtManufacturer.Focus();
+
+            // Fire the same logic as the old SelectedIndexChanged
+            CmbManufacturer_SelectedIndexChanged(this, EventArgs.Empty);
+        }
+
         private async Task LoadManufacturersAsync()
         {
             try
             {
                 manufacturers = await _transformerService.GetAllAsync();
-                var manufacturerList = manufacturers.ToList();
-                manufacturerList.Insert(0, new TransformerTest { Id = 0, Make = "Select One" });
-                cmbManufacturer.DisplayMember = "Make";
-                cmbManufacturer.ValueMember = "Id";
-                cmbManufacturer.DataSource = manufacturerList;
-                GlobalState.BulkMainID = Convert.ToInt32(cmbManufacturer.SelectedValue);
+                _allManufacturers = manufacturers.ToList();
+                _selectedManufacturer = null;
+                txtManufacturer.Text = "Select One";
+                txtManufacturer.ForeColor = Color.Silver;
+                GlobalState.BulkMainID = 0;
             }
             catch (Exception ex)
             {
@@ -662,7 +942,7 @@ namespace Transformer
             btnClose.Click += BtnClose_Click;
             btnGenerateLot.Click += BtnGenerateLot_Click;
             btnPrint.Click += BtnPrint_Click;
-            cmbManufacturer.SelectedIndexChanged += CmbManufacturer_SelectedIndexChanged;
+            // Manufacturer autocomplete is wired in InitializeManufacturerDropdown()
 
             // Navigation button events
             btnWindingResistance.Click += (s, e) => SelectTest(btnWindingResistance, "Winding Resistance");
@@ -1161,45 +1441,55 @@ namespace Transformer
                 double metalPrim = bulkDetail?.MetalvalPrim ?? 234.5;
                 double metalSec = bulkDetail?.MetalvalSec ?? 234.5;
                 double refTemp = bulkDetail?.RefTemp ?? 75.0;
-                string windPhConn = bulkDetail?.WindPhConn ?? "";
-                string primConn = bulkDetail?.lblPrim ?? "";
-                string secConn = bulkDetail?.lblSecondary ?? "";
+                string windPhConn = (bulkDetail?.WindPhConn ?? "").Trim();
+                string primConn   = (bulkDetail?.lblPrim     ?? "").Trim();
+                string secConn    = (bulkDetail?.lblSecondary ?? "").Trim();
+
+                // Normalize windPhConn: collapse spaces/dashes so "Ph - Ph", "phtoph", "Ph-Ph"
+                // and "Ph-N", "phton", "Ph - N" all resolve to the same canonical token.
+                string windPhNorm = windPhConn.Replace(" ", "").Replace("-", "").ToUpperInvariant();
+                bool isPhPh = windPhNorm == "PHTOPH" || windPhNorm == "PHPH";
+                bool isPhN  = windPhNorm == "PHTON"  || windPhNorm == "PHN";
 
                 double hv75 = ((metalPrim + refTemp) / (metalPrim + temp)) * hvavg;
                 if (Phase_lV == "Single")
                 {
-                    if (windPhConn == "phtoph" || windPhConn == "Ph - Ph") hv75 = Math.Round(hv75 / 2, 4);
-                    else if (windPhConn == "phton" || windPhConn == "Ph-N") hv75 = Math.Round(hv75, 4);
-                    if (primConn.Equals("Delta", StringComparison.OrdinalIgnoreCase) || primConn.Equals("DELTA", StringComparison.OrdinalIgnoreCase))
+                    if (isPhPh)      hv75 = Math.Round(hv75 / 2, 4);
+                    else if (isPhN)  hv75 = Math.Round(hv75, 4);
+                    if (primConn.Equals("DELTA", StringComparison.OrdinalIgnoreCase))
                         hv75 = Math.Round(hv75 * 1.5, 4);
                 }
                 else
                 {
-                    if (primConn == "DELTA") hv75 = Math.Round(hv75 * 1.5, 4);
-                    else if (primConn == "OPEN DELTA") hv75 = Math.Round(hv75 * 1.5 * 2, 4);
-                    else if (primConn.ToUpper().Contains("STAR"))
+                    if (primConn.Equals("DELTA", StringComparison.OrdinalIgnoreCase))
+                        hv75 = Math.Round(hv75 * 1.5, 4);
+                    else if (primConn.Equals("OPEN DELTA", StringComparison.OrdinalIgnoreCase))
+                        hv75 = Math.Round(hv75 * 1.5 * 2, 4);
+                    else if (primConn.Contains("STAR", StringComparison.OrdinalIgnoreCase))
                     {
-                        if (windPhConn == "phtoph" || windPhConn == "Ph - Ph") hv75 = Math.Round(hv75 / 2, 4);
-                        else if (windPhConn == "phton" || windPhConn == "Ph-N") hv75 = Math.Round(hv75, 4);
+                        if (isPhPh)     hv75 = Math.Round(hv75 / 2, 4);
+                        else if (isPhN) hv75 = Math.Round(hv75, 4);
                     }
                 }
 
                 double lv75 = ((metalSec + refTemp) / (metalSec + temp)) * lvavg;
                 if (Phase_lV == "Single")
                 {
-                    if (windPhConn == "phtoph" || windPhConn == "Ph - Ph") lv75 = Math.Round(lv75 / 2, 4);
-                    else if (windPhConn == "phton" || windPhConn == "Ph-N") lv75 = Math.Round(lv75, 4);
-                    if (secConn.Equals("Delta", StringComparison.OrdinalIgnoreCase) || secConn.Equals("DELTA", StringComparison.OrdinalIgnoreCase))
+                    if (isPhPh)      lv75 = Math.Round(lv75 / 2, 4);
+                    else if (isPhN)  lv75 = Math.Round(lv75, 4);
+                    if (secConn.Equals("DELTA", StringComparison.OrdinalIgnoreCase))
                         lv75 = Math.Round(lv75 * 1.5, 4);
                 }
                 else
                 {
-                    if (secConn == "DELTA") lv75 = Math.Round(lv75 * 1.5, 4);
-                    else if (secConn == "OPEN DELTA") lv75 = Math.Round(lv75 * 1.5 * 2, 4);
-                    else if (secConn.ToUpper().Contains("STAR"))
+                    if (secConn.Equals("DELTA", StringComparison.OrdinalIgnoreCase))
+                        lv75 = Math.Round(lv75 * 1.5, 4);
+                    else if (secConn.Equals("OPEN DELTA", StringComparison.OrdinalIgnoreCase))
+                        lv75 = Math.Round(lv75 * 1.5 * 2, 4);
+                    else if (secConn.Contains("STAR", StringComparison.OrdinalIgnoreCase))
                     {
-                        if (windPhConn == "phtoph" || windPhConn == "Ph - Ph") lv75 = Math.Round(lv75 / 2, 4);
-                        else if (windPhConn == "phton" || windPhConn == "Ph-N") lv75 = Math.Round(lv75, 4);
+                        if (isPhPh)     lv75 = Math.Round(lv75 / 2, 4);
+                        else if (isPhN) lv75 = Math.Round(lv75, 4);
                     }
                 }
 
@@ -2262,11 +2552,10 @@ namespace Transformer
 
             if (testData.HighVoltageTests?.Any() == true)
             {
-                // TxtHV shows test result remarks — clear for re-test, restore otherwise
-                if (ChkHV.Checked)
-                    TxtHV.Text = string.Empty;
-                else
-                    TxtHV.Text = testData.HighVoltageTests.First().Remarks;
+                var firstHv = testData.HighVoltageTests.First();
+                // Clear for re-test; restore saved remarks otherwise
+                TxtHV.Text = ChkHV.Checked ? string.Empty : firstHv.Remarks;
+                TxtLV.Text = chkLV.Checked ? string.Empty : firstHv.LVRemarks;
             }
         }
         private void SlideTimer_Tick(object sender, EventArgs e)
@@ -2346,15 +2635,12 @@ namespace Transformer
             try
             {
                 cmbLotNo.SelectedIndexChanged -= cmbLotNo_SelectedIndexChanged;
-                if (cmbManufacturer.SelectedValue == null || cmbManufacturer.Text == "Select One")
+                if (_selectedManufacturer == null || _selectedManufacturer.Id == 0)
                 {
                     return;
                 }
 
-                if (!int.TryParse(cmbManufacturer.SelectedValue.ToString(), out int mainId))
-                {
-                    return;
-                }
+                int mainId = _selectedManufacturer.Id;
                 GlobalState.BulkMainID = mainId;
                 LoadPhaseAndRatedVoltageAsync();
                 // Hide test panels
@@ -2413,10 +2699,10 @@ namespace Transformer
         {
             try
             {
-                if (string.IsNullOrEmpty(cmbManufacturer.Text) || cmbManufacturer.Text == "Select One")
+                if (_selectedManufacturer == null || _selectedManufacturer.Id == 0)
                 {
                     MessageBox.Show("Select Customer", "Validation", MessageBoxButtons.OK, MessageBoxIcon.Warning);
-                    cmbManufacturer.Focus();
+                    txtManufacturer.Focus();
                     return;
                 }
 
@@ -2462,9 +2748,9 @@ namespace Transformer
         {
             try
             {
-                GlobalState.BulkMainID = Convert.ToInt32(cmbManufacturer.SelectedValue);
+                GlobalState.BulkMainID = _selectedManufacturer?.Id ?? 0;
                 int selectedLotId = Convert.ToInt32(cmbLotNo.SelectedValue);
-                int selectedMainId = Convert.ToInt32(cmbManufacturer.SelectedValue);
+                int selectedMainId = _selectedManufacturer?.Id ?? 0;
 
                 // Reset serial context when lot changes
                 _savedWindingResistanceId = 0;
@@ -3382,6 +3668,23 @@ namespace Transformer
             //    plc2 = null;
             //*********************************
             // }
+
+            var lvDetail = await _transformerService.GetBulkMainDetailAsync(GlobalState.BulkMainID, _currentSerialNumber);
+            string lvWindPhConn = (lvDetail?.WindPhConn ?? "").Trim();
+            string lvWindPhNorm = lvWindPhConn.Replace(" ", "").Replace("-", "").ToUpperInvariant();
+            if (lvWindPhNorm == "PHTOPH" || lvWindPhNorm == "PHPH")
+            {
+                label8.Text  = "2U-2V";
+                label9.Text  = "2V-2W";
+                label10.Text = "2W-2U";
+            }
+            else
+            {
+                label8.Text  = "2U-2N";
+                label9.Text  = "2V-2N";
+                label10.Text = "2W-2N";
+            }
+
             pnlLvTests.Visible = true;
         }
         public void HVCurrentAdd(System.Windows.Forms.ComboBox cmb)
@@ -4044,7 +4347,7 @@ namespace Transformer
                 chkVector_1.Enabled = false;
                 formloaded = false;
                 pnlTestParameter.Visible = true;
-                MainID = (int)cmbManufacturer.SelectedValue;
+                MainID = _selectedManufacturer?.Id ?? 0;
                 GlobalState.SerialNo = pnlLeftSlider.FocusedItem.Text;
                 Txt_Trafosrno.Text = GlobalState.SerialNo;
 
@@ -4190,9 +4493,12 @@ namespace Transformer
         {
             try
             {
-                //pnlHvTestParameters.Visible = true;
-                pnlHvTestParameters.Visible = true;
+                pnlHvTestParameters.Visible = false;
+                GrpSelectHV.Visible = false;
+                btnHvStart.Visible = false;
 
+                pnlHvTestParameters.Visible = true;
+                pnlHvTestParameters.BringToFront();
                 // Safety check: Ensure an item is selected
                 if (pnlRightSlider.SelectedItems.Count > 0)
                 {
@@ -4590,6 +4896,7 @@ namespace Transformer
                     chkNoLoadLoss.Enabled = isNorTap;
                     chkiov.Enabled = isNorTap;
                     ChkHV.Enabled = isNorTap;
+                    chkLV.Enabled = isNorTap;
                     chkll.Enabled = true;
                     chkAll2.Enabled = true;
                     if (!isNorTap)
@@ -4597,6 +4904,7 @@ namespace Transformer
                         chkNoLoadLoss.Checked = false;
                         chkiov.Checked = false;
                         ChkHV.Checked = false;
+                        chkLV.Checked = false;
                     }
                 }
                 else
@@ -4609,6 +4917,7 @@ namespace Transformer
                     chkNoLoadLoss.Enabled = true;
                     chkiov.Enabled = true;
                     ChkHV.Enabled = true;
+                    chkLV.Enabled = true;
                     chkll.Enabled = true;
                     chkAll2.Enabled = true;
                 }
@@ -7717,7 +8026,7 @@ namespace Transformer
             panel5.Enabled = chkNoLoadLoss.Checked;
             panel6.Enabled = chkll.Checked;
             panel7.Enabled = chkiov.Checked;
-            panel8.Enabled = ChkHV.Checked;
+            panel8.Enabled = ChkHV.Checked || chkLV.Checked;
         }
 
         // ── LV checkbox changed handlers ─────────────────────────────────────────
@@ -7814,6 +8123,23 @@ namespace Transformer
                         return;
                     }
                 }
+
+                // LV Test — runs after HV (or standalone if only chkLV is checked)
+                if (chkLV.Checked && !HVSequenceShouldStop())
+                {
+                    try
+                    {
+                        await LoadLVAsync();
+                        _hvLv = new CancellationTokenSource();
+                        await Task.Run(() => TimerLV(_hvLv.Token), _hvLv.Token);
+                    }
+                    catch (Exception ex)
+                    {
+                        _hvTestError = "Low Voltage Test stopped due to an error";
+                        _logger.LogError("LV test exception", ex);
+                        return;
+                    }
+                }
             }
             catch (Exception ex)
             {
@@ -7825,6 +8151,8 @@ namespace Transformer
                 // Always return to Test Selection screen — normal completion, emer/footswitch abort, or exception.
                 void ReturnToTestSelection()
                 {
+                    pnlHvTestParameters.Visible = false;
+                    btnHvStart.Visible = false;
                     pnlHV.Visible = false;
                     GrpSelectHV.Visible = true;
                     GrpSelectHV.BringToFront();
@@ -7902,6 +8230,7 @@ namespace Transformer
             chkll.CheckedChanged += chkll_PanelChanged;
             chkiov.CheckedChanged += chkiov_PanelChanged;
             ChkHV.CheckedChanged += ChkHV_PanelChanged;
+            chkLV.CheckedChanged += ChkHV_PanelChanged;
 
             // Apply initial state
             ApplyLVCheckboxPanelState();
@@ -8275,6 +8604,29 @@ namespace Transformer
         private void lbl100_Click(object sender, EventArgs e)
         {
 
+        }
+    }
+
+    /// <summary>
+    /// Hides the manufacturer dropdown when the user clicks anywhere outside its controls.
+    /// </summary>
+    internal sealed class ManufacturerOutsideClickFilter : IMessageFilter
+    {
+        private const int WM_LBUTTONDOWN = 0x0201;
+        private readonly Action _hidePanel;
+        private readonly Func<Point, bool> _inside;
+
+        public ManufacturerOutsideClickFilter(Action hidePanel, Func<Point, bool> inside)
+        {
+            _hidePanel = hidePanel;
+            _inside = inside;
+        }
+
+        public bool PreFilterMessage(ref Message m)
+        {
+            if (m.Msg == WM_LBUTTONDOWN && !_inside(Cursor.Position))
+                _hidePanel();
+            return false; // never swallow — just observe
         }
     }
 }

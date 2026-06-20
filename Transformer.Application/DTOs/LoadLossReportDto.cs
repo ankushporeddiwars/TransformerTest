@@ -39,6 +39,7 @@ namespace Transformer.Applications.DTOs
         public decimal?  Voltage1         { get; set; }
         public decimal?  Voltage2         { get; set; }
         public decimal?  Voltage3         { get; set; }
+        public bool? TotalLoss            { get; set; }
         public DateTime  CreatedDate      { get; set; }
         public DateTime? ModifiedDate     { get; set; }
     }

@@ -21,17 +21,20 @@ namespace Transformer.Infrastructure.Repositories
         public async Task<User?> GetByUsernameAsync(string username)
         {
             return await _context.Users
+                .AsNoTracking()
                 .FirstOrDefaultAsync(x => x.Username == username);
         }
 
         public async Task<User> GetByIdAsync(int id)
         {
-            return await _context.Users.FindAsync(id);
+            return await _context.Users
+                .AsNoTracking()
+                .FirstOrDefaultAsync(u => u.Id == id);
         }
 
         public async Task<IEnumerable<User>> GetAllAsync()
         {
-            return await _context.Users.ToListAsync();
+            return await _context.Users.AsNoTracking().ToListAsync();
         }
 
         public async Task<User> AddAsync(User user)
@@ -46,6 +49,11 @@ namespace Transformer.Infrastructure.Repositories
         {
             _logger.LogInfo($"Updating user: {user.Username}");
             user.ModifiedDate = System.DateTime.Now;
+
+            var tracked = _context.Users.Local.FirstOrDefault(u => u.Id == user.Id);
+            if (tracked != null)
+                _context.Entry(tracked).State = EntityState.Detached;
+
             _context.Users.Update(user);
             await _context.SaveChangesAsync();
         }
@@ -53,7 +61,7 @@ namespace Transformer.Infrastructure.Repositories
         public async Task DeleteAsync(int id)
         {
             _logger.LogInfo($"Deleting user with ID: {id}");
-            var user = await GetByIdAsync(id);
+            var user = await _context.Users.FindAsync(id);
             if (user != null)
             {
                 _context.Users.Remove(user);

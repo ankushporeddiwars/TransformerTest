@@ -88,6 +88,10 @@ namespace Transformer
             lblIconDesignData = new Label();
             lblTextDesignData = new Label();
             indDesignData = new Panel();
+            rowDatabaseBackup = new Panel();
+            lblIconDatabaseBackup = new Label();
+            lblTextDatabaseBackup = new Label();
+            indDatabaseBackup = new Panel();
             pnlGrpReports = new Panel();
             pnlGrpHdrReports = new Panel();
             lblGrpIconReports = new Label();
@@ -672,7 +676,35 @@ namespace Transformer
             indDesignData.Name = "indDesignData";
             indDesignData.Size = new Size(200, 100);
             indDesignData.TabIndex = 0;
-            // 
+            //
+            // rowDatabaseBackup
+            //
+            rowDatabaseBackup.Location = new Point(0, 0);
+            rowDatabaseBackup.Name = "rowDatabaseBackup";
+            rowDatabaseBackup.Size = new Size(200, 100);
+            rowDatabaseBackup.TabIndex = 0;
+            //
+            // lblIconDatabaseBackup
+            //
+            lblIconDatabaseBackup.Location = new Point(0, 0);
+            lblIconDatabaseBackup.Name = "lblIconDatabaseBackup";
+            lblIconDatabaseBackup.Size = new Size(100, 23);
+            lblIconDatabaseBackup.TabIndex = 0;
+            //
+            // lblTextDatabaseBackup
+            //
+            lblTextDatabaseBackup.Location = new Point(0, 0);
+            lblTextDatabaseBackup.Name = "lblTextDatabaseBackup";
+            lblTextDatabaseBackup.Size = new Size(100, 23);
+            lblTextDatabaseBackup.TabIndex = 0;
+            //
+            // indDatabaseBackup
+            //
+            indDatabaseBackup.Location = new Point(0, 0);
+            indDatabaseBackup.Name = "indDatabaseBackup";
+            indDatabaseBackup.Size = new Size(200, 100);
+            indDatabaseBackup.TabIndex = 0;
+            //
             // pnlGrpReports
             // 
             pnlGrpReports.Location = new Point(0, 0);
@@ -837,6 +869,8 @@ namespace Transformer
         private Label lblIconTrippingSettings, lblTextTrippingSettings;
         private Panel rowDesignData,       indDesignData;
         private Label lblIconDesignData,       lblTextDesignData;
+        private Panel rowDatabaseBackup,   indDatabaseBackup;
+        private Label lblIconDatabaseBackup,   lblTextDatabaseBackup;
 
         // REPORTS
         private Panel pnlGrpReports, pnlGrpHdrReports, pnlSubReports;

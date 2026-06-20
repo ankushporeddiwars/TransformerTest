@@ -4284,17 +4284,29 @@ namespace Transformer
                             CmbRefStanderd.SelectedIndex = 0;
 
                     }
-                    var tapChanger = (await _masterDataService.GetDropdownValuesAsync("TAPCHANGER")).ToList();
-                    if (tapChanger.Any())
+                    cmbTap.DataSource = null;
+                    cmbTap.Items.Clear();
+
+                    bool hasTapChanger = !string.IsNullOrEmpty(_tap) &&
+                                         !string.Equals(_tap, "NONE", StringComparison.OrdinalIgnoreCase);
+                    if (hasTapChanger)
                     {
-                        cmbTap.DataSource = tapChanger;
-                        cmbTap.ValueMember = "Id";
-                        cmbTap.DisplayMember = "Value";
-                        if (_transformerTest?.TapChanger > 0)
-                            cmbTap.SelectedValue = _transformerTest.TapChanger;
-                        else
-                            cmbTap.SelectedIndex = 0;
+                        var llTests = await _loadLossTestRepository.GetAllBySerialAsync(
+                            GlobalState.BulkMainID, GlobalState.LotId, GlobalState.SerialNo1 ?? "");
+                        var maxTap = llTests
+                            .Where(t => t.Tap.HasValue)
+                            .Select(t => t.Tap.Value)
+                            .DefaultIfEmpty(0)
+                            .Max();
+                        cmbTap.Items.Add(maxTap > 0 ? maxTap.ToString() : "NONE");
                     }
+                    else
+                    {
+                        cmbTap.Items.Add("NONE");
+                    }
+
+                    if (cmbTap.Items.Count > 0)
+                        cmbTap.SelectedIndex = 0;
                 }
                 catch { }
 

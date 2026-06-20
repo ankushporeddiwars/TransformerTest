@@ -47,6 +47,7 @@ namespace Transformer
         private Panel  _activeRow;
         private Panel  _activeIndicator;
         private Form   _currentChildForm;
+        private readonly HashSet<Panel> _disabledRows = new();
 
         private bool   _sidebarExpanded = true;
         private System.Windows.Forms.Timer _collapseTimer;
@@ -93,6 +94,7 @@ namespace Transformer
             SetupSubItem(rowViewTransformer, indViewTransformer, lblIconViewTransformer, "👁", lblTextViewTransformer, "View Transformer",   bgSidebar, clrItem, fIcon, fItem, y); y += 36;
             SetupSubItem(rowTestTransformer, indTestTransformer, lblIconTestTransformer, "🔬", lblTextTestTransformer, "Test Transformer",   bgSidebar, clrItem, fIcon, fItem, y); y += 36;
             SetupSubItem(rowTempRise,        indTempRise,        lblIconTempRise,        "🌡", lblTextTempRise,        "Temperature Rise",   bgSidebar, clrItem, fIcon, fItem, y); y += 36;
+            SetupSubItem(rowDesignData,      indDesignData,      lblIconDesignData,      "📐", lblTextDesignData,      "Design Data",        bgSidebar, clrItem, fIcon, fItem, y); y += 36;
 
             y += 6;
 
@@ -116,7 +118,7 @@ namespace Transformer
             SetupSubItem(rowReportHeader,     indReportHeader,     lblIconReportHeader,     "📄", lblTextReportHeader,     "Report Header",     bgSidebar, clrItem, fIcon, fItem, y); y += 36;
             SetupSubItem(rowUserManagement,   indUserManagement,   lblIconUserManagement,   "👤", lblTextUserManagement,   "User Management",   bgSidebar, clrItem, fIcon, fItem, y); y += 36;
             SetupSubItem(rowTrippingSettings, indTrippingSettings, lblIconTrippingSettings, "⚡", lblTextTrippingSettings, "Tripping Settings", bgSidebar, clrItem, fIcon, fItem, y); y += 36;
-            SetupSubItem(rowDesignData,       indDesignData,       lblIconDesignData,       "📐", lblTextDesignData,       "Design Data",       bgSidebar, clrItem, fIcon, fItem, y); y += 36;
+            SetupSubItem(rowDatabaseBackup,   indDatabaseBackup,   lblIconDatabaseBackup,   "🗄", lblTextDatabaseBackup,   "DB Backup & Restore", bgSidebar, clrItem, fIcon, fItem, y); y += 36;
 
             y += 6;
 
@@ -169,11 +171,11 @@ namespace Transformer
             pnlNavInner.Controls.AddRange(new Control[]
             {
                 pnlGrpHdrTransformer,
-                rowNewTransformer, rowViewTransformer, rowTestTransformer, rowTempRise,
+                rowNewTransformer, rowViewTransformer, rowTestTransformer, rowTempRise, rowDesignData,
                 pnlGrpHdrInstruments,
                 rowInstrumentSettings, rowMultimeter, rowPowerAnalyzer, rowOscilloscope,
                 pnlGrpHdrUtilities,
-                rowReportHeader, rowUserManagement, rowTrippingSettings, rowDesignData,
+                rowReportHeader, rowUserManagement, rowTrippingSettings, rowDatabaseBackup,
                 pnlGrpHdrReports,
                 rowPrintReport,
                 pnlDivider,
@@ -310,7 +312,7 @@ namespace Transformer
             pnlLogoDivider.Visible = visible;
             foreach (Control c in pnlNavInner.Controls)
             {
-                if (c is Panel row)
+                if (c is Panel row && row.Visible)   // skip role-hidden panels
                     foreach (Control rc in row.Controls)
                         if (rc is Label lbl && lbl.Tag is string t)
                             lbl.Visible = visible || t == "icon";
@@ -382,8 +384,9 @@ namespace Transformer
             WireRow(rowViewTransformer, indViewTransformer, lblIconViewTransformer, lblTextViewTransformer, () => Open(CreateViewTransformerForm()));
             WireRow(rowTestTransformer, indTestTransformer, lblIconTestTransformer, lblTextTestTransformer, () => Open(CreateTestingForm()));
             WireRow(rowTempRise,        indTempRise,        lblIconTempRise,        lblTextTempRise,        () => Open(CreateTempRiseForm()));
+            WireRow(rowDesignData,      indDesignData,      lblIconDesignData,      lblTextDesignData,      () => Open(CreateDesignDataForm()));
             WireGroupHeader(pnlGrpHdrTransformer, lblChevronTransformer,
-                new[] { rowNewTransformer, rowViewTransformer, rowTestTransformer, rowTempRise });
+                new[] { rowNewTransformer, rowViewTransformer, rowTestTransformer, rowTempRise, rowDesignData });
 
             // INSTRUMENTS
             WireRow(rowInstrumentSettings, indInstrumentSettings, lblIconInstrumentSettings, lblTextInstrumentSettings, () => Open(CreateInstrumentSettingsForm()));
@@ -397,9 +400,9 @@ namespace Transformer
             WireRow(rowReportHeader,     indReportHeader,     lblIconReportHeader,     lblTextReportHeader,     () => Open(CreateReportDetailsForm()));
             WireRow(rowUserManagement,   indUserManagement,   lblIconUserManagement,   lblTextUserManagement,   () => Open(CreateUserManagementForm()));
             WireRow(rowTrippingSettings, indTrippingSettings, lblIconTrippingSettings, lblTextTrippingSettings, () => Open(CreateTrippingSettingsForm()));
-            WireRow(rowDesignData,       indDesignData,       lblIconDesignData,       lblTextDesignData,       () => Open(CreateDesignDataForm()));
+            WireRow(rowDatabaseBackup,   indDatabaseBackup,   lblIconDatabaseBackup,   lblTextDatabaseBackup,   () => Open(CreateDatabaseBackupForm()));
             WireGroupHeader(pnlGrpHdrUtilities, lblChevronUtilities,
-                new[] { rowReportHeader, rowUserManagement, rowTrippingSettings, rowDesignData });
+                new[] { rowReportHeader, rowUserManagement, rowTrippingSettings, rowDatabaseBackup });
 
             // REPORTS
             WireRow(rowPrintReport, indPrintReport, lblIconPrintReport, lblTextPrintReport, () => Open(CreateReportSelectionForm()));
@@ -432,7 +435,7 @@ namespace Transformer
 
             void SetHover(bool hover)
             {
-                if (row == _activeRow) return;
+                if (row == _activeRow || _disabledRows.Contains(row)) return;
                 row.BackColor  = hover ? bgHover  : bgSidebar;
                 icon.ForeColor = hover ? clrAccent : clrItem;
                 text.ForeColor = hover ? clrAccent : clrItem;
@@ -467,7 +470,7 @@ namespace Transformer
                 text.Font               = fBold;
             }
 
-            void Click(object s, EventArgs e) { if (onClick != null) { Activate(); onClick(); } }
+            void Click(object s, EventArgs e) { if (onClick != null && !_disabledRows.Contains(row)) { Activate(); onClick(); } }
             row.Click  += Click;
             icon.Click += Click;
             text.Click += Click;
@@ -480,6 +483,7 @@ namespace Transformer
 
             void Toggle(object s, EventArgs e)
             {
+                if (!header.Visible) return; // section hidden by role — ignore clicks
                 expanded = !expanded;
                 foreach (var r in rows) r.Visible = expanded;
                 chevron.Text = expanded ? "▾" : "▸";
@@ -504,6 +508,7 @@ namespace Transformer
             if (rowViewTransformer.Visible) Place(rowViewTransformer, IH);
             if (rowTestTransformer.Visible) Place(rowTestTransformer, IH);
             if (rowTempRise.Visible)        Place(rowTempRise,        IH);
+            if (rowDesignData.Visible)      Place(rowDesignData,      IH);
             y += GROUP_GAP;
 
             Place(pnlGrpHdrInstruments, GH);
@@ -514,7 +519,7 @@ namespace Transformer
             if (rowReportHeader.Visible)     Place(rowReportHeader,     IH);
             if (rowUserManagement.Visible)   Place(rowUserManagement,   IH);
             if (rowTrippingSettings.Visible) Place(rowTrippingSettings, IH);
-            if (rowDesignData.Visible)       Place(rowDesignData,       IH);
+            if (rowDatabaseBackup.Visible)   Place(rowDatabaseBackup,   IH);
             y += GROUP_GAP;
 
             Place(pnlGrpHdrReports, GH);
@@ -621,6 +626,9 @@ namespace Transformer
         private Form CreateTrippingSettingsForm() =>
             new TrippingSettingsForm(_serviceProvider.GetRequiredService<TrippingSettingsService>(), _logger);
 
+        private Form CreateDatabaseBackupForm() =>
+            new DatabaseBackupForm(_serviceProvider.GetRequiredService<Transformer.Infrastructure.Services.DatabaseBackupService>());
+
         private Form CreateDesignDataForm()
         {
             var md = _serviceProvider.GetRequiredService<MasterDataService>();
@@ -648,12 +656,24 @@ namespace Transformer
             bool isAdmin = string.Equals(_currentUser?.Role, "Admin", StringComparison.OrdinalIgnoreCase);
             if (!isAdmin)
             {
-                rowInstrumentSettings.Visible = false;
-                rowReportHeader.Visible       = false;
-                rowUserManagement.Visible     = false;
-                rowTrippingSettings.Visible   = false;
-                RelayoutNav();
+                DisableRow(rowInstrumentSettings);
+                DisableRow(rowReportHeader);
+                DisableRow(rowUserManagement);
+                DisableRow(rowTrippingSettings);
+                DisableRow(rowDatabaseBackup);
             }
+        }
+
+        private void DisableRow(Panel row)
+        {
+            _disabledRows.Add(row);
+            row.Cursor = Cursors.Default;
+            foreach (Control c in row.Controls)
+                if (c is Label lbl)
+                {
+                    lbl.ForeColor = Color.FromArgb(75, 85, 99);
+                    lbl.Cursor    = Cursors.Default;
+                }
         }
 
         private void ModernMainForm_Load(object sender, EventArgs e)

@@ -79,6 +79,7 @@ options.UseSqlServer("Server=NTL-PC138\\SQLEXPRESS;Database=TransformerDB;User I
             services.AddScoped<ReportDataService>();
             services.AddScoped<ScannerService>();
             services.AddScoped<FaultDataService>();
+            services.AddScoped<Transformer.Infrastructure.Services.DatabaseBackupService>();
             var provider = services.BuildServiceProvider();
 
             // Apply any pending EF Core migrations automatically on startup.
@@ -91,6 +92,7 @@ options.UseSqlServer("Server=NTL-PC138\\SQLEXPRESS;Database=TransformerDB;User I
                     var db = scope.ServiceProvider.GetRequiredService<AppDbContext>();
                     db.Database.SetCommandTimeout(300);
                     db.Database.Migrate();
+                    DbSeeder.SeedAsync(db).GetAwaiter().GetResult();
                 }
                 catch (Exception ex)
                 {

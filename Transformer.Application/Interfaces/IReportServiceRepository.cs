@@ -16,6 +16,7 @@ namespace Transformer.Applications.Interfaces
         Task<IEnumerable<LoadLossReportDto>>            GetLoadLossReportAsync(int mainId, string srNo);
         Task<LoadLossTransformerDto?>                   GetLoadLossTransformerAsync(int mainId);
         Task<IEnumerable<TotalLossRemarkDto>>           GetTotalLossRemarkAsync(int mainId, string srNo);
+        Task<TotalLossDataSet2Dto?>                      GetTotalLossDataSet2Async(int mainId);
         Task<IEnumerable<LoadLossReportDto>>            GetCalEffLoadLossAsync(int mainId, string srNo);
         Task<IEnumerable<CalEffRegulationDto>>          GetCalEffRegulationAsync(int mainId, string srNo);
         Task<IEnumerable<HighVoltageReportDto>>         GetHighVoltageReportAsync(int mainId, string srNo);

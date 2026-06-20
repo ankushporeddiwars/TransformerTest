@@ -34,6 +34,7 @@ namespace Transformer
             isFormLoaded = false;
             await LoadDefaultValues();
             isFormLoaded = true;
+            await ApplyVectorConnectionsAsync();
         }
 
         protected override void OnShown(EventArgs e)
@@ -612,6 +613,7 @@ namespace Transformer
             finally
             {
                 isFormLoaded = wasLoaded;
+                await ApplyVectorConnectionsAsync();
             }
         }
         private async void btnSave_Click(object sender, EventArgs e)
@@ -779,6 +781,11 @@ namespace Transformer
         private async void cmbVectorGroup_SelectedIndexChanged(object sender, EventArgs e)
         {
             if (!isFormLoaded) return;
+            await ApplyVectorConnectionsAsync();
+        }
+
+        private async Task ApplyVectorConnectionsAsync()
+        {
             var vectorName = (cmbVectorGroup.SelectedItem as Dropdown)?.Value;
             if (string.IsNullOrEmpty(vectorName) || vectorName == "Select One")
             {
@@ -791,8 +798,8 @@ namespace Transformer
                 var result = await _masterDataService.GetVectorConnectionsAsync(vectorName);
                 lblPrim.Text = result?.Conn1 ?? "-";
                 lblSecondary.Text = result?.Conn2 ?? "-";
-                cmbwindingPrimary_SelectedIndexChanged(sender, e);
-                cmbwindingSecondary_SelectedIndexChanged(sender, e);
+                cmbwindingPrimary_SelectedIndexChanged(this, EventArgs.Empty);
+                cmbwindingSecondary_SelectedIndexChanged(this, EventArgs.Empty);
             }
             catch (Exception ex)
             {

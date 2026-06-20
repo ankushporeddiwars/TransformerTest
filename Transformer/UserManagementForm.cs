@@ -264,33 +264,38 @@ namespace Transformer
 
             try
             {
-                _currentUser.Username = txtUsername.Text.Trim();
-                _currentUser.PasswordHash = txtPassword.Text.Trim();
-                _currentUser.ConfirmPassword = _currentUser.PasswordHash;
-                _currentUser.FullName = txtFullName.Text.Trim();
-                _currentUser.Email = txtEmail.Text.Trim();
-                _currentUser.Role = cmbRole.Text;
-                _currentUser.Designation = txtDesignation.Text.Trim();
-                _currentUser.PhoneNumber = txtPhoneNumber.Text.Trim();
-                _currentUser.Gender = rdbMale.Checked ? "Male" : "Female";
+                _currentUser.Username         = txtUsername.Text.Trim();
+                _currentUser.FullName         = txtFullName.Text.Trim();
+                _currentUser.Email            = txtEmail.Text.Trim();
+                _currentUser.Role             = cmbRole.Text;
+                _currentUser.Designation      = txtDesignation.Text.Trim();
+                _currentUser.PhoneNumber      = txtPhoneNumber.Text.Trim();
+                _currentUser.Gender           = rdbMale.Checked ? "Male" : "Female";
                 _currentUser.SecurityQuestion = cmbSecurityQuestions.Text;
-                _currentUser.SecurityAnswer = txtSecurityAnswer.Text.Trim();
-                _currentUser.IsActive = chkIsActive.Checked;
-                _currentUser.ModifiedDate = DateTime.Now;
-
-                if (!_isEditMode || !string.IsNullOrEmpty(txtPassword.Text))
-                {
-                    _currentUser.PasswordHash = txtPassword.Text;
-                }
+                _currentUser.SecurityAnswer   = txtSecurityAnswer.Text.Trim();
+                _currentUser.IsActive         = chkIsActive.Checked;
+                _currentUser.ModifiedDate     = DateTime.Now;
 
                 if (_isEditMode)
                 {
+                    if (!string.IsNullOrWhiteSpace(txtPassword.Text))
+                    {
+                        // Password changed — hash before saving
+                        string hashed = _userService.HashPassword(txtPassword.Text.Trim());
+                        _currentUser.PasswordHash    = hashed;
+                        _currentUser.ConfirmPassword = hashed;
+                    }
+                    // else: keep existing PasswordHash loaded from PopulateForm
+
                     await _userService.UpdateUserAsync(_currentUser);
                     MessageBox.Show("User updated successfully!", "Success", MessageBoxButtons.OK, MessageBoxIcon.Information);
                 }
                 else
                 {
-                    _currentUser.CreatedDate = DateTime.Now;
+                    // New user — pass plain text; CreateUserAsync hashes it
+                    _currentUser.PasswordHash    = txtPassword.Text.Trim();
+                    _currentUser.ConfirmPassword = _currentUser.PasswordHash;
+                    _currentUser.CreatedDate     = DateTime.Now;
                     await _userService.CreateUserAsync(_currentUser);
                     MessageBox.Show("User created successfully!", "Success", MessageBoxButtons.OK, MessageBoxIcon.Information);
                 }
@@ -355,6 +360,13 @@ namespace Transformer
                 return false;
             }
 
+            if (!_isEditMode && string.Equals(txtUsername.Text.Trim(), "admin", StringComparison.OrdinalIgnoreCase))
+            {
+                MessageBox.Show("Username 'admin' is reserved and cannot be used. Please choose a different username.", "Validation Error", MessageBoxButtons.OK, MessageBoxIcon.Warning);
+                txtUsername.Focus();
+                return false;
+            }
+
             if (string.IsNullOrWhiteSpace(txtFullName.Text))
             {
                 MessageBox.Show("Full Name is required.", "Validation Error", MessageBoxButtons.OK, MessageBoxIcon.Warning);
@@ -369,7 +381,7 @@ namespace Transformer
                 return false;
             }
 
-            if (!_isEditMode && txtPassword.Text != txtConfirmPassword.Text)
+            if (!string.IsNullOrWhiteSpace(txtPassword.Text) && txtPassword.Text != txtConfirmPassword.Text)
             {
                 MessageBox.Show("Password and Confirm Password do not match.", "Validation Error", MessageBoxButtons.OK, MessageBoxIcon.Warning);
                 txtConfirmPassword.Focus();
@@ -440,7 +452,10 @@ namespace Transformer
             txtDesignation.Text = user.Designation ?? "";
             txtPhoneNumber.Text = user.PhoneNumber ?? "";
             txtSecurityAnswer.Text = user.SecurityAnswer ?? "";
-            cmbRole.Text = user.Role ?? "";
+            var roleItems = cmbRole.DataSource as List<Dropdown>;
+            var roleMatch = roleItems?.FirstOrDefault(r => string.Equals(r.Value, user.Role, StringComparison.OrdinalIgnoreCase));
+            if (roleMatch != null) cmbRole.SelectedValue = roleMatch.Id;
+            else cmbRole.SelectedIndex = -1;
             rdbMale.Checked = user.Gender == "Male";
             rdbFemale.Checked = user.Gender == "Female";
             cmbSecurityQuestions.Text = user.SecurityQuestion ?? "";
