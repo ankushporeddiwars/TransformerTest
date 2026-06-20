@@ -464,6 +464,7 @@ namespace Transformer
 
         private async Task SaveHVHighVoltageAsync()
         {
+            if (_isFrozenHV) return;
             if (_isSaving) return;
             _isSaving = true;
             try

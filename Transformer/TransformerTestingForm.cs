@@ -81,6 +81,8 @@ namespace Transformer
         private bool tapchng;
         private int rated_frq = 50;
         private bool _isSaving = false;
+        private bool _isFrozenLV = false;
+        private bool _isFrozenHV = false;
         private int _savedWindingResistanceId = 0;
         private int _savedVoltageRatioId = 0;
         private int _savedInsulationId = 0;
@@ -1359,8 +1361,51 @@ namespace Transformer
                 _lblHvStatus.Visible = false;
         }
 
+        private async Task<bool> CheckFreezeStateAsync(string serialNo)
+        {
+            try
+            {
+                return await _context.FreezeData
+                    .AnyAsync(f => f.MainId == GlobalState.BulkMainID && f.SrNo == serialNo);
+            }
+            catch { return false; }
+        }
+
+        private void ApplyLvFreezeUI(bool frozen)
+        {
+            _isFrozenLV = frozen;
+            if (frozen)
+                MessageBox.Show(
+                    $"Serial number '{GlobalState.SerialNo}' is frozen.\nWinding Resistance, Voltage Ratio and Insulation Resistance test data cannot be edited.",
+                    "Design Frozen", MessageBoxButtons.OK, MessageBoxIcon.Information);
+            dgvWindingResistance.ReadOnly    = frozen;
+            dgvVoltageRatio.ReadOnly         = frozen;
+            dgvInsulationResistance.ReadOnly = frozen;
+            btnSave.Enabled       = !frozen;
+            btnRatioSave.Enabled  = !frozen;
+            btnSaveIR.Enabled     = !frozen;
+            btnSelectTest.Enabled = !frozen;
+        }
+
+        private void ApplyHvFreezeUI(bool frozen)
+        {
+            _isFrozenHV = frozen;
+            if (frozen)
+                MessageBox.Show(
+                    $"Serial number '{GlobalState.SerialNo1}' is frozen.\nNo Load Loss, Load Loss, IOVT and HV/LV test data cannot be edited.",
+                    "Design Frozen", MessageBoxButtons.OK, MessageBoxIcon.Information);
+            dgvHVWindingResistance.ReadOnly = frozen;
+            dgvHVVoltRatio.ReadOnly         = frozen;
+            dgvHVIR.ReadOnly                = frozen;
+            dgvNoloadLoss.ReadOnly          = frozen;
+            dgvLoadLoss.ReadOnly            = frozen;
+            btnSaveHV.Enabled               = !frozen;
+            btnSelectTestHv.Enabled         = !frozen;
+        }
+
         private async Task SaveWindingResistanceTestAsync()
         {
+            if (_isFrozenLV) return;
             if (_isSaving) return;
             _isSaving = true;
             try
@@ -1541,6 +1586,7 @@ namespace Transformer
         }
         private async Task SaveVoltageRatioTestAsync()
         {
+            if (_isFrozenLV) return;
             if (_isSaving) return;
             _isSaving = true;
             try
@@ -1663,6 +1709,7 @@ namespace Transformer
 
         private async Task SaveInsulationTestAsync()
         {
+            if (_isFrozenLV) return;
             if (_isSaving) return;
             _isSaving = true;
             try
@@ -2916,6 +2963,7 @@ namespace Transformer
         // HV Panel Save Methods
         private async Task SaveHVNoLoadLossAsync()
         {
+            if (_isFrozenHV) return;
             if (_isSaving) return;
             _isSaving = true;
             try
@@ -3000,6 +3048,7 @@ namespace Transformer
 
         private async Task SaveHVLoadLossAsync()
         {
+            if (_isFrozenHV) return;
             if (_isSaving) return;
             _isSaving = true;
             try
@@ -3234,6 +3283,7 @@ namespace Transformer
 
         private async Task SaveHVInducedOverVoltageAsync()
         {
+            if (_isFrozenHV) return;
             if (_isSaving) return;
             _isSaving = true;
             try
@@ -3297,6 +3347,7 @@ namespace Transformer
         // Additional save methods for remaining tests
         private async Task SaveNoLoadLossTestAsync()
         {
+            if (_isFrozenLV) return;
             if (_isSaving) return;
             _isSaving = true;
             try
@@ -3356,6 +3407,7 @@ namespace Transformer
         /// </summary>
         private async Task SaveLoadLossTestAsync()
         {
+            if (_isFrozenLV) return;
             if (_isSaving) return;
             _isSaving = true;
             try
@@ -4165,20 +4217,14 @@ namespace Transformer
         {
             try
             {
-                // 1. Check for Freezed Data using Entity Framework logic
-                // Assuming _freezeDataService is your EF-based service
-                //var freezeDataList = await _freezeDataService.GetByMainIdAndSerialAsync(BulkMainID, SerialNo);
-
-                //if (freezeDataList != null && freezeDataList.Any())
-                //{
-                //    MessageBox.Show($"You have already frozen data for serial number '{SerialNo}'.\nUnable to take test.");
-                //    grptestparatmers2.Visible = false;
-                //    return; // C# equivalent of Exit Sub
-                //}
-                //else
-                //{
-                //pnlHvTestParameters.Visible = true;
-                //}
+                // 1. Block frozen designs from LV testing
+                if (_isFrozenLV)
+                {
+                    MessageBox.Show(
+                        $"Design is frozen for serial number '{GlobalState.SerialNo}'.\nTest data editing is not allowed.",
+                        "Design Frozen", MessageBoxButtons.OK, MessageBoxIcon.Warning);
+                    return;
+                }
 
                 // 2. PLC Operation
                 if (PanelOn)
@@ -4281,6 +4327,13 @@ namespace Transformer
             //    // 4. Tap Changer Logic
             if (pnlLeftSlider.FocusedItem != null)
                 GlobalState.SerialNo = pnlLeftSlider.FocusedItem.Text;
+
+            // Check LV freeze state and apply UI
+            if (!string.IsNullOrEmpty(GlobalState.SerialNo))
+            {
+                bool lvFrozen = await CheckFreezeStateAsync(GlobalState.SerialNo);
+                ApplyLvFreezeUI(lvFrozen);
+            }
 
             if (!string.IsNullOrEmpty(GlobalState.SerialNo))
             {
@@ -4504,6 +4557,10 @@ namespace Transformer
                 {
                     GlobalState.SerialNo1 = pnlRightSlider.SelectedItems[0].Text;
                     _currentSerialNumber = GlobalState.SerialNo1;
+
+                    bool hvSliderFrozen = await CheckFreezeStateAsync(GlobalState.SerialNo1);
+                    ApplyHvFreezeUI(hvSliderFrozen);
+
                     // Update ListView2 Image Indexes
                     foreach (ListViewItem L in pnlRightSlider.Items)
                     {
@@ -5519,6 +5576,10 @@ namespace Transformer
                 _currentSerialNumber = cmbHVsrno.Text;
                 //if (cmbHVsrno.SelectedValue is int hvLotId && hvLotId != 0)
                 //    _currentLotId = hvLotId;
+
+                // Check HV freeze state and apply UI
+                bool hvFrozen = await CheckFreezeStateAsync(GlobalState.SerialNo1);
+                ApplyHvFreezeUI(hvFrozen);
 
                 // VB: If Not GlobalState.SerialNo1 = "" Then / If Not txthv_templatename.Text = "" Then
                 if (!string.IsNullOrEmpty(GlobalState.SerialNo1))
