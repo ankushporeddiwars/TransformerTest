@@ -1236,8 +1236,8 @@ namespace Transformer
         {
             CmbWind.Enabled = true;
             cmbKey.Text = "";
-            cmbKey.Visible = false;
-            label19.Visible = false;
+            //cmbKey.Visible = false;
+            //label19.Visible = false;
             CmbShort.Text = "";
             cmbSupply.Text = "";
             cmbShortCircuit.Text = "";
