@@ -4658,6 +4658,12 @@ namespace Transformer
         {
             try
             {
+                pnlHvTestParameters.Visible = false;
+                GrpSelectHV.Visible = false;
+                btnHvStart.Visible = false;
+
+                pnlHvTestParameters.Visible = false;
+                //pnlHvTestParameters.BringToFront();
                 formloaded = false;
 
                 // Check if FocusedItem exists to avoid NullReferenceException
@@ -4780,13 +4786,17 @@ namespace Transformer
                 btnHvStart.Visible = true;
                 btnHvStart.BringToFront();
                 timer1.Enabled = true;
-                backgroundWorker1.RunWorkerAsync();
+                if (!backgroundWorker1.IsBusy)
+                    backgroundWorker1.RunWorkerAsync();
 
             }
             catch (Exception ex)
             {
+                pnlHvTestParameters.Visible = false;
                 GrpSelectHV.Visible = false;
-                pnlHvTestParameters.Visible = true;
+                pnlHvTestParameters.Visible = false;
+                btnHvStart.Visible = true;
+                btnHvStart.BringToFront();
             }
         }
 
@@ -5316,6 +5326,11 @@ namespace Transformer
                     }
 
                     int val40102 = Convert.ToInt32(plc_emer.ReadWord("40102"));
+                    if(_system_Volt_Decreasing)
+                    {
+                        Thread.Sleep(2000);
+                        val40102 = Convert.ToInt32(plc_emer.ReadWord("40102"));
+                    }
                     if (val40102 == 0)
                     {
                         dead_switch = true;
@@ -5883,6 +5898,7 @@ namespace Transformer
                     maintimecompleted = true;
 
                     // UI Updates
+                    _stopWatch1.Visible = false;
                     btnSelectTestHv.Visible = false;
                     btnTestingParameter2.Visible = false;
                     label120.Visible = true;
