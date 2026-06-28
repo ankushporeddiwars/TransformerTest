@@ -185,6 +185,7 @@ namespace Transformer
                 var trt3Ds5Task = _reportDataService.GetTrt3DataSet5Async(_selectedMainId, _selectedSerialNo);
                 var trt3CpTask = _reportDataService.GetTrt3ControlPanelAsync();
                 var trt3Ds8Task = _reportDataService.GetTrt3DataSet8Async(_selectedMainId);
+                var diagramImagesTask = _reportDataService.GetAllTestDiagramImagesAsync(_selectedMainId, _selectedSerialNo);
                 var rcDs1Task      = _reportDataService.GetResistCurveDs1Async(_selectedSerialNo, _selectedPhase);
                 var rcDs5Task      = _reportDataService.GetResistCurveDs5Async(_selectedMainId, _selectedSerialNo, _selectedPhase, _selectedTestKey);
                 var rcDs10Task     = _reportDataService.GetResistCurveDs10Async(_selectedMainId);
@@ -194,7 +195,7 @@ namespace Transformer
                 await Task.WhenAll(ciTask, rhTask, wrTask, phaseTask, panelTask, vrTask, insTask,
                                    nllTask, nllListTask, llTask, llTTask, tlrTask, tlrDs2Task, ceTask, cerTask,
                                    hvTask, hvRTask, iovTask, rptVec2Task, tatDs1Task, tatDs2Task, tatDs3Task,
-                                   trt3Ds1Task, trt3Ds5Task, trt3CpTask, trt3Ds8Task,
+                                   trt3Ds1Task, trt3Ds5Task, trt3CpTask, trt3Ds8Task, diagramImagesTask,
                                    rcDs1Task, rcDs5Task, rcDs10Task,
                                    trtDetDs1Task, trtDetCpTask, subreportCountTask);
 
@@ -233,6 +234,7 @@ namespace Transformer
                 _cache.Trt3DataSet5 = trt3Ds5Task.Result.ToList();
                 _cache.Trt3ControlPanel = trt3CpTask.Result != null ? new[] { trt3CpTask.Result }.ToList() : new();
                 _cache.Trt3DataSet8 = trt3Ds8Task.Result.ToList();
+                _cache.DiagramImages = diagramImagesTask.Result.ToList();
                 _cache.ResistCurveDs1 = rcDs1Task.Result.ToList();
                 _cache.ResistCurveDs5 = rcDs5Task.Result.ToList();
                 _cache.ResistCurveDs10 = rcDs10Task.Result.ToList();
@@ -346,9 +348,14 @@ namespace Transformer
             else if (Is("trt3"))
             {
                 e.DataSources.Add(new ReportDataSource("DataSet1", _cache.Trt3DataSet1));
+                e.DataSources.Add(new ReportDataSource("DataSet2", _cache.DiagramImages));
                 e.DataSources.Add(new ReportDataSource("DataSet5", _cache.Trt3DataSet5));
                 e.DataSources.Add(new ReportDataSource("DataSetControlPanel", _cache.Trt3ControlPanel));
                 e.DataSources.Add(new ReportDataSource("DataSet8", _cache.Trt3DataSet8));
+            }
+            else if (Is("AllTest_DiagramImages"))
+            {
+                e.DataSources.Add(new ReportDataSource("DataSet1", _cache.DiagramImages));
             }
             else if (Is("resistcurve"))
             {
