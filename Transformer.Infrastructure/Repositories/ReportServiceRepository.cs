@@ -750,6 +750,23 @@ namespace Transformer.Infrastructure.Repositories
             catch (Exception ex) { _logger.LogError("GetSampleRemarkAsync failed", ex); throw; }
         }
 
+        public async Task<IEnumerable<AllTestDiagramImagesDto>> GetAllTestDiagramImagesAsync(int mainId, string srNo)
+        {
+            try
+            {
+                const string sql = @"
+                    SELECT MainID, srno, lot, TestName, FileName, UploadedImage
+                    FROM   AllTest_UploadImage_TAT
+                    WHERE  (MainID = @mainid) AND (srno = @srno)";
+
+                return await (await Db()).SqlQueryRaw<AllTestDiagramImagesDto>(sql,
+                        new SqlParameter("@mainid", mainId),
+                        new SqlParameter("@srno", srNo))
+                    .ToListAsync();
+            }
+            catch (Exception ex) { _logger.LogError("GetAllTestDiagramImagesAsync failed", ex); throw; }
+        }
+
         // ── trt3 sub-report ───────────────────────────────────────────────────
 
         public async Task<IEnumerable<Trt3DataSet1Dto>> GetTrt3DataSet1Async(int mainId, int lotId, string srNo)

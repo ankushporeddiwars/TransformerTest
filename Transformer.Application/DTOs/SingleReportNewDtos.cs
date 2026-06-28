@@ -105,4 +105,16 @@ namespace Transformer.Applications.DTOs
     {
         public string? Expr1 { get; set; }
     }
+
+    // SELECT MainID, srno, lot, TestName, FileName, UploadedImage
+    // FROM AllTest_UploadImage_TAT WHERE MainID=@mainid AND srno=@srno
+    public class AllTestDiagramImagesDto
+    {
+        public int?    MainID        { get; set; }
+        public string? Srno          { get; set; }
+        public string? Lot           { get; set; }
+        public string? TestName      { get; set; }
+        public string? FileName      { get; set; }
+        public byte[]? UploadedImage { get; set; }
+    }
 }

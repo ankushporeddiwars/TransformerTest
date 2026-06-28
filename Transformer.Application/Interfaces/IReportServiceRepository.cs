@@ -36,6 +36,7 @@ namespace Transformer.Applications.Interfaces
         Task<IEnumerable<OrderSampleDetailTATDto>>        GetOrderSampleDetailTATAsync(int mainId, string srNo);
         Task<IEnumerable<OrderTestDetailTATDto>>          GetOrderTestDetailTATAsync(int mainId, string srNo);
         Task<IEnumerable<SampleRemarkDto>>                GetSampleRemarkAsync(int mainId, string srNo);
+        Task<IEnumerable<AllTestDiagramImagesDto>>        GetAllTestDiagramImagesAsync(int mainId, string srNo);
 
         // trt3 sub-report datasets
         Task<IEnumerable<Trt3DataSet1Dto>>  GetTrt3DataSet1Async(int mainId, int lotId, string srNo);

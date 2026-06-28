@@ -488,6 +488,7 @@ namespace Transformer
         public List<Applications.DTOs.OrderTestDetailTATDto> OrderTestDetail { get; set; } = new();
         public List<Applications.DTOs.SampleRemarkDto> SampleRemark { get; set; } = new();
         public List<Applications.DTOs.TOrderTATFullDto> Order { get; set; } = new();
+        public List<Applications.DTOs.AllTestDiagramImagesDto> DiagramImages { get; set; } = new();
 
         // trt3 sub-report
         public List<Applications.DTOs.Trt3DataSet1Dto> Trt3DataSet1 { get; set; } = new();

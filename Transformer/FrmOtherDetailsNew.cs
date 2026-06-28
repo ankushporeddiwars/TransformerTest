@@ -561,6 +561,7 @@ namespace Transformer
                 var sampleDetailTask = _reportDataService.GetOrderSampleDetailTATAsync(BulkMainID, GlobalState.SerialNo1);
                 var testDetailTask  = _reportDataService.GetOrderTestDetailTATAsync(BulkMainID, GlobalState.SerialNo1);
                 var sampleRemarkTask = _reportDataService.GetSampleRemarkAsync(BulkMainID, GlobalState.SerialNo1);
+                var diagramImagesTask = _reportDataService.GetAllTestDiagramImagesAsync(BulkMainID, GlobalState.SerialNo1);
                 //var trt3Ds1Task  = _reportDataService.GetTrt3DataSet1Async(BulkMainID, GlobalState.LotId, GlobalState.SerialNo1);
                 //var trt3Ds5Task  = _reportDataService.GetTrt3DataSet5Async(BulkMainID, GlobalState.SerialNo1);
                 //var trt3CpTask   = _reportDataService.GetTrt3ControlPanelAsync();
@@ -570,7 +571,7 @@ namespace Transformer
                                    nllTask, nllListTask, llTask, llTTask, tlrTask, tlrDs2Task, ceTask, cerTask,
                                    hvTask, hvRTask, iovTask, rptVec2Task, tatDs1Task, tatDs2Task,
                                    tatDs3Task, tatDs4, tatDs5, tatDs6, tatDs7, orderSet1,
-                                   sampleDetailTask, testDetailTask, sampleRemarkTask);
+                                   sampleDetailTask, testDetailTask, sampleRemarkTask, diagramImagesTask);
                 //trt3Ds1Task, trt3Ds5Task, trt3CpTask, trt3Ds8Task);
 
                 _cache = await LoadSubReportDataAsync(BulkMainID, GlobalState.SerialNo1);
@@ -612,6 +613,7 @@ namespace Transformer
                 _cache.OrderSampleDetail     = sampleDetailTask.Result.ToList();
                 _cache.OrderTestDetail       = testDetailTask.Result.ToList();
                 _cache.SampleRemark          = sampleRemarkTask.Result.ToList();
+                _cache.DiagramImages         = diagramImagesTask.Result.ToList();
                 //_cache.Trt3DataSet1          = trt3Ds1Task.Result.ToList();
                 //_cache.Trt3DataSet5          = trt3Ds5Task.Result.ToList();
                 //_cache.Trt3ControlPanel      = trt3CpTask.Result != null ? new[] { trt3CpTask.Result }.ToList() : new();
@@ -1288,6 +1290,10 @@ namespace Transformer
                     e.DataSources.Add(new ReportDataSource("DataSet1", _cache.OrderSampleDetail));
                     e.DataSources.Add(new ReportDataSource("DataSet2", _cache.OrderTestDetail));
                     e.DataSources.Add(new ReportDataSource("DataSet3", _cache.SampleRemark));
+                    break;
+
+                case "AllTest_DiagramImages":
+                    e.DataSources.Add(new ReportDataSource("DataSet1", _cache.DiagramImages));
                     break;
                 case "RptLL":
                     e.DataSources.Add(new ReportDataSource("DataSet1", _cache.LoadLossDto));

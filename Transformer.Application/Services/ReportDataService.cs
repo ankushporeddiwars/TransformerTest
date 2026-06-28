@@ -194,6 +194,12 @@ namespace Transformer.Applications.Services
             catch (Exception ex) { _logger.LogError($"ReportDataService: GetSampleRemarkAsync failed for MainId={mainId}, SrNo={srNo}", ex); throw; }
         }
 
+        public async Task<IEnumerable<AllTestDiagramImagesDto>> GetAllTestDiagramImagesAsync(int mainId, string srNo)
+        {
+            try { return await _repository.GetAllTestDiagramImagesAsync(mainId, srNo); }
+            catch (Exception ex) { _logger.LogError($"ReportDataService: GetAllTestDiagramImagesAsync failed for MainId={mainId}, SrNo={srNo}", ex); throw; }
+        }
+
         // ── trt3 sub-report ───────────────────────────────────────────────────
 
         public async Task<IEnumerable<Trt3DataSet1Dto>> GetTrt3DataSet1Async(int mainId, int lotId, string srNo)
