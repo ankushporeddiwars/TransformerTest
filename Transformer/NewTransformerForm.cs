@@ -564,7 +564,7 @@ namespace Transformer
             if (string.IsNullOrWhiteSpace(cmbPONo.Text)) errors.Add("PO Number");
             if (cmbTransformerType.SelectedIndex == -1) errors.Add("Transformer Type");
             if (cmbRefStandard.SelectedIndex == -1) errors.Add("Reference Standard");
-            if (string.IsNullOrWhiteSpace(txtJobRating.Text)) errors.Add("Job Rating");
+            if (!int.TryParse(txtJobRating.Text.Trim(), out var jobRating) || jobRating <= 0) errors.Add("Job Rating (must be a valid whole number)");
             if (cmbFrequency.SelectedIndex == -1) errors.Add("Frequency");
             if (cmbPhase.SelectedIndex == -1) errors.Add("Phase");
             if (cmbWinding.SelectedIndex == -1) errors.Add("Winding");
@@ -609,7 +609,7 @@ namespace Transformer
 
                 transformer.Type = Convert.ToInt32(cmbTransformerType.SelectedValue);
                 transformer.ReferenceStandard = Convert.ToInt32(cmbRefStandard.SelectedValue);
-                transformer.Rating = int.TryParse(txtJobRating.Text, out var rating) ? rating : 0;
+                transformer.Rating = int.Parse(txtJobRating.Text.Trim());
                 transformer.StarRating = cmbStarRating.Text;
                 transformer.Frequency = Convert.ToDecimal(cmbFrequency.SelectedValue);
                 transformer.Phase = Convert.ToInt32(cmbPhase.SelectedValue);

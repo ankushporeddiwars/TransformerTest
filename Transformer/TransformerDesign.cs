@@ -470,7 +470,7 @@ namespace Transformer
 
             if (cmbTransformerType.SelectedIndex == -1) errors.Add("Transformer Type");
             if (cmbRefStandard.SelectedIndex == -1) errors.Add("Reference Standard");
-            if (string.IsNullOrWhiteSpace(txtJobRating.Text)) errors.Add("Job Rating");
+            if (!int.TryParse(txtJobRating.Text.Trim(), out var jobRating) || jobRating <= 0) errors.Add("Job Rating (must be a valid whole number)");
             if (cmbFrequency.SelectedIndex == -1) errors.Add("Frequency");
             if (cmbPhase.SelectedIndex == -1) errors.Add("Phase");
             if (cmbWinding.SelectedIndex == -1) errors.Add("Winding");
@@ -629,7 +629,7 @@ namespace Transformer
                 designData.Type = Convert.ToInt32(cmbTransformerType.SelectedValue);
                 designData.TemplateName = txtTemplateName.Text;
                 designData.ReferenceStandard = Convert.ToInt32(cmbRefStandard.SelectedValue);
-                designData.Rating = int.TryParse(txtJobRating.Text, out var rating) ? rating : 0;
+                designData.Rating = int.Parse(txtJobRating.Text.Trim());
                 designData.StarRating = cmbStarRating.Text;
                 designData.Frequency = Convert.ToInt32(cmbFrequency.SelectedValue);
                 designData.Phase = Convert.ToInt32(cmbPhase.SelectedValue);
