@@ -3264,7 +3264,7 @@ namespace Transformer
                         Voltage1 = decimal.TryParse(row[1], out var vol1) ? vol1 : null,
                         Voltage2 = decimal.TryParse(row[12], out var vol2) ? vol2 : null,
                         Voltage3 = decimal.TryParse(row[13], out var vol3) ? vol3 : null,
-                        Percentage50_100 = k,
+                        Percentage50_100 = transformer.TotalLoss ? k : 1,
                         Rating = SafeDecimal(primMva),
                         RatedVolt = SafeDecimal(primRatedVol),
                     };
@@ -3516,7 +3516,7 @@ namespace Transformer
                         W3 = decimal.TryParse(row[7], out var w3) ? w3 : 0,
                         LoadLossAt100 = decimal.TryParse(row[8], out var ll100) ? ll100 : null,
                         LL1At75 = decimal.TryParse(row[9], out var ll75) ? ll75 : null,
-                        Percentage50_100 = k,   // 0 = 50% row, 1 = 100% row
+                        Percentage50_100 = this.transformer.TotalLoss ? k : 1,
                     };
 
                     var saved = await _testManager.SaveLoadLossAsync(
