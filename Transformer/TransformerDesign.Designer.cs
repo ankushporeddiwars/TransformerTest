@@ -939,7 +939,6 @@
             // 
             // lblJobRating
             // 
-            lblJobRating.AutoSize = true;
             lblJobRating.Font = new Font("Segoe UI", 9F);
             lblJobRating.Location = new Point(288, 186);
             lblJobRating.Margin = new Padding(6, 0, 6, 0);
