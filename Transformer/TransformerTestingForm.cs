@@ -1983,6 +1983,8 @@ namespace Transformer
                         (sp?.GetRequiredService<MasterDataService>() ?? _masterDataService).GetMasterValueById(transformer.PTRatioLoadLoss));
                     txtLoadLossptr.Text = ptVal ?? "";
                 }
+                TxtRating.Text = transformer.Rating.ToString();
+                TxtVoltage.Text = transformer.PrimaryVoltage.ToString();
                 if (transformer.CTRatioLoadLoss != 0)
                 {
                     var ctVal = await DbScopeAsync(sp =>
@@ -2524,6 +2526,8 @@ namespace Transformer
                         (sp?.GetRequiredService<MasterDataService>() ?? _masterDataService).GetMasterValueById(llPtrId.Value));
                     txtLoadLossptr.Text = ptVal;
                 }
+                TxtRating.Text = this.transformer?.Rating.ToString() ?? "";
+                TxtVoltage.Text = this.transformer?.PrimaryVoltage.ToString() ?? "";
                 int? llCtrId = loadTest.CTRatio ?? (this.transformer?.CTRatioLoadLoss != 0 ? (int?)this.transformer.CTRatioLoadLoss : null);
                 if (llCtrId.HasValue && llCtrId.Value != 0)
                 {
@@ -8259,7 +8263,8 @@ namespace Transformer
         {
             try
             {
-                using var scope = _scopeFactory.CreateScope();
+                // Use a non-disposed scope — ownership transfers to the FormClosed handler below
+                var scope = _scopeFactory.CreateScope();
                 var sp = scope.ServiceProvider;
 
                 var frm = new FrmOtherDetailsNew(
@@ -8278,12 +8283,15 @@ namespace Transformer
                     LotNo = _currentLotId.ToString()
                 };
 
-                // ShowDialog blocks this form without reloading it;
-                // background form stays in its current state when FrmOtherDetailsNew closes
-                frm.ShowDialog(this);
+                // Dispose the DI scope when the popup closes
+                frm.FormClosed += (s, e2) => scope.Dispose();
 
-                // Re-apply font fix after dialog closes in case MaterialSkin re-applied its theme
-                //SetFontRecursive(this, 10F);
+                // Hide from taskbar so only the main application appears when hovering the taskbar icon
+                frm.ShowInTaskbar = false;
+
+                // Show as modeless with owner: popup stays on top of this form
+                // but the main application can be minimized (unlike ShowDialog)
+                frm.Show(this);
             }
             catch (Exception ex)
             {

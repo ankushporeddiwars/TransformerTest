@@ -34,7 +34,7 @@ namespace Transformer.Infrastructure.Repositories
                         w.Temperature,
                         w.WindingPrimary,
                         w.PrimaryVoltage,
-                        w.HV_Unit,
+                        M.Value HV_Unit,
                         w.hvuphaseinput,
                         w.hvwphaseinput,
                         w.hvvphaseinput,
@@ -47,6 +47,7 @@ namespace Transformer.Infrastructure.Repositories
                         w.Result
                     FROM dbo.WindingResistanceData(@mainid, @srno) w
                     INNER JOIN LotTransformers lt ON w.SerialNumber = lt.SerialNumber
+                    LEFT JOIN MasterData M ON M.Id=w.HV_Unit
                     WHERE w.TransformerTestId = @mainid
                       AND w.SerialNumber      = @srno";
 

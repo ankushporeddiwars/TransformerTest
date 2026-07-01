@@ -1934,7 +1934,7 @@
             grbCalculation.Controls.Add(radioButton2);
             grbCalculation.Location = new Point(489, 37);
             grbCalculation.Name = "grbCalculation";
-            grbCalculation.Size = new Size(379, 64);
+            grbCalculation.Size = new Size(468, 64);
             grbCalculation.TabIndex = 37;
             grbCalculation.TabStop = false;
             grbCalculation.Text = "Calculation Method";
@@ -1954,7 +1954,6 @@
             // 
             // label42
             // 
-            label42.AutoSize = true;
             label42.Font = new Font("Segoe UI", 9F);
             label42.Location = new Point(198, 186);
             label42.Margin = new Padding(6, 0, 6, 0);
@@ -1965,7 +1964,6 @@
             // 
             // label43
             // 
-            label43.AutoSize = true;
             label43.Font = new Font("Segoe UI", 9F);
             label43.Location = new Point(197, 160);
             label43.Margin = new Padding(6, 0, 6, 0);
@@ -2016,7 +2014,6 @@
             // 
             // label38
             // 
-            label38.AutoSize = true;
             label38.Font = new Font("Segoe UI", 9F);
             label38.Location = new Point(109, 130);
             label38.Margin = new Padding(6, 0, 6, 0);
@@ -2027,7 +2024,6 @@
             // 
             // label39
             // 
-            label39.AutoSize = true;
             label39.Font = new Font("Segoe UI", 9F);
             label39.Location = new Point(99, 103);
             label39.Margin = new Padding(6, 0, 6, 0);
@@ -2070,7 +2066,6 @@
             // 
             // label40
             // 
-            label40.AutoSize = true;
             label40.Font = new Font("Segoe UI", 9F);
             label40.Location = new Point(32, 76);
             label40.Margin = new Padding(6, 0, 6, 0);
@@ -2081,7 +2076,6 @@
             // 
             // label41
             // 
-            label41.AutoSize = true;
             label41.Font = new Font("Segoe UI", 9F);
             label41.Location = new Point(38, 44);
             label41.Margin = new Padding(6, 0, 6, 0);
