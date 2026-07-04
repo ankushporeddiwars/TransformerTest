@@ -466,6 +466,7 @@ namespace Transformer
         }
         private void SetDefaultValues()
         {
+            cmbHvUnit.SelectedIndex = 0;
             _isEditMode = false;
             cmbPONo.Text = "";
             cmbManufacturer.Text = "";
