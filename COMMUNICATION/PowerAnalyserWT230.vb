@@ -270,7 +270,7 @@ Partial Public Class PowerAnalyser
                         CommID = -1
 
                         '--USB Connection--
-                        ConnectionInfo = "C3UH10017E"
+                        ConnectionInfo = If(DTSettings.Rows(0)("MeterSerialNumber") IsNot DBNull.Value, DTSettings.Rows(0)("MeterSerialNumber").ToString().Trim(), "")
                         'Rahul Code for USB Communication
                         encode = New StringBuilder(ConnectionInfo.Length * 2)
                         ret = tmctl.EncodeSerialNumber(encode, ConnectionInfo.Length * 2, ConnectionInfo)
