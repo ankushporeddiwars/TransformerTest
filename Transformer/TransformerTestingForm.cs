@@ -6455,8 +6455,8 @@ namespace Transformer
                 Thread.Sleep(1000);
 
                 //Below Code is commented in VB
-                pa.senddata(":INPUT:SCALING:SFACtor:ALL 1");
-                Thread.Sleep(300);
+                //pa.senddata(":INPUT:SCALING:SFACtor:ALL 1");
+                //Thread.Sleep(1000);
 
                 bool isTotalLoss = transformer.TotalLoss;
                 double currenttrip_U = isTotalLoss ? currenttrip_U50 : currenttrip_U100;
@@ -6660,11 +6660,11 @@ namespace Transformer
                     double PfCorrfactor = (TotalLeadloss / Wavg50) * 100;
                     string raw = Convert.ToString((100 - PfCorrfactor) / 100);
                     string ScaleFactor = raw.Length > 5 ? raw.Substring(0, 5) : raw;
-                    Thread.Sleep(500);
+                    //Thread.Sleep(200);
                     pa.senddata(":INPUT:SCALING:SFACtor:ALL " + ScaleFactor);
-                    Thread.Sleep(500);
+                    Thread.Sleep(100);
                     pa.GetData_wt230();
-                    Thread.Sleep(500);
+                    //Thread.Sleep(1000);
                 }
 
                 // Populate dgvLoadLoss cells from scanner entity
