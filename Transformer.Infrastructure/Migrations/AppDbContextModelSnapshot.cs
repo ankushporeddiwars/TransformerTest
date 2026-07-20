@@ -516,6 +516,33 @@ namespace Transformer.Infrastructure.Migrations
                     b.ToTable("DesignDataEntities");
                 });
 
+            modelBuilder.Entity("Transformer.Domain.Entities.ExportTemplate", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("int");
+
+                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("Id"));
+
+                    b.Property<DateTime>("CreatedDate")
+                        .HasColumnType("datetime2");
+
+                    b.Property<DateTime?>("ModifiedDate")
+                        .HasColumnType("datetime2");
+
+                    b.Property<string>("Name")
+                        .IsRequired()
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<string>("SelectionJson")
+                        .IsRequired()
+                        .HasColumnType("nvarchar(max)");
+
+                    b.HasKey("Id");
+
+                    b.ToTable("ExportTemplates");
+                });
+
             modelBuilder.Entity("Transformer.Domain.Entities.FaultData", b =>
                 {
                     b.Property<int>("Id")

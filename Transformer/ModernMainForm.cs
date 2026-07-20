@@ -128,6 +128,7 @@ namespace Transformer
             y += 40;
 
             SetupSubItem(rowPrintReport, indPrintReport, lblIconPrintReport, "🖨", lblTextPrintReport, "Print Report", bgSidebar, clrItem, fIcon, fItem, y); y += 36;
+            SetupSubItem(rowExportToExcel, indExportToExcel, lblIconExportToExcel, "📤", lblTextExportToExcel, "Export to Excel", bgSidebar, clrItem, fIcon, fItem, y); y += 36;
 
             y += 6;
 
@@ -177,7 +178,7 @@ namespace Transformer
                 pnlGrpHdrUtilities,
                 rowReportHeader, rowUserManagement, rowTrippingSettings, rowDatabaseBackup,
                 pnlGrpHdrReports,
-                rowPrintReport,
+                rowPrintReport, rowExportToExcel,
                 pnlDivider,
                 rowLogout
             });
@@ -406,7 +407,8 @@ namespace Transformer
 
             // REPORTS
             WireRow(rowPrintReport, indPrintReport, lblIconPrintReport, lblTextPrintReport, () => Open(CreateReportSelectionForm()));
-            WireGroupHeader(pnlGrpHdrReports, lblChevronReports, new[] { rowPrintReport });
+            WireRow(rowExportToExcel, indExportToExcel, lblIconExportToExcel, lblTextExportToExcel, () => Open(CreateExportDataForm()));
+            WireGroupHeader(pnlGrpHdrReports, lblChevronReports, new[] { rowPrintReport, rowExportToExcel });
 
             // LOGOUT
             var logoutBg    = Color.FromArgb(15, 23, 42);
@@ -647,6 +649,18 @@ namespace Transformer
                 sp.GetRequiredService<ITemperatureRiseTestRepository>(),
                 _logger,
                 _serviceProvider.GetRequiredService<IServiceScopeFactory>());
+            form.FormClosed += (s, e) => scope.Dispose();
+            return form;
+        }
+
+        private Form CreateExportDataForm()
+        {
+            var scope = _serviceProvider.CreateScope();
+            var sp = scope.ServiceProvider;
+            var form = new ExportDataForm(
+                sp.GetRequiredService<Transformer.Applications.Interfaces.IExportTemplateRepository>(),
+                sp.GetRequiredService<Transformer.Infrastructure.Services.ExcelExportService>(),
+                _logger);
             form.FormClosed += (s, e) => scope.Dispose();
             return form;
         }

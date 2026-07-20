@@ -561,3 +561,60 @@ namespace Transformer.Infrastructure.Repositories
         }
     }
 }
+
+namespace Transformer.Infrastructure.Repositories
+{
+    public class ExportTemplateRepository : IExportTemplateRepository
+    {
+        private readonly AppDbContext _context;
+        private readonly ILogger _logger;
+
+        public ExportTemplateRepository(AppDbContext context, ILogger logger)
+        {
+            _context = context;
+            _logger = logger;
+        }
+
+        public async Task<ExportTemplate> GetByIdAsync(int id)
+        {
+            return await _context.ExportTemplates.FindAsync(id);
+        }
+
+        public async Task<IEnumerable<ExportTemplate>> GetAllAsync()
+        {
+            return await _context.ExportTemplates.OrderBy(x => x.Name).ToListAsync();
+        }
+
+        public async Task<ExportTemplate?> GetByNameAsync(string name)
+        {
+            return await _context.ExportTemplates.FirstOrDefaultAsync(x => x.Name == name);
+        }
+
+        public async Task<ExportTemplate> AddAsync(ExportTemplate template)
+        {
+            _logger.LogInfo($"Adding new export template: {template.Name}");
+            await _context.ExportTemplates.AddAsync(template);
+            await _context.SaveChangesAsync();
+            return template;
+        }
+
+        public async Task UpdateAsync(ExportTemplate template)
+        {
+            _logger.LogInfo($"Updating export template: {template.Name}");
+            template.ModifiedDate = DateTime.Now;
+            _context.ExportTemplates.Update(template);
+            await _context.SaveChangesAsync();
+        }
+
+        public async Task DeleteAsync(int id)
+        {
+            _logger.LogInfo($"Deleting export template with ID: {id}");
+            var template = await GetByIdAsync(id);
+            if (template != null)
+            {
+                _context.ExportTemplates.Remove(template);
+                await _context.SaveChangesAsync();
+            }
+        }
+    }
+}

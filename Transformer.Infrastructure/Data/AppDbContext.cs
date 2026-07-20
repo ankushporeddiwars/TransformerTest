@@ -23,6 +23,7 @@ namespace Transformer.Infrastructure.Data
         public DbSet<MasterData> MasterData { get; set; }
         public DbSet<Lot> Lots { get; set; }
         public DbSet<LotTransformer> LotTransformers { get; set; }
+        public DbSet<ExportTemplate> ExportTemplates { get; set; }
         
         // Test Entities
         public DbSet<WindingResistanceTest> WindingResistanceTests { get; set; }

@@ -86,4 +86,14 @@ namespace Transformer.Applications.Interfaces
         Task<TblChanel?> GetByTestAsync(string? test);
         Task UpsertByTestAsync(TblChanel channel);
     }
+
+    public interface IExportTemplateRepository
+    {
+        Task<ExportTemplate> GetByIdAsync(int id);
+        Task<IEnumerable<ExportTemplate>> GetAllAsync();
+        Task<ExportTemplate?> GetByNameAsync(string name);
+        Task<ExportTemplate> AddAsync(ExportTemplate template);
+        Task UpdateAsync(ExportTemplate template);
+        Task DeleteAsync(int id);
+    }
 }

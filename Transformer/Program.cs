@@ -21,13 +21,13 @@ namespace Transformer
             var services = new ServiceCollection();
 
             services.AddDbContext<AppDbContext>(options =>
-options.UseSqlServer("Server=NTL-PC138\\SQLEXPRESS;Database=TransformerDB;User Id=sa;Password=Bhopal@2026;TrustServerCertificate=True;MultipleActiveResultSets=True",
+options.UseSqlServer("Server=HP;Database=TransformerDB;User Id=sa;Password=Ankush1993;TrustServerCertificate=True;MultipleActiveResultSets=True",
     sql => sql.CommandTimeout(120))
        .ConfigureWarnings(w => w.Ignore(RelationalEventId.PendingModelChangesWarning)));
 
 
             services.AddDbContextFactory<AppDbContext>(options =>
-    options.UseSqlServer("Server=NTL-PC138\\SQLEXPRESS;Database=TransformerDB;User Id=sa;Password=Bhopal@2026;TrustServerCertificate=True;MultipleActiveResultSets=True",
+    options.UseSqlServer("Server=HP;Database=TransformerDB;User Id=sa;Password=Ankush1993;TrustServerCertificate=True;MultipleActiveResultSets=True",
         sql => sql.CommandTimeout(120))
            .ConfigureWarnings(w => w.Ignore(RelationalEventId.PendingModelChangesWarning)));
 
@@ -64,6 +64,8 @@ options.UseSqlServer("Server=NTL-PC138\\SQLEXPRESS;Database=TransformerDB;User I
             services.AddScoped<ITblChanelRepository, TblChanelRepository>();
             services.AddScoped<ITrtHeaderRepository, TrtHeaderRepository>();
             services.AddScoped<ITempTrtReportRepository, TempTrtReportRepository>();
+            services.AddScoped<IExportTemplateRepository, ExportTemplateRepository>();
+            services.AddScoped<Transformer.Infrastructure.Services.ExcelExportService>();
             // Services
             services.AddScoped<AuthService>();
             services.AddScoped<TransformerService>();

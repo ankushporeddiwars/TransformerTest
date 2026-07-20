@@ -102,6 +102,10 @@ namespace Transformer
             lblIconPrintReport = new Label();
             lblTextPrintReport = new Label();
             indPrintReport = new Panel();
+            rowExportToExcel = new Panel();
+            lblIconExportToExcel = new Label();
+            lblTextExportToExcel = new Label();
+            indExportToExcel = new Panel();
             pnlDivider = new Panel();
             rowLogout = new Panel();
             lblIconLogout = new Label();
@@ -767,14 +771,42 @@ namespace Transformer
             lblTextPrintReport.Name = "lblTextPrintReport";
             lblTextPrintReport.Size = new Size(100, 23);
             lblTextPrintReport.TabIndex = 0;
-            // 
+            //
             // indPrintReport
-            // 
+            //
             indPrintReport.Location = new Point(0, 0);
             indPrintReport.Name = "indPrintReport";
             indPrintReport.Size = new Size(200, 100);
             indPrintReport.TabIndex = 0;
-            // 
+            //
+            // rowExportToExcel
+            //
+            rowExportToExcel.Location = new Point(0, 0);
+            rowExportToExcel.Name = "rowExportToExcel";
+            rowExportToExcel.Size = new Size(200, 100);
+            rowExportToExcel.TabIndex = 0;
+            //
+            // lblIconExportToExcel
+            //
+            lblIconExportToExcel.Location = new Point(0, 0);
+            lblIconExportToExcel.Name = "lblIconExportToExcel";
+            lblIconExportToExcel.Size = new Size(100, 23);
+            lblIconExportToExcel.TabIndex = 0;
+            //
+            // lblTextExportToExcel
+            //
+            lblTextExportToExcel.Location = new Point(0, 0);
+            lblTextExportToExcel.Name = "lblTextExportToExcel";
+            lblTextExportToExcel.Size = new Size(100, 23);
+            lblTextExportToExcel.TabIndex = 0;
+            //
+            // indExportToExcel
+            //
+            indExportToExcel.Location = new Point(0, 0);
+            indExportToExcel.Name = "indExportToExcel";
+            indExportToExcel.Size = new Size(200, 100);
+            indExportToExcel.TabIndex = 0;
+            //
             // pnlDivider
             // 
             pnlDivider.Location = new Point(0, 0);
@@ -877,6 +909,8 @@ namespace Transformer
         private Label lblGrpIconReports, lblGrpTitleReports, lblChevronReports;
         private Panel rowPrintReport, indPrintReport;
         private Label lblIconPrintReport, lblTextPrintReport;
+        private Panel rowExportToExcel, indExportToExcel;
+        private Label lblIconExportToExcel, lblTextExportToExcel;
 
         // Divider + Logout
         private Panel pnlDivider;
