@@ -21,13 +21,13 @@ namespace Transformer
             var services = new ServiceCollection();
 
             services.AddDbContext<AppDbContext>(options =>
-options.UseSqlServer("Server=HP;Database=TransformerDB;User Id=sa;Password=Ankush1993;TrustServerCertificate=True;MultipleActiveResultSets=True",
+options.UseSqlServer("Server=190.100.100.4,1435;Database=TransformerDB;User Id=sa;Password=Bhopal@2026;TrustServerCertificate=True;MultipleActiveResultSets=True",
     sql => sql.CommandTimeout(120))
        .ConfigureWarnings(w => w.Ignore(RelationalEventId.PendingModelChangesWarning)));
 
 
             services.AddDbContextFactory<AppDbContext>(options =>
-    options.UseSqlServer("Server=HP;Database=TransformerDB;User Id=sa;Password=Ankush1993;TrustServerCertificate=True;MultipleActiveResultSets=True",
+    options.UseSqlServer("Server=190.100.100.4,1435;Database=TransformerDB;User Id=sa;Password=Bhopal@2026;TrustServerCertificate=True;MultipleActiveResultSets=True",
         sql => sql.CommandTimeout(120))
            .ConfigureWarnings(w => w.Ignore(RelationalEventId.PendingModelChangesWarning)));
 
