@@ -4,6 +4,7 @@ Imports System.Data.SqlClient
 Imports System.Text
 Imports Microsoft.Data.SqlClient
 Imports System.Data
+Imports System.Configuration
 
 Partial Public Class PowerAnalyser
     Dim varadd As Integer
@@ -270,7 +271,11 @@ Partial Public Class PowerAnalyser
                         CommID = -1
 
                         '--USB Connection--
-                        ConnectionInfo = If(DTSettings.Rows(0)("MeterSerialNumber") IsNot DBNull.Value, DTSettings.Rows(0)("MeterSerialNumber").ToString().Trim(), "")
+                        If String.Equals(ConfigurationManager.AppSettings("SystemType"), "TAT", StringComparison.OrdinalIgnoreCase) Then
+                            ConnectionInfo = If(ConfigurationManager.AppSettings("PASerialnumberTAT"), "").Trim()
+                        Else
+                            ConnectionInfo = If(DTSettings.Rows(0)("MeterSerialNumber") IsNot DBNull.Value, DTSettings.Rows(0)("MeterSerialNumber").ToString().Trim(), "")
+                        End If
                         'Rahul Code for USB Communication
                         encode = New StringBuilder(ConnectionInfo.Length * 2)
                         ret = tmctl.EncodeSerialNumber(encode, ConnectionInfo.Length * 2, ConnectionInfo)

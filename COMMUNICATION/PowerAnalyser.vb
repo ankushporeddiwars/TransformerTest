@@ -140,7 +140,11 @@ Public Class PowerAnalyser
                         CommID = -1
                         Console.WriteLine($"Is 64-bit process: {Environment.Is64BitProcess}")
                         '--USB Connection--
-                        ConnectionInfo = If(DTSettings.Rows(0)("MeterSerialNumber") IsNot DBNull.Value, DTSettings.Rows(0)("MeterSerialNumber").ToString().Trim(), "")
+                        If String.Equals(ConfigurationManager.AppSettings("SystemType"), "TAT", StringComparison.OrdinalIgnoreCase) Then
+                            ConnectionInfo = If(ConfigurationManager.AppSettings("PASerialnumberTAT"), "").Trim()
+                        Else
+                            ConnectionInfo = If(DTSettings.Rows(0)("MeterSerialNumber") IsNot DBNull.Value, DTSettings.Rows(0)("MeterSerialNumber").ToString().Trim(), "")
+                        End If
                         'Rahul Code for USB Communication
                         encode = New StringBuilder(ConnectionInfo.Length * 2)
                         ret = tmctl.EncodeSerialNumber(encode, ConnectionInfo.Length * 2, ConnectionInfo)
