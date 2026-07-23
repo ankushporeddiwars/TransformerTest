@@ -14,6 +14,11 @@ namespace Transformer.Utility
             return GetConfig("IsPlcConnected").Equals("Yes", StringComparison.OrdinalIgnoreCase);
         }
 
+        public static bool IsTTP()
+        {
+            return GetConfig("SystemType").Equals("TTP", StringComparison.OrdinalIgnoreCase);
+        }
+
         public static void BindComboBox<T>(ComboBox comboBox, IList<T> data, string displayMember, string valueMember)
         {
             //if (addDefaultItem)

@@ -676,6 +676,20 @@ namespace Transformer
                 DisableRow(rowTrippingSettings);
                 DisableRow(rowDatabaseBackup);
             }
+
+            if (Transformer.Utility.UtilityClass.IsTTP())
+            {
+                DisableRow(rowNewTransformer);
+                DisableRow(rowViewTransformer);
+                DisableRow(rowTestTransformer);
+                DisableRow(rowDesignData);
+                DisableRow(rowUserManagement);
+                DisableRow(rowTrippingSettings);
+            }
+            else
+            {
+                DisableRow(rowTempRise);
+            }
         }
 
         private void DisableRow(Panel row)
