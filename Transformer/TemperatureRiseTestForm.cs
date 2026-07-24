@@ -6357,7 +6357,7 @@ namespace Transformer
                     // Restore saved winding/phase/dry selections and load grid data
                     await RestoreTab2SelectionAsync();
 
-                    if (cmbWinding.Items.Count == 0)
+                    if (string.IsNullOrWhiteSpace(cmbWinding.Text))
                     {
                         MessageBox.Show("Please Shut down first.");
                         SSTab1.SelectTab(0);
@@ -6372,7 +6372,7 @@ namespace Transformer
                     // Tab 3 calculation exactly as if the user had come through Tab 2.
                     btnPrint3.Enabled = true;
                     await RestoreTab2SelectionAsync();
-                    if (cmbWinding.Items.Count == 0)
+                    if (string.IsNullOrWhiteSpace(cmbWinding.Text))
                     {
                         MessageBox.Show("Please Shut down first.");
                         SSTab1.SelectTab(0);
@@ -8910,7 +8910,6 @@ namespace Transformer
             if (string.IsNullOrWhiteSpace(serialNo)) return;
 
             var first = await _temperatureRiseTestRepository.GetFirstSavedCoolCurveAsync(mainId, lotId, serialNo);
-            if (first == null) return;
 
             _boolFormLoad = false;
             try
@@ -8931,18 +8930,32 @@ namespace Transformer
                 cmbPhase.Items.Add("2");
                 cmbPhase.Items.Add("3");
 
-                if (!string.IsNullOrWhiteSpace(first.CoolC))
+                // Prefer the winding saved against the cool-curve; if none was saved yet
+                // (e.g. shutdown was done but Tab 2 was never saved), fall back to the
+                // winding already recorded on the shutdown/header record so existing data
+                // still restores correctly.
+                string? savedWinding = first?.CoolC;
+                if (string.IsNullOrWhiteSpace(savedWinding))
+                {
+                    var tests = await _temperatureRiseTestRepository.GetByKeyAsync(mainId, lotId, serialNo);
+                    string testKey = cmbKey.Text.Trim();
+                    var header = tests.FirstOrDefault(x => string.Equals(x.TestKey, testKey, StringComparison.OrdinalIgnoreCase))
+                                 ?? tests.FirstOrDefault(x => !string.IsNullOrWhiteSpace(x.SelectedWinding));
+                    savedWinding = header?.SelectedWinding;
+                }
+
+                if (!string.IsNullOrWhiteSpace(savedWinding))
                 {
                     var windMatch = cmbWinding.Items.Cast<object>()
                         .FirstOrDefault(i => string.Equals(
-                            cmbWinding.GetItemText(i), first.CoolC, StringComparison.OrdinalIgnoreCase));
+                            cmbWinding.GetItemText(i), savedWinding, StringComparison.OrdinalIgnoreCase));
                     if (windMatch != null)
                         cmbWinding.SelectedItem = windMatch;
                     else if (cmbWinding.Items.Count > 0)
                         cmbWinding.SelectedIndex = 0;
                 }
 
-                if (!string.IsNullOrWhiteSpace(first.Phase))
+                if (!string.IsNullOrWhiteSpace(first?.Phase))
                 {
                     var phMatch = cmbPhase.Items.Cast<object>()
                         .FirstOrDefault(i => string.Equals(
@@ -8951,7 +8964,7 @@ namespace Transformer
                         cmbPhase.SelectedItem = phMatch;
                 }
 
-                if (!string.IsNullOrWhiteSpace(first.Dry))
+                if (!string.IsNullOrWhiteSpace(first?.Dry))
                     comboBox1.Text = first.Dry;
             }
             finally
@@ -9140,7 +9153,7 @@ namespace Transformer
                         if (!RdoSingleCh.Checked)
                         {
                             string wdg2Unit = CmbUnit.Text;
-                            resistance1 = ParseXwrmReadingWithTargetUnit(RES.ResistanceCH2, wdg2Unit);
+                            resistance1 = ParseXwrmReadingWithTargetUnit(RES.ResistanceCH2, _windingLvUnit);
                         }
                     }
                 }
