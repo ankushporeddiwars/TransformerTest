@@ -650,7 +650,9 @@ namespace Transformer
                 cmbWinding.Items.Add(wdg1 + "/" + wdg2);
             if (!string.IsNullOrWhiteSpace(wdg1) && !string.IsNullOrWhiteSpace(wdg3))
                 cmbWinding.Items.Add(wdg1 + "/" + wdg3);
-            if (cmbWinding.Items.Count > 0) cmbWinding.SelectedIndex = 0;
+            // No default selection here — cmbWinding must stay unselected until the user
+            // picks a winding or RestoreTab2SelectionAsync() restores a saved one. That empty
+            // state is what the Tab-2/Tab-3 switch guard uses to detect "shutdown not done yet".
 
             // cmbPhase: 1 / 2 / 3 (or just 1 for single-phase)
             cmbPhase.Items.Clear();
@@ -6357,7 +6359,7 @@ namespace Transformer
                     // Restore saved winding/phase/dry selections and load grid data
                     await RestoreTab2SelectionAsync();
 
-                    if (cmbWinding.Items.Count == 0)
+                    if (cmbWinding.SelectedIndex == -1)
                     {
                         MessageBox.Show("Please Shut down first.");
                         SSTab1.SelectTab(0);
@@ -6372,7 +6374,7 @@ namespace Transformer
                     // Tab 3 calculation exactly as if the user had come through Tab 2.
                     btnPrint3.Enabled = true;
                     await RestoreTab2SelectionAsync();
-                    if (cmbWinding.Items.Count == 0)
+                    if (cmbWinding.SelectedIndex == -1)
                     {
                         MessageBox.Show("Please Shut down first.");
                         SSTab1.SelectTab(0);
@@ -8910,7 +8912,6 @@ namespace Transformer
             if (string.IsNullOrWhiteSpace(serialNo)) return;
 
             var first = await _temperatureRiseTestRepository.GetFirstSavedCoolCurveAsync(mainId, lotId, serialNo);
-            if (first == null) return;
 
             _boolFormLoad = false;
             try
@@ -8931,18 +8932,27 @@ namespace Transformer
                 cmbPhase.Items.Add("2");
                 cmbPhase.Items.Add("3");
 
-                if (!string.IsNullOrWhiteSpace(first.CoolC))
+                // Prefer the winding saved against the cool-curve; if none was saved yet
+                // (e.g. shutdown was done but Tab 2 was never saved), fall back to the
+                // winding already recorded on the shutdown/header record so existing data
+                // still restores correctly.
+                string? savedWinding = first?.CoolC;
+                if (string.IsNullOrWhiteSpace(savedWinding))
+                    savedWinding = await GetSavedHeaderWindingAsync(mainId, lotId, serialNo);
+
+                if (!string.IsNullOrWhiteSpace(savedWinding))
                 {
+                    // Only select when the saved winding actually matches an item — otherwise
+                    // leave cmbWinding unselected rather than defaulting to index 0, so a
+                    // mismatch doesn't masquerade as "shutdown already done".
                     var windMatch = cmbWinding.Items.Cast<object>()
                         .FirstOrDefault(i => string.Equals(
-                            cmbWinding.GetItemText(i), first.CoolC, StringComparison.OrdinalIgnoreCase));
+                            cmbWinding.GetItemText(i), savedWinding, StringComparison.OrdinalIgnoreCase));
                     if (windMatch != null)
                         cmbWinding.SelectedItem = windMatch;
-                    else if (cmbWinding.Items.Count > 0)
-                        cmbWinding.SelectedIndex = 0;
                 }
 
-                if (!string.IsNullOrWhiteSpace(first.Phase))
+                if (!string.IsNullOrWhiteSpace(first?.Phase))
                 {
                     var phMatch = cmbPhase.Items.Cast<object>()
                         .FirstOrDefault(i => string.Equals(
@@ -8951,7 +8961,7 @@ namespace Transformer
                         cmbPhase.SelectedItem = phMatch;
                 }
 
-                if (!string.IsNullOrWhiteSpace(first.Dry))
+                if (!string.IsNullOrWhiteSpace(first?.Dry))
                     comboBox1.Text = first.Dry;
             }
             finally
@@ -8964,6 +8974,18 @@ namespace Transformer
             InitializeDgTrt2ColumnHeaders();
             await LoadTab2DataAsync();
         }
+
+        // Looks up the winding saved on the shutdown/header record for the current test key
+        // (falls back to any record with a saved winding if the current key has none yet).
+        private async Task<string?> GetSavedHeaderWindingAsync(int mainId, int lotId, string serialNo)
+        {
+            var tests = await _temperatureRiseTestRepository.GetByKeyAsync(mainId, lotId, serialNo);
+            string testKey = cmbKey.Text.Trim();
+            var header = tests.FirstOrDefault(x => string.Equals(x.TestKey, testKey, StringComparison.OrdinalIgnoreCase))
+                         ?? tests.FirstOrDefault(x => !string.IsNullOrWhiteSpace(x.SelectedWinding));
+            return header?.SelectedWinding;
+        }
+
         private async Task LoadTab2DataAsync()
         {
             await LoadTab2DataCoreAsync();
@@ -9140,7 +9162,7 @@ namespace Transformer
                         if (!RdoSingleCh.Checked)
                         {
                             string wdg2Unit = CmbUnit.Text;
-                            resistance1 = ParseXwrmReadingWithTargetUnit(RES.ResistanceCH2, wdg2Unit);
+                            resistance1 = ParseXwrmReadingWithTargetUnit(RES.ResistanceCH2, _windingLvUnit);
                         }
                     }
                 }
