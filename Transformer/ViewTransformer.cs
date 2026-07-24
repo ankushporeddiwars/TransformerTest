@@ -364,9 +364,9 @@ namespace Transformer
                 try { _currentBulkDetail = await _transformerService.GetBulkMainDetailAsync(_currentTransformer.Id, _currentSerialNumber); }
                 catch { _currentBulkDetail = null; }
 
+                ClearFormFields();
                 await ResolveWindingDescriptionsAsync(testData);
 
-                ClearFormFields();
                 PopulateFormFields(_currentTransformer);
                 PopulateGrids(testData, _currentBulkDetail);
             }
@@ -444,6 +444,8 @@ namespace Transformer
             txtNoLoadLossPTR.Text        = _nlPtrStr;
             txtNoLoadLossCTR.Text        = _nlCtrStr;
             txtNoLoadLossFrequency.Text  = transformer.Frequency.ToString();
+            txtLoadLossPTR.Text          = _llPtrStr;
+            txtLoadLossCTR.Text          = _llCtrStr;
             txtInducedPTR.Text           = _iovPtrStr;
             txtInducedCTR.Text           = _iovCtrStr;
             txtInducedOverVoltage.Text   = transformer.Notes                     ?? "";
@@ -500,22 +502,46 @@ namespace Transformer
             }
             ApplyRowStyle(dgvNoLoadLoss);
 
-            // Load Loss — 1 row normally, 2 rows when TotalLoss is true
-            var llTests = testData.LoadLossTests?.OrderBy(l => l.Percentage50_100).ToList();
-            var ll = llTests?.FirstOrDefault();
-            if (ll != null)
-            {
-                _llId = ll.Id;
-                dgvLoadLoss.Rows.Clear();
-                dgvLoadLoss.Rows.Add(ll.Tap, ll.Temprature, ll.V, ll.I1, ll.I2, ll.I3, ll.W1, ll.W2, ll.W3);
+            // Load Loss — row 0 = 50% (only when TotalLoss is true), last row = 100%
+            var llTests    = testData.LoadLossTests?.OrderBy(l => l.Percentage50_100).ToList();
+            bool wantsBoth = _currentTransformer?.TotalLoss == true;
+            var ll50       = llTests?.FirstOrDefault(l => l.Percentage50_100 == 0);
+            var ll100      = wantsBoth ? llTests?.FirstOrDefault(l => l.Percentage50_100 == 1) : ll50;
 
-                if (_currentTransformer?.TotalLoss == true && llTests.Count >= 2)
+            dgvLoadLoss.Rows.Clear();
+
+            if (wantsBoth)
+            {
+                if (ll50 != null)
                 {
-                    var ll2 = llTests[1];
-                    _llId2 = ll2.Id;
-                    dgvLoadLoss.Rows.Add(ll2.Tap, ll2.Temprature, ll2.V, ll2.I1, ll2.I2, ll2.I3, ll2.W1, ll2.W2, ll2.W3);
+                    _llId = ll50.Id;
+                    dgvLoadLoss.Rows.Add(ll50.Tap, ll50.Temprature, ll50.V, ll50.I1, ll50.I2, ll50.I3, ll50.W1, ll50.W2, ll50.W3);
+                }
+                else
+                {
+                    dgvLoadLoss.Rows.Add();
+                }
+
+                if (ll100 != null)
+                {
+                    _llId2 = ll100.Id;
+                    dgvLoadLoss.Rows.Add(ll100.Tap, ll100.Temprature, ll100.V, ll100.I1, ll100.I2, ll100.I3, ll100.W1, ll100.W2, ll100.W3);
+                }
+                else
+                {
+                    dgvLoadLoss.Rows.Add();
                 }
             }
+            else if (ll100 != null)
+            {
+                _llId = ll100.Id;
+                dgvLoadLoss.Rows.Add(ll100.Tap, ll100.Temprature, ll100.V, ll100.I1, ll100.I2, ll100.I3, ll100.W1, ll100.W2, ll100.W3);
+            }
+
+            txtLoadLossPTR.Text = _llPtrStr;
+            txtLoadLossCTR.Text = _llCtrStr;
+
+            SetLoadLossRowLabels(wantsBoth);
             ApplyRowStyle(dgvLoadLoss);
 
             // High Voltage
@@ -576,8 +602,25 @@ namespace Transformer
             {
                 dgvLoadLoss.Rows.Add();
                 if (_currentTransformer?.TotalLoss == true) dgvLoadLoss.Rows.Add();
+                SetLoadLossRowLabels(_currentTransformer?.TotalLoss == true);
                 ApplyRowStyle(dgvLoadLoss);
             }
+        }
+
+        private void SetLoadLossRowLabels(bool wantsBoth)
+        {
+            if (wantsBoth)
+            {
+                lbl50.Text  = "50%";
+                lbl100.Text = "100%";
+            }
+            else
+            {
+                lbl50.Text  = "100%";
+                lbl100.Text = "";
+            }
+            lbl50.Visible  = true;
+            lbl100.Visible = true;
         }
 
         private void InitializeDataGridViews()
@@ -929,6 +972,8 @@ namespace Transformer
             txtNoLoadLossPTR.Clear();
             txtNoLoadLossCTR.Clear();
             txtNoLoadLossFrequency.Clear();
+            txtLoadLossPTR.Clear();
+            txtLoadLossCTR.Clear();
             txtInducedPTR.Clear();
             txtInducedCTR.Clear();
             txtInducedOverVoltage.Clear();
@@ -993,6 +1038,8 @@ namespace Transformer
             txtNoLoadLossPTR.Enabled        = editMode;
             txtNoLoadLossCTR.Enabled        = editMode;
             txtNoLoadLossFrequency.Enabled  = editMode;
+            txtLoadLossPTR.Enabled          = editMode;
+            txtLoadLossCTR.Enabled          = editMode;
             txtInducedPTR.Enabled           = editMode;
             txtInducedCTR.Enabled           = editMode;
             txtInducedOverVoltage.Enabled   = editMode;
