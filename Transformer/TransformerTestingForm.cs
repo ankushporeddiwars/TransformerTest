@@ -753,11 +753,22 @@ namespace Transformer
                 }
                 // Delay so a ListBox click can register before we hide.
                 // Arrow-button click sets _suppressManufacturerHide to prevent racing hide.
-                Task.Delay(200).ContinueWith(_ => Invoke(() =>
+                Task.Delay(200).ContinueWith(_ =>
                 {
-                    if (_suppressManufacturerHide) { _suppressManufacturerHide = false; return; }
-                    HideManufacturerPanel();
-                }));
+                    // The form may have been closed/disposed (e.g. user navigated away)
+                    // while this delay was pending, in which case Invoke would throw.
+                    if (IsDisposed || !IsHandleCreated) return;
+                    try
+                    {
+                        Invoke(() =>
+                        {
+                            if (_suppressManufacturerHide) { _suppressManufacturerHide = false; return; }
+                            HideManufacturerPanel();
+                        });
+                    }
+                    catch (ObjectDisposedException) { }
+                    catch (InvalidOperationException) { }
+                });
             };
 
             txtManufacturer.TextChanged += TxtManufacturer_TextChanged;
@@ -2739,6 +2750,11 @@ namespace Transformer
                     Phase_hv = phaseValue;
                 }
                 cmbLotNo.SelectedIndexChanged += cmbLotNo_SelectedIndexChanged;
+
+                // DataSource binding above auto-selects the first lot, but since the handler
+                // was detached at that point, the slider lists never got populated for it.
+                if (cmbLotNo.SelectedIndex >= 0)
+                    cmbLotNo_SelectedIndexChanged(cmbLotNo, EventArgs.Empty);
             }
             catch (Exception ex)
             {
@@ -3636,6 +3652,27 @@ namespace Transformer
             pnlStartLVTest.Visible = false;
             setLVGridColumns();
             await LoadLVTestDataAsync();
+            try
+            {
+                var transformer = await _transformerService.GetByIdAsync(GlobalState.BulkMainID);
+                if (transformer != null)
+                {
+                    if (transformer.HvtoE.HasValue && transformer.HvtoE.Value != 0)
+                        LblHV_E_Volt.Text = await DbScopeAsync(sp =>
+                            (sp?.GetRequiredService<MasterDataService>() ?? _masterDataService).GetMasterValueById(transformer.HvtoE.Value));
+
+                    if (transformer.LVtoE.HasValue && transformer.LVtoE.Value != 0)
+                        LblLV_E_Volt.Text = await DbScopeAsync(sp =>
+                            (sp?.GetRequiredService<MasterDataService>() ?? _masterDataService).GetMasterValueById(transformer.LVtoE.Value));
+
+                    if (transformer.HVtoLV.HasValue && transformer.HVtoLV.Value != 0)
+                        LblHV_LV_Volt.Text = await DbScopeAsync(sp =>
+                            (sp?.GetRequiredService<MasterDataService>() ?? _masterDataService).GetMasterValueById(transformer.HVtoLV.Value));
+                }
+            }
+            catch (Exception ex) { }
+
+
             if (ChkVector.Checked)
             {
                 if (dgvVoltageRatio.Rows.Count == 0)
