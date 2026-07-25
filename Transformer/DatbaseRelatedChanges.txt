@@ -140,3 +140,161 @@ IF NOT EXISTS (
     WHERE MigrationId = '20260601120000_AddTrtSelectedPhaseWinding')
     INSERT INTO __EFMigrationsHistory (MigrationId, ProductVersion)
     VALUES ('20260601120000_AddTrtSelectedPhaseWinding', '8.0.0');
+
+    -==================================24 July 2026======================================================
+   --Total Loss Formula changes(@TL75_100)
+   
+   USE [TransformerDB]
+GO
+/****** Object:  UserDefinedFunction [dbo].[LL_NLL_PassFail_TAT]    Script Date: 24-07-2026 15:34:26 ******/
+SET ANSI_NULLS ON
+GO
+SET QUOTED_IDENTIFIER ON
+GO
+ALTER FUNCTION [dbo].[LL_NLL_PassFail_TAT] (
+	@mainid INT
+	,@srno VARCHAR(50)
+	)
+RETURNS @LL_NLL_PassFail_TAT TABLE (
+    TLGuar_50 DECIMAL(18, 4),
+    TLGuar_100 DECIMAL(18, 4),
+    LLGuarImpTol DECIMAL(18, 4),
+    Zguar100_Plus DECIMAL(18, 4),
+    Zguar100_Minus DECIMAL(18, 4),
+    Zguar50 DECIMAL(18, 4),
+    Zguar100 DECIMAL(18, 4),
+    Nl_Pc DECIMAL(18, 4),
+    LL75_50 DECIMAL(18, 4),
+    LL75_100 DECIMAL(18, 4),
+    TL75_50 DECIMAL(18, 4),
+    TL75_100 DECIMAL(18, 4),
+    Z75_50 DECIMAL(18, 4),
+    Z75_100 DECIMAL(18, 4),
+    TfCondition NVARCHAR(50),
+    StarRating NVARCHAR(50),    
+    nTAP DECIMAL(18, 2) 
+)
+AS
+BEGIN
+	DECLARE @TLGuar_50 FLOAT
+		,@TLGuar_100 FLOAT
+		,@LLGuarImpTol FLOAT
+		,@Zguar100_Plus FLOAT
+		,@Zguar100_Minus FLOAT
+		,@Zguar50 FLOAT
+		,@Zguar100 FLOAT
+		,@Nl_Pc FLOAT
+		,@Nl_Freq FLOAT
+		,@LL75_50 FLOAT
+		,@LL75_100 FLOAT
+		,@TL75_50 FLOAT
+		,@TL75_100 FLOAT
+		,@Z75_50 FLOAT
+		,@Z75_100 FLOAT
+		,@total_loss FLOAT
+		,@TfCondition VARCHAR(50)
+		,@StarRating VARCHAR(50)
+		,@nTAP FLOAT
+
+	SELECT @TLGuar_50 = GuaranteedLoadLoss50 --Now temperary kept same as 100%
+		,@TLGuar_100 = GuaranteedLoadLoss100
+		,@LLGuarImpTol = TolerenceImpedence
+		,@Zguar100_Plus = GuaranteedImpedence + ((GuaranteedImpedence * @LLGuarImpTol) / 100)
+		,@Zguar100_Minus = GuaranteedImpedence - ((GuaranteedImpedence * @LLGuarImpTol) / 100)
+		,@Zguar50 = GuaranteedImpedence
+		,@Zguar100 = GuaranteedImpedence
+		,@total_loss = TotalLoss ---If getting 1 means with 50% Load Loss
+		,@TfCondition = M.Value
+		,@StarRating = StarRating
+	FROM TransformerTests T
+	Left Join MasterData M ON M.Id =T.Conditions
+	WHERE T.Id = @mainid
+
+	SELECT @nTAP = tapno
+	FROM voltagevariation(@srno)
+	WHERE VolVariation = '0'
+
+	SELECT @Nl_Pc = NLL.PCorr
+		,@Nl_Freq = NLL.Frequency
+	FROM NoLoadLossTests NLL
+	INNER JOIN TransformerTests T ON NLL.TransformerTestId = T.Id
+	WHERE NLL.SerialNumber = @srno
+		AND T.Id = @mainid
+		AND (NLL.TapNo = @nTAP  OR NLL.TapNo IS NULL)
+
+	IF @Nl_Pc = 0
+		IF @Nl_Freq > 0
+			SELECT @Nl_Pc = round(((T.Frequency / NL.Frequency) * NL.Losses), 2)
+			FROM NoLoadLossTests NL
+			INNER JOIN TransformerTests T  ON NL.TransformerTestId = T.Id
+			WHERE NL.SerialNumber = @srno
+				AND T.Id = @mainid
+				AND NL.TapNo = ISNULL(@nTAP,0)
+
+	IF @total_loss = 1
+		SELECT @LL75_50 = round(LL2at75, 2)
+			,@Z75_50 = Z75
+		FROM LoadLossTests
+		WHERE SerialNumber = @srno
+			AND TransformerTestId = @mainid
+			AND Percentage50_100 = 0
+			AND (Tap = @nTAP  OR Tap IS NULL)
+	ELSE --50% Load Loss not taken
+		SELECT @LL75_50 = 0
+			,@Z75_50 = 0
+
+	IF @total_loss = 1
+		SELECT @LL75_100 = round(LL2at75, 2)
+			,@Z75_100 = Z75
+		FROM LoadLossTests
+		WHERE SerialNumber = @srno
+			AND TransformerTestId = @mainid
+			AND Percentage50_100 = 1
+			AND (Tap = @nTAP  OR Tap IS NULL)
+	ELSE
+		SELECT @LL75_100 = round(LL2at75, 2)
+			,@Z75_100 = Z75
+		FROM LoadLossTests
+		WHERE SerialNumber = @srno
+			AND TransformerTestId = @mainid
+			AND Percentage50_100 = 1
+			AND (Tap = @nTAP  OR Tap IS NULL)
+
+	IF @total_loss = 1
+		IF @TfCondition = 'New'
+			SELECT @TL75_50 = @Nl_Pc + @LL75_50
+				,@TL75_100 = @Nl_Pc + @LL75_100
+		ELSE ---Added on 20-Nov-2020 for Repaired Transformer
+			SELECT @TL75_50 = @LL75_50
+				,@TL75_100 = @Nl_Pc + @LL75_100
+	ELSE IF @total_loss <> 1
+		IF @TfCondition = 'New'
+			SELECT @TL75_50 = 0
+				,@TL75_100 = @Nl_Pc + @LL75_100
+		ELSE ---Added on 20-Nov-2020 for Repaired Transformer
+			SELECT @TL75_50 = 0
+				,@TL75_100 = @Nl_Pc + @LL75_100
+
+	INSERT INTO @LL_NLL_PassFail_TAT
+	VALUES (
+		@TLGuar_50
+		,@TLGuar_100
+		,@LLGuarImpTol
+		,@Zguar100_Plus
+		,@Zguar100_Minus
+		,@Zguar50
+		,@Zguar100
+		,Round(@Nl_Pc, 2)
+		,Round(@LL75_50, 2)
+		,Round(@LL75_100, 2)
+		,Round(@TL75_50, 2)
+		,Round(@TL75_100, 2)
+		,Round(@Z75_50, 2)
+		,Round(@Z75_100, 2)
+		,@TfCondition
+		,@StarRating
+		,@nTAP
+		)
+
+	RETURN
+END
