@@ -209,6 +209,14 @@ namespace Transformer
         private int index = 0;
         private string SelRV;
         double _designFrequency = 50;
+
+        // Snapshot of every input control's blank/default value, captured once right after
+        // construction (before any Transformer/Lot/Serial data is ever loaded), so that
+        // reselecting Transformer can restore the whole page to that same "first landing"
+        // state instead of leaving the previous transformer's tab/grid data on screen.
+        private readonly Dictionary<Control, object> _initialControlState = new();
+        private readonly List<DataGridView> _resettableGrids = new();
+        private bool _initialStateCaptured;
         #endregion
 
         #region Constructor
@@ -376,6 +384,121 @@ namespace Transformer
 
             // Shutdown winding-select panel
             btnOk.Click += BtnOk_Click;
+
+            CaptureInitialFormState();
+        }
+
+        // Walks every control on the form and remembers its blank/default value.
+        // Must run before any Transformer/Lot/Serial data is loaded (see call in ctor above).
+        private void CaptureInitialFormState()
+        {
+            if (_initialStateCaptured) return;
+            _initialStateCaptured = true;
+            CaptureControlsRecursive(this.Controls);
+        }
+
+        private void CaptureControlsRecursive(Control.ControlCollection controls)
+        {
+            foreach (Control c in controls)
+            {
+                switch (c)
+                {
+                    case System.Windows.Forms.ComboBox cb when cb != cmbTransformer:
+                        _initialControlState[cb] = (cb.DataSource, cb.SelectedIndex, cb.Text);
+                        break;
+                    case TextBoxBase tb:
+                        _initialControlState[tb] = tb.Text;
+                        break;
+                    case CheckBox chk:
+                        _initialControlState[chk] = chk.Checked;
+                        break;
+                    case RadioButton rb:
+                        _initialControlState[rb] = rb.Checked;
+                        break;
+                    case NumericUpDown nud:
+                        _initialControlState[nud] = nud.Value;
+                        break;
+                    case DateTimePicker dtp:
+                        _initialControlState[dtp] = dtp.Value;
+                        break;
+                    case TabControl tc:
+                        _initialControlState[tc] = tc.SelectedIndex;
+                        break;
+                    case DataGridView dgv:
+                        _resettableGrids.Add(dgv);
+                        break;
+                }
+                if (c.HasChildren)
+                    CaptureControlsRecursive(c.Controls);
+            }
+        }
+
+        // Restores every control captured by CaptureInitialFormState() to its blank/default
+        // state. Called when the user reselects Transformer so the page looks like a fresh
+        // load again instead of showing the previous transformer's leftover data while the
+        // user is still picking the new Lot / Serial Number.
+        private void ResetFormToInitialState()
+        {
+            if (!_initialStateCaptured) return;
+
+            try
+            {
+                // _boolFormLoad guards cmbSupply/cmbCooling/cmbShortCircuit/cmbKey/cmbWinding/
+                // cmbPhase's SelectedIndexChanged handlers throughout the file. It starts false
+                // and is only ever set back to true once a full Transformer+Lot+Serial load
+                // actually finishes — it is never reset afterward. So on a second Transformer
+                // selection it is still true, and clearing these combos below would make their
+                // handlers run for real (against the still-stale GlobalState.LotId/SerialNo1),
+                // making the reset look like it "auto loads" data instead of waiting for
+                // Lot/Serial to be picked again. Drop it back to false — the same state it's
+                // in on first landing — so clearing is inert; the new selection's own load
+                // path flips it back to true once it actually finishes.
+                _boolFormLoad = false;
+
+                foreach (var kvp in _initialControlState)
+                {
+                    switch (kvp.Key)
+                    {
+                        case System.Windows.Forms.ComboBox cb:
+                            var (dataSource, selectedIndex, text) = ((object DataSource, int SelectedIndex, string Text))kvp.Value;
+                            if (cb.DataSource != null)
+                                cb.DataSource = dataSource;
+                            if (cb.DataSource == null && cb.Items.Count > 0)
+                                cb.Items.Clear();
+                            if (cb.DataSource == null)
+                            {
+                                cb.SelectedIndex = selectedIndex;
+                                cb.Text = text;
+                            }
+                            break;
+                        case TextBoxBase tb:
+                            tb.Text = (string)kvp.Value;
+                            break;
+                        case CheckBox chk:
+                            chk.Checked = (bool)kvp.Value;
+                            break;
+                        case RadioButton rb:
+                            rb.Checked = (bool)kvp.Value;
+                            break;
+                        case NumericUpDown nud:
+                            nud.Value = (decimal)kvp.Value;
+                            break;
+                        case DateTimePicker dtp:
+                            dtp.Value = (DateTime)kvp.Value;
+                            break;
+                        case TabControl tc:
+                            tc.SelectedIndex = (int)kvp.Value;
+                            break;
+                    }
+                }
+
+                foreach (var dgv in _resettableGrids)
+                    dgv.Rows.Clear();
+            }
+            catch (Exception ex)
+            {
+                _logger.LogError("TemperatureRiseTestForm.ResetFormToInitialState", ex);
+            }
         }
         #endregion
 
@@ -2861,6 +2984,8 @@ namespace Transformer
 
         private async void cmbTransformer_SelectedIndexChanged(object sender, EventArgs e)
         {
+            ResetFormToInitialState();
+
             cmbLot.DataSource = null;
             cmbSerialNumber.DataSource = null;
 
@@ -2873,11 +2998,22 @@ namespace Transformer
                 var lots = (await _lotRepository.GetByMainIdAsync(transformerId))
                     .ToList();
 
-                cmbLot.DataSource = lots;
-                cmbLot.DisplayMember = nameof(Lot.LotName);
-                cmbLot.ValueMember = nameof(Lot.Id);
-                if (cmbLot.Items.Count > 0)
+                // Assigning DataSource auto-selects index 0 (if any items), which would fire
+                // cmbLot_SelectedIndexChanged for real and populate cmbSerialNumber before the
+                // user has manually picked a Lot. Detach while repopulating so only a genuine
+                // user selection can ever trigger it.
+                cmbLot.SelectedIndexChanged -= cmbLot_SelectedIndexChanged;
+                try
+                {
+                    cmbLot.DataSource = lots;
+                    cmbLot.DisplayMember = nameof(Lot.LotName);
+                    cmbLot.ValueMember = nameof(Lot.Id);
                     cmbLot.SelectedIndex = -1;
+                }
+                finally
+                {
+                    cmbLot.SelectedIndexChanged += cmbLot_SelectedIndexChanged;
+                }
             }
             catch (Exception ex)
             {
@@ -2898,10 +3034,21 @@ namespace Transformer
                 var items = (await _lotRepository.GetLotTransformersAsync(lotId))
                     .ToList();
 
-                cmbSerialNumber.DataSource = items;
-                cmbSerialNumber.DisplayMember = nameof(LotTransformer.SerialNumber);
-                cmbSerialNumber.ValueMember = nameof(LotTransformer.SerialNumber);
-                cmbSerialNumber.SelectedIndex = -1;
+                // Same auto-select-index-0 hazard as cmbLot above: detach while repopulating
+                // so cmbSerialNumber_SelectedIndexChanged (which loads the whole form) can only
+                // run for a Serial Number the user actually picked.
+                cmbSerialNumber.SelectedIndexChanged -= cmbSerialNumber_SelectedIndexChanged;
+                try
+                {
+                    cmbSerialNumber.DataSource = items;
+                    cmbSerialNumber.DisplayMember = nameof(LotTransformer.SerialNumber);
+                    cmbSerialNumber.ValueMember = nameof(LotTransformer.SerialNumber);
+                    cmbSerialNumber.SelectedIndex = -1;
+                }
+                finally
+                {
+                    cmbSerialNumber.SelectedIndexChanged += cmbSerialNumber_SelectedIndexChanged;
+                }
             }
             catch (Exception ex)
             {
