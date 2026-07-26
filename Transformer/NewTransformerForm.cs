@@ -1265,8 +1265,8 @@ namespace Transformer
             var match = all.FirstOrDefault(t =>
                 string.Equals(t.PoNumber, cmbPONo.Text, StringComparison.OrdinalIgnoreCase));
 
-            if (match != null)
-                await LoadTransformerAsync(match.Id);
+            //if (match != null)
+            //    await LoadTransformerAsync(match.Id);
         }
 
         private void cmbPONo_TextChanged(object sender, EventArgs e)
