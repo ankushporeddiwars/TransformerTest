@@ -216,7 +216,7 @@ namespace Transformer
                                 {
                                     HVLV_Voltage = Convert.ToDouble(PLCHv.ReadWord("40029")) / 100;
                                     HVLV_leakage = Convert.ToDouble(PLCHv.ReadWord("40028")) / 10 * 10;
-                                    HVSeparate1Text = $"a) {HVLV_Voltage:0.000} kV was applied on {winDescG1} side, keeping {winDescG2} side shorted and earthed for {HVTestTime:0.000} seconds.";
+                                    HVSeparate1Text = $"a) {HVLV_Voltage:0} kV was applied on {winDescG1} side, keeping {winDescG2} side shorted and earthed for {HVTestTime:0} seconds.";
 
                                     if (PLCHv.ReadWord("40109") == "1")
                                     {
@@ -226,7 +226,7 @@ namespace Transformer
                                 }
                                 else
                                 {
-                                    HVSeparate1Text = $"a) {HVLV_Voltage:0.000} kV was applied on {winDescG1} side, keeping {winDescG2} side shorted and earthed for {HVTestTime:0.000} seconds.";
+                                    HVSeparate1Text = $"a) {HVLV_Voltage:0} kV was applied on {winDescG1} side, keeping {winDescG2} side shorted and earthed for {HVTestTime:0} seconds.";
                                 }
                                 SetUIHV(() =>
                                 {
@@ -238,7 +238,7 @@ namespace Transformer
 
                                 if (test_complte1)
                                 {
-                                    HVSeparate1Text = $"a) {hvKv} kV was applied on {winDescG1} side, keeping {winDescG2} side shorted and earthed for {HVTestTime:0.000} seconds.";
+                                    HVSeparate1Text = $"a) {hvKv} kV was applied on {winDescG1} side, keeping {winDescG2} side shorted and earthed for {HVTestTime:0} seconds.";
 
                                     Thread.Sleep(1000);
                                     PLCHv.writeword("40009", 4);
@@ -358,7 +358,7 @@ namespace Transformer
                                 {
                                     HVLV_Voltage = Convert.ToDouble(PLCHv.ReadWord("40029")) / 100;
                                     HVLV_leakage = Convert.ToDouble(PLCHv.ReadWord("40028")) / 10 * 10;
-                                    HVSeparate2Text = $"b) {HVLV_Voltage:0.000} kV was applied on {winDescG2} side, keeping {winDescG1} side shorted and earthed for {HVTestTime:0.000} seconds.";
+                                    HVSeparate2Text = $"b) {HVLV_Voltage:0} kV was applied on {winDescG2} side, keeping {winDescG1} side shorted and earthed for {HVTestTime:0} seconds.";
 
                                     if (PLCHv.ReadWord("40110") == "1")
                                     {
@@ -368,19 +368,19 @@ namespace Transformer
                                 }
                                 else
                                 {
-                                    HVSeparate2Text = $"b) {HVLV_Voltage:0.000} kV was applied on {winDescG2} side, keeping {winDescG1} side shorted and earthed for {HVTestTime:0.000} seconds.";
+                                    HVSeparate2Text = $"b) {HVLV_Voltage:0} kV was applied on {winDescG2} side, keeping {winDescG1} side shorted and earthed for {HVTestTime:0} seconds.";
                                 }
                                 SetUIHV(() =>
                                 {
                                     TxtLV.Visible = true;
-                                    label36.Text = HVLV_Voltage.ToString("0.000");
+                                    label36.Text = HVLV_Voltage.ToString("0");
                                     label37.Text = HVLV_leakage.ToString();
                                     TxtLV.Text = HVSeparate2Text;
                                 });
 
                                 if (test_complte1)
                                 {
-                                    HVSeparate2Text = $"b) {lvKv} kV was applied on {winDescG2} side, keeping {winDescG1} side shorted and earthed for {HVTestTime:0.000} seconds.";
+                                    HVSeparate2Text = $"b) {lvKv} kV was applied on {winDescG2} side, keeping {winDescG1} side shorted and earthed for {HVTestTime:0} seconds.";
 
                                     pass_fail = true;
 
