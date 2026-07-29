@@ -338,3 +338,5 @@ END;
 COMMIT;
 GO
 
+====================================
+Delete From MasterData Where  Id In (112,113)
