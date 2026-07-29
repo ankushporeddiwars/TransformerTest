@@ -489,7 +489,7 @@ namespace Transformer
             //if (cmbPhase.Items.Count > 0) cmbPhase.SelectedIndex = 1;
             //if (cmbWinding.Items.Count > 0) cmbWinding.SelectedIndex = 0;
             //if (cmbwindingPrimary.Items.Count > 0) cmbwindingPrimary.SelectedIndex = 1;
-            //if (cmbwindingSecondary.Items.Count > 0) cmbwindingSecondary.SelectedIndex = 2;
+            if (cmbwindingSecondary.Items.Count > 0) cmbwindingSecondary.SelectedIndex = 2;
             //if (cmbCondition.Items.Count > 0) cmbCondition.SelectedIndex = 0;
             //if (cmbRefStandard.Items.Count > 0) cmbRefStandard.SelectedIndex = 0;
             //if (cmbCoolingType.Items.Count > 0) cmbCoolingType.SelectedIndex = 1;

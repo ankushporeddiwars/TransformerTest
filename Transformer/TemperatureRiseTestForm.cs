@@ -217,6 +217,18 @@ namespace Transformer
         private readonly Dictionary<Control, object> _initialControlState = new();
         private readonly List<DataGridView> _resettableGrids = new();
         private bool _initialStateCaptured;
+
+        // cmbTransformer search dropdown (mirrors TransformerTestingForm.txtManufacturer):
+        // cmbTransformer is a TextBox the user can type into to filter, with a dropdown
+        // button + floating owner-drawn suggestion list, instead of a plain bound ComboBox.
+        private List<TransformerTest> _allTransformersForSearch = new();
+        private TransformerTest _selectedTransformerForSearch;
+        private ListBox lstTransformerSuggest;
+        private Panel pnlTransformerSuggest;
+        private System.Windows.Forms.Button btnTransformerDropdown;
+        private bool _suppressTransformerHide;
+        private int _transformerHoverIndex = -1;
+        private IMessageFilter _transformerOutsideFilter;
         #endregion
 
         #region Constructor
@@ -254,7 +266,7 @@ namespace Transformer
             _logger = logger;
 
             // Transformer / Lot / SerialNumber cascade
-            cmbTransformer.SelectedIndexChanged += cmbTransformer_SelectedIndexChanged;
+            SetupTransformerSearchDropdown();
             cmbLot.SelectedIndexChanged += cmbLot_SelectedIndexChanged;
             cmbSerialNumber.SelectedIndexChanged += cmbSerialNumber_SelectedIndexChanged;
 
@@ -388,6 +400,289 @@ namespace Transformer
             CaptureInitialFormState();
         }
 
+        #region Transformer search dropdown (cmbTransformer)
+
+        private void SetupTransformerSearchDropdown()
+        {
+            // Floating suggestion list — parented to the form so it can overlap sibling controls.
+            lstTransformerSuggest = new ListBox
+            {
+                Visible = false,
+                BorderStyle = BorderStyle.FixedSingle,
+                Font = new Font("Segoe UI", 9F),
+                IntegralHeight = false,
+                DrawMode = DrawMode.OwnerDrawFixed,
+                ItemHeight = 22
+            };
+            lstTransformerSuggest.DrawItem += LstTransformerSuggest_DrawItem;
+            lstTransformerSuggest.MouseMove += (s, e) =>
+            {
+                int idx = lstTransformerSuggest.IndexFromPoint(e.Location);
+                if (idx != _transformerHoverIndex)
+                {
+                    _transformerHoverIndex = idx;
+                    lstTransformerSuggest.Invalidate();
+                }
+            };
+            lstTransformerSuggest.MouseLeave += (s, e) =>
+            {
+                if (_transformerHoverIndex != -1)
+                {
+                    _transformerHoverIndex = -1;
+                    lstTransformerSuggest.Invalidate();
+                }
+            };
+
+            pnlTransformerSuggest = new Panel
+            {
+                Visible = false,
+                BorderStyle = BorderStyle.None,
+                Padding = new Padding(0)
+            };
+            pnlTransformerSuggest.Controls.Add(lstTransformerSuggest);
+            Controls.Add(pnlTransformerSuggest);
+            pnlTransformerSuggest.BringToFront();
+
+            cmbTransformer.Text = "Select One";
+            cmbTransformer.ForeColor = Color.Silver;
+
+            // Dropdown arrow button — sits flush at the right edge of cmbTransformer
+            const int arrowW = 20;
+            cmbTransformer.Width -= arrowW;
+
+            btnTransformerDropdown = new System.Windows.Forms.Button
+            {
+                Text = "▼",
+                Font = new Font("Segoe UI", 7F),
+                Size = new Size(arrowW, cmbTransformer.Height),
+                Location = new Point(cmbTransformer.Right, cmbTransformer.Top),
+                FlatStyle = FlatStyle.Flat,
+                BackColor = Color.FromArgb(240, 240, 240),
+                ForeColor = Color.Black,
+                Cursor = Cursors.Hand,
+                TabStop = false
+            };
+            btnTransformerDropdown.FlatAppearance.BorderColor = Color.FromArgb(172, 172, 172);
+            btnTransformerDropdown.FlatAppearance.BorderSize = 1;
+            cmbTransformer.Parent.Controls.Add(btnTransformerDropdown);
+            btnTransformerDropdown.BringToFront();
+
+            btnTransformerDropdown.Click += (s, e) =>
+            {
+                if (pnlTransformerSuggest.Visible)
+                {
+                    HideTransformerPanel();
+                    return;
+                }
+                // Suppress the Leave-triggered hide that fires just before this Click
+                _suppressTransformerHide = true;
+                ShowAllTransformers();
+                // Detach TextChanged so the Enter-event placeholder-clear doesn't
+                // fire an empty-search and immediately collapse the panel we just opened
+                cmbTransformer.TextChanged -= CmbTransformer_TextChanged;
+                cmbTransformer.Focus();
+                cmbTransformer.TextChanged += CmbTransformer_TextChanged;
+            };
+
+            // Placeholder behaviour
+            cmbTransformer.Enter += (s, e) =>
+            {
+                if (cmbTransformer.Text == "Select One")
+                {
+                    cmbTransformer.Text = "";
+                    cmbTransformer.ForeColor = Color.Black;
+                }
+            };
+
+            cmbTransformer.Leave += (s, e) =>
+            {
+                if (string.IsNullOrWhiteSpace(cmbTransformer.Text))
+                {
+                    cmbTransformer.Text = "Select One";
+                    cmbTransformer.ForeColor = Color.Silver;
+                }
+                // Delay so a ListBox click can register before we hide.
+                // Arrow-button click sets _suppressTransformerHide to prevent racing hide.
+                Task.Delay(200).ContinueWith(_ =>
+                {
+                    // The form may have been closed/disposed (e.g. user navigated away)
+                    // while this delay was pending, in which case Invoke would throw.
+                    if (IsDisposed || !IsHandleCreated) return;
+                    try
+                    {
+                        Invoke(() =>
+                        {
+                            if (_suppressTransformerHide) { _suppressTransformerHide = false; return; }
+                            HideTransformerPanel();
+                        });
+                    }
+                    catch (ObjectDisposedException) { }
+                    catch (InvalidOperationException) { }
+                });
+            };
+
+            cmbTransformer.TextChanged += CmbTransformer_TextChanged;
+            cmbTransformer.KeyDown += CmbTransformer_KeyDown;
+            lstTransformerSuggest.MouseDown += LstTransformerSuggest_MouseDown;
+            lstTransformerSuggest.KeyDown += (s, e) =>
+            {
+                if (e.KeyCode == Keys.Enter && lstTransformerSuggest.SelectedItem is TransformerTest t)
+                    SelectTransformer(t);
+            };
+        }
+
+        private void ShowAllTransformers()
+        {
+            if (_allTransformersForSearch.Count == 0) return;
+
+            lstTransformerSuggest.DataSource = null;
+            lstTransformerSuggest.DataSource = _allTransformersForSearch;
+            lstTransformerSuggest.DisplayMember = nameof(TransformerTest.Make);
+            lstTransformerSuggest.ValueMember = nameof(TransformerTest.Id);
+
+            // Pre-select the currently chosen item so the user sees where they are
+            if (_selectedTransformerForSearch != null)
+            {
+                var match = _allTransformersForSearch.FirstOrDefault(t => t.Id == _selectedTransformerForSearch.Id);
+                if (match != null) lstTransformerSuggest.SelectedItem = match;
+            }
+
+            PositionAndShowTransformerSuggestPanel(_allTransformersForSearch.Count);
+        }
+
+        private void CmbTransformer_TextChanged(object sender, EventArgs e)
+        {
+            string search = cmbTransformer.Text.Trim();
+
+            if (string.IsNullOrEmpty(search) || _allTransformersForSearch.Count == 0)
+            {
+                HideTransformerPanel();
+                return;
+            }
+
+            var filtered = _allTransformersForSearch
+                .Where(t => t.Make != null && t.Make.IndexOf(search, StringComparison.OrdinalIgnoreCase) >= 0)
+                .ToList();
+
+            if (filtered.Count == 0)
+            {
+                HideTransformerPanel();
+                return;
+            }
+
+            lstTransformerSuggest.DataSource = null;
+            lstTransformerSuggest.DataSource = filtered;
+            lstTransformerSuggest.DisplayMember = nameof(TransformerTest.Make);
+            lstTransformerSuggest.ValueMember = nameof(TransformerTest.Id);
+
+            PositionAndShowTransformerSuggestPanel(filtered.Count);
+        }
+
+        private void HideTransformerPanel()
+        {
+            pnlTransformerSuggest.Visible = false;
+            lstTransformerSuggest.Visible = false;
+            if (_transformerOutsideFilter != null)
+            {
+                Application.RemoveMessageFilter(_transformerOutsideFilter);
+                _transformerOutsideFilter = null;
+            }
+        }
+
+        private void PositionAndShowTransformerSuggestPanel(int itemCount)
+        {
+            // Full width = TextBox + arrow button so list aligns with the combined control
+            int totalWidth = cmbTransformer.Width + (btnTransformerDropdown?.Width ?? 0);
+
+            Point screenPos = cmbTransformer.PointToScreen(Point.Empty);
+            Point formPos = PointToClient(screenPos);
+
+            int dropHeight = Math.Min(itemCount * (lstTransformerSuggest.ItemHeight + 2) + 4, 200);
+            lstTransformerSuggest.Size = new Size(totalWidth, dropHeight);
+            pnlTransformerSuggest.Size = lstTransformerSuggest.Size;
+            pnlTransformerSuggest.Location = new Point(formPos.X, formPos.Y + cmbTransformer.Height);
+            lstTransformerSuggest.Location = Point.Empty;
+
+            pnlTransformerSuggest.Visible = true;
+            lstTransformerSuggest.Visible = true;
+            pnlTransformerSuggest.BringToFront();
+
+            // Install a global message filter so any click outside the dropdown hides it
+            if (_transformerOutsideFilter == null)
+            {
+                _transformerOutsideFilter = new ManufacturerOutsideClickFilter(
+                    hidePanel: HideTransformerPanel,
+                    inside: pt =>
+                        cmbTransformer.RectangleToScreen(cmbTransformer.ClientRectangle).Contains(pt) ||
+                        btnTransformerDropdown.RectangleToScreen(btnTransformerDropdown.ClientRectangle).Contains(pt) ||
+                        pnlTransformerSuggest.RectangleToScreen(pnlTransformerSuggest.ClientRectangle).Contains(pt)
+                );
+                Application.AddMessageFilter(_transformerOutsideFilter);
+            }
+        }
+
+        private void CmbTransformer_KeyDown(object sender, KeyEventArgs e)
+        {
+            if (!lstTransformerSuggest.Visible) return;
+
+            if (e.KeyCode == Keys.Down)
+            {
+                lstTransformerSuggest.Focus();
+                if (lstTransformerSuggest.Items.Count > 0)
+                    lstTransformerSuggest.SelectedIndex = 0;
+                e.Handled = true;
+            }
+            else if (e.KeyCode == Keys.Escape)
+            {
+                HideTransformerPanel();
+                e.Handled = true;
+            }
+        }
+
+        private void LstTransformerSuggest_DrawItem(object sender, DrawItemEventArgs e)
+        {
+            if (e.Index < 0 || e.Index >= lstTransformerSuggest.Items.Count) return;
+
+            bool isHovered = e.Index == _transformerHoverIndex;
+            bool isSelected = (e.State & DrawItemState.Selected) != 0;
+
+            Color backColor = isHovered ? Color.FromArgb(0, 120, 215)   // blue highlight on hover
+                            : isSelected ? Color.FromArgb(0, 96, 180)
+                            : Color.White;
+            Color foreColor = (isHovered || isSelected) ? Color.White : Color.Black;
+
+            using var backBrush = new SolidBrush(backColor);
+            e.Graphics.FillRectangle(backBrush, e.Bounds);
+
+            string text = lstTransformerSuggest.Items[e.Index] is TransformerTest t ? t.Make ?? "" : "";
+            TextRenderer.DrawText(e.Graphics, text, e.Font, e.Bounds,
+                foreColor, TextFormatFlags.VerticalCenter | TextFormatFlags.Left | TextFormatFlags.NoPadding
+                          | TextFormatFlags.SingleLine);
+        }
+
+        private void LstTransformerSuggest_MouseDown(object sender, MouseEventArgs e)
+        {
+            int index = lstTransformerSuggest.IndexFromPoint(e.Location);
+            if (index != ListBox.NoMatches && lstTransformerSuggest.Items[index] is TransformerTest t)
+                SelectTransformer(t);
+        }
+
+        private void SelectTransformer(TransformerTest t)
+        {
+            _selectedTransformerForSearch = t;
+            cmbTransformer.TextChanged -= CmbTransformer_TextChanged;
+            cmbTransformer.Text = t.Make;
+            cmbTransformer.ForeColor = Color.Black;
+            cmbTransformer.TextChanged += CmbTransformer_TextChanged;
+
+            HideTransformerPanel();
+            cmbTransformer.Focus();
+
+            _ = OnTransformerSelectedAsync(t.Id);
+        }
+
+        #endregion
+
         // Walks every control on the form and remembers its blank/default value.
         // Must run before any Transformer/Lot/Serial data is loaded (see call in ctor above).
         private void CaptureInitialFormState()
@@ -403,10 +698,18 @@ namespace Transformer
             {
                 switch (c)
                 {
-                    case System.Windows.Forms.ComboBox cb when cb != cmbTransformer:
-                        _initialControlState[cb] = (cb.DataSource, cb.SelectedIndex, cb.Text);
+                    case System.Windows.Forms.ComboBox cb:
+                        // Items snapshot matters: combos like cmbresinterval are only ever
+                        // populated once, via Designer.cs (InitializeComponent), with no
+                        // other code that repopulates them later. Clearing Items on reset
+                        // without restoring this snapshot would wipe them out permanently
+                        // the first time the user changes Transformer.
+                        _initialControlState[cb] = (cb.DataSource, cb.SelectedIndex, cb.Text, cb.Items.Cast<object>().ToArray());
                         break;
-                    case TextBoxBase tb:
+                    case TextBoxBase tb when tb != cmbTransformer:
+                        // cmbTransformer itself is excluded — it's the control literally being
+                        // changed when this reset fires (see SetupTransformerSearchDropdown),
+                        // so resetting it here would immediately erase the user's selection.
                         _initialControlState[tb] = tb.Text;
                         break;
                     case CheckBox chk:
@@ -460,13 +763,17 @@ namespace Transformer
                     switch (kvp.Key)
                     {
                         case System.Windows.Forms.ComboBox cb:
-                            var (dataSource, selectedIndex, text) = ((object DataSource, int SelectedIndex, string Text))kvp.Value;
+                            var (dataSource, selectedIndex, text, items) =
+                                ((object DataSource, int SelectedIndex, string Text, object[] Items))kvp.Value;
                             if (cb.DataSource != null)
-                                cb.DataSource = dataSource;
-                            if (cb.DataSource == null && cb.Items.Count > 0)
-                                cb.Items.Clear();
-                            if (cb.DataSource == null)
                             {
+                                cb.DataSource = dataSource;
+                            }
+                            else
+                            {
+                                cb.Items.Clear();
+                                if (items.Length > 0)
+                                    cb.Items.AddRange(items);
                                 cb.SelectedIndex = selectedIndex;
                                 cb.Text = text;
                             }
@@ -2969,12 +3276,10 @@ namespace Transformer
                 var transformers = (await _transformerRepository.GetAllAsync())
                     .ToList();
 
-                cmbTransformer.DataSource = null;
-                cmbTransformer.DataSource = transformers;
-                cmbTransformer.DisplayMember = nameof(TransformerTest.Make);
-                cmbTransformer.ValueMember = nameof(TransformerTest.Id);
-                if (cmbTransformer.Items.Count > 0)
-                    cmbTransformer.SelectedIndex = -1;
+                _allTransformersForSearch = transformers;
+                _selectedTransformerForSearch = null;
+                cmbTransformer.Text = "Select One";
+                cmbTransformer.ForeColor = Color.Silver;
             }
             catch (Exception ex)
             {
@@ -2982,14 +3287,15 @@ namespace Transformer
             }
         }
 
-        private async void cmbTransformer_SelectedIndexChanged(object sender, EventArgs e)
+        // Runs whenever the user picks a Transformer from the search dropdown (see
+        // SelectTransformer). Replaces the old cmbTransformer_SelectedIndexChanged
+        // ComboBox event handler now that cmbTransformer is a search TextBox.
+        private async Task OnTransformerSelectedAsync(int transformerId)
         {
             ResetFormToInitialState();
 
             cmbLot.DataSource = null;
             cmbSerialNumber.DataSource = null;
-
-            if (cmbTransformer.SelectedValue is not int transformerId) return;
 
             GlobalState.BulkMainID = transformerId;
 
@@ -3017,7 +3323,7 @@ namespace Transformer
             }
             catch (Exception ex)
             {
-                _logger.LogError("TemperatureRiseTestForm.cmbTransformer_SelectedIndexChanged", ex);
+                _logger.LogError("TemperatureRiseTestForm.OnTransformerSelectedAsync", ex);
             }
         }
 
@@ -5629,6 +5935,21 @@ namespace Transformer
                     MessageBox.Show(
                         $"Invalid excel file\r\nPlease refer to standard excel format. No value on cell( {_hshCells[_exelClmIndex]}{_exelRwIndex} )",
                         "Error", MessageBoxButtons.OK, MessageBoxIcon.Error);
+                    return;
+                }
+
+                // Reject a duplicate shutdown for the same winding/phase — a "D" marker row
+                // with this exact key already exists (either added earlier this session, or
+                // restored into dgTrt from a previously saved test on reopen).
+                string shutdownKeyToCheck = "D/" + CmbWind.Text + "/" + strPhase;
+                bool alreadyShutDown = dgTrt.Rows.Cast<DataGridViewRow>()
+                    .Any(r => !r.IsNewRow
+                           && string.Equals(r.Cells[(int)ColumnIndex.x_28].Value?.ToString(),
+                                             shutdownKeyToCheck, StringComparison.OrdinalIgnoreCase));
+                if (alreadyShutDown)
+                {
+                    MessageBox.Show($"Shutdown already done on {strPhase} phase for {CmbWind.Text} winding.",
+                        "Validation", MessageBoxButtons.OK, MessageBoxIcon.Warning);
                     return;
                 }
 
@@ -8976,7 +9297,16 @@ namespace Transformer
                 System.Globalization.CultureInfo.InvariantCulture, out double wr))
                 _windr = wr;
 
-            Txtres.Text = wrt.Temperature.ToString();
+            // wrt.Temperature is decimal(18,4); a plain .ToString() on a whole-number value
+            // like 45 still prints "45.0000" (the column's stored scale), which breaks the
+            // int.TryParse(Txtres.Text, ...) calls done on this same text elsewhere (returns
+            // 0 since TryParse rejects the decimal point). Only show a fractional part when
+            // one actually exists.
+            Txtres.Text = wrt.Temperature.HasValue
+                ? (wrt.Temperature.Value == decimal.Truncate(wrt.Temperature.Value)
+                    ? ((int)wrt.Temperature.Value).ToString()
+                    : wrt.Temperature.Value.ToString("0.##"))
+                : string.Empty;
             _windt = (double)(wrt.Temperature ?? 0);
         }
 
@@ -9461,10 +9791,10 @@ namespace Transformer
                     return;
                 }
 
-                if (string.IsNullOrWhiteSpace(Txtres.Text))
-                    Txtres.Text = "30";
+                //if (string.IsNullOrWhiteSpace(Txtres.Text))
+                //    Txtres.Text = "30";
 
-                if (!int.TryParse(Txtres.Text, out int intervalSec) || intervalSec <= 0)
+                if (!int.TryParse(cmbresinterval.Text, out int intervalSec) || intervalSec <= 0)
                 {
                     MessageBox.Show("Please enter a valid interval in seconds.");
                     return;
