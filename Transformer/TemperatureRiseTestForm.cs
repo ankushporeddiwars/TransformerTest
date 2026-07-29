@@ -9089,14 +9089,24 @@ namespace Transformer
 
                 if (!string.IsNullOrWhiteSpace(savedWinding))
                 {
-                    // Only select when the saved winding actually matches an item — otherwise
-                    // leave cmbWinding unselected rather than defaulting to index 0, so a
-                    // mismatch doesn't masquerade as "shutdown already done".
+                    // cmbWinding.Items above is built from the generic HV/LV vocabulary
+                    // (GetWindingDescriptions()), but savedWinding/CoolC was recorded from
+                    // CmbWind (Tab 1), whose items come from the transformer's actual
+                    // supply/short-circuit labels (e.g. "LV1", "IV") — a different vocabulary
+                    // that won't always match the generic list. A saved value means a shutdown
+                    // was genuinely recorded for this test, so make it selectable even when it
+                    // doesn't match one of the generic items, instead of leaving cmbWinding
+                    // unselected and re-triggering "Please Shut down first" for a test that
+                    // already has data.
                     var windMatch = cmbWinding.Items.Cast<object>()
                         .FirstOrDefault(i => string.Equals(
                             cmbWinding.GetItemText(i), savedWinding, StringComparison.OrdinalIgnoreCase));
-                    if (windMatch != null)
-                        cmbWinding.SelectedItem = windMatch;
+                    if (windMatch == null)
+                    {
+                        cmbWinding.Items.Add(savedWinding);
+                        windMatch = savedWinding;
+                    }
+                    cmbWinding.SelectedItem = windMatch;
                 }
 
                 if (!string.IsNullOrWhiteSpace(first?.Phase))
