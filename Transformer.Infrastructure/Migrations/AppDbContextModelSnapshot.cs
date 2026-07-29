@@ -6807,8 +6807,8 @@ namespace Transformer.Infrastructure.Migrations
                         .IsRequired()
                         .HasColumnType("nvarchar(max)");
 
-                    b.Property<int>("Temperature")
-                        .HasColumnType("int");
+                    b.Property<decimal?>("Temperature")
+                        .HasColumnType("decimal(18,4)");
 
                     b.Property<int>("TransformerTestId")
                         .HasColumnType("int");

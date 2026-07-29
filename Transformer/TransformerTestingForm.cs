@@ -904,7 +904,7 @@ namespace Transformer
             using var backBrush = new SolidBrush(backColor);
             e.Graphics.FillRectangle(backBrush, e.Bounds);
 
-            string text = lstManufacturerSuggest.Items[e.Index] is TransformerTest t ? t.Make ?? "" : "";
+            string text = lstManufacturerSuggest.Items[e.Index] is TransformerTest t ? FormatManufacturerDisplay(t) : "";
             TextRenderer.DrawText(e.Graphics, text, e.Font, e.Bounds,
                 foreColor, TextFormatFlags.VerticalCenter | TextFormatFlags.Left | TextFormatFlags.NoPadding
                           | TextFormatFlags.SingleLine);
@@ -917,11 +917,16 @@ namespace Transformer
                 SelectManufacturer(m);
         }
 
+        // Shared by the selected-value text box and the dropdown/suggestion list so both
+        // show the same "Make - PoNumber" format.
+        private static string FormatManufacturerDisplay(TransformerTest m) =>
+            string.IsNullOrWhiteSpace(m.PoNumber) ? (m.Make ?? "") : $"{m.Make} - {m.PoNumber}";
+
         private void SelectManufacturer(TransformerTest m)
         {
             _selectedManufacturer = m;
             txtManufacturer.TextChanged -= TxtManufacturer_TextChanged;
-            txtManufacturer.Text = m.Make;
+            txtManufacturer.Text = FormatManufacturerDisplay(m);
             txtManufacturer.ForeColor = Color.Black;
             txtManufacturer.TextChanged += TxtManufacturer_TextChanged;
 
@@ -1556,7 +1561,7 @@ namespace Transformer
                     LotId = _currentLotId,
                     SerialNumber = _currentSerialNumber,
                     Tap = NormalizeTap(dgvWindingResistance.Rows[0].Cells[0].Value?.ToString()),
-                    Temperature = (int)temp,
+                    Temperature = (decimal)temp,
                     HV_1U = dgvWindingResistance.Rows[0].Cells[2].Value?.ToString(),
                     HV_1V = dgvWindingResistance.Rows[0].Cells[3].Value?.ToString(),
                     HV_1W = dgvWindingResistance.Rows[0].Cells[4].Value?.ToString(),
@@ -2238,7 +2243,7 @@ namespace Transformer
                 ClearLVGridRows();
                 if (_currentLotId == 0 || string.IsNullOrEmpty(_currentSerialNumber)) return;
                 var testData = await _testManager.LoadTestsByCompositeKeyAsync(GlobalState.BulkMainID, _currentLotId, _currentSerialNumber);
-                string? tap = ActiveTapFilter;
+                string? tap = ActiveTapFilter == null ? "" : ActiveTapFilter;
                 _savedWindingResistanceId = (tap != null
                     ? testData.WindingResistanceTests?.FirstOrDefault(t => NormalizeTap(t.Tap) == NormalizeTap(tap))
                     : testData.WindingResistanceTests?.FirstOrDefault())?.Id ?? 0;
@@ -2261,7 +2266,7 @@ namespace Transformer
                 ClearHVGridRows();
                 if (_currentLotId == 0 || string.IsNullOrEmpty(_currentSerialNumber)) return;
                 var testData = await _testManager.LoadTestsByCompositeKeyAsync(GlobalState.BulkMainID, _currentLotId, _currentSerialNumber);
-                string? hvTapId = ActiveTapFilterHV;
+                string? hvTapId = ActiveTapFilterHV == null ? "" : ActiveTapFilterHV;
                 _savedWindingResistanceId = (hvTapId != null
                     ? testData.WindingResistanceTests?.FirstOrDefault(t => NormalizeTap(t.Tap) == NormalizeTap(hvTapId))
                     : testData.WindingResistanceTests?.FirstOrDefault())?.Id ?? 0;
@@ -2334,12 +2339,12 @@ namespace Transformer
         // Returns the LV tap filter when a tap changer is active, otherwise null.
         private string? ActiveTapFilter =>
             (!string.IsNullOrEmpty(TapChanger) && TapChanger != "NONE" && !string.IsNullOrEmpty(cmbTapLV.Text))
-                ? cmbTapLV.Text : null;
+                ? cmbTapLV.Text : "";
 
         // Returns the HV tap filter when a tap changer is active, otherwise null.
         private string? ActiveTapFilterHV =>
             (!string.IsNullOrEmpty(TapChanger) && TapChanger != "NONE" && !string.IsNullOrEmpty(CmbTapHV.Text))
-                ? CmbTapHV.Text : null;
+                ? CmbTapHV.Text : "";
 
         // "-", "0", and "N (NOR)" all represent the neutral/no-tap or normal tap; normalize to a clean numeric string.
         private static string NormalizeTap(string? tap)
@@ -2351,7 +2356,7 @@ namespace Transformer
 
         private void PopulateLVGrids(TestData testData)
         {
-            string? tap = ActiveTapFilter;
+            string? tap = ActiveTapFilter == null ? "" : ActiveTapFilter;
 
             // ── Winding Resistance ────────────────────────────────────────────
             var wrTest = tap != null
@@ -2423,7 +2428,7 @@ namespace Transformer
 
         private async Task PopulateHVGrids(TestData testData)
         {
-            string? hvTap = ActiveTapFilterHV;
+            string? hvTap = ActiveTapFilterHV == null ? "" : ActiveTapFilterHV;
 
             // Winding Resistance — filter by current HV tap when tap changer is active
             var windingTest = hvTap != null
@@ -2973,7 +2978,7 @@ namespace Transformer
 
                 pnlTestParameter.Visible = false;
                 pnlSelectTest.Visible = true;
-                ChkVector.Checked = false;
+                //ChkVector.Checked = false;
             }
             catch (Exception ex)
             {
@@ -5567,20 +5572,26 @@ namespace Transformer
                     return;
                 }
 
-                // Check if test flag exists
+                // Check if test flag exists. AsNoTracking() + ExecuteUpdateAsync below are
+                // deliberate: _context is held for the whole form's lifetime, so a
+                // LotTransformers row queried earlier (e.g. via _lotService) can already be
+                // sitting in its change tracker. A tracked query for the same primary key
+                // returns that cached instance instead of the current DB row — which is how
+                // this could read IsCompleted = false here even though SSMS shows 1, if the
+                // flag was flipped to true elsewhere (e.g. LotRepository.SetTestCompletedAsync
+                // via a different DbContext/scope) after this context first loaded the row.
                 var testFlagExists = await _context.LotTransformers
+                    .AsNoTracking()
                     .AnyAsync(lt => lt.SerialNumber == GlobalState.SerialNo1 && lt.IsCompleted);
 
                 if (testFlagExists)
                 {
-                    var ltRecord = await _context.LotTransformers
-                        .FirstOrDefaultAsync(lt => lt.SerialNumber == GlobalState.SerialNo1
-                                                && lt.LotNumber == cmbLotNo.Text);
-                    if (ltRecord != null)
-                    {
-                        ltRecord.IsCompleted = false;
-                        await _context.SaveChangesAsync();
-                    }
+                    // ExecuteUpdateAsync issues the UPDATE directly against the database and
+                    // never materializes/tracks an entity, so it can't be fooled by a stale
+                    // tracked instance the way a fetch-then-SaveChanges round trip could be.
+                    await _context.LotTransformers
+                        .Where(lt => lt.SerialNumber == GlobalState.SerialNo1 && lt.LotNumber == cmbLotNo.Text)
+                        .ExecuteUpdateAsync(s => s.SetProperty(lt => lt.IsCompleted, false));
                 }
 
                 pnlHvTestParameters.Visible = false;
@@ -6236,7 +6247,7 @@ namespace Transformer
                     ? lvRatedCurr - hvRatedCurr
                     : lvRatedCurr;
 
-                double windTemp = DTWindingResTapData != null ? (DTWindingResTapData.Temperature ?? 0) : 0;
+                double windTemp = DTWindingResTapData != null ? (double)(DTWindingResTapData.Temperature ?? 0) : 0;
                 double hvavg = DTWindingResTapData != null ? (DTWindingResTapData.hvavg ?? 0) : 0;
                 LVavgResNormaltap = DTWindingResTapData != null ? (DTWindingResTapData.lvavg ?? 0) : 0;
                 string hvUnit = transformer.HV_Unit == (int)UnitType.milliOhms ? "milliOhms" : "Ohms";

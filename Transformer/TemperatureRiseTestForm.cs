@@ -8977,7 +8977,7 @@ namespace Transformer
                 _windr = wr;
 
             Txtres.Text = wrt.Temperature.ToString();
-            _windt = wrt.Temperature ?? 0;
+            _windt = (double)(wrt.Temperature ?? 0);
         }
 
         private async void cmbWinding_SelectedIndexChanged(object sender, EventArgs e)

@@ -1,4 +1,5 @@
 using System;
+using System.ComponentModel.DataAnnotations.Schema;
 
 namespace Transformer.Domain.Entities
 {
@@ -6,7 +7,9 @@ namespace Transformer.Domain.Entities
     {
         public int Id { get; set; }
         public string Tap { get; set; } = string.Empty;
-        public int? Temperature { get; set; }
+
+        [Column(TypeName = "decimal(18,4)")]
+        public decimal? Temperature { get; set; }
         public int TransformerTestId { get; set; }
         public int LotId { get; set; }
         public string? SerialNumber { get; set; }

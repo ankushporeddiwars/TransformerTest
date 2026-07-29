@@ -298,3 +298,43 @@ BEGIN
 
 	RETURN
 END
+=================================29 July 2026==============================================
+BEGIN TRANSACTION;
+IF NOT EXISTS (
+    SELECT * FROM [__EFMigrationsHistory]
+    WHERE [MigrationId] = N'20260729060000_FixWindingResistanceTemperatureColumnType'
+)
+BEGIN
+
+                    IF NOT EXISTS (
+                        SELECT 1 FROM sys.columns c
+                        JOIN sys.objects o ON o.object_id = c.object_id
+                        WHERE o.name = 'WindingResistanceTests' AND c.name = 'Temperature'
+                    )
+                    BEGIN
+                        ALTER TABLE WindingResistanceTests ADD Temperature decimal(18,4) NULL;
+                    END
+                    ELSE IF EXISTS (
+                        SELECT 1 FROM sys.columns c
+                        JOIN sys.objects o ON o.object_id = c.object_id
+                        WHERE o.name = 'WindingResistanceTests' AND c.name = 'Temperature'
+                          AND c.system_type_id = 56 -- int
+                    )
+                    BEGIN
+                        ALTER TABLE WindingResistanceTests ALTER COLUMN Temperature decimal(18,4) NULL;
+                    END
+                
+END;
+
+IF NOT EXISTS (
+    SELECT * FROM [__EFMigrationsHistory]
+    WHERE [MigrationId] = N'20260729060000_FixWindingResistanceTemperatureColumnType'
+)
+BEGIN
+    INSERT INTO [__EFMigrationsHistory] ([MigrationId], [ProductVersion])
+    VALUES (N'20260729060000_FixWindingResistanceTemperatureColumnType', N'9.0.10');
+END;
+
+COMMIT;
+GO
+
