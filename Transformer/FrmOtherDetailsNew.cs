@@ -293,7 +293,7 @@ namespace Transformer
         private void PopulateDefaultSampleGrid(TransformerTest? bulkMain)
         {
             DgvSampleDetail.Rows.Clear();
-            DgvSampleDetail.RowCount = 17;
+            DgvSampleDetail.RowCount = 16;
 
             for (int i = 0; i < DgvSampleDetail.Rows.Count; i++)
             {
@@ -323,20 +323,18 @@ namespace Transformer
                 _ => string.Empty
             };
             DgvSampleDetail.Rows[5].Cells[1].Value = "Winding Material";
-            // WindingMaterial is an int FK; master value not resolved here -- leave blank
-            DgvSampleDetail.Rows[6].Cells[1].Value = "Winding Material";
-            DgvSampleDetail.Rows[6].Cells[2].Value = bulkMain.WindingMaterial == 109 ? "Copper": "Aluminium";
-            DgvSampleDetail.Rows[7].Cells[1].Value = "Rated Basic Insulation Level in kV";
-            DgvSampleDetail.Rows[8].Cells[1].Value = "Weight of Oil";
-            DgvSampleDetail.Rows[9].Cells[1].Value = "Weight of Core & Winding";
-            DgvSampleDetail.Rows[10].Cells[1].Value = "Total Weight in Kg";
-            DgvSampleDetail.Rows[11].Cells[1].Value = "Year of Manufacturing";
-            DgvSampleDetail.Rows[12].Cells[1].Value = "Number of Sample Tested";
-            DgvSampleDetail.Rows[12].Cells[2].Value = "1";
-            DgvSampleDetail.Rows[13].Cells[1].Value = "Sample Code No.";
-            DgvSampleDetail.Rows[14].Cells[1].Value = "Lab Code No.";
-            DgvSampleDetail.Rows[15].Cells[1].Value = "Sampling Plan/ Customer Requirement/ Deviation of Any";
-            DgvSampleDetail.Rows[16].Cells[1].Value = "Attachment Report if Any";
+            DgvSampleDetail.Rows[5].Cells[2].Value = bulkMain.WindingMaterial == 109 ? "Copper": "Aluminium";
+            DgvSampleDetail.Rows[6].Cells[1].Value = "Rated Basic Insulation Level in kV";
+            DgvSampleDetail.Rows[7].Cells[1].Value = "Weight of Oil";
+            DgvSampleDetail.Rows[8].Cells[1].Value = "Weight of Core & Winding";
+            DgvSampleDetail.Rows[9].Cells[1].Value = "Total Weight in Kg";
+            DgvSampleDetail.Rows[10].Cells[1].Value = "Year of Manufacturing";
+            DgvSampleDetail.Rows[11].Cells[1].Value = "Number of Sample Tested";
+            DgvSampleDetail.Rows[11].Cells[2].Value = "1";
+            DgvSampleDetail.Rows[12].Cells[1].Value = "Sample Code No.";
+            DgvSampleDetail.Rows[13].Cells[1].Value = "Lab Code No.";
+            DgvSampleDetail.Rows[14].Cells[1].Value = "Sampling Plan/ Customer Requirement/ Deviation of Any";
+            DgvSampleDetail.Rows[15].Cells[1].Value = "Attachment Report if Any";
         }
 
         private void PopulateDefaultTestGrid()
@@ -867,11 +865,11 @@ namespace Transformer
                     MessageBox.Show("Please save order details first.");
                     return;
                 }
-
+                LblStatus.BringToFront();
                 LblStatus.BackColor = Color.YellowGreen;
                 LblStatus.Text = "Data Saving...";
                 LblStatus.Visible = true;
-
+                Thread.Sleep(200);
                 // Check if any data entered in either grid
                 bool hasData = false;
                 for (int i = 0; i < DgvSampleDetail.RowCount && !hasData; i++)
