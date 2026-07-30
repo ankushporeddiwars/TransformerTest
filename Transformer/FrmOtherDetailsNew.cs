@@ -98,6 +98,11 @@ namespace Transformer
                 if (c.HasChildren) SetFontRecursive(c, size);
             }
         }
+        // Shows a whole number without a trailing ".00" (KVA/PrimaryVoltage/SecondaryVoltage
+        // are decimal columns) while still preserving genuinely fractional values.
+        private static string FormatDecimalTrimmed(decimal value) =>
+            value == decimal.Truncate(value) ? ((int)value).ToString() : value.ToString("0.####");
+
         private async void FrmOtherDetailsNew_Load(object sender, EventArgs e)
         {
             try
@@ -217,15 +222,15 @@ namespace Transformer
                         }
                         else if (locUpper.Contains("JABALPUR"))
                         {
-                            TxtNote1.Text = $"1) This report relates only to particular sample(s) received for testing in good condition at {loc.Trim()}.";
+                            TxtNote1.Text = $"1) This report relates only to particular sample(s) received for testing in good condition at NTL MPMKVVCL {loc.Trim()}.";
                             TxtNote2.Text = "2) The test results reported in this report are valid at the time of & the tested condition of measurement.";
-                            TxtNote3.Text = $"3) This report cannot be reproduce in part under any circumstances, publication of this report requires prior permission from {loc.Trim()}.";
+                            TxtNote3.Text = $"3) This report cannot be reproduce in part under any circumstances, publication of this report requires prior permission from NTL MPMKVVCL {loc.Trim()}.";
                             TxtNote4.Text = $"4) Only the test asked for by the customer have been carried out.\n5) In case of dispute, {exactLoc} will be the exclusive jurisdiction & shall be construed as where the cause has arised.";
                         }
                         else // Bhopal
                         {
-                            TxtNote1.Text = $"1) This report relates only to particular sample(s) received for testing in good condition at {loc.Trim()}.";
-                            TxtNote2.Text = $"2) This report cannot be reproduce in part under any circumstances, publication of this report requires prior permission from {loc.Trim()}.";
+                            TxtNote1.Text = $"1) This report relates only to particular sample(s) received for testing in good condition at NTL MPMKVVCL {loc.Trim()}.";
+                            TxtNote2.Text = $"2) This report cannot be reproduce in part under any circumstances, publication of this report requires prior permission from NTL MPMKVVCL {loc.Trim()}.";
                             TxtNote3.Text = "3) Only the test asked for by the customer have been carried out. Laboratory is responsible for the reported results only, rest information received from the customer.";
                             TxtNote4.Text = $"4) In case of dispute, {exactLoc} will be the exclusive jurisdiction & shall be construed as where the cause has arised.";
                         }
@@ -302,9 +307,9 @@ namespace Transformer
             DgvSampleDetail.Rows[1].Cells[2].Value = "Distribution Transformer";
             DgvSampleDetail.Rows[2].Cells[1].Value = "Condition of Sample";
             DgvSampleDetail.Rows[2].Cells[2].Value = "Good";
-            DgvSampleDetail.Rows[3].Cells[1].Value = "Discreption of Sample";
+            DgvSampleDetail.Rows[3].Cells[1].Value = "Description of Sample";
             DgvSampleDetail.Rows[3].Cells[2].Value = bulkMain != null
-                ? $"{bulkMain.KVA} KVA,{bulkMain.PrimaryVoltage / 1000}/{bulkMain.SecondaryVoltage / 1000} KV"
+                ? $"{FormatDecimalTrimmed(bulkMain.KVA)} KVA,{FormatDecimalTrimmed(bulkMain.PrimaryVoltage / 1000)}/{bulkMain.SecondaryVoltage / 1000} KV"
                 : string.Empty;
             DgvSampleDetail.Rows[4].Cells[1].Value = "ENERGY Efficiency Level";
             DgvSampleDetail.Rows[4].Cells[2].Value = bulkMain?.StarRating switch
@@ -319,8 +324,8 @@ namespace Transformer
             };
             DgvSampleDetail.Rows[5].Cells[1].Value = "Winding Material";
             // WindingMaterial is an int FK; master value not resolved here -- leave blank
-            DgvSampleDetail.Rows[6].Cells[1].Value = "Core Material/ Construction";
-            DgvSampleDetail.Rows[6].Cells[2].Value = "CRGO";
+            DgvSampleDetail.Rows[6].Cells[1].Value = "Winding Material";
+            DgvSampleDetail.Rows[6].Cells[2].Value = bulkMain.WindingMaterial == 109 ? "Copper": "Aluminium";
             DgvSampleDetail.Rows[7].Cells[1].Value = "Rated Basic Insulation Level in kV";
             DgvSampleDetail.Rows[8].Cells[1].Value = "Weight of Oil";
             DgvSampleDetail.Rows[9].Cells[1].Value = "Weight of Core & Winding";
@@ -381,6 +386,10 @@ namespace Transformer
             base.OnShown(e);
             SetInputBackColorRecursive(this);
             ApplyMaterialButtonStyle();
+
+            // Nudge the popup up slightly from its default position so it doesn't sit as
+            // low on screen relative to the owner window.
+            Top = Math.Max(0, Top - 12);
         }
 
         private void ApplyMaterialButtonStyle()
@@ -531,35 +540,35 @@ namespace Transformer
                     return;
                 }
 
-                var ciTask          = _reportDataService.GetCustomerInfoAsync(BulkMainID, GlobalState.SerialNo1);
-                var rhTask          = _reportDataService.GetReportHeadersAsync();
-                var wrTask          = _reportDataService.GetWindingResistanceReportAsync(BulkMainID, GlobalState.SerialNo1);
-                var phaseTask       = _reportDataService.GetWindingResistancePhaseAsync(BulkMainID);
-                var panelTask       = _reportDataService.GetWindingResistancePanelAsync();
-                var vrTask          = _reportDataService.GetVoltageRatioReportAsync(BulkMainID, GlobalState.SerialNo1);
-                var insTask         = _reportDataService.GetInsulationReportAsync(BulkMainID, GlobalState.SerialNo1);
-                var nllTask         = _reportDataService.GetNoLoadLossReportAsync(BulkMainID, GlobalState.SerialNo1);
-                var nllListTask     = _reportDataService.GetNoLoadLossReportListAsync(BulkMainID, GlobalState.SerialNo1);
-                var llTask          = _reportDataService.GetLoadLossReportAsync(BulkMainID, GlobalState.SerialNo1);
-                var llTTask         = _reportDataService.GetLoadLossTransformerAsync(BulkMainID);
-                var tlrTask         = _reportDataService.GetTotalLossRemarkAsync(BulkMainID, GlobalState.SerialNo1);
-                var tlrDs2Task      = _reportDataService.GetTotalLossDataSet2Async(BulkMainID);
-                var ceTask          = _reportDataService.GetCalEffLoadLossAsync(BulkMainID, GlobalState.SerialNo1);
-                var cerTask         = _reportDataService.GetCalEffRegulationAsync(BulkMainID, GlobalState.SerialNo1);
-                var hvTask          = _reportDataService.GetHighVoltageReportAsync(BulkMainID, GlobalState.SerialNo1);
-                var hvRTask         = _reportDataService.GetHVTestResultAsync(BulkMainID, GlobalState.SerialNo1);
-                var iovTask         = _reportDataService.GetInducedOverVoltageReportAsync(BulkMainID, GlobalState.SerialNo1);
-                var rptVec2Task     = _reportDataService.GetRptVecDataSet2Async(BulkMainID);
-                var tatDs1Task      = _reportDataService.GetTATReportDataSet1Async(BulkMainID);
-                var tatDs2Task      = _reportDataService.GetTATReportDataSet2Async(BulkMainID, GlobalState.SerialNo1);
-                var tatDs3Task      = _reportDataService.GetTATReportDataSet3Async();
-                var tatDs4          = _reportDataService.GetCTPanelPrintAsync();
-                var tatDs5          = _reportDataService.GetTOrderTATReportAsync(BulkMainID, GlobalState.SerialNo1);
-                var tatDs6          = _reportDataService.GetFreezeDataReportAsync(BulkMainID, GlobalState.SerialNo1);
-                var tatDs7          = _reportDataService.GetGenerateULRnoAsync(BulkMainID, GlobalState.SerialNo1);
-                var orderSet1       = _reportDataService.GetTOrderTATFullAsync(BulkMainID, GlobalState.SerialNo1);
+                var ciTask = _reportDataService.GetCustomerInfoAsync(BulkMainID, GlobalState.SerialNo1);
+                var rhTask = _reportDataService.GetReportHeadersAsync();
+                var wrTask = _reportDataService.GetWindingResistanceReportAsync(BulkMainID, GlobalState.SerialNo1);
+                var phaseTask = _reportDataService.GetWindingResistancePhaseAsync(BulkMainID);
+                var panelTask = _reportDataService.GetWindingResistancePanelAsync();
+                var vrTask = _reportDataService.GetVoltageRatioReportAsync(BulkMainID, GlobalState.SerialNo1);
+                var insTask = _reportDataService.GetInsulationReportAsync(BulkMainID, GlobalState.SerialNo1);
+                var nllTask = _reportDataService.GetNoLoadLossReportAsync(BulkMainID, GlobalState.SerialNo1);
+                var nllListTask = _reportDataService.GetNoLoadLossReportListAsync(BulkMainID, GlobalState.SerialNo1);
+                var llTask = _reportDataService.GetLoadLossReportAsync(BulkMainID, GlobalState.SerialNo1);
+                var llTTask = _reportDataService.GetLoadLossTransformerAsync(BulkMainID);
+                var tlrTask = _reportDataService.GetTotalLossRemarkAsync(BulkMainID, GlobalState.SerialNo1);
+                var tlrDs2Task = _reportDataService.GetTotalLossDataSet2Async(BulkMainID);
+                var ceTask = _reportDataService.GetCalEffLoadLossAsync(BulkMainID, GlobalState.SerialNo1);
+                var cerTask = _reportDataService.GetCalEffRegulationAsync(BulkMainID, GlobalState.SerialNo1);
+                var hvTask = _reportDataService.GetHighVoltageReportAsync(BulkMainID, GlobalState.SerialNo1);
+                var hvRTask = _reportDataService.GetHVTestResultAsync(BulkMainID, GlobalState.SerialNo1);
+                var iovTask = _reportDataService.GetInducedOverVoltageReportAsync(BulkMainID, GlobalState.SerialNo1);
+                var rptVec2Task = _reportDataService.GetRptVecDataSet2Async(BulkMainID);
+                var tatDs1Task = _reportDataService.GetTATReportDataSet1Async(BulkMainID);
+                var tatDs2Task = _reportDataService.GetTATReportDataSet2Async(BulkMainID, GlobalState.SerialNo1);
+                var tatDs3Task = _reportDataService.GetTATReportDataSet3Async();
+                var tatDs4 = _reportDataService.GetCTPanelPrintAsync();
+                var tatDs5 = _reportDataService.GetTOrderTATReportAsync(BulkMainID, GlobalState.SerialNo1);
+                var tatDs6 = _reportDataService.GetFreezeDataReportAsync(BulkMainID, GlobalState.SerialNo1);
+                var tatDs7 = _reportDataService.GetGenerateULRnoAsync(BulkMainID, GlobalState.SerialNo1);
+                var orderSet1 = _reportDataService.GetTOrderTATFullAsync(BulkMainID, GlobalState.SerialNo1);
                 var sampleDetailTask = _reportDataService.GetOrderSampleDetailTATAsync(BulkMainID, GlobalState.SerialNo1);
-                var testDetailTask  = _reportDataService.GetOrderTestDetailTATAsync(BulkMainID, GlobalState.SerialNo1);
+                var testDetailTask = _reportDataService.GetOrderTestDetailTATAsync(BulkMainID, GlobalState.SerialNo1);
                 var sampleRemarkTask = _reportDataService.GetSampleRemarkAsync(BulkMainID, GlobalState.SerialNo1);
                 var diagramImagesTask = _reportDataService.GetAllTestDiagramImagesAsync(BulkMainID, GlobalState.SerialNo1);
                 //var trt3Ds1Task  = _reportDataService.GetTrt3DataSet1Async(BulkMainID, GlobalState.LotId, GlobalState.SerialNo1);
@@ -585,35 +594,35 @@ namespace Transformer
                 }
                 _cache.ReportHeaders = reportHeaders;
 
-                _cache.VoltageRatioDto       = vrTask.Result.ToList();
-                _cache.InsulationDto         = insTask.Result.ToList();
-                _cache.NoLoadLossDto         = nllTask.Result.ToList();
-                _cache.NoLoadLossListDto     = nllListTask.Result.ToList();
-                _cache.LoadLossDto           = llTask.Result.ToList();
-                _cache.LoadLossTransformer   = llTTask.Result != null ? new[] { llTTask.Result }.ToList() : new();
-                _cache.TotalLossRemark       = tlrTask.Result.ToList();
-                _cache.TotalLossDataSet2     = tlrDs2Task.Result != null ? new[] { tlrDs2Task.Result }.ToList() : new();
-                _cache.CalEffLoadLoss        = ceTask.Result.ToList();
-                _cache.CalEffRegulation      = cerTask.Result.ToList();
-                _cache.HighVoltageDto        = hvTask.Result.ToList();
-                _cache.HVTestResult          = hvRTask.Result.ToList();
+                _cache.VoltageRatioDto = vrTask.Result.ToList();
+                _cache.InsulationDto = insTask.Result.ToList();
+                _cache.NoLoadLossDto = nllTask.Result.ToList();
+                _cache.NoLoadLossListDto = nllListTask.Result.ToList();
+                _cache.LoadLossDto = llTask.Result.ToList();
+                _cache.LoadLossTransformer = llTTask.Result != null ? new[] { llTTask.Result }.ToList() : new();
+                _cache.TotalLossRemark = tlrTask.Result.ToList();
+                _cache.TotalLossDataSet2 = tlrDs2Task.Result != null ? new[] { tlrDs2Task.Result }.ToList() : new();
+                _cache.CalEffLoadLoss = ceTask.Result.ToList();
+                _cache.CalEffRegulation = cerTask.Result.ToList();
+                _cache.HighVoltageDto = hvTask.Result.ToList();
+                _cache.HVTestResult = hvRTask.Result.ToList();
                 _cache.InducedOverVoltageDto = iovTask.Result.ToList();
-                _cache.WindingResistanceDto  = wrTask.Result.ToList();
-                _cache.RptVecDataSet2        = rptVec2Task.Result != null ? new[] { rptVec2Task.Result }.ToList() : new();
-                _cache.PanelDto             = panelTask.Result != null ? new[] { panelTask.Result }.ToList() : new();
-                _cache.PhaseDto             = phaseTask.Result != null ? new[] { phaseTask.Result }.ToList() : new();
-                _cache.TATDataSet1           = tatDs1Task.Result.ToList();
-                _cache.TATDataSet2           = tatDs2Task.Result.ToList();
-                _cache.TATDataSet3           = tatDs3Task.Result.ToList();
-                _cache.TATDataSet4           = tatDs4.Result != null ? new[] { tatDs4.Result }.ToList() : new();
-                _cache.TATDataSet5           = tatDs5.Result.ToList();
-                _cache.TATDataSet6           = tatDs6.Result.ToList();
-                _cache.TATDataSet7           = tatDs7.Result.ToList();
-                _cache.Order                 = orderSet1.Result.ToList();
-                _cache.OrderSampleDetail     = sampleDetailTask.Result.ToList();
-                _cache.OrderTestDetail       = testDetailTask.Result.ToList();
-                _cache.SampleRemark          = sampleRemarkTask.Result.ToList();
-                _cache.DiagramImages         = diagramImagesTask.Result.ToList();
+                _cache.WindingResistanceDto = wrTask.Result.ToList();
+                _cache.RptVecDataSet2 = rptVec2Task.Result != null ? new[] { rptVec2Task.Result }.ToList() : new();
+                _cache.PanelDto = panelTask.Result != null ? new[] { panelTask.Result }.ToList() : new();
+                _cache.PhaseDto = phaseTask.Result != null ? new[] { phaseTask.Result }.ToList() : new();
+                _cache.TATDataSet1 = tatDs1Task.Result.ToList();
+                _cache.TATDataSet2 = tatDs2Task.Result.ToList();
+                _cache.TATDataSet3 = tatDs3Task.Result.ToList();
+                _cache.TATDataSet4 = tatDs4.Result != null ? new[] { tatDs4.Result }.ToList() : new();
+                _cache.TATDataSet5 = tatDs5.Result.ToList();
+                _cache.TATDataSet6 = tatDs6.Result.ToList();
+                _cache.TATDataSet7 = tatDs7.Result.ToList();
+                _cache.Order = orderSet1.Result.ToList();
+                _cache.OrderSampleDetail = sampleDetailTask.Result.ToList();
+                _cache.OrderTestDetail = testDetailTask.Result.ToList();
+                _cache.SampleRemark = sampleRemarkTask.Result.ToList();
+                _cache.DiagramImages = diagramImagesTask.Result.ToList();
                 //_cache.Trt3DataSet1          = trt3Ds1Task.Result.ToList();
                 //_cache.Trt3DataSet5          = trt3Ds5Task.Result.ToList();
                 //_cache.Trt3ControlPanel      = trt3CpTask.Result != null ? new[] { trt3CpTask.Result }.ToList() : new();
@@ -725,9 +734,9 @@ namespace Transformer
                         {
                             ulrAutoRow = new GenerateULRnoAuto
                             {
-                                StartULRNo   = "1",
+                                StartULRNo = "1",
                                 CurrentULRNo = 0,
-                                Year         = year
+                                Year = year
                             };
                             context.GenerateULRnoAutos.Add(ulrAutoRow);
                             await context.SaveChangesAsync();
@@ -744,10 +753,10 @@ namespace Transformer
 
                         context.GenerateULRnos.Add(new GenerateULRno
                         {
-                            ULRno    = ulrNo,
-                            Mainid   = BulkMainID,
-                            Srno     = GlobalState.SerialNo1,
-                            Lot      = LotNo,
+                            ULRno = ulrNo,
+                            Mainid = BulkMainID,
+                            Srno = GlobalState.SerialNo1,
+                            Lot = LotNo,
                             Testdate = DateOnly.FromDateTime(DateTime.Now)
                         });
                         await context.SaveChangesAsync();
@@ -767,9 +776,9 @@ namespace Transformer
                 {
                     rptAutoRow = new GenerateReportNoAuto
                     {
-                        StartReportNo   = "1",
+                        StartReportNo = "1",
                         CurrentReportNo = 0,
-                        Year            = rptYear
+                        Year = rptYear
                     };
                     context.GenerateReportNoAutos.Add(rptAutoRow);
                     await context.SaveChangesAsync();
@@ -786,9 +795,9 @@ namespace Transformer
                 context.FreezeData.Add(new FreezeData
                 {
                     ReportNo = freezeReportNo,
-                    MainId   = BulkMainID,
-                    SrNo     = GlobalState.SerialNo1,
-                    Lot      = LotNo,
+                    MainId = BulkMainID,
+                    SrNo = GlobalState.SerialNo1,
+                    Lot = LotNo,
                     TestDate = DateTime.Now
                 });
                 await context.SaveChangesAsync();

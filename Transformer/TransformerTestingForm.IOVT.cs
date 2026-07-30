@@ -48,6 +48,12 @@ namespace Transformer
         // Countdown logic is handled via StopWatch class; UI controls skipped.
         private readonly StopWatch _stopWatch1 = new StopWatch();
 
+        // Shows a whole number without a trailing ".000" (IOVTTestTime is a duration in
+        // seconds that's usually a round number) while still preserving genuinely
+        // fractional values.
+        private static string FormatTestTime(double value) =>
+            value == Math.Truncate(value) ? ((int)value).ToString() : value.ToString("0.###");
+
         // ── Called after Load Loss completes to initialise and start IOVT ────
         public async Task Load_IOVTData()
         {
@@ -100,7 +106,7 @@ namespace Transformer
                 string iovtFreq = transformer?.FrqIOVT.ToString() ?? "";
                 string winDescG1 = (_WindingPrimary).ToUpper() ?? string.Empty;
                 string winDescG2 = (_WindingSecondary).ToUpper() ?? string.Empty;
-                txtInducedVoltage.Text = $"{secRatedVol * 2} volts at {iovtFreq} HZ was applied on {winDescG1} side, keeping {winDescG2} side open for {IOVTTestTime:0.000} seconds. Transformer Withstood the test.";
+                txtInducedVoltage.Text = $"{secRatedVol * 2} volts at {iovtFreq} HZ was applied on {winDescG1} side, keeping {winDescG2} side open for {FormatTestTime(IOVTTestTime)} seconds. Transformer Withstood the test.";
                 // DtpTestDate.Value -- startdate from vwbulkseperate not in current architecture
 
                 var tripSettings = (await _trippingSettingsService.GetAllTrippingSettingsAsync()).FirstOrDefault();
@@ -276,7 +282,7 @@ namespace Transformer
                                     Thread.Sleep(1000);
                                     PLCIov.writeword("40005", 32);
                                     pass_fail = true;
-                                    varstring = $"Applied {IOV_Voltage:F2} volts at {IOV_Frq:F2} HZ on LV side keeping HV side open for {IOVTTestTime:0.000} seconds.";
+                                    varstring = $"Applied {IOV_Voltage:F2} volts at {IOV_Frq:F2} HZ on LV side keeping HV side open for {FormatTestTime(IOVTTestTime)} seconds.";
                                     Thread.Sleep(500);
                                     pa?.senddata(":INPUT:VOLTAGE:RANGE 600.0E+00");
                                     Thread.Sleep(500);
@@ -337,7 +343,7 @@ namespace Transformer
                                             if (uAvgForTripping < voltagetrip1_AvgVolt_IOVT)
                                             {
                                                 if (IOV_Voltage > 0)
-                                                    varstring = $"Applied {IOV_Voltage:F2} volts at {IOV_Frq:F2} HZ on LV side keeping HV side open for {IOVTTestTime:0.000} seconds.";
+                                                    varstring = $"Applied {IOV_Voltage:F2} volts at {IOV_Frq:F2} HZ on LV side keeping HV side open for {FormatTestTime(IOVTTestTime)} seconds.";
                                             }
                                             else
                                                 await HandleOverVoltageTrip_Three(PLCIov, uAvgForTripping);
@@ -352,7 +358,7 @@ namespace Transformer
                                             if (uAvgForTripping < voltagetrip1_U)
                                             {
                                                 if (IOV_Voltage > 0)
-                                                    varstring = $"Applied {IOV_Voltage:F2} volts at {IOV_Frq:F2} HZ on LV side keeping HV side open for {IOVTTestTime:0.000} seconds.";
+                                                    varstring = $"Applied {IOV_Voltage:F2} volts at {IOV_Frq:F2} HZ on LV side keeping HV side open for {FormatTestTime(IOVTTestTime)} seconds.";
                                             }
                                             else
                                                 await HandleOverVoltageTrip_Single(PLCIov);

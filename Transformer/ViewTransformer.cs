@@ -149,6 +149,12 @@ namespace Transformer
             }
         }
 
+        // Shows a whole number without a trailing ".0000" (decimal columns like
+        // InducedOverVoltageTest.Time carry stored scale even for round values) while still
+        // preserving genuinely fractional values.
+        private static string FormatDecimalTrimmed(decimal value) =>
+            value == decimal.Truncate(value) ? ((int)value).ToString() : value.ToString("0.####");
+
         private static void ApplyRowStyle(DataGridView dgv)
         {
             dgv.DefaultCellStyle.Alignment = DataGridViewContentAlignment.MiddleCenter;
@@ -586,7 +592,7 @@ namespace Transformer
 
                 var secVol    = (double)(_currentTransformer?.SecondaryVoltage ?? 0);
                 var iovtFreq  = iov.Frequency?.ToString() ?? (_currentTransformer?.FrqIOVT?.ToString() ?? "");
-                var iovtTime  = iov.Time?.ToString() ?? "";
+                var iovtTime  = iov.Time.HasValue ? FormatDecimalTrimmed(iov.Time.Value) : "";
                // var winDescG1 = bulkDetail?.win_descg1 ?? "";
                 //var winDescG2 = bulkDetail?.win_descg2 ?? "";
                 txtInducedOverVoltage.Text = $"{secVol * 2} volts at {iovtFreq} HZ was applied on {winDescG1} side, keeping {winDescG2} side open for {iovtTime} seconds. Transformer Withstood the test.";

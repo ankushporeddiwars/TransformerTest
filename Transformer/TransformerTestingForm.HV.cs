@@ -176,7 +176,7 @@ namespace Transformer
                 string winDescG1 = (_WindingPrimary).ToUpper() ?? string.Empty;
                 string winDescG2 = (_WindingSecondary).ToUpper() ?? string.Empty;
 
-                string hvKv = transformer?.HV_IOVT?.ToString() ?? string.Empty;
+                string hvKv = transformer?.HV_IOVT?.ToString("0") ?? string.Empty;
 
                 if (transformer.TimeVoltageTest != 0)
                 {
@@ -231,7 +231,7 @@ namespace Transformer
                                 SetUIHV(() =>
                                 {
                                     TxtHV.Visible = true;
-                                    label71.Text = HVLV_Voltage.ToString("0.000");
+                                    label71.Text = HVLV_Voltage.ToString("0");
                                     label72.Text = HVLV_leakage.ToString();
                                     TxtHV.Text = HVSeparate1Text;
                                 });
@@ -318,7 +318,7 @@ namespace Transformer
                 string winDescG1 = (_WindingPrimary).ToUpper() ?? string.Empty;
                 string winDescG2 = (_WindingSecondary).ToUpper() ?? string.Empty;
 
-                string lvKv = transformer?.LV_IOVT?.ToString() ?? string.Empty;
+                string lvKv = transformer?.LV_IOVT?.ToString("0") ?? string.Empty;
 
                 if (transformer.TimeVoltageTest != 0)
                 {

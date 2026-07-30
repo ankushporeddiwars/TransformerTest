@@ -112,7 +112,7 @@ namespace Transformer
             pnlHeader.Dock = DockStyle.Top;
             pnlHeader.Location = new Point(2, 30);
             pnlHeader.Name = "pnlHeader";
-            pnlHeader.Size = new Size(1381, 60);
+            pnlHeader.Size = new Size(1382, 60);
             pnlHeader.TabIndex = 0;
             // 
             // lblTitle
@@ -121,7 +121,7 @@ namespace Transformer
             lblTitle.AutoSize = true;
             lblTitle.Font = new Font("Segoe UI", 16F, FontStyle.Bold);
             lblTitle.ForeColor = Color.White;
-            lblTitle.Location = new Point(540, 15);
+            lblTitle.Location = new Point(541, 15);
             lblTitle.Name = "lblTitle";
             lblTitle.Size = new Size(350, 30);
             lblTitle.TabIndex = 0;
@@ -135,7 +135,7 @@ namespace Transformer
             pnlMain.Location = new Point(2, 90);
             pnlMain.Name = "pnlMain";
             pnlMain.Padding = new Padding(20);
-            pnlMain.Size = new Size(1381, 697);
+            pnlMain.Size = new Size(1382, 697);
             pnlMain.TabIndex = 1;
             // 
             // gbReportFormat
@@ -352,9 +352,9 @@ namespace Transformer
             chkCol3.Font = new Font("Segoe UI", 9F);
             chkCol3.Location = new Point(588, 20);
             chkCol3.Name = "chkCol3";
-            chkCol3.Size = new Size(78, 19);
+            chkCol3.Size = new Size(100, 19);
             chkCol3.TabIndex = 6;
-            chkCol3.Text = "Column 3";
+            chkCol3.Text = "Authorized By";
             chkCol3.UseVisualStyleBackColor = true;
             // 
             // txtCol1_2
@@ -391,9 +391,9 @@ namespace Transformer
             chkCol1_1.Font = new Font("Segoe UI", 9F);
             chkCol1_1.Location = new Point(218, 20);
             chkCol1_1.Name = "chkCol1_1";
-            chkCol1_1.Size = new Size(89, 19);
+            chkCol1_1.Size = new Size(76, 19);
             chkCol1_1.TabIndex = 2;
-            chkCol1_1.Text = "Column 1_1";
+            chkCol1_1.Text = "Tested By";
             chkCol1_1.UseVisualStyleBackColor = true;
             // 
             // txtWitnessedBy
@@ -410,9 +410,9 @@ namespace Transformer
             chkWitnessedBy.Font = new Font("Segoe UI", 9F);
             chkWitnessedBy.Location = new Point(20, 20);
             chkWitnessedBy.Name = "chkWitnessedBy";
-            chkWitnessedBy.Size = new Size(96, 19);
+            chkWitnessedBy.Size = new Size(89, 19);
             chkWitnessedBy.TabIndex = 0;
-            chkWitnessedBy.Text = "Witnessed By";
+            chkWitnessedBy.Text = "Riviewed By";
             chkWitnessedBy.UseVisualStyleBackColor = true;
             // 
             // chkReportFooter
@@ -908,7 +908,7 @@ namespace Transformer
             AutoScaleDimensions = new SizeF(7F, 15F);
             AutoScaleMode = AutoScaleMode.Font;
             BackColor = Color.FromArgb(248, 250, 252);
-            ClientSize = new Size(1385, 788);
+            ClientSize = new Size(1386, 788);
             Controls.Add(pnlMain);
             Controls.Add(pnlHeader);
             FormBorderStyle = FormBorderStyle.FixedSingle;
