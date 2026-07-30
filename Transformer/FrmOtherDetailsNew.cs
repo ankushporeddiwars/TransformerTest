@@ -747,7 +747,7 @@ namespace Transformer
                         int generatedULR = ulrAutoRow.CurrentULRNo;
 
                         // Pad to 8 digits and append "F" suffix (NABL accredited)
-                        string ulrNo = startingULRno + generatedULR.ToString().PadLeft(8, '0') + "F";
+                        string ulrNo = startingULRno + generatedULR.ToString().PadLeft(9, '0') + "F";
 
                         context.GenerateULRnos.Add(new GenerateULRno
                         {
