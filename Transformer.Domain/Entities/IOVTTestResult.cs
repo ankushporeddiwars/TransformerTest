@@ -12,7 +12,7 @@ namespace Transformer.Domain.Entities
         public string? Srno { get; set; }
         public string? Lot { get; set; }
         public string? TestType { get; set; }
-        public int? TapNo { get; set; }
+        public string? TapNo { get; set; }
         public string? Result { get; set; }
         public string? Remark { get; set; }
         public string? Conclusion { get; set; }

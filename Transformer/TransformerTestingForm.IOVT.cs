@@ -565,7 +565,7 @@ namespace Transformer
                     srno: _currentSerialNumber,
                     lot: _currentLotId.ToString(),
                     testType: testType,
-                    tapNo: (int)GlobalState._TapNo2,
+                    tapNo: GlobalState._TapNo2.ToString(),
                     result: result,
                     remark: remark,
                     conclusion: conclusion);

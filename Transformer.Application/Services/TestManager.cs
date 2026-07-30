@@ -166,7 +166,7 @@ namespace Transformer.Applications.Services
             catch (Exception ex) { _logger.LogError($"TestManager: DeleteNLLTestResultAsync failed for ID={id}", ex); throw; }
         }
 
-        public async Task<IOVTTestResult> SaveIOVTTestResultAsync(int mainId, string srno, string lot, string testType, int tapNo, string result, string remark, string conclusion)
+        public async Task<IOVTTestResult> SaveIOVTTestResultAsync(int mainId, string srno, string lot, string testType, string tapNo, string result, string remark, string conclusion)
         {
             try
             {

@@ -7811,7 +7811,7 @@ namespace Transformer
                     Srno = GlobalState.SerialNo1,
                     Lot = lotNo,
                     TestType = testType,
-                    TapNo = (int)GlobalState._TapNo2,
+                    TapNo = GlobalState._TapNo2.ToString(),
                     Result = result,
                     Remark = string.Empty,
                     Conclusion = result == "Pass" ? "Satisfactory" : "Not Satisfactory"

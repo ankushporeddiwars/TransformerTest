@@ -340,3 +340,60 @@ GO
 
 ====================================
 Delete From MasterData Where  Id In (112,113)
+
+==============================30 July===============================================
+BEGIN TRANSACTION;
+
+IF NOT EXISTS (
+    SELECT * FROM [__EFMigrationsHistory]
+    WHERE [MigrationId] = N'20260730070000_FixIOVTAndLLTestResultTapNoColumnType'
+)
+BEGIN
+
+    -- ── IOVTTestResult ──────────────────────────────────────────────────────
+    IF EXISTS (
+        SELECT 1 FROM sys.columns c
+        JOIN sys.objects o ON o.object_id = c.object_id
+        WHERE o.name = 'IOVTTestResult' AND c.name = 'TapNo'
+          AND c.system_type_id = 56 -- int
+    )
+    BEGIN
+        DECLARE @dfName1 sysname;
+        SELECT @dfName1 = dc.name
+        FROM sys.default_constraints dc
+        JOIN sys.columns c ON c.object_id = dc.parent_object_id AND c.column_id = dc.parent_column_id
+        WHERE dc.parent_object_id = OBJECT_ID('IOVTTestResult') AND c.name = 'TapNo';
+
+        IF @dfName1 IS NOT NULL
+            EXEC('ALTER TABLE IOVTTestResult DROP CONSTRAINT [' + @dfName1 + ']');
+
+        ALTER TABLE IOVTTestResult ALTER COLUMN TapNo nvarchar(max) NULL;
+    END
+
+    -- ── LLTestResult ────────────────────────────────────────────────────────
+    IF EXISTS (
+        SELECT 1 FROM sys.columns c
+        JOIN sys.objects o ON o.object_id = c.object_id
+        WHERE o.name = 'LLTestResult' AND c.name = 'TapNo'
+          AND c.system_type_id = 56 -- int
+    )
+    BEGIN
+        DECLARE @dfName2 sysname;
+        SELECT @dfName2 = dc.name
+        FROM sys.default_constraints dc
+        JOIN sys.columns c ON c.object_id = dc.parent_object_id AND c.column_id = dc.parent_column_id
+        WHERE dc.parent_object_id = OBJECT_ID('LLTestResult') AND c.name = 'TapNo';
+
+        IF @dfName2 IS NOT NULL
+            EXEC('ALTER TABLE LLTestResult DROP CONSTRAINT [' + @dfName2 + ']');
+
+        ALTER TABLE LLTestResult ALTER COLUMN TapNo nvarchar(max) NULL;
+    END
+
+    INSERT INTO [__EFMigrationsHistory] ([MigrationId], [ProductVersion])
+    VALUES (N'20260730070000_FixIOVTAndLLTestResultTapNoColumnType', N'9.0.10');
+
+END;
+
+COMMIT;
+GO
