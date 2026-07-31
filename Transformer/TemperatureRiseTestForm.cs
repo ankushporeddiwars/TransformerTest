@@ -286,6 +286,13 @@ namespace Transformer
             dgTrt2.KeyDown += DgTrt2_KeyDown;
             dgTrt3.KeyDown += DgTrt3_KeyDown;
 
+            // Default every dgTrt reading column except Hour (index 0) to 2 decimal places,
+            // matching dgTrt2. A handful of columns (e.g. the shutdown marker/label text at
+            // AVGA_3/x_28) hold plain strings — string.ToString(format) ignores the format
+            // and returns itself unchanged, so this is safe to apply blanket.
+            for (int i = 1; i < dgTrt.Columns.Count; i++)
+                dgTrt.Columns[i].DefaultCellStyle.Format = "0.00";
+
             // Checkboxes — hidden controls: event wiring commented out (see HideUnusedControls)
             //chkt4.CheckedChanged += chkt4_CheckedChanged;
             //ChkExtTopOilRise.CheckedChanged += ChkExtTopOilRise_CheckedChanged;
@@ -8460,6 +8467,11 @@ namespace Transformer
                 dgTrt2.Columns[4].Visible = false;
                 dgTrt2.Columns[5].Visible = false;
             }
+
+            // Columns 3 and 4 hold numeric readings (Current or Resistance depending on
+            // _resistVI above) — default their display to 2 decimal places.
+            dgTrt2.Columns[3].DefaultCellStyle.Format = "0.00";
+            dgTrt2.Columns[4].DefaultCellStyle.Format = "0.00";
         }
 
         private void BtnAddRow2_Click(object sender, EventArgs e)
