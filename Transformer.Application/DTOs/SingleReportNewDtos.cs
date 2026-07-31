@@ -62,7 +62,7 @@ namespace Transformer.Applications.DTOs
     //          WHERE mainid=@mainid AND srno=@srno
     public class FreezeDataReportDto
     {
-        public string? Reportno { get; set; }
+        public string? reportno { get; set; }
         public int     Mainid   { get; set; }
         public string? Srno     { get; set; }
     }
