@@ -455,6 +455,7 @@ namespace Transformer
             cmbFrequency.SelectedIndex = 0;
             cmbTimeiovt.SelectedIndex = 2;
             cmbHvUnit.SelectedIndex = 0;
+            cmbLvUnit.SelectedIndex = 1;
             txtPrimaryOne.Text = "1U";
             txtPrimaryTwo.Text = "1V";
             txtPrimaryThree.Text = "1W";
