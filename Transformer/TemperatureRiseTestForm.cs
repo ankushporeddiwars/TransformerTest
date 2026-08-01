@@ -7988,7 +7988,7 @@ namespace Transformer
                             if (cool == "OFWF")
                                 dgTrt3.Rows[17].Cells[z].Value = (chkRes || !milliWR) ? _windr : _windr / 1000;
                             else
-                                dgTrt3.Rows[15].Cells[z].Value = (chkRes || !milliWR) ? _windr : _windr / 1000;
+                                dgTrt3.Rows[15].Cells[z].Value = _windr;
                         }
 
                         _boolFormLoad = false;
