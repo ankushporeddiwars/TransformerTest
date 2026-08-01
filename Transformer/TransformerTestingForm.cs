@@ -1908,12 +1908,12 @@ namespace Transformer
                 if (Phase_hv == "Three")
                 {
                     HVratedCurrA = hvRatedKv > 0 ? primMva / (hvRatedKv * root3) : 0;
-                    LVratedCurrA = lvRatedKv > 0 ? secMva / (lvRatedKv * root3) : 0;
+                    LVratedCurrA = lvRatedKv > 0 ? primMva / (lvRatedKv * root3) : 0;
                 }
                 else
                 {
                     HVratedCurrA = hvRatedKv > 0 ? primMva / hvRatedKv : 0;
-                    LVratedCurrA = lvRatedKv > 0 ? secMva / lvRatedKv : 0;
+                    LVratedCurrA = lvRatedKv > 0 ? primMva / lvRatedKv : 0;
                 }
 
 
