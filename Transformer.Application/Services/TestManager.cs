@@ -224,6 +224,20 @@ namespace Transformer.Applications.Services
         {
             try
             {
+                var existing = (await _testService.GetHVTestResultsByMainIdAsync(mainId))
+                    .FirstOrDefault(r => r.Srno == srno
+                                      && r.Lot == lot
+                                      && r.TapNo == tapNo
+                                      && r.TestType == testType);
+
+                // A recorded Fail is sticky: once this exact test/tap has failed, a later
+                // retry that Passes must not silently overwrite/hide that earlier failure.
+                // (SaveHVTestResultAsync below is a delete-then-insert, so without this check
+                // every call — pass or fail — unconditionally replaces whatever was saved
+                // before.)
+                if (existing != null && string.Equals(existing.Result, "Fail", StringComparison.OrdinalIgnoreCase))
+                    return existing;
+
                 var hvResult = new HVTestResult
                 {
                     TransformerTestID = mainId,

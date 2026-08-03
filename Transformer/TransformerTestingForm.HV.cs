@@ -199,6 +199,14 @@ namespace Transformer
                         GlobalState._HVTrip = true;
                         pass_fail = false;
                         HV_save_complete = false;
+                        // timestart only flips false once voltage is confirmed applied (PLC
+                        // word 40109) — if it's still true here, the timer never started, so
+                        // report 0 seconds instead of whatever HVTestTime was last left at.
+                        if (timestart)
+                        {
+                            HVTestTime = 0;
+                            HVSeparate1Text = $"a) {HVLV_Voltage:0} kV was applied on {winDescG1} side, keeping {winDescG2} side shorted and earthed for {HVTestTime:0} seconds.";
+                        }
                         await SaveHVHighVoltageAsync();
                         if (HV_save_complete)
                             _mcbcurrent = true;
@@ -276,6 +284,11 @@ namespace Transformer
                             Thread.Sleep(1000);
                             PLCHv.writeword("40009", 0);
                             pass_fail = false;
+                            if (timestart)
+                            {
+                                HVTestTime = 0;
+                                HVSeparate1Text = $"a) {HVLV_Voltage:0} kV was applied on {winDescG1} side, keeping {winDescG2} side shorted and earthed for {HVTestTime:0} seconds.";
+                            }
                             await SaveHVHighVoltageAsync();
                             try { PLCHv.modcom.TCPClose(); } catch { }
                             timestart = true;
@@ -341,6 +354,14 @@ namespace Transformer
                         GlobalState._LVTrip = true;
                         pass_fail = false;
                         HV_save_complete = false;
+                        // timestart only flips false once voltage is confirmed applied (PLC
+                        // word 40110) — if it's still true here, the timer never started, so
+                        // report 0 seconds instead of whatever HVTestTime was last left at.
+                        if (timestart)
+                        {
+                            HVTestTime = 0;
+                            HVSeparate2Text = $"b) {HVLV_Voltage:0} kV was applied on {winDescG2} side, keeping {winDescG1} side shorted and earthed for {HVTestTime:0} seconds.";
+                        }
                         await SaveHVHighVoltageAsync();
                         if (HV_save_complete)
                             _mcbcurrent = true;
@@ -425,6 +446,11 @@ namespace Transformer
                             PLCHv.writeword("40009", 0);
                             // Safety interlock tripped
                             pass_fail = false;
+                            if (timestart)
+                            {
+                                HVTestTime = 0;
+                                HVSeparate2Text = $"b) {HVLV_Voltage:0} kV was applied on {winDescG2} side, keeping {winDescG1} side shorted and earthed for {HVTestTime:0} seconds.";
+                            }
                             await SaveHVHighVoltageAsync();
                             try { PLCHv.modcom.TCPClose(); } catch { }
                             timestart = true;
@@ -470,6 +496,9 @@ namespace Transformer
             try
             {
                 // Mirror VB: Save_AllTestResultHV("HV", IIf(pass_fail, "Pass", "Fail"))
+                // Curr_Windng is "HV" or "LV" depending on which side is currently under
+                // test (set in LoadHVAsync/LoadLVAsync) — this save runs from both TimerHV
+                // and TimerLV, so the test type must reflect whichever one actually called.
                 string result = pass_fail ? "Pass" : "Fail";
                 string remark = result == "Pass"
                     ? string.Empty
@@ -486,7 +515,7 @@ namespace Transformer
                     GlobalState.BulkMainID,
                     _currentSerialNumber,
                     _currentLotId.ToString(),
-                    "HV",
+                    Curr_Windng,
                     GlobalState._TapNo2.ToString(),
                     result,
                     remark,

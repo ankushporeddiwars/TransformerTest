@@ -355,5 +355,11 @@ namespace Transformer.Applications.Services
             }
             catch (Exception ex) { _logger.LogError($"TransformerTestService: SaveHVTestResultAsync failed for MainID={result.TransformerTestID}", ex); throw; }
         }
+
+        public async Task<IEnumerable<HVTestResult>> GetHVTestResultsByMainIdAsync(int mainId)
+        {
+            try { return await _hvTestResultRepo.GetByMainIdAsync(mainId); }
+            catch (Exception ex) { _logger.LogError($"TransformerTestService: GetHVTestResultsByMainIdAsync failed for MainID={mainId}", ex); throw; }
+        }
     }
 }
