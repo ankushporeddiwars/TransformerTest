@@ -1394,12 +1394,12 @@ namespace Transformer
                 MessageBox.Show(
                     $"Serial number '{GlobalState.SerialNo}' is frozen.\nWinding Resistance, Voltage Ratio and Insulation Resistance test data cannot be edited.",
                     "Design Frozen", MessageBoxButtons.OK, MessageBoxIcon.Information);
-            dgvWindingResistance.ReadOnly    = frozen;
-            dgvVoltageRatio.ReadOnly         = frozen;
+            dgvWindingResistance.ReadOnly = frozen;
+            dgvVoltageRatio.ReadOnly = frozen;
             dgvInsulationResistance.ReadOnly = frozen;
-            btnSave.Enabled       = !frozen;
-            btnRatioSave.Enabled  = !frozen;
-            btnSaveIR.Enabled     = !frozen;
+            btnSave.Enabled = !frozen;
+            btnRatioSave.Enabled = !frozen;
+            btnSaveIR.Enabled = !frozen;
             btnSelectTest.Enabled = !frozen;
         }
 
@@ -1411,12 +1411,12 @@ namespace Transformer
                     $"Serial number '{GlobalState.SerialNo1}' is frozen.\nNo Load Loss, Load Loss, IOVT and HV/LV test data cannot be edited.",
                     "Design Frozen", MessageBoxButtons.OK, MessageBoxIcon.Information);
             dgvHVWindingResistance.ReadOnly = frozen;
-            dgvHVVoltRatio.ReadOnly         = frozen;
-            dgvHVIR.ReadOnly                = frozen;
-            dgvNoloadLoss.ReadOnly          = frozen;
-            dgvLoadLoss.ReadOnly            = frozen;
-            btnSaveHV.Enabled               = !frozen;
-            btnSelectTestHv.Enabled         = !frozen;
+            dgvHVVoltRatio.ReadOnly = frozen;
+            dgvHVIR.ReadOnly = frozen;
+            dgvNoloadLoss.ReadOnly = frozen;
+            dgvLoadLoss.ReadOnly = frozen;
+            btnSaveHV.Enabled = !frozen;
+            btnSelectTestHv.Enabled = !frozen;
         }
 
         private async Task SaveWindingResistanceTestAsync()
@@ -1503,20 +1503,20 @@ namespace Transformer
                 double metalSec = bulkDetail?.MetalvalSec ?? 234.5;
                 double refTemp = bulkDetail?.RefTemp ?? 75.0;
                 string windPhConn = (bulkDetail?.WindPhConn ?? "").Trim();
-                string primConn   = (bulkDetail?.lblPrim     ?? "").Trim();
-                string secConn    = (bulkDetail?.lblSecondary ?? "").Trim();
+                string primConn = (bulkDetail?.lblPrim ?? "").Trim();
+                string secConn = (bulkDetail?.lblSecondary ?? "").Trim();
 
                 // Normalize windPhConn: collapse spaces/dashes so "Ph - Ph", "phtoph", "Ph-Ph"
                 // and "Ph-N", "phton", "Ph - N" all resolve to the same canonical token.
                 string windPhNorm = windPhConn.Replace(" ", "").Replace("-", "").ToUpperInvariant();
                 bool isPhPh = windPhNorm == "PHTOPH" || windPhNorm == "PHPH";
-                bool isPhN  = windPhNorm == "PHTON"  || windPhNorm == "PHN";
+                bool isPhN = windPhNorm == "PHTON" || windPhNorm == "PHN";
 
                 double hv75 = ((metalPrim + refTemp) / (metalPrim + temp)) * hvavg;
                 if (Phase_lV == "Single")
                 {
-                    if (isPhPh)      hv75 = Math.Round(hv75 / 2, 4);
-                    else if (isPhN)  hv75 = Math.Round(hv75, 4);
+                    if (isPhPh) hv75 = Math.Round(hv75 / 2, 4);
+                    else if (isPhN) hv75 = Math.Round(hv75, 4);
                     if (primConn.Equals("DELTA", StringComparison.OrdinalIgnoreCase))
                         hv75 = Math.Round(hv75 * 1.5, 4);
                 }
@@ -1528,7 +1528,7 @@ namespace Transformer
                         hv75 = Math.Round(hv75 * 1.5 * 2, 4);
                     else if (primConn.Contains("STAR", StringComparison.OrdinalIgnoreCase))
                     {
-                        if (isPhPh)     hv75 = Math.Round(hv75 / 2, 4);
+                        if (isPhPh) hv75 = Math.Round(hv75 / 2, 4);
                         else if (isPhN) hv75 = Math.Round(hv75, 4);
                     }
                 }
@@ -1536,8 +1536,8 @@ namespace Transformer
                 double lv75 = ((metalSec + refTemp) / (metalSec + temp)) * lvavg;
                 if (Phase_lV == "Single")
                 {
-                    if (isPhPh)      lv75 = Math.Round(lv75 / 2, 4);
-                    else if (isPhN)  lv75 = Math.Round(lv75, 4);
+                    if (isPhPh) lv75 = Math.Round(lv75 / 2, 4);
+                    else if (isPhN) lv75 = Math.Round(lv75, 4);
                     if (secConn.Equals("DELTA", StringComparison.OrdinalIgnoreCase))
                         lv75 = Math.Round(lv75 * 1.5, 4);
                 }
@@ -1549,7 +1549,7 @@ namespace Transformer
                         lv75 = Math.Round(lv75 * 1.5 * 2, 4);
                     else if (secConn.Contains("STAR", StringComparison.OrdinalIgnoreCase))
                     {
-                        if (isPhPh)     lv75 = Math.Round(lv75 / 2, 4);
+                        if (isPhPh) lv75 = Math.Round(lv75 / 2, 4);
                         else if (isPhN) lv75 = Math.Round(lv75, 4);
                     }
                 }
@@ -1907,8 +1907,8 @@ namespace Transformer
 
                 if (Phase_hv == "Three")
                 {
-                    HVratedCurrA = hvRatedKv > 0 ? primMva / (hvRatedKv * root3) : 0;
-                    LVratedCurrA = lvRatedKv > 0 ? primMva / (lvRatedKv * root3) : 0;
+                    HVratedCurrA = hvRatedKv > 0 ? primMva / (hvRatedKv * Math.Sqrt(3)) : 0;
+                    LVratedCurrA = lvRatedKv > 0 ? primMva / (lvRatedKv * Math.Sqrt(3)) : 0;
                 }
                 else
                 {
@@ -3189,8 +3189,8 @@ namespace Transformer
 
                         case 2:
                             // VB Case 2: I�R Method based on Power Analyzer (PMTAT)
-                            ll75 = CalcPMTAT(k, bulkDetail, transformer, DTWindingResTapData,
-                                out varZamb, out varRamb, out varx, out varR75, out varZ75);
+                            ll75 = Math.Round(CalcPMTAT(k, bulkDetail, transformer, DTWindingResTapData,
+                                out varZamb, out varRamb, out varx, out varR75, out varZ75), 2);
                             break;
 
                         case 3:
@@ -3772,14 +3772,14 @@ namespace Transformer
             string lvWindPhNorm = lvWindPhConn.Replace(" ", "").Replace("-", "").ToUpperInvariant();
             if (lvWindPhNorm == "PHTOPH" || lvWindPhNorm == "PHPH")
             {
-                label8.Text  = "2U-2V";
-                label9.Text  = "2V-2W";
+                label8.Text = "2U-2V";
+                label9.Text = "2V-2W";
                 label10.Text = "2W-2U";
             }
             else
             {
-                label8.Text  = "2U-2N";
-                label9.Text  = "2V-2N";
+                label8.Text = "2U-2N";
+                label9.Text = "2V-2N";
                 label10.Text = "2W-2N";
             }
 
@@ -5372,7 +5372,7 @@ namespace Transformer
                     }
 
                     int val40102 = Convert.ToInt32(plc_emer.ReadWord("40102"));
-                    if(_system_Volt_Decreasing)
+                    if (_system_Volt_Decreasing)
                     {
                         Thread.Sleep(2000);
                         val40102 = Convert.ToInt32(plc_emer.ReadWord("40102"));
@@ -6041,20 +6041,20 @@ namespace Transformer
                     if (k == 0) // 50% row
                     {
                         hvRatedCurr = Phase_hv == "Three"
-                            ? Math.Round(primMva / (HVratedkv * root3), 2) / 2
-                            : Math.Round(primMva / HVratedkv, 2) / 2;
+                            ? primMva / (HVratedkv * Math.Sqrt(3)) / 2
+                            : primMva / HVratedkv / 2;
                         lvRatedCurr = Phase_hv == "Three"
-                            ? Math.Round(secMva / (LVratedkv * root3), 2) / 2
-                            : Math.Round(secMva / LVratedkv, 2) / 2;
+                            ? secMva / (LVratedkv * Math.Sqrt(3)) / 2
+                            : secMva / LVratedkv / 2;
                     }
                     else // 100% row
                     {
                         hvRatedCurr = Phase_hv == "Three"
-                            ? Math.Round(primMva / (HVratedkv * root3), 2)
-                            : Math.Round(primMva / HVratedkv, 2);
+                            ? primMva / (HVratedkv * root3)
+                            : primMva / HVratedkv;
                         lvRatedCurr = Phase_hv == "Three"
-                            ? Math.Round(secMva / (LVratedkv * root3), 2)
-                            : Math.Round(secMva / LVratedkv, 2);
+                            ? secMva / (LVratedkv * root3)
+                            : secMva / LVratedkv;
                     }
                 }
                 else
@@ -6067,8 +6067,8 @@ namespace Transformer
                 // VB: k==0 no rounding, k>0 round to 2dp
                 if (k > 0)
                 {
-                    hvRatedCurr = Math.Round(hvRatedCurr, 2);
-                    lvRatedCurr = Math.Round(lvRatedCurr, 2);
+                    hvRatedCurr = hvRatedCurr;
+                    lvRatedCurr = lvRatedCurr;
                 }
 
                 // VB: PtrCol = PtrCtr(TxtPTR.Text) / CtrCol = PtrCtr(TxtCTR.Text)
@@ -6208,13 +6208,13 @@ namespace Transformer
                 double DTR3_curr;
                 if (Phase_hv == "Three")
                     DTR3_curr = ptrCtrPA == 1
-                        ? (cell8 + cell9 + cell10) / 3
-                        : (cell8 + cell9 + cell10) / 3 * CtrCol;
+                        ? Math.Round((cell8 + cell9 + cell10) / 3, 4)
+                        : Math.Round((cell8 + cell9 + cell10) / 3 * CtrCol, 4);
                 else
                     DTR3_curr = ptrCtrPA == 1 ? cell8 : cell8 * CtrCol;
 
                 // VB: DTR(2) � Corrected Voltage [kV]
-                double DTR2_corrVolt = DTR3_curr != 0 ? (hvRatedCurr / DTR3_curr) * DTR1_volt : 0;
+                double DTR2_corrVolt = DTR3_curr != 0 ? Math.Round((hvRatedCurr / DTR3_curr) * DTR1_volt, 4) : 0;
 
                 // VB: DTR(4) � Rated Current [A]
                 double DTR4_ratedCurr = hvRatedCurr;
@@ -6223,22 +6223,22 @@ namespace Transformer
                 double DTR5_pm = cell14;
 
                 // VB: DTR(6) � Corrected Load Loss Pc [W] = (RatedCurr/MeasCurr)^2 * Pm
-                double DTR6_pc = DTR3_curr != 0 ? Math.Pow(DTR4_ratedCurr / DTR3_curr, 2) * DTR5_pm : 0;
+                double DTR6_pc = DTR3_curr != 0 ? Math.Round(Math.Pow(Math.Round(DTR4_ratedCurr,2) / Math.Round(DTR3_curr, 4), 2) * DTR5_pm, 4) : 0;
 
                 // VB: DTR(7) � Impedance %Z at ambient temp
                 double DTR7_zamb;
                 if (impAtAmb)
-                    DTR7_zamb = ((DTR2_corrVolt / 1000) / HVratedkv * MVAKVAval) * 100;
+                    DTR7_zamb = Math.Round(((DTR2_corrVolt / 1000) / HVratedkv * MVAKVAval) * 100, 4);
                 else if (Math.Abs(ratedFreq - frq) > 3)
-                    DTR7_zamb = ((DTR2_corrVolt / 1000) / HVratedkv * MVAKVAval) * 100;
+                    DTR7_zamb = Math.Round(((DTR2_corrVolt / 1000) / HVratedkv * MVAKVAval) * 100, 4);
                 else
-                    DTR7_zamb = frq != 0 ? ((DTR2_corrVolt / 1000) / HVratedkv * (ratedFreq / frq) * MVAKVAval) * 100 : 0;
+                    DTR7_zamb = frq != 0 ? Math.Round(((DTR2_corrVolt / 1000) / HVratedkv * (ratedFreq / frq) * MVAKVAval) * 100, 4) : 0;
 
                 // VB: DTR(8) � Resistance %R at ambient
-                double DTR8_ramb = primMva != 0 ? (DTR6_pc / (primMva * 1000)) * 100 : 0;
+                double DTR8_ramb = primMva != 0 ? Math.Round((DTR6_pc / (primMva * 1000)) * 100, 4) : 0;
 
                 // VB: DTR(9) � Reactance %X at ambient
-                double DTR9_xamb = Math.Sqrt(Math.Abs(DTR7_zamb * DTR7_zamb - DTR8_ramb * DTR8_ramb));
+                double DTR9_xamb = Math.Round(Math.Sqrt(Math.Abs(DTR7_zamb * DTR7_zamb - DTR8_ramb * DTR8_ramb)), 4);
 
                 // VB: DTR1(x) � second result table (I2R method results)
                 // DTR1(6) � Copper Losses at LL temp
@@ -6247,16 +6247,22 @@ namespace Transformer
                     ? lvRatedCurr - hvRatedCurr
                     : lvRatedCurr;
 
+
                 double windTemp = DTWindingResTapData != null ? (double)(DTWindingResTapData.Temperature ?? 0) : 0;
                 double hvavg = DTWindingResTapData != null ? (DTWindingResTapData.hvavg ?? 0) : 0;
                 LVavgResNormaltap = DTWindingResTapData != null ? (DTWindingResTapData.lvavg ?? 0) : 0;
+                double LVU = Convert.ToDouble(DTWindingResTapData.LV_1U);
+                double LVV = Convert.ToDouble(DTWindingResTapData.LV_1V);
+                double LVW = Convert.ToDouble(DTWindingResTapData.LV_1W);
+                double[] resReadings = { LVU, LVV, LVW };
+                LVavgResNormaltap = resReadings.Average();
                 string hvUnit = transformer.HV_Unit == (int)UnitType.milliOhms ? "milliOhms" : "Ohms";
                 string lvUnit = transformer.LV_Unit == (int)UnitType.milliOhms ? "milliOhms" : "Ohms";
                 double hvavgOhm = hvUnit == "milliOhms" ? hvavg / 1000.0 : hvavg;
-                double lvavgOhm = lvUnit == "milliOhms" ? LVavgResNormaltap / 1000.0 : LVavgResNormaltap;
+                double lvavgOhm = lvUnit == "milliOhms" ? Math.Round(LVavgResNormaltap / 1000, 7) : LVavgResNormaltap;
 
-                double DTR1_1 = CalcCuLoss(Supp, hvavgOhm, hvRatedCurr, dtr11, Supp, Shrt, primConn, secConn, windingType, windingPrimary, windingSecondary, resistanceselection, MVAKVAval);
-                double DTR1_2 = CalcCuLoss(Shrt[0].Trim(), lvavgOhm, hvRatedCurr, dtr11, Supp, Shrt, primConn, secConn, windingType, windingPrimary, windingSecondary, resistanceselection, MVAKVAval);
+                double DTR1_1 = Math.Round(CalcCuLoss(Supp, hvavgOhm, hvRatedCurr, dtr11, Supp, Shrt, primConn, secConn, windingType, windingPrimary, windingSecondary, resistanceselection, MVAKVAval), 4);
+                double DTR1_2 = Math.Round(CalcCuLoss(Shrt[0].Trim(), lvavgOhm, hvRatedCurr, dtr11, Supp, Shrt, primConn, secConn, windingType, windingPrimary, windingSecondary, resistanceselection, MVAKVAval), 4);
                 double DTR1_5 = DTR1_1 + DTR1_2;
 
                 double llTemp = double.TryParse(dgvLoadLoss.Rows[k].Cells[0].Value?.ToString(), out var lt) ? lt : 0; // Col 0 = Temp
@@ -6395,7 +6401,7 @@ namespace Transformer
                     else if (primConn == "DELTA" || primConn == "DELTA-STAR" || primConn == "Ext.DELTA")
                     {
                         if (dtr10 != 0)
-                            VarAns = (3 * Math.Pow(dtr10 / root3, 2) * Var * 1.5) / MVAKVAval;
+                            VarAns = (3 * Math.Pow(Math.Round(dtr10,2) / root3, 2) * Var * 1.5) / MVAKVAval;
                     }
                 }
                 else if (Phase_hv == "Single")
@@ -6421,7 +6427,7 @@ namespace Transformer
                             }
                             else
                             {
-                                VarAns = (3 * Math.Pow(dtr11, 2) * (Var / 2)) / MVAKVAval;
+                                VarAns = (3 * Math.Pow(Math.Round(dtr11,2), 2) * (Var / 2)) / MVAKVAval;
                             }
                         }
                         else // Ph - N
@@ -6692,7 +6698,7 @@ namespace Transformer
 
                 var scanner = _scannerService.GetLatestScannerAsync().GetAwaiter().GetResult();
                 if (scanner == null) return;
-                    
+
                 bool paRawValid = ValidReading(pa.C1) && ValidReading(pa.V1) && ValidReading(pa.W1);
                 if (!paRawValid) return;
 
