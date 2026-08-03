@@ -190,10 +190,12 @@ namespace Transformer
                     DtpIssueDate.Value = bulkMain != null ? bulkMain.TestDate.ToDateTime(TimeOnly.MinValue) : DateTime.Now;
                     DtpIssueDateTAT.Value = DateTime.Now;
 
-                    // Defaults from transformer master
-                    CmbApprovedBy.Text = bulkMain?.Witness1 ?? string.Empty;
-                    CmbTestedBy.Text = bulkMain?.Witness2 ?? string.Empty;
-                    TxtWitness1.Text = string.Empty;
+                    // Defaults from transformer master — ReviewedBy/TestedBy are user Ids
+                    // into the same "users" list CmbApprovedBy/CmbTestedBy are bound to
+                    // (see BindComboBox calls above), so they need SelectedValue, not Text.
+                    CmbApprovedBy.SelectedValue = bulkMain?.ReviewedBy ?? 0;
+                    CmbTestedBy.SelectedValue = bulkMain?.TestedBy ?? 0;
+                    TxtWitness1.Text = bulkMain?.Witness1 ?? string.Empty;
                     TxtHOL.Text = string.Empty;
                     TxtApprovedDesg.Text = "Quality Manager";
                     TxtTestedBydesg.Text = "Testing Assistant";
