@@ -8183,6 +8183,8 @@ namespace Transformer
         private bool HVSequenceShouldStop() =>
             emer || dead_switch || _system_curr || _system_volt || _over_load ||
             GlobalState._HVTrip || GlobalState._LVTrip ||
+            GlobalState._nlltrip || GlobalState._lltrip ||
+            GlobalState._indvoltrip_vol || GlobalState._indvoltrip_cur ||
             _mcbcurrent || _mastercurrent;
 
         private async Task StartHVTestsWithCheckboxFilter()
