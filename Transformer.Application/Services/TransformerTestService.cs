@@ -193,6 +193,17 @@ namespace Transformer.Applications.Services
                 if (existing != null)
                 {
                     test.Id = existing.Id;
+
+                    // Remarks/LVRemarks are written by whichever side (HV/LV) is actually
+                    // being tested this run — the other side's field comes in blank (reset
+                    // at the start of LoadHVAsync/LoadLVAsync in the caller), so don't let a
+                    // blank value here erase a previously saved narrative for the side that
+                    // isn't currently under test.
+                    if (string.IsNullOrWhiteSpace(test.Remarks))
+                        test.Remarks = existing.Remarks;
+                    if (string.IsNullOrWhiteSpace(test.LVRemarks))
+                        test.LVRemarks = existing.LVRemarks;
+
                     await _highVoltageRepo.UpdateAsync(test);
                     return test;
                 }
