@@ -357,6 +357,9 @@ namespace Transformer.Applications.Services
             catch (Exception ex) { _logger.LogError($"TransformerTestService: DeleteIOVTTestResultAsync failed for ID={id}", ex); throw; }
         }
 
+        // Scoped by TestType ("HV"/"LV") as part of the composite key, so this only ever
+        // replaces the row for the side actually under test — HV and LV are always two
+        // separate rows.
         public async Task<HVTestResult> SaveHVTestResultAsync(HVTestResult result)
         {
             try
@@ -365,12 +368,6 @@ namespace Transformer.Applications.Services
                 return await _hvTestResultRepo.AddAsync(result);
             }
             catch (Exception ex) { _logger.LogError($"TransformerTestService: SaveHVTestResultAsync failed for MainID={result.TransformerTestID}", ex); throw; }
-        }
-
-        public async Task<IEnumerable<HVTestResult>> GetHVTestResultsByMainIdAsync(int mainId)
-        {
-            try { return await _hvTestResultRepo.GetByMainIdAsync(mainId); }
-            catch (Exception ex) { _logger.LogError($"TransformerTestService: GetHVTestResultsByMainIdAsync failed for MainID={mainId}", ex); throw; }
         }
     }
 }

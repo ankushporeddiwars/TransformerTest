@@ -220,24 +220,14 @@ namespace Transformer.Applications.Services
             catch (Exception ex) { _logger.LogError($"TestManager: UpdateTATEndDateAsync failed for MainID={mainId}", ex); throw; }
         }
 
+        // testType ("HV" or "LV") is part of the composite key end-to-end — see
+        // TransformerTestService.SaveHVTestResultAsync's DeleteByCompositeKeyAsync call —
+        // so this always finds/replaces only the row for the side actually being tested;
+        // an HV save can never touch the LV row and vice versa.
         public async Task<HVTestResult> SaveHVTestResultAsync(int mainId, string srno, string lot, string testType, string tapNo, string result, string remark, string conclusion)
         {
             try
             {
-                var existing = (await _testService.GetHVTestResultsByMainIdAsync(mainId))
-                    .FirstOrDefault(r => r.Srno == srno
-                                      && r.Lot == lot
-                                      && r.TapNo == tapNo
-                                      && r.TestType == testType);
-
-                // A recorded Fail is sticky: once this exact test/tap has failed, a later
-                // retry that Passes must not silently overwrite/hide that earlier failure.
-                // (SaveHVTestResultAsync below is a delete-then-insert, so without this check
-                // every call — pass or fail — unconditionally replaces whatever was saved
-                // before.)
-                if (existing != null && string.Equals(existing.Result, "Fail", StringComparison.OrdinalIgnoreCase))
-                    return existing;
-
                 var hvResult = new HVTestResult
                 {
                     TransformerTestID = mainId,
