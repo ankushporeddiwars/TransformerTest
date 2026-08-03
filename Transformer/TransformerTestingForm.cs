@@ -5993,6 +5993,13 @@ namespace Transformer
         /// Translated from VB CalcPMTAT() � Power Analyzer based Load Loss calculation.
         /// Controls/tables not present in current project are commented out.
         /// </summary>
+        // VB: vb.Format(value, "##0.###0") — 4dp intermediate rounding baked into the calc chain.
+        // Uses AwayFromZero to match legacy VB Format's midpoint behavior (differs from Math.Round's default ToEven).
+        private static double Fmt4(double value) => Math.Round(value, 4, MidpointRounding.AwayFromZero);
+
+        // VB: vb.Format(value, "##0.#####0") — 6dp intermediate rounding.
+        private static double Fmt6(double value) => Math.Round(value, 6, MidpointRounding.AwayFromZero);
+
         private double CalcPMTAT(
             int k,
             BulkMainDetailDto bulkDetail,
@@ -6038,14 +6045,14 @@ namespace Transformer
                 double hvRatedCurr, lvRatedCurr;
                 if (transformer.TotalLoss)
                 {
-                    if (k == 0) // 50% row
+                    if (k == 0) // 50% row — VB: Round(value, 2) / 2 — round BEFORE halving
                     {
                         hvRatedCurr = Phase_hv == "Three"
-                            ? primMva / (HVratedkv * Math.Sqrt(3)) / 2
-                            : primMva / HVratedkv / 2;
+                            ? Math.Round(primMva / (HVratedkv * Math.Sqrt(3)), 2) / 2
+                            : Math.Round(primMva / HVratedkv, 2) / 2;
                         lvRatedCurr = Phase_hv == "Three"
-                            ? secMva / (LVratedkv * Math.Sqrt(3)) / 2
-                            : secMva / LVratedkv / 2;
+                            ? Math.Round(secMva / (LVratedkv * Math.Sqrt(3)), 2) / 2
+                            : Math.Round(secMva / LVratedkv, 2) / 2;
                     }
                     else // 100% row
                     {
@@ -6064,11 +6071,11 @@ namespace Transformer
                     lvRatedCurr = LVratedCurrA;
                 }
 
-                // VB: k==0 no rounding, k>0 round to 2dp
+                // VB: k==0 no rounding, k>0 round to 2dp — Math.Round(HVratedCurrA, 2)
                 if (k > 0)
                 {
-                    hvRatedCurr = hvRatedCurr;
-                    lvRatedCurr = lvRatedCurr;
+                    hvRatedCurr = Math.Round(hvRatedCurr, 2);
+                    lvRatedCurr = Math.Round(lvRatedCurr, 2);
                 }
 
                 // VB: PtrCol = PtrCtr(TxtPTR.Text) / CtrCol = PtrCtr(TxtCTR.Text)
@@ -6123,14 +6130,14 @@ namespace Transformer
                                     ? (cell11 + cell13)
                                     : (cell11 + cell12 + cell13);
                                 cell14 = isKw
-                                    ? Math.Round((wSum * TxtWmk) / MVAKVAval, 4) * 1000
-                                    : Math.Round((wSum * TxtWmk) / MVAKVAval, 4);
+                                    ? Fmt4((wSum * TxtWmk) / MVAKVAval) * 1000
+                                    : Fmt4((wSum * TxtWmk) / MVAKVAval);
                             }
                             else if (Phase_hv == "Single")
                             {
                                 cell14 = isKw
-                                    ? (cell11 * TxtWmk / MVAKVAval) * 1000
-                                    : (cell11 * TxtWmk / MVAKVAval);
+                                    ? Fmt4(cell11 * TxtWmk / MVAKVAval) * 1000
+                                    : Fmt4(cell11 * TxtWmk / MVAKVAval);
                             }
                         }
                         else // TxtWmk <= 0
@@ -6139,12 +6146,12 @@ namespace Transformer
                             {
                                 double wSum = Chk2Watt ? (cell11 + cell13) : (cell11 + cell12 + cell13);
                                 cell14 = isKw
-                                    ? Math.Round(wSum / MVAKVAval, 4) * 1000
-                                    : Math.Round(wSum / MVAKVAval, 4);
+                                    ? Fmt4(wSum / MVAKVAval) * 1000
+                                    : Fmt4(wSum / MVAKVAval);
                             }
                             else if (Phase_hv == "Single")
                             {
-                                cell14 = isKw ? (cell11 / MVAKVAval) * 1000 : cell11 / MVAKVAval;
+                                cell14 = isKw ? Fmt4(cell11 / MVAKVAval) * 1000 : Fmt4(cell11 / MVAKVAval);
                             }
                         }
                     }
@@ -6156,14 +6163,14 @@ namespace Transformer
                             {
                                 double wSum = Chk2Watt ? (cell11 + cell13) : (cell11 + cell12 + cell13);
                                 cell14 = isKw
-                                    ? Math.Round(wSum * PtrCol * CtrCol * TxtWmk / MVAKVAval, 4) * 1000
-                                    : Math.Round(wSum * PtrCol * CtrCol * TxtWmk / MVAKVAval, 4);
+                                    ? Fmt4(wSum * PtrCol * CtrCol * TxtWmk / MVAKVAval) * 1000
+                                    : Fmt4(wSum * PtrCol * CtrCol * TxtWmk / MVAKVAval);
                             }
                             else if (Phase_hv == "Single")
                             {
                                 cell14 = isKw
-                                    ? (cell11 * PtrCol * CtrCol * TxtWmk / MVAKVAval) * 1000
-                                    : (cell11 * PtrCol * CtrCol * TxtWmk / MVAKVAval);
+                                    ? Fmt4(cell11 * PtrCol * CtrCol * TxtWmk / MVAKVAval) * 1000
+                                    : Fmt4(cell11 * PtrCol * CtrCol * TxtWmk / MVAKVAval);
                             }
                         }
                         else
@@ -6172,12 +6179,12 @@ namespace Transformer
                             {
                                 double wSum = Chk2Watt ? (cell11 + cell13) : (cell11 + cell12 + cell13);
                                 cell14 = isKw
-                                    ? Math.Round(wSum * PtrCol * CtrCol / MVAKVAval, 4) * 1000
-                                    : Math.Round(wSum * PtrCol * CtrCol / MVAKVAval, 4);
+                                    ? Fmt4(wSum * PtrCol * CtrCol / MVAKVAval) * 1000
+                                    : Fmt4(wSum * PtrCol * CtrCol / MVAKVAval);
                             }
                             else if (Phase_hv == "Single")
                             {
-                                cell14 = isKw ? (cell11 / MVAKVAval) * 1000 : cell11 / MVAKVAval;
+                                cell14 = isKw ? Fmt4(cell11 / MVAKVAval) * 1000 : Fmt4(cell11 / MVAKVAval);
                             }
                         }
                     }
@@ -6203,42 +6210,46 @@ namespace Transformer
                             ? (isKw ? (cell7 * PtrCol / MVAKVAval) * 1000 : cell7 * PtrCol / MVAKVAval)
                             : (isKw ? (cell7 * PtrCol * root3 / MVAKVAval) * 1000 : cell7 * PtrCol * root3 / MVAKVAval);
                 }
+                // VB: every DTR(1) branch is wrapped in vb.Format(..., "##0.###0") - was previously unrounded
+                DTR1_volt = Fmt4(DTR1_volt);
 
-                // VB: DTR(3) � Measured Current [A] HV
+                // VB: DTR(3) - Measured Current [A] HV
                 double DTR3_curr;
                 if (Phase_hv == "Three")
                     DTR3_curr = ptrCtrPA == 1
-                        ? Math.Round((cell8 + cell9 + cell10) / 3, 4)
-                        : Math.Round((cell8 + cell9 + cell10) / 3 * CtrCol, 4);
+                        ? Fmt4((cell8 + cell9 + cell10) / 3)
+                        : Fmt4((cell8 + cell9 + cell10) / 3 * CtrCol);
                 else
-                    DTR3_curr = ptrCtrPA == 1 ? cell8 : cell8 * CtrCol;
+                    // VB: single-phase DTR(3) is also wrapped in vb.Format(..., "##0.###0") regardless of multiplier
+                    DTR3_curr = ptrCtrPA == 1 ? Fmt4(cell8) : Fmt4(cell8 * CtrCol);
 
-                // VB: DTR(2) � Corrected Voltage [kV]
-                double DTR2_corrVolt = DTR3_curr != 0 ? Math.Round((hvRatedCurr / DTR3_curr) * DTR1_volt, 4) : 0;
+                // VB: DTR(2) - Corrected Voltage [kV]
+                double DTR2_corrVolt = DTR3_curr != 0 ? Fmt4((hvRatedCurr / DTR3_curr) * DTR1_volt) : 0;
 
-                // VB: DTR(4) � Rated Current [A]
-                double DTR4_ratedCurr = hvRatedCurr;
+                // VB: DTR(4) - Rated Current [A] = vb.Format(HVratedCurrA, "##0.###0")
+                double DTR4_ratedCurr = Fmt4(hvRatedCurr);
 
-                // VB: DTR(5) � Measured Load Loss Pm [W]
+                // VB: DTR(5) - Measured Load Loss Pm [W]
                 double DTR5_pm = cell14;
 
-                // VB: DTR(6) � Corrected Load Loss Pc [W] = (RatedCurr/MeasCurr)^2 * Pm
-                double DTR6_pc = DTR3_curr != 0 ? Math.Round(Math.Pow(Math.Round(DTR4_ratedCurr,2) / Math.Round(DTR3_curr, 4), 2) * DTR5_pm, 4) : 0;
+                // VB: DTR(6) - Corrected Load Loss Pc [W] = (RatedCurr/MeasCurr)^2 * Pm
+                // Uses DTR(4)/DTR(3) as already stored (rounded once at assignment above) - no re-rounding inline
+                double DTR6_pc = DTR3_curr != 0 ? Fmt4(Math.Pow(DTR4_ratedCurr / DTR3_curr, 2) * DTR5_pm) : 0;
 
-                // VB: DTR(7) � Impedance %Z at ambient temp
+                // VB: DTR(7) - Impedance %Z at ambient temp
                 double DTR7_zamb;
                 if (impAtAmb)
-                    DTR7_zamb = Math.Round(((DTR2_corrVolt / 1000) / HVratedkv * MVAKVAval) * 100, 4);
+                    DTR7_zamb = Fmt4(((DTR2_corrVolt / 1000) / HVratedkv * MVAKVAval) * 100);
                 else if (Math.Abs(ratedFreq - frq) > 3)
-                    DTR7_zamb = Math.Round(((DTR2_corrVolt / 1000) / HVratedkv * MVAKVAval) * 100, 4);
+                    DTR7_zamb = Fmt4(((DTR2_corrVolt / 1000) / HVratedkv * MVAKVAval) * 100);
                 else
-                    DTR7_zamb = frq != 0 ? Math.Round(((DTR2_corrVolt / 1000) / HVratedkv * (ratedFreq / frq) * MVAKVAval) * 100, 4) : 0;
+                    DTR7_zamb = frq != 0 ? Fmt4(((DTR2_corrVolt / 1000) / HVratedkv * (ratedFreq / frq) * MVAKVAval) * 100) : 0;
 
-                // VB: DTR(8) � Resistance %R at ambient
-                double DTR8_ramb = primMva != 0 ? Math.Round((DTR6_pc / (primMva * 1000)) * 100, 4) : 0;
+                // VB: DTR(8) - Resistance %R at ambient
+                double DTR8_ramb = primMva != 0 ? Fmt4((DTR6_pc / (primMva * 1000)) * 100) : 0;
 
-                // VB: DTR(9) � Reactance %X at ambient
-                double DTR9_xamb = Math.Round(Math.Sqrt(Math.Abs(DTR7_zamb * DTR7_zamb - DTR8_ramb * DTR8_ramb)), 4);
+                // VB: DTR(9) - Reactance %X at ambient
+                double DTR9_xamb = Fmt4(Math.Sqrt(Math.Abs(DTR7_zamb * DTR7_zamb - DTR8_ramb * DTR8_ramb)));
 
                 // VB: DTR1(x) � second result table (I2R method results)
                 // DTR1(6) � Copper Losses at LL temp
@@ -6261,8 +6272,8 @@ namespace Transformer
                 double hvavgOhm = hvUnit == "milliOhms" ? hvavg / 1000.0 : hvavg;
                 double lvavgOhm = lvUnit == "milliOhms" ? Math.Round(LVavgResNormaltap / 1000, 7) : LVavgResNormaltap;
 
-                double DTR1_1 = Math.Round(CalcCuLoss(Supp, hvavgOhm, hvRatedCurr, dtr11, Supp, Shrt, primConn, secConn, windingType, windingPrimary, windingSecondary, resistanceselection, MVAKVAval), 4);
-                double DTR1_2 = Math.Round(CalcCuLoss(Shrt[0].Trim(), lvavgOhm, hvRatedCurr, dtr11, Supp, Shrt, primConn, secConn, windingType, windingPrimary, windingSecondary, resistanceselection, MVAKVAval), 4);
+                double DTR1_1 = Fmt4(CalcCuLoss(Supp, hvavgOhm, hvRatedCurr, dtr11, Supp, Shrt, primConn, secConn, windingType, windingPrimary, windingSecondary, resistanceselection, MVAKVAval));
+                double DTR1_2 = Fmt4(CalcCuLoss(Shrt[0].Trim(), lvavgOhm, hvRatedCurr, dtr11, Supp, Shrt, primConn, secConn, windingType, windingPrimary, windingSecondary, resistanceselection, MVAKVAval));
                 double DTR1_5 = DTR1_1 + DTR1_2;
 
                 double llTemp = double.TryParse(dgvLoadLoss.Rows[k].Cells[0].Value?.ToString(), out var lt) ? lt : 0; // Col 0 = Temp
