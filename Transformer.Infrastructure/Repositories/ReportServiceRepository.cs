@@ -468,8 +468,7 @@ namespace Transformer.Infrastructure.Repositories
                     SELECT Result, Remark, Conclusion, TapNo, TestType
                     FROM HVTestResult
                     WHERE TransformerTestID = @mainid
-                      AND srno              = @srno
-                      AND TestType          = 'HV'";
+                      AND srno              = @srno";
 
                 return await (await Db()).SqlQueryRaw<HVTestResultDto>(sql,
                         new SqlParameter("@mainid", mainId),
