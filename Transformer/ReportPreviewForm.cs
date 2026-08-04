@@ -67,6 +67,7 @@ namespace Transformer
                     reportViewer.SetDisplayMode(DisplayMode.PrintLayout);
                     reportViewer.ZoomMode    = ZoomMode.Percent;
                     reportViewer.ZoomPercent = 100;
+                    reportViewer.ShowPrintButton = true;
                     reportViewer.RefreshReport();
                 }
                 finally
