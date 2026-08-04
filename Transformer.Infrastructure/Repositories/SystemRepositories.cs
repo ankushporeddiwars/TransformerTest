@@ -359,6 +359,39 @@ namespace Transformer.Infrastructure.Repositories
             _logger  = logger;
         }
 
+        public async Task<List<OrderSampleDetailTAT>> GetByKeyAsync(int mainId, string srno, string lot)
+        {
+            try
+            {
+                return await _context.OrderSampleDetails
+                    .Where(x => x.MainID == mainId && x.Srno == srno && x.Lot == lot)
+                    .OrderBy(x => x.SampleSrno)
+                    .ToListAsync();
+            }
+            catch (Exception ex) { _logger.LogError("OrderSampleDetailTATRepository: GetByKeyAsync failed", ex); throw; }
+        }
+
+        public async Task<List<OrderSampleDetailTAT>> GetByMainIdAsync(int mainId)
+        {
+            try
+            {
+                // Most recently saved Lot/Srno group for this transformer (any lot/serial), used as a
+                // fallback template when no exact Transformer+Lot+Srno match exists yet.
+                var latestKey = await _context.OrderSampleDetails
+                    .Where(x => x.MainID == mainId)
+                    .OrderByDescending(x => x.Id)
+                    .Select(x => new { x.Srno, x.Lot })
+                    .FirstOrDefaultAsync();
+                if (latestKey == null) return new List<OrderSampleDetailTAT>();
+
+                return await _context.OrderSampleDetails
+                    .Where(x => x.MainID == mainId && x.Srno == latestKey.Srno && x.Lot == latestKey.Lot)
+                    .OrderBy(x => x.SampleSrno)
+                    .ToListAsync();
+            }
+            catch (Exception ex) { _logger.LogError("OrderSampleDetailTATRepository: GetByMainIdAsync failed", ex); throw; }
+        }
+
         public async Task DeleteByKeyAsync(int mainId, string srno, string lot)
         {
             try
@@ -391,6 +424,37 @@ namespace Transformer.Infrastructure.Repositories
         {
             _context = context;
             _logger  = logger;
+        }
+
+        public async Task<List<OrderTestDetailTAT>> GetByKeyAsync(int mainId, string srno, string lot)
+        {
+            try
+            {
+                return await _context.OrderTestDetails
+                    .Where(x => x.MainID == mainId && x.Srno == srno && x.Lot == lot)
+                    .OrderBy(x => x.TestSrno)
+                    .ToListAsync();
+            }
+            catch (Exception ex) { _logger.LogError("OrderTestDetailTATRepository: GetByKeyAsync failed", ex); throw; }
+        }
+
+        public async Task<List<OrderTestDetailTAT>> GetByMainIdAsync(int mainId)
+        {
+            try
+            {
+                var latestKey = await _context.OrderTestDetails
+                    .Where(x => x.MainID == mainId)
+                    .OrderByDescending(x => x.Id)
+                    .Select(x => new { x.Srno, x.Lot })
+                    .FirstOrDefaultAsync();
+                if (latestKey == null) return new List<OrderTestDetailTAT>();
+
+                return await _context.OrderTestDetails
+                    .Where(x => x.MainID == mainId && x.Srno == latestKey.Srno && x.Lot == latestKey.Lot)
+                    .OrderBy(x => x.TestSrno)
+                    .ToListAsync();
+            }
+            catch (Exception ex) { _logger.LogError("OrderTestDetailTATRepository: GetByMainIdAsync failed", ex); throw; }
         }
 
         public async Task DeleteByKeyAsync(int mainId, string srno, string lot)

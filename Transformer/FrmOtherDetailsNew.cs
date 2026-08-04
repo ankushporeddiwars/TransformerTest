@@ -263,12 +263,25 @@ namespace Transformer
                 DgvTestDetail.Columns[2].ReadOnly = false;
                 DgvTestDetail.Columns[3].ReadOnly = false;
 
-                // VB: DTSampleDetail from OrderSampleDetail_TAT -- not in current architecture
-                // Populate default sample rows from transformer master data
-                // OrderSampleDetail_TAT / OrderTestDetail_TAT repositories not yet implemented;
-                // falling back to default rows as per VB else-branch
-                PopulateDefaultSampleGrid(bulkMain);
-                PopulateDefaultTestGrid();
+                // Fallback chain: exact Transformer+Lot+Srno match -> any prior save for this
+                // Transformer (any Lot/Srno) -> hardcoded defaults (first time for this transformer).
+                var sampleRowsExisting = await _sampleDetailRepo.GetByKeyAsync(BulkMainID, GlobalState.SerialNo1, LotNo);
+                if (!sampleRowsExisting.Any())
+                    sampleRowsExisting = await _sampleDetailRepo.GetByMainIdAsync(BulkMainID);
+
+                if (sampleRowsExisting.Any())
+                    PopulateSampleGridFromData(sampleRowsExisting);
+                else
+                    PopulateDefaultSampleGrid(bulkMain);
+
+                var testRowsExisting = await _testDetailRepo.GetByKeyAsync(BulkMainID, GlobalState.SerialNo1, LotNo);
+                if (!testRowsExisting.Any())
+                    testRowsExisting = await _testDetailRepo.GetByMainIdAsync(BulkMainID);
+
+                if (testRowsExisting.Any())
+                    PopulateTestGridFromData(testRowsExisting);
+                else
+                    PopulateDefaultTestGrid();
 
                 if (tat != null)
                     txtRemark.Text = tat.SampleRemark ?? string.Empty;
@@ -337,6 +350,31 @@ namespace Transformer
             DgvSampleDetail.Rows[13].Cells[1].Value = "Lab Code No.";
             DgvSampleDetail.Rows[14].Cells[1].Value = "Sampling Plan/ Customer Requirement/ Deviation of Any";
             DgvSampleDetail.Rows[15].Cells[1].Value = "Attachment Report if Any";
+        }
+
+        private void PopulateSampleGridFromData(List<OrderSampleDetailTAT> rows)
+        {
+            DgvSampleDetail.Rows.Clear();
+            DgvSampleDetail.RowCount = rows.Count;
+            for (int i = 0; i < rows.Count; i++)
+            {
+                DgvSampleDetail.Rows[i].Cells[0].Value = rows[i].SampleSrno ?? i + 1;
+                DgvSampleDetail.Rows[i].Cells[1].Value = rows[i].SampleDetails ?? string.Empty;
+                DgvSampleDetail.Rows[i].Cells[2].Value = rows[i].SampleSpec ?? string.Empty;
+            }
+        }
+
+        private void PopulateTestGridFromData(List<OrderTestDetailTAT> rows)
+        {
+            DgvTestDetail.Rows.Clear();
+            DgvTestDetail.RowCount = rows.Count;
+            for (int i = 0; i < rows.Count; i++)
+            {
+                DgvTestDetail.Rows[i].Cells[0].Value = rows[i].TestSrno ?? i + 1;
+                DgvTestDetail.Rows[i].Cells[1].Value = rows[i].TestDetails ?? string.Empty;
+                DgvTestDetail.Rows[i].Cells[2].Value = rows[i].TestSpec ?? string.Empty;
+                DgvTestDetail.Rows[i].Cells[3].Value = rows[i].Showdata ?? true;
+            }
         }
 
         private void PopulateDefaultTestGrid()

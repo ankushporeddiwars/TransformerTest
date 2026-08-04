@@ -63,12 +63,16 @@ namespace Transformer.Applications.Interfaces
 
     public interface IOrderSampleDetailTATRepository
     {
+        Task<List<OrderSampleDetailTAT>> GetByKeyAsync(int mainId, string srno, string lot);
+        Task<List<OrderSampleDetailTAT>> GetByMainIdAsync(int mainId);
         Task DeleteByKeyAsync(int mainId, string srno, string lot);
         Task AddRangeAsync(IEnumerable<OrderSampleDetailTAT> entities);
     }
 
     public interface IOrderTestDetailTATRepository
     {
+        Task<List<OrderTestDetailTAT>> GetByKeyAsync(int mainId, string srno, string lot);
+        Task<List<OrderTestDetailTAT>> GetByMainIdAsync(int mainId);
         Task DeleteByKeyAsync(int mainId, string srno, string lot);
         Task AddRangeAsync(IEnumerable<OrderTestDetailTAT> entities);
     }
