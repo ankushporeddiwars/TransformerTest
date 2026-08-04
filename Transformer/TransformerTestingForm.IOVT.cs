@@ -418,6 +418,27 @@ namespace Transformer
         }
 
         // ── Trip helpers ──────────────────────────────────────────────────────
+
+        // Routes IOVT trips through the shared FrmHVMessageBox (instead of a bare
+        // MessageBox) so its "Reset" button can clear PLC word 40010 and the
+        // _indvoltrip_vol/_indvoltrip_cur flags — otherwise those flags stay stuck
+        // true forever and HVSequenceShouldStop() permanently blocks the HV sequence.
+        // Called from a Task.Run background thread, so it must marshal to the UI thread.
+        private void ShowHvTripMessage(string text)
+        {
+            this.BeginInvoke(() =>
+            {
+                if (hvmsgBox == null || hvmsgBox.IsDisposed)
+                    hvmsgBox = new FrmHVMessageBox();
+                hvmsgBox.Label1.Text = text;
+                if (!hvmsgBox.Visible)
+                {
+                    hvmsgBox.Show(this);
+                    hvmsgBox.BringToFront();
+                }
+            });
+        }
+
         private async Task HandleOverVoltageTrip_Three(PLCEthernetReadWrite PLCIov, double uAvg)
         {
             PLCIov.writeword("40005", 32);
@@ -438,7 +459,7 @@ namespace Transformer
             await Save_AllTestResultIOVT("IOVT", "Fail");
             await SaveHVInducedOverVoltageAsync();
 
-            MessageBox.Show("Over Voltage Trip", "Trip", MessageBoxButtons.OK, MessageBoxIcon.Warning);
+            ShowHvTripMessage("Over Voltage Trip");
             pa?.tmctl.Finish(0);
             TimerPLC_IOVT.Stop();
             timestart = true;
@@ -476,7 +497,7 @@ namespace Transformer
             await Save_AllTestResultIOVT("IOVT", "Fail");
             await SaveHVInducedOverVoltageAsync();
 
-            MessageBox.Show(tripPhase, "Trip", MessageBoxButtons.OK, MessageBoxIcon.Warning);
+            ShowHvTripMessage(tripPhase);
             timestart = true;
             test_complte1 = false;
             loopcontinous = true;
@@ -506,7 +527,7 @@ namespace Transformer
             await Save_AllTestResultIOVT("IOVT", "Fail");
             await SaveHVInducedOverVoltageAsync();
 
-            MessageBox.Show("Over Voltage Trip", "Trip", MessageBoxButtons.OK, MessageBoxIcon.Warning);
+            ShowHvTripMessage("Over Voltage Trip");
             timestart = true;
             test_complte1 = false;
             loopcontinous = true;
@@ -536,7 +557,7 @@ namespace Transformer
             await Save_AllTestResultIOVT("IOVT", "Fail");
             await SaveHVInducedOverVoltageAsync();
 
-            MessageBox.Show("Over Current Trip", "Trip", MessageBoxButtons.OK, MessageBoxIcon.Warning);
+            ShowHvTripMessage("Over Current Trip");
             timestart = true;
             test_complte1 = false;
             loopcontinous = true;
