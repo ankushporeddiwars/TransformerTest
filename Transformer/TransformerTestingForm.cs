@@ -6048,11 +6048,15 @@ namespace Transformer
                     if (k == 0) // 50% row — VB: Round(value, 2) / 2 — round BEFORE halving
                     {
                         hvRatedCurr = Phase_hv == "Three"
-                            ? Math.Round(primMva / (HVratedkv * Math.Sqrt(3)), 2) / 2
-                            : Math.Round(primMva / HVratedkv, 2) / 2;
+                            ? primMva / (HVratedkv * Math.Sqrt(3)) / 2
+                            : primMva / HVratedkv / 2;
+                         //? Math.Round(primMva / (HVratedkv * Math.Sqrt(3)), 2) / 2
+                         //   : Math.Round(primMva / HVratedkv, 2) / 2;
                         lvRatedCurr = Phase_hv == "Three"
-                            ? Math.Round(secMva / (LVratedkv * Math.Sqrt(3)), 2) / 2
-                            : Math.Round(secMva / LVratedkv, 2) / 2;
+                            ? secMva / (LVratedkv * Math.Sqrt(3)) / 2
+                            : secMva / LVratedkv / 2;
+                            //? Math.Round(secMva / (LVratedkv * Math.Sqrt(3)), 2) / 2
+                            //: Math.Round(secMva / LVratedkv, 2) / 2;
                     }
                     else // 100% row
                     {
@@ -6269,8 +6273,8 @@ namespace Transformer
                 LVavgResNormaltap = resReadings.Average();
                 string hvUnit = transformer.HV_Unit == (int)UnitType.milliOhms ? "milliOhms" : "Ohms";
                 string lvUnit = transformer.LV_Unit == (int)UnitType.milliOhms ? "milliOhms" : "Ohms";
-                double hvavgOhm = hvUnit == "milliOhms" ? hvavg / 1000.0 : hvavg;
-                double lvavgOhm = lvUnit == "milliOhms" ? Math.Round(LVavgResNormaltap / 1000, 7) : LVavgResNormaltap;
+                double hvavgOhm = hvUnit == "milliOhms" ? Fmt6(hvavg / 1000.0) : Fmt6(hvavg);
+                double lvavgOhm = lvUnit == "milliOhms" ? Fmt6(LVavgResNormaltap / 1000) : Fmt6(LVavgResNormaltap);
 
                 double DTR1_1 = Fmt4(CalcCuLoss(Supp, hvavgOhm, hvRatedCurr, dtr11, Supp, Shrt, primConn, secConn, windingType, windingPrimary, windingSecondary, resistanceselection, MVAKVAval));
                 double DTR1_2 = Fmt4(CalcCuLoss(Shrt[0].Trim(), lvavgOhm, hvRatedCurr, dtr11, Supp, Shrt, primConn, secConn, windingType, windingPrimary, windingSecondary, resistanceselection, MVAKVAval));
@@ -6438,7 +6442,7 @@ namespace Transformer
                             }
                             else
                             {
-                                VarAns = (3 * Math.Pow(Math.Round(dtr11,2), 2) * (Var / 2)) / MVAKVAval;
+                                VarAns = (3 * Math.Pow(dtr11, 2) * (Var / 2)) / MVAKVAval;
                             }
                         }
                         else // Ph - N
