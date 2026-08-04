@@ -6338,7 +6338,7 @@ namespace Transformer
                 // double DTR1_20 = lossOtherMva ? (CmbMVA / primMva) * DTR1_19 : 0.0;
                 double DTR1_20 = 0.0;
 
-                // VB: DTR1(21) � Impedance with 1.2 stray correction
+                // VB: DTR1(21) - Impedance with 1.2 stray correction
                 double DTR1_21 = strayImpCorr ? DTR1_18 * 1.2 : 0.0;
 
                 // VB: assign output impedance values
@@ -6363,6 +6363,69 @@ namespace Transformer
                     ll75 = DTR1_13;
                     varZ75 = DTR1_18;
                 }
+
+                // ---- Diagnostic dump: every intermediate field, labeled with its VB name, for manual
+                // cross-check against Excel/original VB output. Remove once rounding audit is signed off.
+                _logger.LogInfo(
+                    $"CalcPMTAT[k={k}] tap={GlobalState._TapNo2} Phase_hv={Phase_hv}" + Environment.NewLine +
+                    $"  HVratedkv        = {HVratedkv}   (VB: HVratedkv)" + Environment.NewLine +
+                    $"  LVratedkv        = {LVratedkv}   (VB: LVratedkv)" + Environment.NewLine +
+                    $"  primMva          = {primMva}   (VB: Dtmain.Rows(0)(\"Prim_MVA\"))" + Environment.NewLine +
+                    $"  secMva           = {secMva}   (VB: Dtmain.Rows(0)(\"Sec_MVA\"))" + Environment.NewLine +
+                    $"  hvRatedCurr      = {hvRatedCurr}   (VB: HVratedCurrA)" + Environment.NewLine +
+                    $"  lvRatedCurr      = {lvRatedCurr}   (VB: LVratedCurrA)" + Environment.NewLine +
+                    $"  PtrCol           = {PtrCol}   (VB: PtrCol = PtrCtr(TxtPTR.Text))" + Environment.NewLine +
+                    $"  CtrCol           = {CtrCol}   (VB: CtrCol = PtrCtr(TxtCTR.Text))" + Environment.NewLine +
+                    $"  cell7 (VAvg)     = {cell7}   (VB: DgvLL.Cells(7))" + Environment.NewLine +
+                    $"  cell8 (I1)       = {cell8}   (VB: DgvLL.Cells(8))" + Environment.NewLine +
+                    $"  cell9 (I2)       = {cell9}   (VB: DgvLL.Cells(9))" + Environment.NewLine +
+                    $"  cell10 (I3)      = {cell10}   (VB: DgvLL.Cells(10))" + Environment.NewLine +
+                    $"  cell11 (W1)      = {cell11}   (VB: DgvLL.Cells(11))" + Environment.NewLine +
+                    $"  cell12 (W2)      = {cell12}   (VB: DgvLL.Cells(12))" + Environment.NewLine +
+                    $"  cell13 (W3)      = {cell13}   (VB: DgvLL.Cells(13))" + Environment.NewLine +
+                    $"  cell14 (LoadLoss)= {cell14}   (VB: DgvLL.Cells(14))" + Environment.NewLine +
+                    $"  llTemp           = {llTemp}   (VB: DgvLL.Cells(2), avg. temp in LoadLoss)" + Environment.NewLine +
+                    $"  DTR1_volt        = {DTR1_volt}   (VB: DTR(1), Meas Volt [kV])" + Environment.NewLine +
+                    $"  DTR2_corrVolt    = {DTR2_corrVolt}   (VB: DTR(2), Corr Volt [kV])" + Environment.NewLine +
+                    $"  DTR3_curr        = {DTR3_curr}   (VB: DTR(3), Meas Curr [A])" + Environment.NewLine +
+                    $"  DTR4_ratedCurr   = {DTR4_ratedCurr}   (VB: DTR(4), Rated Curr [A])" + Environment.NewLine +
+                    $"  DTR5_pm          = {DTR5_pm}   (VB: DTR(5), Meas Load Loss Pm [W])" + Environment.NewLine +
+                    $"  DTR6_pc          = {DTR6_pc}   (VB: DTR(6), Corr Load Loss Pc [W])" + Environment.NewLine +
+                    $"  DTR7_zamb        = {DTR7_zamb}   (VB: DTR(7), Impedance %Z at ambient)" + Environment.NewLine +
+                    $"  DTR8_ramb        = {DTR8_ramb}   (VB: DTR(8), Resistance %R at ambient)" + Environment.NewLine +
+                    $"  DTR9_xamb        = {DTR9_xamb}   (VB: DTR(9), Reactance %X at ambient)" + Environment.NewLine +
+                    $"  dtr11            = {dtr11}   (VB: DTR(11), Rated Line Curr [A] LV)" + Environment.NewLine +
+                    $"  hvavg (raw)      = {hvavg}   (VB: DTWindingResTapData.hvavg, unit={hvUnit})" + Environment.NewLine +
+                    $"  hvavgOhm         = {hvavgOhm}   (VB: DTR(14), hvavg normalized to Ohms)" + Environment.NewLine +
+                    $"  LVavgResNormaltap= {LVavgResNormaltap}   (VB: LVavgResNormaltap, avg of LV_1U/V/W)" + Environment.NewLine +
+                    $"  lvavgOhm         = {lvavgOhm}   (VB: DTR(15), lvavg normalized to Ohms, unit={lvUnit})" + Environment.NewLine +
+                    $"  DTR1_1 (CuLoss HV)= {DTR1_1}   (VB: DTR1(1), Resistance Loss[W] Supply winding)" + Environment.NewLine +
+                    $"  DTR1_2 (CuLoss LV)= {DTR1_2}   (VB: DTR1(2), Resistance Loss[W] Shorted winding)" + Environment.NewLine +
+                    $"  DTR1_5           = {DTR1_5}   (VB: DTR1(5), Copper Losses[W] at winding-test temp)" + Environment.NewLine +
+                    $"  windTemp         = {windTemp}   (VB: DTWindingResTapData.Temperature)" + Environment.NewLine +
+                    $"  DTR1_6           = {DTR1_6}   (VB: DTR1(6), Copper Losses[W] at LoadLoss temp)" + Environment.NewLine +
+                    $"  DTR1_7           = {DTR1_7}   (VB: DTR1(7) = DTR(6), Corr Load Loss Pc)" + Environment.NewLine +
+                    $"  DTR1_8           = {DTR1_8}   (VB: DTR1(8), Stray Losses[W] at LoadLoss temp)" + Environment.NewLine +
+                    $"  refTemp          = {refTemp}   (VB: Dtmain.Rows(0)(\"reftemp\"))" + Environment.NewLine +
+                    $"  DTR1_9           = {DTR1_9}   (VB: DTR1(9), Total Cu Losses[W] at Ref Temp)" + Environment.NewLine +
+                    $"  DTR1_10          = {DTR1_10}   (VB: DTR1(10), Stray Losses[W] at Ref Temp @ Ref Freq)" + Environment.NewLine +
+                    $"  DTR1_11          = {DTR1_11}   (VB: DTR1(11), Stray Losses[W] at Ref Temp @ Test Freq)" + Environment.NewLine +
+                    $"  DTR1_12          = {DTR1_12}   (VB: DTR1(12), Stray Losses[W] with 1.34 corr)" + Environment.NewLine +
+                    $"  DTR1_13          = {DTR1_13}   (VB: DTR1(13), Load Loss[W] at Ref Temp @ Ref Freq)" + Environment.NewLine +
+                    $"  DTR1_14          = {DTR1_14}   (VB: DTR1(14), Load Loss[W] at Ref Temp @ Test Freq)" + Environment.NewLine +
+                    $"  DTR1_16          = {DTR1_16}   (VB: DTR1(16) = DTR(9), Reactance %X at Ref Temp)" + Environment.NewLine +
+                    $"  DTR1_17          = {DTR1_17}   (VB: DTR1(17), Resistance %R at Ref Temp)" + Environment.NewLine +
+                    $"  DTR1_18          = {DTR1_18}   (VB: DTR1(18), Impedance %Z at Ref Temp)" + Environment.NewLine +
+                    $"  DTR1_19          = {DTR1_19}   (VB: DTR1(19), Impedance %Z at Ref Temp @ Test Freq)" + Environment.NewLine +
+                    $"  DTR1_20          = {DTR1_20}   (VB: DTR1(20), Impedance at other MVA - not wired up)" + Environment.NewLine +
+                    $"  DTR1_21          = {DTR1_21}   (VB: DTR1(21), Impedance with 1.2 stray corr)" + Environment.NewLine +
+                    $"  -- Outputs --" + Environment.NewLine +
+                    $"  varZamb          = {varZamb}   (VB: VarZamb, out param)" + Environment.NewLine +
+                    $"  varRamb          = {varRamb}   (VB: VarRamb, out param)" + Environment.NewLine +
+                    $"  varx             = {varx}   (VB: Varx, out param)" + Environment.NewLine +
+                    $"  varR75           = {varR75}   (VB: VarR75, out param)" + Environment.NewLine +
+                    $"  varZ75           = {varZ75}   (VB: VarZ75, out param)" + Environment.NewLine +
+                    $"  ll75 (return)    = {ll75}   (VB: function return value)");
             }
             catch (Exception ex)
             {
