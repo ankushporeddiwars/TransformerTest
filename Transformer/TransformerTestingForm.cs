@@ -5997,6 +5997,8 @@ namespace Transformer
         // Uses AwayFromZero to match legacy VB Format's midpoint behavior (differs from Math.Round's default ToEven).
         private static double Fmt4(double value) => Math.Round(value, 4, MidpointRounding.AwayFromZero);
 
+        private static double Fmt2(double value) => Math.Round(value, 2, MidpointRounding.AwayFromZero);
+
         // VB: vb.Format(value, "##0.#####0") — 6dp intermediate rounding.
         private static double Fmt6(double value) => Math.Round(value, 6, MidpointRounding.AwayFromZero);
 
@@ -6238,7 +6240,7 @@ namespace Transformer
 
                 // VB: DTR(6) - Corrected Load Loss Pc [W] = (RatedCurr/MeasCurr)^2 * Pm
                 // Uses DTR(4)/DTR(3) as already stored (rounded once at assignment above) - no re-rounding inline
-                double DTR6_pc = DTR3_curr != 0 ? Fmt4(Math.Pow(DTR4_ratedCurr / DTR3_curr, 2) * DTR5_pm) : 0;
+                double DTR6_pc = DTR3_curr != 0 ? Fmt4(Math.Pow(Math.Round(DTR4_ratedCurr, 2, MidpointRounding.AwayFromZero) / DTR3_curr, 2) * DTR5_pm) : 0;
 
                 // VB: DTR(7) - Impedance %Z at ambient temp
                 double DTR7_zamb;
@@ -6260,8 +6262,8 @@ namespace Transformer
                 // DTR(11) — Rated Line Curr LV adjusted for wTapProvidedinding arrangement (Auto trafo)
                 // VB: all three branches wrap DTR(11) in vb.Format(..., "##0.###0") - was previously unrounded
                 double dtr11 = (windingType.Contains("Auto") && Supp == windingPrimary && Shrt[0].Trim() == windingSecondary)
-                    ? Fmt4(lvRatedCurr - hvRatedCurr)
-                    : Fmt4(lvRatedCurr);
+                                ? Fmt2(lvRatedCurr - hvRatedCurr)
+                                 : Fmt2(lvRatedCurr);
 
 
                 double windTemp = DTWindingResTapData != null ? (double)(DTWindingResTapData.Temperature ?? 0) : 0;
@@ -6274,11 +6276,11 @@ namespace Transformer
                 LVavgResNormaltap = resReadings.Average();
                 string hvUnit = transformer.HV_Unit == (int)UnitType.milliOhms ? "milliOhms" : "Ohms";
                 string lvUnit = transformer.LV_Unit == (int)UnitType.milliOhms ? "milliOhms" : "Ohms";
-                double hvavgOhm = hvUnit == "milliOhms" ? Fmt6(hvavg / 1000.0) : Fmt6(hvavg);
-                double lvavgOhm = lvUnit == "milliOhms" ? Fmt6(LVavgResNormaltap / 1000) : Fmt6(LVavgResNormaltap);
+                double hvavgOhm = hvUnit == "milliOhms" ? Fmt4(hvavg / 1000.0) : Fmt4(hvavg);
+                double lvavgOhm = lvUnit == "milliOhms" ? Fmt4(LVavgResNormaltap / 1000) : Fmt4(LVavgResNormaltap);
 
                 double DTR1_1 = Fmt4(CalcCuLoss(Supp, hvavgOhm, hvRatedCurr, dtr11, Supp, Shrt, primConn, secConn, windingType, windingPrimary, windingSecondary, resistanceselection, MVAKVAval));
-                double DTR1_2 = Fmt4(CalcCuLoss(Shrt[0].Trim(), lvavgOhm, hvRatedCurr, dtr11, Supp, Shrt, primConn, secConn, windingType, windingPrimary, windingSecondary, resistanceselection, MVAKVAval));
+                double DTR1_2 = Fmt4(CalcCuLoss(Shrt[0].Trim(), lvavgOhm, hvRatedCurr, dtr11, Supp, Shrt, primConn, secConn, windingType, windingPrimary, windingSecondary, resistanceselection, MVAKVAval, LVavgResNormaltap));
                 double DTR1_5 = DTR1_1 + DTR1_2;
 
                 double llTemp = double.TryParse(dgvLoadLoss.Rows[k].Cells[0].Value?.ToString(), out var lt) ? lt : 0; // Col 0 = Temp
@@ -6442,7 +6444,7 @@ namespace Transformer
             string primConn, string secConn,
             string windingType,
             string windingPrimary, string windingSecondary,
-            string resistanceselection, double MVAKVAval)
+            string resistanceselection, double MVAKVAval, double LVavgResNormaltap = 0.00)
         {
             double VarAns = 0;
 
@@ -6480,7 +6482,7 @@ namespace Transformer
                     else if (primConn == "DELTA" || primConn == "DELTA-STAR" || primConn == "Ext.DELTA")
                     {
                         if (dtr10 != 0)
-                            VarAns = (3 * Math.Pow(Math.Round(dtr10,2) / root3, 2) * Var * 1.5) / MVAKVAval;
+                            VarAns = (3 * Math.Pow(Math.Round(dtr10, 2) / root3, 2) * Var * 1.5) / MVAKVAval;
                     }
                 }
                 else if (Phase_hv == "Single")
@@ -6506,7 +6508,7 @@ namespace Transformer
                             }
                             else
                             {
-                                VarAns = (3 * Math.Pow(dtr11, 2) * (Var / 2)) / MVAKVAval;
+                                VarAns = (3 * Math.Pow(dtr11, 2) * Fmt4(LVavgResNormaltap) * 0.5 * 0.001) / MVAKVAval;
                             }
                         }
                         else // Ph - N
