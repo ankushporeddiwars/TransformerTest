@@ -176,8 +176,6 @@ namespace Transformer
                 string winDescG1 = (_WindingPrimary).ToUpper() ?? string.Empty;
                 string winDescG2 = (_WindingSecondary).ToUpper() ?? string.Empty;
 
-                string hvKv = transformer?.HV_IOVT?.ToString("0") ?? string.Empty;
-
                 if (transformer.TimeVoltageTest != 0)
                 {
                     var time = await DbScopeAsync(sp =>
@@ -246,7 +244,7 @@ namespace Transformer
 
                                 if (test_complte1)
                                 {
-                                    HVSeparate1Text = $"a) {hvKv} kV was applied on {winDescG1} side, keeping {winDescG2} side shorted and earthed for {HVTestTime:0} seconds.";
+                                    HVSeparate1Text = $"a) {HVLV_Voltage:0} kV was applied on {winDescG1} side, keeping {winDescG2} side shorted and earthed for {HVTestTime:0} seconds.";
 
                                     Thread.Sleep(1000);
                                     PLCHv.writeword("40009", 4);
@@ -331,8 +329,6 @@ namespace Transformer
                 string winDescG1 = (_WindingPrimary).ToUpper() ?? string.Empty;
                 string winDescG2 = (_WindingSecondary).ToUpper() ?? string.Empty;
 
-                string lvKv = transformer?.LV_IOVT?.ToString("0") ?? string.Empty;
-
                 if (transformer.TimeVoltageTest != 0)
                 {
                     var time = await DbScopeAsync(sp =>
@@ -401,7 +397,7 @@ namespace Transformer
 
                                 if (test_complte1)
                                 {
-                                    HVSeparate2Text = $"b) {lvKv} kV was applied on {winDescG2} side, keeping {winDescG1} side shorted and earthed for {HVTestTime:0} seconds.";
+                                    HVSeparate2Text = $"b) {HVLV_Voltage:0} kV was applied on {winDescG2} side, keeping {winDescG1} side shorted and earthed for {HVTestTime:0} seconds.";
 
                                     pass_fail = true;
 
