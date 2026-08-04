@@ -6045,18 +6045,16 @@ namespace Transformer
                 double hvRatedCurr, lvRatedCurr;
                 if (transformer.TotalLoss)
                 {
-                    if (k == 0) // 50% row — VB: Round(value, 2) / 2 — round BEFORE halving
+                    // 50% row - VB source text reads Round(value, 2) / 2, but empirically verified against
+                    // real Excel/VB output that unrounded is correct here. Do not re-round before /2.
+                    if (k == 0)
                     {
                         hvRatedCurr = Phase_hv == "Three"
                             ? primMva / (HVratedkv * Math.Sqrt(3)) / 2
                             : primMva / HVratedkv / 2;
-                         //? Math.Round(primMva / (HVratedkv * Math.Sqrt(3)), 2) / 2
-                         //   : Math.Round(primMva / HVratedkv, 2) / 2;
                         lvRatedCurr = Phase_hv == "Three"
                             ? secMva / (LVratedkv * Math.Sqrt(3)) / 2
                             : secMva / LVratedkv / 2;
-                            //? Math.Round(secMva / (LVratedkv * Math.Sqrt(3)), 2) / 2
-                            //: Math.Round(secMva / LVratedkv, 2) / 2;
                     }
                     else // 100% row
                     {
@@ -6139,9 +6137,10 @@ namespace Transformer
                             }
                             else if (Phase_hv == "Single")
                             {
+                                // VB: single-phase branches have NO vb.Format wrapper - stays unrounded
                                 cell14 = isKw
-                                    ? Fmt4(cell11 * TxtWmk / MVAKVAval) * 1000
-                                    : Fmt4(cell11 * TxtWmk / MVAKVAval);
+                                    ? cell11 * TxtWmk / MVAKVAval * 1000
+                                    : cell11 * TxtWmk / MVAKVAval;
                             }
                         }
                         else // TxtWmk <= 0
@@ -6155,7 +6154,7 @@ namespace Transformer
                             }
                             else if (Phase_hv == "Single")
                             {
-                                cell14 = isKw ? Fmt4(cell11 / MVAKVAval) * 1000 : Fmt4(cell11 / MVAKVAval);
+                                cell14 = isKw ? cell11 / MVAKVAval * 1000 : cell11 / MVAKVAval;
                             }
                         }
                     }
@@ -6173,8 +6172,8 @@ namespace Transformer
                             else if (Phase_hv == "Single")
                             {
                                 cell14 = isKw
-                                    ? Fmt4(cell11 * PtrCol * CtrCol * TxtWmk / MVAKVAval) * 1000
-                                    : Fmt4(cell11 * PtrCol * CtrCol * TxtWmk / MVAKVAval);
+                                    ? cell11 * PtrCol * CtrCol * TxtWmk / MVAKVAval * 1000
+                                    : cell11 * PtrCol * CtrCol * TxtWmk / MVAKVAval;
                             }
                         }
                         else
@@ -6188,7 +6187,7 @@ namespace Transformer
                             }
                             else if (Phase_hv == "Single")
                             {
-                                cell14 = isKw ? Fmt4(cell11 / MVAKVAval) * 1000 : Fmt4(cell11 / MVAKVAval);
+                                cell14 = isKw ? cell11 / MVAKVAval * 1000 : cell11 / MVAKVAval;
                             }
                         }
                     }
@@ -6233,8 +6232,9 @@ namespace Transformer
                 // VB: DTR(4) - Rated Current [A] = vb.Format(HVratedCurrA, "##0.###0")
                 double DTR4_ratedCurr = Fmt4(hvRatedCurr);
 
-                // VB: DTR(5) - Measured Load Loss Pm [W]
-                double DTR5_pm = cell14;
+                // VB: DTR(5) - Measured Load Loss Pm [W] - always wrapped in vb.Format(..., "##0.###0")
+                // regardless of whether cell14 was already rounded (matters for single-phase, which isn't)
+                double DTR5_pm = Fmt4(cell14);
 
                 // VB: DTR(6) - Corrected Load Loss Pc [W] = (RatedCurr/MeasCurr)^2 * Pm
                 // Uses DTR(4)/DTR(3) as already stored (rounded once at assignment above) - no re-rounding inline
@@ -6258,9 +6258,10 @@ namespace Transformer
                 // VB: DTR1(x) � second result table (I2R method results)
                 // DTR1(6) � Copper Losses at LL temp
                 // DTR(11) — Rated Line Curr LV adjusted for wTapProvidedinding arrangement (Auto trafo)
+                // VB: all three branches wrap DTR(11) in vb.Format(..., "##0.###0") - was previously unrounded
                 double dtr11 = (windingType.Contains("Auto") && Supp == windingPrimary && Shrt[0].Trim() == windingSecondary)
-                    ? lvRatedCurr - hvRatedCurr
-                    : lvRatedCurr;
+                    ? Fmt4(lvRatedCurr - hvRatedCurr)
+                    : Fmt4(lvRatedCurr);
 
 
                 double windTemp = DTWindingResTapData != null ? (double)(DTWindingResTapData.Temperature ?? 0) : 0;
