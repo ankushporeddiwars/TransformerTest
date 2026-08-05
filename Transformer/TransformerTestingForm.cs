@@ -4855,14 +4855,40 @@ namespace Transformer
             }
         }
 
+        // Treats "NOR" as the Normal tap marker, plus a bare numeric match against the
+        // resolved Normal tap number — covers items saved without any suffix (e.g. plain "3").
+        private bool IsNorTapText(string text) =>
+            !string.IsNullOrEmpty(text) &&
+            (text.Contains("NOR") || VBVal.Val(text) == _Tap_Normal);
+
         private async void cmbTapLV_SelectedIndexChanged(object sender, EventArgs e)
         {
             try
             {
-                // Resolve the NOR tap number from items (e.g. "3 (NOR)" → 3)
-                foreach (var item in cmbTapLV.Items)
-                    if (item.ToString()!.Contains("NOR"))
-                    { _Tap_Normal = VBVal.Val(item.ToString()); break; }
+                var voltageVariations = await DbScopeAsync(sp =>
+                    (sp?.GetRequiredService<TransformerService>() ?? _transformerService)
+                        .GetVoltageRatioBySerialNoAsync(GlobalState.SerialNo));
+
+                var tapChangerValue = await DbScopeAsync(sp =>
+                  (sp?.GetRequiredService<MasterDataService>() ?? _masterDataService)
+                      .GetMasterValueById(transformer.TapChanger));
+
+                if (tapChangerValue == "NONE")
+                    _Tap_Normal = 0;
+                else
+                {
+                    var normalTap = voltageVariations?.FirstOrDefault(v => Convert.ToInt32(v.VolVariation) == 0);
+                    _Tap_Normal = normalTap?.TapNo ?? 0;
+                }
+
+                GlobalState._TapNo1 = VBVal.Val(cmbTapLV.Text);
+                // Resolve the NOR tap number from items (e.g. "3 (NOR)" or bare "3" → 3)
+                //for (int i = 0; i < cmbTapLV.Items.Count; i++)
+                //{
+                //    var itemText = cmbTapLV.Items[i].ToString()!;
+                //    if (itemText.Contains("NOR") || VBVal.Val(itemText) == 3)
+                //        _Tap_Normal = VBVal.Val(itemText);
+                //}
 
                 // Reset HV column colors when tap changes
                 if (dgvWindingResistance.Rows.Count > 0)
@@ -4875,9 +4901,8 @@ namespace Transformer
                 }
 
                 // --- Tap Selection & Resistance Disable Logic ---
-                if (!cmbTapLV.Text.Contains("NOR"))
-                {
-                    GlobalState._TapNo1 = VBVal.Val(cmbTapLV.Text);
+                if (!IsNorTapText(cmbTapLV.Text))
+                {                    
                     LVResDisable = (TapChanger != "NONE");
                 }
                 else
@@ -4886,7 +4911,7 @@ namespace Transformer
                 }
 
                 // --- Detailed UI & Phase Logic ---
-                if (!cmbTapLV.Text.Contains("NOR"))
+                if (!IsNorTapText(cmbTapLV.Text))
                 {
                     GlobalState._TapNo1 = VBVal.Val(cmbTapLV.Text);
 
@@ -4904,11 +4929,8 @@ namespace Transformer
                     }
                     else
                     {
-                        // Enable insulation only for NOR tap when tap changer is active
-                        bool isTap3 = VBVal.Val(cmbTapLV.Text) == _Tap_Normal;
-                        ChkInsulation.Enabled = isTap3;
-                        if (!isTap3)
-                            ChkInsulation.CheckState = CheckState.Unchecked;
+                        ChkInsulation.Enabled = false;
+                        ChkInsulation.CheckState = CheckState.Unchecked;
                     }
                     if (Phase_lV == "Three")
                     {
