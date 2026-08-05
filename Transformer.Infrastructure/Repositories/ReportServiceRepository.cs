@@ -264,16 +264,17 @@ namespace Transformer.Infrastructure.Repositories
                         NLL.PTRatio,
                         T.NoLoadLoass,
                         NLL.VMean,
-                        NLL.GuarNoLoadLoss,	
-	                    NLL.GuarNoLoadLossCurr,	
+                        NLL.GuarNoLoadLoss,
+	                    NLL.GuarNoLoadLossCurr,
 	                    NLL.Current100Phase1,
-	                    NLL.Current100Phase2,	
+	                    NLL.Current100Phase2,
 	                    NLL.Current100Phase3,
 	                    NLL.CurrentInput1,
 	                    NLL.CurrentInput2,
 	                    NLL.Frq,
 	                    NLL.PCorr,
-	                    NLL.Volts
+	                    NLL.Volts,
+	                    T.Conditions
                     FROM NoLoadLossTests AS NLL
                     INNER JOIN TransformerTests   AS T    ON T.Id = NLL.TransformerTestId
                     INNER JOIN Lots               AS l    ON NLL.TransformerTestId = l.MainID
