@@ -1609,12 +1609,18 @@ namespace Transformer
             {
                 // Build VectorDetected string from VectorGrp
                 string vectorDetectedStr = string.Empty;
-                if (!string.IsNullOrEmpty(_vectorGrp))
-                {
-                    if (_vectorGrp == "Ph0") vectorDetectedStr = "Substractive Polarily detected.";
-                    else if (_vectorGrp == "Ph6") vectorDetectedStr = "Additive Polarily detected.";
-                    else vectorDetectedStr = $"Vectorgroup {_vectorGrp} Found & Confirmed.";
-                }
+                //if (!string.IsNullOrEmpty(_vectorGrp))
+                //{
+                //    if (_vectorGrp == "Ph0") vectorDetectedStr = "Substractive Polarily detected.";
+                //    else if (_vectorGrp == "Ph6") vectorDetectedStr = "Additive Polarily detected.";
+                //    else vectorDetectedStr = $"Vectorgroup {_vectorGrp} Found & Confirmed.";
+                //}
+
+                // txtRevPolarity holds the editable, user-facing copy of this text (defaulted in
+                // btnLvStart_Click). Prefer whatever's currently in the textbox — including user
+                // edits — and only fall back to the auto-computed string when it's untouched/empty.
+                if (!string.IsNullOrEmpty(txtRevPolarity.Text))
+                    vectorDetectedStr = txtRevPolarity.Text;
 
                 // Determine result using the same acceptance formula applied during cell validation
                 string result = "Pass";
@@ -1707,11 +1713,13 @@ namespace Transformer
                     dgvVoltageRatio.Rows[0].Cells[4].Value = vrTest.HVVoltage;
                     dgvVoltageRatio.Rows[0].Cells[5].Value = vrTest.LVVoltage;
                     dgvVoltageRatio.Rows[0].Cells[6].Value = vrTest.Ratio;
+                    txtRevPolarity.Text = vrTest.VectorDetected ?? string.Empty;
                     _savedVoltageRatioId = vrTest.Id;
                 }
                 else
                 {
                     dgvVoltageRatio.Rows[0].Cells[0].Value = tap;
+                    txtRevPolarity.Text = string.Empty;
                     for (int c = 1; c <= 6; c++)
                         dgvVoltageRatio.Rows[0].Cells[c].Value = null;
                     _savedVoltageRatioId = 0;
@@ -3686,6 +3694,7 @@ namespace Transformer
                 dgvVoltageRatio.Rows[index].Cells[4].Value = "11000";
                 dgvVoltageRatio.Rows[index].Cells[5].Value = "433";
                 dgvVoltageRatio.Rows[index].Cells[6].Value = calratio;
+                txtRevPolarity.Text = $"Vectorgroup {_vectorGrp} Found & Confirmed.";
             }
             if (ChkInsulation.Checked)
             {
@@ -6384,6 +6393,8 @@ namespace Transformer
                     $"  cell12 (W2)      = {cell12}   (VB: DgvLL.Cells(12))" + Environment.NewLine +
                     $"  cell13 (W3)      = {cell13}   (VB: DgvLL.Cells(13))" + Environment.NewLine +
                     $"  cell14 (LoadLoss)= {cell14}   (VB: DgvLL.Cells(14))" + Environment.NewLine +
+                    $"  frq              = {frq}   (VB: frq, test frequency from scanner)" + Environment.NewLine +
+                    $"  ratedFreq        = {ratedFreq}   (VB: ratedFreq, transformer.Frequency)" + Environment.NewLine +
                     $"  llTemp           = {llTemp}   (VB: DgvLL.Cells(2), avg. temp in LoadLoss)" + Environment.NewLine +
                     $"  DTR1_volt        = {DTR1_volt}   (VB: DTR(1), Meas Volt [kV])" + Environment.NewLine +
                     $"  DTR2_corrVolt    = {DTR2_corrVolt}   (VB: DTR(2), Corr Volt [kV])" + Environment.NewLine +
