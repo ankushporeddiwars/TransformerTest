@@ -1090,7 +1090,7 @@ namespace Transformer.Infrastructure.Migrations
                         .HasColumnType("datetime2");
 
                     b.Property<decimal?>("Freq")
-                        .HasColumnType("decimal(18,2)");
+                        .HasColumnType("decimal(18,4)");
 
                     b.Property<decimal?>("I1")
                         .HasColumnType("decimal(18,2)");

@@ -397,3 +397,24 @@ END;
 
 COMMIT;
 GO
+
+==============================05 August===============================================
+-- LoadLossTests.Freq precision decimal(18,2) -> decimal(18,4)
+
+BEGIN TRANSACTION;
+
+IF NOT EXISTS (
+    SELECT * FROM [__EFMigrationsHistory]
+    WHERE [MigrationId] = N'20260805060000_LoadLossFreqPrecisionTo4'
+)
+BEGIN
+
+    ALTER TABLE LoadLossTests ALTER COLUMN Freq decimal(18, 4) NULL;
+
+    INSERT INTO [__EFMigrationsHistory] ([MigrationId], [ProductVersion])
+    VALUES (N'20260805060000_LoadLossFreqPrecisionTo4', N'9.0.10');
+
+END;
+
+COMMIT;
+GO
