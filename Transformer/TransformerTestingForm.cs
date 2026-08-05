@@ -1495,8 +1495,8 @@ namespace Transformer
                     double l6 = double.TryParse(dgvWindingResistance.Rows[0].Cells[6].Value?.ToString(), out var d) ? d : 0;
                     double l7 = double.TryParse(dgvWindingResistance.Rows[0].Cells[7].Value?.ToString(), out var e2) ? e2 : 0;
                     //double l8 = double.TryParse(dgvWindingResistance.Rows[0].Cells[8].Value?.ToString(), out var f) ? f : 0;
-                    hvavg = Math.Round((h2 + h3 + h4) / 3, 3);
-                    lvavg = Math.Round((l5 + l6 + l7) / 3, 3);
+                    hvavg = Math.Round((h2 + h3 + h4) / 3, 2);
+                    lvavg = Math.Round((l5 + l6 + l7) / 3, 2);
                 }
 
                 double metalPrim = bulkDetail?.MetalvalPrim ?? 234.5;
@@ -4862,7 +4862,9 @@ namespace Transformer
                 // Resolve the NOR tap number from items (e.g. "3 (NOR)" → 3)
                 foreach (var item in cmbTapLV.Items)
                     if (item.ToString()!.Contains("NOR"))
-                    { _Tap_Normal = VBVal.Val(item.ToString()); break; }
+                    { 
+                        _Tap_Normal = VBVal.Val(item.ToString()); break; 
+                    }
 
                 // Reset HV column colors when tap changes
                 if (dgvWindingResistance.Rows.Count > 0)
@@ -4905,7 +4907,7 @@ namespace Transformer
                     else
                     {
                         // Enable insulation only for NOR tap when tap changer is active
-                        bool isTap3 = VBVal.Val(cmbTapLV.Text) == _Tap_Normal;
+                        bool isTap3 = Convert.ToInt32(cmbTapLV.Text) == (int)_Tap_Normal;
                         ChkInsulation.Enabled = isTap3;
                         if (!isTap3)
                             ChkInsulation.CheckState = CheckState.Unchecked;
