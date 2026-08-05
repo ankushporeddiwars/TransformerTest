@@ -1495,8 +1495,8 @@ namespace Transformer
                     double l6 = double.TryParse(dgvWindingResistance.Rows[0].Cells[6].Value?.ToString(), out var d) ? d : 0;
                     double l7 = double.TryParse(dgvWindingResistance.Rows[0].Cells[7].Value?.ToString(), out var e2) ? e2 : 0;
                     //double l8 = double.TryParse(dgvWindingResistance.Rows[0].Cells[8].Value?.ToString(), out var f) ? f : 0;
-                    hvavg = Math.Round((h2 + h3 + h4) / 3, 2);
-                    lvavg = Math.Round((l5 + l6 + l7) / 3, 2);
+                    hvavg = Math.Round((h2 + h3 + h4) / 3, 3);
+                    lvavg = Math.Round((l5 + l6 + l7) / 3, 3);
                 }
 
                 double metalPrim = bulkDetail?.MetalvalPrim ?? 234.5;
