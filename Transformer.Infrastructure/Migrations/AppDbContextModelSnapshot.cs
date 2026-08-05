@@ -1098,7 +1098,7 @@ namespace Transformer.Infrastructure.Migrations
                     b.Property<decimal?>("I2")
                         .HasColumnType("decimal(18,4)");
 
-                    b.Property<decimal>("I3")
+                    b.Property<decimal?>("I3")
                         .HasColumnType("decimal(18,4)");
 
                     b.Property<decimal?>("LL1At75")
