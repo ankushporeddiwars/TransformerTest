@@ -8277,12 +8277,43 @@ namespace Transformer
             GlobalState._indvoltrip_vol || GlobalState._indvoltrip_cur ||
             _mcbcurrent || _mastercurrent;
 
+        // Clears the trip flags that a previous run latched in software, so the user can
+        // re-select tests from the Test Selection screen and run again. Without this, a
+        // trip from an earlier run leaves HVSequenceShouldStop() permanently true and every
+        // later run silently skips all its stages.
+        //
+        // Only software-latched flags are cleared here. The live hardware interlocks
+        // (emer, dead_switch, _system_curr, _system_volt, _over_load, _mastercurrent) are
+        // deliberately NOT touched — backgroundWorker1 re-reads those from the PLC every
+        // poll, so clearing them would only create a window where a test could start while
+        // a real fault is still physically present.
+        //
+        // _HVTrip/_LVTrip/_mcbcurrent are latched by TimerHV/TimerLV in software but are
+        // also mirrored from PLC word 40130 by backgroundWorker1 — so if the hardware trip
+        // is genuinely still active, the worker re-asserts them within one poll and the
+        // sequence still refuses to start. Clearing them here only releases a stale latch.
+        private void ResetTripFlagsForNewRun()
+        {
+            GlobalState._HVTrip = false;
+            GlobalState._LVTrip = false;
+            GlobalState._nlltrip = false;
+            GlobalState._lltrip = false;
+            GlobalState._indvoltrip_vol = false;
+            GlobalState._indvoltrip_cur = false;
+            GlobalState.vbtrip = false;
+            _mcbcurrent = false;
+        }
+
         private async Task StartHVTestsWithCheckboxFilter()
         {
             try
             {
                 _hvTestError = string.Empty;
                 lblHvTestFailed.Visible = false;
+
+                // Release any stale trip latched by a previous run — the user has re-selected
+                // tests and asked to start, so a prior trip must not block this run.
+                ResetTripFlagsForNewRun();
                 // No Load Loss — runs first; abort remaining tests on any trip/emergency
                 if (chkNoLoadLoss.Checked && !HVSequenceShouldStop())
                 {

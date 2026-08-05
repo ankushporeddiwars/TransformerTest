@@ -43,6 +43,16 @@ namespace Transformer
                         plc.writeword("40009", 0);
                         GlobalState._HVTrip = false;
                     }
+                    else if (GlobalState._LVTrip)
+                    {
+                        plc.writeword("40010", 2);
+                        System.Threading.Thread.Sleep(750);
+                        plc.writeword("40010", 0);
+                        plc.writeword("40009", 32);
+                        System.Threading.Thread.Sleep(500);
+                        plc.writeword("40009", 0);
+                        GlobalState._LVTrip = false;
+                    }
                     else if (GlobalState._lltrip)
                     {
                         plc.writeword("40010", 2);
@@ -108,12 +118,16 @@ namespace Transformer
                 else if (GlobalState._nlltrip) { }
                 else if (GlobalState._lltrip) { }
                 else if (GlobalState._HVTrip) { }
+                else if (GlobalState._LVTrip) { }
                 else if (GlobalState.hvmsgtrue)
                 {
                     Label1.Text = "Contactor No." + plc.ReadWord("400052") + " is faulty";
                 }
 
-                GlobalState._lltrip = false;
+                // NOTE: _lltrip is deliberately NOT cleared here. Clearing it on Load ran
+                // before the user pressed Reset, so the _lltrip branch in the Reset handler
+                // could never match and its PLC reset writes (40010/40009) never reached the
+                // PLC. The flag is now cleared by the Reset handler, like every other trip.
                 plc.modcom.TCPClose();
                 plc = null;
             }
