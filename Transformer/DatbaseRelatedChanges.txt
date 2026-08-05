@@ -418,3 +418,26 @@ END;
 
 COMMIT;
 GO
+
+==============================05 August (2)===============================================
+-- LoadLossTests.I1/I2/I3 precision decimal(18,2) -> decimal(18,4)
+
+BEGIN TRANSACTION;
+
+IF NOT EXISTS (
+    SELECT * FROM [__EFMigrationsHistory]
+    WHERE [MigrationId] = N'20260805090000_LoadLossI1I2I3PrecisionTo4'
+)
+BEGIN
+
+    ALTER TABLE LoadLossTests ALTER COLUMN I1 decimal(18, 4) NULL;
+    ALTER TABLE LoadLossTests ALTER COLUMN I2 decimal(18, 4) NULL;
+    ALTER TABLE LoadLossTests ALTER COLUMN I3 decimal(18, 4) NOT NULL;
+
+    INSERT INTO [__EFMigrationsHistory] ([MigrationId], [ProductVersion])
+    VALUES (N'20260805090000_LoadLossI1I2I3PrecisionTo4', N'9.0.10');
+
+END;
+
+COMMIT;
+GO

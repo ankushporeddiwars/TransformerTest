@@ -6006,6 +6006,8 @@ namespace Transformer
         // Uses AwayFromZero to match legacy VB Format's midpoint behavior (differs from Math.Round's default ToEven).
         private static double Fmt4(double value) => Math.Round(value, 4, MidpointRounding.AwayFromZero);
 
+        private static double Fmt3(double value) => Math.Round(value, 3, MidpointRounding.AwayFromZero);
+
         private static double Fmt2(double value) => Math.Round(value, 2, MidpointRounding.AwayFromZero);
 
         // VB: vb.Format(value, "##0.#####0") — 6dp intermediate rounding.
@@ -6519,7 +6521,7 @@ namespace Transformer
                             }
                             else
                             {
-                                VarAns = (3 * Math.Pow(dtr11, 2) * Fmt4(LVavgResNormaltap) * 0.5 * 0.001) / MVAKVAval;
+                                VarAns = (3 * Math.Pow(dtr11, 2) * Fmt3(LVavgResNormaltap) * 0.5 * 0.001) / MVAKVAval;
                             }
                         }
                         else // Ph - N

@@ -16,7 +16,7 @@ namespace Transformer.Domain.Entities
         public decimal V { get; set; }
         public decimal? I1 { get; set; }
         public decimal? I2 { get; set; }
-        public decimal I3 { get; set; }
+        public decimal? I3 { get; set; }
         public decimal W1 { get; set; }
         public decimal W2 { get; set; }
         public decimal W3 { get; set; }

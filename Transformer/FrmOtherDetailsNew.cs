@@ -237,11 +237,10 @@ namespace Transformer
                             TxtNote4.Text = $"4) In case of dispute, {exactLoc} will be the exclusive jurisdiction & shall be construed as where the cause has arised.";
                         }
 
-                        // Auto-generate Report No: ReportNo/YY/MM
-                        string rptNoBase = ctPanel.ReportNo ?? string.Empty;
-                        string yy = DateTime.Now.Year.ToString().Substring(2);
-                        string mm = DateTime.Now.Month.ToString().PadLeft(2, '0');
-                        txtReportNo.Text = $"{rptNoBase}/{yy}/{mm}";
+                        // Report No is no longer generated on load — it's generated (and
+                        // saved) once, at Freeze time, so it reflects the freeze date
+                        // rather than whatever date the form happened to be opened on.
+                        txtReportNo.Text = string.Empty;
                     }
                     else
                     {
@@ -746,6 +745,8 @@ namespace Transformer
                         "Confirm Save", MessageBoxButtons.YesNo, MessageBoxIcon.Question) == DialogResult.No)
                     return;
 
+                var ctPanel = await _trippingSettingsService.GetCTPanelAsync();
+
                 // ── ULR Number generation ─────────────────────────────────────────
                 bool ulrExists = await context.GenerateULRnos
                     .AnyAsync(u => u.Mainid == BulkMainID && u.Srno == GlobalState.SerialNo1);
@@ -757,7 +758,6 @@ namespace Transformer
                 }
                 else
                 {
-                    var ctPanel = await _trippingSettingsService.GetCTPanelAsync();
                     string startingULRno = ctPanel?.ULRNo ?? "";
 
                     if (!string.IsNullOrEmpty(startingULRno))
@@ -801,7 +801,12 @@ namespace Transformer
                     }
                 }
 
-                // ── Update torder_TAT.wo_id with the report number ────────────────
+                // ── Generate the report number now (same ReportNo/YY/MM logic that used
+                // to run at page-load) so it reflects the freeze date, and persist it ────
+                string rptNoBase = ctPanel?.ReportNo ?? string.Empty;
+                string yy = DateTime.Now.Year.ToString().Substring(2);
+                string mm = DateTime.Now.Month.ToString().PadLeft(2, '0');
+                txtReportNo.Text = $"{rptNoBase}/{yy}/{mm}";
                 tat.WoId = txtReportNo.Text.Trim();
 
                 // ── Report Number generation ──────────────────────────────────────
