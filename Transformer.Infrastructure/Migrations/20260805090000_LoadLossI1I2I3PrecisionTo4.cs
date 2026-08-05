@@ -32,7 +32,7 @@ namespace Transformer.Infrastructure.Migrations
                 name: "I3",
                 table: "LoadLossTests",
                 type: "decimal(18,4)",
-                nullable: false,
+                nullable: true,
                 oldClrType: typeof(decimal),
                 oldType: "decimal(18,2)");
         }
@@ -62,7 +62,7 @@ namespace Transformer.Infrastructure.Migrations
                 name: "I3",
                 table: "LoadLossTests",
                 type: "decimal(18,2)",
-                nullable: false,
+                nullable: true,
                 oldClrType: typeof(decimal),
                 oldType: "decimal(18,4)");
         }

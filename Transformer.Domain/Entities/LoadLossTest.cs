@@ -1,4 +1,5 @@
 using System;
+using System.ComponentModel.DataAnnotations.Schema;
 
 namespace Transformer.Domain.Entities
 {
@@ -11,11 +12,18 @@ namespace Transformer.Domain.Entities
         public int? PTRatio { get; set; }
         public int? CTRatio { get; set; }
         public int? Tap { get; set; }
+        // Explicit column types below are required — without them EF Core falls back to
+        // its own default decimal(18,2) mapping and silently rounds values to 2 decimals
+        // in the SqlParameter it sends, regardless of what the DB column actually is.
+        [Column(TypeName = "decimal(18,4)")]
         public decimal? Freq { get; set; }
         public decimal Temprature { get; set; }
         public decimal V { get; set; }
+        [Column(TypeName = "decimal(18,4)")]
         public decimal? I1 { get; set; }
+        [Column(TypeName = "decimal(18,4)")]
         public decimal? I2 { get; set; }
+        [Column(TypeName = "decimal(18,4)")]
         public decimal? I3 { get; set; }
         public decimal W1 { get; set; }
         public decimal W2 { get; set; }
