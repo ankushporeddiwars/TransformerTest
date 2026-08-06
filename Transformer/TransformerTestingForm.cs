@@ -3169,7 +3169,7 @@ namespace Transformer
                     double cell14 = double.TryParse(row[8], out var c14) ? c14 : 0;  // LoadLoss (W Amb)
                     double cell15 = double.TryParse(row[9], out var c15) ? c15 : 0;  // LL at 75°C
                     double cell7 = double.TryParse(row[1], out var c7) ? c7 : 0;  // VAvg (voltage for Zamb)
-                    double frq = this.frq;  // frequency from class field (set by scanner)
+                    double frq = Math.Round(this.frq,2);  // frequency from class field (set by scanner)
 
                     double metalVal = (double)(bulkDetail?.MetalvalPrim ?? 234.5);
                     double refTemp = (double)(bulkDetail?.RefTemp ?? 75.0);
@@ -6097,7 +6097,7 @@ namespace Transformer
                     if (k == 0)
                     {
                         hvRatedCurr = Phase_hv == "Three"
-                            ? Math.Round(primMva / (HVratedkv * Math.Sqrt(3)), 2)
+                            ? primMva / (HVratedkv * Math.Sqrt(3)) / 2
                             : primMva / HVratedkv / 2;
                         lvRatedCurr = Phase_hv == "Three"
                             ? secMva / (LVratedkv * Math.Sqrt(3)) / 2
