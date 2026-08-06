@@ -1900,7 +1900,7 @@ namespace Transformer
                 var windResTapData = await _testManager.GetWindingResistanceByTapWithLotAsync(
                     (int)GlobalState.BulkMainID, _currentLotId, sTap);
 
-                root3 = Convert.ToDouble(root);
+                root3 = Convert.ToDouble(1.732);
 
                 double hvRatedKv = 0, lvRatedKv = 0;
                 if (DTRatedVolValue != null)
@@ -6092,24 +6092,28 @@ namespace Transformer
                 double hvRatedCurr, lvRatedCurr;
                 if (transformer.TotalLoss)
                 {
-                    // 50% row - VB source text reads Round(value, 2) / 2, but empirically verified against
-                    // real Excel/VB output that unrounded is correct here. Do not re-round before /2.
+                    // 50% row — verified against a real sheet (63 KVA, 11kV/0.433kV transformer)
+                    // that HV and LV round at different points, not symmetrically:
+                    //   HV: D35 = ROUND(C5/(SQRT(3)*11),2)/2   — round the full value, THEN halve
+                    //   LV: D36 = ROUND(C5/(SQRT(3)*0.433)/2,2) — halve FIRST, then round the half
+                    // Confirmed numerically: HV gives 1.655 (round-then-halve) vs 1.65 (halve-then-round)                    // — a real, non-interchangeable difference, so don't "simplify" these to match.
+
                     if (k == 0)
                     {
                         hvRatedCurr = Phase_hv == "Three"
-                            ? primMva / (HVratedkv * Math.Sqrt(3)) / 2
-                            : primMva / HVratedkv / 2;
+                            ? Math.Round(primMva / (HVratedkv * Math.Sqrt(3)), 2) / 2
+                            : Math.Round(primMva / HVratedkv, 2) / 2;
                         lvRatedCurr = Phase_hv == "Three"
-                            ? secMva / (LVratedkv * Math.Sqrt(3)) / 2
-                            : secMva / LVratedkv / 2;
+                            ? Math.Round(secMva / (LVratedkv * Math.Sqrt(3)) / 2, 2)
+                            : Math.Round(secMva / LVratedkv / 2, 2);
                     }
                     else // 100% row
                     {
                         hvRatedCurr = Phase_hv == "Three"
-                            ? primMva / (HVratedkv * root3)
+                            ? primMva / (HVratedkv * Math.Sqrt(3))
                             : primMva / HVratedkv;
                         lvRatedCurr = Phase_hv == "Three"
-                            ? secMva / (LVratedkv * root3)
+                            ? secMva / (LVratedkv * Math.Sqrt(3))
                             : secMva / LVratedkv;
                     }
                 }
@@ -6321,8 +6325,14 @@ namespace Transformer
                 LVavgResNormaltap = resReadings.Average();
                 string hvUnit = transformer.HV_Unit == (int)UnitType.milliOhms ? "milliOhms" : "Ohms";
                 string lvUnit = transformer.LV_Unit == (int)UnitType.milliOhms ? "milliOhms" : "Ohms";
-                double hvavgOhm = hvUnit == "milliOhms" ? Fmt4(hvavg / 1000.0) : Fmt4(hvavg);
-                double lvavgOhm = lvUnit == "milliOhms" ? Fmt4(LVavgResNormaltap / 1000) : Fmt4(LVavgResNormaltap);
+                // Verified against real sheet: C13/C20 = ROUND(avg-of-3-readings, 3) — 3dp, not 4 —
+                // and that value is used raw (no re-rounding) inside the I2R loss formula
+                // (D37 = ROUND(3*C13*((D35/1.732)^2)*1.5,4)), which is what CalcCuLoss's DELTA
+                // branch below receives as Var. Fmt4 here was overshooting the sheet's actual
+                // precision and rippling into the downstream loss figure.
+                double hvavgOhm = hvUnit == "milliOhms" ? Fmt3(hvavg / 1000.0) : Fmt3(hvavg);
+                double lvavgOhm = lvUnit == "milliOhms" ? Fmt3(LVavgResNormaltap / 1000) : Fmt3(LVavgResNormaltap);
+
 
                 double DTR1_1 = Fmt4(CalcCuLoss(Supp, hvavgOhm, hvRatedCurr, dtr11, Supp, Shrt, primConn, secConn, windingType, windingPrimary, windingSecondary, resistanceselection, MVAKVAval));
                 double DTR1_2 = Fmt4(CalcCuLoss(Shrt[0].Trim(), lvavgOhm, hvRatedCurr, dtr11, Supp, Shrt, primConn, secConn, windingType, windingPrimary, windingSecondary, resistanceselection, MVAKVAval, LVavgResNormaltap));
@@ -6529,7 +6539,7 @@ namespace Transformer
                     else if (primConn == "DELTA" || primConn == "DELTA-STAR" || primConn == "Ext.DELTA")
                     {
                         if (dtr10 != 0)
-                            VarAns = (3 * Math.Pow(Math.Round(dtr10, 2) / root3, 2) * Var * 1.5) / MVAKVAval;
+                            VarAns = (3 * Math.Pow(dtr10 / root3, 2) * Var * 1.5) / MVAKVAval;
                     }
                 }
                 else if (Phase_hv == "Single")
