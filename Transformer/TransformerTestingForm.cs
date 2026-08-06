@@ -6097,7 +6097,7 @@ namespace Transformer
                     if (k == 0)
                     {
                         hvRatedCurr = Phase_hv == "Three"
-                            ? primMva / (HVratedkv * Math.Sqrt(3)) / 2
+                            ? Math.Round(primMva / (HVratedkv * Math.Sqrt(3)), 2)
                             : primMva / HVratedkv / 2;
                         lvRatedCurr = Phase_hv == "Three"
                             ? secMva / (LVratedkv * Math.Sqrt(3)) / 2
