@@ -246,6 +246,8 @@ namespace Transformer
                                 {
                                     HVSeparate1Text = $"a) {HVLV_Voltage:0} kV was applied on {winDescG1} side, keeping {winDescG2} side shorted and earthed for {HVTestTime:0} seconds.";
 
+                                    pass_fail = true;
+
                                     Thread.Sleep(1000);
                                     PLCHv.writeword("40009", 4);
                                     Thread.Sleep(1000);
@@ -254,11 +256,18 @@ namespace Transformer
                                     while (PLCHv.ReadWord("40105") != "1")
                                         Thread.Sleep(1000);
 
+                                    GlobalState._TestNo1 += 1;
+                                    try { PLCHv.modcom.TCPClose(); } catch { }
+
                                     HVLV_Voltage = 0;
                                     HVLV_leakage = 0;
                                     timestart = true;
                                     test_complte1 = false;
                                     workcompleted = true;
+                                    GlobalState.HVCompleted = true;
+
+                                    // All PLC writes done — defer save to after loop (mirrors TimerLV)
+                                    _hvPendingSave = true;
                                 }
                             }
                             else
@@ -310,6 +319,13 @@ namespace Transformer
                 } while (!workcompleted);
 
                 workcompleted = false;
+
+                // Deferred save: all PLC writes are complete, TCP is closed — no conflict
+                if (_hvPendingSave)
+                {
+                    _hvPendingSave = false;
+                    await SaveHVHighVoltageAsync();
+                }
             }
             catch (Exception ex)
             {

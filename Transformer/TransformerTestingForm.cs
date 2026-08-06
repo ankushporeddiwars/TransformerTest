@@ -2283,9 +2283,16 @@ namespace Transformer
                     : testData.VoltageRatioTests?.FirstOrDefault())?.Id ?? 0;
                 _savedInsulationId = testData.InsulationTests?.FirstOrDefault()?.Id ?? 0;
                 _savedNoLoadLossId = testData.NoLoadLossTests?.FirstOrDefault()?.Id ?? 0;
+                // SaveHVLoadLossAsync reuses this Id only for its k==0 row, which is saved with
+                // Percentage50_100 = (transformer.TotalLoss ? 0 : 1) — match that here too, or
+                // this can grab the *other* percentage row's Id (same tap, different row) and
+                // hand it to AddAsync as a stale/foreign Id when the actual k==0 row doesn't
+                // exist yet, which EF rejects since that Id is already tracked from the load above.
+                int loadLossPercentageForSavedId = (transformer?.TotalLoss == true) ? 0 : 1;
                 _savedLoadLossId = (hvTapId != null
-                    ? testData.LoadLossTests?.FirstOrDefault(t => NormalizeTap(t.Tap?.ToString()) == NormalizeTap(hvTapId))
-                    : testData.LoadLossTests?.FirstOrDefault())?.Id ?? 0;
+                    ? testData.LoadLossTests?.FirstOrDefault(t => NormalizeTap(t.Tap?.ToString()) == NormalizeTap(hvTapId)
+                                                                 && t.Percentage50_100 == loadLossPercentageForSavedId)
+                    : testData.LoadLossTests?.FirstOrDefault(t => t.Percentage50_100 == loadLossPercentageForSavedId))?.Id ?? 0;
                 _savedInducedOverVoltageId = testData.InducedOverVoltageTests?.FirstOrDefault()?.Id ?? 0;
                 _savedHighVoltageId = testData.HighVoltageTests?.FirstOrDefault()?.Id ?? 0;
 
@@ -2325,9 +2332,14 @@ namespace Transformer
                     : testData.VoltageRatioTests?.FirstOrDefault())?.Id ?? 0;
                 _savedInsulationId = testData.InsulationTests?.FirstOrDefault()?.Id ?? 0;
                 _savedNoLoadLossId = testData.NoLoadLossTests?.FirstOrDefault()?.Id ?? 0;
+                // See matching comment in LoadHVTestDataAsync — must match on Percentage50_100 too,
+                // or this can hand SaveHVLoadLossAsync's k==0 row a foreign/stale Id from the other
+                // percentage's row at the same tap.
+                int loadLossPercentageForSavedIdAll = (transformer?.TotalLoss == true) ? 0 : 1;
                 _savedLoadLossId = (hvTapAll != null
-                    ? testData.LoadLossTests?.FirstOrDefault(t => NormalizeTap(t.Tap?.ToString()) == NormalizeTap(hvTapAll))
-                    : testData.LoadLossTests?.FirstOrDefault())?.Id ?? 0;
+                    ? testData.LoadLossTests?.FirstOrDefault(t => NormalizeTap(t.Tap?.ToString()) == NormalizeTap(hvTapAll)
+                                                                 && t.Percentage50_100 == loadLossPercentageForSavedIdAll)
+                    : testData.LoadLossTests?.FirstOrDefault(t => t.Percentage50_100 == loadLossPercentageForSavedIdAll))?.Id ?? 0;
                 _savedInducedOverVoltageId = testData.InducedOverVoltageTests?.FirstOrDefault()?.Id ?? 0;
                 _savedHighVoltageId = testData.HighVoltageTests?.FirstOrDefault()?.Id ?? 0;
                 await PopulateFormWithTestData(testData);
