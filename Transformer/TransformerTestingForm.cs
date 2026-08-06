@@ -8435,6 +8435,17 @@ namespace Transformer
                 {
                     try
                     {
+                        // TimerHV's background task can return (HVCompleted=true) while
+                        // TimerIOVTWatch_Tick's "a9" cleanup is still mid-cycle on the UI
+                        // thread — it takes kHV 0..6 ticks (~3s) before it finally stops
+                        // _timerIOVTWatch. If LoadLVAsync restarts that same shared timer
+                        // before the cleanup's own _timerIOVTWatch.Stop() fires, LV's stop
+                        // gets silently killed: voltage still ramps (driven independently by
+                        // TimerLV's background loop) but the on-screen stopwatch never starts.
+                        // Wait for the flag to clear so HV's cleanup is fully done first.
+                        while (GlobalState.HVCompleted)
+                            await Task.Delay(100);
+
                         await LoadLVAsync();
                         _hvLv = new CancellationTokenSource();
                         await Task.Run(() => TimerLV(_hvLv.Token), _hvLv.Token);
