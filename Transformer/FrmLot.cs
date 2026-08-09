@@ -55,37 +55,8 @@ namespace Transformer
             try
             {
                 SetTextBoxBackColors(this);
-                var lots = await _lotService.GetAllAsync();
-                var existingLots = lots.Where(l => l.MainID == GlobalState.BulkMainID).ToList();
-
-                int totalTransformers = existingLots.SelectMany(l => l.LotTransformers).Count();
-                int completedTransformers = existingLots.SelectMany(l => l.LotTransformers).Count(lt => lt.IsCompleted);
-
-                LblTransNo.Text = totalTransformers.ToString();
-                LblTransComp.Text = completedTransformers.ToString();
-                LblTransNo1 = totalTransformers;
-                LblTransComp1 = completedTransformers;
-
                 this.TopMost = true;
-                PnlAutoSrNo.Visible = true;
-
-                TxtNoTrans.Text = (int.Parse(LblTransNo.Text) - int.Parse(LblTransComp.Text)).ToString();
-
-                if (LblTransNo.Text == LblTransComp.Text)
-                {
-                    TxtNoTrans.Enabled = false;
-                    TxtLot.Enabled = false;
-                }
-                else
-                {
-                    TxtLot.Enabled = true;
-                    TxtNoTrans.Enabled = true;
-                }
-
-                var distinctLots = existingLots.Select(l => l.LotName).Distinct().Count();
-                TxtLot.Text = "Lot-" + (distinctLots + 1);
-                TxtLot.Enabled = false;
-                _isLoading = false;
+                await InitializeLotEntryStateAsync(resetEntryFields: false);
             }
             catch (Exception ex)
             {
@@ -95,6 +66,71 @@ namespace Transformer
                 LblTransComp1 = 0;
                 _isLoading = false;
             }
+        }
+
+        // Resets the "new lot" entry tab: transformer counts, next default Lot-N name, and the
+        // serial-number grid/Generate button. Originally this only ran once from FrmLot_Load, so
+        // after saving a lot the user had to close and reopen FrmLot to start another one — now
+        // BtnSave_Click also calls this so a second (third, ...) lot can be created in the same session.
+        //
+        // resetEntryFields: true when called right after a save — TxtAddTrafo and DgvTransNos are
+        // forced blank (0 rows) instead of pre-filling from the "still pending" count, so the user
+        // explicitly types a fresh trafo count into TxtAddTrafo and clicks Add to build the grid for
+        // the next lot. false on the initial FrmLot_Load, where pre-filling from any pre-existing
+        // pending count is still the desired behavior.
+        private async Task InitializeLotEntryStateAsync(bool resetEntryFields)
+        {
+            var lots = await _lotService.GetAllAsync();
+            var existingLots = lots.Where(l => l.MainID == GlobalState.BulkMainID).ToList();
+
+            int totalTransformers = existingLots.SelectMany(l => l.LotTransformers).Count();
+            int completedTransformers = existingLots.SelectMany(l => l.LotTransformers).Count(lt => lt.IsCompleted);
+
+            LblTransNo.Text = totalTransformers.ToString();
+            LblTransComp.Text = completedTransformers.ToString();
+            LblTransNo1 = totalTransformers;
+            LblTransComp1 = completedTransformers;
+
+            PnlAutoSrNo.Visible = true;
+
+            if (resetEntryFields)
+            {
+                TxtAddTrafo.Text = "";
+                TxtNoTrans.Text = "0";
+            }
+            else
+            {
+                TxtNoTrans.Text = (int.Parse(LblTransNo.Text) - int.Parse(LblTransComp.Text)).ToString();
+            }
+            // WinForms only raises TextChanged when the string actually changes. For a
+            // manufacturer's first lot (completed stays 0, and the just-saved lot's total ends up
+            // exactly what TxtNoTrans already showed) the recomputed value is identical to the old
+            // one, so the event never fires and DgvTransNos is left showing the just-saved serials.
+            // Force the rebuild explicitly so the grid always reflects the value we just set.
+            TxtNoTrans_TextChanged(TxtNoTrans, EventArgs.Empty);
+
+            if (LblTransNo.Text == LblTransComp.Text)
+            {
+                TxtNoTrans.Enabled = false;
+                TxtLot.Enabled = false;
+            }
+            else
+            {
+                TxtLot.Enabled = true;
+                TxtNoTrans.Enabled = true;
+            }
+
+            var distinctLots = existingLots.Select(l => l.LotName).Distinct().Count();
+            TxtLot.Text = "Lot-" + (distinctLots + 1);
+            TxtLot.Enabled = false;
+
+            // Re-arm the Generate/Save flow for a fresh lot.
+            TxtSerialText.Text = "";
+            BtnGenerate.Text = "Generate";
+            BtnGenerate.Visible = true;
+            SerialNoSaved = false;
+
+            _isLoading = false;
         }
 
         private async void BtnAddLot_Click(object sender, EventArgs e)
@@ -227,9 +263,10 @@ namespace Transformer
 
                     await _lotService.CreateAsync(lot);
                     MessageBox.Show("Data saved Successfully");
-                    BtnGenerate.Visible = false;
-                    SerialNoSaved = true;
                     await LoadLotGrid();
+                    // Reset the entry tab (next Lot-N name, fresh/empty serial grid, SerialNoSaved=false)
+                    // so the user can generate another lot without closing/reopening this form.
+                    await InitializeLotEntryStateAsync(resetEntryFields: true);
                 }
             }
             catch (Exception ex)

@@ -133,6 +133,11 @@ namespace Transformer
         private string calratio;
         private decimal VarTolerance;
         private string _accCritData = string.Empty;
+        // VB: ValTolMin / ValTolMax — the live acceptance band computed alongside VarTolerance/accCritData
+        // in LoadRatedVoltageForTapAsync. VB's CellFormatting handler compares the raw measured ratio
+        // directly against these (not a % deviation) — see DgvVoltageRatio_CellValueChanged / SaveVoltageRatioTestAsync.
+        private double _valTolMin;
+        private double _valTolMax;
         private double root3;
         private const string DecimalPlaces = "0.0000";
         private double HVratedCurrA;
@@ -634,6 +639,8 @@ namespace Transformer
                             valTolMax = passLimit1;
                         }
                         _accCritData = valTolMin.ToString("0.00") + " TO " + valTolMax.ToString("0.00");
+                        _valTolMin = valTolMin;
+                        _valTolMax = valTolMax;
                     }
 
                     if (dgvVoltageRatio.Rows.Count > 0)
@@ -1623,12 +1630,9 @@ namespace Transformer
                     vectorDetectedStr = txtRevPolarity.Text;
 
                 // Determine result using the same acceptance formula applied during cell validation
+                // VB: If ValTolMax >= DgCl.Value And ValTolMin <= DgCl.Value Then Pass Else Fail
                 string result = "Pass";
                 {
-                    var pVoltage = Convert.ToDouble(transformer.PrimaryVoltage);
-                    var sVoltage = Convert.ToDouble(transformer.SecondaryVoltage);
-                    var stdvol = sVoltage != 0 ? (pVoltage / sVoltage) * 1.732 : 0;
-                    double tolerance = double.TryParse(transformer.AcceptanceCriteriavoltageRatio, out double _t) ? _t : 0;
                     for (int i = 0; i < dgvVoltageRatio.RowCount; i++)
                     {
                         int colStart = 1, colEnd = Phase_lV == "Single" ? 1 : 3;
@@ -1637,11 +1641,7 @@ namespace Transformer
                             string val = dgvVoltageRatio.Rows[i].Cells[j].Value?.ToString() ?? "";
                             if (!string.IsNullOrEmpty(val) && double.TryParse(val, out double measured))
                             {
-                                double varAccpPos = stdvol != 0 ? ((stdvol - measured) / stdvol) * 100 : 0;
-                                double varAccpNeg = stdvol != 0 ? ((stdvol + measured) / stdvol) * 100 : 0;
-                                bool passPos = varAccpPos <= tolerance && varAccpPos >= -tolerance;
-                                bool passNeg = varAccpNeg <= tolerance && varAccpNeg >= -tolerance;
-                                if (!passPos && !passNeg) { result = "Fail"; break; }
+                                if (!(measured >= _valTolMin && measured <= _valTolMax)) { result = "Fail"; break; }
                             }
                         }
                         if (result == "Fail") break;
@@ -2757,6 +2757,31 @@ namespace Transformer
                 }
 
                 // Clear and populate lot numbers
+                await LoadLotsForManufacturerAsync(mainId);
+
+                // Set phase information
+                if (transformer.Phase != 0)
+                {
+                    var phaseValue = await DbScopeAsync(sp => (sp?.GetRequiredService<MasterDataService>() ?? _masterDataService).GetMasterValueById(transformer.Phase));
+                    Phase_lV = phaseValue;
+                    Phase_hv = phaseValue;
+                }
+            }
+            catch (Exception ex)
+            {
+                _logger.LogError("Error in CmbManufacturer_SelectedIndexChanged", ex);
+            }
+        }
+
+        // Re-binds cmbLotNo from the DB for the given manufacturer and, if a lot ends up
+        // selected, fires the selection-changed handler so the slider lists populate.
+        // Shared by CmbManufacturer_SelectedIndexChanged and BtnGenerateLot_Click (the latter
+        // so lots created in FrmLot show up without having to reopen this form).
+        private async Task LoadLotsForManufacturerAsync(int mainId)
+        {
+            cmbLotNo.SelectedIndexChanged -= cmbLotNo_SelectedIndexChanged;
+            try
+            {
                 cmbLotNo.DataSource = null;
                 var lots = await DbScopeAsync(sp => (sp?.GetRequiredService<LotService>() ?? _lotService).GetByMainIdAsync(mainId));
                 var dataSource = lots
@@ -2766,28 +2791,19 @@ namespace Transformer
                 cmbLotNo.DataSource = dataSource;
                 cmbLotNo.DisplayMember = "LotName";
                 cmbLotNo.ValueMember = "Id";
-
-                // Set phase information
-                if (transformer.Phase != 0)
-                {
-                    var phaseValue = await DbScopeAsync(sp => (sp?.GetRequiredService<MasterDataService>() ?? _masterDataService).GetMasterValueById(transformer.Phase));
-                    Phase_lV = phaseValue;
-                    Phase_hv = phaseValue;
-                }
-                cmbLotNo.SelectedIndexChanged += cmbLotNo_SelectedIndexChanged;
-
-                // DataSource binding above auto-selects the first lot, but since the handler
-                // was detached at that point, the slider lists never got populated for it.
-                if (cmbLotNo.SelectedIndex >= 0)
-                    cmbLotNo_SelectedIndexChanged(cmbLotNo, EventArgs.Empty);
             }
-            catch (Exception ex)
+            finally
             {
-                _logger.LogError("Error in CmbManufacturer_SelectedIndexChanged", ex);
+                cmbLotNo.SelectedIndexChanged += cmbLotNo_SelectedIndexChanged;
             }
+
+            // DataSource binding above auto-selects the first lot, but since the handler
+            // was detached at that point, the slider lists never got populated for it.
+            if (cmbLotNo.SelectedIndex >= 0)
+                cmbLotNo_SelectedIndexChanged(cmbLotNo, EventArgs.Empty);
         }
 
-        private void BtnGenerateLot_Click(object sender, EventArgs e)
+        private async void BtnGenerateLot_Click(object sender, EventArgs e)
         {
             try
             {
@@ -2802,6 +2818,9 @@ namespace Transformer
                 frmLot.StartPosition = FormStartPosition.CenterScreen;
                 frmLot.Size = new Size(1495, 1074);
                 frmLot.ShowDialog(this);
+
+                // Refresh cmbLotNo in case a new lot was created/saved in FrmLot.
+                await LoadLotsForManufacturerAsync(_selectedManufacturer.Id);
             }
             catch (Exception ex)
             {
@@ -8054,21 +8073,18 @@ namespace Transformer
                 if (!PanelOn) return;
 
                 // Acceptance check on measured voltage columns: UV(1), VW(2), WU(3)
+                // VB: If ValTolMax >= DgCl.Value And ValTolMin <= DgCl.Value Then Green Else Red
+                // (ValTolMin/ValTolMax come from LoadRatedVoltageForTapAsync — the connection-aware
+                // band around VarTolerance — NOT a % deviation off PrimaryVoltage/SecondaryVoltage.)
                 if (e.ColumnIndex is 1 or 2 or 3)
                 {
                     var dgCl = ((DataGridView)sender).Rows[e.RowIndex].Cells[e.ColumnIndex];
                     string val = dgCl.Value?.ToString() ?? "";
                     if (!string.IsNullOrEmpty(val) && double.TryParse(val, out double measured))
                     {
-                        var pVoltage = Convert.ToDouble(transformer.PrimaryVoltage);
-                        var sVoltage = Convert.ToDouble(transformer.SecondaryVoltage);
-                        var stdvol = sVoltage != 0 ? (pVoltage / sVoltage) * 1.732 : 0;
-                        double tolerance = double.TryParse(transformer.AcceptanceCriteriavoltageRatio, out double t) ? t : 0;
-                        double varAccpPos = stdvol != 0 ? ((stdvol - measured) / stdvol) * 100 : 0;
-                        double varAccpNeg = stdvol != 0 ? ((stdvol + measured) / stdvol) * 100 : 0;
-                        bool passPos = varAccpPos <= tolerance && varAccpPos >= -tolerance;
-                        bool passNeg = varAccpNeg <= tolerance && varAccpNeg >= -tolerance;
-                        dgCl.Style.BackColor = (passPos || passNeg) ? Color.LightGreen : Color.Red;
+                        dgCl.Style.BackColor = (measured >= _valTolMin && measured <= _valTolMax)
+                            ? Color.LightGreen
+                            : Color.Red;
                     }
                 }
             }
