@@ -4326,10 +4326,10 @@ namespace Transformer
             // label66
             // 
             label66.Font = new Font("Segoe UI", 9F, FontStyle.Bold);
-            label66.Location = new Point(50, 4);
+            label66.Location = new Point(25, 4);
             label66.Margin = new Padding(2, 0, 2, 0);
             label66.Name = "label66";
-            label66.Size = new Size(52, 18);
+            label66.Size = new Size(231, 18);
             label66.TabIndex = 1;
             label66.Tag = "fixed-font";
             label66.Text = "Load Loss @100 % Rated Voltage";
