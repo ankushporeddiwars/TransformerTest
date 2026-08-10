@@ -1424,6 +1424,10 @@ namespace Transformer
             dgvLoadLoss.ReadOnly = frozen;
             btnSaveHV.Enabled = !frozen;
             btnSelectTestHv.Enabled = !frozen;
+            // btnShifttoLv_Click already blocks the actual transfer-to-LV write when frozen (checks
+            // FreezeData directly), but the button itself stayed enabled/clickable — disable it here too
+            // so a frozen serial number can't even be sent back to the LV queue in the first place.
+            btnShifttoLv.Enabled = !frozen;
         }
 
         private async Task SaveWindingResistanceTestAsync()
@@ -4549,18 +4553,18 @@ namespace Transformer
         {
             try
             {
-                //var freezeData = await _freezeDataService.GetByMainIdAndSerialAsync(GlobalState.BulkMainID, SerialNo1);
+                // Block frozen designs from (re-)entering HV testing — mirrors StartTest()'s LV-side
+                // guard. _isFrozenHV is refreshed for the current GlobalState.SerialNo1 by whichever
+                // handler ran just before this (pnlRightSlider_Click/_DoubleClick, cmbHVsrno_SelectedIndexChanged).
+                if (_isFrozenHV)
+                {
+                    MessageBox.Show(
+                        $"Design is frozen for serial number '{GlobalState.SerialNo1}'.\nTest data editing is not allowed.",
+                        "Design Frozen", MessageBoxButtons.OK, MessageBoxIcon.Warning);
+                    pnlHvTestParameters.Visible = false;
+                    return;
+                }
 
-                //if (freezeData != null && freezeData.Any())
-                //{
-                //    MessageBox.Show($"You are already freezed data for serial number '{SerialNo1}'.\nUnable to take test.");
-                //    pnlHvTestParameters.Visible = false;
-                //    return; // C# equivalent of Exit Sub
-                //}
-                //else
-                //{
-                //    pnlHvTestParameters.Visible = true;
-                //}
                 // 2. PLC Operation
                 if (PanelOn)
                 {
@@ -4707,6 +4711,9 @@ namespace Transformer
                             {
                                 string tapNoStr = tapList[i].TapNo.ToString();
                                 if (!wrTapSet.Contains(tapNoStr)) continue;
+                                // HV tap changer testing only ever runs off-normal taps 1 and 7 plus
+                                // the normal tap 3 — no other tap positions belong in this combo.
+                                if (tapNoStr != "1" && tapNoStr != "3" && tapNoStr != "7") continue;
 
                                 if ((tapList[i].VolVariation).ToString() == "0")
                                 {
@@ -5733,14 +5740,19 @@ namespace Transformer
                                 var tapList = tapData.ToList();
                                 for (int i = 0; i < tapList.Count; i++)
                                 {
+                                    string tapNoStr = tapList[i].TapNo.ToString();
+                                    // HV tap changer testing only ever runs off-normal taps 1 and 7 plus
+                                    // the normal tap 3 — no other tap positions belong in this combo.
+                                    if (tapNoStr != "1" && tapNoStr != "3" && tapNoStr != "7") continue;
+
                                     if (Convert.ToInt32(tapList[i].VolVariation) == 0)
                                     {
-                                        index_select2 = i;
-                                        CmbTapHV.Items.Add($"{tapList[i].TapNo} (NOR)");
+                                        index_select2 = CmbTapHV.Items.Count;
+                                        CmbTapHV.Items.Add($"{tapNoStr} (NOR)");
                                     }
                                     else
                                     {
-                                        CmbTapHV.Items.Add(tapList[i].TapNo.ToString());
+                                        CmbTapHV.Items.Add(tapNoStr);
                                     }
                                 }
                                 if (CmbTapHV.Items.Count > 0)
