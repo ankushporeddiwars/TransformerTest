@@ -55,6 +55,12 @@ namespace Transformer.Infrastructure.Repositories
             try { return await _dbSet.Where(x => x.TransformerTestId == mainId && x.LotId == lotId && x.SerialNumber == serialNumber).ToListAsync(); }
             catch (Exception ex) { _logger.LogError($"WindingResistanceTest: GetAllBySerialAsync failed", ex); throw; }
         }
+
+        public async Task<WindingResistanceTest?> GetByCompositeKeyWithTapAsync(int mainId, int lotId, string serialNumber, string tap)
+        {
+            try { return await _dbSet.FirstOrDefaultAsync(x => x.TransformerTestId == mainId && x.LotId == lotId && x.SerialNumber == serialNumber && x.Tap == tap); }
+            catch (Exception ex) { _logger.LogError($"WindingResistanceTest: GetByCompositeKeyWithTapAsync failed", ex); throw; }
+        }
     }
 
     public class VoltageRatioTestRepository : TestRepository<VoltageRatioTest>, IVoltageRatioTestRepository
@@ -71,6 +77,12 @@ namespace Transformer.Infrastructure.Repositories
         {
             try { return await _dbSet.FirstOrDefaultAsync(x => x.TransformerTestId == mainId && x.LotId == lotId && x.SerialNumber == serialNumber); }
             catch (Exception ex) { _logger.LogError($"VoltageRatioTest: GetByCompositeKeyAsync failed", ex); throw; }
+        }
+
+        public async Task<VoltageRatioTest?> GetByCompositeKeyWithTapAsync(int mainId, int lotId, string serialNumber, string tapNumber)
+        {
+            try { return await _dbSet.FirstOrDefaultAsync(x => x.TransformerTestId == mainId && x.LotId == lotId && x.SerialNumber == serialNumber && x.TapNumber == tapNumber); }
+            catch (Exception ex) { _logger.LogError($"VoltageRatioTest: GetByCompositeKeyWithTapAsync failed", ex); throw; }
         }
     }
 
@@ -150,6 +162,12 @@ namespace Transformer.Infrastructure.Repositories
             catch (Exception ex) { _logger.LogError($"LoadLossTest: GetByCompositeKeyWithPercentageAsync failed", ex); throw; }
         }
 
+        public async Task<LoadLossTest?> GetByCompositeKeyWithTapAndPercentageAsync(int mainId, int lotId, string serialNumber, int? tap, int percentage)
+        {
+            try { return await _dbSet.FirstOrDefaultAsync(x => x.TransformerTestId == mainId && x.LotId == lotId && x.SerialNumber == serialNumber && x.Tap == tap && x.Percentage50_100 == percentage); }
+            catch (Exception ex) { _logger.LogError($"LoadLossTest: GetByCompositeKeyWithTapAndPercentageAsync failed", ex); throw; }
+        }
+
         public async Task<LoadLossTest?> GetAt100PercentAsync(int mainId, int lotId, string serialNumber)
         {
             try
@@ -224,6 +242,12 @@ namespace Transformer.Infrastructure.Repositories
             catch (Exception ex) { _logger.LogError($"LLTestResult: GetByCompositeKeyAsync failed", ex); throw; }
         }
 
+        public async Task<LLTestResult?> GetByCompositeKeyWithTapAsync(int? mainId, string srno, string lot, string tapNo, string testType)
+        {
+            try { return await _dbSet.FirstOrDefaultAsync(x => x.MainID == mainId && x.Srno == srno && x.Lot == lot && x.TapNo == tapNo && x.TestType == testType); }
+            catch (Exception ex) { _logger.LogError($"LLTestResult: GetByCompositeKeyWithTapAsync failed", ex); throw; }
+        }
+
         public async Task<IEnumerable<LLTestResult>> GetByMainIdAsync(int mainId)
         {
             try { return await _dbSet.Where(x => x.MainID == mainId).ToListAsync(); }
@@ -245,6 +269,12 @@ namespace Transformer.Infrastructure.Repositories
         {
             try { return await _dbSet.FirstOrDefaultAsync(x => x.MainID == mainId && x.Lot == lotId.ToString() && x.Srno == serialNumber); }
             catch (Exception ex) { _logger.LogError($"NLLTestResult: GetByCompositeKeyAsync failed", ex); throw; }
+        }
+
+        public async Task<NLLTestResult?> GetByCompositeKeyWithTapAsync(int? mainId, string srno, string lot, string tapNo, string testType)
+        {
+            try { return await _dbSet.FirstOrDefaultAsync(x => x.MainID == mainId && x.Srno == srno && x.Lot == lot && x.TapNo == tapNo && x.TestType == testType); }
+            catch (Exception ex) { _logger.LogError($"NLLTestResult: GetByCompositeKeyWithTapAsync failed", ex); throw; }
         }
 
         public async Task<IEnumerable<NLLTestResult>> GetByMainIdAsync(int mainId)

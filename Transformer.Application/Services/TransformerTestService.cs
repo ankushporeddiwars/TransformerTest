@@ -51,12 +51,38 @@ namespace Transformer.Applications.Services
             _logger = logger;
         }
 
+        // When TapChanger == NONE (or a caller just doesn't populate a tap), different call
+        // sites hand in different "no tap" spellings — null, "", "-", "N (NOR)", or an already-
+        // normalized "0". Compared verbatim in a composite-key lookup, those spellings don't
+        // match each other, so the "same" record fails to resolve on the next save and a
+        // duplicate gets inserted anyway. Collapse every such spelling to "0" here — the single
+        // choke point all tap-keyed saves go through — so what's persisted and what's compared
+        // against are always the same value. Mirrors TransformerTestingForm.NormalizeTap.
+        private static string NormalizeTap(string? tap)
+        {
+            if (string.IsNullOrWhiteSpace(tap)) return "0";
+            string t = tap.Trim().Replace("(NOR)", "").Trim();
+            return (t == "-" || t == "") ? "0" : t;
+        }
+
         public async Task<WindingResistanceTest> SaveWindingResistanceTestAsync(WindingResistanceTest test)
         {
             try
             {
-                if (test.Id == 0) return await _windingResistanceRepo.AddAsync(test);
-                await _windingResistanceRepo.UpdateAsync(test); return test;
+                // Resolve by MainId+LotId+SerialNumber+Tap rather than trusting a caller-supplied Id —
+                // same rationale as SaveVoltageRatioTestAsync: with TapChanger != NONE the UI's cached
+                // "saved id" can go stale across tap switches, which previously caused inserts (Id==0)
+                // instead of updates and produced duplicate rows for the same tap.
+                test.Tap = NormalizeTap(test.Tap);
+                var existing = await _windingResistanceRepo.GetByCompositeKeyWithTapAsync(
+                    test.TransformerTestId, test.LotId, test.SerialNumber, test.Tap);
+                if (existing != null)
+                {
+                    test.Id = existing.Id;
+                    await _windingResistanceRepo.UpdateAsync(test);
+                    return test;
+                }
+                return await _windingResistanceRepo.AddAsync(test);
             }
             catch (Exception ex) { _logger.LogError($"TransformerTestService: SaveWindingResistanceTestAsync failed for TransformerTestId={test.TransformerTestId}", ex); throw; }
         }
@@ -83,8 +109,21 @@ namespace Transformer.Applications.Services
         {
             try
             {
-                if (test.Id == 0) return await _voltageRatioRepo.AddAsync(test);
-                await _voltageRatioRepo.UpdateAsync(test); return test;
+                // Resolve the record from MainId+LotId+SerialNumber+TapNumber rather than trusting a
+                // caller-supplied Id: when TapChanger != NONE the UI's cached _savedVoltageRatioId can
+                // go stale across tap switches, which previously caused inserts (Id==0) instead of
+                // updates and produced duplicate rows for the same tap. See SaveLoadLossTestAsync for
+                // the same pattern keyed on percentage instead of tap.
+                test.TapNumber = NormalizeTap(test.TapNumber);
+                var existing = await _voltageRatioRepo.GetByCompositeKeyWithTapAsync(
+                    test.TransformerTestId, test.LotId, test.SerialNumber, test.TapNumber);
+                if (existing != null)
+                {
+                    test.Id = existing.Id;
+                    await _voltageRatioRepo.UpdateAsync(test);
+                    return test;
+                }
+                return await _voltageRatioRepo.AddAsync(test);
             }
             catch (Exception ex) { _logger.LogError($"TransformerTestService: SaveVoltageRatioTestAsync failed for TransformerTestId={test.TransformerTestId}", ex); throw; }
         }
@@ -144,8 +183,17 @@ namespace Transformer.Applications.Services
         {
             try
             {
-                var existing = await _loadLossRepo.GetByCompositeKeyWithPercentageAsync(
-                    test.TransformerTestId, test.LotId, test.SerialNumber, test.Percentage50_100);
+                // Keyed on Tap as well as Percentage50_100: the old lookup (percentage only) meant
+                // saving the same percentage (50%/100%) at a different tap matched the *previous*
+                // tap's row and silently overwrote it instead of inserting a new one — same family
+                // of bug as SaveVoltageRatioTestAsync/SaveWindingResistanceTestAsync, but corrupting
+                // data instead of duplicating it.
+                // Same "NONE" spelling problem as NormalizeTap(string) above, just for the int? Tap
+                // field here — a caller that never touches Tap leaves it null, which wouldn't equal
+                // a previously-saved 0 in an exact-match lookup.
+                test.Tap ??= 0;
+                var existing = await _loadLossRepo.GetByCompositeKeyWithTapAndPercentageAsync(
+                    test.TransformerTestId, test.LotId, test.SerialNumber, test.Tap, test.Percentage50_100);
                 if (existing != null)
                 {
                     test.Id = existing.Id;
@@ -297,6 +345,18 @@ namespace Transformer.Applications.Services
         {
             try
             {
+                // Resolve by MainID+Srno+Lot+TapNo+TestType instead of a blind Id==0 insert — callers
+                // (e.g. TransformerTestingForm's SaveLLTestResultAsync) always hand in a fresh object
+                // with Id 0, so every retry/re-evaluation of the same tap's Pass/Fail result inserted a
+                // new duplicate row. IOVTTestResult/HVTestResult already resolve their existing row this
+                // way; LL/NLL had been missed.
+                result.TapNo = NormalizeTap(result.TapNo);
+                if (result.Id == 0)
+                {
+                    var existing = await _llTestResultRepo.GetByCompositeKeyWithTapAsync(
+                        result.MainID, result.Srno, result.Lot, result.TapNo, result.TestType);
+                    if (existing != null) result.Id = existing.Id;
+                }
                 if (result.Id == 0) return await _llTestResultRepo.AddAsync(result);
                 await _llTestResultRepo.UpdateAsync(result); return result;
             }
@@ -306,6 +366,14 @@ namespace Transformer.Applications.Services
         {
             try
             {
+                // See SaveLLTestResultAsync — same fix, same reason.
+                result.TapNo = NormalizeTap(result.TapNo);
+                if (result.Id == 0)
+                {
+                    var existing = await _nllTestResultRepo.GetByCompositeKeyWithTapAsync(
+                        result.MainID, result.Srno, result.Lot, result.TapNo, result.TestType);
+                    if (existing != null) result.Id = existing.Id;
+                }
                 if (result.Id == 0) return await _nllTestResultRepo.AddAsync(result);
                 await _nllTestResultRepo.UpdateAsync(result); return result;
             }
