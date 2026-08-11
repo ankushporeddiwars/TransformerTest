@@ -45,6 +45,7 @@ namespace Transformer
         private bool _isExpanding;
         private int _currentTransformerTestId = 1; // Default for demo
         private int no_of_test;
+        private bool _loadingHv;
         private string TapChanger;
         private string Phase_lV;
         private string PTRatioLL;
@@ -4766,8 +4767,10 @@ namespace Transformer
                     GlobalState.SerialNo1 = pnlRightSlider.FocusedItem.Text;
                     cmbHVsrno.Text = GlobalState.SerialNo1;
                     _currentSerialNumber = GlobalState.SerialNo1;
-                    // Manually trigger the SelectedIndexChanged event
-                    cmbHVsrno_SelectedIndexChanged(cmbHVsrno, EventArgs.Empty);
+                    // Manually trigger the SelectedIndexChanged logic and wait for it to finish
+                    // (previously fired-and-forgot, which raced GrpSelectHV/CmbTapHV visibility
+                    // against btnOKhv_Click — see LoadHvSerialAsync).
+                    await LoadHvSerialAsync();
 
                     maintimecompleted = true;
                     formloaded = true;
@@ -5675,6 +5678,21 @@ namespace Transformer
         }
         private async void cmbHVsrno_SelectedIndexChanged(object sender, EventArgs e)
         {
+            await LoadHvSerialAsync();
+        }
+
+        /// <summary>
+        /// Loads the HV serial's template/tap-changer data and updates the related UI
+        /// (CmbTapHV, label114, btnSelectTestHv, HV test parameters, etc.).
+        /// Extracted out of cmbHVsrno_SelectedIndexChanged so callers (the SelectedIndexChanged
+        /// event handler and pnlRightSlider_DoubleClick) can await the same logic instead of
+        /// firing it off unawaited. Guarded by _loadingHv so overlapping callers (e.g. Click and
+        /// DoubleClick both firing off one double-click gesture) don't race each other.
+        /// </summary>
+        private async Task LoadHvSerialAsync()
+        {
+            if (_loadingHv) return;
+            _loadingHv = true;
             try
             {
                 // VB: If cmbHVsrno.Text = "Select One" Then ... Exit Sub
@@ -5736,7 +5754,7 @@ namespace Transformer
                                 CmbTapHV.Visible = true;
                                 CmbTapHV.Items.Clear();
 
-                                var tapData = await DbScopeAsync(sp => (sp?.GetRequiredService<TransformerService>() ?? _transformerService).GetVoltageRatioBySerialNoAsync(GlobalState.SerialNo));
+                                var tapData = await DbScopeAsync(sp => (sp?.GetRequiredService<TransformerService>() ?? _transformerService).GetVoltageRatioBySerialNoAsync(GlobalState.SerialNo1));
                                 var tapList = tapData.ToList();
                                 for (int i = 0; i < tapList.Count; i++)
                                 {
@@ -5779,7 +5797,7 @@ namespace Transformer
                         }
                     }
                     btnSelectTestHv.Visible = true;
-                    fil_Test_paramter(txthv_templatename.Text, "HV");
+                    await fil_Test_paramter(txthv_templatename.Text, "HV");
                     //btnTestingParameter2_Click(btnTestingParameter2, EventArgs.Empty);
                     chkAll2.CheckState = CheckState.Unchecked;
                     chkAll2.CheckState = CheckState.Checked;
@@ -5787,7 +5805,11 @@ namespace Transformer
             }
             catch (Exception ex)
             {
-                _logger.LogError("Error in cmbHVsrno_SelectedIndexChanged", ex);
+                _logger.LogError("Error in LoadHvSerialAsync", ex);
+            }
+            finally
+            {
+                _loadingHv = false;
             }
         }
 
