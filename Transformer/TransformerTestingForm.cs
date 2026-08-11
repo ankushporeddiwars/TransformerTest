@@ -4714,7 +4714,7 @@ namespace Transformer
                                 if (!wrTapSet.Contains(tapNoStr)) continue;
                                 // HV tap changer testing only ever runs off-normal taps 1 and 7 plus
                                 // the normal tap 3 — no other tap positions belong in this combo.
-                                if (tapNoStr != "1" && tapNoStr != "3" && tapNoStr != "7") continue;
+                                if (tapNoStr != "1" && tapNoStr != "3" && tapNoStr != "5" && tapNoStr != "7") continue;
 
                                 if ((tapList[i].VolVariation).ToString() == "0")
                                 {
@@ -5076,7 +5076,7 @@ namespace Transformer
                 if (!string.IsNullOrEmpty(TapChanger) && TapChanger != "NONE")
                 {
                     // Tap changer active: NOR tap → all tests enabled; any other tap → Load Loss only
-                    bool isNorTap = CmbTapHV.Text.Contains("NOR");
+                    bool isNorTap = CmbTapHV.Text.Contains("NOR") || CmbTapHV.Text.Contains("3");
                     LVResDisable = !isNorTap;
                     chkNoLoadLoss.Enabled = isNorTap;
                     chkiov.Enabled = isNorTap;
@@ -5761,7 +5761,7 @@ namespace Transformer
                                     string tapNoStr = tapList[i].TapNo.ToString();
                                     // HV tap changer testing only ever runs off-normal taps 1 and 7 plus
                                     // the normal tap 3 — no other tap positions belong in this combo.
-                                    if (tapNoStr != "1" && tapNoStr != "3" && tapNoStr != "7") continue;
+                                    if (tapNoStr != "1" && tapNoStr != "3" && tapNoStr != "5" && tapNoStr != "7") continue;
 
                                     if (Convert.ToInt32(tapList[i].VolVariation) == 0)
                                     {
