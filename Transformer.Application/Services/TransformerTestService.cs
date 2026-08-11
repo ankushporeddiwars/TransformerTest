@@ -272,11 +272,18 @@ namespace Transformer.Applications.Services
             {
                 return new TestData
                 {
-                    WindingResistanceTests   = new[] { await _windingResistanceRepo.GetByCompositeKeyAsync(mainId, lotId, serialNumber) }.Where(x => x != null).Select(x => x!),
-                    VoltageRatioTests        = new[] { await _voltageRatioRepo.GetByCompositeKeyAsync(mainId, lotId, serialNumber) }.Where(x => x != null).Select(x => x!),
+                    // WindingResistanceTest, VoltageRatioTest and LoadLossTest are tap-swept — a serial
+                    // can legitimately have several rows (one per tap, or per tap+percentage for Load
+                    // Loss). GetByCompositeKeyAsync is a FirstOrDefault and only ever returns one of
+                    // them, so wrapping it here silently dropped every other tap's row from TestData: a
+                    // tap filter further down the pipeline (e.g. loading Load Loss for tap 3) would then
+                    // find nothing and NullReferenceException on code that assumed a match. Fetch every
+                    // row for these three instead so all taps are actually visible to the caller.
+                    WindingResistanceTests   = await _windingResistanceRepo.GetAllBySerialAsync(mainId, lotId, serialNumber),
+                    VoltageRatioTests        = await _voltageRatioRepo.GetAllBySerialAsync(mainId, lotId, serialNumber),
                     InsulationTests          = new[] { await _insulationRepo.GetByCompositeKeyAsync(mainId, lotId, serialNumber) }.Where(x => x != null).Select(x => x!),
                     NoLoadLossTests          = new[] { await _noLoadLossRepo.GetByCompositeKeyAsync(mainId, lotId, serialNumber) }.Where(x => x != null).Select(x => x!),
-                    LoadLossTests            = new[] { await _loadLossRepo.GetByCompositeKeyAsync(mainId, lotId, serialNumber) }.Where(x => x != null).Select(x => x!),
+                    LoadLossTests            = await _loadLossRepo.GetAllBySerialAsync(mainId, lotId, serialNumber),
                     InducedOverVoltageTests  = new[] { await _inducedOverVoltageRepo.GetByCompositeKeyAsync(mainId, lotId, serialNumber) }.Where(x => x != null).Select(x => x!),
                     HighVoltageTests         = new[] { await _highVoltageRepo.GetByCompositeKeyAsync(mainId, lotId, serialNumber) }.Where(x => x != null).Select(x => x!),
                 };

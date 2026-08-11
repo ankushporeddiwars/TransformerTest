@@ -84,6 +84,12 @@ namespace Transformer.Infrastructure.Repositories
             try { return await _dbSet.FirstOrDefaultAsync(x => x.TransformerTestId == mainId && x.LotId == lotId && x.SerialNumber == serialNumber && x.TapNumber == tapNumber); }
             catch (Exception ex) { _logger.LogError($"VoltageRatioTest: GetByCompositeKeyWithTapAsync failed", ex); throw; }
         }
+
+        public async Task<IEnumerable<VoltageRatioTest>> GetAllBySerialAsync(int mainId, int lotId, string serialNumber)
+        {
+            try { return await _dbSet.Where(x => x.TransformerTestId == mainId && x.LotId == lotId && x.SerialNumber == serialNumber).ToListAsync(); }
+            catch (Exception ex) { _logger.LogError($"VoltageRatioTest: GetAllBySerialAsync failed", ex); throw; }
+        }
     }
 
     public class InsulationTestRepository : TestRepository<InsulationTest>, IInsulationTestRepository

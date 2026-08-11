@@ -24,6 +24,7 @@ namespace Transformer.Applications.Interfaces
     public interface IVoltageRatioTestRepository : ITestRepository<VoltageRatioTest>
     {
         Task<VoltageRatioTest?> GetByCompositeKeyWithTapAsync(int mainId, int lotId, string serialNumber, string tapNumber);
+        Task<IEnumerable<VoltageRatioTest>> GetAllBySerialAsync(int mainId, int lotId, string serialNumber);
     }
     public interface IInsulationTestRepository : ITestRepository<InsulationTest> { }
     public interface INoLoadLossTestRepository : ITestRepository<NoLoadLossTest>
