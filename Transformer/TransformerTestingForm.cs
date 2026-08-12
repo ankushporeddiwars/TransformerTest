@@ -6172,9 +6172,17 @@ namespace Transformer
                 }
                 else
                 {
-                    // VB: HVratedCurrA = Dtmain.Rows(0)("Prim_RatedCur") � use pre-calculated field
-                    hvRatedCurr = HVratedCurrA;
-                    lvRatedCurr = LVratedCurrA;
+                    // VB: HVratedCurrA = Dtmain.Rows(0)("Prim_RatedCur") � use pre-calculated field.
+                    // HVratedCurrA/LVratedCurrA are computed (TransformerTestingForm.cs ~line 1923) as raw,
+                    // unrounded doubles, but Excel's equivalent cells (E35/E36) are always
+                    // ROUND(...,2) before use anywhere downstream. Round here so this branch matches
+                    // the TotalLoss==true branches, which already produce their 2dp-rounded (or
+                    // round-then-halve) form before falling through. Without this, DTR2_corrVolt and
+                    // CalcCuLoss's dtr10 received full-precision current for k==0 (this branch is never
+                    // subsequently rounded below, since the k>0 guard skips it), causing HV Cu-loss /
+                    // impedance figures to drift from the sheet (e.g. Load Loss@75C 1704.83 vs 1704.96).
+                    hvRatedCurr = Math.Round(HVratedCurrA, 2, MidpointRounding.AwayFromZero);
+                    lvRatedCurr = Math.Round(LVratedCurrA, 2, MidpointRounding.AwayFromZero);
                 }
 
                 // VB: k==0 no rounding, k>0 round to 2dp — Math.Round(HVratedCurrA, 2)
