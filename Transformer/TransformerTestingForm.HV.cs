@@ -164,6 +164,12 @@ namespace Transformer
 
         private void SetUIHV(Action a) { if (InvokeRequired) BeginInvoke(a); else a(); }
 
+        // Reported/saved voltage should never read above the transformer's configured
+        // HV/LV setpoint — the PLC can momentarily sample a touch above it, but the
+        // report must show the setpoint, not the overshoot.
+        private static double ClampToDefaultVoltage(double captured, double defaultVoltage) =>
+            (defaultVoltage > 0 && captured > defaultVoltage) ? defaultVoltage : captured;
+
         private async Task TimerHV(CancellationToken ct)
         {
             try
@@ -175,6 +181,7 @@ namespace Transformer
 
                 string winDescG1 = (_WindingPrimary).ToUpper() ?? string.Empty;
                 string winDescG2 = (_WindingSecondary).ToUpper() ?? string.Empty;
+                double hvDefaultVoltage = (double)(transformer?.HV_IOVT ?? 0);
 
                 if (transformer.TimeVoltageTest != 0)
                 {
@@ -199,10 +206,15 @@ namespace Transformer
                         HV_save_complete = false;
                         // timestart only flips false once voltage is confirmed applied (PLC
                         // word 40109) — if it's still true here, the timer never started, so
-                        // report 0 seconds instead of whatever HVTestTime was last left at.
+                        // report 0 seconds and the captured voltage (capped at the configured
+                        // default, since it hadn't stabilised on setpoint yet). If timestart is
+                        // already false the timer was running — HVSeparate1Text/HVTestTime/
+                        // HVLV_Voltage already hold the exact values captured at the last poll
+                        // before the trip, so leave them as-is.
                         if (timestart)
                         {
                             HVTestTime = 0;
+                            HVLV_Voltage = ClampToDefaultVoltage(HVLV_Voltage, hvDefaultVoltage);
                             HVSeparate1Text = $"a) {HVLV_Voltage:0} kV was applied on {winDescG1} side, keeping {winDescG2} side shorted and earthed for {HVTestTime:0} seconds.";
                         }
                         await SaveHVHighVoltageAsync();
@@ -218,21 +230,18 @@ namespace Transformer
                         {
                             if (PLCHv.ReadWord("40103") == "1")
                             {
-                                if (timestart)
-                                {
-                                    HVLV_Voltage = Convert.ToDouble(PLCHv.ReadWord("40029")) / 100;
-                                    HVLV_leakage = Convert.ToDouble(PLCHv.ReadWord("40028")) / 10 * 10;
-                                    HVSeparate1Text = $"a) {HVLV_Voltage:0} kV was applied on {winDescG1} side, keeping {winDescG2} side shorted and earthed for {HVTestTime:0} seconds.";
+                                // Keep refreshing the live voltage/leakage every poll — including
+                                // after the timer has started — so that if the test stops mid-run
+                                // (point 3) the reported value is the exact reading at the moment
+                                // it stopped, not the reading frozen from when the timer started.
+                                HVLV_Voltage = Convert.ToDouble(PLCHv.ReadWord("40029")) / 100;
+                                HVLV_leakage = Convert.ToDouble(PLCHv.ReadWord("40028")) / 10 * 10;
+                                HVSeparate1Text = $"a) {HVLV_Voltage:0} kV was applied on {winDescG1} side, keeping {winDescG2} side shorted and earthed for {HVTestTime:0} seconds.";
 
-                                    if (PLCHv.ReadWord("40109") == "1")
-                                    {
-                                        test_started1 = true;
-                                        timestart = false;
-                                    }
-                                }
-                                else
+                                if (timestart && PLCHv.ReadWord("40109") == "1")
                                 {
-                                    HVSeparate1Text = $"a) {HVLV_Voltage:0} kV was applied on {winDescG1} side, keeping {winDescG2} side shorted and earthed for {HVTestTime:0} seconds.";
+                                    test_started1 = true;
+                                    timestart = false;
                                 }
                                 SetUIHV(() =>
                                 {
@@ -244,6 +253,11 @@ namespace Transformer
 
                                 if (test_complte1)
                                 {
+                                    // Test ran its full configured duration — always report the
+                                    // configured default voltage/time (point 2), even if the PLC
+                                    // read briefly above the default at some point.
+                                    HVLV_Voltage = ClampToDefaultVoltage(HVLV_Voltage, hvDefaultVoltage);
+                                    HVTestTime = HVTestSetTime;
                                     HVSeparate1Text = $"a) {HVLV_Voltage:0} kV was applied on {winDescG1} side, keeping {winDescG2} side shorted and earthed for {HVTestTime:0} seconds.";
 
                                     pass_fail = true;
@@ -294,6 +308,7 @@ namespace Transformer
                             if (timestart)
                             {
                                 HVTestTime = 0;
+                                HVLV_Voltage = ClampToDefaultVoltage(HVLV_Voltage, hvDefaultVoltage);
                                 HVSeparate1Text = $"a) {HVLV_Voltage:0} kV was applied on {winDescG1} side, keeping {winDescG2} side shorted and earthed for {HVTestTime:0} seconds.";
                             }
                             await SaveHVHighVoltageAsync();
@@ -344,6 +359,7 @@ namespace Transformer
 
                 string winDescG1 = (_WindingPrimary).ToUpper() ?? string.Empty;
                 string winDescG2 = (_WindingSecondary).ToUpper() ?? string.Empty;
+                double lvDefaultVoltage = (double)(transformer?.LV_IOVT ?? 0);
 
                 if (transformer.TimeVoltageTest != 0)
                 {
@@ -368,10 +384,14 @@ namespace Transformer
                         HV_save_complete = false;
                         // timestart only flips false once voltage is confirmed applied (PLC
                         // word 40110) — if it's still true here, the timer never started, so
-                        // report 0 seconds instead of whatever HVTestTime was last left at.
+                        // report 0 seconds and the captured voltage (capped at the configured
+                        // default). If timestart is already false the timer was running —
+                        // HVSeparate2Text/HVTestTime/HVLV_Voltage already hold the exact values
+                        // captured at the last poll before the trip.
                         if (timestart)
                         {
                             HVTestTime = 0;
+                            HVLV_Voltage = ClampToDefaultVoltage(HVLV_Voltage, lvDefaultVoltage);
                             HVSeparate2Text = $"b) {HVLV_Voltage:0} kV was applied on {winDescG2} side, keeping {winDescG1} side shorted and earthed for {HVTestTime:0} seconds.";
                         }
                         await SaveHVHighVoltageAsync();
@@ -387,21 +407,18 @@ namespace Transformer
                         {
                             if (PLCHv.ReadWord("40103") == "1")
                             {
-                                if (timestart)
-                                {
-                                    HVLV_Voltage = Convert.ToDouble(PLCHv.ReadWord("40029")) / 100;
-                                    HVLV_leakage = Convert.ToDouble(PLCHv.ReadWord("40028")) / 10 * 10;
-                                    HVSeparate2Text = $"b) {HVLV_Voltage:0} kV was applied on {winDescG2} side, keeping {winDescG1} side shorted and earthed for {HVTestTime:0} seconds.";
+                                // Keep refreshing the live voltage/leakage every poll — including
+                                // after the timer has started — so that if the test stops mid-run
+                                // (point 3) the reported value is the exact reading at the moment
+                                // it stopped, not the reading frozen from when the timer started.
+                                HVLV_Voltage = Convert.ToDouble(PLCHv.ReadWord("40029")) / 100;
+                                HVLV_leakage = Convert.ToDouble(PLCHv.ReadWord("40028")) / 10 * 10;
+                                HVSeparate2Text = $"b) {HVLV_Voltage:0} kV was applied on {winDescG2} side, keeping {winDescG1} side shorted and earthed for {HVTestTime:0} seconds.";
 
-                                    if (PLCHv.ReadWord("40110") == "1")
-                                    {
-                                        test_started1 = true;
-                                        timestart = false;
-                                    }
-                                }
-                                else
+                                if (timestart && PLCHv.ReadWord("40110") == "1")
                                 {
-                                    HVSeparate2Text = $"b) {HVLV_Voltage:0} kV was applied on {winDescG2} side, keeping {winDescG1} side shorted and earthed for {HVTestTime:0} seconds.";
+                                    test_started1 = true;
+                                    timestart = false;
                                 }
                                 SetUIHV(() =>
                                 {
@@ -413,6 +430,11 @@ namespace Transformer
 
                                 if (test_complte1)
                                 {
+                                    // Test ran its full configured duration — always report the
+                                    // configured default voltage/time (point 2), even if the PLC
+                                    // read briefly above the default at some point.
+                                    HVLV_Voltage = ClampToDefaultVoltage(HVLV_Voltage, lvDefaultVoltage);
+                                    HVTestTime = HVTestSetTime;
                                     HVSeparate2Text = $"b) {HVLV_Voltage:0} kV was applied on {winDescG2} side, keeping {winDescG1} side shorted and earthed for {HVTestTime:0} seconds.";
 
                                     pass_fail = true;
@@ -461,6 +483,7 @@ namespace Transformer
                             if (timestart)
                             {
                                 HVTestTime = 0;
+                                HVLV_Voltage = ClampToDefaultVoltage(HVLV_Voltage, lvDefaultVoltage);
                                 HVSeparate2Text = $"b) {HVLV_Voltage:0} kV was applied on {winDescG2} side, keeping {winDescG1} side shorted and earthed for {HVTestTime:0} seconds.";
                             }
                             await SaveHVHighVoltageAsync();
