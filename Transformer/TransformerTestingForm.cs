@@ -7425,16 +7425,20 @@ namespace Transformer
                 _logger.LogInfo($"NLL: TimerPLC_TickNLL loop exited. nllcompleted={nllcompleted}");
                 Nllthreadcompleted = false;
             }
-            catch
+            catch (Exception ex)
             {
+                _logger.LogError("NLL: TimerPLC_TickNLL inner exception", ex);
                 _discharge_HV = false;
                 //CurrentForm1.Name = "";
                 Nllthreadcompleted = true;
                 nllcompleted = true;
                 if (pa != null) pa.tmctl.Finish(0);
                 //TimerPLC.Stop();
-                PLCNoload.writeword("40005", 2);
-                PLCNoload.writeword("40005", 0);
+                if (PLCNoload != null)
+                {
+                    PLCNoload.writeword("40005", 2);
+                    PLCNoload.writeword("40005", 0);
+                }
                 _con2 = true;
             }
         }
