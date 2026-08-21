@@ -6226,7 +6226,10 @@ namespace Transformer
                 double cell12 = double.TryParse(dgvLoadLoss.Rows[k].Cells[6].Value?.ToString(), out var c12) ? c12 : 0; // W2
                 double cell13 = double.TryParse(dgvLoadLoss.Rows[k].Cells[7].Value?.ToString(), out var c13) ? c13 : 0; // W3
                 double cell14 = 0; // LoadLoss[W] � calculated below
-                double frq = this.frq; // frequency from class field (set by scanner, not stored in grid)
+                // VB: Excel/legacy rounds test frequency to 2dp before use (matches SaveHVLoadLossAsync's
+                // own `Math.Round(this.frq,2)` at line ~3196) - this.frq carries full scanner precision
+                // (e.g. 49.914), which was drifting DTR1_9/DTR1_10/DTR1_11 vs the sheet's 2dp value (49.91).
+                double frq = Math.Round(this.frq, 2, MidpointRounding.AwayFromZero); // frequency from class field (set by scanner, not stored in grid)
                 double ratedFreq = transformer.Frequency != 0
                      ? (double.TryParse(_masterDataService.GetMasterValueById(Convert.ToInt32(transformer.Frequency)).GetAwaiter().GetResult(), out var parsedFreq) ? parsedFreq : 50)
                     : 50;
