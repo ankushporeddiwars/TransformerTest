@@ -2178,7 +2178,7 @@ namespace Transformer
             // 
             label14.BorderStyle = BorderStyle.FixedSingle;
             label14.Font = new Font("Segoe UI", 9F, FontStyle.Bold);
-            label14.Location = new Point(0, 0);
+            label14.Location = new Point(41, 33);
             label14.Margin = new Padding(2, 0, 2, 0);
             label14.Name = "label14";
             label14.Size = new Size(60, 17);
