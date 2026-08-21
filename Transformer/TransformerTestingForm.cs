@@ -6484,9 +6484,13 @@ namespace Transformer
                 // VB: DTR1(18) = Sqrt(DTR1(16)^2 + DTR1(17)^2) � Impedance %Z at ref temp
                 double DTR1_18 = Math.Sqrt(DTR1_16 * DTR1_16 + DTR1_17 * DTR1_17);
 
-                // VB: DTR1(19) � Impedance %Z at ref temp @ test freq
+                // VB: DTR1(19) - Impedance %Z at ref temp @ test freq
+                // Excel: D66/E66 = D65*((50/E31)^2) - squared, matching DTR1_11's stray-loss
+                // frequency correction (Math.Pow(ratedFreq/frq,2)) just above. This was using
+                // the ratio to the first power only, undershooting the sheet's value
+                // (e.g. 2.36 vs 2.37) whenever test frequency deviates from rated frequency.
                 double DTR1_19 = (lossTestRatedFrq || llFreqStary) && frq != 0
-                    ? DTR1_18 * (ratedFreq / frq)
+                    ? DTR1_18 * Math.Pow(ratedFreq / frq, 2)
                     : DTR1_18;
 
                 // VB: DTR1(20) � Impedance at other MVA (loss_other_mva) � CmbMVA not in project, commented out
