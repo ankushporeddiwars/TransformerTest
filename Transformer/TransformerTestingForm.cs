@@ -646,8 +646,12 @@ namespace Transformer
 
                     if (dgvVoltageRatio.Rows.Count > 0)
                     {
-                        dgvVoltageRatio.Rows[0].Cells[4].Value = u1dt.ToString(DecimalPlaces);
-                        dgvVoltageRatio.Rows[0].Cells[5].Value = u2dt.ToString(DecimalPlaces);
+                        // u1dt/u2dt are kV (used above for calratio/VarTolerance, which is scale-invariant).
+                        // Grid/HVVoltage/LVVoltage need full volts to match the NONE-tapchanger path
+                        // ("11000"/"433") and TransformerTests.PrimaryVoltage/SecondaryVoltage, which the
+                        // voltage-ratio report joins against directly.
+                        dgvVoltageRatio.Rows[0].Cells[4].Value = (u1dt * 1000).ToString("0");
+                        dgvVoltageRatio.Rows[0].Cells[5].Value = (u2dt * 1000).ToString("0");
                         dgvVoltageRatio.Rows[0].Cells[6].Value = calratio;
                     }
                 }
