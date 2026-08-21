@@ -6938,6 +6938,10 @@ namespace Transformer
                     dgvLoadLoss.Rows[index].Cells[7].Value = ScanVal(scanner.Ch11); // W3
                     dgvLoadLoss.Rows[index].Cells[8].Value = ScanVal(scanner.Ch12); // W Amb (Load Loss at Amb)
                     frq = ScanVal(scanner.Ch13);                                     // Frequency (class field)
+                    if (InvokeRequired)
+                        BeginInvoke(() => txtLoadLossFreq.Text = frq.ToString("0.##"));
+                    else
+                        txtLoadLossFreq.Text = frq.ToString("0.##");
                 }
                 else
                 {
@@ -6951,6 +6955,10 @@ namespace Transformer
                     dgvLoadLoss.Rows[index].Cells[7].Value = "";                    // W3 (blank)
                     dgvLoadLoss.Rows[index].Cells[8].Value = ScanVal(scanner.Ch9);  // W Amb = W1 for single phase
                     frq = ScanVal(scanner.Ch13);                                     // Frequency (class field)
+                    if (InvokeRequired)
+                        BeginInvoke(() => txtLoadLossFreq.Text = frq.ToString("0.##"));
+                    else
+                        txtLoadLossFreq.Text = frq.ToString("0.##");
                 }
 
                 dgvLoadLoss.CellValueChanged += dgvLoadLoss_CellValueChanged;
