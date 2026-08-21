@@ -2017,7 +2017,10 @@ namespace Transformer
                     txtLoadLossptr.Text = ptVal ?? "";
                 }
                 TxtRating.Text = transformer.Rating.ToString();
-                TxtVoltage.Text = transformer.PrimaryVoltage.ToString();
+                // Tap-specific rated primary voltage (FunVoltageRatio_TAT via GetRatedVoltageAsync,
+                // fetched above for GlobalState._TapNo2) instead of the transformer's base/Normal-tap
+                // PrimaryVoltage - falls back to PrimaryVoltage when no tap-specific row exists (e.g. NONE tap changer).
+                TxtVoltage.Text = DTRatedVolValue?.RatedVolP1?.ToString("0") ?? transformer.PrimaryVoltage.ToString();
                 if (transformer.CTRatioLoadLoss != 0)
                 {
                     var ctVal = await DbScopeAsync(sp =>
@@ -2572,7 +2575,15 @@ namespace Transformer
                     txtLoadLossptr.Text = ptVal;
                 }
                 TxtRating.Text = this.transformer?.Rating.ToString() ?? "";
-                TxtVoltage.Text = this.transformer?.PrimaryVoltage.ToString() ?? "";
+                // Tap-specific rated primary voltage (FunVoltageRatio_TAT via GetRatedVoltageAsync)
+                // for the tap this saved Load Loss row belongs to, instead of the transformer's
+                // base/Normal-tap PrimaryVoltage - falls back when no tap-specific row exists.
+                double llRowTapNo = double.TryParse(loadTest.Tap?.ToString(), out var parsedLlTap) ? parsedLlTap : (double)GlobalState._TapNo2;
+                bool isThreePhaseLL = Phase_hv != "Single";
+                var ratedVolForLlTap = await DbScopeAsync(sp =>
+                    (sp?.GetRequiredService<TransformerService>() ?? _transformerService)
+                        .GetRatedVoltageAsync(GlobalState.BulkMainID, llRowTapNo, isThreePhaseLL));
+                TxtVoltage.Text = ratedVolForLlTap?.RatedVolP1?.ToString("0") ?? this.transformer?.PrimaryVoltage.ToString() ?? "";
                 int? llCtrId = loadTest.CTRatio ?? (this.transformer?.CTRatioLoadLoss != 0 ? (int?)this.transformer.CTRatioLoadLoss : null);
                 if (llCtrId.HasValue && llCtrId.Value != 0)
                 {
