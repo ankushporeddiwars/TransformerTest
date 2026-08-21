@@ -6383,8 +6383,11 @@ namespace Transformer
                 double DTR5_pm = Fmt4(cell14);
 
                 // VB: DTR(6) - Corrected Load Loss Pc [W] = (RatedCurr/MeasCurr)^2 * Pm
-                // Uses DTR(4)/DTR(3) as already stored (rounded once at assignment above) - no re-rounding inline
-                double DTR6_pc = DTR3_curr != 0 ? Fmt4(Math.Pow(Math.Round(DTR4_ratedCurr, 2, MidpointRounding.AwayFromZero) / DTR3_curr, 2) * DTR5_pm) : 0;
+                // Uses DTR(4)/DTR(3) as already stored (rounded once at assignment above) - no re-rounding inline.
+                // DTR4_ratedCurr is already Fmt4'd; re-rounding it to 2dp here was a bug - for tap-adjusted
+                // rated currents landing exactly on a 2dp boundary (e.g. 5.525) it silently changed the value
+                // (5.525 -> 5.53), diverging from Excel's D35 (which is never rounded again after ROUND(...,2)/2).
+                double DTR6_pc = DTR3_curr != 0 ? Fmt4(Math.Pow(DTR4_ratedCurr / DTR3_curr, 2) * DTR5_pm) : 0;
 
                 // VB: DTR(7) - Impedance %Z at ambient temp
                 double DTR7_zamb;
