@@ -3213,7 +3213,7 @@ namespace Transformer
                     double cell14 = double.TryParse(row[8], out var c14) ? c14 : 0;  // LoadLoss (W Amb)
                     double cell15 = double.TryParse(row[9], out var c15) ? c15 : 0;  // LL at 75°C
                     double cell7 = double.TryParse(row[1], out var c7) ? c7 : 0;  // VAvg (voltage for Zamb)
-                    double frq = Math.Round(this.frq,2);  // frequency from class field (set by scanner)
+                    double frq = Math.Round(this.frq, 2);  // frequency from class field (set by scanner)
 
                     double metalVal = (double)(bulkDetail?.MetalvalPrim ?? 234.5);
                     double refTemp = (double)(bulkDetail?.RefTemp ?? 75.0);
@@ -4949,7 +4949,7 @@ namespace Transformer
                     _Tap_Normal = 0;
                 else
                 {
-                    var normalTap = voltageVariations?.FirstOrDefault(v => Convert.ToInt32(v.VolVariation) == 0);
+                    var normalTap = voltageVariations?.FirstOrDefault(v => v.VolVariation == "0");
                     _Tap_Normal = normalTap?.TapNo ?? 0;
                 }
 
@@ -4974,7 +4974,7 @@ namespace Transformer
 
                 // --- Tap Selection & Resistance Disable Logic ---
                 if (!IsNorTapText(cmbTapLV.Text))
-                {                    
+                {
                     LVResDisable = (TapChanger != "NONE");
                 }
                 else
