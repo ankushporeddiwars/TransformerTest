@@ -3171,9 +3171,14 @@ namespace Transformer
 
                 // Load winding resistance at current tap (DTWindingResTapData)
                 var testData = await _testManager.LoadTestsByCompositeKeyAsync(GlobalState.BulkMainID, _currentLotId, _currentSerialNumber);
-                var DTWindingResTapData = testData.WindingResistanceTests?.FirstOrDefault(w => w.Tap == GlobalState._TapNo2.ToString());
+                // NormalizeTap (strips "(NOR)" suffix, blank/"-" -> "0") to match every other
+                // tap lookup in this file - a raw string compare here missed tap-suffixed rows
+                // (e.g. "3 (NOR)"), silently falling back to the generic/no-tap row for every
+                // tap whose stored value didn't happen to equal GlobalState._TapNo2.ToString() exactly.
+                string tapNo2Text = GlobalState._TapNo2.ToString();
+                var DTWindingResTapData = testData.WindingResistanceTests?.FirstOrDefault(w => NormalizeTap(w.Tap) == NormalizeTap(tapNo2Text));
                 if (DTWindingResTapData == null)
-                    DTWindingResTapData = testData.WindingResistanceTests?.FirstOrDefault(w => w.Tap == "-");
+                    DTWindingResTapData = testData.WindingResistanceTests?.FirstOrDefault(w => NormalizeTap(w.Tap) == "0");
 
                 // VB: thirdpartyserver branch � both branches had identical SQL, so one path is used.
                 // VB: strsql = "Delete from bulkload where mainid=..." � handled by SaveLoadLossAsync (upsert by Id)
