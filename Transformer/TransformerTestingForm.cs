@@ -3727,9 +3727,20 @@ namespace Transformer
                 if (dgvVoltageRatio.Rows.Count == 0)
                     dgvVoltageRatio.Rows.Add();
 
-                dgvVoltageRatio.Rows[index].Cells[4].Value = "11000";
-                dgvVoltageRatio.Rows[index].Cells[5].Value = "433";
-                dgvVoltageRatio.Rows[index].Cells[6].Value = calratio;
+                if (string.IsNullOrEmpty(TapChanger) || TapChanger == "NONE")
+                {
+                    // No tap changer — fixed ratio transformer, rated voltages don't vary by tap.
+                    dgvVoltageRatio.Rows[index].Cells[4].Value = "11000";
+                    dgvVoltageRatio.Rows[index].Cells[5].Value = "433";
+                    dgvVoltageRatio.Rows[index].Cells[6].Value = calratio;
+                }
+                else
+                {
+                    // Tap changer present — pull rated_vol_p1/rated_vol_s1 for the currently
+                    // selected LV tap (GlobalState._TapNo1, set by cmbTapLV) via FunVoltageRatio_TAT,
+                    // same lookup used by cmbTapLV_SelectedIndexChanged.
+                    await LoadRatedVoltageForTapAsync();
+                }
                 txtRevPolarity.Text = $"Vectorgroup {_vectorGrp} Found & Confirmed.";
             }
             if (ChkInsulation.Checked)
