@@ -3213,7 +3213,7 @@ namespace Transformer
                     double cell14 = double.TryParse(row[8], out var c14) ? c14 : 0;  // LoadLoss (W Amb)
                     double cell15 = double.TryParse(row[9], out var c15) ? c15 : 0;  // LL at 75°C
                     double cell7 = double.TryParse(row[1], out var c7) ? c7 : 0;  // VAvg (voltage for Zamb)
-                    double frq = Math.Round(this.frq, 2);  // frequency from class field (set by scanner)
+                    double frq = GetLoadLossFrequency();  // persisted (txtLoadLossFreq) preferred over live scanner field
 
                     double metalVal = (double)(bulkDetail?.MetalvalPrim ?? 234.5);
                     double refTemp = (double)(bulkDetail?.RefTemp ?? 75.0);
@@ -6260,7 +6260,7 @@ namespace Transformer
                 // VB: Excel/legacy rounds test frequency to 2dp before use (matches SaveHVLoadLossAsync's
                 // own `Math.Round(this.frq,2)` at line ~3196) - this.frq carries full scanner precision
                 // (e.g. 49.914), which was drifting DTR1_9/DTR1_10/DTR1_11 vs the sheet's 2dp value (49.91).
-                double frq = Math.Round(this.frq, 2, MidpointRounding.AwayFromZero); // frequency from class field (set by scanner, not stored in grid)
+                double frq = GetLoadLossFrequency(); // persisted (txtLoadLossFreq) preferred over live scanner field
                 double ratedFreq = transformer.Frequency != 0
                      ? (double.TryParse(_masterDataService.GetMasterValueById(Convert.ToInt32(transformer.Frequency)).GetAwaiter().GetResult(), out var parsedFreq) ? parsedFreq : 50)
                     : 50;
@@ -8396,6 +8396,19 @@ namespace Transformer
                 return num / den;
             return double.TryParse(ratioText, out double val) ? val : 1;
         }
+
+        // Load Loss test frequency: prefer the persisted/displayed value (txtLoadLossFreq,
+        // restored from the saved LoadLossTest.Freq, or kept current by TimerPLC_Tick while
+        // actively scanning) over the live scanner class field (this.frq). Recomputing an
+        // already-saved test with a live frq that has since drifted (or belongs to a different
+        // test entirely) silently pulls DTR1_11/DTR1_14/DTR1_19/ll75/varZ75 off the sheet's
+        // values, even though every other input matches - confirmed against real sheets where
+        // the app's live frq diverged from the persisted Test Frequency (e.g. 49.95 vs 49.94).
+        private double GetLoadLossFrequency() =>
+            double.TryParse(txtLoadLossFreq.Text, out var persistedFrq) && persistedFrq != 0
+                ? Math.Round(persistedFrq, 2, MidpointRounding.AwayFromZero)
+                : Math.Round(this.frq, 2, MidpointRounding.AwayFromZero);
+
         // ── LV side: enable/disable test panels based on checkbox state ──────────
         private void ApplyLVCheckboxPanelState()
         {
