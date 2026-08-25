@@ -2585,7 +2585,7 @@ namespace Transformer
                 if (rowidentifier == "D") rowidentifier = "C";
 
                 dgTrt.Rows[row].Cells[(int)ColumnIndex.Hour_0].Value =
-                    $"{DateTime.Now.Hour}:{DateTime.Now.Minute}";
+                    $"{DateTime.Now.Hour}:{DateTime.Now.Minute:00}";
 
                 double ptr = double.TryParse(CmbPTR.Text, out var _ptr) ? _ptr : 1;
                 double ctr = double.TryParse(CmbCTR.Text, out var _ctr) ? _ctr : 1;
