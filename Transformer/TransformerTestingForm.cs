@@ -4933,6 +4933,18 @@ namespace Transformer
             !string.IsNullOrEmpty(text) &&
             (text.Contains("NOR") || VBVal.Val(text) == _Tap_Normal);
 
+        // LV resistance columns (LVUN, LVVN, LVWN) get disabled whenever a tap changer is
+        // fitted and the selected tap is not the Normal ("3 (NOR)") tap.
+        private void ApplyLVResDisableState()
+        {
+            if (dgvWindingResistance.Columns.Count > 7)
+            {
+                dgvWindingResistance.Columns[5].ReadOnly = LVResDisable;
+                dgvWindingResistance.Columns[6].ReadOnly = LVResDisable;
+                dgvWindingResistance.Columns[7].ReadOnly = LVResDisable;
+            }
+        }
+
         private async void cmbTapLV_SelectedIndexChanged(object sender, EventArgs e)
         {
             try
@@ -4981,6 +4993,7 @@ namespace Transformer
                 {
                     LVResDisable = false;
                 }
+                ApplyLVResDisableState();
 
                 // --- Detailed UI & Phase Logic ---
                 if (!IsNorTapText(cmbTapLV.Text))
@@ -5137,6 +5150,7 @@ namespace Transformer
                     chkll.Enabled = true;
                     chkAll2.Enabled = true;
                 }
+                ApplyLVResDisableState();
 
                 // Reflect selected HV tap into the tap textboxes
                 string hvTapText = GlobalState._TapNo2.ToString();
