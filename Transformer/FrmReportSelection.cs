@@ -181,6 +181,14 @@ namespace Transformer
                 var tatDs1Task = _reportDataService.GetTATReportDataSet1Async(_selectedMainId);
                 var tatDs2Task = _reportDataService.GetTATReportDataSet2Async(_selectedMainId, _selectedSerialNo);
                 var tatDs3Task = _reportDataService.GetTATReportDataSet3Async();
+                var tatDs4Task = _reportDataService.GetCTPanelPrintAsync();
+                var tatDs5Task = _reportDataService.GetTOrderTATReportAsync(_selectedMainId, _selectedSerialNo);
+                var tatDs6Task = _reportDataService.GetFreezeDataReportAsync(_selectedMainId, _selectedSerialNo);
+                var tatDs7Task = _reportDataService.GetGenerateULRnoAsync(_selectedMainId, _selectedSerialNo);
+                var orderSet1Task = _reportDataService.GetTOrderTATFullAsync(_selectedMainId, _selectedSerialNo);
+                var sampleDetailTask = _reportDataService.GetOrderSampleDetailTATAsync(_selectedMainId, _selectedSerialNo);
+                var testDetailTask = _reportDataService.GetOrderTestDetailTATAsync(_selectedMainId, _selectedSerialNo);
+                var sampleRemarkTask = _reportDataService.GetSampleRemarkAsync(_selectedMainId, _selectedSerialNo);
                 var trt3Ds1Task = _reportDataService.GetTrt3DataSet1Async(_selectedMainId, GlobalState.LotId, _selectedSerialNo);
                 var trt3Ds5Task = _reportDataService.GetTrt3DataSet5Async(_selectedMainId, _selectedSerialNo);
                 var trt3CpTask = _reportDataService.GetTrt3ControlPanelAsync();
@@ -195,6 +203,8 @@ namespace Transformer
                 await Task.WhenAll(ciTask, rhTask, wrTask, phaseTask, panelTask, vrTask, insTask,
                                    nllTask, nllListTask, llTask, llTTask, tlrTask, tlrDs2Task, ceTask, cerTask,
                                    hvTask, hvRTask, iovTask, rptVec2Task, tatDs1Task, tatDs2Task, tatDs3Task,
+                                   tatDs4Task, tatDs5Task, tatDs6Task, tatDs7Task,
+                                   orderSet1Task, sampleDetailTask, testDetailTask, sampleRemarkTask,
                                    trt3Ds1Task, trt3Ds5Task, trt3CpTask, trt3Ds8Task, diagramImagesTask,
                                    rcDs1Task, rcDs5Task, rcDs10Task,
                                    trtDetDs1Task, trtDetCpTask, subreportCountTask);
@@ -229,6 +239,14 @@ namespace Transformer
                 _cache.TATDataSet1 = tatDs1Task.Result.ToList();
                 _cache.TATDataSet2 = tatDs2Task.Result.ToList();
                 _cache.TATDataSet3 = tatDs3Task.Result.ToList();
+                _cache.TATDataSet4 = tatDs4Task.Result != null ? new[] { tatDs4Task.Result }.ToList() : new();
+                _cache.TATDataSet5 = tatDs5Task.Result.ToList();
+                _cache.TATDataSet6 = tatDs6Task.Result.ToList();
+                _cache.TATDataSet7 = tatDs7Task.Result.ToList();
+                _cache.Order = orderSet1Task.Result.ToList();
+                _cache.OrderSampleDetail = sampleDetailTask.Result.ToList();
+                _cache.OrderTestDetail = testDetailTask.Result.ToList();
+                _cache.SampleRemark = sampleRemarkTask.Result.ToList();
                 _cache.PhaseDto = phaseTask.Result != null ? new[] { phaseTask.Result }.ToList() : new();
                 _cache.Trt3DataSet1 = trt3Ds1Task.Result.ToList();
                 _cache.Trt3DataSet5 = trt3Ds5Task.Result.ToList();
@@ -251,6 +269,10 @@ namespace Transformer
                     new ReportDataSource("DataSet1",           _cache.TATDataSet1),
                     new ReportDataSource("DataSet2",           _cache.TATDataSet2),
                     new ReportDataSource("DataSet3",           _cache.TATDataSet3),
+                    new ReportDataSource("DataSet4",           _cache.TATDataSet4),
+                    new ReportDataSource("DataSet5",           _cache.TATDataSet5),
+                    new ReportDataSource("DataSet6",           _cache.TATDataSet6),
+                    new ReportDataSource("DataSet7",           _cache.TATDataSet7),
                     new ReportDataSource("DS_SubreportCounts", _cache.SubreportCounts),
                 };
                 if (string.IsNullOrEmpty(_selectedPhase))
@@ -289,6 +311,17 @@ namespace Transformer
             bool Is(string s) => name.Equals(s, StringComparison.OrdinalIgnoreCase);
 
             if (false) { }   // anchor — real branches follow
+            else if (Is("Order"))
+            {
+                e.DataSources.Add(new ReportDataSource("DataSet1", _cache.Order));
+                e.DataSources.Add(new ReportDataSource("DataSet2", _cache.TATDataSet6));
+            }
+            else if (Is("Order_SampleDetails"))
+            {
+                e.DataSources.Add(new ReportDataSource("DataSet1", _cache.OrderSampleDetail));
+                e.DataSources.Add(new ReportDataSource("DataSet2", _cache.OrderTestDetail));
+                e.DataSources.Add(new ReportDataSource("DataSet3", _cache.SampleRemark));
+            }
             else if (Is("RptLL"))
             {
                 e.DataSources.Add(new ReportDataSource("DataSet1", _cache.LoadLossDto));
