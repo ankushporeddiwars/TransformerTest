@@ -2391,40 +2391,35 @@ namespace Transformer
             string? tap = ActiveTapFilter == null ? "" : ActiveTapFilter;
 
             // ── Winding Resistance ────────────────────────────────────────────
+            // Tap "3" (a.k.a. "3(NOR)") is the normal tap — it's the only row where LV
+            // readings are actually recorded. Every other tap only ever records its own
+            // HV readings, so its LV cells must always be pulled from the Tap 3 row —
+            // not from "any other saved tap" — and that pull must happen whether or not
+            // a record already exists for the current tap (previously, once a record
+            // existed for a non-normal tap, the LV-from-Tap-3 pull was skipped entirely).
+            bool isNormalTap = tap == null || NormalizeTap(tap) == "3";
+
             var wrTest = tap != null
                 ? testData.WindingResistanceTests?.FirstOrDefault(t => NormalizeTap(t.Tap) == NormalizeTap(tap))
                 : testData.WindingResistanceTests?.FirstOrDefault();
 
-            if (wrTest != null && dgvWindingResistance.Rows.Count > 0)
+            // If Tap 3 hasn't been saved yet (e.g. user started acquiring data on Tap 1),
+            // this is null and the LV cells are simply left blank until Tap 3 exists.
+            var tap3Test = isNormalTap
+                ? wrTest
+                : testData.WindingResistanceTests?.FirstOrDefault(t => NormalizeTap(t.Tap) == "3");
+
+            if (dgvWindingResistance.Rows.Count > 0)
             {
-                dgvWindingResistance.Rows[0].Cells[0].Value = wrTest.Tap;
-                dgvWindingResistance.Rows[0].Cells[1].Value = wrTest.Temperature;
-                dgvWindingResistance.Rows[0].Cells[2].Value = wrTest.HV_1U;
-                dgvWindingResistance.Rows[0].Cells[3].Value = wrTest.HV_1V;
-                dgvWindingResistance.Rows[0].Cells[4].Value = wrTest.HV_1W;
-                dgvWindingResistance.Rows[0].Cells[5].Value = wrTest.LV_1U;
-                dgvWindingResistance.Rows[0].Cells[6].Value = wrTest.LV_1V;
-                dgvWindingResistance.Rows[0].Cells[7].Value = wrTest.LV_1W;
+                dgvWindingResistance.Rows[0].Cells[0].Value = wrTest?.Tap ?? tap;
+                dgvWindingResistance.Rows[0].Cells[1].Value = wrTest?.Temperature;
+                dgvWindingResistance.Rows[0].Cells[2].Value = wrTest?.HV_1U;
+                dgvWindingResistance.Rows[0].Cells[3].Value = wrTest?.HV_1V;
+                dgvWindingResistance.Rows[0].Cells[4].Value = wrTest?.HV_1W;
+                dgvWindingResistance.Rows[0].Cells[5].Value = tap3Test?.LV_1U;
+                dgvWindingResistance.Rows[0].Cells[6].Value = tap3Test?.LV_1V;
+                dgvWindingResistance.Rows[0].Cells[7].Value = tap3Test?.LV_1W;
                 ApplyHvWindingColors(0);
-            }
-            else if (tap != null && dgvWindingResistance.Rows.Count > 0)
-            {
-                // No saved data for this tap yet — show tap label and pre-fill LV from any other saved tap
-                dgvWindingResistance.Rows[0].Cells[0].Value = tap;
-                dgvWindingResistance.Rows[0].Cells[2].Value = null;
-                dgvWindingResistance.Rows[0].Cells[3].Value = null;
-                dgvWindingResistance.Rows[0].Cells[4].Value = null;
-
-                var lvSource = testData.WindingResistanceTests?
-                    .FirstOrDefault(t => NormalizeTap(t.Tap) != NormalizeTap(tap)
-                                      && (!string.IsNullOrEmpty(t.LV_1U)
-                                          || !string.IsNullOrEmpty(t.LV_1V)
-                                          || !string.IsNullOrEmpty(t.LV_1W)));
-
-                dgvWindingResistance.Rows[0].Cells[5].Value = lvSource?.LV_1U;
-                dgvWindingResistance.Rows[0].Cells[6].Value = lvSource?.LV_1V;
-                dgvWindingResistance.Rows[0].Cells[7].Value = lvSource?.LV_1W;
-                ApplyHvWindingColors(0); // no HV data → resets to white
             }
 
             // ── Voltage Ratio ─────────────────────────────────────────────────
