@@ -78,7 +78,6 @@ namespace Transformer
         private string _Winding = string.Empty;
         private double _RefTemprature;
         private bool _insulation;
-        private bool LVResDisable;
         private bool tapchng;
         private int rated_frq = 50;
         private bool _isSaving = false;
@@ -4459,6 +4458,7 @@ namespace Transformer
                 if (tapChangerId.HasValue) // Ensure tapChangerId is not null  
                 {
                     var tapChangerType = await _masterDataService.GetMasterValueById(tapChangerId.Value);
+                    TapChanger = tapChangerType;
 
                     if (tapChangerType != "NONE")
                     {
@@ -4497,14 +4497,13 @@ namespace Transformer
                             dgvWindingResistance.Rows[0].Cells[0].Value = "3";
                         if (dgvVoltageRatio.Rows.Count > 0)
                             dgvVoltageRatio.Rows[0].Cells[0].Value = "3";
-
-                        // No tap changer fitted — cmbTapLV stays hidden and never fires
-                        // SelectedIndexChanged, so LVResDisable must be reset here explicitly.
-                        // Otherwise a value of true left over from a previous tap-changer
-                        // transformer keeps LV columns 5-7 read-only forever.
-                        LVResDisable = false;
-                        ApplyLVResDisableState();
                     }
+
+                    // cmbTapLV stays hidden and never fires SelectedIndexChanged when there's
+                    // no tap changer, so the LV read-only state has to be (re)applied here too.
+                    // ApplyLVResDisableState() computes fresh from TapChanger/current tap each
+                    // call, so this is always correct regardless of what ran before it.
+                    ApplyLVResDisableState();
                 }
             }
             btnSelectTest.Visible = true;
@@ -4718,15 +4717,12 @@ namespace Transformer
                     {
                         label114.Visible = false;
                         CmbTapHV.Visible = false;
-
-                        // No tap changer fitted — CmbTapHV stays hidden and never fires
-                        // SelectedIndexChanged, so LVResDisable must be reset here explicitly.
-                        LVResDisable = false;
-                        ApplyLVResDisableState();
+                        TapChanger = "NONE";
                     }
                     else
                     {
                         var tapChangerType = await DbScopeAsync(sp => (sp?.GetRequiredService<MasterDataService>() ?? _masterDataService).GetMasterValueById(tapChangerId.Value));
+                        TapChanger = tapChangerType;
 
                         if (tapChangerType != "NONE")
                         {
@@ -4774,13 +4770,14 @@ namespace Transformer
                             CmbTapHV.Visible = false;
                             txtTapNo.Text = "0";
                             txtLoadLossTap.Text = "0";
-
-                            // No tap changer fitted — CmbTapHV stays hidden and never fires
-                            // SelectedIndexChanged, so LVResDisable must be reset here explicitly.
-                            LVResDisable = false;
-                            ApplyLVResDisableState();
                         }
                     }
+
+                    // CmbTapHV stays hidden and never fires SelectedIndexChanged when there's
+                    // no tap changer, so the LV read-only state has to be (re)applied here too.
+                    // ApplyLVResDisableState() computes fresh from TapChanger/current tap each
+                    // call, so this is always correct regardless of what ran before it.
+                    ApplyLVResDisableState();
                 }
                 // btnSelectTestHv.Visible = true;
             }
@@ -4945,15 +4942,23 @@ namespace Transformer
             !string.IsNullOrEmpty(text) &&
             (text.Contains("NOR") || VBVal.Val(text) == _Tap_Normal);
 
-        // LV resistance columns (LVUN, LVVN, LVWN) get disabled whenever a tap changer is
-        // fitted and the selected tap is not the Normal ("3 (NOR)") tap.
+        // LV resistance columns (LVUN, LVVN, LVWN) are always editable when there's no tap
+        // changer, and editable only on the Normal ("3 (NOR)") tap when there is one.
+        // Computed fresh from TapChanger + the current tap combos on every call — nothing is
+        // cached — so this is correct no matter which load path or event handler calls it,
+        // and it works even for combos that are hidden (no tap changer) and never fire
+        // SelectedIndexChanged.
         private void ApplyLVResDisableState()
         {
+            bool tapChangerActive = !string.IsNullOrEmpty(TapChanger) && TapChanger != "NONE";
+            bool isNorTap = IsNorTapText(cmbTapLV.Text) || IsNorTapText(CmbTapHV.Text);
+            bool disable = tapChangerActive && !isNorTap;
+
             if (dgvWindingResistance.Columns.Count > 7)
             {
-                dgvWindingResistance.Columns[5].ReadOnly = LVResDisable;
-                dgvWindingResistance.Columns[6].ReadOnly = LVResDisable;
-                dgvWindingResistance.Columns[7].ReadOnly = LVResDisable;
+                dgvWindingResistance.Columns[5].ReadOnly = disable;
+                dgvWindingResistance.Columns[6].ReadOnly = disable;
+                dgvWindingResistance.Columns[7].ReadOnly = disable;
             }
         }
 
@@ -4968,6 +4973,7 @@ namespace Transformer
                 var tapChangerValue = await DbScopeAsync(sp =>
                   (sp?.GetRequiredService<MasterDataService>() ?? _masterDataService)
                       .GetMasterValueById(transformer.TapChanger));
+                TapChanger = tapChangerValue;
 
                 if (tapChangerValue == "NONE")
                     _Tap_Normal = 0;
@@ -4997,14 +5003,6 @@ namespace Transformer
                 }
 
                 // --- Tap Selection & Resistance Disable Logic ---
-                if (!IsNorTapText(cmbTapLV.Text))
-                {
-                    LVResDisable = (TapChanger != "NONE");
-                }
-                else
-                {
-                    LVResDisable = false;
-                }
                 ApplyLVResDisableState();
 
                 // --- Detailed UI & Phase Logic ---
@@ -5133,7 +5131,6 @@ namespace Transformer
                 {
                     // Tap changer active: NOR tap → all tests enabled; any other tap → Load Loss only
                     bool isNorTap = CmbTapHV.Text.Contains("NOR") || CmbTapHV.Text.Contains("3");
-                    LVResDisable = !isNorTap;
                     chkNoLoadLoss.Enabled = isNorTap;
                     chkiov.Enabled = isNorTap;
                     ChkHV.Enabled = isNorTap;
@@ -5154,7 +5151,6 @@ namespace Transformer
                     GlobalState._TapNo2 = 0;
                     CmbTapHV.Visible = false;
                     label114.Visible = false;
-                    LVResDisable = false;
                     chkNoLoadLoss.Enabled = true;
                     chkiov.Enabled = true;
                     ChkHV.Enabled = true;
@@ -5804,6 +5800,7 @@ namespace Transformer
                             var tapChangerValue = transformer.TapChanger != 0
                                 ? await DbScopeAsync(sp => (sp?.GetRequiredService<MasterDataService>() ?? _masterDataService).GetMasterValueById(transformer.TapChanger))
                                 : "NONE";
+                            TapChanger = tapChangerValue;
 
                             if (tapChangerValue != "NONE")
                             {
@@ -5841,11 +5838,6 @@ namespace Transformer
                                 GlobalState._TapNo2 = 0;
                                 txtTapNo.Text = "0";
                                 txtLoadLossTap.Text = "0";
-
-                                // No tap changer fitted — CmbTapHV stays hidden and never fires
-                                // SelectedIndexChanged, so LVResDisable must be reset here explicitly.
-                                LVResDisable = false;
-                                ApplyLVResDisableState();
                             }
                         }
                         else
@@ -5856,13 +5848,17 @@ namespace Transformer
                             GlobalState._TapNo2 = 0;
                             txtTapNo.Text = "0";
                             txtLoadLossTap.Text = "0";
-
-                            LVResDisable = false;
-                            ApplyLVResDisableState();
                         }
+
+                        // CmbTapHV stays hidden and never fires SelectedIndexChanged when
+                        // there's no tap changer, so apply the LV read-only state here too.
+                        ApplyLVResDisableState();
                     }
                     btnSelectTestHv.Visible = true;
                     await fil_Test_paramter(txthv_templatename.Text, "HV");
+                    // fil_Test_paramter refreshes TapChanger from the template; re-apply now
+                    // that it's authoritative for this transformer.
+                    ApplyLVResDisableState();
                     //btnTestingParameter2_Click(btnTestingParameter2, EventArgs.Empty);
                     chkAll2.CheckState = CheckState.Unchecked;
                     chkAll2.CheckState = CheckState.Checked;
