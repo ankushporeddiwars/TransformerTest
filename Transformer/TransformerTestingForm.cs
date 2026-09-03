@@ -4497,6 +4497,13 @@ namespace Transformer
                             dgvWindingResistance.Rows[0].Cells[0].Value = "3";
                         if (dgvVoltageRatio.Rows.Count > 0)
                             dgvVoltageRatio.Rows[0].Cells[0].Value = "3";
+
+                        // No tap changer fitted — cmbTapLV stays hidden and never fires
+                        // SelectedIndexChanged, so LVResDisable must be reset here explicitly.
+                        // Otherwise a value of true left over from a previous tap-changer
+                        // transformer keeps LV columns 5-7 read-only forever.
+                        LVResDisable = false;
+                        ApplyLVResDisableState();
                     }
                 }
             }
@@ -4711,6 +4718,11 @@ namespace Transformer
                     {
                         label114.Visible = false;
                         CmbTapHV.Visible = false;
+
+                        // No tap changer fitted — CmbTapHV stays hidden and never fires
+                        // SelectedIndexChanged, so LVResDisable must be reset here explicitly.
+                        LVResDisable = false;
+                        ApplyLVResDisableState();
                     }
                     else
                     {
@@ -4762,6 +4774,11 @@ namespace Transformer
                             CmbTapHV.Visible = false;
                             txtTapNo.Text = "0";
                             txtLoadLossTap.Text = "0";
+
+                            // No tap changer fitted — CmbTapHV stays hidden and never fires
+                            // SelectedIndexChanged, so LVResDisable must be reset here explicitly.
+                            LVResDisable = false;
+                            ApplyLVResDisableState();
                         }
                     }
                 }
@@ -5824,6 +5841,11 @@ namespace Transformer
                                 GlobalState._TapNo2 = 0;
                                 txtTapNo.Text = "0";
                                 txtLoadLossTap.Text = "0";
+
+                                // No tap changer fitted — CmbTapHV stays hidden and never fires
+                                // SelectedIndexChanged, so LVResDisable must be reset here explicitly.
+                                LVResDisable = false;
+                                ApplyLVResDisableState();
                             }
                         }
                         else
@@ -5834,6 +5856,9 @@ namespace Transformer
                             GlobalState._TapNo2 = 0;
                             txtTapNo.Text = "0";
                             txtLoadLossTap.Text = "0";
+
+                            LVResDisable = false;
+                            ApplyLVResDisableState();
                         }
                     }
                     btnSelectTestHv.Visible = true;
