@@ -2406,7 +2406,7 @@ namespace Transformer
             // this is null and the LV cells are simply left blank until Tap 3 exists.
             var tap3Test = isNormalTap
                 ? wrTest
-                : testData.WindingResistanceTests?.FirstOrDefault(t => NormalizeTap(t.Tap) == "3");
+                : testData.WindingResistanceTests?.FirstOrDefault();
 
             if (dgvWindingResistance.Rows.Count > 0)
             {
