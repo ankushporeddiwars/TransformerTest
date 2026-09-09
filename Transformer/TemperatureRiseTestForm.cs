@@ -1957,7 +1957,7 @@ namespace Transformer
             header.WiringType = CmbWType.Text.Trim();
             header.TestInterval = int.TryParse(txtival.Text, NumberStyles.Integer, CultureInfo.InvariantCulture, out var interval) ? interval : 30;
             header.CoolerCount = int.TryParse(txtCooler.Text, NumberStyles.Integer, CultureInfo.InvariantCulture, out var coolers) ? coolers : 1;
-            //header.HasT4Sensor = chkt4.Checked;       // chkt4 hidden — defaults to false
+            header.HasT4Sensor = true;                  // chkt4 removed — t4 is always captured now
             //header.UsePowerAnalyzer = ChkPa.Checked;  // ChkPa hidden — defaults to false
             //header.Use2WattMeter = Chk2watt.Checked;  // Chk2watt hidden — defaults to false
             //header.HasWaterCooling = chkWater.Checked; // chkWater hidden — defaults to false
@@ -2641,11 +2641,8 @@ namespace Transformer
                     double t3 = double.TryParse(dgTrt.Rows[row].Cells[(int)ColumnIndex.t3_6].Value?.ToString(), out var _t3) ? _t3 : 0;
                     double t4 = double.TryParse(dgTrt.Rows[row].Cells[(int)ColumnIndex.t4_7].Value?.ToString(), out var _t4) ? _t4 : 0;
 
-                    // chkt4 hidden — always use 3-sensor average
-                    //dgTrt.Rows[row].Cells[(int)ColumnIndex.tAvg_8].Value = chkt4.Checked
-                    //    ? ((t1 + t2 + t3 + t4) / 4).ToString("#0.#0")
-                    //    : ((t1 + t2 + t3) / 3).ToString("#0.#0");
-                    dgTrt.Rows[row].Cells[(int)ColumnIndex.tAvg_8].Value = ((t1 + t2 + t3) / 3).ToString("#0.#0");
+                    // chkt4 removed — t4 is always part of the average now
+                    dgTrt.Rows[row].Cells[(int)ColumnIndex.tAvg_8].Value = ((t1 + t2 + t3 + t4) / 4).ToString("#0.#0");
 
                     double topOil = double.TryParse(dgTrt.Rows[row].Cells[(int)ColumnIndex.TOPOil_13].Value?.ToString(), out var _to) ? _to : 0;
                     double tAvg = double.TryParse(dgTrt.Rows[row].Cells[(int)ColumnIndex.tAvg_8].Value?.ToString(), out var _ta) ? _ta : 0;
@@ -2850,8 +2847,9 @@ namespace Transformer
                     double t1 = ParseDouble(row.Cells[(int)ColumnIndex.t1_4].Value?.ToString());
                     double t2 = ParseDouble(row.Cells[(int)ColumnIndex.t2_5].Value?.ToString());
                     double t3 = ParseDouble(row.Cells[(int)ColumnIndex.t3_6].Value?.ToString());
-                    // chkt4 hidden — always use 3-sensor average (VB: If chkt4.Visible Then /4 Else /3)
-                    double avg = (t1 + t2 + t3) / 3.0;
+                    double t4 = ParseDouble(row.Cells[(int)ColumnIndex.t4_7].Value?.ToString());
+                    // chkt4 removed — t4 is always part of the average now (VB: If chkt4.Visible Then /4 Else /3)
+                    double avg = (t1 + t2 + t3 + t4) / 4.0;
                     row.Cells[(int)ColumnIndex.tAvg_8].Value = avg.ToString("#0.#0");
 
                     double topOil = ParseDouble(row.Cells[(int)ColumnIndex.TOPOil_13].Value?.ToString());
@@ -3828,6 +3826,9 @@ namespace Transformer
                 row.Cells[(int)ColumnIndex.t3_6].Value = r.Temperature3;
                 row.Cells[(int)ColumnIndex.t4_7].Value = r.Temperature4?.ToString() ?? string.Empty;
 
+                // chkt4 removed — t4 is always part of the average now. Still gated on
+                // HasT4Sensor so old records saved before this change (genuinely no T4
+                // reading) keep reloading with their original 3-sensor average.
                 if (header.HasT4Sensor && r.Temperature4.HasValue)
                     row.Cells[(int)ColumnIndex.tAvg_8].Value =
                         ((r.Temperature1 + r.Temperature2 + r.Temperature3 + r.Temperature4.Value) / 4m).ToString("#0.#0");
@@ -4053,8 +4054,8 @@ namespace Transformer
                 double t3 = ParseDouble(row.Cells[(int)ColumnIndex.t3_6].Value?.ToString());
                 if (!chkt4.Checked)
                     row.Cells[(int)ColumnIndex.t4_7].Value = "";
-                double t4 = chkt4.Checked ? ParseDouble(row.Cells[(int)ColumnIndex.t4_7].Value?.ToString()) : 0;
-                double avg = chkt4.Checked ? (t1 + t2 + t3 + t4) / 4.0 : (t1 + t2 + t3) / 3.0;
+                double t4 = ParseDouble(row.Cells[(int)ColumnIndex.t4_7].Value?.ToString());
+                double avg = (t1 + t2 + t3 + t4) / 4.0;
                 row.Cells[(int)ColumnIndex.tAvg_8].Value = avg.ToString("#0.#0");
 
                 // Recalc TopOilRise using AvgTopOil if multi-scanner active, else TopOil
@@ -6958,7 +6959,7 @@ namespace Transformer
                 header.CoolerBit = ChkNoCooler.Checked;
                 header.ChkNoCooler = ChkNoCooler.Checked;
                 header.W2Meter = Chk2watt.Checked;
-                header.ChkT4 = chkt4.Checked;
+                header.ChkT4 = true;               // chkt4 removed — t4 is always captured now
                 header.ChkFiberOptics = ChkFiber.Checked;
                 header.ChkTopOil2 = ChkExtTopOilRise.Checked;
                 header.ChkTopOil3 = ChkThirdTopOil.Checked;
@@ -7065,11 +7066,11 @@ namespace Transformer
                         }
                     }
 
-                    // Fixed slots: T1-T3 always, T4 only if dry/chkt4, tAvg always at h5
+                    // Fixed slots: T1-T4 always (chkt4 removed — t4 is always captured now), tAvg at h5
                     header.H1 = ColH((int)ColumnIndex.t1_4);
                     header.H2 = ColH((int)ColumnIndex.t2_5);
                     header.H3 = ColH((int)ColumnIndex.t3_6);
-                    header.H4 = (Drytype || chkt4.Checked) ? ColH((int)ColumnIndex.t4_7) : "";
+                    header.H4 = ColH((int)ColumnIndex.t4_7);
                     header.H5 = ColH((int)ColumnIndex.tAvg_8);
 
                     int hPos = 6;
@@ -7243,7 +7244,7 @@ namespace Transformer
                         F5 = CellV(row, ColumnIndex.t1_4),
                         F6 = CellV(row, ColumnIndex.t2_5),
                         F7 = CellV(row, ColumnIndex.t3_6),
-                        Ft4 = (Drytype || chkt4.Checked) ? CellV(row, ColumnIndex.t4_7) : "",
+                        Ft4 = CellV(row, ColumnIndex.t4_7),
                         F8 = CellV(row, ColumnIndex.tAvg_8),
 
                         Fo1 = CellV(row, ColumnIndex.fo1_29),
