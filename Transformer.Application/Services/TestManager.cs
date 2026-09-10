@@ -19,9 +19,9 @@ namespace Transformer.Applications.Services
             _logger = logger;
         }
 
-        public async Task<WindingResistanceTest> SaveWindingResistanceAsync(int transformerTestId, int lotId, string serialNumber, WindingResistanceTest test)
+        public async Task<WindingResistanceTest> SaveWindingResistanceAsync(int transformerTestId, int lotId, string serialNumber, WindingResistanceTest test, bool tapChangerActive = false)
         {
-            try { test.TransformerTestId = transformerTestId; test.LotId = lotId; test.SerialNumber = serialNumber; return await _testService.SaveWindingResistanceTestAsync(test); }
+            try { test.TransformerTestId = transformerTestId; test.LotId = lotId; test.SerialNumber = serialNumber; return await _testService.SaveWindingResistanceTestAsync(test, tapChangerActive); }
             catch (Exception ex) { _logger.LogError($"TestManager: SaveWindingResistanceAsync failed", ex); throw; }
         }
 

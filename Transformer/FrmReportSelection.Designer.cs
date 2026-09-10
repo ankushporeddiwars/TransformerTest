@@ -20,7 +20,7 @@ namespace Transformer
             bClose = new Button();
             grpCustomer = new GroupBox();
             lblCustomer = new Label();
-            cmbCustomer = new ComboBox();
+            txtCustomer = new TextBox();
             grpLot = new GroupBox();
             lblLot = new Label();
             cmbLot = new ComboBox();
@@ -100,7 +100,7 @@ namespace Transformer
             // grpCustomer
             // 
             grpCustomer.Controls.Add(lblCustomer);
-            grpCustomer.Controls.Add(cmbCustomer);
+            grpCustomer.Controls.Add(txtCustomer);
             grpCustomer.Font = new Font("Segoe UI", 10F, FontStyle.Bold);
             grpCustomer.Location = new Point(81, 7);
             grpCustomer.Name = "grpCustomer";
@@ -119,15 +119,16 @@ namespace Transformer
             lblCustomer.TabIndex = 0;
             lblCustomer.Text = "Select Customer :";
             // 
-            // cmbCustomer
-            // 
-            cmbCustomer.DropDownStyle = ComboBoxStyle.DropDownList;
-            cmbCustomer.Font = new Font("Segoe UI", 10F);
-            cmbCustomer.Location = new Point(230, 23);
-            cmbCustomer.Name = "cmbCustomer";
-            cmbCustomer.Size = new Size(420, 25);
-            cmbCustomer.TabIndex = 1;
-            cmbCustomer.SelectedIndexChanged += cmbCustomer_SelectedIndexChanged;
+            // txtCustomer
+            //
+            txtCustomer.Font = new Font("Segoe UI", 10F);
+            txtCustomer.Location = new Point(230, 23);
+            txtCustomer.Name = "txtCustomer";
+            txtCustomer.Size = new Size(420, 25);
+            txtCustomer.TabIndex = 1;
+            txtCustomer.Text = "Select One";
+            // Search/select behaviour (placeholder, autocomplete suggestion list, dropdown
+            // button) is wired up at runtime in InitializeCustomerSearchBox() — see FrmReportSelection.cs.
             // 
             // grpLot
             // 
@@ -230,7 +231,7 @@ namespace Transformer
         private Panel pnlMain;
         private GroupBox grpCustomer;
         private Label lblCustomer;
-        private ComboBox cmbCustomer;
+        private TextBox txtCustomer;
         private GroupBox grpLot;
         private Label lblLot;
         private ComboBox cmbLot;

@@ -23,6 +23,18 @@ namespace Transformer
 
         private SubReportDataCache? _cache;
 
+        // Customer intelligent-search box (mirrors txtManufacturer in TransformerTestingForm):
+        // a plain TextBox + dropdown button + floating filtered ListBox, in place of a
+        // DropDownList ComboBox that only supports picking, not typing to search.
+        private List<Domain.Entities.TransformerTest> _allCustomers = new();
+        private Domain.Entities.TransformerTest? _selectedCustomer;
+        private Panel? pnlCustomerSuggest;
+        private ListBox? lstCustomerSuggest;
+        private Button? btnCustomerDropdown;
+        private bool _suppressCustomerHide = false;
+        private IMessageFilter? _customerOutsideFilter;
+        private int _customerHoverIndex = -1;
+
         public FrmReportSelection(
             TransformerService transformerService,
             LotService lotService,
@@ -39,6 +51,7 @@ namespace Transformer
             _trtRepo = trtRepo;
             _logger = logger;
             _scopeFactory = scopeFactory;
+            InitializeCustomerSearchBox();
         }
 
         private async void FrmReportSelection_Load(object sender, EventArgs e)
@@ -49,14 +62,24 @@ namespace Transformer
                 lstSrNo.Items.Clear();
 
                 var transformers = await _transformerService.GetAllAsync();
-                var list = transformers.ToList();
-                list.Insert(0, new Domain.Entities.TransformerTest { Id = 0, Make = "Select One" });
-                cmbCustomer.DataSource = list;
-                cmbCustomer.DisplayMember = "Make";
-                cmbCustomer.ValueMember = "Id";
+                _allCustomers = transformers.ToList();
 
+                // Restore the previously selected customer (if any) without cascading into the
+                // lot-loading logic below — matches the original ComboBox restore, which set
+                // SelectedValue while _formLoaded was still false.
+                _selectedCustomer = null;
+                txtCustomer.Text = "Select One";
+                txtCustomer.ForeColor = Color.Silver;
                 if (GlobalState.BulkMainID > 0)
-                    cmbCustomer.SelectedValue = GlobalState.BulkMainID;
+                {
+                    var match = _allCustomers.FirstOrDefault(c => c.Id == GlobalState.BulkMainID);
+                    if (match != null)
+                    {
+                        _selectedCustomer = match;
+                        txtCustomer.Text = match.Make ?? "";
+                        txtCustomer.ForeColor = Color.Black;
+                    }
+                }
 
                 _formLoaded = true;
             }
@@ -66,11 +89,10 @@ namespace Transformer
             }
         }
 
-        private async void cmbCustomer_SelectedIndexChanged(object sender, EventArgs e)
+        private async Task OnCustomerSelectedAsync()
         {
-            if (!_formLoaded) return;
-            if (cmbCustomer.SelectedValue == null || cmbCustomer.Text == "Select One") return;
-            if (!int.TryParse(cmbCustomer.SelectedValue.ToString(), out int mainId) || mainId == 0) return;
+            if (_selectedCustomer == null || _selectedCustomer.Id == 0) return;
+            int mainId = _selectedCustomer.Id;
 
             try
             {
@@ -99,11 +121,285 @@ namespace Transformer
             }
         }
 
+        // ── Customer intelligent search box ─────────────────────────────────
+        // Same TextBox + dropdown-button + floating filtered ListBox pattern as
+        // txtManufacturer in TransformerTestingForm (see InitializeManufacturerDropdown
+        // there); reuses that form's ManufacturerOutsideClickFilter for click-outside-to-close
+        // since it's just a generic "hide this panel on an outside click" filter.
+        private void InitializeCustomerSearchBox()
+        {
+            lstCustomerSuggest = new ListBox
+            {
+                Visible = false,
+                BorderStyle = BorderStyle.FixedSingle,
+                Font = new Font("Segoe UI", 9F),
+                IntegralHeight = false,
+                DrawMode = DrawMode.OwnerDrawFixed,
+                ItemHeight = 22
+            };
+            lstCustomerSuggest.DrawItem += LstCustomerSuggest_DrawItem;
+            lstCustomerSuggest.MouseMove += (s, e) =>
+            {
+                int idx = lstCustomerSuggest.IndexFromPoint(e.Location);
+                if (idx != _customerHoverIndex)
+                {
+                    _customerHoverIndex = idx;
+                    lstCustomerSuggest.Invalidate();
+                }
+            };
+            lstCustomerSuggest.MouseLeave += (s, e) =>
+            {
+                if (_customerHoverIndex != -1)
+                {
+                    _customerHoverIndex = -1;
+                    lstCustomerSuggest.Invalidate();
+                }
+            };
+
+            pnlCustomerSuggest = new Panel
+            {
+                Visible = false,
+                BorderStyle = BorderStyle.None,
+                Padding = new Padding(0)
+            };
+            pnlCustomerSuggest.Controls.Add(lstCustomerSuggest);
+            Controls.Add(pnlCustomerSuggest);
+            pnlCustomerSuggest.BringToFront();
+
+            txtCustomer.ForeColor = Color.Silver;   // placeholder colour
+
+            // Dropdown arrow button — sits flush at the right edge of txtCustomer inside grpCustomer
+            const int arrowW = 20;
+            txtCustomer.Width -= arrowW;
+
+            btnCustomerDropdown = new Button
+            {
+                Text = "▼",
+                Font = new Font("Segoe UI", 7F),
+                Size = new Size(arrowW, txtCustomer.Height),
+                Location = new Point(txtCustomer.Right, txtCustomer.Top),
+                FlatStyle = FlatStyle.Flat,
+                Cursor = Cursors.Hand,
+                TabStop = false
+            };
+            btnCustomerDropdown.FlatAppearance.BorderSize = 1;
+            txtCustomer.Parent.Controls.Add(btnCustomerDropdown);
+            btnCustomerDropdown.BringToFront();
+
+            btnCustomerDropdown.Click += (s, e) =>
+            {
+                if (pnlCustomerSuggest.Visible)
+                {
+                    HideCustomerPanel();
+                    return;
+                }
+                // Suppress the Leave-triggered hide that fires just before this Click
+                _suppressCustomerHide = true;
+                ShowAllCustomers();
+                txtCustomer.TextChanged -= TxtCustomer_TextChanged;
+                txtCustomer.Focus();
+                txtCustomer.TextChanged += TxtCustomer_TextChanged;
+            };
+
+            // Placeholder behaviour
+            txtCustomer.Enter += (s, e) =>
+            {
+                if (txtCustomer.Text == "Select One")
+                {
+                    txtCustomer.Text = "";
+                    txtCustomer.ForeColor = Color.Black;
+                }
+            };
+
+            txtCustomer.Leave += (s, e) =>
+            {
+                if (string.IsNullOrWhiteSpace(txtCustomer.Text))
+                {
+                    txtCustomer.Text = "Select One";
+                    txtCustomer.ForeColor = Color.Silver;
+                }
+                // Delay so a ListBox click can register before we hide.
+                // Arrow-button click sets _suppressCustomerHide to prevent racing hide.
+                Task.Delay(200).ContinueWith(_ =>
+                {
+                    if (IsDisposed || !IsHandleCreated) return;
+                    try
+                    {
+                        Invoke(() =>
+                        {
+                            if (_suppressCustomerHide) { _suppressCustomerHide = false; return; }
+                            HideCustomerPanel();
+                        });
+                    }
+                    catch (ObjectDisposedException) { }
+                    catch (InvalidOperationException) { }
+                });
+            };
+
+            txtCustomer.TextChanged += TxtCustomer_TextChanged;
+            txtCustomer.KeyDown += TxtCustomer_KeyDown;
+            lstCustomerSuggest.MouseDown += LstCustomerSuggest_MouseDown;
+            lstCustomerSuggest.KeyDown += (s, e) =>
+            {
+                if (e.KeyCode == Keys.Enter && lstCustomerSuggest.SelectedItem is Domain.Entities.TransformerTest c)
+                    SelectCustomer(c);
+            };
+        }
+
+        private void ShowAllCustomers()
+        {
+            if (_allCustomers.Count == 0) return;
+
+            lstCustomerSuggest!.DataSource = null;
+            lstCustomerSuggest.DataSource = _allCustomers;
+            lstCustomerSuggest.DisplayMember = "Make";
+            lstCustomerSuggest.ValueMember = "Id";
+
+            if (_selectedCustomer != null)
+            {
+                var match = _allCustomers.FirstOrDefault(c => c.Id == _selectedCustomer.Id);
+                if (match != null) lstCustomerSuggest.SelectedItem = match;
+            }
+
+            PositionAndShowCustomerSuggestPanel(_allCustomers.Count);
+        }
+
+        private void TxtCustomer_TextChanged(object sender, EventArgs e)
+        {
+            string search = txtCustomer.Text.Trim();
+
+            if (string.IsNullOrEmpty(search) || _allCustomers.Count == 0)
+            {
+                HideCustomerPanel();
+                return;
+            }
+
+            var filtered = _allCustomers
+                .Where(c => c.Make != null && c.Make.IndexOf(search, StringComparison.OrdinalIgnoreCase) >= 0)
+                .ToList();
+
+            if (filtered.Count == 0)
+            {
+                HideCustomerPanel();
+                return;
+            }
+
+            lstCustomerSuggest!.DataSource = null;
+            lstCustomerSuggest.DataSource = filtered;
+            lstCustomerSuggest.DisplayMember = "Make";
+            lstCustomerSuggest.ValueMember = "Id";
+
+            PositionAndShowCustomerSuggestPanel(filtered.Count);
+        }
+
+        private void HideCustomerPanel()
+        {
+            if (pnlCustomerSuggest == null) return;
+            pnlCustomerSuggest.Visible = false;
+            lstCustomerSuggest!.Visible = false;
+            if (_customerOutsideFilter != null)
+            {
+                Application.RemoveMessageFilter(_customerOutsideFilter);
+                _customerOutsideFilter = null;
+            }
+        }
+
+        private void PositionAndShowCustomerSuggestPanel(int itemCount)
+        {
+            int totalWidth = txtCustomer.Width + (btnCustomerDropdown?.Width ?? 0);
+
+            Point screenPos = txtCustomer.PointToScreen(Point.Empty);
+            Point formPos = PointToClient(screenPos);
+
+            int dropHeight = Math.Min(itemCount * (lstCustomerSuggest!.ItemHeight + 2) + 4, 200);
+            lstCustomerSuggest.Size = new Size(totalWidth, dropHeight);
+            pnlCustomerSuggest!.Size = lstCustomerSuggest.Size;
+            pnlCustomerSuggest.Location = new Point(formPos.X, formPos.Y + txtCustomer.Height);
+            lstCustomerSuggest.Location = Point.Empty;
+
+            pnlCustomerSuggest.Visible = true;
+            lstCustomerSuggest.Visible = true;
+            pnlCustomerSuggest.BringToFront();
+
+            // Install a global message filter so any click outside the dropdown hides it
+            if (_customerOutsideFilter == null)
+            {
+                _customerOutsideFilter = new ManufacturerOutsideClickFilter(
+                    hidePanel: HideCustomerPanel,
+                    inside: pt =>
+                        txtCustomer.RectangleToScreen(txtCustomer.ClientRectangle).Contains(pt) ||
+                        btnCustomerDropdown!.RectangleToScreen(btnCustomerDropdown.ClientRectangle).Contains(pt) ||
+                        pnlCustomerSuggest.RectangleToScreen(pnlCustomerSuggest.ClientRectangle).Contains(pt)
+                );
+                Application.AddMessageFilter(_customerOutsideFilter);
+            }
+        }
+
+        private void TxtCustomer_KeyDown(object sender, KeyEventArgs e)
+        {
+            if (lstCustomerSuggest is not { Visible: true }) return;
+
+            if (e.KeyCode == Keys.Down)
+            {
+                lstCustomerSuggest.Focus();
+                if (lstCustomerSuggest.Items.Count > 0)
+                    lstCustomerSuggest.SelectedIndex = 0;
+                e.Handled = true;
+            }
+            else if (e.KeyCode == Keys.Escape)
+            {
+                HideCustomerPanel();
+                e.Handled = true;
+            }
+        }
+
+        private void LstCustomerSuggest_DrawItem(object sender, DrawItemEventArgs e)
+        {
+            if (lstCustomerSuggest == null || e.Index < 0 || e.Index >= lstCustomerSuggest.Items.Count) return;
+
+            bool isHovered = e.Index == _customerHoverIndex;
+            bool isSelected = (e.State & DrawItemState.Selected) != 0;
+
+            Color backColor = isHovered ? Color.FromArgb(0, 120, 215)
+                            : isSelected ? Color.FromArgb(0, 96, 180)
+                            : Color.White;
+            Color foreColor = (isHovered || isSelected) ? Color.White : Color.Black;
+
+            using var backBrush = new SolidBrush(backColor);
+            e.Graphics.FillRectangle(backBrush, e.Bounds);
+
+            string text = lstCustomerSuggest.Items[e.Index] is Domain.Entities.TransformerTest c ? (c.Make ?? "") : "";
+            TextRenderer.DrawText(e.Graphics, text, e.Font, e.Bounds,
+                foreColor, TextFormatFlags.VerticalCenter | TextFormatFlags.Left | TextFormatFlags.NoPadding
+                          | TextFormatFlags.SingleLine);
+        }
+
+        private void LstCustomerSuggest_MouseDown(object sender, MouseEventArgs e)
+        {
+            int index = lstCustomerSuggest!.IndexFromPoint(e.Location);
+            if (index != ListBox.NoMatches && lstCustomerSuggest.Items[index] is Domain.Entities.TransformerTest c)
+                SelectCustomer(c);
+        }
+
+        private async void SelectCustomer(Domain.Entities.TransformerTest c)
+        {
+            _selectedCustomer = c;
+            txtCustomer.TextChanged -= TxtCustomer_TextChanged;
+            txtCustomer.Text = c.Make ?? "";
+            txtCustomer.ForeColor = Color.Black;
+            txtCustomer.TextChanged += TxtCustomer_TextChanged;
+
+            HideCustomerPanel();
+            txtCustomer.Focus();
+
+            await OnCustomerSelectedAsync();
+        }
+
         private async void cmbLot_SelectedIndexChanged(object sender, EventArgs e)
         {
             if (!_formLoaded) return;
             if (cmbLot.SelectedItem is not LotItem selected || selected.Id == 0) return;
-            if (!int.TryParse(cmbCustomer.SelectedValue?.ToString(), out int mainId) || mainId == 0) return;
+            if (_selectedCustomer == null || _selectedCustomer.Id == 0) return;
 
             try
             {
@@ -128,7 +424,7 @@ namespace Transformer
         {
             try
             {
-                if (cmbCustomer.Text == "Select One" || string.IsNullOrEmpty(cmbCustomer.Text))
+                if (_selectedCustomer == null || _selectedCustomer.Id == 0)
                 {
                     MessageBox.Show("Please select a customer.", "Validation", MessageBoxButtons.OK, MessageBoxIcon.Warning);
                     return;
@@ -140,7 +436,7 @@ namespace Transformer
                     return;
                 }
 
-                _selectedMainId = Convert.ToInt32(cmbCustomer.SelectedValue);
+                _selectedMainId = _selectedCustomer.Id;
                 _selectedSerialNo = lstSrNo.SelectedItem.ToString()!;
                 GlobalState.BulkMainID = _selectedMainId;
                 GlobalState.LotId = _selectedLotId;
@@ -435,7 +731,7 @@ namespace Transformer
             try
             {
                 string srNo = lstSrNo.SelectedItem.ToString()!;
-                int mainId = Convert.ToInt32(cmbCustomer.SelectedValue);
+                int mainId = _selectedCustomer?.Id ?? 0;
 
                 var tests = (await _trtRepo.GetByKeyAsync(mainId, _selectedLotId, srNo)).ToList();
                 var keys = tests.Select(t => t.TestKey).Where(k => !string.IsNullOrEmpty(k)).Distinct().ToList();

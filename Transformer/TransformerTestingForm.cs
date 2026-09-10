@@ -1602,7 +1602,8 @@ namespace Transformer
                 };
 
                 ShowLvStatus("Data Saving...", Color.FromArgb(234, 179, 8));
-                var saved = await _testManager.SaveWindingResistanceAsync(GlobalState.BulkMainID, _currentLotId, _currentSerialNumber, test);
+                bool tapChangerActive = !string.IsNullOrEmpty(TapChanger) && TapChanger != "NONE";
+                var saved = await _testManager.SaveWindingResistanceAsync(GlobalState.BulkMainID, _currentLotId, _currentSerialNumber, test, tapChangerActive);
                 _savedWindingResistanceId = saved.Id;
                 ShowLvStatus("Data Saved Successfully", Color.FromArgb(34, 197, 94));
                 await HideLvStatusAsync();

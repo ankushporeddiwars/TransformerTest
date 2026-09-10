@@ -65,7 +65,29 @@ namespace Transformer.Applications.Services
             return (t == "-" || t == "") ? "0" : t;
         }
 
-        public async Task<WindingResistanceTest> SaveWindingResistanceTestAsync(WindingResistanceTest test)
+        // LV side of a Winding Resistance test is only ever physically measured once per
+        // serial, on the Normal tap ("3") — every other tap only records its own HV
+        // readings. Acquisition can happen in any tap order (Tap 1 before Tap 3, etc.), so
+        // the LV fields (LV_1U/V/W, LV_Unit, LV_TestCurrent, lv*phaseinput, lvavg, lv75) have
+        // to be kept in sync between whichever row Tap 3 actually lives in and every other
+        // tap row for that serial.
+        private const string NormalTap = "3";
+
+        private static void CopyLvFields(WindingResistanceTest target, WindingResistanceTest? source)
+        {
+            target.LV_1U = source?.LV_1U;
+            target.LV_1V = source?.LV_1V;
+            target.LV_1W = source?.LV_1W;
+            target.LV_Unit = source?.LV_Unit;
+            target.LV_TestCurrent = source?.LV_TestCurrent;
+            target.lvuphaseinput = source?.lvuphaseinput;
+            target.lvvphaseinput = source?.lvvphaseinput;
+            target.lvwphaseinput = source?.lvwphaseinput;
+            target.lvavg = source?.lvavg;
+            target.lv75 = source?.lv75;
+        }
+
+        public async Task<WindingResistanceTest> SaveWindingResistanceTestAsync(WindingResistanceTest test, bool tapChangerActive = false)
         {
             try
             {
@@ -74,15 +96,49 @@ namespace Transformer.Applications.Services
                 // "saved id" can go stale across tap switches, which previously caused inserts (Id==0)
                 // instead of updates and produced duplicate rows for the same tap.
                 test.Tap = NormalizeTap(test.Tap);
+                bool isNormalTap = test.Tap == NormalTap;
+
+                // Saving a non-normal tap: LV columns are read-only in the UI for this tap, but
+                // don't trust whatever LV values rode along on the incoming object (stale grid
+                // state, a leftover default, etc.) — always resolve them fresh from the Tap 3 row.
+                // If Tap 3 hasn't been captured yet, this correctly leaves LV blank rather than
+                // inventing a value.
+                if (tapChangerActive && !isNormalTap)
+                {
+                    var tap3 = await _windingResistanceRepo.GetByCompositeKeyWithTapAsync(
+                        test.TransformerTestId, test.LotId, test.SerialNumber, NormalTap);
+                    CopyLvFields(test, tap3);
+                }
+
                 var existing = await _windingResistanceRepo.GetByCompositeKeyWithTapAsync(
                     test.TransformerTestId, test.LotId, test.SerialNumber, test.Tap);
+                WindingResistanceTest saved;
                 if (existing != null)
                 {
                     test.Id = existing.Id;
                     await _windingResistanceRepo.UpdateAsync(test);
-                    return test;
+                    saved = test;
                 }
-                return await _windingResistanceRepo.AddAsync(test);
+                else
+                {
+                    saved = await _windingResistanceRepo.AddAsync(test);
+                }
+
+                // Saving the normal tap: push its just-saved LV values out to every other tap row
+                // already on file for this serial, so a reprint/report reading any tap row directly
+                // sees the same LV data without depending on the UI's live "pull from Tap 3" lookup.
+                if (tapChangerActive && isNormalTap)
+                {
+                    var otherTaps = (await _windingResistanceRepo.GetAllBySerialAsync(test.TransformerTestId, test.LotId, test.SerialNumber))
+                        .Where(t => NormalizeTap(t.Tap) != NormalTap);
+                    foreach (var other in otherTaps)
+                    {
+                        CopyLvFields(other, saved);
+                        await _windingResistanceRepo.UpdateAsync(other);
+                    }
+                }
+
+                return saved;
             }
             catch (Exception ex) { _logger.LogError($"TransformerTestService: SaveWindingResistanceTestAsync failed for TransformerTestId={test.TransformerTestId}", ex); throw; }
         }
