@@ -7531,6 +7531,19 @@ namespace Transformer
                 GlobalState._nlltrip = true;
                 PLCNoload.writeword("40010", 1);
                 GlobalState.vbtrip = true;
+
+                // Full reading snapshot + why it tripped, for post-mortem diagnosis from the log
+                // file (previously only "Over Voltage Trip" with no values was ever logged).
+                double vAvgAtTrip = Convert.ToDouble(pa.get_Vavg());
+                string voltageTripReason = Phase_hv == "Single"
+                    ? $"V1 {pa.V1}V exceeded the configured limit {voltagetrip_U:0.###}V"
+                    : $"Vavg {vAvgAtTrip:0.###}V exceeded the configured limit {voltagetrip_AvgVolt:0.###}V";
+                _logger.LogInfo(
+                    $"NLL: VOLTAGE TRIP — {voltageTripReason}. Phase={Phase_hv}, SrNo={GlobalState.SerialNo1}. " +
+                    $"Readings: V1={pa.V1}V, V2={pa.V2}V, V3={pa.V3}V, Vavg={vAvgAtTrip:0.###}V, Frq={pa.Frq}Hz, " +
+                    $"C1={pa.C1}A, C2={pa.C2}A, C3={pa.C3}A. " +
+                    $"Configured limits: U={voltagetrip_U:0.###}V, V={voltagetrip_V:0.###}V, W={voltagetrip_W:0.###}V, Avg={voltagetrip_AvgVolt:0.###}V.");
+
                 //if (Phase_hv == "Three")
                 //{
                 //    strsql = "insert into faultdata (faulttime,rating,designvalue,overvalue,faulttype,faultdesc,srno,per_error,testname) values(getdate(),'" +
@@ -7584,6 +7597,16 @@ namespace Transformer
                     GlobalState._nlltrip = true;
                     PLCNoload.writeword("40010", 1);
                     GlobalState.vbtrip = true;
+
+                    // Full reading snapshot up front, regardless of phase — previously only the
+                    // tripping phase's current was ever recorded (via FaultDataService), with no
+                    // voltage/frequency context and nothing at all in the log file.
+                    _logger.LogInfo(
+                        $"NLL: CURRENT TRIP — Phase={Phase_hv}, SrNo={GlobalState.SerialNo1}. " +
+                        $"Readings: C1={pa.C1}A, C2={pa.C2}A, C3={pa.C3}A, " +
+                        $"V1={pa.V1}V, V2={pa.V2}V, V3={pa.V3}V, Frq={pa.Frq}Hz. " +
+                        $"Configured current limits: U={Current_U:0.###}A, V={Current_V:0.###}A, W={Current_W:0.###}A.");
+
                     if (Phase_hv == "Three")
                     {
                         var C1 = Convert.ToDouble(pa.C1);
@@ -7594,6 +7617,9 @@ namespace Transformer
                         string tripDesc = C1 > Current_U ? "R Phase Over Currnet Trip" : (C2 > Current_V ? "Y Phase Over Currnet Trip" : (C3 > Current_W ? "B Phase Over Currnet Trip" : "0"));
                         double nllRating3 = (double)(transformer?.KVA ?? 0);
                         double nllPerError3 = setValue != 0 ? ((overCurrent - setValue) / setValue) * 100 : 0;
+                        _logger.LogInfo(
+                            $"NLL: CURRENT TRIP reason — {tripDesc}: measured {overCurrent:0.###}A exceeded limit {setValue:0.###}A " +
+                            $"by {nllPerError3:0.##}% (rating={nllRating3:0.###} KVA).");
                         var faultSvc3 = _scopeFactory?.CreateScope().ServiceProvider.GetRequiredService<FaultDataService>();
                         faultSvc3?.LogFaultAsync(GlobalState.SerialNo1, "Current", tripDesc, nllRating3.ToString(), setValue.ToString(), overCurrent.ToString(), nllPerError3, "No Load Loss").GetAwaiter().GetResult();
                         this.BeginInvoke(() =>
@@ -7608,6 +7634,9 @@ namespace Transformer
                         double nllRating1 = (double)(transformer?.KVA ?? 0);
                         double secRatedCur1 = (double)(transformer?.SecondaryCurrent ?? 0);
                         double nllPerError1 = secRatedCur1 != 0 ? ((Current_U - secRatedCur1) / secRatedCur1) * 100 : 0;
+                        _logger.LogInfo(
+                            $"NLL: CURRENT TRIP reason — Over Current Trip: measured C1={pa.C1}A exceeded limit {Current_U:0.###}A " +
+                            $"(rated secondary current={secRatedCur1:0.###}A, error={nllPerError1:0.##}%).");
                         var faultSvc1 = _scopeFactory?.CreateScope().ServiceProvider.GetRequiredService<FaultDataService>();
                         faultSvc1?.LogFaultAsync(GlobalState.SerialNo1, "Current", "Over Current Trip", nllRating1.ToString(), transformer?.SecondaryVoltage.ToString(), Current_U.ToString(), nllPerError1, "No Load Loss").GetAwaiter().GetResult();
                     }
