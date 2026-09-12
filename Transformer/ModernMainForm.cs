@@ -597,19 +597,29 @@ namespace Transformer
 
         private Form CreateTempRiseForm()
         {
-            var md = _serviceProvider.GetRequiredService<MasterDataService>();
-            var tr = _serviceProvider.GetRequiredService<ITemperatureRiseTestRepository>();
-            var xr = _serviceProvider.GetRequiredService<ITransformerRepository>();
-            var lot = _serviceProvider.GetRequiredService<Transformer.Applications.Interfaces.ILotRepository>();
-            var wr = _serviceProvider.GetRequiredService<Transformer.Applications.Interfaces.IWindingResistanceTestRepository>();
-            var nll = _serviceProvider.GetRequiredService<Transformer.Applications.Interfaces.INoLoadLossTestRepository>();
-            var ll  = _serviceProvider.GetRequiredService<Transformer.Applications.Interfaces.ILoadLossTestRepository>();
-            var ins = _serviceProvider.GetRequiredService<InstrumentSettingsService>();
-            var ch = _serviceProvider.GetRequiredService<Transformer.Applications.Interfaces.ITblChanelRepository>();
-            var trtHdr    = _serviceProvider.GetRequiredService<Transformer.Applications.Interfaces.ITrtHeaderRepository>();
-            var trtReport = _serviceProvider.GetRequiredService<Transformer.Applications.Interfaces.ITempTrtReportRepository>();
-            var rptSvc    = _serviceProvider.GetRequiredService<Transformer.Applications.Services.ReportDataService>();
-            return new TemperatureRiseTestForm(tr, trtHdr, trtReport, xr, lot, wr, nll, ll, md, rptSvc, ins, ch, _logger);
+            // Own DI scope per form instance — TemperatureRiseTestForm previously pulled all
+            // these (Scoped) repositories from the root provider, so every open instance of
+            // this form shared ONE AppDbContext for the app's whole lifetime. Concurrent async
+            // calls on that shared context (e.g. the Timer1 auto-save racing a combo/tab change)
+            // threw "A second operation was started on this context instance...". Scoping it
+            // like CreateTestingForm does gives this form its own AppDbContext.
+            var scope = _serviceProvider.CreateScope();
+            var sp    = scope.ServiceProvider;
+            var md = sp.GetRequiredService<MasterDataService>();
+            var tr = sp.GetRequiredService<ITemperatureRiseTestRepository>();
+            var xr = sp.GetRequiredService<ITransformerRepository>();
+            var lot = sp.GetRequiredService<Transformer.Applications.Interfaces.ILotRepository>();
+            var wr = sp.GetRequiredService<Transformer.Applications.Interfaces.IWindingResistanceTestRepository>();
+            var nll = sp.GetRequiredService<Transformer.Applications.Interfaces.INoLoadLossTestRepository>();
+            var ll  = sp.GetRequiredService<Transformer.Applications.Interfaces.ILoadLossTestRepository>();
+            var ins = sp.GetRequiredService<InstrumentSettingsService>();
+            var ch = sp.GetRequiredService<Transformer.Applications.Interfaces.ITblChanelRepository>();
+            var trtHdr    = sp.GetRequiredService<Transformer.Applications.Interfaces.ITrtHeaderRepository>();
+            var trtReport = sp.GetRequiredService<Transformer.Applications.Interfaces.ITempTrtReportRepository>();
+            var rptSvc    = sp.GetRequiredService<Transformer.Applications.Services.ReportDataService>();
+            var form = new TemperatureRiseTestForm(tr, trtHdr, trtReport, xr, lot, wr, nll, ll, md, rptSvc, ins, ch, _logger);
+            form.FormClosed += (s, e) => scope.Dispose();
+            return form;
         }
 
         private Form CreateInstrumentSettingsForm() =>

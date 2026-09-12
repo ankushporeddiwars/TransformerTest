@@ -103,7 +103,14 @@ namespace Transformer
         private string[] _strCool, _strA = new string[9];
         private string _strSql, _strSql1;
         private bool _boolFlag, _boolFormLoad;
-        // _isLoadingTab2 removed: guard blocked explicit await LoadTab2DataAsync() calls in udtr/SSTab1
+        // _isLoadingTab2 (a plain bool "busy" flag) was removed because it *skipped* a second
+        // overlapping call to LoadTab2DataAsync() instead of queuing it, which silently dropped
+        // legitimate reloads (e.g. cmbWinding's own reload after its reentrant cmbPhase change).
+        // _dbOpGate replaces it: a real async mutex that *queues* callers on the same shared
+        // AppDbContext instead of skipping them, so every requested reload still happens, just
+        // serialized — which also stops EF Core's "second operation was started on this context
+        // instance" errors when Timer1's fire-and-forget auto-save overlaps a combo/tab change.
+        private readonly SemaphoreSlim _dbOpGate = new SemaphoreSlim(1, 1);
         private double _mll, _tp, _mnll;
         private string _ccType;
         private int _cflag, _sdown, _t, _bcount, _spos, _k;
@@ -2129,9 +2136,10 @@ namespace Transformer
 
         private async void BtnLog1_Click(object sender, EventArgs e)
         {
+            if (!RequireCustomerSelected()) return;
+
             try
             {
-                if (!RequireCustomerSelected()) return;
                 Timer1.Enabled = false;
 
                 if (tempScan != null)
@@ -2141,18 +2149,30 @@ namespace Transformer
 
                 if (pa != null)
                 {
-                    pa?.tmctl?.Finish(0);
+                    // Guarded like every other pa.tmctl.Finish(0) call in this file (see
+                    // Timer1_Tick). This is a real call into the Yokogawa native driver — if a
+                    // tick's own pa.GetDataTRT() faulted earlier and left `pa` non-null (Timer1_Tick's
+                    // cleanup that nulls it out never ran because the exception skipped past it),
+                    // Finish(0) here throws on the same broken connection. Previously that threw
+                    // BEFORE BtnAcquire1.Enabled/BtnLog1.Enabled were reset below, permanently
+                    // stranding Acquire disabled and Log enabled.
+                    try { pa?.tmctl?.Finish(0); } catch { }
                     pa = null;
                 }
 
                 counter = 0;
-                BtnAcquire1.Enabled = true;
-                BtnLog1.Enabled = false;
             }
             catch (Exception ex)
             {
                 _logger.LogError("TemperatureRiseTestForm.BtnLog1_Click", ex);
                 MessageBox.Show(ex.Message);
+            }
+            finally
+            {
+                // Always restore button state, even if something above threw — this is the
+                // "Stop" action, so the user must be able to re-Acquire afterward regardless.
+                BtnAcquire1.Enabled = true;
+                BtnLog1.Enabled = false;
             }
         }
 
@@ -2441,9 +2461,14 @@ namespace Transformer
                     }
 
                     if (pa == null) return;
-                    Application.DoEvents();
+                    // Application.DoEvents() calls removed here: they pumped the Windows message
+                    // queue mid-tick, letting a queued combo/tab-change click run re-entrantly
+                    // while this tick was still building the row (e.g. dgTrt.RowCount = 0 /
+                    // dgTrt.Rows.Clear() racing the row this tick was about to write to) — the
+                    // likely cause of the intermittent ArgumentOutOfRangeException on dgTrt.Rows[
+                    // row].Cells[...] below. The UI simply won't repaint for this tick's ~1s of
+                    // hardware I/O now, same as it already didn't during the Thread.Sleep(250) above.
                     pa.GetDataTRT();
-                    Application.DoEvents();
                     if (!double.TryParse(pa.C1TRT, out double _c1)) _c1 = 0;
                     if (!double.TryParse(pa.C2TRT, out double _c2)) _c2 = 0;
                     if (!double.TryParse(pa.C3TRT, out double _c3)) _c3 = 0;
@@ -2483,7 +2508,7 @@ namespace Transformer
 
                 if (_tempId == 46 || _tempId == 56)
                 {
-                    Application.DoEvents();
+                    // Application.DoEvents() removed — see note above; same re-entrancy hazard.
                     if (tempScan == null)
                     {
                         // tempScan = new TempScanRadix(port, con1);
@@ -2678,6 +2703,16 @@ namespace Transformer
 
         private async Task AutoSaveAsync()
         {
+            // Non-blocking: if a reload (LoadTab2DataAsync) or a previous auto-save is still
+            // using the shared AppDbContext, skip this tick's save rather than queue behind it —
+            // the next Timer1 tick will save the (by-then-current) grid contents anyway, and a
+            // periodic background save has nothing to gain from stacking up.
+            if (!await _dbOpGate.WaitAsync(0))
+            {
+                _logger.LogError("AutoSaveAsync: skipped — a prior DB operation was still running", null);
+                return;
+            }
+
             try
             {
                 isError = false;
@@ -2749,6 +2784,10 @@ namespace Transformer
             {
                 _logger.LogError("TemperatureRiseTestForm.AutoSaveAsync", ex);
                 isError = true;
+            }
+            finally
+            {
+                _dbOpGate.Release();
             }
         }
 
@@ -9350,19 +9389,30 @@ namespace Transformer
                     {
                         string currentPhase = cmbPhase.Text;
                         _boolFormLoad = false;
-                        cmbPhase.Items.Clear();
-                        foreach (System.Data.DataRow row in dtPhases.Rows)
+                        try
                         {
-                            string ph = row[0]?.ToString() ?? "";
-                            if (!string.IsNullOrWhiteSpace(ph))
-                                cmbPhase.Items.Add(ph);
-                        }
-                        _boolFormLoad = true;
+                            cmbPhase.Items.Clear();
+                            foreach (System.Data.DataRow row in dtPhases.Rows)
+                            {
+                                string ph = row[0]?.ToString() ?? "";
+                                if (!string.IsNullOrWhiteSpace(ph))
+                                    cmbPhase.Items.Add(ph);
+                            }
 
-                        if (cmbPhase.Items.Contains(currentPhase))
-                            cmbPhase.SelectedItem = currentPhase;
-                        else if (cmbPhase.Items.Count > 0)
-                            cmbPhase.SelectedIndex = 0;
+                            // Kept inside the _boolFormLoad suppression (previously this restored
+                            // _boolFormLoad = true before these two assignments ran, so setting
+                            // SelectedItem/SelectedIndex here fired cmbPhase_SelectedIndexChanged
+                            // reentrantly — a second, overlapping LoadTab2DataAsync() call racing
+                            // the one below on the same AppDbContext instance).
+                            if (cmbPhase.Items.Contains(currentPhase))
+                                cmbPhase.SelectedItem = currentPhase;
+                            else if (cmbPhase.Items.Count > 0)
+                                cmbPhase.SelectedIndex = 0;
+                        }
+                        finally
+                        {
+                            _boolFormLoad = true;
+                        }
                     }
                 }
 
@@ -9488,7 +9538,22 @@ namespace Transformer
 
         private async Task LoadTab2DataAsync()
         {
-            await LoadTab2DataCoreAsync();
+            // Queue behind any in-flight AutoSaveAsync (or another LoadTab2DataAsync call) on the
+            // shared AppDbContext instead of running concurrently with it. Bounded wait so a bug
+            // elsewhere in this gate can never hang the UI forever — see _dbOpGate.
+            if (!await _dbOpGate.WaitAsync(TimeSpan.FromSeconds(20)))
+            {
+                _logger.LogError("LoadTab2DataAsync: timed out waiting for a prior DB operation to finish; reload skipped", null);
+                return;
+            }
+            try
+            {
+                await LoadTab2DataCoreAsync();
+            }
+            finally
+            {
+                _dbOpGate.Release();
+            }
         }
 
         private async Task LoadTab2DataCoreAsync()
@@ -9779,7 +9844,10 @@ namespace Transformer
                 _flagAcquire2 = false;
                 BtnAcquire2.Text = "Acquire";
                 BtnLog2.Enabled = false;
-                BtnAcquire1.Enabled = true;
+                // Was BtnAcquire1.Enabled = true — a copy-paste from BtnLog1_Click (the unrelated
+                // Tab 1 pair). This is the Tab 2 (resistance/cool-curve) Log button, so it must
+                // re-enable its own Acquire button, BtnAcquire2, not Tab 1's.
+                BtnAcquire2.Enabled = true;
 
                 BtnSave2_Click(sender, e);
             }
