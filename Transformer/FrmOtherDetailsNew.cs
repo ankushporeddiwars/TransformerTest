@@ -210,7 +210,7 @@ namespace Transformer
                     TxtCustomerAddr.Text = string.Empty;
                     TxtSampleCode.Text = string.Empty;
 
-                    string note5Default = $"5) These information are provided by the customer. {UtilityClass.GetConfig("LabName")} is not responsible for validity of those information.";
+                    string note5Default = $"5) *These information are provided by the customer. {UtilityClass.GetConfig("LabName")} is not responsible for validity of those information.";
 
                     // Location-based notes from CTPanel
                     if (ctPanel != null)
@@ -326,17 +326,17 @@ namespace Transformer
                 DgvSampleDetail.Rows[i].Cells[2].Value = string.Empty;
             }
 
-            DgvSampleDetail.Rows[0].Cells[1].Value = "Name Of Manufacture";
+            DgvSampleDetail.Rows[0].Cells[1].Value = "Name Of Manufacture*";
             DgvSampleDetail.Rows[0].Cells[2].Value = bulkMain?.Make ?? string.Empty;
             DgvSampleDetail.Rows[1].Cells[1].Value = "Particular of Sample Tested";
             DgvSampleDetail.Rows[1].Cells[2].Value = "Distribution Transformer";
             DgvSampleDetail.Rows[2].Cells[1].Value = "Condition of Sample";
             DgvSampleDetail.Rows[2].Cells[2].Value = "Good";
-            DgvSampleDetail.Rows[3].Cells[1].Value = "Description of Sample";
+            DgvSampleDetail.Rows[3].Cells[1].Value = "Description of Sample*";
             DgvSampleDetail.Rows[3].Cells[2].Value = bulkMain != null
                 ? $"{FormatDecimalTrimmed(bulkMain.KVA)} KVA,{FormatDecimalTrimmed(bulkMain.PrimaryVoltage / 1000)}/{bulkMain.SecondaryVoltage / 1000} KV"
                 : string.Empty;
-            DgvSampleDetail.Rows[4].Cells[1].Value = "ENERGY Efficiency Level";
+            DgvSampleDetail.Rows[4].Cells[1].Value = "ENERGY Efficiency Level*";
             DgvSampleDetail.Rows[4].Cells[2].Value = bulkMain?.StarRating switch
             {
                 "1 Star" => "I",
@@ -347,7 +347,7 @@ namespace Transformer
                 "None" => "None",
                 _ => string.Empty
             };
-            DgvSampleDetail.Rows[5].Cells[1].Value = "Winding Material";
+            DgvSampleDetail.Rows[5].Cells[1].Value = "Winding Material*";
             DgvSampleDetail.Rows[5].Cells[2].Value = bulkMain.WindingMaterial == 109 ? "Copper": "Aluminium";
             DgvSampleDetail.Rows[6].Cells[1].Value = "Rated Basic Insulation Level in kV";
             DgvSampleDetail.Rows[7].Cells[1].Value = "Weight of Oil";
