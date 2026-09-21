@@ -490,3 +490,118 @@ JOIN sys.types t ON c.user_type_id = t.user_type_id
 WHERE c.object_id = OBJECT_ID('LoadLossTests') AND c.name IN ('I1','I2','I3')
 ORDER BY c.name;
 GO
+
+==============================19 September 2026===============================================
+-- Add Note5 column to torder_TAT (5th note line on Other Details form, alongside Note1-Note4)
+
+BEGIN TRANSACTION;
+
+IF NOT EXISTS (
+    SELECT * FROM [__EFMigrationsHistory]
+    WHERE [MigrationId] = N'20260919120000_AddNote5ToTOrderTAT'
+)
+BEGIN
+
+    IF NOT EXISTS (
+        SELECT 1 FROM sys.columns c
+        JOIN sys.objects o ON o.object_id = c.object_id
+        WHERE o.name = 'torder_TAT' AND c.name = 'Note5'
+    )
+    BEGIN
+        ALTER TABLE torder_TAT ADD Note5 nvarchar(max) NULL;
+    END
+
+    INSERT INTO [__EFMigrationsHistory] ([MigrationId], [ProductVersion])
+    VALUES (N'20260919120000_AddNote5ToTOrderTAT', N'9.0.10');
+
+END;
+
+COMMIT;
+GO
+
+==============================19 September 2026 (2)===============================================
+-- Add SampleRemark2 column to torder_TAT (2nd remark box on Other Details form, alongside SampleRemark)
+
+BEGIN TRANSACTION;
+
+IF NOT EXISTS (
+    SELECT * FROM [__EFMigrationsHistory]
+    WHERE [MigrationId] = N'20260919130000_AddSampleRemark2ToTOrderTAT'
+)
+BEGIN
+
+    IF NOT EXISTS (
+        SELECT 1 FROM sys.columns c
+        JOIN sys.objects o ON o.object_id = c.object_id
+        WHERE o.name = 'torder_TAT' AND c.name = 'SampleRemark2'
+    )
+    BEGIN
+        ALTER TABLE torder_TAT ADD SampleRemark2 nvarchar(max) NULL;
+    END
+
+    INSERT INTO [__EFMigrationsHistory] ([MigrationId], [ProductVersion])
+    VALUES (N'20260919130000_AddSampleRemark2ToTOrderTAT', N'9.0.10');
+
+END;
+
+COMMIT;
+GO
+
+====================================19 Sept=======================
+USE [TransformerDB]
+GO
+
+BEGIN TRANSACTION;
+
+-- 1) Note5
+IF NOT EXISTS (
+    SELECT * FROM [__EFMigrationsHistory]
+    WHERE [MigrationId] = N'20260919120000_AddNote5ToTOrderTAT'
+)
+BEGIN
+    IF NOT EXISTS (
+        SELECT 1 FROM sys.columns c
+        JOIN sys.objects o ON o.object_id = c.object_id
+        WHERE o.name = 'torder_TAT' AND c.name = 'Note5'
+    )
+    BEGIN
+        ALTER TABLE torder_TAT ADD Note5 nvarchar(max) NULL;
+    END
+
+    INSERT INTO [__EFMigrationsHistory] ([MigrationId], [ProductVersion])
+    VALUES (N'20260919120000_AddNote5ToTOrderTAT', N'9.0.10');
+END;
+
+-- 2) SampleRemark2
+IF NOT EXISTS (
+    SELECT * FROM [__EFMigrationsHistory]
+    WHERE [MigrationId] = N'20260919130000_AddSampleRemark2ToTOrderTAT'
+)
+BEGIN
+    IF NOT EXISTS (
+        SELECT 1 FROM sys.columns c
+        JOIN sys.objects o ON o.object_id = c.object_id
+        WHERE o.name = 'torder_TAT' AND c.name = 'SampleRemark2'
+    )
+    BEGIN
+        ALTER TABLE torder_TAT ADD SampleRemark2 nvarchar(max) NULL;
+    END
+
+    INSERT INTO [__EFMigrationsHistory] ([MigrationId], [ProductVersion])
+    VALUES (N'20260919130000_AddSampleRemark2ToTOrderTAT', N'9.0.10');
+END;
+
+COMMIT;
+GO
+
+-- Verify
+SELECT c.name, c.is_nullable, t.name AS type_name
+FROM sys.columns c
+JOIN sys.types t ON c.user_type_id = t.user_type_id
+WHERE c.object_id = OBJECT_ID('torder_TAT') AND c.name IN ('Note5','SampleRemark2')
+ORDER BY c.name;
+GO
+
+SELECT MigrationId FROM [__EFMigrationsHistory]
+WHERE MigrationId IN (N'20260919120000_AddNote5ToTOrderTAT', N'20260919130000_AddSampleRemark2ToTOrderTAT');
+GO

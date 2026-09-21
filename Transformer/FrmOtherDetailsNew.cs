@@ -18,6 +18,7 @@ using Microsoft.Reporting.WinForms;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.EntityFrameworkCore;
 using Transformer.Infrastructure.Data;
+using Transformer.Utility;
 
 namespace Transformer
 {
@@ -180,6 +181,7 @@ namespace Transformer
                     TxtNote2.Text = tat.Note2 ?? string.Empty;
                     TxtNote3.Text = tat.Note3 ?? string.Empty;
                     TxtNote4.Text = tat.Note4 ?? string.Empty;
+                    TxtNote5.Text = tat.Note5 ?? string.Empty;
                 }
                 else
                 {
@@ -208,6 +210,8 @@ namespace Transformer
                     TxtCustomerAddr.Text = string.Empty;
                     TxtSampleCode.Text = string.Empty;
 
+                    string note5Default = $"5) These information are provided by the customer. {UtilityClass.GetConfig("LabName")} is not responsible for validity of those information.";
+
                     // Location-based notes from CTPanel
                     if (ctPanel != null)
                     {
@@ -221,6 +225,7 @@ namespace Transformer
                             TxtNote2.Text = $"2) This report cannot be reproduce in part under any circumstances, publication of this report requires prior permission from testing laboratory {loc.Trim()}.";
                             TxtNote3.Text = "3) Only the test asked for by the customer have been carried out.";
                             TxtNote4.Text = $"4) In case of dispute, {exactLoc} will be the exclusive jurisdiction & shall be construed as where the cause has arised.";
+                            TxtNote5.Text = note5Default;
                         }
                         else if (locUpper.Contains("JABALPUR"))
                         {
@@ -228,6 +233,7 @@ namespace Transformer
                             TxtNote2.Text = "2) The test results reported in this report are valid at the time of & the tested condition of measurement.";
                             TxtNote3.Text = $"3) This report cannot be reproduce in part under any circumstances, publication of this report requires prior permission from NTL MPMKVVCL {loc.Trim()}.";
                             TxtNote4.Text = $"4) Only the test asked for by the customer have been carried out.\n5) In case of dispute, {exactLoc} will be the exclusive jurisdiction & shall be construed as where the cause has arised.";
+                            TxtNote5.Text = note5Default;
                         }
                         else // Bhopal
                         {
@@ -235,6 +241,7 @@ namespace Transformer
                             TxtNote2.Text = $"2) This report cannot be reproduce in part under any circumstances, publication of this report requires prior permission from NTL MPMKVVCL {loc.Trim()}.";
                             TxtNote3.Text = "3) Only the test asked for by the customer have been carried out. Laboratory is responsible for the reported results only, rest information received from the customer.";
                             TxtNote4.Text = $"4) In case of dispute, {exactLoc} will be the exclusive jurisdiction & shall be construed as where the cause has arised.";
+                            TxtNote5.Text = note5Default;
                         }
 
                         // Report No is no longer generated on load — it's generated (and
@@ -249,6 +256,7 @@ namespace Transformer
                         TxtNote2.Text = "2) This report cannot be reproduce in part under any circumstances, publication of this report requires prior permission from MPPKVVCL, Jabalpur.";
                         TxtNote3.Text = "3) Only the test asked for by the customer have been carried out.";
                         TxtNote4.Text = "4) In case of dispute, Jabalpur will be the exclusive jurisdiction & shall be construed as where the cause has arised.";
+                        TxtNote5.Text = note5Default;
                     }
                 }
 
@@ -283,7 +291,10 @@ namespace Transformer
                     PopulateDefaultTestGrid();
 
                 if (tat != null)
+                {
                     txtRemark.Text = tat.SampleRemark ?? string.Empty;
+                    txtRemark2.Text = tat.SampleRemark2 ?? string.Empty;
+                }
 
                 // ── Section 3: Image Upload ───────────────────────────────────
                 // VB: AllTest_UploadImage_TAT -- not in current architecture; commented out
@@ -504,6 +515,7 @@ namespace Transformer
                     WoId = txtReportNo.Text.Trim(),
                     SampleCode = TxtSampleCode.Text.Trim(),
                     SampleRemark = txtRemark.Text.Trim(),
+                    SampleRemark2 = txtRemark2.Text.Trim(),
                     FromTestDate = DtpFromDate.Value,
                     ToTestDate = DtpToDate.Value,
                     WoIdate = DtpIssueDate.Value,
@@ -528,7 +540,8 @@ namespace Transformer
                     Note1 = TxtNote1.Text.Trim(),
                     Note2 = TxtNote2.Text.Trim(),
                     Note3 = TxtNote3.Text.Trim(),
-                    Note4 = TxtNote4.Text.Trim()
+                    Note4 = TxtNote4.Text.Trim(),
+                    Note5 = TxtNote5.Text.Trim()
                 };
 
                 await _orderTATRepo.AddAsync(record);
@@ -983,6 +996,7 @@ namespace Transformer
 
                 // Update SampleRemark in torder_TAT
                 tat.SampleRemark = txtRemark.Text.Trim();
+                tat.SampleRemark2 = txtRemark2.Text.Trim();
                 await _orderTATRepo.UpdateAsync(tat);
 
                 LblStatus.Text = "Data Saved Successfully.";

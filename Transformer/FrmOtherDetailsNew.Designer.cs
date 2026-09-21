@@ -12,12 +12,12 @@ namespace Transformer
 
         private void InitializeComponent()
         {
-            DataGridViewCellStyle dataGridViewCellStyle1 = new DataGridViewCellStyle();
-            DataGridViewCellStyle dataGridViewCellStyle2 = new DataGridViewCellStyle();
-            DataGridViewCellStyle dataGridViewCellStyle3 = new DataGridViewCellStyle();
-            DataGridViewCellStyle dataGridViewCellStyle4 = new DataGridViewCellStyle();
-            DataGridViewCellStyle dataGridViewCellStyle5 = new DataGridViewCellStyle();
-            DataGridViewCellStyle dataGridViewCellStyle6 = new DataGridViewCellStyle();
+            DataGridViewCellStyle dataGridViewCellStyle7 = new DataGridViewCellStyle();
+            DataGridViewCellStyle dataGridViewCellStyle8 = new DataGridViewCellStyle();
+            DataGridViewCellStyle dataGridViewCellStyle9 = new DataGridViewCellStyle();
+            DataGridViewCellStyle dataGridViewCellStyle10 = new DataGridViewCellStyle();
+            DataGridViewCellStyle dataGridViewCellStyle11 = new DataGridViewCellStyle();
+            DataGridViewCellStyle dataGridViewCellStyle12 = new DataGridViewCellStyle();
             TabControl1 = new TabControl();
             TabPage1 = new TabPage();
             panel3 = new Panel();
@@ -48,6 +48,7 @@ namespace Transformer
             TxtNote1 = new TextBox();
             TxtNote2 = new TextBox();
             TxtNote3 = new TextBox();
+            TxtNote5 = new TextBox();
             TxtNote4 = new TextBox();
             label26 = new Label();
             label21 = new Label();
@@ -93,6 +94,10 @@ namespace Transformer
             BtnCloseSample = new MaterialSkin.Controls.MaterialButton();
             panel5 = new Panel();
             DgvTestDetail = new DataGridView();
+            dataGridViewTextBoxColumn4 = new DataGridViewTextBoxColumn();
+            dataGridViewTextBoxColumn5 = new DataGridViewTextBoxColumn();
+            dataGridViewTextBoxColumn6 = new DataGridViewTextBoxColumn();
+            dataGridViewCheckBoxColumn1 = new DataGridViewCheckBoxColumn();
             BtnDelTestDetail = new MaterialSkin.Controls.MaterialButton();
             BtnAddTestDetail = new MaterialSkin.Controls.MaterialButton();
             panel4 = new Panel();
@@ -124,10 +129,7 @@ namespace Transformer
             TxtImageName = new TextBox();
             LblStatus = new Label();
             LblSrno = new Label();
-            dataGridViewTextBoxColumn4 = new DataGridViewTextBoxColumn();
-            dataGridViewTextBoxColumn5 = new DataGridViewTextBoxColumn();
-            dataGridViewTextBoxColumn6 = new DataGridViewTextBoxColumn();
-            dataGridViewCheckBoxColumn1 = new DataGridViewCheckBoxColumn();
+            txtRemark2 = new TextBox();
             TabControl1.SuspendLayout();
             TabPage1.SuspendLayout();
             panel3.SuspendLayout();
@@ -394,18 +396,19 @@ namespace Transformer
             panel2.Controls.Add(TxtNote1);
             panel2.Controls.Add(TxtNote2);
             panel2.Controls.Add(TxtNote3);
+            panel2.Controls.Add(TxtNote5);
             panel2.Controls.Add(TxtNote4);
             panel2.Controls.Add(label26);
             panel2.Controls.Add(label21);
             panel2.Location = new Point(38, 226);
             panel2.Margin = new Padding(2, 1, 2, 1);
             panel2.Name = "panel2";
-            panel2.Size = new Size(1116, 289);
+            panel2.Size = new Size(1116, 295);
             panel2.TabIndex = 40;
             // 
             // TxtCustomerAddr
             // 
-            TxtCustomerAddr.Location = new Point(153, 25);
+            TxtCustomerAddr.Location = new Point(153, 7);
             TxtCustomerAddr.Multiline = true;
             TxtCustomerAddr.Name = "TxtCustomerAddr";
             TxtCustomerAddr.Size = new Size(914, 42);
@@ -413,7 +416,7 @@ namespace Transformer
             // 
             // TxtNote1
             // 
-            TxtNote1.Location = new Point(153, 71);
+            TxtNote1.Location = new Point(153, 53);
             TxtNote1.Multiline = true;
             TxtNote1.Name = "TxtNote1";
             TxtNote1.Size = new Size(914, 42);
@@ -421,7 +424,7 @@ namespace Transformer
             // 
             // TxtNote2
             // 
-            TxtNote2.Location = new Point(153, 120);
+            TxtNote2.Location = new Point(153, 102);
             TxtNote2.Multiline = true;
             TxtNote2.Name = "TxtNote2";
             TxtNote2.Size = new Size(914, 42);
@@ -429,15 +432,23 @@ namespace Transformer
             // 
             // TxtNote3
             // 
-            TxtNote3.Location = new Point(153, 170);
+            TxtNote3.Location = new Point(153, 151);
             TxtNote3.Multiline = true;
             TxtNote3.Name = "TxtNote3";
             TxtNote3.Size = new Size(914, 42);
             TxtNote3.TabIndex = 36;
             // 
+            // TxtNote5
+            // 
+            TxtNote5.Location = new Point(153, 247);
+            TxtNote5.Multiline = true;
+            TxtNote5.Name = "TxtNote5";
+            TxtNote5.Size = new Size(914, 42);
+            TxtNote5.TabIndex = 37;
+            // 
             // TxtNote4
             // 
-            TxtNote4.Location = new Point(153, 220);
+            TxtNote4.Location = new Point(153, 200);
             TxtNote4.Multiline = true;
             TxtNote4.Name = "TxtNote4";
             TxtNote4.Size = new Size(914, 42);
@@ -445,7 +456,7 @@ namespace Transformer
             // 
             // label26
             // 
-            label26.Location = new Point(92, 71);
+            label26.Location = new Point(92, 53);
             label26.Name = "label26";
             label26.Size = new Size(58, 20);
             label26.TabIndex = 3;
@@ -454,7 +465,7 @@ namespace Transformer
             // 
             // label21
             // 
-            label21.Location = new Point(5, 27);
+            label21.Location = new Point(5, 9);
             label21.Name = "label21";
             label21.Size = new Size(141, 38);
             label21.TabIndex = 3;
@@ -823,6 +834,7 @@ namespace Transformer
             TabPage2.Controls.Add(panel5);
             TabPage2.Controls.Add(panel4);
             TabPage2.Controls.Add(Label6);
+            TabPage2.Controls.Add(txtRemark2);
             TabPage2.Controls.Add(txtRemark);
             TabPage2.Location = new Point(4, 23);
             TabPage2.Name = "TabPage2";
@@ -837,7 +849,7 @@ namespace Transformer
             panel9.Controls.Add(BtnDeleteSample);
             panel9.Controls.Add(BtnSaveSample);
             panel9.Controls.Add(BtnCloseSample);
-            panel9.Location = new Point(357, 523);
+            panel9.Location = new Point(357, 526);
             panel9.Margin = new Padding(2, 1, 2, 1);
             panel9.Name = "panel9";
             panel9.Size = new Size(497, 43);
@@ -929,7 +941,7 @@ namespace Transformer
             panel5.Controls.Add(DgvTestDetail);
             panel5.Controls.Add(BtnDelTestDetail);
             panel5.Controls.Add(BtnAddTestDetail);
-            panel5.Location = new Point(67, 234);
+            panel5.Location = new Point(67, 221);
             panel5.Margin = new Padding(2, 1, 2, 1);
             panel5.Name = "panel5";
             panel5.Size = new Size(978, 201);
@@ -939,30 +951,58 @@ namespace Transformer
             // 
             DgvTestDetail.AllowUserToAddRows = false;
             DgvTestDetail.BackgroundColor = Color.White;
-            dataGridViewCellStyle1.Alignment = DataGridViewContentAlignment.MiddleCenter;
-            dataGridViewCellStyle1.BackColor = SystemColors.Control;
-            dataGridViewCellStyle1.Font = new Font("Verdana", 10F, FontStyle.Bold);
-            dataGridViewCellStyle1.ForeColor = SystemColors.WindowText;
-            dataGridViewCellStyle1.SelectionBackColor = SystemColors.Highlight;
-            dataGridViewCellStyle1.SelectionForeColor = SystemColors.HighlightText;
-            dataGridViewCellStyle1.WrapMode = DataGridViewTriState.True;
-            DgvTestDetail.ColumnHeadersDefaultCellStyle = dataGridViewCellStyle1;
+            dataGridViewCellStyle7.Alignment = DataGridViewContentAlignment.MiddleCenter;
+            dataGridViewCellStyle7.BackColor = SystemColors.Control;
+            dataGridViewCellStyle7.Font = new Font("Verdana", 10F, FontStyle.Bold);
+            dataGridViewCellStyle7.ForeColor = SystemColors.WindowText;
+            dataGridViewCellStyle7.SelectionBackColor = SystemColors.Highlight;
+            dataGridViewCellStyle7.SelectionForeColor = SystemColors.HighlightText;
+            dataGridViewCellStyle7.WrapMode = DataGridViewTriState.True;
+            DgvTestDetail.ColumnHeadersDefaultCellStyle = dataGridViewCellStyle7;
             DgvTestDetail.ColumnHeadersHeight = 25;
             DgvTestDetail.Columns.AddRange(new DataGridViewColumn[] { dataGridViewTextBoxColumn4, dataGridViewTextBoxColumn5, dataGridViewTextBoxColumn6, dataGridViewCheckBoxColumn1 });
-            dataGridViewCellStyle2.Alignment = DataGridViewContentAlignment.MiddleLeft;
-            dataGridViewCellStyle2.BackColor = SystemColors.Window;
-            dataGridViewCellStyle2.Font = new Font("Verdana", 9F, FontStyle.Bold);
-            dataGridViewCellStyle2.ForeColor = SystemColors.ControlText;
-            dataGridViewCellStyle2.SelectionBackColor = SystemColors.Highlight;
-            dataGridViewCellStyle2.SelectionForeColor = SystemColors.HighlightText;
-            dataGridViewCellStyle2.WrapMode = DataGridViewTriState.False;
-            DgvTestDetail.DefaultCellStyle = dataGridViewCellStyle2;
+            dataGridViewCellStyle8.Alignment = DataGridViewContentAlignment.MiddleLeft;
+            dataGridViewCellStyle8.BackColor = SystemColors.Window;
+            dataGridViewCellStyle8.Font = new Font("Verdana", 9F, FontStyle.Bold);
+            dataGridViewCellStyle8.ForeColor = SystemColors.ControlText;
+            dataGridViewCellStyle8.SelectionBackColor = SystemColors.Highlight;
+            dataGridViewCellStyle8.SelectionForeColor = SystemColors.HighlightText;
+            dataGridViewCellStyle8.WrapMode = DataGridViewTriState.False;
+            DgvTestDetail.DefaultCellStyle = dataGridViewCellStyle8;
             DgvTestDetail.Location = new Point(9, 12);
             DgvTestDetail.Name = "DgvTestDetail";
             DgvTestDetail.RowHeadersVisible = false;
             DgvTestDetail.RowHeadersWidth = 82;
             DgvTestDetail.Size = new Size(830, 175);
             DgvTestDetail.TabIndex = 1;
+            // 
+            // dataGridViewTextBoxColumn4
+            // 
+            dataGridViewTextBoxColumn4.HeaderText = "Sr No";
+            dataGridViewTextBoxColumn4.MinimumWidth = 10;
+            dataGridViewTextBoxColumn4.Name = "dataGridViewTextBoxColumn4";
+            dataGridViewTextBoxColumn4.Width = 50;
+            // 
+            // dataGridViewTextBoxColumn5
+            // 
+            dataGridViewTextBoxColumn5.HeaderText = "CI. No. & Test Specification";
+            dataGridViewTextBoxColumn5.MinimumWidth = 10;
+            dataGridViewTextBoxColumn5.Name = "dataGridViewTextBoxColumn5";
+            dataGridViewTextBoxColumn5.Width = 400;
+            // 
+            // dataGridViewTextBoxColumn6
+            // 
+            dataGridViewTextBoxColumn6.HeaderText = "Particular of Test";
+            dataGridViewTextBoxColumn6.MinimumWidth = 10;
+            dataGridViewTextBoxColumn6.Name = "dataGridViewTextBoxColumn6";
+            dataGridViewTextBoxColumn6.Width = 230;
+            // 
+            // dataGridViewCheckBoxColumn1
+            // 
+            dataGridViewCheckBoxColumn1.AutoSizeMode = DataGridViewAutoSizeColumnMode.Fill;
+            dataGridViewCheckBoxColumn1.HeaderText = "Report";
+            dataGridViewCheckBoxColumn1.MinimumWidth = 10;
+            dataGridViewCheckBoxColumn1.Name = "dataGridViewCheckBoxColumn1";
             // 
             // BtnDelTestDetail
             // 
@@ -1010,7 +1050,7 @@ namespace Transformer
             panel4.Controls.Add(DgvSampleDetail);
             panel4.Controls.Add(BtnDelSDetail);
             panel4.Controls.Add(BtnAddSDetail);
-            panel4.Location = new Point(67, 25);
+            panel4.Location = new Point(67, 12);
             panel4.Margin = new Padding(2, 1, 2, 1);
             panel4.Name = "panel4";
             panel4.Size = new Size(978, 205);
@@ -1020,24 +1060,24 @@ namespace Transformer
             // 
             DgvSampleDetail.AllowUserToAddRows = false;
             DgvSampleDetail.BackgroundColor = Color.White;
-            dataGridViewCellStyle3.Alignment = DataGridViewContentAlignment.MiddleCenter;
-            dataGridViewCellStyle3.BackColor = SystemColors.Control;
-            dataGridViewCellStyle3.Font = new Font("Verdana", 10F, FontStyle.Bold);
-            dataGridViewCellStyle3.ForeColor = SystemColors.WindowText;
-            dataGridViewCellStyle3.SelectionBackColor = SystemColors.Highlight;
-            dataGridViewCellStyle3.SelectionForeColor = SystemColors.HighlightText;
-            dataGridViewCellStyle3.WrapMode = DataGridViewTriState.True;
-            DgvSampleDetail.ColumnHeadersDefaultCellStyle = dataGridViewCellStyle3;
+            dataGridViewCellStyle9.Alignment = DataGridViewContentAlignment.MiddleCenter;
+            dataGridViewCellStyle9.BackColor = SystemColors.Control;
+            dataGridViewCellStyle9.Font = new Font("Verdana", 10F, FontStyle.Bold);
+            dataGridViewCellStyle9.ForeColor = SystemColors.WindowText;
+            dataGridViewCellStyle9.SelectionBackColor = SystemColors.Highlight;
+            dataGridViewCellStyle9.SelectionForeColor = SystemColors.HighlightText;
+            dataGridViewCellStyle9.WrapMode = DataGridViewTriState.True;
+            DgvSampleDetail.ColumnHeadersDefaultCellStyle = dataGridViewCellStyle9;
             DgvSampleDetail.ColumnHeadersHeight = 25;
             DgvSampleDetail.Columns.AddRange(new DataGridViewColumn[] { dataGridViewTextBoxColumn1, dataGridViewTextBoxColumn2, dataGridViewTextBoxColumn3 });
-            dataGridViewCellStyle4.Alignment = DataGridViewContentAlignment.MiddleLeft;
-            dataGridViewCellStyle4.BackColor = SystemColors.Window;
-            dataGridViewCellStyle4.Font = new Font("Verdana", 9F, FontStyle.Bold);
-            dataGridViewCellStyle4.ForeColor = SystemColors.ControlText;
-            dataGridViewCellStyle4.SelectionBackColor = SystemColors.Highlight;
-            dataGridViewCellStyle4.SelectionForeColor = SystemColors.HighlightText;
-            dataGridViewCellStyle4.WrapMode = DataGridViewTriState.False;
-            DgvSampleDetail.DefaultCellStyle = dataGridViewCellStyle4;
+            dataGridViewCellStyle10.Alignment = DataGridViewContentAlignment.MiddleLeft;
+            dataGridViewCellStyle10.BackColor = SystemColors.Window;
+            dataGridViewCellStyle10.Font = new Font("Verdana", 9F, FontStyle.Bold);
+            dataGridViewCellStyle10.ForeColor = SystemColors.ControlText;
+            dataGridViewCellStyle10.SelectionBackColor = SystemColors.Highlight;
+            dataGridViewCellStyle10.SelectionForeColor = SystemColors.HighlightText;
+            dataGridViewCellStyle10.WrapMode = DataGridViewTriState.False;
+            DgvSampleDetail.DefaultCellStyle = dataGridViewCellStyle10;
             DgvSampleDetail.Location = new Point(9, 8);
             DgvSampleDetail.Name = "DgvSampleDetail";
             DgvSampleDetail.RowHeadersVisible = false;
@@ -1109,7 +1149,7 @@ namespace Transformer
             // Label6
             // 
             Label6.Font = new Font("Verdana", 9F, FontStyle.Bold);
-            Label6.Location = new Point(146, 451);
+            Label6.Location = new Point(146, 438);
             Label6.Name = "Label6";
             Label6.Size = new Size(82, 22);
             Label6.TabIndex = 6;
@@ -1118,11 +1158,11 @@ namespace Transformer
             // 
             // txtRemark
             // 
-            txtRemark.Location = new Point(235, 443);
+            txtRemark.Location = new Point(235, 430);
             txtRemark.Multiline = true;
             txtRemark.Name = "txtRemark";
             txtRemark.ScrollBars = ScrollBars.Vertical;
-            txtRemark.Size = new Size(775, 47);
+            txtRemark.Size = new Size(775, 41);
             txtRemark.TabIndex = 7;
             txtRemark.Text = "The sample conforms to the guaranteed requirement as per the above mention test specification, for the above mentioned test. except  sr. no.";
             // 
@@ -1296,24 +1336,24 @@ namespace Transformer
             // 
             DgvImageUploaded.AllowUserToAddRows = false;
             DgvImageUploaded.BackgroundColor = Color.White;
-            dataGridViewCellStyle5.Alignment = DataGridViewContentAlignment.MiddleCenter;
-            dataGridViewCellStyle5.BackColor = SystemColors.Control;
-            dataGridViewCellStyle5.Font = new Font("Verdana", 9F);
-            dataGridViewCellStyle5.ForeColor = SystemColors.WindowText;
-            dataGridViewCellStyle5.SelectionBackColor = SystemColors.Highlight;
-            dataGridViewCellStyle5.SelectionForeColor = SystemColors.HighlightText;
-            dataGridViewCellStyle5.WrapMode = DataGridViewTriState.True;
-            DgvImageUploaded.ColumnHeadersDefaultCellStyle = dataGridViewCellStyle5;
+            dataGridViewCellStyle11.Alignment = DataGridViewContentAlignment.MiddleCenter;
+            dataGridViewCellStyle11.BackColor = SystemColors.Control;
+            dataGridViewCellStyle11.Font = new Font("Verdana", 9F);
+            dataGridViewCellStyle11.ForeColor = SystemColors.WindowText;
+            dataGridViewCellStyle11.SelectionBackColor = SystemColors.Highlight;
+            dataGridViewCellStyle11.SelectionForeColor = SystemColors.HighlightText;
+            dataGridViewCellStyle11.WrapMode = DataGridViewTriState.True;
+            DgvImageUploaded.ColumnHeadersDefaultCellStyle = dataGridViewCellStyle11;
             DgvImageUploaded.ColumnHeadersHeight = 46;
             DgvImageUploaded.Columns.AddRange(new DataGridViewColumn[] { dataGridViewTextBoxColumn7, dataGridViewTextBoxColumn8 });
-            dataGridViewCellStyle6.Alignment = DataGridViewContentAlignment.MiddleLeft;
-            dataGridViewCellStyle6.BackColor = SystemColors.Window;
-            dataGridViewCellStyle6.Font = new Font("Verdana", 9F, FontStyle.Bold);
-            dataGridViewCellStyle6.ForeColor = SystemColors.ControlText;
-            dataGridViewCellStyle6.SelectionBackColor = SystemColors.Highlight;
-            dataGridViewCellStyle6.SelectionForeColor = SystemColors.HighlightText;
-            dataGridViewCellStyle6.WrapMode = DataGridViewTriState.False;
-            DgvImageUploaded.DefaultCellStyle = dataGridViewCellStyle6;
+            dataGridViewCellStyle12.Alignment = DataGridViewContentAlignment.MiddleLeft;
+            dataGridViewCellStyle12.BackColor = SystemColors.Window;
+            dataGridViewCellStyle12.Font = new Font("Verdana", 9F, FontStyle.Bold);
+            dataGridViewCellStyle12.ForeColor = SystemColors.ControlText;
+            dataGridViewCellStyle12.SelectionBackColor = SystemColors.Highlight;
+            dataGridViewCellStyle12.SelectionForeColor = SystemColors.HighlightText;
+            dataGridViewCellStyle12.WrapMode = DataGridViewTriState.False;
+            DgvImageUploaded.DefaultCellStyle = dataGridViewCellStyle12;
             DgvImageUploaded.Location = new Point(20, 51);
             DgvImageUploaded.Name = "DgvImageUploaded";
             DgvImageUploaded.RowHeadersVisible = false;
@@ -1408,33 +1448,15 @@ namespace Transformer
             LblSrno.Text = "Serial Number";
             LblSrno.TextAlign = ContentAlignment.MiddleLeft;
             // 
-            // dataGridViewTextBoxColumn4
+            // txtRemark2
             // 
-            dataGridViewTextBoxColumn4.HeaderText = "Sr No";
-            dataGridViewTextBoxColumn4.MinimumWidth = 10;
-            dataGridViewTextBoxColumn4.Name = "dataGridViewTextBoxColumn4";
-            dataGridViewTextBoxColumn4.Width = 50;
-            // 
-            // dataGridViewTextBoxColumn5
-            // 
-            dataGridViewTextBoxColumn5.HeaderText = "CI. No. & Test Specification";
-            dataGridViewTextBoxColumn5.MinimumWidth = 10;
-            dataGridViewTextBoxColumn5.Name = "dataGridViewTextBoxColumn5";
-            dataGridViewTextBoxColumn5.Width = 400;
-            // 
-            // dataGridViewTextBoxColumn6
-            // 
-            dataGridViewTextBoxColumn6.HeaderText = "Particular of Test";
-            dataGridViewTextBoxColumn6.MinimumWidth = 10;
-            dataGridViewTextBoxColumn6.Name = "dataGridViewTextBoxColumn6";
-            dataGridViewTextBoxColumn6.Width = 230;
-            // 
-            // dataGridViewCheckBoxColumn1
-            // 
-            dataGridViewCheckBoxColumn1.AutoSizeMode = DataGridViewAutoSizeColumnMode.Fill;
-            dataGridViewCheckBoxColumn1.HeaderText = "Report";
-            dataGridViewCheckBoxColumn1.MinimumWidth = 10;
-            dataGridViewCheckBoxColumn1.Name = "dataGridViewCheckBoxColumn1";
+            txtRemark2.Location = new Point(235, 477);
+            txtRemark2.Multiline = true;
+            txtRemark2.Name = "txtRemark2";
+            txtRemark2.ScrollBars = ScrollBars.Vertical;
+            txtRemark2.Size = new Size(775, 41);
+            txtRemark2.TabIndex = 7;
+            txtRemark2.Text = "Statement of Conformity has been given on the basis of Decision Rule opted by the customer.";
             // 
             // FrmOtherDetailsNew
             // 
@@ -1564,6 +1586,8 @@ namespace Transformer
         private DataGridViewTextBoxColumn dataGridViewTextBoxColumn5;
         private DataGridViewTextBoxColumn dataGridViewTextBoxColumn6;
         private DataGridViewCheckBoxColumn dataGridViewCheckBoxColumn1;
+        private TextBox TxtNote5;
+        private TextBox txtRemark2;
     }
 }
 

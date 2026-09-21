@@ -15,6 +15,7 @@ namespace Transformer.Domain.Entities
         public string?  WoId            { get; set; }       // wo_id = ReportNo
         public string?  SampleCode      { get; set; }
         public string?  SampleRemark    { get; set; }
+        public string?  SampleRemark2   { get; set; }
         public DateTime? FromTestDate   { get; set; }
         public DateTime? ToTestDate     { get; set; }
         public DateTime? WoIdate        { get; set; }       // wo_idate = IssueDate
@@ -40,5 +41,6 @@ namespace Transformer.Domain.Entities
         public string?  Note2           { get; set; }
         public string?  Note3           { get; set; }
         public string?  Note4           { get; set; }
+        public string?  Note5           { get; set; }
     }
 }

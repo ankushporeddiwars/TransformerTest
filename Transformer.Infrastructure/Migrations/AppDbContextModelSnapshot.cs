@@ -2441,10 +2441,16 @@ namespace Transformer.Infrastructure.Migrations
                     b.Property<string>("Note4")
                         .HasColumnType("nvarchar(max)");
 
+                    b.Property<string>("Note5")
+                        .HasColumnType("nvarchar(max)");
+
                     b.Property<string>("SampleCode")
                         .HasColumnType("nvarchar(max)");
 
                     b.Property<string>("SampleRemark")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<string>("SampleRemark2")
                         .HasColumnType("nvarchar(max)");
 
                     b.Property<string>("srno")
