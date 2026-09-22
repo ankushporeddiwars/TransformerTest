@@ -666,7 +666,7 @@ namespace Transformer.Infrastructure.Repositories
                         torder_TAT.FromTestDate, torder_TAT.ToTestDate,
                         torder_TAT.WoIdate, torder_TAT.custaddr,
                         torder_TAT.note1, torder_TAT.note2,
-                        torder_TAT.note3, torder_TAT.note4,
+                        torder_TAT.note3, torder_TAT.note4, torder_TAT.note5,
                         torder_TAT.WoId,
                         T.Make,
                         M.Value ReferenceStandard,
@@ -738,7 +738,8 @@ namespace Transformer.Infrastructure.Repositories
             try
             {
                 const string sql = @"
-                    SELECT ISNULL(SampleRemark, '') AS Expr1
+                    SELECT ISNULL(SampleRemark, '') AS Expr1,
+                           ISNULL(SampleRemark2, '') AS Expr2
                     FROM   torder_TAT
                     WHERE  MainID = @mainid
                       AND  srno   = @srno";

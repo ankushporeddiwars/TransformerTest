@@ -35,6 +35,7 @@ namespace Transformer.Applications.DTOs
         public string?   note2          { get; set; }
         public string?   note3          { get; set; }
         public string?   note4          { get; set; }
+        public string?   note5          { get; set; }
         public string?   WoId           { get; set; }
         public string?   Make           { get; set; }
         public string?      ReferenceStandard { get; set; }
@@ -99,11 +100,12 @@ namespace Transformer.Applications.DTOs
         public bool?   Showdata    { get; set; }  // SQL BIT column
     }
 
-    // SELECT ISNULL(SampleRemark, '') AS Expr1
+    // SELECT ISNULL(SampleRemark, '') AS Expr1, ISNULL(SampleRemark2, '') AS Expr2
     // FROM torder_TAT WHERE MainID=@mainid AND srno=@srno
     public class SampleRemarkDto
     {
         public string? Expr1 { get; set; }
+        public string? Expr2 { get; set; }
     }
 
     // SELECT MainID, srno, lot, TestName, FileName, UploadedImage
