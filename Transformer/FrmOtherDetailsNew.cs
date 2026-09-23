@@ -210,7 +210,7 @@ namespace Transformer
                     TxtCustomerAddr.Text = string.Empty;
                     TxtSampleCode.Text = string.Empty;
 
-                    string note5Default = $"5) *These information are provided by the customer. {UtilityClass.GetConfig("LabName")} is not responsible for validity of those information.";
+                    string note5Default = $" *These information are provided by the customer. {UtilityClass.GetConfig("LabName")} is not responsible for validity of these information.";
 
                     // Location-based notes from CTPanel
                     if (ctPanel != null)
