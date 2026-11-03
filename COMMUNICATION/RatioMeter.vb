@@ -306,7 +306,7 @@ Public Class RatioMeter
 
         Do
             Application.DoEvents()   '---Added on 21-10-2021
-            If stron = "ACKACKACK" Or stron = "ACKACKACKACK" Or ((stron = "ACK") And AutoDetection = True) Then
+            If stron = "ACKACK" Or stron = "ACKACKACK" Or stron = "ACKACKACKACK" Or ((stron = "ACK") And AutoDetection = True) Then
                 Threading.Thread.Sleep(3000)
                 MSComm1.Write(bytes, 0, bytes.Length)
 
@@ -325,6 +325,7 @@ Public Class RatioMeter
                         If AutoDetection = True Then    ''--For Auto selection
 
                             ''--Start ReadData Code on 19062019
+                            Threading.Thread.Sleep(2000)
                             vector = MSComData.Split(",")(9).Substring(6, 6).ToString()
                             VgMeter = vector.Split(".")(1)
                             'convert into hexadecimal 
