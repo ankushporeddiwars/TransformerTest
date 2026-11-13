@@ -3860,10 +3860,10 @@ namespace Transformer
                 row.Cells[(int)ColumnIndex.AVGA_3].Value = !string.IsNullOrEmpty(r.WindingLabel)
                     ? r.WindingLabel
                     : r.AverageCurrent.ToString("###.#0");
-                row.Cells[(int)ColumnIndex.t1_4].Value = r.Temperature1;
-                row.Cells[(int)ColumnIndex.t2_5].Value = r.Temperature2;
-                row.Cells[(int)ColumnIndex.t3_6].Value = r.Temperature3;
-                row.Cells[(int)ColumnIndex.t4_7].Value = r.Temperature4?.ToString() ?? string.Empty;
+                row.Cells[(int)ColumnIndex.t1_4].Value = r.Temperature1.ToString("0.00");
+                row.Cells[(int)ColumnIndex.t2_5].Value = r.Temperature2.ToString("0.00");
+                row.Cells[(int)ColumnIndex.t3_6].Value = r.Temperature3.ToString("0.00");
+                row.Cells[(int)ColumnIndex.t4_7].Value = r.Temperature4?.ToString("0.00") ?? string.Empty;
 
                 // chkt4 removed — t4 is always part of the average now. Still gated on
                 // HasT4Sensor so old records saved before this change (genuinely no T4
@@ -3882,11 +3882,11 @@ namespace Transformer
                 row.Cells[(int)ColumnIndex.IL3_12_1].Value = r.CoolerInletTemp3?.ToString() ?? string.Empty;
                 row.Cells[(int)ColumnIndex.IO3_12_2].Value = r.CoolerOutletTemp3?.ToString() ?? string.Empty;
 
-                row.Cells[(int)ColumnIndex.TOPOil_13].Value = r.TopOilTemperature;
-                row.Cells[(int)ColumnIndex.TopOil2_13_54].Value = r.TopOilTemperature2?.ToString() ?? string.Empty;
-                row.Cells[(int)ColumnIndex.TopOil3_13_55].Value = r.TopOilTemperature3?.ToString() ?? string.Empty;
-                row.Cells[(int)ColumnIndex.AvgTopOil_13_56].Value = r.AverageTopOilTemperature?.ToString() ?? string.Empty;
-                row.Cells[(int)ColumnIndex.TOPOILRISE_14].Value = r.TopOilRise;
+                row.Cells[(int)ColumnIndex.TOPOil_13].Value = r.TopOilTemperature.ToString("0.00");
+                row.Cells[(int)ColumnIndex.TopOil2_13_54].Value = r.TopOilTemperature2?.ToString("0.00") ?? string.Empty;
+                row.Cells[(int)ColumnIndex.TopOil3_13_55].Value = r.TopOilTemperature3?.ToString("0.00") ?? string.Empty;
+                row.Cells[(int)ColumnIndex.AvgTopOil_13_56].Value = r.AverageTopOilTemperature?.ToString("0.00") ?? string.Empty;
+                row.Cells[(int)ColumnIndex.TOPOILRISE_14].Value = r.TopOilRise.ToString("0.00");
 
                 // OTI / WTI gauge readings — now loaded from dedicated entity fields
                 row.Cells[(int)ColumnIndex.OT1_15].Value = r.OtiReading1?.ToString() ?? string.Empty;
