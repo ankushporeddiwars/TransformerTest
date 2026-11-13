@@ -26,9 +26,6 @@
   </ItemGroup>
 
   <ItemGroup>
-    <Reference Include="Access5KPI">
-      <HintPath>bin\Debug\net8.0-windows\Access5KPI.dll</HintPath>
-    </Reference>
     <Reference Include="GPIB_USB_HS_PL">
       <HintPath>bin\Debug\net8.0-windows\GPIB_USB_HS_PL.dll</HintPath>
     </Reference>
