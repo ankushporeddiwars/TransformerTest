@@ -34,6 +34,7 @@ namespace Transformer.Applications.DTOs
         public float? Current100Phase3 { get; set; }
         public string? PCorr { get; set; }
         public int Conditions { get; set; }
+        public decimal? NoLoadCurrentAmps { get; set; }
     }
 
     public class NoLoadLossReportListDto

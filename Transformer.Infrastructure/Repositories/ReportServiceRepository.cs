@@ -274,7 +274,8 @@ namespace Transformer.Infrastructure.Repositories
 	                    NLL.Frq,
 	                    NLL.PCorr,
 	                    NLL.Volts,
-	                    T.Conditions
+	                    T.Conditions,
+	                    (T.SecondaryCurrent * TRY_CONVERT(decimal(18,4), T.NoLoadCurrent)) / 100 AS NoLoadCurrentAmps
                     FROM NoLoadLossTests AS NLL
                     INNER JOIN TransformerTests   AS T    ON T.Id = NLL.TransformerTestId
                     INNER JOIN Lots               AS l    ON NLL.TransformerTestId = l.MainID
