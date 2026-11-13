@@ -235,6 +235,14 @@ namespace Transformer
                             TxtNote4.Text = $"4) Only the test asked for by the customer have been carried out.\n5) In case of dispute, {exactLoc} will be the exclusive jurisdiction & shall be construed as where the cause has arised.";
                             TxtNote5.Text = note5Default;
                         }
+                        else if (locUpper.Contains("GWALIOR"))
+                        {
+                            TxtNote1.Text = $"1) This report relates only to particular sample(s) received for testing in good condition at GTL MPMKVVCL {loc.Trim()}.";
+                            TxtNote2.Text = $"2) This report cannot be reproduce in part under any circumstances, publication of this report requires prior permission from GTL MPMKVVCL {loc.Trim()}.";
+                            TxtNote3.Text = "3) Only the test asked for by the customer have been carried out. Laboratory is responsible for the reported results only, rest information received from the customer.";
+                            TxtNote4.Text = $"4) In case of dispute, {exactLoc} will be the exclusive jurisdiction & shall be construed as where the cause has arised.";
+                            TxtNote5.Text = $"5) The laboratory is responsible for all the information provided in the test report, except information provided by the customer.\r\n6) Any discrepancy(if observed) may kindly be intimated (to this lab) within 15 days from issue of the report.";
+                        }
                         else // Bhopal
                         {
                             TxtNote1.Text = $"1) This report relates only to particular sample(s) received for testing in good condition at NTL MPMKVVCL {loc.Trim()}.";
