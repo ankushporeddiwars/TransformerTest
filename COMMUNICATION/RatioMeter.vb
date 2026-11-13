@@ -306,7 +306,7 @@ Public Class RatioMeter
 
         Do
             Application.DoEvents()   '---Added on 21-10-2021
-            If stron = "ACKACKACK" Or stron = "ACKACKACKACK" Or ((stron = "ACK") And AutoDetection = True) Then
+            If stron = "ACKACK" Or stron = "ACKACKACK" Or stron = "ACKACKACKACK" Or ((stron = "ACK") And AutoDetection = True) Then
                 Threading.Thread.Sleep(3000)
                 MSComm1.Write(bytes, 0, bytes.Length)
 
@@ -325,6 +325,7 @@ Public Class RatioMeter
                         If AutoDetection = True Then    ''--For Auto selection
 
                             ''--Start ReadData Code on 19062019
+                            Threading.Thread.Sleep(2000)
                             vector = MSComData.Split(",")(9).Substring(6, 6).ToString()
                             VgMeter = vector.Split(".")(1)
                             'convert into hexadecimal 
@@ -565,12 +566,32 @@ flag:
         End Get
     End Property
 
+    ''' <summary>
+    ''' Strips non-significant leading zeros from a zero-padded numeric reading,
+    ''' preserving an optional sign and every fractional digit exactly as received
+    ''' (e.g. "0043.9435" -> "43.9435", "-0000.128" -> "-0.128",
+    ''' "00000.022" -> "0.022"). Anything that isn't a plain signed decimal
+    ''' (blank, "00000", a non-numeric label) is returned unchanged.
+    ''' </summary>
+    Private Function StripLeadingZeros(ByVal raw As String) As String
+        If String.IsNullOrEmpty(raw) Then Return raw
+        Dim m As Match = Regex.Match(raw.Trim(), "^([+-]?)(\d+)(\.(\d+))?$")
+        If Not m.Success Then Return raw
+        Dim intPart As String = m.Groups(2).Value.TrimStart("0"c)
+        If intPart = "" Then intPart = "0"
+        If m.Groups(4).Success Then
+            Return m.Groups(1).Value & intPart & "." & m.Groups(4).Value
+        Else
+            Return m.Groups(1).Value & intPart
+        End If
+    End Function
+
     Public Property Voltage() As String
         Get
             If Not data1 Is Nothing Then
                 If data1.Length > 24 Then
                     If Not data1.Substring(11, 5) = "00000" Then
-                        Return data1.Substring(11, 5)
+                        Return StripLeadingZeros(data1.Substring(11, 5))
                     End If
                 End If
             End If
@@ -587,14 +608,14 @@ flag:
                     If Not data1 Is Nothing Then
                         If data1.Length >= 32 Then
                             If data1.Split(",")(0) = "MA" Then
-                                Return data1.Split(",")(1)
+                                Return StripLeadingZeros(data1.Split(",")(1))
                             End If
                         End If
                     End If
                 Case 4
                     If Not MSComData Is Nothing Then
                         If MSComData.Length >= 32 Then
-                            Return MSComData.Split(",")(0).Substring(10, 6).ToString
+                            Return StripLeadingZeros(MSComData.Split(",")(0).Substring(10, 6).ToString)
                         End If
                     End If
                 Case Else
@@ -602,7 +623,7 @@ flag:
                         If Not data1 Is Nothing Then
                             If data1.Length > 30 Then
                                 If Not data1.Substring(24, 6) = "00000" Then
-                                    Return data1.Substring(24, 6)
+                                    Return StripLeadingZeros(data1.Substring(24, 6))
                                 End If
                             End If
                         End If
@@ -621,14 +642,14 @@ flag:
                     If Not data1 Is Nothing Then
                         If data1.Length >= 32 Then
                             If data1.Split(",")(0) = "MB" Then
-                                Return data1.Split(",")(1)
+                                Return StripLeadingZeros(data1.Split(",")(1))
                             End If
                         End If
                     End If
                 Case 4
                     If Not MSComData Is Nothing Then
                         If MSComData.Length >= 32 Then
-                            Return MSComData.Split(",")(1).Substring(4, 6).ToString
+                            Return StripLeadingZeros(MSComData.Split(",")(1).Substring(4, 6).ToString)
                         End If
                     End If
                 Case Else
@@ -636,7 +657,7 @@ flag:
                         If Not data1 Is Nothing Then
                             If data1.Length > 47 Then
                                 If Not data1.Substring(41, 6) = "00000" Then
-                                    Return data1.Substring(41, 6)
+                                    Return StripLeadingZeros(data1.Substring(41, 6))
                                 End If
                             End If
                         End If
@@ -655,7 +676,7 @@ flag:
                     If Not data1 Is Nothing Then
                         If data1.Length >= 31 Then
                             If data1.Split(",")(0) = "MC" Then
-                                Return data1.Split(",")(1)
+                                Return StripLeadingZeros(data1.Split(",")(1))
                             End If
                         End If
                     End If
@@ -663,7 +684,7 @@ flag:
                     If Not MSComData Is Nothing Then
                         If MSComData.Length >= 32 Then
                             'If MSComData.Split(",")(0) = "MA" Then
-                            Return MSComData.Split(",")(2).Substring(4, 6).ToString
+                            Return StripLeadingZeros(MSComData.Split(",")(2).Substring(4, 6).ToString)
                             ' End If
                         End If
                     End If
@@ -672,7 +693,7 @@ flag:
                         If Not data1 Is Nothing Then
                             If data1.Length > 63 Then
                                 If Not data1.Substring(58, 6) = "00000" Then
-                                    Return data1.Substring(58, 6)
+                                    Return StripLeadingZeros(data1.Substring(58, 6))
                                 End If
                             End If
                         End If
