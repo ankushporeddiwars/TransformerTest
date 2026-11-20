@@ -21,6 +21,29 @@ namespace Transformer.Infrastructure.Repositories
 
         private async Task<DatabaseFacade> Db() => (await _contextFactory.CreateDbContextAsync()).Database;
 
+        /// <summary>
+        /// Builds a parameterized "AND &lt;column&gt; IN (@w0, @w1, ...)" clause for an
+        /// optional winding filter (cmbWinding's selection, e.g. "HV", "LV", or both parts
+        /// of a combined "HV/LV" selection), plus the matching SqlParameters. Returns an
+        /// empty clause when windings is null/empty, so call sites without a winding
+        /// selector (e.g. the full TAT report assembler) keep getting all windings, unfiltered.
+        /// </summary>
+        private static (string Clause, List<SqlParameter> Parameters) BuildWindingFilter(string column, List<string>? windings)
+        {
+            if (windings == null || windings.Count == 0)
+                return (string.Empty, new List<SqlParameter>());
+
+            var paramNames = new List<string>();
+            var parameters = new List<SqlParameter>();
+            for (int i = 0; i < windings.Count; i++)
+            {
+                string name = $"@w{i}";
+                paramNames.Add(name);
+                parameters.Add(new SqlParameter(name, windings[i]));
+            }
+            return ($" AND {column} IN ({string.Join(", ", paramNames)})", parameters);
+        }
+
         public async Task<IEnumerable<WindingResistanceReportDto>> GetWindingResistanceReportAsync(int mainId, string srNo)
         {
             try
@@ -902,30 +925,39 @@ namespace Transformer.Infrastructure.Repositories
             catch (Exception ex) { _logger.LogError("GetTrt3DataSet8Async failed", ex); throw; }
         }
 
-        public async Task<IEnumerable<ResistCurveDs1Dto>> GetResistCurveDs1Async(string srNo, string phase)
+        public async Task<IEnumerable<ResistCurveDs1Dto>> GetResistCurveDs1Async(string srNo, string phase, List<string>? windings = null)
         {
             try
             {
-                const string sql = @"
+                var (windingClause, windingParams) = BuildWindingFilter("coolc", windings);
+
+                string sql = @"
                     SELECT coolc,
                            image,
                            'KVA' AS RatingUnit
                     FROM   Trt_image
-                    WHERE  trsrno = @srno AND phase = @phase";
+                    WHERE  trsrno = @srno AND phase = @phase" + windingClause;
 
-                return await (await Db()).SqlQueryRaw<ResistCurveDs1Dto>(sql,
-                        new SqlParameter("@srno", srNo),
-                        new SqlParameter("@phase", phase))
+                var parameters = new List<SqlParameter>
+                {
+                    new SqlParameter("@srno", srNo),
+                    new SqlParameter("@phase", phase),
+                };
+                parameters.AddRange(windingParams);
+
+                return await (await Db()).SqlQueryRaw<ResistCurveDs1Dto>(sql, parameters.ToArray())
                     .ToListAsync();
             }
             catch (Exception ex) { _logger.LogError("GetResistCurveDs1Async failed", ex); throw; }
         }
 
-        public async Task<IEnumerable<ResistCurveDs5Dto>> GetResistCurveDs5Async(int mainId, string srNo, string phase, string llKey)
+        public async Task<IEnumerable<ResistCurveDs5Dto>> GetResistCurveDs5Async(int mainId, string srNo, string phase, string llKey, List<string>? windings = null)
         {
             try
             {
-                const string sql = @"
+                var (windingClause, windingParams) = BuildWindingFilter("c.coolc", windings);
+
+                string sql = @"
                     SELECT c.sec       AS mva,
                            c.res       AS vector,
                            c.ex_res    AS cooling,
@@ -948,14 +980,19 @@ namespace Transformer.Infrastructure.Repositories
                     WHERE  c.MainId  = @mainid
                       AND  c.phase   = @phase
                       AND  c.trsrno  = @srno
-                      AND  c.ll_key  = @llkey
+                      AND  c.ll_key  = @llkey" + windingClause + @"
                     ORDER BY CAST(c.sec AS int)";
 
-                return await (await Db()).SqlQueryRaw<ResistCurveDs5Dto>(sql,
-                        new SqlParameter("@mainid", mainId),
-                        new SqlParameter("@srno", srNo),
-                        new SqlParameter("@phase", phase),
-                        new SqlParameter("@llkey", llKey))
+                var parameters = new List<SqlParameter>
+                {
+                    new SqlParameter("@mainid", mainId),
+                    new SqlParameter("@srno", srNo),
+                    new SqlParameter("@phase", phase),
+                    new SqlParameter("@llkey", llKey),
+                };
+                parameters.AddRange(windingParams);
+
+                return await (await Db()).SqlQueryRaw<ResistCurveDs5Dto>(sql, parameters.ToArray())
                     .ToListAsync();
             }
             catch (Exception ex) { _logger.LogError("GetResistCurveDs5Async failed", ex); throw; }

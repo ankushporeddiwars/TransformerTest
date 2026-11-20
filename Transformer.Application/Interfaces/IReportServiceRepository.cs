@@ -45,8 +45,11 @@ namespace Transformer.Applications.Interfaces
         Task<IEnumerable<Trt3DataSet8Dto>>  GetTrt3DataSet8Async(int mainId);
 
         // resistcurveHeader report datasets
-        Task<IEnumerable<ResistCurveDs1Dto>>  GetResistCurveDs1Async(string srNo, string phase);
-        Task<IEnumerable<ResistCurveDs5Dto>>  GetResistCurveDs5Async(int mainId, string srNo, string phase, string llKey);
+        // windings: optional winding filter (e.g. ["HV"], ["LV"], or ["HV","LV"] for a
+        // combined cmbWinding selection like "HV/LV"). Null/empty = no filter (all windings),
+        // which keeps existing callers that don't have a winding selector unaffected.
+        Task<IEnumerable<ResistCurveDs1Dto>>  GetResistCurveDs1Async(string srNo, string phase, List<string>? windings = null);
+        Task<IEnumerable<ResistCurveDs5Dto>>  GetResistCurveDs5Async(int mainId, string srNo, string phase, string llKey, List<string>? windings = null);
         Task<IEnumerable<ResistCurveDs10Dto>> GetResistCurveDs10Async(int mainId);
 
         // trt_detHeader report datasets

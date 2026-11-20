@@ -9270,9 +9270,20 @@ namespace Transformer
                 string phase = cmbPhase.Text.Trim();
                 string llKey = cmbKey.Text.Trim();
 
-                var ds1Task = _reportDataService.GetResistCurveDs1Async(srNo, phase);
+                // Filter the printed cool-curve/image data to the winding(s) currently
+                // selected in cmbWinding: "HV" -> HV only, "LV" -> LV only, a combined
+                // "HV/LV" selection -> both (same split used when saving trt_cool_curve
+                // rows, since a combined selection is stored as separate per-winding rows).
+                string windingSel = cmbWinding.Text.Trim();
+                List<string>? windingFilter = string.IsNullOrWhiteSpace(windingSel)
+                    ? null
+                    : (windingSel.Contains("/")
+                        ? windingSel.Split('/').Select(w => w.Trim()).ToList()
+                        : new List<string> { windingSel });
+
+                var ds1Task = _reportDataService.GetResistCurveDs1Async(srNo, phase, windingFilter);
                 var ds3Task = _reportDataService.GetTATReportDataSet3Async();
-                var ds5Task = _reportDataService.GetResistCurveDs5Async(mainId, srNo, phase, llKey);
+                var ds5Task = _reportDataService.GetResistCurveDs5Async(mainId, srNo, phase, llKey, windingFilter);
                 var ds10Task = _reportDataService.GetResistCurveDs10Async(mainId);
 
                 await Task.WhenAll(ds1Task, ds3Task, ds5Task, ds10Task);

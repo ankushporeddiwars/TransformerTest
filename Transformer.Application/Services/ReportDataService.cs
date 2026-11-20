@@ -226,15 +226,15 @@ namespace Transformer.Applications.Services
             catch (Exception ex) { _logger.LogError($"ReportDataService: GetTrt3DataSet8Async failed for MainId={mainId}", ex); throw; }
         }
 
-        public async Task<IEnumerable<ResistCurveDs1Dto>> GetResistCurveDs1Async(string srNo, string phase)
+        public async Task<IEnumerable<ResistCurveDs1Dto>> GetResistCurveDs1Async(string srNo, string phase, List<string>? windings = null)
         {
-            try { return await _repository.GetResistCurveDs1Async(srNo, phase); }
+            try { return await _repository.GetResistCurveDs1Async(srNo, phase, windings); }
             catch (Exception ex) { _logger.LogError($"ReportDataService: GetResistCurveDs1Async failed for SrNo={srNo}, Phase={phase}", ex); throw; }
         }
 
-        public async Task<IEnumerable<ResistCurveDs5Dto>> GetResistCurveDs5Async(int mainId, string srNo, string phase, string llKey)
+        public async Task<IEnumerable<ResistCurveDs5Dto>> GetResistCurveDs5Async(int mainId, string srNo, string phase, string llKey, List<string>? windings = null)
         {
-            try { return await _repository.GetResistCurveDs5Async(mainId, srNo, phase, llKey); }
+            try { return await _repository.GetResistCurveDs5Async(mainId, srNo, phase, llKey, windings); }
             catch (Exception ex) { _logger.LogError($"ReportDataService: GetResistCurveDs5Async failed for MainId={mainId}, SrNo={srNo}", ex); throw; }
         }
 
