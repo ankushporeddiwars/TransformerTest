@@ -8750,7 +8750,8 @@ namespace Transformer
         {
             try
             {
-                if (IT.ElapsedSeconds >= 59)
+                // End the test when either our clock (from START) or the meter's reported time reaches 59 s.
+                if (IT.ElapsedSeconds >= 59 || (_irClock.IsRunning && _irClock.ElapsedMilliseconds + _irOffsetMs >= 59000))
                 {
                     timer3.Stop();
                     _irClock.Stop();
@@ -8798,14 +8799,15 @@ namespace Transformer
                     //if (dgvInsulationResistance.Rows.Count > dgvindex1 && dgvInsulationResistance.CurrentCell != null)
                     //    dgvInsulationResistance.Rows[dgvindex1].Cells[dgvInsulationResistance.CurrentCell.ColumnIndex].Value = Volt1;
 
-                    // Countdown runs from our clock (started at START). When the meter reports a NEW time
-                    // that differs from ours by more than 1 s, re-sync our clock to the meter.
+                    // Countdown runs from our clock (started at START). The meter time we read can lag
+                    // (buffered serial lines), so only ever move our clock FORWARD to the meter, never back.
                     if (IT.ElapsedSeconds > 0 && IT.ElapsedSeconds != _irLastMeterSec)
                     {
                         _irLastMeterSec = IT.ElapsedSeconds;
                         long meterMs = IT.ElapsedSeconds * 1000L;
-                        if (Math.Abs(meterMs - (_irClock.ElapsedMilliseconds + _irOffsetMs)) > 1000)
+                        if (meterMs - (_irClock.ElapsedMilliseconds + _irOffsetMs) > 1000)
                             _irOffsetMs = meterMs - _irClock.ElapsedMilliseconds;
+                        _logger.LogInfo($"IR: meter t={IT.ElapsedSeconds}s, software t={(_irClock.ElapsedMilliseconds + _irOffsetMs) / 1000.0:0.0}s");
                     }
                     long elapsedMs = _irClock.ElapsedMilliseconds + _irOffsetMs;
                     int remaining = (int)Math.Max(0, 59 - elapsedMs / 1000);
