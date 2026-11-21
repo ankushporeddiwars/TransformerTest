@@ -425,11 +425,11 @@ namespace Transformer
         {
             lblTime.Visible = true;
 
-            if (tcount >= 10)   // keep "Discharging ..." on screen ~10 s
+            if (tcount >= 12)   // keep "Discharging ..." on screen ~12 s from when it appears
             {
                 //lblTime.Text = "Discharging ...";
                 //lblTime.Visible = false;
-                await HideLvStatusAsync(0);
+                if (_lblDischarging != null) _lblDischarging.Visible = false;
                 timerDischarge.Stop();
                 tcount = 0;
             }
@@ -1321,7 +1321,33 @@ namespace Transformer
         }
 
         // Save Methods
-        private void ShowLvStatus(string text, Color backColor, bool abovePanel1 = false)
+        // Dedicated "Discharging ..." banner — orange, centred on the form.
+        private Label? _lblDischarging;
+        private void ShowDischarging()
+        {
+            if (_lblDischarging == null)
+            {
+                _lblDischarging = new Label
+                {
+                    AutoSize = false,
+                    Size = new Size(280, 50),
+                    Font = new Font("Segoe UI", 14F, FontStyle.Bold),
+                    TextAlign = ContentAlignment.MiddleCenter,
+                    ForeColor = Color.White,
+                    BackColor = Color.FromArgb(249, 115, 22),   // orange
+                    Text = "Discharging ...",
+                    Visible = false
+                };
+                this.Controls.Add(_lblDischarging);
+            }
+            _lblDischarging.Location = new Point(
+                (ClientSize.Width - _lblDischarging.Width) / 2,
+                (ClientSize.Height - _lblDischarging.Height) / 2);
+            _lblDischarging.Visible = true;
+            _lblDischarging.BringToFront();
+        }
+
+        private void ShowLvStatus(string text, Color backColor)
         {
             if (_lblLvStatus == null)
             {
@@ -1341,9 +1367,7 @@ namespace Transformer
             int centerX = (Math.Min(panel1.Left, panel2.Left) + Math.Max(panel1.Right, panel2.Right)) / 2;
             _lblLvStatus.Location = new Point(
                 centerX - _lblLvStatus.Width / 2,
-                abovePanel1
-                    ? Math.Max(0, panel1.Top - _lblLvStatus.Height - 2)   // just above panel1
-                    : gapCenterY - _lblLvStatus.Height / 2);
+                gapCenterY - _lblLvStatus.Height / 2);
 
             _lblLvStatus.Text = text;
             _lblLvStatus.BackColor = backColor;
@@ -8781,7 +8805,7 @@ namespace Transformer
                     await SaveInsulationTestAsync();     // shows "Data Saving…/Saved" on the same label, then hides it
                     // Show "Discharging ..." AFTER the save so the save messages don't overwrite it;
                     // TimerDischarge_Tick hides it after ~10 s.
-                    ShowLvStatus("Discharging ...", Color.FromArgb(34, 197, 94), abovePanel1: true);
+                    ShowDischarging();
                     //lblTime.Visible = true;
                     //lblTime.BringToFront();
                     //lblTime.Text = "Discharging ...";
