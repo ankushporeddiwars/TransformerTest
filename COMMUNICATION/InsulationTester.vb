@@ -39,94 +39,18 @@ Public Class InsulationTester
         End Set
     End Property
 
-    ' Serial receive buffer: holds an incomplete trailing line between ticks.
-    Private _rxBuf As String = ""
-    ''' <summary>Last complete line received from the meter (for logging/diagnostics).</summary>
-    Public LastRawLine As String = ""
-    ''' <summary>True if the last ReadAndParse() call processed a new meter line.</summary>
-    Public HasNewLine As Boolean = False
-    ''' <summary>True once at least one meter line with a valid elapsed time has been parsed.</summary>
-    Public HasTime As Boolean = False
-
-    ''' <summary>Clears any buffered/old meter data. Call when a new test starts.</summary>
-    Public Sub ResetReadings()
-        Try
-            If MSComm1.IsOpen Then MSComm1.DiscardInBuffer()
-        Catch
-        End Try
-        _rxBuf = ""
-        LastRawLine = ""
-        HasNewLine = False
-        HasTime = False
-        ElapsedSeconds = 0
-    End Sub
-
     ''' <summary>
-    ''' Called by the C# form timer each tick. Non-blocking: reads everything the meter has
-    ''' sent since the last tick and parses only the NEWEST complete line, so the screen never
-    ''' falls behind the meter (previously one line per tick → backlog built up in the buffer).
+    ''' Called by the C# form timer each tick to read one line from the meter,
+    ''' parse the resistance value and unit, and store in InsVolt / IUnit.
     ''' </summary>
     Public Sub ReadAndParse()
-        HasNewLine = False
         Try
-            If MSComm1.BytesToRead = 0 Then Exit Sub
-            _rxBuf &= MSComm1.ReadExisting()
-
-            Dim parts() As String = _rxBuf.Split(New String() {vbCrLf, vbLf, vbCr}, StringSplitOptions.None)
-            _rxBuf = parts(parts.Length - 1)   ' last part has no line ending yet — keep for next tick
-
-            ' Newest complete line that looks like a reading (has a unit marker "#"); else newest non-empty.
-            Dim line As String = ""
-            For i As Integer = parts.Length - 2 To 0 Step -1
-                If parts(i).Contains("#") Then line = parts(i) : Exit For
-            Next
-            If line = "" Then
-                For i As Integer = parts.Length - 2 To 0 Step -1
-                    If parts(i).Trim().Length > 0 Then line = parts(i) : Exit For
-                Next
-            End If
-            If line = "" Then Exit Sub
-
-            ParseLine(line)
-            LastRawLine = line
-            HasNewLine = True
-        Catch
-        End Try
-    End Sub
-
-    ''' <summary>
-    ''' Parses elapsed time from a meter line as TOTAL seconds ("ss", "mm:ss" or "h:mm:ss").
-    ''' Previously only the part after the first ":" was used, so "01:00" became 0.
-    ''' </summary>
-    Private Function TryParseElapsed(ByVal line As String, ByRef totalSeconds As Integer) As Boolean
-        Dim candidates As New List(Of String)
-        Dim fields() As String = line.Split(";"c)
-        If fields.Length > 2 Then candidates.Add(fields(2))   ' original position of the time field
-        candidates.Add(line)                                  ' fallback: search whole line
-
-        For Each c As String In candidates
-            Dim m As System.Text.RegularExpressions.Match =
-                System.Text.RegularExpressions.Regex.Match(c, "(\d+):(\d{1,2})(?::(\d{1,2}))?")
-            If m.Success Then
-                If m.Groups(3).Success Then
-                    totalSeconds = CInt(m.Groups(1).Value) * 3600 + CInt(m.Groups(2).Value) * 60 + CInt(m.Groups(3).Value)
-                Else
-                    totalSeconds = CInt(m.Groups(1).Value) * 60 + CInt(m.Groups(2).Value)
-                End If
-                Return True
-            End If
-        Next
-        Return False
-    End Function
-
-    Private Sub ParseLine(ByVal line As String)
-        Try
-            MT_metrelstring = line
-            Dim secs As Integer
-            If TryParseElapsed(MT_metrelstring, secs) Then
-                ElapsedSeconds = secs
-                HasTime = True
-            End If
+            MT_metrelstring = MSComm1.ReadLine()
+            Try
+                Dim timeStr As String = MT_metrelstring.Split(";")(2)
+                ElapsedSeconds = Integer.Parse(timeStr.Split(":")(1))
+            Catch
+            End Try
             buff1 = MT_metrelstring.Split(" ")(0)
             Volt1 = Val(buff1)
             If MT_metrelstring.Contains(" T#") Then
@@ -155,7 +79,6 @@ Public Class InsulationTester
     Public Sub senddata(ByVal msg As String, Optional ByVal par1 As String = "")
         Try
             If msg = "START" Then
-                ResetReadings()   ' drop any old lines from a previous test before starting
                 MSComm1.Write("~RUN;CUSTOM;" & par1 & vbCrLf)
             ElseIf msg = "READDATA" Then
                 Threading.Thread.Sleep(2000)   ' wait for meter to finish configuring after START command

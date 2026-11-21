@@ -8741,54 +8741,19 @@ namespace Transformer
             ApplyLVCheckboxPanelState();
             ApplyHVCheckboxPanelState();
         }
-        // IR test timing — the meter's own elapsed time is the master clock.
-        private const int IrTestSeconds = 59;                                   // stop point (meter seconds)
-        private readonly System.Diagnostics.Stopwatch _irClock = new System.Diagnostics.Stopwatch();                  // started at START; used until first meter time arrives
-        private readonly System.Diagnostics.Stopwatch _irSinceMeterLine = new System.Diagnostics.Stopwatch();         // ms since last meter time, for smooth display
-        private int _irLastMeterSeconds = -1;
-        private bool _irStreaming;                                              // true once PRINT_RESULTS ON has been sent
-
-        private void UpdateIrStopwatchDisplay()
-        {
-            // Elapsed = meter seconds + local ms since that line (capped below the next second),
-            // or the local clock from START until the meter has sent its first time.
-            double elapsedMs = IT != null && IT.HasTime
-                ? IT.ElapsedSeconds * 1000.0 + Math.Min(_irSinceMeterLine.ElapsedMilliseconds, 999)
-                : _irClock.ElapsedMilliseconds;
-            var remaining = TimeSpan.FromMilliseconds(Math.Max(0, IrTestSeconds * 1000.0 - elapsedMs));
-            _stopWatchIR.Text = $"{(int)remaining.TotalMinutes:D2}:{remaining.Seconds:D2}:{remaining.Milliseconds:D3}";
-        }
+        // IR countdown: our own clock, started right after START, re-synced to the meter's time.
+        private readonly System.Diagnostics.Stopwatch _irClock = new System.Diagnostics.Stopwatch();
+        private long _irOffsetMs;          // correction applied when the meter's time differs from ours
+        private int _irLastMeterSec = -1;  // last meter time we synced to
 
         private void Timer3_Tick(object sender, EventArgs e)
         {
             try
             {
-                if (IT == null) { timer3.Stop(); return; }
-
-                // Until PRINT_RESULTS is on the meter sends nothing — just run the countdown from START.
-                if (!_irStreaming)
+                if (IT.ElapsedSeconds >= 59)
                 {
-                    UpdateIrStopwatchDisplay();
-                    return;
-                }
-
-                IT.ReadAndParse();   // non-blocking; parses only the newest meter line
-                if (IT.HasNewLine)
-                {
-                    _logger.LogInfo($"IR: raw='{IT.LastRawLine}' unit={IT.IUnit} MΩ={IT.InsVolt} t={IT.ElapsedSeconds}s");
-                    if (IT.HasTime && IT.ElapsedSeconds != _irLastMeterSeconds)
-                    {
-                        _irLastMeterSeconds = IT.ElapsedSeconds;
-                        _irSinceMeterLine.Restart();
-                    }
-                }
-
-                if (IT.HasTime && IT.ElapsedSeconds >= IrTestSeconds)
-                {
-                    _irStreaming = false;
-                    _irClock.Stop();
-                    _irSinceMeterLine.Stop();
                     timer3.Stop();
+                    _irClock.Stop();
                     lblmsg3.Visible = false;
                     _stopWatchIR.Text = "00:00:000";
                     _stopWatchIR.Visible = false;
@@ -8820,19 +8785,31 @@ namespace Transformer
                 }
                 else
                 {
-                    if (IT.HasNewLine)
+                    IT.ReadAndParse();
+                    // IT.InsVolt is already converted to MΩ inside ReadAndParse(); always show MΩ.
+                    Volt1 = IT.InsVolt;
+                    _iunit = "MegaOhms";
+                    label33.Text = "Insulation Resistance (MΩ)";
+
+                    if (dgvInsulationResistance.Rows.Count > dgvindex1 && dgvInsulationResistance.CurrentCell != null)
+                        dgvInsulationResistance.Rows[dgvindex1].Cells[dgvInsulationResistance.CurrentCell.ColumnIndex].Value = Volt1;
+
+                    //Volt1 = IT.InsVolt;
+                    //if (dgvInsulationResistance.Rows.Count > dgvindex1 && dgvInsulationResistance.CurrentCell != null)
+                    //    dgvInsulationResistance.Rows[dgvindex1].Cells[dgvInsulationResistance.CurrentCell.ColumnIndex].Value = Volt1;
+
+                    // Countdown runs from our clock (started at START). When the meter reports a NEW time
+                    // that differs from ours by more than 1 s, re-sync our clock to the meter.
+                    if (IT.ElapsedSeconds > 0 && IT.ElapsedSeconds != _irLastMeterSec)
                     {
-                        // IT.InsVolt is already converted to MΩ inside ReadAndParse(); always show MΩ.
-                        Volt1 = IT.InsVolt;
-                        _iunit = "MegaOhms";
-                        label33.Text = "Insulation Resistance (MΩ)";
-
-                        if (dgvInsulationResistance.Rows.Count > dgvindex1 && dgvInsulationResistance.CurrentCell != null)
-                            dgvInsulationResistance.Rows[dgvindex1].Cells[dgvInsulationResistance.CurrentCell.ColumnIndex].Value = Volt1;
+                        _irLastMeterSec = IT.ElapsedSeconds;
+                        long meterMs = IT.ElapsedSeconds * 1000L;
+                        if (Math.Abs(meterMs - (_irClock.ElapsedMilliseconds + _irOffsetMs)) > 1000)
+                            _irOffsetMs = meterMs - _irClock.ElapsedMilliseconds;
                     }
-
-                    // Countdown follows the meter's own elapsed time (smoothed between meter lines)
-                    UpdateIrStopwatchDisplay();
+                    long elapsedMs = _irClock.ElapsedMilliseconds + _irOffsetMs;
+                    int remaining = (int)Math.Max(0, 59 - elapsedMs / 1000);
+                    _stopWatchIR.Text = $"00:{remaining:D2}:000";
                 }
 
             }
@@ -8910,11 +8887,16 @@ namespace Transformer
                             }
 
                         }
-                        // The meter's timer starts at START — start our countdown at the same moment.
-                        _irLastMeterSeconds = -1;
-                        _irSinceMeterLine.Reset();
+                        // Meter's timer starts at START — start our countdown clock at the same moment.
+                        _irOffsetMs = 0;
+                        _irLastMeterSec = -1;
                         _irClock.Restart();
-                        _irStreaming = false;
+
+                        Thread.Sleep(2000);  // meter needs ~2s after START to configure test before accepting PRINT_RESULTS
+                        IT.senddata("READDATA");  // internally: 2s before write + 3s after write (matches VB timing)
+                        timer3.Start();
+                        lblmsg3.Visible = true;
+                        lblmsg3.BringToFront();
 
                         // Add stopwatch to LV panel centred (first time only)
                         if (_stopWatchIR.Parent == null)
@@ -8923,33 +8905,17 @@ namespace Transformer
                             _stopWatchIR.Location = new Point(
                                 (pnlLvTests.Width - 160) / 2,
                                 (pnlLvTests.Height - 50) / 2);
+                            _stopWatchIR.Text = "00:59:000";
                             _stopWatchIR.Visible = false;
                             pnlLvTests.Controls.Add(_stopWatchIR);
                         }
-                        _stopWatchIR.Text = $"00:{IrTestSeconds:D2}:000";
+                        _stopWatchIR.Text = "00:59:000";
                         _stopWatchIR.Visible = true;
                         _stopWatchIR.BringToFront();
-                        lblmsg3.Visible = true;
-                        lblmsg3.BringToFront();
-                        timer3.Interval = 200;   // smooth display; ReadAndParse is non-blocking now
-                        timer3.Start();          // countdown runs from START; meter readings start after READDATA
+                        // Display is driven by IT.ElapsedSeconds in Timer3_Tick — no internal timer
 
                         if (!backgroundWorker1.IsBusy)
                             backgroundWorker1.RunWorkerAsync();
-
-                        // Non-blocking waits so the UI (and countdown) keep running during meter setup.
-                        btnAquireIR.Enabled = false;
-                        try
-                        {
-                            await Task.Delay(2000);  // meter needs ~2s after START to configure test before accepting PRINT_RESULTS
-                            var itRef = IT;
-                            await Task.Run(() => itRef.senddata("READDATA"));  // internally: 2s before write + 3s after write
-                        }
-                        finally
-                        {
-                            btnAquireIR.Enabled = true;
-                        }
-                        _irStreaming = true;     // Timer3_Tick now reads meter lines and syncs to meter time
                     }
                 }
                 catch (Exception ex)
@@ -8959,13 +8925,6 @@ namespace Transformer
             }
             else
             {
-                // Manual "Log": stop the countdown/reading timer
-                timer3.Stop();
-                _irStreaming = false;
-                _irClock.Stop();
-                _irSinceMeterLine.Stop();
-                _stopWatchIR.Visible = false;
-
                 if (IT != null)
                 {
                     insulationcomplted = true;
