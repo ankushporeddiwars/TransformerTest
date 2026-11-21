@@ -8756,28 +8756,15 @@ namespace Transformer
                     Thread.Sleep(500);
                     IT.senddata("READOFF");
 
+                    // IT.InsVolt is already converted to MΩ inside InsulationTester.ReadAndParse()
+                    // (T#: ×1,000,000  G#: ×1,000  M#: as-is  K#: ÷1,000). Always display/save in MΩ.
                     Volt1 = IT.InsVolt;
-                    _iunit = IT.IUnit ?? "GigaOhms";
-                    label33.Text = "Insulation Resistance (" + _iunit switch
-                    {
-                        "TeraOhms" => "TΩ",
-                        "GigaOhms" => "GΩ",
-                        "MegaOhms" => "MΩ",
-                        "KiloOhms" => "kΩ",
-                        _ => "MΩ"
-                    } + ")";
+                    _iunit = "MegaOhms";
+                    label33.Text = "Insulation Resistance (MΩ)";
                     IT.Close();
 
-                    // InsVolt is always normalised to MΩ; convert back to the displayed unit
-                    double displayValue = _iunit switch
-                    {
-                        "TeraOhms" => Volt1 / 1_000_000,
-                        "GigaOhms" => Volt1 / 1_000,
-                        "KiloOhms" => Volt1 * 1_000,
-                        _ => Volt1          // MegaOhms — already in MΩ
-                    };
                     if (dgvInsulationResistance.Rows.Count > dgvindex1 && dgvInsulationResistance.CurrentCell != null)
-                        dgvInsulationResistance.Rows[dgvindex1].Cells[dgvInsulationResistance.CurrentCell.ColumnIndex].Value = displayValue;
+                        dgvInsulationResistance.Rows[dgvindex1].Cells[dgvInsulationResistance.CurrentCell.ColumnIndex].Value = Volt1;
 
                     insulationcomplted = true;
                     ShowLvStatus("Discharging ...", Color.FromArgb(34, 197, 94));
@@ -8793,26 +8780,13 @@ namespace Transformer
                 else
                 {
                     IT.ReadAndParse();
-                    _iunit = IT.IUnit ?? "GigaOhms";
-                    label33.Text = "Insulation Resistance (" + _iunit switch
-                    {
-                        "TeraOhms" => "TΩ",
-                        "GigaOhms" => "GΩ",
-                        "MegaOhms" => "MΩ",
-                        "KiloOhms" => "kΩ",
-                        _ => "MΩ"
-                    } + ")";
+                    // IT.InsVolt is already converted to MΩ inside ReadAndParse(); always show MΩ.
                     Volt1 = IT.InsVolt;
-                    double displayValue = _iunit switch
-                    {
-                        "TeraOhms" => Volt1 / 1_000_000,
-                        "GigaOhms" => Volt1 / 1_000,
-                        "KiloOhms" => Volt1 * 1_000,
-                        _ => Volt1          // MegaOhms — already in MΩ
-                    };
+                    _iunit = "MegaOhms";
+                    label33.Text = "Insulation Resistance (MΩ)";
 
                     if (dgvInsulationResistance.Rows.Count > dgvindex1 && dgvInsulationResistance.CurrentCell != null)
-                        dgvInsulationResistance.Rows[dgvindex1].Cells[dgvInsulationResistance.CurrentCell.ColumnIndex].Value = displayValue;
+                        dgvInsulationResistance.Rows[dgvindex1].Cells[dgvInsulationResistance.CurrentCell.ColumnIndex].Value = Volt1;
 
                     //Volt1 = IT.InsVolt;
                     //if (dgvInsulationResistance.Rows.Count > dgvindex1 && dgvInsulationResistance.CurrentCell != null)
