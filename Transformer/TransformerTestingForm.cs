@@ -425,11 +425,11 @@ namespace Transformer
         {
             lblTime.Visible = true;
 
-            if (tcount >= 15)
+            if (tcount >= 10)   // keep "Discharging ..." on screen ~10 s
             {
                 //lblTime.Text = "Discharging ...";
                 //lblTime.Visible = false;
-                await HideLvStatusAsync();
+                await HideLvStatusAsync(0);
                 timerDischarge.Stop();
                 tcount = 0;
             }
@@ -1186,6 +1186,7 @@ namespace Transformer
             dgvInsulationResistance.AllowUserToAddRows = false;
             dgvInsulationResistance.Columns[0].Width = label34.Width - padding;
             dgvInsulationResistance.Columns[1].Width = LblLV_E_Volt.Width;
+            dgvInsulationResistance.Columns[1].DefaultCellStyle.Format = "0.##";   // HV/E: no trailing ".00" (e.g. 5600.00 → 5600, 0.5 stays 0.5)
             dgvInsulationResistance.Columns[2].Width = LblLV_E_Volt.Width;
             dgvInsulationResistance.Columns[3].Width = label42.Width;
             dgvInsulationResistance.ScrollBars = ScrollBars.None;
@@ -1320,7 +1321,7 @@ namespace Transformer
         }
 
         // Save Methods
-        private void ShowLvStatus(string text, Color backColor)
+        private void ShowLvStatus(string text, Color backColor, bool abovePanel1 = false)
         {
             if (_lblLvStatus == null)
             {
@@ -1340,7 +1341,9 @@ namespace Transformer
             int centerX = (Math.Min(panel1.Left, panel2.Left) + Math.Max(panel1.Right, panel2.Right)) / 2;
             _lblLvStatus.Location = new Point(
                 centerX - _lblLvStatus.Width / 2,
-                gapCenterY - _lblLvStatus.Height / 2);
+                abovePanel1
+                    ? Math.Max(0, panel1.Top - _lblLvStatus.Height - 2)   // just above panel1
+                    : gapCenterY - _lblLvStatus.Height / 2);
 
             _lblLvStatus.Text = text;
             _lblLvStatus.BackColor = backColor;
@@ -8746,7 +8749,7 @@ namespace Transformer
         private long _irOffsetMs;          // correction applied when the meter's time differs from ours
         private int _irLastMeterSec = -1;  // last meter time we synced to
 
-        private void Timer3_Tick(object sender, EventArgs e)
+        private async void Timer3_Tick(object sender, EventArgs e)
         {
             try
             {
@@ -8774,14 +8777,16 @@ namespace Transformer
                         dgvInsulationResistance.Rows[dgvindex1].Cells[dgvInsulationResistance.CurrentCell.ColumnIndex].Value = Volt1;
 
                     insulationcomplted = true;
-                    ShowLvStatus("Discharging ...", Color.FromArgb(34, 197, 94));
-                    System.Threading.Thread.Sleep(2000);
-                    SaveInsulationTestAsync();
+                    btnAquireIR.Text = "Aquire";
+                    await SaveInsulationTestAsync();     // shows "Data Saving…/Saved" on the same label, then hides it
+                    // Show "Discharging ..." AFTER the save so the save messages don't overwrite it;
+                    // TimerDischarge_Tick hides it after ~10 s.
+                    ShowLvStatus("Discharging ...", Color.FromArgb(34, 197, 94), abovePanel1: true);
                     //lblTime.Visible = true;
                     //lblTime.BringToFront();
                     //lblTime.Text = "Discharging ...";
+                    tcount = 0;
                     timerDischarge.Start();
-                    btnAquireIR.Text = "Aquire";
                     //backgroundWorker1.CancelAsync();
                 }
                 else
@@ -8911,7 +8916,7 @@ namespace Transformer
                             _stopWatchIR.Visible = false;
                             pnlLvTests.Controls.Add(_stopWatchIR);
                         }
-                        _stopWatchIR.Text = "00:59:000";
+                        _stopWatchIR.Text = $"00:{Math.Max(0, 59 - (int)(_irClock.ElapsedMilliseconds / 1000)):D2}:000";  // show real remaining time (clock started at START), not 59
                         _stopWatchIR.Visible = true;
                         _stopWatchIR.BringToFront();
                         // Display is driven by IT.ElapsedSeconds in Timer3_Tick — no internal timer
