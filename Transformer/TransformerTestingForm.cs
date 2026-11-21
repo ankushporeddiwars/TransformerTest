@@ -1330,16 +1330,18 @@ namespace Transformer
                 _lblDischarging = new Label
                 {
                     AutoSize = false,
-                    Size = new Size(280, 50),
-                    Font = new Font("Segoe UI", 14F, FontStyle.Bold),
+                    Size = new Size(360, 70),
                     TextAlign = ContentAlignment.MiddleCenter,
-                    ForeColor = Color.White,
-                    BackColor = Color.FromArgb(249, 115, 22),   // orange
                     Text = "Discharging ...",
                     Visible = false
                 };
                 this.Controls.Add(_lblDischarging);
             }
+            // Set AFTER adding to the form (and on every show): MaterialSkin re-themes labels added
+            // directly to a MaterialForm, which overwrote the orange background / white text.
+            _lblDischarging.BackColor = Color.FromArgb(249, 115, 22);   // orange
+            _lblDischarging.ForeColor = Color.White;
+            _lblDischarging.Font = new Font("Segoe UI", 20F, FontStyle.Bold);
             _lblDischarging.Location = new Point(
                 (ClientSize.Width - _lblDischarging.Width) / 2,
                 (ClientSize.Height - _lblDischarging.Height) / 2);
