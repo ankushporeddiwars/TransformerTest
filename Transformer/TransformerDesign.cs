@@ -15,6 +15,15 @@ namespace Transformer
         private bool isFormLoaded = false;
         private Button _hEdit;
         private MaterialSkin.Controls.MaterialButton _mbEdit;
+
+        // Template-name intelligent search (mirrors txtManufacturer in TransformerTestingForm)
+        private List<Dropdown> _allTemplates = new();
+        private Panel pnlTemplateSuggest;
+        private ListBox lstTemplateSuggest;
+        private ManufacturerOutsideClickFilter? _templateOutsideFilter;
+        private int _templateHoverIndex = -1;
+        private bool _suppressTemplateSearch;
+
         public TransformerDesign(DesignTemplate designDataService, MasterDataService masterDataService, ILogger logger)
         {
             InitializeComponent();
@@ -33,6 +42,8 @@ namespace Transformer
             SetupMaterialDesign();
             isFormLoaded = false;
             await LoadDefaultValues();
+            InitializeTemplateAutocomplete();
+            await LoadTemplatesAsync();
             isFormLoaded = true;
             await ApplyVectorConnectionsAsync();
         }
@@ -499,7 +510,9 @@ namespace Transformer
                     // Section 2
                     cmbTransformerType.SelectedValue = designData.Type;
                     cmbRefStandard.SelectedValue = designData.ReferenceStandard;
+                    _suppressTemplateSearch = true;
                     txtTemplateName.Text = designData.TemplateName;
+                    _suppressTemplateSearch = false;
                     txtJobRating.Text = designData.Rating.ToString();
                     cmbStarRating.Text = designData.StarRating ?? "";
                     cmbFrequency.SelectedValue = (int)designData.Frequency;
@@ -754,6 +767,8 @@ namespace Transformer
                     _currentDesignId = result.DesignId;
                     MessageBox.Show("Design saved successfully!", "Success", MessageBoxButtons.OK, MessageBoxIcon.Information);
                 }
+                // Refresh the suggestion list so new/renamed templates show up
+                await LoadTemplatesAsync();
             }
             catch (Exception ex)
             {
@@ -772,6 +787,232 @@ namespace Transformer
         {
             this.Close();
         }
+
+        #region Template name intelligent search
+
+        private async Task LoadTemplatesAsync()
+        {
+            try
+            {
+                var data = await _designDataService.GetAllAsync();
+                _allTemplates = data
+                    .Where(t => t.Id != 0 && !string.IsNullOrWhiteSpace(t.Value))
+                    .ToList();
+            }
+            catch (Exception ex)
+            {
+                _logger.LogError("TransformerDesign: Error loading templates", ex);
+            }
+        }
+
+        private void InitializeTemplateAutocomplete()
+        {
+            lstTemplateSuggest = new ListBox
+            {
+                Visible = false,
+                BorderStyle = BorderStyle.FixedSingle,
+                Font = new Font("Segoe UI", 9F),
+                IntegralHeight = false,
+                DrawMode = DrawMode.OwnerDrawFixed,
+                ItemHeight = 22
+            };
+            lstTemplateSuggest.DrawItem += LstTemplateSuggest_DrawItem;
+            lstTemplateSuggest.MouseMove += (s, e) =>
+            {
+                int idx = lstTemplateSuggest.IndexFromPoint(e.Location);
+                if (idx != _templateHoverIndex)
+                {
+                    _templateHoverIndex = idx;
+                    lstTemplateSuggest.Invalidate();
+                }
+            };
+            lstTemplateSuggest.MouseLeave += (s, e) =>
+            {
+                if (_templateHoverIndex != -1)
+                {
+                    _templateHoverIndex = -1;
+                    lstTemplateSuggest.Invalidate();
+                }
+            };
+            lstTemplateSuggest.MouseDown += (s, e) =>
+            {
+                int index = lstTemplateSuggest.IndexFromPoint(e.Location);
+                if (index != ListBox.NoMatches && lstTemplateSuggest.Items[index] is Dropdown d)
+                    SelectTemplate(d);
+            };
+            lstTemplateSuggest.KeyDown += (s, e) =>
+            {
+                if (e.KeyCode == Keys.Enter && lstTemplateSuggest.SelectedItem is Dropdown d)
+                {
+                    SelectTemplate(d);
+                    e.Handled = true;
+                }
+                else if (e.KeyCode == Keys.Escape)
+                {
+                    HideTemplatePanel();
+                    txtTemplateName.Focus();
+                    e.Handled = true;
+                }
+            };
+
+            // Parented to the form so it can float over the panels below the textbox
+            pnlTemplateSuggest = new Panel { Visible = false, BorderStyle = BorderStyle.None, Padding = new Padding(0) };
+            pnlTemplateSuggest.Controls.Add(lstTemplateSuggest);
+            Controls.Add(pnlTemplateSuggest);
+            pnlTemplateSuggest.BringToFront();
+
+            txtTemplateName.TextChanged += TxtTemplateName_TextChanged;
+            txtTemplateName.KeyDown += TxtTemplateName_KeyDown;
+            txtTemplateName.Leave += (s, e) =>
+            {
+                // Delay so a ListBox click can register before we hide
+                Task.Delay(200).ContinueWith(_ =>
+                {
+                    if (IsDisposed || !IsHandleCreated) return;
+                    try
+                    {
+                        Invoke(() =>
+                        {
+                            if (!lstTemplateSuggest.Focused) HideTemplatePanel();
+                        });
+                    }
+                    catch (ObjectDisposedException) { }
+                    catch (InvalidOperationException) { }
+                });
+            };
+
+            // Hide if the scrollable area moves under the floating list
+            if (pnlSecond.Parent is ScrollableControl scroller)
+                scroller.Scroll += (s, e) => HideTemplatePanel();
+        }
+
+        private void TxtTemplateName_TextChanged(object? sender, EventArgs e)
+        {
+            if (_suppressTemplateSearch || !isFormLoaded || !txtTemplateName.Focused) return;
+
+            string search = txtTemplateName.Text.Trim();
+            if (string.IsNullOrEmpty(search) || _allTemplates.Count == 0)
+            {
+                HideTemplatePanel();
+                return;
+            }
+
+            var filtered = _allTemplates
+                .Where(t => t.Value.IndexOf(search, StringComparison.OrdinalIgnoreCase) >= 0)
+                .ToList();
+
+            if (filtered.Count == 0)
+            {
+                HideTemplatePanel();
+                return;
+            }
+
+            lstTemplateSuggest.DataSource = null;
+            lstTemplateSuggest.DataSource = filtered;
+            lstTemplateSuggest.DisplayMember = "Value";
+            lstTemplateSuggest.ValueMember = "Id";
+            lstTemplateSuggest.SelectedIndex = -1;
+
+            PositionAndShowTemplatePanel(filtered.Count);
+        }
+
+        private void TxtTemplateName_KeyDown(object? sender, KeyEventArgs e)
+        {
+            if (!lstTemplateSuggest.Visible) return;
+
+            if (e.KeyCode == Keys.Down)
+            {
+                lstTemplateSuggest.Focus();
+                if (lstTemplateSuggest.Items.Count > 0)
+                    lstTemplateSuggest.SelectedIndex = 0;
+                e.Handled = true;
+            }
+            else if (e.KeyCode == Keys.Escape)
+            {
+                HideTemplatePanel();
+                e.Handled = true;
+            }
+        }
+
+        private void PositionAndShowTemplatePanel(int itemCount)
+        {
+            Point formPos = PointToClient(txtTemplateName.PointToScreen(Point.Empty));
+
+            int dropHeight = Math.Min(itemCount * (lstTemplateSuggest.ItemHeight + 2) + 4, 200);
+            lstTemplateSuggest.Size = new Size(txtTemplateName.Width, dropHeight);
+            pnlTemplateSuggest.Size = lstTemplateSuggest.Size;
+            pnlTemplateSuggest.Location = new Point(formPos.X, formPos.Y + txtTemplateName.Height);
+            lstTemplateSuggest.Location = Point.Empty;
+
+            pnlTemplateSuggest.Visible = true;
+            lstTemplateSuggest.Visible = true;
+            pnlTemplateSuggest.BringToFront();
+
+            // Any click outside the textbox / list hides the list
+            if (_templateOutsideFilter == null)
+            {
+                _templateOutsideFilter = new ManufacturerOutsideClickFilter(
+                    hidePanel: HideTemplatePanel,
+                    inside: pt =>
+                        txtTemplateName.RectangleToScreen(txtTemplateName.ClientRectangle).Contains(pt) ||
+                        pnlTemplateSuggest.RectangleToScreen(pnlTemplateSuggest.ClientRectangle).Contains(pt));
+                Application.AddMessageFilter(_templateOutsideFilter);
+            }
+        }
+
+        private void HideTemplatePanel()
+        {
+            if (pnlTemplateSuggest == null) return;
+            pnlTemplateSuggest.Visible = false;
+            lstTemplateSuggest.Visible = false;
+            if (_templateOutsideFilter != null)
+            {
+                Application.RemoveMessageFilter(_templateOutsideFilter);
+                _templateOutsideFilter = null;
+            }
+        }
+
+        private void LstTemplateSuggest_DrawItem(object? sender, DrawItemEventArgs e)
+        {
+            if (e.Index < 0 || e.Index >= lstTemplateSuggest.Items.Count) return;
+
+            bool isHovered = e.Index == _templateHoverIndex;
+            bool isSelected = (e.State & DrawItemState.Selected) != 0;
+
+            Color backColor = isHovered ? Color.FromArgb(0, 120, 215)
+                            : isSelected ? Color.FromArgb(0, 96, 180)
+                            : Color.White;
+            Color foreColor = (isHovered || isSelected) ? Color.White : Color.Black;
+
+            using var backBrush = new SolidBrush(backColor);
+            e.Graphics.FillRectangle(backBrush, e.Bounds);
+
+            string text = lstTemplateSuggest.Items[e.Index] is Dropdown d ? d.Value : "";
+            TextRenderer.DrawText(e.Graphics, text, e.Font, e.Bounds, foreColor,
+                TextFormatFlags.VerticalCenter | TextFormatFlags.Left | TextFormatFlags.NoPadding | TextFormatFlags.SingleLine);
+        }
+
+        private async void SelectTemplate(Dropdown template)
+        {
+            HideTemplatePanel();
+
+            _suppressTemplateSearch = true;
+            txtTemplateName.Text = template.Value;
+            _suppressTemplateSearch = false;
+            txtTemplateName.Focus();
+            txtTemplateName.SelectionStart = txtTemplateName.Text.Length;
+
+            // Fills every control and enables the Edit buttons
+            await LoadTransformerAsync(template.Id);
+        }
+
+        protected override void OnFormClosed(FormClosedEventArgs e)
+        {
+            HideTemplatePanel(); // make sure the global message filter is removed
+            base.OnFormClosed(e);
+        }
+
+        #endregion
 
         private void cmbTemplateList_SelectedIndexChanged(object sender, EventArgs e)
         {
