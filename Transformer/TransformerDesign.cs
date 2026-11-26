@@ -45,7 +45,28 @@ namespace Transformer
             InitializeTemplateAutocomplete();
             await LoadTemplatesAsync();
             isFormLoaded = true;
+            // Defaults were assigned while isFormLoaded was false, so the Tap Changer
+            // handler never ran — run it now so a default of NONE hides its controls.
+            cmbTapChanger_SelectedIndexChanged(this, EventArgs.Empty);
             await ApplyVectorConnectionsAsync();
+        }
+
+        /// <summary>
+        /// Applies visibility / enabled state that depends on Tap Changer and Phase,
+        /// WITHOUT changing any values. Used after loading a saved design, where the
+        /// SelectedIndexChanged handlers are suppressed (they would overwrite loaded data).
+        /// </summary>
+        private void ApplyDependentControlStates()
+        {
+            string tapChangerText = (cmbTapChanger.SelectedItem as Dropdown)?.Value ?? "";
+            groupBox1.Visible = !tapChangerText.Equals("NONE", StringComparison.OrdinalIgnoreCase);
+
+            string phase = (cmbPhase.SelectedItem as Dropdown)?.Value ?? "";
+            bool multiTerminal = phase != "Single";
+            txtPrimaryTwo.Enabled     = multiTerminal;
+            txtPrimaryThree.Enabled   = multiTerminal;
+            txtSecondaryTwo.Enabled   = multiTerminal;
+            txtSecondaryThree.Enabled = multiTerminal;
         }
 
         protected override void OnShown(EventArgs e)
@@ -627,8 +648,10 @@ namespace Transformer
             }
             finally
             {
+                ApplyDependentControlStates();
                 isFormLoaded = wasLoaded;
-                await ApplyVectorConnectionsAsync();
+                // Refresh connection labels only — don't reset the loaded terminal names
+                await ApplyVectorConnectionsAsync(applyWindingDefaults: false);
             }
         }
         private async void btnSave_Click(object sender, EventArgs e)
@@ -1027,7 +1050,7 @@ namespace Transformer
             await ApplyVectorConnectionsAsync();
         }
 
-        private async Task ApplyVectorConnectionsAsync()
+        private async Task ApplyVectorConnectionsAsync(bool applyWindingDefaults = true)
         {
             var vectorName = (cmbVectorGroup.SelectedItem as Dropdown)?.Value;
             if (string.IsNullOrEmpty(vectorName) || vectorName == "Select One")
@@ -1041,8 +1064,11 @@ namespace Transformer
                 var result = await _masterDataService.GetVectorConnectionsAsync(vectorName);
                 lblPrim.Text = result?.Conn1 ?? "-";
                 lblSecondary.Text = result?.Conn2 ?? "-";
-                cmbwindingPrimary_SelectedIndexChanged(this, EventArgs.Empty);
-                cmbwindingSecondary_SelectedIndexChanged(this, EventArgs.Empty);
+                if (applyWindingDefaults)
+                {
+                    cmbwindingPrimary_SelectedIndexChanged(this, EventArgs.Empty);
+                    cmbwindingSecondary_SelectedIndexChanged(this, EventArgs.Empty);
+                }
             }
             catch (Exception ex)
             {
