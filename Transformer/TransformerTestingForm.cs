@@ -8770,20 +8770,13 @@ namespace Transformer
             ApplyLVCheckboxPanelState();
             ApplyHVCheckboxPanelState();
         }
-        // IR countdown: our own clock, started right after START, re-synced to the meter's time.
-        private readonly System.Diagnostics.Stopwatch _irClock = new System.Diagnostics.Stopwatch();
-        private long _irOffsetMs;          // correction applied when the meter's time differs from ours
-        private int _irLastMeterSec = -1;  // last meter time we synced to
-
         private async void Timer3_Tick(object sender, EventArgs e)
         {
             try
             {
-                // End the test when either our clock (from START) or the meter's reported time reaches 59 s.
-                if (IT.ElapsedSeconds >= 59 || (_irClock.IsRunning && _irClock.ElapsedMilliseconds + _irOffsetMs >= 59000))
+                if (IT.ElapsedSeconds >= 59)
                 {
                     timer3.Stop();
-                    _irClock.Stop();
                     lblmsg3.Visible = false;
                     _stopWatchIR.Text = "00:00:000";
                     _stopWatchIR.Visible = false;
@@ -8830,18 +8823,8 @@ namespace Transformer
                     //if (dgvInsulationResistance.Rows.Count > dgvindex1 && dgvInsulationResistance.CurrentCell != null)
                     //    dgvInsulationResistance.Rows[dgvindex1].Cells[dgvInsulationResistance.CurrentCell.ColumnIndex].Value = Volt1;
 
-                    // Countdown runs from our clock (started at START). The meter time we read can lag
-                    // (buffered serial lines), so only ever move our clock FORWARD to the meter, never back.
-                    if (IT.ElapsedSeconds > 0 && IT.ElapsedSeconds != _irLastMeterSec)
-                    {
-                        _irLastMeterSec = IT.ElapsedSeconds;
-                        long meterMs = IT.ElapsedSeconds * 1000L;
-                        if (meterMs - (_irClock.ElapsedMilliseconds + _irOffsetMs) > 1000)
-                            _irOffsetMs = meterMs - _irClock.ElapsedMilliseconds;
-                        _logger.LogInfo($"IR: meter t={IT.ElapsedSeconds}s, software t={(_irClock.ElapsedMilliseconds + _irOffsetMs) / 1000.0:0.0}s");
-                    }
-                    long elapsedMs = _irClock.ElapsedMilliseconds + _irOffsetMs;
-                    int remaining = (int)Math.Max(0, 59 - elapsedMs / 1000);
+                    // Sync display to meter's own elapsed counter so they never drift
+                    int remaining = Math.Max(0, 59 - IT.ElapsedSeconds);
                     _stopWatchIR.Text = $"00:{remaining:D2}:000";
                 }
 
@@ -8920,11 +8903,6 @@ namespace Transformer
                             }
 
                         }
-                        // Meter's timer starts at START — start our countdown clock at the same moment.
-                        _irOffsetMs = 0;
-                        _irLastMeterSec = -1;
-                        _irClock.Restart();
-
                         Thread.Sleep(2000);  // meter needs ~2s after START to configure test before accepting PRINT_RESULTS
                         IT.senddata("READDATA");  // internally: 2s before write + 3s after write (matches VB timing)
                         timer3.Start();
@@ -8942,7 +8920,7 @@ namespace Transformer
                             _stopWatchIR.Visible = false;
                             pnlLvTests.Controls.Add(_stopWatchIR);
                         }
-                        _stopWatchIR.Text = $"00:{Math.Max(0, 59 - (int)(_irClock.ElapsedMilliseconds / 1000)):D2}:000";  // show real remaining time (clock started at START), not 59
+                        _stopWatchIR.Text = "00:59:000";
                         _stopWatchIR.Visible = true;
                         _stopWatchIR.BringToFront();
                         // Display is driven by IT.ElapsedSeconds in Timer3_Tick — no internal timer
