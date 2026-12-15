@@ -54,6 +54,59 @@ namespace Transformer
         private static string FormatTestTime(double value) =>
             value == Math.Truncate(value) ? ((int)value).ToString() : value.ToString("0.###");
 
+        // Set (target) IOVT voltage = 2 × secondary rated voltage (e.g. 433 V → 866 V).
+        private double IOVTSetVoltage = 0;
+        private double IOVTSetFrequency = 0;
+
+        // Builds the result sentence that is saved to InducedOverVoltageTests.AppliedVoltage
+        // and printed on the report.
+        //  Pass → set voltage (e.g. 866) and full set time (e.g. 40 s).
+        //  Fail → voltage at trip, capped at the set voltage; elapsed time at trip
+        //         (0 if the countdown never started, i.e. tripped during ramp-up).
+        private string BuildIOVTResultText(bool passed)
+        {
+            double volt, freq, time;
+            if (passed)
+            {
+                volt = IOVTSetVoltage > 0 ? IOVTSetVoltage : IOV_Voltage;
+                freq = IOVTSetFrequency > 0 ? IOVTSetFrequency : IOV_Frq;
+                time = IOVTTestSetTime;
+            }
+            else
+            {
+                volt = IOVTSetVoltage > 0 ? Math.Min(IOV_Voltage, IOVTSetVoltage) : IOV_Voltage;
+                freq = IOV_Frq;
+                time = IOVTTestTime;
+            }
+            static string Num(double v) => v == Math.Truncate(v) ? ((int)v).ToString() : v.ToString("F2");
+            return $"Applied {Num(volt)} volts at {Num(freq)} HZ on LV side keeping HV side open for {FormatTestTime(time)} seconds.";
+        }
+
+        // Sets the final result text synchronously so SaveHVInducedOverVoltageAsync
+        // (which reads txtInducedVoltage) saves the correct value.
+        private void SetIOVTResultText(bool passed)
+        {
+            varstring = BuildIOVTResultText(passed);   // captures the elapsed time first
+            if (InvokeRequired) Invoke(() => txtInducedVoltage.Text = varstring);
+            else txtInducedVoltage.Text = varstring;
+
+            // On a trip, freeze the countdown at the trip moment. Otherwise it keeps running,
+            // finishes later and leaves IsCompleted = true, which the next unit's first watch
+            // tick turns into test_complte1 = true (a Pass without the hold time).
+            if (!passed) StopIOVTStopWatch();
+        }
+
+        private void StopIOVTStopWatch()
+        {
+            void Stop()
+            {
+                _stopWatch1.Running = false;
+                _stopWatch1.Visible = false;
+                _stopWatch1.IsCompleted = false;
+            }
+            if (InvokeRequired) Invoke(Stop); else Stop();
+        }
+
         // ── Called after Load Loss completes to initialise and start IOVT ────
         public async Task Load_IOVTData()
         {
@@ -101,12 +154,21 @@ namespace Transformer
                 //    IOVTTestTime = Convert.ToDouble(iovtTime);
                 //}
                 IOVTTestSetTime = Convert.ToDouble(transformer.Time);
-                IOVTTestTime = Convert.ToDouble(transformer.Time);
+                // Elapsed hold time — starts at 0 and is advanced by the stopwatch only once
+                // the PLC signals the test voltage is reached. A trip before that reports 0 s.
+                IOVTTestTime = 0;
+                IOVTSetVoltage = secRatedVol * 2;
+                IOVTSetFrequency = Convert.ToDouble(transformer?.FrqIOVT ?? 0);
+                varstring = string.Empty;   // don't carry over the previous unit's result text
+                test_started1 = false;
+                StopIOVTStopWatch();        // clear any countdown/completion left from the previous unit
+                IOV_Voltage = 0;
+                IOV_Frq = 0;
                 // TxtIndVol -- build default induced voltage description (vwbulkseperate.induceddesc not in current architecture)
                 string iovtFreq = transformer?.FrqIOVT.ToString() ?? "";
                 string winDescG1 = (_WindingPrimary).ToUpper() ?? string.Empty;
                 string winDescG2 = (_WindingSecondary).ToUpper() ?? string.Empty;
-                txtInducedVoltage.Text = $"{secRatedVol * 2} volts at {iovtFreq} HZ was applied on {winDescG1} side, keeping {winDescG2} side open for {FormatTestTime(IOVTTestTime)} seconds. Transformer Withstood the test.";
+                txtInducedVoltage.Text = $"{secRatedVol * 2} volts at {iovtFreq} HZ was applied on {winDescG1} side, keeping {winDescG2} side open for {FormatTestTime(IOVTTestSetTime)} seconds. Transformer Withstood the test.";
                 // DtpTestDate.Value -- startdate from vwbulkseperate not in current architecture
 
                 var tripSettings = (await _trippingSettingsService.GetAllTrippingSettingsAsync()).FirstOrDefault();
@@ -282,7 +344,6 @@ namespace Transformer
                                     Thread.Sleep(1000);
                                     PLCIov.writeword("40005", 32);
                                     pass_fail = true;
-                                    varstring = $"Applied {IOV_Voltage:F2} volts at {IOV_Frq:F2} HZ on LV side keeping HV side open for {FormatTestTime(IOVTTestTime)} seconds.";
                                     Thread.Sleep(500);
                                     pa?.senddata(":INPUT:VOLTAGE:RANGE 600.0E+00");
                                     Thread.Sleep(500);
@@ -298,6 +359,7 @@ namespace Transformer
                                     Thread.Sleep(500);
                                     PLCIov.writeword("40005", 0);
 
+                                    SetIOVTResultText(passed: true);
                                     await Save_AllTestResultIOVT("IOVT", "Pass");
                                     await SaveHVInducedOverVoltageAsync();
 
@@ -387,6 +449,7 @@ namespace Transformer
                             pass_fail = false;
                             Thread.Sleep(500);
                             PLCIov.writeword("40005", 0);
+                            SetIOVTResultText(passed: false);
                             await Save_AllTestResultIOVT("IOVT", "Fail");
                             await SaveHVInducedOverVoltageAsync();
                             timestart = true;
@@ -456,6 +519,7 @@ namespace Transformer
                 transformer?.KVA.ToString() ?? "", voltagetrip1_AvgVolt_IOVT.ToString(),
                 $"{uAvg:F2}", perErr, "Induced Over Voltage Test");
 
+            SetIOVTResultText(passed: false);
             await Save_AllTestResultIOVT("IOVT", "Fail");
             await SaveHVInducedOverVoltageAsync();
 
@@ -494,6 +558,7 @@ namespace Transformer
                 transformer?.KVA.ToString() ?? "", tripLimit.ToString(),
                 tripCurr.ToString(), perErr, "Induced Over Voltage Test");
 
+            SetIOVTResultText(passed: false);
             await Save_AllTestResultIOVT("IOVT", "Fail");
             await SaveHVInducedOverVoltageAsync();
 
@@ -524,6 +589,7 @@ namespace Transformer
                 transformer?.KVA.ToString() ?? "", (secRatedVol * 2).ToString(),
                 voltagetrip1_U.ToString(), perErr, "Induced Over Voltage Test");
 
+            SetIOVTResultText(passed: false);
             await Save_AllTestResultIOVT("IOVT", "Fail");
             await SaveHVInducedOverVoltageAsync();
 
@@ -554,6 +620,7 @@ namespace Transformer
                 transformer?.KVA.ToString() ?? "", secRatedCur.ToString(),
                 voltagetrip2_U.ToString(), perErr, "Induced Over Voltage Test");
 
+            SetIOVTResultText(passed: false);
             await Save_AllTestResultIOVT("IOVT", "Fail");
             await SaveHVInducedOverVoltageAsync();
 

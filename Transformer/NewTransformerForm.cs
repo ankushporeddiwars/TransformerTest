@@ -865,9 +865,7 @@ namespace Transformer
                 cmbPTRatio.SelectedValue = transformer.PTRatio;
 
                 // Load Loss
-                Rdo1.Checked = transformer.CalculationMethod == 1;
-                radioButton2.Checked = transformer.CalculationMethod == 2;
-                Rdo3.Checked = transformer.CalculationMethod == 3;
+                SetCalculationMethod(transformer.CalculationMethod);
                 txtlltrip_U.Text = transformer.LLTrip_U ?? "";
                 txtlltrip_V.Text = transformer.LLTrip_V ?? "";
                 txtlltrip_W.Text = transformer.LLTrip_W ?? "";
@@ -1306,6 +1304,15 @@ namespace Transformer
             _ = FillFromTemplateAsync(selected.Id);
         }
 
+        // Default is radioButton2 (method 2) — design templates never store a method,
+        // and Rdo1/Rdo3 are hidden, so only an explicit 1 or 3 selects those.
+        private void SetCalculationMethod(int? method)
+        {
+            if (method == 1)      Rdo1.Checked = true;
+            else if (method == 3) Rdo3.Checked = true;
+            else                  radioButton2.Checked = true;
+        }
+
         private async Task FillFromTemplateAsync(int templateId)
         {
             bool wasLoaded = isFormLoaded;
@@ -1393,9 +1400,7 @@ namespace Transformer
                 if (t.PTRatio.HasValue) cmbPTRatio.SelectedValue = t.PTRatio;
 
                 // Load Loss
-                Rdo1.Checked        = t.CalculationMethod == 1;
-                radioButton2.Checked = t.CalculationMethod == 2;
-                Rdo3.Checked        = t.CalculationMethod == 3;
+                SetCalculationMethod(t.CalculationMethod);
                 txtlltrip_U.Text    = t.LLTrip_U ?? "";
                 txtlltrip_V.Text    = t.LLTrip_V ?? "";
                 txtlltrip_W.Text    = t.LLTrip_W ?? "";

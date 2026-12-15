@@ -8975,8 +8975,12 @@ namespace Transformer
                             _stopWatch1.CurrentTest = CurrentTest1;
                             _stopWatch1.OnTick = (testKey, remaining) =>
                             {
+                                // Elapsed = stopwatch's own duration − remaining (StopWatch turns 60 into 59,
+                                // so using IOVTTestSetTime here would add 1 s). On completion report the full set time.
                                 if (testKey == "a8")
-                                    IOVTTestTime = IOVTTestSetTime - remaining;
+                                    IOVTTestTime = remaining <= 0
+                                        ? IOVTTestSetTime
+                                        : Math.Max(0, _stopWatch1.SetTime - remaining);
                             };
                             _stopWatch1.Visible = true;
                             _stopWatch1.BringToFront();
@@ -9004,7 +9008,7 @@ namespace Transformer
                             test_started1 = false;
                             test_complte1 = false;
 
-                            if (k == 1)
+                            if (k == 1 && !string.IsNullOrEmpty(varstring))
                             {
                                 if (InvokeRequired) BeginInvoke(() => txtInducedVoltage.Text = varstring);
                                 else txtInducedVoltage.Text = varstring;
