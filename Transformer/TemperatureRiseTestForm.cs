@@ -5325,6 +5325,14 @@ namespace Transformer
                     CmbWind.Items.Clear();
                     CmbWind.Items.Add(cmbSupply.Text);
                 }
+                // CmbWind is a DropDownList whose items are rebuilt (and selection cleared) by
+                // PopulateCmbWindItems on Down Rated, so the panel would otherwise open blank.
+                // Default to the combined supply/short-circuit winding, else the first item.
+                if (CmbWind.SelectedIndex < 0 && CmbWind.Items.Count > 0)
+                {
+                    int combined = CmbWind.Items.IndexOf(cmbSupply.Text + "/" + cmbShortCircuit.Text);
+                    CmbWind.SelectedIndex = combined >= 0 ? combined : 0;
+                }
                 panel3.Visible = true;
                 Opt2.Checked = true;
                 rowidentifier = "D";
@@ -5982,6 +5990,17 @@ namespace Transformer
                     MessageBox.Show(
                         $"Invalid excel file\r\nPlease refer to standard excel format. No value on cell( {_hshCells[_exelClmIndex]}{_exelRwIndex} )",
                         "Error", MessageBoxButtons.OK, MessageBoxIcon.Error);
+                    return;
+                }
+
+                // A shutdown must name its winding: Tab 3 reads the winding back out of the
+                // "D/<winding>/<phase>" marker and AVGA_3 label, and silently skips the
+                // calculation when it is blank (row saved as "D//Phase 1").
+                if (string.IsNullOrWhiteSpace(CmbWind.Text))
+                {
+                    MessageBox.Show("Please select the winding for shutdown.",
+                        "Validation", MessageBoxButtons.OK, MessageBoxIcon.Warning);
+                    CmbWind.Focus();
                     return;
                 }
 
