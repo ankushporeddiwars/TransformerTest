@@ -572,6 +572,16 @@ namespace Transformer.Domain.Entities
         [Column("h19")]         [StringLength(100)] public string? H19 { get; set; }
         [Column("h20")]         [StringLength(100)] public string? H20 { get; set; }
         [Column("h155")]        [StringLength(50)]  public string? H155 { get; set; }
+
+        // Winding names (HV, LV, ...) for the Temperature Determination (trt_detHeader) report.
+        // Written only by Tab-3 Print; kept separate from h1..h6, which Save fills with
+        // Tab-1 reading-grid captions (t1, t2, ...).
+        [Column("wind_h1")]     [StringLength(50)]  public string? WindH1 { get; set; }
+        [Column("wind_h2")]     [StringLength(50)]  public string? WindH2 { get; set; }
+        [Column("wind_h3")]     [StringLength(50)]  public string? WindH3 { get; set; }
+        [Column("wind_h4")]     [StringLength(50)]  public string? WindH4 { get; set; }
+        [Column("wind_h5")]     [StringLength(50)]  public string? WindH5 { get; set; }
+        [Column("wind_h6")]     [StringLength(50)]  public string? WindH6 { get; set; }
     }
 
     // ──────────────────────────────────────────────────────────────────────────

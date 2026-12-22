@@ -4082,6 +4082,36 @@ namespace Transformer.Infrastructure.Migrations
                         .HasColumnType("real")
                         .HasColumnName("wlflag");
 
+                    b.Property<string>("WindH1")
+                        .HasMaxLength(50)
+                        .HasColumnType("nvarchar(50)")
+                        .HasColumnName("wind_h1");
+
+                    b.Property<string>("WindH2")
+                        .HasMaxLength(50)
+                        .HasColumnType("nvarchar(50)")
+                        .HasColumnName("wind_h2");
+
+                    b.Property<string>("WindH3")
+                        .HasMaxLength(50)
+                        .HasColumnType("nvarchar(50)")
+                        .HasColumnName("wind_h3");
+
+                    b.Property<string>("WindH4")
+                        .HasMaxLength(50)
+                        .HasColumnType("nvarchar(50)")
+                        .HasColumnName("wind_h4");
+
+                    b.Property<string>("WindH5")
+                        .HasMaxLength(50)
+                        .HasColumnType("nvarchar(50)")
+                        .HasColumnName("wind_h5");
+
+                    b.Property<string>("WindH6")
+                        .HasMaxLength(50)
+                        .HasColumnType("nvarchar(50)")
+                        .HasColumnName("wind_h6");
+
                     b.Property<float?>("Wo")
                         .HasColumnType("real")
                         .HasColumnName("wo");

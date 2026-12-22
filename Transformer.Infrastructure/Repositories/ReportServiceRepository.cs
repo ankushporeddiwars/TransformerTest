@@ -1023,8 +1023,14 @@ namespace Transformer.Infrastructure.Repositories
                     SELECT d.F1, d.F2, d.F3, d.F4, d.F5,
                            d.F6, d.F7, d.F8, d.F9,
                            h.totr, h.mwtr, h.hstr,
-                           h.h1,   h.h2,   h.h3,
-                           h.h4,   h.h5,   h.h6
+                           -- Winding names live in wind_h1..wind_h6 (written by Tab-3 Print).
+                           -- Older designs saved before that column existed fall back to h1..h6.
+                           COALESCE(NULLIF(h.wind_h1, ''), h.h1) AS h1,
+                           COALESCE(NULLIF(h.wind_h2, ''), h.h2) AS h2,
+                           COALESCE(NULLIF(h.wind_h3, ''), h.h3) AS h3,
+                           COALESCE(NULLIF(h.wind_h4, ''), h.h4) AS h4,
+                           COALESCE(NULLIF(h.wind_h5, ''), h.h5) AS h5,
+                           COALESCE(NULLIF(h.wind_h6, ''), h.h6) AS h6
                     FROM   temp_trt_det    d
                     INNER JOIN temp_trt_header h
                            ON  h.trsrno = d.trsrno

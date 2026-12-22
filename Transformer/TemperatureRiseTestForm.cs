@@ -6883,6 +6883,11 @@ namespace Transformer
                             $"'{sn3}','{lk3}','{CV(0)}','{CV(1)}','{CV(2)}',{f4},{f5},{f6},{f7},{f8},{f9},'{j}','{GlobalState.LotId}','{GlobalState.BulkMainID}')");
                     }
 
+                    // Save winding names (HV, LV, ...) together with the det rows, so reports
+                    // printed from other forms (combined report) get them without Tab-3 Print.
+                    if (dgTrt3.RowCount > 0)
+                        ExecSql(BuildTrt3WindingHeaderSql(GlobalState.SerialNo1 ?? "", cmbKey.Text));
+
                     _fromTabIndex1 = false;
                 }
                 else if (SSTab1.SelectedIndex == 1)
@@ -6933,6 +6938,33 @@ namespace Transformer
         }
 
         // ── Tab 3 / Tab navigation helpers ───────────────────────────────────────────
+
+        /// <summary>
+        /// Upsert of the temp_trt_header row for the Temperature Determination report:
+        /// writes winding names (HV, LV, ...) from dgTrt3 row 0, columns 3..8 into
+        /// wind_h1..wind_h6. Never touches h1..h20, which Save owns (Tab-1 captions t1, t2, ...).
+        /// </summary>
+        private string BuildTrt3WindingHeaderSql(string serialNo, string llKey)
+        {
+            string S(object? v) => (v?.ToString() ?? "").Replace("'", "''");
+            string W(int col) => col < dgTrt3.Columns.Count && col < dgTrt3.Rows[0].Cells.Count
+                ? $"'{S(dgTrt3.Rows[0].Cells[col].Value)}'" : "NULL";
+            string w1 = W(3), w2 = W(4), w3 = W(5), w4 = W(6), w5 = W(7), w6 = W(8);
+
+            string where = $"MainId={GlobalState.BulkMainID} AND LotId={GlobalState.LotId} AND trsrno='{S(serialNo.Trim())}' AND ll_key='{S(llKey.Trim())}'";
+            return $"IF EXISTS (SELECT 1 FROM temp_trt_header WHERE {where}) " +
+                   $"UPDATE temp_trt_header SET dual='{S(CmbShort.Text)}', " +
+                   $"totr='{S(Txttemp1.Text)}', mwtr='{S(Txttemp2.Text)}', hstr='{S(Txttemp3.Text)}', " +
+                   $"supp='{S(cmbSupply.Text)}', short='{S(cmbShortCircuit.Text)}', cool_type='{S(cmbCooling.Text)}', " +
+                   $"wind_h1={w1}, wind_h2={w2}, wind_h3={w3}, wind_h4={w4}, wind_h5={w5}, wind_h6={w6} " +
+                   $"WHERE {where} " +
+                   $"ELSE INSERT INTO temp_trt_header(MainId,LotId,trsrno,ll_key,dual,totr,mwtr,hstr,supp,short,cool_type,heading," +
+                   $"wind_h1,wind_h2,wind_h3,wind_h4,wind_h5,wind_h6) VALUES(" +
+                   $"{GlobalState.BulkMainID},{GlobalState.LotId},'{S(serialNo.Trim())}','{S(llKey.Trim())}','{S(CmbShort.Text)}'," +
+                   $"'{S(Txttemp1.Text)}','{S(Txttemp2.Text)}','{S(Txttemp3.Text)}'," +
+                   $"'{S(cmbSupply.Text)}','{S(cmbShortCircuit.Text)}','{S(cmbCooling.Text)}','Temperature Rise Test'," +
+                   $"{w1},{w2},{w3},{w4},{w5},{w6})";
+        }
 
         // Executes a non-query SQL statement against the configured connection.
         private void ExecSql(string sql)
@@ -10558,30 +10590,13 @@ namespace Transformer
 
                 string S(object? v) => (v?.ToString() ?? "").Replace("'", "''");
 
-                // Delete stale temp rows
-                Exec($"DELETE FROM temp_trt_header WHERE MainId={GlobalState.BulkMainID} AND LotId={GlobalState.LotId} AND trsrno='{S(serialNo)}' AND ll_key='{S(llKey)}'");
+                // Delete stale detail rows. The header row is NOT deleted: Save
+                // (UpsertReportTempTablesAsync) owns h1..h20 (Tab-1 captions t1, t2, ...) for
+                // the main TRT report, and deleting/re-inserting here used to wipe them.
                 Exec($"DELETE FROM temp_trt_det    WHERE MainId={GlobalState.BulkMainID} AND LotId={GlobalState.LotId} AND trsrno='{S(serialNo)}' AND workno='{S(llKey)}'");
 
                 if (dgTrt3.Rows.Count > 0)
-                {
-                    string h1 = S(dgTrt3.Rows[0].Cells.Count > 3 ? dgTrt3.Rows[0].Cells[3].Value : null);
-                    Exec($"INSERT INTO temp_trt_header(MainId,LotId,trsrno,ll_key,dual,totr,mwtr,hstr,h1,supp,short,cool_type,heading) VALUES(" +
-                         $"{GlobalState.BulkMainID},{GlobalState.LotId},'{S(serialNo)}','{S(llKey)}','{S(CmbShort.Text)}'," +
-                         $"'{S(Txttemp1.Text)}','{S(Txttemp2.Text)}','{S(Txttemp3.Text)}'," +
-                         $"'{h1}','{S(cmbSupply.Text)}','{S(cmbShortCircuit.Text)}'," +
-                         $"'{S(cmbCooling.Text)}','Temperature Rise Test')");
-
-                    if (dgTrt3.Columns.Count > 4)
-                        Exec($"UPDATE temp_trt_header SET h2='{S(dgTrt3.Rows[0].Cells[4].Value)}' WHERE MainId={GlobalState.BulkMainID} AND LotId={GlobalState.LotId} AND trsrno='{S(serialNo)}' AND ll_key='{S(llKey)}'");
-                    if (dgTrt3.Columns.Count > 5)
-                        Exec($"UPDATE temp_trt_header SET h3='{S(dgTrt3.Rows[0].Cells[5].Value)}' WHERE MainId={GlobalState.BulkMainID} AND LotId={GlobalState.LotId} AND trsrno='{S(serialNo)}' AND ll_key='{S(llKey)}'");
-                    if (dgTrt3.Columns.Count > 6)
-                        Exec($"UPDATE temp_trt_header SET h4='{S(dgTrt3.Rows[0].Cells[6].Value)}' WHERE MainId={GlobalState.BulkMainID} AND LotId={GlobalState.LotId} AND trsrno='{S(serialNo)}' AND ll_key='{S(llKey)}'");
-                    if (dgTrt3.Columns.Count >= 8)
-                        Exec($"UPDATE temp_trt_header SET h5='{S(dgTrt3.Rows[0].Cells[7].Value)}' WHERE MainId={GlobalState.BulkMainID} AND LotId={GlobalState.LotId} AND trsrno='{S(serialNo)}' AND ll_key='{S(llKey)}'");
-                    if (dgTrt3.Columns.Count >= 9)
-                        Exec($"UPDATE temp_trt_header SET h6='{S(dgTrt3.Rows[0].Cells[8].Value)}' WHERE MainId={GlobalState.BulkMainID} AND LotId={GlobalState.LotId} AND trsrno='{S(serialNo)}' AND ll_key='{S(llKey)}'");
-                }
+                    Exec(BuildTrt3WindingHeaderSql(serialNo, llKey));
 
                 for (int j = 0; j < dgTrt3.Rows.Count; j++)
                 {
