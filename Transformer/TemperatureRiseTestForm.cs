@@ -1181,24 +1181,21 @@ namespace Transformer
 
                 if (wrt != null)
                 {
-                    _windingLvUnit = wrt.LV_Unit.HasValue ? await _masterDataService.GetMasterValueById(wrt.LV_Unit.Value) : string.Empty;
-                    _windingHvUnit = wrt.HV_Unit.HasValue ? await _masterDataService.GetMasterValueById(wrt.HV_Unit.Value) : string.Empty;
-                    if (_windingLvUnit.Contains("m"))
+                    // Decide milli-ohm per winding (usually only LV is milli-ohm).
+                    // Same rule as TransformerTestingForm: unit id == UnitType.milliOhms (117).
+                    // The old check was master text .Contains("m"), but "Ohms" itself contains
+                    // an "m", so an Ohms winding (e.g. HV) was wrongly treated as milli-ohm.
+                    async Task<string> ResolveUnitAsync(int? unitId)
                     {
-                        _windingLvUnit = "milliOhms";
+                        if (!unitId.HasValue) return "Ohms";
+                        if (unitId.Value == (int)UnitType.milliOhms) return "milliOhms";
+                        string txt = (await _masterDataService.GetMasterValueById(unitId.Value) ?? "").Trim();
+                        // Fallback on text: "milli Ohms", "mOhms", "mΩ" start with lowercase m;
+                        // "Ohms" / "Ω" do not, and "MΩ" (mega) is upper-case.
+                        return txt.StartsWith("m", StringComparison.Ordinal) ? "milliOhms" : "Ohms";
                     }
-                    else
-                    {
-                        _windingLvUnit = "Ohms";
-                    }
-                    if (_windingHvUnit.Contains("m"))
-                    {
-                        _windingHvUnit = "milliOhms";
-                    }
-                    else
-                    {
-                        _windingHvUnit = "Ohms";
-                    }
+                    _windingLvUnit = await ResolveUnitAsync(wrt.LV_Unit);
+                    _windingHvUnit = await ResolveUnitAsync(wrt.HV_Unit);
                 }
                 DefineRecord();
             }
@@ -8061,11 +8058,17 @@ namespace Transformer
                         // Cold resistance from trt_cool_curve (VB: windres + DT lookup with Txtcoolres1 comparison)
                         string windBase = windLabel.Contains("-") ? windLabel.Split('-')[0] : windLabel;
                         windres(windBase);
+                        // milli-ohm winding → show cold AND hot resistance in ohms (÷1000).
+                        // Both must use the same rule: winding temp. = (Rhot / Rcold) × (k + θcold) − k,
+                        // so converting only one of them breaks the result.
+                        // chkRes (CT-panel "resistance unit" setting) = keep the entered unit as-is.
+                        bool milliWR = windBase == "HV" ? _windingHvUnit.Contains("milli") : _windingLvUnit.Contains("milli");
+                        bool toOhm = milliWR && !chkRes;
+
                         var dtWR = QueryDataTable(
                             $"SELECT DISTINCT windres, cool_unit FROM trt_cool_curve WHERE trsrno='{Esc(serialNo)}' AND coolc='{Esc(windLabel)}'");
                         if (dtWR.Rows.Count > 0)
                         {
-                            bool milliWR = windLabel == "HV" ? _windingHvUnit.Contains("milli") : _windingLvUnit.Contains("milli") == true;
                             if (!chkRes)
                             {
                                 // VB: compare Txtcoolres1 & doblWindr against DB value to decide which to use.
@@ -8076,10 +8079,11 @@ namespace Transformer
                                 else
                                     _windr = doblWindr;
                             }
+                            double rCold = toOhm ? _windr / 1000 : _windr;
                             if (cool == "OFWF")
-                                dgTrt3.Rows[17].Cells[z].Value = (chkRes || !milliWR) ? _windr : _windr / 1000;
+                                dgTrt3.Rows[17].Cells[z].Value = rCold;
                             else
-                                dgTrt3.Rows[15].Cells[z].Value = _windr;
+                                dgTrt3.Rows[15].Cells[z].Value = rCold;
                         }
 
                         _boolFormLoad = false;
@@ -8107,19 +8111,21 @@ namespace Transformer
                         // Hot resistance from dgTrt2
                         if (dgTrt2.RowCount > 0)
                         {
-                            bool milliWR = windLabel == "HV" ? _windingHvUnit.Contains("milli") : _windingLvUnit.Contains("milli") == true;
+                            // Hot resistance uses the same toOhm rule as cold resistance above.
                             string windingPoly;
                             if (cool == "OFWF")
                             {
                                 if (polygraph == 0)
                                 {
                                     double rHotOF = _resistVI ? V(dgTrt2.Rows[0].Cells[5].Value) : V(dgTrt2.Rows[0].Cells[3].Value);
-                                    if (dgTrt2.Columns.Count > 3 && milliWR) rHotOF /= 1000;
+                                    if (toOhm) rHotOF /= 1000;
                                     dgTrt3.Rows[18].Cells[z].Value = rHotOF;
                                 }
                                 else
                                 {
-                                    windingPoly = findresistance_Polynomial(windLabel).ToString(CultureInfo.InvariantCulture);
+                                    double rPoly = findresistance_Polynomial(windLabel);
+                                    if (toOhm) rPoly /= 1000;
+                                    windingPoly = rPoly.ToString(CultureInfo.InvariantCulture);
                                     _varPolyWinding = windingPoly;
                                     dgTrt3.Rows[18].Cells[z].Value = windingPoly;
                                 }
@@ -8132,12 +8138,17 @@ namespace Transformer
                                     double r16raw = _resistVI
                                         ? (dgTrt2.Rows[0].Cells[5].Value == null ? 0.0 : V(dgTrt2.Rows[0].Cells[5].Value))
                                         : V(dgTrt2.Rows[0].Cells[3].Value);
-                                    bool milliHot = dgTrt2.Columns.Count > 3 && milliWR;
-                                    dgTrt3.Rows[16].Cells[z].Value = (milliHot ? r16raw : r16raw).ToString("F6");
+                                    // Was "(milliHot ? r16raw : r16raw)" — both branches identical, so the
+                                    // ÷1000 never happened. F8 keeps precision for ohm values (0.03301014).
+                                    dgTrt3.Rows[16].Cells[z].Value = toOhm
+                                        ? (r16raw / 1000).ToString("F8")
+                                        : r16raw.ToString("F6");
                                 }
                                 else
                                 {
-                                    windingPoly = findresistance_Polynomial(windLabel).ToString(CultureInfo.InvariantCulture);
+                                    double rPoly = findresistance_Polynomial(windLabel);
+                                    if (toOhm) rPoly /= 1000;
+                                    windingPoly = rPoly.ToString(CultureInfo.InvariantCulture);
                                     _varPolyWinding = windingPoly;
                                     dgTrt3.Rows[16].Cells[z].Value = windingPoly;
                                 }
