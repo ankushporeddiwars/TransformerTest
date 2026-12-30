@@ -444,6 +444,7 @@ namespace Transformer
             {
                 DgvSampleDetail.Rows[14].Cells[1].Value = "PO NO";
                 DgvSampleDetail.Rows[15].Cells[1].Value = "QCC letter  No.";
+                DgvSampleDetail.Rows[13].Cells[2].Value = "T-6159";
             }
             else
             {
