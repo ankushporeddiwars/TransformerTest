@@ -65,6 +65,8 @@ namespace Transformer
             label7 = new Label();
             Label5 = new Label();
             TxtSampleCode = new TextBox();
+            lblULRNo = new Label();
+            TxtULRNo = new TextBox();
             Label2 = new Label();
             Label4 = new Label();
             Label1 = new Label();
@@ -160,7 +162,7 @@ namespace Transformer
             TabControl1.Location = new Point(3, 60);
             TabControl1.Name = "TabControl1";
             TabControl1.SelectedIndex = 0;
-            TabControl1.Size = new Size(1175, 612);
+            TabControl1.Size = new Size(1175, 634);
             TabControl1.TabIndex = 0;
             // 
             // TabPage1
@@ -186,7 +188,7 @@ namespace Transformer
             TabPage1.Controls.Add(Panel8);
             TabPage1.Location = new Point(4, 23);
             TabPage1.Name = "TabPage1";
-            TabPage1.Size = new Size(1167, 585);
+            TabPage1.Size = new Size(1167, 607);
             TabPage1.TabIndex = 0;
             TabPage1.Text = "Order Details";
             // 
@@ -215,7 +217,7 @@ namespace Transformer
             panel3.Controls.Add(TxtWitD3);
             panel3.Controls.Add(TxtWitD4);
             panel3.Controls.Add(label11);
-            panel3.Location = new Point(38, 80);
+            panel3.Location = new Point(38, 102);
             panel3.Margin = new Padding(2, 1, 2, 1);
             panel3.Name = "panel3";
             panel3.Size = new Size(1116, 139);
@@ -400,7 +402,7 @@ namespace Transformer
             panel2.Controls.Add(TxtNote4);
             panel2.Controls.Add(label26);
             panel2.Controls.Add(label21);
-            panel2.Location = new Point(38, 226);
+            panel2.Location = new Point(38, 248);
             panel2.Margin = new Padding(2, 1, 2, 1);
             panel2.Name = "panel2";
             panel2.Size = new Size(1116, 295);
@@ -487,10 +489,12 @@ namespace Transformer
             panel1.Controls.Add(label7);
             panel1.Controls.Add(Label5);
             panel1.Controls.Add(TxtSampleCode);
+            panel1.Controls.Add(lblULRNo);
+            panel1.Controls.Add(TxtULRNo);
             panel1.Location = new Point(38, 9);
             panel1.Margin = new Padding(2, 1, 2, 1);
             panel1.Name = "panel1";
-            panel1.Size = new Size(1116, 69);
+            panel1.Size = new Size(1116, 91);
             panel1.TabIndex = 39;
             // 
             // DtpIssueDate
@@ -592,6 +596,22 @@ namespace Transformer
             TxtSampleCode.Name = "TxtSampleCode";
             TxtSampleCode.Size = new Size(243, 22);
             TxtSampleCode.TabIndex = 13;
+            //
+            // lblULRNo
+            //
+            lblULRNo.Location = new Point(689, 61);
+            lblULRNo.Name = "lblULRNo";
+            lblULRNo.Size = new Size(113, 17);
+            lblULRNo.TabIndex = 3;
+            lblULRNo.Text = "ULR No :";
+            lblULRNo.TextAlign = ContentAlignment.MiddleRight;
+            //
+            // TxtULRNo
+            //
+            TxtULRNo.Location = new Point(812, 58);
+            TxtULRNo.Name = "TxtULRNo";
+            TxtULRNo.Size = new Size(243, 22);
+            TxtULRNo.TabIndex = 14;
             // 
             // Label2
             // 
@@ -702,7 +722,7 @@ namespace Transformer
             Panel8.Controls.Add(BtnFreeze);
             Panel8.Controls.Add(BtnSendToAPI);
             Panel8.Controls.Add(BtnDeleteOrder);
-            Panel8.Location = new Point(282, 533);
+            Panel8.Location = new Point(282, 555);
             Panel8.Name = "Panel8";
             Panel8.Size = new Size(701, 39);
             Panel8.TabIndex = 38;
@@ -838,7 +858,7 @@ namespace Transformer
             TabPage2.Controls.Add(txtRemark);
             TabPage2.Location = new Point(4, 23);
             TabPage2.Name = "TabPage2";
-            TabPage2.Size = new Size(1167, 585);
+            TabPage2.Size = new Size(1167, 607);
             TabPage2.TabIndex = 1;
             TabPage2.Text = "Sample Details";
             // 
@@ -1174,7 +1194,7 @@ namespace Transformer
             TabPage3.Controls.Add(panel6);
             TabPage3.Location = new Point(4, 23);
             TabPage3.Name = "TabPage3";
-            TabPage3.Size = new Size(1167, 585);
+            TabPage3.Size = new Size(1167, 607);
             TabPage3.TabIndex = 2;
             TabPage3.Text = "Image Upload";
             // 
@@ -1463,7 +1483,7 @@ namespace Transformer
             AutoScaleDimensions = new SizeF(7F, 15F);
             AutoScaleMode = AutoScaleMode.Font;
             BackColor = Color.FromArgb(248, 250, 252);
-            ClientSize = new Size(1181, 675);
+            ClientSize = new Size(1181, 697);
             Controls.Add(TabControl1);
             Controls.Add(LblStatus);
             Controls.Add(LblSrno);
@@ -1523,7 +1543,8 @@ namespace Transformer
         private Label Label2, Label4, Label1, Label5, Label15, Label14;
         private Label Label16, Label17, Label22, Label23, Label24, Label25;
         private Label lblWitName, lblWitDesg, lblWitNote;
-        private TextBox txtReportNo, TxtSampleCode;
+        private TextBox txtReportNo, TxtSampleCode, TxtULRNo;
+        private Label lblULRNo;
         private ComboBox CmbTestedBy, CmbApprovedBy;
         private TextBox TxtTestedBydesg, TxtApprovedDesg;
         private DateTimePicker DtpIssueDate, DtpFromDate, DtpToDate, DtpIssueDateTAT;

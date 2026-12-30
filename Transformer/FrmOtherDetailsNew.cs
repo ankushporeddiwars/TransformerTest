@@ -221,11 +221,11 @@ namespace Transformer
 
                         if (locUpper.Contains("INDORE"))
                         {
-                            TxtNote1.Text = $"1) This report relates only to particular sample(s) received for testing in good condition at testing laboratory {loc.Trim()}.";
+                            TxtNote1.Text = $"1) Testing Laboratory {loc.Trim()} is responsible for all information provided in the test report, except for information supplied by the customer, and this report relates only to the specific sample(s) received in satisfactory condition at the Testing Laboratory, MPPKVVCL, {loc.Trim()}.";
                             TxtNote2.Text = $"2) This report cannot be reproduce in part under any circumstances, publication of this report requires prior permission from testing laboratory {loc.Trim()}.";
-                            TxtNote3.Text = "3) Only the test asked for by the customer have been carried out.";
+                            TxtNote3.Text = $"3) Only the test asked for by the customer have been carried out.";
                             TxtNote4.Text = $"4) In case of dispute, {exactLoc} will be the exclusive jurisdiction & shall be construed as where the cause has arised.";
-                            TxtNote5.Text = note5Default;
+                            TxtNote5.Text = $"5) Location of test performance:- Lab Testing Laboratory MPPKVVCL, {exactLoc} ";
                         }
                         else if (locUpper.Contains("JABALPUR"))
                         {
@@ -287,7 +287,7 @@ namespace Transformer
                 if (sampleRowsExisting.Any())
                     PopulateSampleGridFromData(sampleRowsExisting);
                 else
-                    PopulateDefaultSampleGrid(bulkMain);
+                    PopulateDefaultSampleGrid(bulkMain, ctPanel?.Location);
 
                 var testRowsExisting = await _testDetailRepo.GetByKeyAsync(BulkMainID, GlobalState.SerialNo1, LotNo);
                 if (!testRowsExisting.Any())
@@ -312,6 +312,9 @@ namespace Transformer
                 BtnDeleteImage.Visible = true;
                 BtnDeleteImage.Enabled = true;
 
+                // ── ULR No. ───────────────────────────────────────────────────
+                await LoadULRNoAsync(ctPanel?.ULRNo);
+
                 _formLoaded = true;
                 this.Visible = true;
             }
@@ -323,8 +326,79 @@ namespace Transformer
             }
         }
 
-        private void PopulateDefaultSampleGrid(TransformerTest? bulkMain)
+        // ULR format: CT Panel prefix + 9-digit running number + "F" (NABL accredited)
+        private static string BuildULRNo(string prefix, int number)
+            => prefix + number.ToString().PadLeft(9, '0') + "F";
+
+        /// <summary>
+        /// Keeps this year's ULR counter in step with a ULR that was frozen/edited, so the
+        /// next proposed number doesn't collide. If the ULR follows the prefix + 9 digits + "F"
+        /// format the counter is raised to its running number (never lowered); otherwise it is
+        /// incremented by 1 when <paramref name="incrementIfUnparsed"/> is true.
+        /// Caller must call SaveChangesAsync.
+        /// </summary>
+        private static async Task SyncULRCounterAsync(AppDbContext context, string ulrNo, string ulrPrefix, bool incrementIfUnparsed)
         {
+            int year = DateTime.Now.Year;
+            var ulrAutoRow = await context.GenerateULRnoAutos.FirstOrDefaultAsync(r => r.Year == year);
+            if (ulrAutoRow == null)
+            {
+                ulrAutoRow = new GenerateULRnoAuto { StartULRNo = "1", CurrentULRNo = 0, Year = year };
+                context.GenerateULRnoAutos.Add(ulrAutoRow);
+            }
+
+            string runPart = !string.IsNullOrEmpty(ulrPrefix) &&
+                             ulrNo.Length == ulrPrefix.Length + 10 &&
+                             ulrNo.StartsWith(ulrPrefix, StringComparison.OrdinalIgnoreCase) &&
+                             ulrNo.EndsWith("F", StringComparison.OrdinalIgnoreCase)
+                ? ulrNo.Substring(ulrPrefix.Length, 9)
+                : string.Empty;
+
+            if (int.TryParse(runPart, out int usedNo))
+                ulrAutoRow.CurrentULRNo = Math.Max(ulrAutoRow.CurrentULRNo, usedNo);
+            else if (incrementIfUnparsed)
+                ulrAutoRow.CurrentULRNo++;
+        }
+
+        /// <summary>
+        /// Shows the saved ULR No. (editable) if this serial already has one; otherwise
+        /// proposes the next number (last counter for this year + 1), which the user may edit
+        /// before Freeze.
+        /// </summary>
+        private async Task LoadULRNoAsync(string? prefix)
+        {
+            using var scope = _scopeFactory!.CreateScope();
+            var context = scope.ServiceProvider.GetRequiredService<AppDbContext>();
+
+            string? savedULR = await context.GenerateULRnos.AsNoTracking()
+                .Where(u => u.Mainid == BulkMainID && u.Srno == GlobalState.SerialNo1)
+                .Select(u => u.ULRno)
+                .FirstOrDefaultAsync();
+
+            if (!string.IsNullOrWhiteSpace(savedULR))
+            {
+                TxtULRNo.Text = savedULR;   // stays editable; changes are saved via Save button
+                return;
+            }
+
+            if (string.IsNullOrWhiteSpace(prefix))
+            {
+                TxtULRNo.Text = string.Empty;
+                return;
+            }
+
+            int year = DateTime.Now.Year;
+            int lastULR = await context.GenerateULRnoAutos.AsNoTracking()
+                .Where(r => r.Year == year)
+                .Select(r => (int?)r.CurrentULRNo)
+                .FirstOrDefaultAsync() ?? 0;
+
+            TxtULRNo.Text = BuildULRNo(prefix.Trim(), lastULR + 1);
+        }
+
+        private void PopulateDefaultSampleGrid(TransformerTest? bulkMain, string? location)
+        {
+            string locUpper = (location ?? string.Empty).ToUpper();
             DgvSampleDetail.Rows.Clear();
             DgvSampleDetail.RowCount = 16;
 
@@ -366,8 +440,16 @@ namespace Transformer
             DgvSampleDetail.Rows[11].Cells[2].Value = "1";
             DgvSampleDetail.Rows[12].Cells[1].Value = "Sample Code No.";
             DgvSampleDetail.Rows[13].Cells[1].Value = "Lab Code No.";
-            DgvSampleDetail.Rows[14].Cells[1].Value = "Sampling Plan/ Customer Requirement/ Deviation of Any";
-            DgvSampleDetail.Rows[15].Cells[1].Value = "Attachment Report if Any";
+            if (locUpper.Contains("INDORE"))
+            {
+                DgvSampleDetail.Rows[14].Cells[1].Value = "PO NO";
+                DgvSampleDetail.Rows[15].Cells[1].Value = "QCC letter  No.";
+            }
+            else
+            {
+                DgvSampleDetail.Rows[14].Cells[1].Value = "Sampling Plan/ Customer Requirement/ Deviation of Any";
+                DgvSampleDetail.Rows[15].Cells[1].Value = "Attachment Report if Any";
+            }
         }
 
         private void PopulateSampleGridFromData(List<OrderSampleDetailTAT> rows)
@@ -505,6 +587,31 @@ namespace Transformer
         {
             try
             {
+                // ── ULR No. validation (before anything is saved) ─────────────────
+                using var ulrScope = _scopeFactory!.CreateScope();
+                var ulrContext = ulrScope.ServiceProvider.GetRequiredService<AppDbContext>();
+
+                string ulrNo = TxtULRNo.Text.Trim();
+                var savedULRRow = await ulrContext.GenerateULRnos
+                    .FirstOrDefaultAsync(u => u.Mainid == BulkMainID && u.Srno == GlobalState.SerialNo1);
+
+                if (savedULRRow != null && string.IsNullOrEmpty(ulrNo))
+                {
+                    MessageBox.Show("ULR No. cannot be empty.", "Save", MessageBoxButtons.OK, MessageBoxIcon.Warning);
+                    TxtULRNo.Focus();
+                    return;
+                }
+
+                if (!string.IsNullOrEmpty(ulrNo) &&
+                    await ulrContext.GenerateULRnos.AnyAsync(u => u.ULRno == ulrNo &&
+                        !(u.Mainid == BulkMainID && u.Srno == GlobalState.SerialNo1)))
+                {
+                    MessageBox.Show($"ULR No. {ulrNo} is already used for another transformer. Please enter a different ULR No.",
+                        "Save", MessageBoxButtons.OK, MessageBoxIcon.Warning);
+                    TxtULRNo.Focus();
+                    return;
+                }
+
                 LblStatus.BackColor = Color.YellowGreen;
                 LblStatus.Text = "Data Saving...";
                 LblStatus.Visible = true;
@@ -553,6 +660,16 @@ namespace Transformer
                 };
 
                 await _orderTATRepo.AddAsync(record);
+
+                // ── Update the ULR No. if it was already frozen and the user changed it ──
+                // (Before Freeze there is no ULR row yet; Freeze creates it from the textbox.)
+                if (savedULRRow != null && !string.Equals(savedULRRow.ULRno, ulrNo, StringComparison.Ordinal))
+                {
+                    var ctPanel = await _trippingSettingsService.GetCTPanelAsync();
+                    savedULRRow.ULRno = ulrNo;
+                    await SyncULRCounterAsync(ulrContext, ulrNo, (ctPanel?.ULRNo ?? string.Empty).Trim(), incrementIfUnparsed: false);
+                    await ulrContext.SaveChangesAsync();
+                }
 
                 LblStatus.Text = "Data Saved Successfully.";
                 System.Windows.Forms.Application.DoEvents();
@@ -756,6 +873,33 @@ namespace Transformer
                     return;
                 }
 
+                var ctPanel = await _trippingSettingsService.GetCTPanelAsync();
+                string ulrPrefix = (ctPanel?.ULRNo ?? string.Empty).Trim();
+
+                // ── Guard 3: validate ULR No. from the textbox (before anything is frozen) ──
+                bool ulrExists = await context.GenerateULRnos
+                    .AnyAsync(u => u.Mainid == BulkMainID && u.Srno == GlobalState.SerialNo1);
+                string ulrNo = TxtULRNo.Text.Trim();
+
+                if (!ulrExists)
+                {
+                    if (string.IsNullOrEmpty(ulrNo) && !string.IsNullOrEmpty(ulrPrefix))
+                    {
+                        MessageBox.Show("Please enter ULR No.", "Freeze", MessageBoxButtons.OK, MessageBoxIcon.Warning);
+                        TxtULRNo.Focus();
+                        return;
+                    }
+
+                    if (!string.IsNullOrEmpty(ulrNo) &&
+                        await context.GenerateULRnos.AnyAsync(u => u.ULRno == ulrNo))
+                    {
+                        MessageBox.Show($"ULR No. {ulrNo} is already used. Please enter a different ULR No.",
+                            "Freeze", MessageBoxButtons.OK, MessageBoxIcon.Warning);
+                        TxtULRNo.Focus();
+                        return;
+                    }
+                }
+
                 // ── Double confirmation ───────────────────────────────────────────
                 if (MessageBox.Show(
                         "Do you want to generate Report & ULR No.?\nYes: Test data will freeze permanently. Unable to retest serial number.",
@@ -766,60 +910,33 @@ namespace Transformer
                         "Confirm Save", MessageBoxButtons.YesNo, MessageBoxIcon.Question) == DialogResult.No)
                     return;
 
-                var ctPanel = await _trippingSettingsService.GetCTPanelAsync();
-
-                // ── ULR Number generation ─────────────────────────────────────────
-                bool ulrExists = await context.GenerateULRnos
-                    .AnyAsync(u => u.Mainid == BulkMainID && u.Srno == GlobalState.SerialNo1);
-
+                // ── ULR Number: save the (possibly user-edited) value from the textbox ──
                 if (ulrExists)
                 {
                     MessageBox.Show("You are already Generated ULR Number.");
                     // VB does NOT exit here — falls through to report number generation
                 }
-                else
+                else if (!string.IsNullOrEmpty(ulrNo))
                 {
-                    string startingULRno = ctPanel?.ULRNo ?? "";
-
-                    if (!string.IsNullOrEmpty(startingULRno))
+                    // Re-check just before saving in case another station used it meanwhile
+                    if (await context.GenerateULRnos.AnyAsync(u => u.ULRno == ulrNo))
                     {
-                        int year = DateTime.Now.Year;
-
-                        // Ensure row exists for this year
-                        var ulrAutoRow = await context.GenerateULRnoAutos
-                            .FirstOrDefaultAsync(r => r.Year == year);
-
-                        if (ulrAutoRow == null)
-                        {
-                            ulrAutoRow = new GenerateULRnoAuto
-                            {
-                                StartULRNo = "1",
-                                CurrentULRNo = 0,
-                                Year = year
-                            };
-                            context.GenerateULRnoAutos.Add(ulrAutoRow);
-                            await context.SaveChangesAsync();
-                        }
-
-                        // Increment counter
-                        ulrAutoRow.CurrentULRNo++;
-                        await context.SaveChangesAsync();
-
-                        int generatedULR = ulrAutoRow.CurrentULRNo;
-
-                        // Pad to 8 digits and append "F" suffix (NABL accredited)
-                        string ulrNo = startingULRno + generatedULR.ToString().PadLeft(9, '0') + "F";
-
-                        context.GenerateULRnos.Add(new GenerateULRno
-                        {
-                            ULRno = ulrNo,
-                            Mainid = BulkMainID,
-                            Srno = GlobalState.SerialNo1,
-                            Lot = LotNo,
-                            Testdate = DateOnly.FromDateTime(DateTime.Now)
-                        });
-                        await context.SaveChangesAsync();
+                        MessageBox.Show($"ULR No. {ulrNo} is already used. Please enter a different ULR No.",
+                            "Freeze", MessageBoxButtons.OK, MessageBoxIcon.Warning);
+                        return;
                     }
+
+                    await SyncULRCounterAsync(context, ulrNo, ulrPrefix, incrementIfUnparsed: true);
+
+                    context.GenerateULRnos.Add(new GenerateULRno
+                    {
+                        ULRno = ulrNo,
+                        Mainid = BulkMainID,
+                        Srno = GlobalState.SerialNo1,
+                        Lot = LotNo,
+                        Testdate = DateOnly.FromDateTime(DateTime.Now)
+                    });
+                    await context.SaveChangesAsync();
                 }
 
                 // ── Generate the report number now (same ReportNo/YY/MM logic that used

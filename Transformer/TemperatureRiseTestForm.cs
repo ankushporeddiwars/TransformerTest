@@ -1711,8 +1711,6 @@ namespace Transformer
             var ptData = (await _masterDataService.GetDropdownValuesAsync("PTRatio")).ToList();
             if (!ptData.Any(p => p.Value == "17.32"))
                 ptData.Add(new Dropdown { Id = 0, Value = "17.32" });
-            var ctData = (await _masterDataService.GetDropdownValuesAsync("CTRatio")).ToList();
-
             if (ptData.Any())
             {
                 CmbPTR.DataSource = ptData;
@@ -1723,16 +1721,7 @@ namespace Transformer
                 else
                     CmbPTR.SelectedIndex = 0;
             }
-            if (ctData.Any())
-            {
-                CmbCTR.DataSource = ctData;
-                CmbCTR.ValueMember = "Id";
-                CmbCTR.DisplayMember = "Value";
-                if (_transformerTest?.CTRatio > 0)
-                    CmbCTR.SelectedValue = _ct;
-                else
-                    CmbCTR.SelectedIndex = 0;
-            }
+            SelectCTRatioFromStaticList();
 
             ChkCooler.Checked = false;
             chkauto.Checked = false;
@@ -1741,6 +1730,30 @@ namespace Transformer
             txtival.Text = "30";
             txtCooler.Text = "";
             txtCooler.Visible = false;
+        }
+
+        /// <summary>
+        /// CmbCTR uses the static Items list from the designer (5/5, 10/5, 20/5, 40/5) — it must
+        /// NOT be bound to master data, which would replace that list with every CT ratio.
+        /// Selects the transformer's design CT ratio if it is in the list, otherwise shows it as
+        /// text; with no design value it selects the first static item.
+        /// </summary>
+        private void SelectCTRatioFromStaticList()
+        {
+            string ct = (_ct?.ToString() ?? string.Empty).Trim();
+
+            if (!string.IsNullOrEmpty(ct) && _transformerTest?.CTRatio > 0)
+            {
+                int idx = CmbCTR.FindStringExact(ct);
+                if (idx >= 0)
+                    CmbCTR.SelectedIndex = idx;
+                else
+                    CmbCTR.Text = ct;
+            }
+            else if (CmbCTR.Items.Count > 0)
+            {
+                CmbCTR.SelectedIndex = 0;
+            }
         }
 
         private bool RequireCustomerSelected()
@@ -4701,7 +4714,6 @@ namespace Transformer
                     var ptData = (await _masterDataService.GetDropdownValuesAsync("PT")).ToList();
                     if (!ptData.Any(p => p.Value == "17.32"))
                         ptData.Add(new Dropdown { Id = 0, Value = "17.32" });
-                    var ctData = (await _masterDataService.GetDropdownValuesAsync("CT")).ToList();
                     if (ptData.Any())
                     {
                         CmbPTR.DataSource = ptData;
@@ -4712,16 +4724,7 @@ namespace Transformer
                         else
                             CmbPTR.SelectedIndex = 0;
                     }
-                    if (ctData.Any())
-                    {
-                        CmbCTR.DataSource = ctData;
-                        CmbCTR.ValueMember = "Id";
-                        CmbCTR.DisplayMember = "Value";
-                        if (_transformerTest?.CTRatio > 0)
-                            CmbCTR.SelectedValue = _ct;
-                        else
-                            CmbCTR.SelectedIndex = 0;
-                    }
+                    SelectCTRatioFromStaticList();
                 }
                 catch
                 {
